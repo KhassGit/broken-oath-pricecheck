@@ -111,6 +111,34 @@ const favoritesOpen=ref(false)
 const favoritesKey='favorite-listings-v1'
 let initialFavorites=[]
 try{const stored=JSON.parse(localStorage.getItem(favoritesKey)||'[]');if(Array.isArray(stored))initialFavorites=stored}catch{}
+function cleanFavoriteTitle(title){
+ return (title||'').replace(/^(?:Buy\s+)+/i,'').trim()
+}
+for(const entry of initialFavorites){
+ entry.title=cleanFavoriteTitle(entry.title)
+ if(entry.card){
+  entry.card.title=cleanFavoriteTitle(entry.card.title)
+  entry.id=JSON.stringify([entry.card.title,entry.query])
+ }
+}
+const favoriteFilter=ref(''),favoriteCategory=ref('')
+const favoriteUI=computed(()=>({
+ en:['Search names or modifiers','All categories','Uniques','Runes','Idols','Equipment & other','Any base','No matching searches'],
+ ru:['Название или модификатор','Все категории','Уники','Руны','Идолы','Шмот и прочее','Любая база','Совпадений нет'],
+ zh:['搜索名称或词缀','所有类别','传奇','符文','神像','装备及其他','任意基底','没有匹配的搜索'],
+ ko:['이름 또는 속성 검색','모든 분류','고유','룬','우상','장비 및 기타','모든 베이스','검색 결과 없음']
+}[locale.value.split('-')[0]]||['Search names or modifiers','All categories','Uniques','Runes','Idols','Equipment & other','Any base','No matching searches']))
+function favoriteView(entry){
+ const q=entry.query,base=q.searchBase||q.base||'',uid=q.exact?q.uid||'':''
+ const baseName=catalog.value.bases[base]||base
+ const category=uid?2:/rune/i.test(baseName+' '+base)?3:/idol/i.test(baseName+' '+base)?4:base?5:6
+ const mods=[...q.mods,...q.groups.flatMap(g=>g.rules||[])].map(m=>m.label).filter(Boolean).join(' · ')
+ return {entry,category,mods,baseName,icon:itemIcon(base,uid)||'./tray.png'}
+}
+const filteredFavorites=computed(()=>{
+ const words=favoriteFilter.value.toLowerCase().trim().split(/\s+/)
+ return favorites.value.map(favoriteView).filter(v=>(!favoriteCategory.value||favoriteCategory.value===v.category)&&words.every(w=>[v.entry.title,v.baseName,v.mods].join(' ').toLowerCase().includes(w)))
+})
 const favorites=ref(initialFavorites)
 const favoriteIds=computed(()=>new Set(favorites.value.map(entry=>entry.id)))
 let pendingSearch=null
@@ -222,9 +250,12 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
 <template>
 <main class="shell">
  <header class="aw-titlebar"><img title="Oath Pricecheck" src="/tray.png" width="18" height="18" alt="Oath Pricecheck"><strong>Oath Pricecheck</strong><span class="realm">SC Trade</span><button class="openmarket" :aria-label="t('Рынок')" :title="t('Рынок')" @click="openMarket"><span class="market-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="nav-label">{{t('Рынок')}}</span></button><button :aria-label="t('Ладдер')" :title="t('Ладдер')" class="ladder-shortcut" @click="windowLadder"><img src="/ladder-art/rank.svg" alt=""><span class="nav-label">{{t('Ладдер')}}</span></button><button class="favorite-trigger" :title="favoriteLabel" :aria-label="favoriteLabel" :aria-expanded="favoritesOpen" @click="favoritesOpen=!favoritesOpen">★</button><Settings/><button class="aw-close" :title="t('Закрыть')" @click="windowClose">✕</button></header>
- <section v-if="favoritesOpen" class="saved-list"><strong>{{favoriteLabel}}</strong><p v-if="!favorites.length">{{emptyFavoriteLabel}}</p><div v-for="entry in favorites" :key="entry.id"><button @click="openFavorite(entry)">{{entry.title}} <small>{{entry.query.mods.map(m=>m.label).concat(entry.query.groups.map(g=>g.type)).join(" · ")}}</small></button><button :aria-label="removeLabel" :title="removeLabel" @click="removeListing(entry.id)">×</button></div></section>
+ <section v-if="favoritesOpen" class="saved-list"><strong>{{favoriteLabel}} · {{favorites.length}}</strong>
+ <div v-if="favorites.length" class="saved-filters"><input type="search" v-model="favoriteFilter" :placeholder="favoriteUI[0]" :aria-label="favoriteUI[0]"><select v-model="favoriteCategory" :aria-label="favoriteUI[1]"><option value="">{{favoriteUI[1]}}</option><option v-for="n in [2,3,4,5,6]" :key="n" :value="n">{{favoriteUI[n]}}</option></select></div>
+ <p v-if="!filteredFavorites.length">{{favorites.length?favoriteUI[7]:emptyFavoriteLabel}}</p>
+ <div v-for="v in filteredFavorites" :key="v.entry.id" class="saved-row"><button class="saved-open" @click="openFavorite(v.entry)"><img :src="v.icon" alt="" @error.once="$event.target.src='./tray.png'"><span><b>{{v.entry.title||v.baseName}}</b><small>{{v.mods||v.baseName||favoriteUI[v.category]}}</small></span></button><button :aria-label="removeLabel" :title="removeLabel" @click="removeListing(v.entry.id)">×</button></div></section>
  <div class="itembar" :class="item?.rarity?.toLowerCase()"><div v-if="item" class="portrait"><img :title="item.title" v-if="artUrl && failedArt!==artUrl" :src="artUrl" :alt="item.title" referrerpolicy="no-referrer" @error="failedArt=artUrl"><img title="Oath Pricecheck" v-else src="/tray.png" alt=""></div><div class="identity filter-name"><h1>{{ item?.source==='trade'?t('Поиск предметов'):item?.title || t('Проверка цены') }}</h1><span>{{ item ? [t(item.rarity),currentBase,item.family&&!currentBase.includes(item.family)?item.family:'',item.ilvl ? "ilvl "+item.ilvl : "",item.uid?.endsWith('_primal')?'Primal':''].filter(Boolean).join(' · ') : t('Наведи на предмет в Broken Oath и нажми Ctrl+D') }}</span></div><button v-if="item" class="pickerBtn lot-star" :title="saveLabel" :aria-label="saveLabel" :aria-pressed="favoriteIds.has(searchId)" @click="toggleSearch">{{favoriteIds.has(searchId)?'★':'☆'}}</button><button class="pickerBtn" :title="t('Поиск предметов')" :aria-label="t('Поиск предметов')" @click="startTrade"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button><button class="pickerBtn" :title="t('Выбрать предмет')" :aria-label="t('Выбрать предмет')" @click="showPicker=!showPicker"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></svg></button></div>
- <nav v-if="item" class="jumpbar"><button @click="jump(filterSection)">{{t('Модификаторы')}}</button><button @click="jump(offersSection)">{{t('Предложения')}} <b>{{display.length}}</b> ↓</button><button v-if="statGroups.length||searchBase!==item.base||selected.length||currency||levelMin||levelMax||emptyNeeds.some(Boolean)||searchRarity" @click="clearFilters">{{t('Сбросить фильтры')}}</button></nav><div class="scrollbody"><section v-if="item" class="quote-summary"><div class="startingprice" v-if="display.length && Object.keys(display[0][4]).length===1"><small>{{t('Цена от')}}</small><strong>{{fmt(Object.values(display[0][4])[0]/display[0][7])}}</strong><img :title="coinName(Object.keys(display[0][4])[0])" v-if="coinIcon(Object.keys(display[0][4])[0])" :src="coinIcon(Object.keys(display[0][4])[0])" alt="">{{coinName(Object.keys(display[0][4])[0])}} <small>/ {{t('шт.')}}</small><PriceEquivalent v-if="showConversions" :book="catalog.exchange||{}" :prices="display[0][4]" :count="display[0][7]"/></div><ItemTrend v-if="item && searchBase===item.base" :item="item" :coin="currency||Object.keys(display[0]?.[4]||{})[0]" :rarity="searchRarity" :exact="exactUnique"/><details v-if="groups.length" :key="item" class="priceband"><summary>{{t('Диапазоны цен по валютам')}}</summary><div class="stats"><div class="sthead"><span>{{t('Валюта')}}</span><span>{{t('Лотов')}}</span><span>{{t('Мин.')}}</span><span>{{t('Медиана')}}</span><span>{{t('Макс.')}}</span></div><div v-for="g in groups" :key="g.c"><b><img :title="coinName(g.c)" v-if="coinIcon(g.c)" class="coin" :src="coinIcon(g.c)" alt="">{{coinName(g.c)}}</b><span>{{g.n}}</span><span>{{fmt(g.min)}}</span><strong>{{fmt(g.mid)}}</strong><span>{{fmt(g.max)}}</span></div></div></details>
+ <nav v-if="item" class="jumpbar"><button @click="jump(filterSection)">{{t('Модификаторы')}}</button><button @click="jump(offersSection)">{{t('Предложения')}} <b>{{display.length}}</b> ↓</button><button v-if="statGroups.length||searchBase!==item.base||selected.length||currency||levelMin||levelMax||emptyNeeds.some(Boolean)||searchRarity" @click="clearFilters">{{t('Сбросить фильтры')}}</button></nav><div class="scrollbody"><section v-if="item" class="quote-summary"><div v-if="display.length" class="offer-quote"><div class="offer-heading">{{t('Цена за шт.')}}</div><div class="offer-amount"><span v-for="([coin,amount],i) in Object.entries(display[0][4])" :key="coin"><em v-if="i">+</em><b>{{fmt(amount/display[0][7])}}</b><img v-if="coinIcon(coin)" :src="coinIcon(coin)" :alt="coinName(coin)">{{coinName(coin)}}</span></div><PriceEquivalent v-if="showConversions" :book="catalog.exchange||{}" :prices="display[0][4]" :count="display[0][7]"/><div class="offer-seller">{{t('Продавец')}} <strong>{{display[0][5]}}</strong></div></div><details v-if="groups.length" :key="item" class="priceband"><summary>{{t('Диапазоны цен по валютам')}}</summary><ItemTrend v-if="item && searchBase===item.base" :item="item" :coin="currency||Object.keys(display[0]?.[4]||{})[0]" :rarity="searchRarity" :exact="exactUnique"/><div class="stats"><div class="sthead"><span>{{t('Валюта')}}</span><span>{{t('Лотов')}}</span><span>{{t('Мин.')}}</span><span>{{t('Медиана')}}</span><span>{{t('Макс.')}}</span></div><div v-for="g in groups" :key="g.c"><b><img :title="coinName(g.c)" v-if="coinIcon(g.c)" class="coin" :src="coinIcon(g.c)" alt="">{{coinName(g.c)}}</b><span>{{g.n}}</span><span>{{fmt(g.min)}}</span><strong>{{fmt(g.mid)}}</strong><span>{{fmt(g.max)}}</span></div></div></details>
  </section><div v-if="showPicker" class="picker"><div><input v-model="lookup" :placeholder="t('Название, база или ID предмета')" :aria-label="t('Поиск предмета')"><select v-model="rarity"><option value="">{{t('Любая редкость')}}</option><option v-for="r in ['Normal','Magic','Rare','Unique']" :value="r">{{t(r)}}</option></select></div>
  <ul v-if="lookup"><li v-for="c in choices" :key="c.uid+'|'+c.base"><button @click="pick(c)">{{c.name}} <small>{{c.uid||c.base}}</small></button></li><li v-if="!choices.length">{{t('Совпадений нет')}}</li></ul></div>
  <p v-if="status && !gamePreview" class="status">{{message(status)}}</p>
@@ -302,7 +333,7 @@ export default {methods:{windowHide(){window.oath.control('hide')},windowClose()
 <style scoped>
 .favorite-trigger,.lot-star{color:#d7b66e;padding:3px 6px}
 .saved-list{flex:none;max-height:35vh;overflow:auto;padding:10px 16px;background:#202b37;border-bottom:1px solid #405061}
-.saved-list div{display:flex;justify-content:space-between}.saved-list button{padding:5px;text-align:left}
+.saved-filters,.saved-row,.saved-open{display:flex;align-items:center;gap:8px}.saved-filters{margin:8px 0}.saved-filters input,.saved-open{flex:1;min-width:0}.saved-filters select{max-width:45%}.saved-row{border-top:1px solid #354352}.saved-open img{width:32px;height:32px;object-fit:contain}.saved-open span{min-width:0}.saved-open b,.saved-open small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.saved-open small{color:#aeb9c6}.saved-list button{padding:5px;text-align:left}
 </style>
 
 <style scoped>
@@ -327,10 +358,19 @@ export default {methods:{windowHide(){window.oath.control('hide')},windowClose()
 </style>
 
 <style scoped>
-.shell .quote-summary{display:flex;align-items:center;flex-wrap:wrap;gap:3px 12px;margin:3px 12px;padding:5px 2px;background:none;border:0;border-bottom:1px solid #354252;border-radius:0}
-.shell .quote-summary .startingprice{align-items:center;gap:4px;flex-wrap:wrap;font-size:12px}
-.shell .quote-summary .startingprice strong{font-size:20px}
-.shell .quote-summary .startingprice img{width:17px;height:17px}
-.shell .quote-summary :deep(.trend){flex:1 1 auto;padding:0}
-.shell .quote-summary .priceband{width:100%;padding:0;margin:0;border:0}
+.shell .quote-summary{display:block;margin:6px 12px;padding:0;border:0;background:none}
+.offer-quote{text-align:center;background:linear-gradient(110deg,#242d39,#303b4a);border:1px solid #404c5d;border-radius:6px;overflow:hidden}
+.offer-heading{font-size:10px;line-height:16px;letter-spacing:.06em;color:#cab895}
+.offer-amount,.offer-amount span{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.offer-amount{padding:0 8px 4px;color:#e8d3a4;font:16px Georgia,serif}
+.offer-amount b{font-size:23px;color:#fff1d2}.offer-amount img{width:24px;height:24px;object-fit:contain}.offer-amount em{font:12px sans-serif}
+.offer-seller{background:#191d22;color:#aab2bd;font-size:11px;line-height:19px}.offer-seller strong{margin-left:4px;color:#e6d9be}
+.shell .quote-summary .priceband{margin:0;padding:3px 2px;border:0}.shell .quote-summary :deep(.trend){margin:4px 0 6px}
+
+.listings .table-stripped{border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
+.listings .table-stripped tbody tr:nth-child(odd){background:#2a3544}
+.listings .table-stripped tbody tr:nth-child(even){background:#202935}
+.listings .table-stripped tbody td{padding:4px 7px;border-bottom:0;line-height:1.2}
+.listings .table-stripped tbody tr:hover{background:#384657}
+.listings .table-stripped tbody td:last-child{color:#afc5d9}
 </style>

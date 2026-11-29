@@ -259,7 +259,9 @@ def scan(path,image,cursor):
         if abs(p.pos(line['x'])-left)>=24 or y>=bottom:continue
         if bottom-y>55 or p.norm(line['text'])=='currently equipped':break
         if re.search(r'[+%•]|\b(?:monsters|item rarity|pack size|rupture)\b',line['text'],re.I):break
-        parts.append(line['text'])
+        name_part=re.sub(r'^(?:Buy\s+)+', '', line['text'].strip(), flags=re.I)
+        if not name_part or re.fullmatch(r'(?:Buy\s*)+', name_part, re.I):break
+        parts.append(name_part)
         bottom=y
         if header_index!=i and line is anchor:break
     title=' '.join(reversed(parts)) or None
