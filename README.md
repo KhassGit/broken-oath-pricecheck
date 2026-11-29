@@ -2,7 +2,7 @@
 
 Оверлей для проверки цен в Broken Oath на Windows. Наведите курсор на предмет и нажмите **Ctrl+D**, чтобы сравнить его с активными предложениями SC Trade прямо в игре.
 
-**[Скачать для Windows x64](https://github.com/KhassGit/broken-oath-pricecheck/releases/latest/download/OathPricecheck-Windows-x64.zip)** · [Версии и контрольные суммы](https://github.com/KhassGit/broken-oath-pricecheck/releases) · [Сообщить об ошибке](https://github.com/KhassGit/broken-oath-pricecheck/issues)
+**[Скачать для Windows x64](https://github.com/KhassGit/broken-oath-pricecheck/releases/latest/download/OathPricecheck-Setup.exe)** · [Версии и контрольные суммы](https://github.com/KhassGit/broken-oath-pricecheck/releases) · [Сообщить об ошибке](https://github.com/KhassGit/broken-oath-pricecheck/issues)
 
 | Цены по валютам | Поиск по модификаторам |
 | --- | --- |
@@ -10,11 +10,13 @@
 
 ## Начало работы
 
-1. Распакуйте архив и запустите **OathPricecheck.exe**. Для первого обновления цен нужен интернет.
+1. Запустите **OathPricecheck-Setup.exe**. Установщик откроет приложение и создаст ярлык на рабочем столе. Для первого обновления цен нужен интернет.
 2. Откройте английскую подсказку предмета в игре и нажмите **Ctrl+D**. Оверлей появится у курсора.
 3. Отметьте нужные модификаторы, задайте диапазоны и нажмите **Найти**. Под предметом появятся минимум, медиана и максимум за единицу в каждой валюте. Ниже можно проверить отдельные предложения.
 
 Клик по игре или **Esc** скрывает окно. Левый клик по значку в системном трее открывает его снова. Для завершения работы выберите **Выход** в меню значка.
+
+При запуске приложение сверяет версию с GitHub Releases. Кнопка внизу окна позволяет скачать обновление и перезапустить оверлей. Цены сортируются за единицу по курсу **1 Rivenstone = 60 Gloomsilver**. Остальные валюты идут следом.
 
 ## Как сравниваются предметы
 

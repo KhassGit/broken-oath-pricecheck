@@ -29,11 +29,14 @@ else {
     function send(data){
       if(!win.isDestroyed())win.webContents.send('overlay-data',data)
     }
+    const updates=require('./updater.cjs').setup(send,app.getVersion())
     ipcMain.on('overlay-ready',()=>{
+      updates('state')
       if(latestCatalog)send(latestCatalog)
       if(latestItem)send(latestItem)
     })
     ipcMain.on('overlay-control',(_,action)=>{
+      if(['check','download','install'].includes(action))updates(action)
       if(action==='hide')win.hide()
       if(action==='close')win.hide()
     })

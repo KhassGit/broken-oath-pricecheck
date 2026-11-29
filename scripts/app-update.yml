@@ -1,0 +1,4 @@
+provider: github
+owner: KhassGit
+repo: broken-oath-pricecheck
+updaterCacheDirName: oath-pricecheck-updater

@@ -32,7 +32,7 @@ def load_catalog():
 def item(base, uid, rarity, title, lines, implicits, source, ilvl=None, background=False):
     global current
     current=(base,uid,rarity,title,lines,implicits,source,ilvl)
-    rows=[r for r in market[1] if (not base or base==r[0]) and (not uid or uid==r[1]) and (not rarity or rarity==r[2])]
+    rows=[r for r in market[1] if (not base or base==r[0]) and (not uid or uid==r[1])]
     catalog=collections.defaultdict(set)
     def add(mid,name):catalog[' '.join(name.split())].add(mid)
     for mid,name in p.LABEL.items():add(mid,name)

@@ -56,7 +56,7 @@ export default defineComponent({
           if (typeof value === 'number') {
             props.filter.value = value
           } else {
-            props.filter.value = 0
+            props.filter.value = undefined
           }
         }
       }),
@@ -78,8 +78,7 @@ export default defineComponent({
       },
       inputMinBlur () {
         if (typeof _inputMin.value !== 'number') {
-          _inputMin.value = 0
-          props.filter.disabled = true
+          props.filter.disabled = props.filter.max == null
         }
       }
     }

@@ -1,0 +1,18 @@
+appId: dev.khassgit.oathpricecheck
+productName: OathPricecheck
+directories:
+  output: ../release
+win:
+  executableName: OathPricecheck
+  icon: public/oath.ico
+nsis:
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: always
+  shortcutName: Oath Pricecheck
+  artifactName: OathPricecheck-Setup.exe
+publish:
+  provider: github
+  owner: KhassGit
+  repo: broken-oath-pricecheck
+electronVersion: 45.4.1

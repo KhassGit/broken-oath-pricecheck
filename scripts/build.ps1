@@ -21,9 +21,13 @@ Push-Location "$root/desktop"
 try{npm ci --ignore-scripts --no-audit --no-fund;Check;npm run build;Check}finally{Pop-Location}
 Push-Location "$root/desktop"
 try { node -e "require('rcedit')(process.argv[1],{icon:'public/oath.ico'}).catch(e=>{console.error(e);process.exit(1)})" "$app/OathPricecheck.exe";Check } finally { Pop-Location }
+Push-Location "$root/desktop"
+try { & ./node_modules/.bin/esbuild.cmd updater-source.cjs --bundle --platform=node --external:electron --outfile=dist/updater.cjs;Check }finally{Pop-Location}
 $ui=Join-Path $app 'resources/app'
 New-Item -ItemType Directory $ui|Out-Null
 foreach($f in @('main.cjs','preload.cjs','package.json','dist')){Copy-Item "$root/desktop/$f" $ui -Recurse}
+Move-Item "$ui/dist/updater.cjs" "$ui/updater.cjs"
+Copy-Item "$root/scripts/app-update.yml" "$app/resources/app-update.yml"
 & $Python -m PyInstaller --onedir --console --noconfirm --name scanner --workpath "$build/py" --specpath $build --distpath "$app/resources" --add-data "$root/scanner/ocr.ps1;." "$root/scanner/service.py";Check
 $licenses=Join-Path $app 'licenses'
 New-Item -ItemType Directory $licenses|Out-Null
@@ -45,3 +49,9 @@ $zip=Join-Path $release 'OathPricecheck-Windows-x64.zip'
 (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()+'  OathPricecheck-Windows-x64.zip'|Set-Content (Join-Path $release 'SHA256SUMS.txt') -Encoding ascii
 Write-Output $zip
 
+Push-Location "$root/desktop"
+try {
+  & ./node_modules/.bin/electron-builder.cmd --win nsis --x64 --prepackaged $app --publish never
+  Check
+} finally {Pop-Location}
+(Get-FileHash "$release/OathPricecheck-Setup.exe" -Algorithm SHA256).Hash.ToLower()+'  OathPricecheck-Setup.exe'|Add-Content "$release/SHA256SUMS.txt" -Encoding ascii
