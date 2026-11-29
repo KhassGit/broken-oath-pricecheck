@@ -32,24 +32,28 @@ def load_catalog():
 def item(base, uid, rarity, title, lines, implicits, source, ilvl=None, background=False):
     global current
     current=(base,uid,rarity,title,lines,implicits,source,ilvl)
-    rows=[r for r in market[1] if (not base or base==r[0]) and (not uid or uid==r[1])]
+    rows=[r for r in market[1] if (not base or base==r[0])]
     catalog=collections.defaultdict(set)
     def add(mid,name):catalog[' '.join(name.split())].add(mid)
     for mid,name in p.LABEL.items():add(mid,name)
     if uid in p.UNIQUE:
-        for i,name in enumerate(p.UNIQUE[uid][2]):add(f'unique:{i}',name)
+        for i,name in enumerate(p.UNIQUE[uid][2]):add(f'{uid}/unique:{i}',name)
     rolls=p.detected_rolls(lines,catalog)
     # Prefer the longest matching template ("Slam Skills have..." over generic area).
     for name in list(rolls):
         if any(name.lower() in other.lower() and rolls[name]==v for other,v in rolls.items() if other!=name):
             del rolls[name]
     groups=collections.defaultdict(set)
-    for r in rows:
-        for mid in r[3]:
-            if uid or not mid.startswith('unique:'):
-                groups[' '.join(p.label(uid,mid).split())].add(mid)
+    scoped_rows=[]
+    for row in rows:
+        affixes={}
+        for mid,values in row[3].items():
+            key=f'{row[1]}/{mid}' if mid.startswith('unique:') else mid
+            groups[' '.join(p.label(row[1],mid).split())].add(key)
+            affixes[key]=values
+        scoped_rows.append([*row[:3],affixes,*row[4:]])
     for name in rolls:groups[name].update(catalog[name])
-    emit('item',base=base,uid=uid,rarity=rarity,title=title,ilvl=ilvl,rows=rows,mods={k:sorted(v) for k,v in groups.items()},
+    emit('item',base=base,uid=uid,rarity=rarity,title=title,ilvl=ilvl,rows=scoped_rows,mods={k:sorted(v) for k,v in groups.items()},
          rolls=rolls,implicit=implicits,lines=lines,source=source,background=background)
 
 def capture():

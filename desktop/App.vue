@@ -21,7 +21,8 @@ function coinName(id){return coinNames[id]||id.replaceAll('_',' ')}
 function coinIcon(id){return ['gold','ember','oathsteel','rivenstone'].includes(id)?'./currency/'+id+'.png':''}
 const updateState=ref({message:'Проверить GitHub',action:'check'})
 function updateApp(){window.oath.control(updateState.value.action)}
-const searchRarity=ref('')
+const searchRarity=ref(''), exactUnique=ref(false)
+function setExact(value){exactUnique.value=value;currency.value=''}
 let saved
 try{saved=JSON.parse(localStorage.getItem('favorite-mods')||'[]')}catch{saved=[]}
 const stars=ref(new Set(Array.isArray(saved)?saved:[]))
@@ -54,7 +55,8 @@ function receive(data){
    return {label,ids,vals,axes:old?.axes||Array.from({length:count},(_,i)=>({value:vals[i]??0,max:undefined,disabled:true}))}
  })
  if(!data.background){
-  searchRarity.value=data.rarity||'';failedArt.value='';raw.disabled=true;more.disabled=data.source==='ocr';modQuery.value='';currency.value=''
+  exactUnique.value=Boolean(data.uid)
+  searchRarity.value=data.uid||(data.source==='ocr'&&['Magic','Rare'].includes(data.rarity))?'':data.rarity||'';failedArt.value='';raw.disabled=true;more.disabled=data.source==='ocr';modQuery.value='';currency.value=''
   lookup.value='';showPicker.value=false;status.value=''
  }
 }
@@ -62,7 +64,7 @@ const visibleMods=computed(()=>mods.value.filter(m=>
  (modQuery.value?m.label.toLowerCase().includes(modQuery.value.toLowerCase()):!more.disabled||m.vals.length||m.axes.some(a=>!a.disabled)))
  .sort((a,b)=>Number(!!b.vals.length)-Number(!!a.vals.length)||Number(stars.value.has(b.label))-Number(stars.value.has(a.label))||a.label.localeCompare(b.label)))
 const selected=computed(()=>mods.value.filter(m=>m.axes.some(a=>!a.disabled)))
-const hits=computed(()=>(item.value?.rows||[]).filter(r=>(!searchRarity.value||r[2]===searchRarity.value)&&selected.value.every(m=>
+const hits=computed(()=>(item.value?.rows||[]).filter(r=>(exactUnique.value?r[1]===item.value.uid:!searchRarity.value||r[2]===searchRarity.value)&&selected.value.every(m=>
  m.ids.some(id=>r[3][id]&&m.axes.every((axis,i)=>axis.disabled||((axis.value==null||r[3][id][i]>=axis.value)&&(axis.max==null||r[3][id][i]<=axis.max)))))))
 const coins=computed(()=>[...new Set(hits.value.flatMap(r=>Object.keys(r[4])))].sort())
 const priceGroup=r=>Object.keys(r[4]).sort().join('+')
@@ -99,7 +101,7 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
  <ul v-if="lookup"><li v-for="c in choices" :key="c.uid+'|'+c.base"><button @click="pick(c)">{{c.name}} <small>{{c.uid||c.base}}</small></button></li><li v-if="!choices.length">Совпадений нет</li></ul></div>
  <p v-if="status" class="status">{{status}}</p>
  <div class="columns">
- <section v-if="item" class="left"><label v-if="!item.uid">Редкость <select v-model="searchRarity" @change="currency=''"><option value="">Любая редкость</option><option v-for="r in ['Normal','Magic','Rare','Unique']">{{r}}</option></select></label><h2>Модификаторы <small v-if="selected.length">{{selected.length}} выбрано</small></h2>
+ <section v-if="item" class="left"><div v-if="item.uid" class="scope" aria-label="Область поиска"><button :aria-pressed="exactUnique" @click="setExact(true)">Этот уник</button><button :aria-pressed="!exactUnique" @click="setExact(false)">По базе · {{currentBase}}</button></div><label v-if="!exactUnique">Редкость <select v-model="searchRarity" @change="currency=''"><option value="">Любая редкость</option><option v-for="r in ['Normal','Magic','Rare','Unique']">{{r}}</option></select></label><h2>Модификаторы <small v-if="selected.length">{{selected.length}} выбрано</small></h2>
  <div v-if="item?.implicit.length" class="implicit"><b>IMPLICIT</b> {{item.implicit.join(' · ')}}</div>
  <div v-if="item" class="tools"><Logical :filter="more" text="more"/><Logical :filter="raw" text="raw" v-if="item.lines.length"/></div>
  <pre v-if="!raw.disabled && item">{{item.lines.join('\n')}}</pre>
