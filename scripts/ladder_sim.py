@@ -49,7 +49,7 @@ def simulate(folder):
         browser = pw.chromium.launch(executable_path=os.environ.get('LADDER_CHROMIUM') or None)
         page = browser.new_page()
         page.goto('https://builder.lilshrimper.dev/', wait_until='domcontentloaded')
-        page.wait_for_function('window.GD?.deep && window.BOSim?.calcSkill && window.BOLadderChar', timeout=60000)
+        page.wait_for_function('() => !!(window.GD?.deep && window.BOSim?.calcSkill && window.BOLadderChar)', timeout=60000)
         profiles = pool.map(profile, heroes)
         batch = []
         for hero in profiles:
