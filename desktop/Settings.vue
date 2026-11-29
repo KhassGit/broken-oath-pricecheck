@@ -1,7 +1,32 @@
 <script setup>
 import {ref} from 'vue'
 import {locale,languages,t} from './locale'
-const open=ref(false)
+const open=ref(false),editing=ref(''),keys=ref({}),error=ref('')
+const windowGit=()=>window.oath.control('github')
+const labels={capture:'Проверить предмет',overlay:'Открыть прайсчек',market:'Рынок',ladder:'Ладдер'}
+async function toggle(){open.value=!open.value;editing.value='';error.value='';if(open.value)keys.value=await window.oath.bindings()}
+async function save(action,key){
+ const result=await window.oath.bindings({action,key})
+ if(result.error){error.value=t('Сочетание занято');return}
+ keys.value=result;editing.value='';error.value=''
+}
+function record(e,action){
+ if(editing.value!==action)return
+ e.preventDefault();e.stopPropagation()
+ if(e.key==='Escape'){editing.value='';return}
+ const key=e.code.replace(/^Key|^Digit/g,'')
+ if(!/^(?:[A-Z0-9]|F(?:[1-9]|1[0-9]|2[0-4]))$/.test(key)||!(e.ctrlKey||e.altKey||e.shiftKey))return
+ save(action,[e.ctrlKey&&'Ctrl',e.altKey&&'Alt',e.shiftKey&&'Shift',key].filter(Boolean).join('+'))
+}
 </script>
-<template><div class="settings" @keydown.esc.stop="open=false" @focusout="e=>{if(!e.currentTarget.contains(e.relatedTarget))open=false}"><button :aria-label="t('Настройки')" :title="t('Настройки')" :aria-expanded="open" @click="open=!open">⚙</button><label v-if="open">{{t('Язык')}}<select v-model="locale"><option v-for="(name,id) in languages" :value="id">{{name}}</option></select></label></div></template>
-<style scoped>.settings{position:relative;-webkit-app-region:no-drag}.settings label{position:absolute;right:0;top:100%;z-index:12;background:#262e3c;padding:10px;border:1px solid #465060;border-radius:7px;display:grid;gap:5px;min-width:150px}.settings button{font-size:18px}</style>
+<template><div class="settings" @keydown.esc.stop="open=false" @focusout="e=>{if(!e.currentTarget.contains(e.relatedTarget))open=false}">
+<button :aria-label="t('Настройки')" :title="t('Настройки')" :aria-expanded="open" @click="toggle">⚙</button>
+<div v-if="open" class="settings-panel">
+<label>{{t('Язык')}} <select v-model="locale"><option v-for="(name,id) in languages" :value="id">{{name}}</option></select></label>
+<b>{{t('Горячие клавиши')}}</b>
+<div v-for="(name,id) in labels" :key="id" class="binding"><span>{{t(name)}}</span><button @click="editing=id;error=''" @keydown="record($event,id)">{{editing===id?t('Нажми сочетание'):keys[id]||t('Назначить')}}</button><button v-if="keys[id]" :aria-label="t('Удалить')+' '+t(name)" @click="save(id,'')">×</button></div>
+<small v-if="error" role="alert">{{error}}</small><button class="repo" @click="windowGit">GitHub ↗</button></div></div></template>
+
+<style scoped>
+.settings{position:relative;-webkit-app-region:no-drag}.settings-panel{position:absolute;right:0;top:100%;z-index:30;width:min(290px,80vw);max-height:75vh;overflow:auto;background:#202c39;color:#e2eaf4;padding:12px;border:1px solid #46586a;border-radius:8px;box-shadow:0 8px 24px #0008;display:grid;gap:8px}.settings-panel label,.binding{display:flex;align-items:center;gap:5px}.settings-panel label select{margin-left:auto}.binding span{flex:1}.settings-panel b{border-top:1px solid #40505e;padding-top:8px}.settings-panel button{font:inherit}.settings-panel small{color:#ffb7a8}.repo{justify-self:start}
+</style>

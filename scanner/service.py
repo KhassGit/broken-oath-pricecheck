@@ -302,6 +302,7 @@ def main():
             try:k,v=queue_in.get(timeout=1)
             except queue.Empty:continue
             if k=='exit':break
+            if k=='command' and v.get('type')=='capture-key':p.capture_binding=v.get('key','')
             if k=='capture':capture()
             if k=='market':
                 refreshing=False;market=v;load_catalog()

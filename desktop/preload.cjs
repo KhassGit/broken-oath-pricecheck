@@ -5,6 +5,8 @@ contextBridge.exposeInMainWorld('oath',{
  builder:code=>ipcRenderer.send('open-build',code),
  lots:data=>ipcRenderer.send('market-lots',data),
  trend:data=>ipcRenderer.send('market-trend',data),
+ language:()=>ipcRenderer.sendSync('get-language'),
+ bindings:data=>ipcRenderer.invoke('key-bindings',data),
  pick:data=>ipcRenderer.send('pick-item',data),
  control:action=>ipcRenderer.send('overlay-control',action)
 })

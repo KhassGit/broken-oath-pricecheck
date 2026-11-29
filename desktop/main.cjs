@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, screen, Tray, Menu, shell } = require('electron')
+const { app, BrowserWindow, ipcMain, screen, Tray, Menu, shell, globalShortcut } = require('electron')
 const { spawn } = require('node:child_process')
 const readline = require('node:readline')
 const path = require('node:path')
@@ -17,6 +17,39 @@ else {
     win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
     win.webContents.on('will-navigate',event=>event.preventDefault())
     const showOverlay=()=>{win.show();win.focus()}
+    const fs=require('node:fs')
+    const settingsPath=path.join(app.getPath('userData'),'hotkeys.json')
+    const defaults={capture:'Ctrl+D',overlay:'Ctrl+Shift+D',market:'',ladder:''}
+    const actions={overlay:showOverlay,market:()=>openSection('market'),ladder:()=>openSection('ladder')}
+    let bindings={...defaults}
+    try{Object.assign(bindings,JSON.parse(fs.readFileSync(settingsPath,'utf8')))}catch{}
+    function captureKey(){
+      if(worker?.stdin.writable)worker.stdin.write(JSON.stringify({type:'capture-key',key:bindings.capture})+'\n')
+    }
+    const active=new Map()
+    function bind(action,key){
+      if(!key)return true
+      if(!globalShortcut.register(key,actions[action]))return false
+      active.set(action,key);return true
+    }
+    for(const action of Object.keys(actions))bind(action,bindings[action])
+    ipcMain.handle('key-bindings',(_,change)=>{
+      if(!change)return {...bindings}
+      const {action,key}=change
+      if(!Object.hasOwn(defaults,action)||typeof key!=='string'||(key&&!/^(?:(?:Ctrl|Alt|Shift)\+)+(?:[A-Z0-9]|F(?:[1-9]|1[0-9]|2[0-4]))$/.test(key)))return {error:true}
+      if(key&&Object.entries(bindings).some(([a,k])=>a!==action&&k===key))return {error:true}
+      const old=active.get(action)
+      if(key!==old&&key){
+        if(action==='capture'){
+          if(key!==bindings.capture){if(!globalShortcut.register(key,()=>{}))return {error:true};globalShortcut.unregister(key)}
+        }else if(!bind(action,key))return {error:true}
+      }
+      if(old&&old!==key){globalShortcut.unregister(old);if(!key)active.delete(action)}
+      bindings[action]=key
+      fs.writeFileSync(settingsPath+'.tmp',JSON.stringify(bindings));fs.renameSync(settingsPath+'.tmp',settingsPath)
+      captureKey();tray.setToolTip('Oath Pricecheck'+(bindings.capture?' · '+bindings.capture:''))
+      return {...bindings}
+    })
     let target
     function openMarket(){
       if(marketWindow&&!marketWindow.isDestroyed()){marketWindow.show();marketWindow.focus();return}
@@ -34,7 +67,7 @@ else {
       openMarket()
     }
     tray=new Tray(path.join(__dirname,'dist/tray.png'))
-    tray.setToolTip('Oath Pricecheck · Ctrl+D')
+    tray.setToolTip('Oath Pricecheck'+(bindings.capture?' · '+bindings.capture:''))
     const trayLabels={
       ru:['Открыть прайсчек','Рынок','Ладдер','Скрыть окно','Выход'],en:['Open price check','Market','Ladder','Hide window','Quit'],
       zh:['打开估价','市场','排行榜','隐藏窗口','退出'],ko:['가격 확인 열기','시장','래더','창 숨기기','종료']}
@@ -45,7 +78,17 @@ else {
         {label:labels[3],click:()=>win.hide()},{type:'separator'},{label:labels[4],click:()=>app.quit()}
       ]))
     }
-    setTray('ru')
+    const languagePath=path.join(app.getPath('userData'),'language.txt')
+    const supported=['en','ru','zh','ko']
+    let savedLanguage=''
+    try{savedLanguage=fs.readFileSync(languagePath,'utf8').trim()}catch{}
+    ipcMain.on('get-language',event=>{event.returnValue=supported.includes(savedLanguage)?savedLanguage:''})
+    function applyLanguage(id){
+      if(!supported.includes(id))return
+      if(id!==savedLanguage){fs.writeFileSync(languagePath+'.tmp',id);fs.renameSync(languagePath+'.tmp',languagePath);savedLanguage=id}
+      setTray(id)
+    }
+    setTray(savedLanguage||'en')
     function startTrade(){showOverlay();if(worker?.stdin.writable)worker.stdin.write(JSON.stringify({type:'trade-search'})+'\n')}
     tray.on('click',showOverlay)
     win.on('blur',()=>{if(!app.isQuitting)win.hide()})
@@ -62,9 +105,10 @@ else {
     })
     ipcMain.on('overlay-control',(_,action)=>{
       if(['check','download','install'].includes(action))updates(action)
-      if(typeof action==='string'&&action.startsWith('lang-'))setTray(action.slice(5))
+      if(typeof action==='string'&&action.startsWith('lang-'))applyLanguage(action.slice(5))
       if(action==='search-rows' && _.sender===win.webContents && worker?.stdin.writable)worker.stdin.write(JSON.stringify({type:action})+'\n')
       if(action==='trade-search')startTrade()
+      if(action==='github')shell.openExternal('https://github.com/KhassGit/broken-oath-pricecheck')
       if(action==='market')openSection('market')
       if(action==='ladder')openSection('ladder')
       if(action==='hide')win.hide()
@@ -96,6 +140,7 @@ else {
     win.loadFile(path.join(__dirname,'dist/index.html'))
     const replay=process.argv.find(s=>s.startsWith('--tooltip-file='))
     worker=spawn(path.join(process.resourcesPath,'scanner','scanner.exe'),replay?['--tooltip-file',replay.slice(15)]:[],{windowsHide:true,stdio:['pipe','pipe','ignore']})
+    captureKey()
     function failed(message){send({kind:'status',message});if(!win.isDestroyed())win.show()}
     worker.on('error',e=>failed('Не запустился модуль распознавания: '+e.message))
     worker.on('exit',()=>{if(!app.isQuitting)failed('Модуль распознавания остановился. Перезапусти оверлей.')})

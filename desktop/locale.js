@@ -1,9 +1,9 @@
 import {ref,watch} from 'vue'
 export const languages={ru:'Русский',en:'English',zh:'简体中文',ko:'한국어'}
-export const locale=ref(localStorage.getItem('ui-language')||'ru')
-if(!languages[locale.value])locale.value='ru'
+export const locale=ref(window.oath.language()||localStorage.getItem('ui-language')||'en')
+if(!languages[locale.value])locale.value='en'
 window.addEventListener('storage',e=>{if(e.key==='ui-language'&&languages[e.newValue])locale.value=e.newValue})
-watch(locale,id=>{localStorage.setItem('ui-language',id);document.documentElement.lang=id},{immediate:true})
+watch(locale,id=>{localStorage.setItem('ui-language',id);document.documentElement.lang=id;window.oath.control('lang-'+id)},{immediate:true})
 const messages={}
 for(const line of `
 Поиск предметов|Item search|物品搜索|아이템 검색
@@ -17,6 +17,12 @@ for(const line of `
 Если мод есть, он должен попасть в диапазон|If present, the modifier must be in range|存在的词缀必须在范围内|옵션이 있으면 범위 충족
 Количество совпавших модов|Number of matching modifiers|匹配词缀数量|일치 옵션 수
 Сумма первых значений модов с учётом веса|Weighted sum of first roll values|首项数值的加权和|첫 수치의 가중합
+Проверить предмет|Check hovered item|检查悬停物品|가리킨 아이템 확인
+Открыть прайсчек|Open price check|打开估价|가격 확인 열기
+Нажми сочетание|Press shortcut|按下快捷键|단축키 입력
+Назначить|Assign|设置|지정
+Сочетание занято|Shortcut unavailable|快捷键不可用|사용할 수 없는 단축키
+Горячие клавиши|Shortcuts|快捷键|단축키
 Классы|Classes|职业|직업
 Все классы|All classes|全部职业|모든 직업
 Основные навыки|Main skills|主要技能|주력 스킬

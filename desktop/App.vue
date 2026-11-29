@@ -8,8 +8,6 @@ import {itemIcon,coinName,coinIcon,currencyList} from './marketArt'
 import ItemTrend from './ItemTrend.vue'
 import Settings from './Settings.vue'
 import {locale,t,message} from './locale'
-import {watch} from 'vue'
-watch(locale,()=>window.oath.control('lang-'+locale.value),{immediate:true})
 const windowLadder=()=>window.oath.control('ladder')
 const openMarket=()=>window.oath.control('market')
 import Logical from './vendor/FilterBtnLogical.vue'
@@ -20,7 +18,8 @@ const status=ref(''), showPicker=ref(true), lookup=ref(''), rarity=ref(''), modQ
 const mods=ref([]),more=reactive({disabled:true})
 const statGroups=ref([])
 let nextGroup=0
-function addGroup(){statGroups.value.push({id:++nextGroup,type:'AND',min:1,max:'',query:'',rules:[]})}
+const expandedGroup=ref(0)
+function addGroup(){expandedGroup.value=nextGroup+1;statGroups.value.push({id:++nextGroup,type:'AND',min:1,max:'',query:'',rules:[]})}
 function addRule(group,label){
  const mod=mods.value.find(m=>m.label===label)
  if(mod&&!group.rules.some(r=>r.label===label))group.rules.push({label,ids:mod.ids,min:'',max:'',weight:1})
@@ -140,13 +139,13 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
  <div class="stat-builder">
   <button class="addgroup" @click="addGroup">＋ {{t('Группа модов')}}</button>
   <section class="statgroup" v-for="(g,index) in statGroups" :key="g.id">
-   <header><b>{{t('Группа модов')}} {{index+1}}</b><select v-model="g.type" :aria-label="t('Условие')"><option v-for="type in ['AND','NOT','IF','COUNT','WEIGHTED SUM']">{{type}}</option></select><button :aria-label="t('Удалить')" :title="t('Удалить')" @click="statGroups.splice(index,1)">×</button></header>
-   <small>{{t(groupHelp[g.type])}}</small>
+   <header><button class="foldgroup" :aria-expanded="expandedGroup===g.id" @click="expandedGroup=expandedGroup===g.id?0:g.id">{{expandedGroup===g.id?'▾':'▸'}} {{t('Группа модов')}} {{index+1}} · {{g.rules.length}}</button><select v-model="g.type" :aria-label="t('Условие')"><option v-for="type in ['AND','NOT','IF','COUNT','WEIGHTED SUM']">{{type}}</option></select><button :aria-label="t('Удалить')" :title="t('Удалить')" @click="statGroups.splice(index,1)">×</button></header>
+   <template v-if="expandedGroup===g.id"><small>{{t(groupHelp[g.type])}}</small>
    <div v-if="['COUNT','WEIGHTED SUM'].includes(g.type)" class="statbounds"><label>{{t('От')}} <input type="number" v-model.number="g.min"></label><label>{{t('До')}} <input type="number" v-model.number="g.max"></label></div>
    <div class="statrule" v-for="(r,i) in g.rules" :key="r.label"><span>{{r.label}}</span><div class="statbounds"><template v-if="g.type==='WEIGHTED SUM'"><label>{{t('Вес')}} <input type="number" step="any" v-model.number="r.weight"></label></template><template v-else><input type="number" v-model.number="r.min" :placeholder="t('От')" :aria-label="t('От')"><input type="number" v-model.number="r.max" :placeholder="t('До')" :aria-label="t('До')"></template><button :aria-label="t('Удалить')" @click="g.rules.splice(i,1)">×</button></div></div>
    <input type="search" v-model="g.query" :placeholder="t('Найти мод')" :aria-label="t('Найти мод')">
    <select :aria-label="t('Добавить мод')" value="" @change="addRule(g,$event.target.value);$event.target.value=''"><option value="" disabled>{{t('Добавить мод')}}</option><option v-for="m in mods.filter(m=>m.label.toLowerCase().includes(g.query.toLowerCase())&&!g.rules.some(r=>r.label===m.label))" :key="m.label">{{m.label}}</option></select>
-  </section></div>
+  </template></section></div>
  <div v-if="item" class="tools"><Logical :filter="more" text="more"/></div>
  <input v-if="!more.disabled" class="search" v-model="modQuery" :placeholder="t('Найти мод')">
  <div v-for="m in visibleMods" :key="m.label" class="mod" :class="{on:m.axes.some(a=>!a.disabled)}">
@@ -183,7 +182,7 @@ export default {methods:{windowHide(){window.oath.control('hide')},windowClose()
 .quote-summary .priceband{margin:4px 0 0;padding:5px 0 0;border:0;border-top:1px solid #ffffff20}
 </style><style scoped>
 .shell>.listings{flex:0 1 clamp(160px,33vh,265px);min-height:min(160px,35vh);padding:0 16px 8px;overflow:auto;scrollbar-gutter:stable;border-top:1px solid #435467;background:#18212b}
-.itembar .pickerBtn{display:inline-grid;place-items:center;box-sizing:border-box;flex:0 0 30px;width:30px;height:30px;padding:0;line-height:1}.pickerBtn svg{display:block;width:17px;height:17px}.stat-builder{margin:6px 0}.addgroup{color:#b4dfd4}.statgroup{display:grid;gap:7px;margin-top:6px;padding:10px;border:1px solid #3a515d;border-radius:6px;background:#1d2833}.statgroup header,.statbounds,.statrule{display:flex;align-items:center;gap:6px}.statgroup header b,.statrule span{flex:1}.statgroup small{color:#b4c5cd}.statgroup select,.statgroup input{min-width:0;max-width:100%}.statbounds input{width:54px}.statrule{border-top:1px solid #35434e;padding-top:5px}.statgroup>select{width:100%}
+.itembar .pickerBtn{display:inline-grid;place-items:center;box-sizing:border-box;flex:0 0 30px;width:30px;height:30px;padding:0;line-height:1}.pickerBtn svg{display:block;width:17px;height:17px}.stat-builder{margin:6px 0}.addgroup{color:#b4dfd4}.statgroup{display:grid;gap:7px;margin-top:6px;padding:10px;border:1px solid #3a515d;border-radius:6px;background:#1d2833}.statgroup header,.statbounds,.statrule{display:flex;align-items:center;gap:6px}.statgroup .foldgroup{flex:1;text-align:left}.statrule span{flex:1;min-width:0;overflow-wrap:anywhere}.statgroup{min-width:0}.statgroup header select{max-width:42%}.statrule{flex-wrap:wrap}.statbounds{flex-shrink:0}.statgroup small{color:#b4c5cd}.statgroup select,.statgroup input{min-width:0;max-width:100%}.statbounds input{width:54px}.statrule{border-top:1px solid #35434e;padding-top:5px}.statgroup>select{width:100%}
 .listings .marketbar{margin:3px 0}
 .listings h2{margin:0 0 4px;padding-top:8px}
 .listings thead{position:sticky;top:0;z-index:1;background:#253241}

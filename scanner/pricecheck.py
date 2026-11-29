@@ -201,16 +201,26 @@ def foreground_game():
     user.GetWindowTextW(hwnd,s,len(s))
     return s.value.strip().casefold()=='broken oath'
 
+capture_binding='Ctrl+D'
+
 def hotkeys(events,stop):
     registered=False
     msg=wintypes.MSG()
     failure=False
+    last_key=None
     try:
         while not stop.wait(.035):
-            wanted=foreground_game()
+            key=capture_binding
+            if last_key!=key:
+                if registered:user.UnregisterHotKey(None,71);registered=False
+                last_key=key;failure=False
+            wanted=key and foreground_game()
             if wanted and not registered:
-                registered=bool(user.RegisterHotKey(None,71,0x4002,ord('D')))
-                if not registered and not failure: events.put(('status','Ctrl+D занят другим приложением.'))
+                parts=key.split('+')
+                vk=111+int(parts[-1][1:]) if parts[-1].startswith('F') and len(parts[-1])>1 else ord(parts[-1])
+                flags=sum({'Alt':1,'Ctrl':2,'Shift':4}[m] for m in parts[:-1])
+                registered=bool(user.RegisterHotKey(None,71,0x4000|flags,vk))
+                if not registered and not failure: events.put(('status',f'{key} занят другим приложением.'))
                 failure=not registered
             if registered and not wanted:
                 user.UnregisterHotKey(None,71);registered=False
