@@ -45,3 +45,10 @@ footer{flex:none;padding:6px 12px;display:flex;align-items:center;justify-conten
 @media(prefers-reduced-motion:no-preference){.mod,.check i,button{transition:background-color .14s,color .14s}.portrait img{animation:enter .18s ease-out}@keyframes enter{from{opacity:.4;transform:translateY(2px)}to{opacity:1;transform:none}}}
 .scope{display:flex;gap:3px;margin-bottom:10px;padding:3px;border:1px solid var(--edge);border-radius:7px}.scope button{flex:1;padding:4px;border-radius:4px;color:var(--muted)}.scope button[aria-pressed=true]{background:var(--edge);color:#fff}
 .priceband{padding-block:5px}.priceband summary{font-size:12px;color:var(--muted);cursor:pointer}.priceband[open]{padding-bottom:10px}
+.stats>div{grid-template-columns:minmax(0,1.65fr) repeat(4,minmax(0,.67fr))}
+.startingprice,.levelrange{display:flex;align-items:center;gap:7px}
+.startingprice{padding:9px 16px 0;color:#ecd59d}.startingprice strong{font-size:20px}.startingprice img{width:24px;height:24px}
+.levelrange{clear:both;padding:5px 0 9px;font-size:12px;color:var(--muted)}.levelrange input{width:58px;padding:3px 6px;background:var(--surface);border:1px solid var(--edge);border-radius:5px}
+.coinmenu{position:relative;font-size:13px}.coinmenu summary{cursor:pointer;border:1px solid var(--edge);border-radius:6px;padding:4px 9px;background:var(--surface)}
+.coinmenu>div{position:absolute;z-index:2;min-width:150px;max-height:160px;overflow:auto;padding:4px;background:#232a36;border:1px solid var(--edge);border-radius:6px}
+.coinmenu button{display:flex;align-items:center;gap:4px;width:100%;text-align:left;padding:4px 6px}.coinmenu button:hover,.coinmenu button:focus{background:#364153}

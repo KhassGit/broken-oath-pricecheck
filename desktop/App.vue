@@ -17,10 +17,12 @@ const artFile=computed(()=>{
 })
 const artUrl=computed(()=>artFile.value?'https://builder.lilshrimper.dev/ic/'+encodeURIComponent(artFile.value)+'.webp':'')
 const coinNames={gold:'Gold',ember:'Ember',oathsteel:'Oathsteel',rune:'Glyph Shard',core_ember:'Core Ember',gloomsilver:'Gloomsilver',rivenstone:'Rivenstone'}
-function coinName(id){return coinNames[id]||id.replaceAll('_',' ')}
-function coinIcon(id){return ['gold','ember','oathsteel','rivenstone'].includes(id)?'./currency/'+id+'.png':''}
+function coinName(id){return coinNames[id]||id.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase())}
+function coinIcon(id){return ['bog_amber', 'cog', 'core_ember', 'deepstone', 'ember', 'forgeheart', 'frost_iron', 'gloomsilver', 'gold', 'heartwood', 'oathcinder', 'oathshard', 'oathsteel', 'rivenstone', 'rivet', 'rune', 'sunstone', 'whetstone'].includes(id)?'./currency/'+id+'.png':''}
 const updateState=ref({message:'Проверить GitHub',action:'check'})
 function updateApp(){window.oath.control(updateState.value.action)}
+const levelMin=ref(''),levelMax=ref(''),currencyMenu=ref(null)
+function chooseCurrency(id){currency.value=id;currencyMenu.value.open=false}
 const searchRarity=ref(''), exactUnique=ref(false)
 function setExact(value){exactUnique.value=value;currency.value=''}
 let saved
@@ -55,7 +57,7 @@ function receive(data){
    return {label,ids,vals,axes:old?.axes||Array.from({length:count},(_,i)=>({value:vals[i]??0,max:undefined,disabled:true}))}
  })
  if(!data.background){
-  exactUnique.value=Boolean(data.uid)
+  levelMin.value='';levelMax.value='';exactUnique.value=Boolean(data.uid)
   searchRarity.value=data.uid||(data.source==='ocr'&&['Magic','Rare'].includes(data.rarity))?'':data.rarity||'';failedArt.value='';more.disabled=data.source==='ocr';modQuery.value='';currency.value=''
   lookup.value='';showPicker.value=false;status.value=''
  }
@@ -64,7 +66,7 @@ const visibleMods=computed(()=>mods.value.filter(m=>
  (modQuery.value?m.label.toLowerCase().includes(modQuery.value.toLowerCase()):!more.disabled||m.vals.length||m.axes.some(a=>!a.disabled)))
  .sort((a,b)=>Number(!!b.vals.length)-Number(!!a.vals.length)||Number(stars.value.has(b.label))-Number(stars.value.has(a.label))||a.label.localeCompare(b.label)))
 const selected=computed(()=>mods.value.filter(m=>m.axes.some(a=>!a.disabled)))
-const hits=computed(()=>(item.value?.rows||[]).filter(r=>(exactUnique.value?r[1]===item.value.uid:!searchRarity.value||r[2]===searchRarity.value)&&selected.value.every(m=>
+const hits=computed(()=>(item.value?.rows||[]).filter(r=>(levelMin.value===''||r[6]>=levelMin.value)&&(levelMax.value===''||r[6]<=levelMax.value)&&(exactUnique.value?r[1]===item.value.uid:!searchRarity.value||r[2]===searchRarity.value)&&selected.value.every(m=>
  m.ids.some(id=>r[3][id]&&m.axes.every((axis,i)=>axis.disabled||((axis.value==null||r[3][id][i]>=axis.value)&&(axis.max==null||r[3][id][i]<=axis.max)))))))
 const coins=computed(()=>[...new Set(hits.value.flatMap(r=>Object.keys(r[4])))].sort())
 const priceGroup=r=>Object.keys(r[4]).sort().join('+')
@@ -96,12 +98,13 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
 <main class="shell">
  <header class="aw-titlebar"><img src="/tray.png" width="18" height="18" alt="Oath Pricecheck"><strong>Oath Pricecheck</strong><span class="realm">SC Trade</span><button class="aw-close" title="Закрыть" @click="windowClose">✕</button></header>
  <div class="itembar" :class="item?.rarity?.toLowerCase()"><div v-if="item" class="portrait"><img v-if="artUrl && failedArt!==artUrl" :src="artUrl" :alt="item.title" referrerpolicy="no-referrer" @error="failedArt=artUrl"><img v-else src="/tray.png" alt=""></div><div class="identity filter-name"><h1>{{ item?.title || 'Проверка цены' }}</h1><span>{{ item ? [item.rarity,currentBase,item.ilvl ? "ilvl "+item.ilvl : "",item.uid?.endsWith('_primal')?'Primal':''].filter(Boolean).join(' · ') : 'Наведи на предмет в Broken Oath и нажми Ctrl+D' }}</span></div><button class="pickerBtn" title="Выбрать предмет" aria-label="Выбрать предмет" @click="showPicker=!showPicker">⌕</button></div>
- <div class="scrollbody"><details v-if="groups.length" :key="item" class="priceband"><summary>Диапазоны цен по валютам</summary><div class="stats"><div class="sthead"><span>Валюта</span><span>Мин.</span><span>Медиана</span><span>Макс.</span></div><div v-for="g in groups" :key="g.c"><b><img v-if="coinIcon(g.c)" class="coin" :src="coinIcon(g.c)" alt="">{{coinName(g.c)}}</b><span>{{fmt(g.min)}}</span><strong>{{fmt(g.mid)}}</strong><span>{{fmt(g.max)}}</span></div></div></details>
+ <div class="scrollbody"><div class="startingprice" v-if="display.length && Object.keys(display[0][4]).length===1"><small>Цена от</small><strong>{{fmt(Object.values(display[0][4])[0]/display[0][7])}}</strong><img v-if="coinIcon(Object.keys(display[0][4])[0])" :src="coinIcon(Object.keys(display[0][4])[0])" alt="">{{coinName(Object.keys(display[0][4])[0])}} <small>/ шт.</small></div><details v-if="groups.length" :key="item" class="priceband"><summary>Диапазоны цен по валютам</summary><div class="stats"><div class="sthead"><span>Валюта</span><span>Лотов</span><span>Мин.</span><span>Медиана</span><span>Макс.</span></div><div v-for="g in groups" :key="g.c"><b><img v-if="coinIcon(g.c)" class="coin" :src="coinIcon(g.c)" alt="">{{coinName(g.c)}}</b><span>{{g.n}}</span><span>{{fmt(g.min)}}</span><strong>{{fmt(g.mid)}}</strong><span>{{fmt(g.max)}}</span></div></div></details>
  <div v-if="showPicker" class="picker"><div><input v-model="lookup" placeholder="Название, база или ID предмета" aria-label="Поиск предмета"><select v-model="rarity"><option value="">Любая редкость</option><option v-for="r in ['Normal','Magic','Rare','Unique']">{{r}}</option></select></div>
  <ul v-if="lookup"><li v-for="c in choices" :key="c.uid+'|'+c.base"><button @click="pick(c)">{{c.name}} <small>{{c.uid||c.base}}</small></button></li><li v-if="!choices.length">Совпадений нет</li></ul></div>
  <p v-if="status" class="status">{{status}}</p>
  <div class="columns">
  <section v-if="item" class="left"><div v-if="item.uid" class="scope" aria-label="Область поиска"><button :aria-pressed="exactUnique" @click="setExact(true)">Этот уник</button><button :aria-pressed="!exactUnique" @click="setExact(false)">По базе · {{currentBase}}</button></div><label v-if="!exactUnique">Редкость <select v-model="searchRarity" @change="currency=''"><option value="">Любая редкость</option><option v-for="r in ['Normal','Magic','Rare','Unique']">{{r}}</option></select></label><h2>Модификаторы <small v-if="selected.length">{{selected.length}} выбрано</small></h2>
+ <div class="levelrange"><span>Item level</span><input type="number" min="1" v-model="levelMin" placeholder="От" aria-label="Минимальный item level"><span>–</span><input type="number" min="1" v-model="levelMax" placeholder="До" aria-label="Максимальный item level"></div>
  <div v-if="item?.implicit.length" class="implicit"><b>IMPLICIT</b> {{item.implicit.join(' · ')}}</div>
  <div v-if="item" class="tools"><Logical :filter="more" text="more"/></div>
  <input v-if="!more.disabled" class="search" v-model="modQuery" placeholder="Найти мод">
@@ -112,7 +115,7 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
  </div><p v-if="item && !visibleMods.length" class="empty">Нет распознанных строк для фильтрации. Можно выбрать мод вручную.</p>
  </section>
  <section v-if="item" class="listings"><h2 aria-live="polite">Предложения <span>{{display.length}}</span><small v-if="selected.length">По выбранным модам · {{selected.length}}</small></h2>
- <div class="marketbar"><select v-model="currency"><option value="">Все валюты</option><option v-for="c in coins" :value="c">{{coinName(c)}}</option></select><small>Продавцов {{countSeller}}</small></div>
+ <div class="marketbar"><details class="coinmenu" ref="currencyMenu" @keydown.esc.stop="currencyMenu.open=false" @focusout="e=>{if(!e.currentTarget.contains(e.relatedTarget))currencyMenu.open=false}"><summary><img v-if="coinIcon(currency)" class="coin" :src="coinIcon(currency)" alt="">{{currency?coinName(currency):'Все валюты'}}</summary><div><button v-for="id in ['',...coins]" :key="id" @click="chooseCurrency(id)"><img v-if="coinIcon(id)" class="coin" :src="coinIcon(id)" alt="">{{id?coinName(id):'Все валюты'}}</button></div></details><small>Продавцов {{countSeller}}</small></div>
 
  <small v-if="display.length">1 Rivenstone = 60 Gloomsilver</small><table class="table-stripped" v-if="display.length"><thead><tr><th class="aw-heading"><div>Цена за шт. ↑</div></th><th>Продавец</th><th>ilvl</th></tr></thead><tbody><tr v-for="(r,i) in display.slice(0,250)" :key="i"><td><template v-for="([c,n],j) in Object.entries(r[4])" :key="c"><span v-if="j"> + </span><b>{{fmt(n/r[7])}}</b> <img v-if="coinIcon(c)" class="coin" :src="coinIcon(c)" alt="">{{coinName(c)}}</template><small v-if="r[4].rivenstone && Number.isFinite(silver(r))"> ≈ {{fmt(silver(r))}} Gloomsilver</small></td><td>{{r[5]}}</td><td>{{r[6]}}</td></tr></tbody></table>
  <p v-if="item && !display.length" class="empty">В полученном снимке нет совпадений. <span v-if="catalog.capped">API ограничил выдачу. На рынке могут быть другие лоты.</span></p>

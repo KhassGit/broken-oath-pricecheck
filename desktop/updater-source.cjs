@@ -1,24 +1,44 @@
-const {autoUpdater:u}=require('electron-updater')
-exports.setup=(send,version)=>{
- let state,busy=false
- const set=(message,action='')=>{state={kind:'update',message,action};send(state)}
- u.autoDownload=false
- u.autoInstallOnAppQuit=false
- u.on('checking-for-update',()=>set('Проверяю GitHub…'))
- u.on('update-not-available',()=>set('v'+version+' · актуально','check'))
- u.on('update-available',i=>set('Скачать v'+i.version,'download'))
- u.on('download-progress',p=>set('Загрузка '+Math.floor(p.percent)+'%'))
- u.on('update-downloaded',()=>set('Установить и перезапустить','install'))
- u.on('error',()=>set('Повторить проверку GitHub','check'))
- async function run(action){
-  if(action==='state'){if(state)send(state);else await run('check');return}
-  if(busy||(state&&action!==state.action))return
-  busy=true
-  try{
-   if(action==='check')await u.checkForUpdates()
-   if(action==='download')await u.downloadUpdate()
-   if(action==='install')u.quitAndInstall(true,true)
-  }catch{set('Повторить проверку GitHub','check')}finally{busy=false}
- }
- return run
+const { autoUpdater } = require('electron-updater')
+
+exports.setup = (send, version) => {
+  let state
+  let checking = false
+  let installing = false
+  const report = (message, action = '') => {
+    state = { kind: 'update', message, action }
+    send(state)
+  }
+
+  autoUpdater.autoDownload = true
+  autoUpdater.autoInstallOnAppQuit = true
+  autoUpdater.on('checking-for-update', () => report('Проверяю GitHub…'))
+  autoUpdater.on('update-not-available', () => report('v' + version + ' · актуально', 'check'))
+  autoUpdater.on('update-available', info => report('Загрузка v' + info.version))
+  autoUpdater.on('download-progress', progress => report('Обновление · ' + Math.floor(progress.percent) + '%'))
+  autoUpdater.on('error', () => report('Повторить проверку GitHub', 'check'))
+  autoUpdater.on('update-downloaded', () => {
+    if (installing) return
+    installing = true
+    report('Установка и перезапуск…')
+    autoUpdater.quitAndInstall(true, true)
+  })
+
+  async function check() {
+    if (checking || installing) return
+    checking = true
+    try {
+      const result = await autoUpdater.checkForUpdates()
+      await result?.downloadPromise
+    } catch {
+      report('Повторить проверку GitHub', 'check')
+    } finally {
+      checking = false
+    }
+  }
+  setInterval(check, 5 * 60 * 1000).unref()
+  check()
+  return action => {
+    if (action === 'state' && state) send(state)
+    if (action === 'check') check()
+  }
 }

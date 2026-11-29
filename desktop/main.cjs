@@ -61,7 +61,9 @@ else {
         const bounds=screen.getDisplayNearestPoint(cursor).workArea
         const [w,h]=win.getSize()
         const clamp=(v,min,max)=>Math.max(min,Math.min(v,max))
-        win.setPosition(clamp(cursor.x,bounds.x,bounds.x+bounds.width-w),clamp(cursor.y,bounds.y,bounds.y+bounds.height-h))
+        const centerX=bounds.x+(bounds.width-w)/2, centerY=bounds.y+(bounds.height-h)/2
+        const towardCenter=(pointer,center)=>Math.round(center+0.3*(pointer-center))
+        win.setPosition(clamp(towardCenter(cursor.x-w/2,centerX),bounds.x,bounds.x+bounds.width-w),clamp(towardCenter(cursor.y-h/2,centerY),bounds.y,bounds.y+bounds.height-h))
         win.setAlwaysOnTop(true,'screen-saver')
         win.show();win.focus()
       }
