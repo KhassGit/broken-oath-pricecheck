@@ -92,9 +92,12 @@ def exchange_rates(rows):
     silver = 'gloomsilver'
     direct = defaultdict(list)
     basket = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
+    usage = defaultdict(int)
     currencies = set()
     for base, _, _, _, prices, seller, _, count, *_ in rows:
         currencies.update(prices)
+        for currency in prices:
+            usage[currency] += 1
         if len(prices) != 1 or count <= 0:
             continue
         coin, amount = next(iter(prices.items()))
@@ -139,7 +142,7 @@ def exchange_rates(rows):
                         quotes[seller].append(value)
                     rate, source = median(median(v) for v in quotes.values()), side
                     break
-        data.update(rate=rate, source=source)
+        data.update(rate=rate, source=source, usage=usage[coin])
         result[coin] = data
     return result
 

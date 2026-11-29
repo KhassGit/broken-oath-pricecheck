@@ -25,6 +25,9 @@ for(const line of `
 Товаров|Goods|商品数|상품 수
 Курс прайсчека|Price-check rate|估价汇率|가격 확인 환율
 Двусторонний обмен|Two-sided exchange|双边兑换|양방향 환전
+По рынку|Market estimate|市场估算|시장 추정
+Показать валюты без котировок|Show currencies without quotes|显示暂无报价的货币|시세 없는 화폐 표시
+Лотов с ценой в валюте|Listings priced in currency|以此货币标价的挂单|이 화폐로 표시된 매물
 Вызывает|Triggers|触发|발동
 База поиска|Search base|搜索底材|검색 베이스
 Любая база|Any base|任意底材|모든 베이스
