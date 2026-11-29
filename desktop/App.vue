@@ -80,7 +80,7 @@ const groups=computed(()=>{
  }
  return Object.entries(g).sort((a,b)=>b[1].length-a[1].length).map(([c,a])=>{
   a.sort((i,j)=>i-j);const i=Math.floor(a.length/2)
-  return {c,min:a[0],mid:a.length%2?a[i]:(a[i-1]+a[i])/2,n:a.length}
+  return {c,min:a[0],max:a[a.length-1],mid:a.length%2?a[i]:(a[i-1]+a[i])/2,n:a.length}
  })
 })
 const countSeller=computed(()=>new Set(display.value.map(r=>r[5])).size)
@@ -92,6 +92,7 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
 <main class="shell">
  <header><div class="brand"><span class="diamond">◈</span> Oath Pricecheck</div><span class="league">SC Trade</span><div class="window-actions"><button title="Скрыть · Esc" @click="windowHide">−</button><button title="Закрыть" @click="windowClose">×</button></div></header>
  <div class="itembar" :class="item?.rarity?.toLowerCase()"><div v-if="item" class="portrait"><img v-if="artUrl && failedArt!==artUrl" :src="artUrl" :alt="item.title" referrerpolicy="no-referrer" @error="failedArt=artUrl"><small v-else>Нет арта</small></div><div class="identity"><h1>{{ item?.title || 'Проверка цены' }}</h1><span>{{ item ? [item.rarity,currentBase,item.ilvl ? "ilvl "+item.ilvl : "",item.uid?.endsWith('_primal')?'Primal':''].filter(Boolean).join(' · ') : 'Наведи на предмет в Broken Oath и нажми Ctrl+D' }}</span></div><button class="pickerBtn" title="Выбрать предмет" aria-label="Выбрать предмет" @click="showPicker=!showPicker">⌕</button></div>
+ <div v-if="groups.length" class="priceband"><strong>Цены за единицу</strong><div class="stats"><div class="sthead"><span>Валюта</span><span>Мин.</span><span>Медиана</span><span>Макс.</span></div><div v-for="g in groups" :key="g.c"><b><img v-if="coinIcon(g.c)" class="coin" :src="coinIcon(g.c)" alt=""><i v-else class="token">{{g.c.slice(0,1).toUpperCase()}}</i>{{coinName(g.c)}}</b><span>{{fmt(g.min)}}</span><strong>{{fmt(g.mid)}}</strong><span>{{fmt(g.max)}}</span></div></div></div>
  <div v-if="showPicker" class="picker"><div><input v-model="lookup" placeholder="Название, база или ID предмета" aria-label="Поиск предмета"><select v-model="rarity"><option value="">Любая редкость</option><option v-for="r in ['Normal','Magic','Rare','Unique']">{{r}}</option></select></div>
  <ul v-if="lookup"><li v-for="c in choices" :key="c.uid+'|'+c.base"><button @click="pick(c)">{{c.name}} <small>{{c.uid||c.base}}</small></button></li><li v-if="!choices.length">Совпадений нет</li></ul></div>
  <p v-if="status" class="status">{{status}}</p>
@@ -111,7 +112,7 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
  <div v-if="searchRun" :key="searchRun" class="receipt" role="status"><strong>✓ Поиск выполнен · {{hits.length}} лотов</strong><div>{{item.uid ? item.title : currentBase}}</div><div v-for="m in applied" :key="m.label">{{m.label}} · {{m.axes.filter(a=>!a.disabled).map(a=>a.value+'–'+(a.max??'∞')).join(', ')}}</div></div>
  <h2>Предложения <span>{{display.length}}</span><small v-if="JSON.stringify(selected)!==JSON.stringify(applied)">Фильтры изменены · нажми «Найти»</small></h2>
  <div class="marketbar"><select v-model="currency"><option value="">Все валюты</option><option v-for="c in coins" :value="c">{{coinName(c)}}</option></select><small>Продавцов {{countSeller}}</small></div>
- <details v-if="groups.length"><summary>Диапазон цен по валютам</summary><div class="stats"><div class="sthead"><span>Валюта</span><span>От</span><span>Медиана</span></div><div v-for="g in groups" :key="g.c"><b><img v-if="coinIcon(g.c)" class="coin" :src="coinIcon(g.c)" alt=""><i v-else class="token">{{g.c.slice(0,1).toUpperCase()}}</i>{{coinName(g.c)}}</b><span>{{fmt(g.min)}}</span><strong>{{fmt(g.mid)}}</strong></div></div></details>
+
  <table v-if="display.length"><thead><tr><th>Цена за шт.</th><th>Продавец</th><th>ilvl</th></tr></thead><tbody><tr v-for="(r,i) in display.slice(0,250)" :key="i"><td><template v-for="([c,n],j) in Object.entries(r[4])" :key="c"><span v-if="j"> + </span><b>{{fmt(n/r[7])}}</b> <img v-if="coinIcon(c)" class="coin" :src="coinIcon(c)" alt=""><i v-else class="token" :title="coinName(c)">{{c.slice(0,1).toUpperCase()}}</i>{{coinName(c)}}</template></td><td>{{r[5]}}</td><td>{{r[6]}}</td></tr></tbody></table>
  <p v-if="item && !display.length" class="empty">Лотов по выбранным условиям нет.</p>
  </section></div>
