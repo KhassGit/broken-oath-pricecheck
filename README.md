@@ -47,3 +47,7 @@ The price card shows the first sorted offer, its currency and seller. Use the sm
 ![Saved search filtered by modifier and equipment category](docs/favorites.png)
 
 For an in-game example of a modifier threshold, see [finding curse effect on the Sales Board](docs/item-search.md#curse-effect-example).
+
+Dropdowns in Price Check, Favorites, Market, Ladder and Settings filter as you type. Base choices include the item class and required attributes from the game catalog, such as **Helmet INT/STR**. You can search these labels too.
+
+![Filtering item bases by helmet type and attributes](docs/base-search.png)

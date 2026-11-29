@@ -25,6 +25,7 @@ def item_dir():
     return next((p for p in paths if (p/'item_bases.json').exists()),None)
 
 BASE_TAGS={}
+BASE_HINTS={}
 BASE_IMPLICITS={}
 AFFIX_DEFS={}
 
@@ -61,6 +62,9 @@ def load():
         return ' '.join(re.sub(r'(?<![\w.])-?\d+\.\d{4,}',lambda n:display_number(float(n[0])),text).split())
     for b in read('item_bases').get('bases',[]):
         bases[b['Id'].lower()]=b['Name']
+        kind=b.get('TypeName') or b.get('Class') or b.get('Slot','')
+        stats='/'.join(stat.upper() for stat in ('Int','Str','Dex') if b.get('Req'+stat,0)>0)
+        BASE_HINTS[b['Id'].lower()]=' '.join(filter(None,('Helmet' if kind=='Helm' else kind,stats)))
         BASE_IMPLICITS[b['Id'].lower()]=[
             render_mod(describe(m),m.get('Value',0),m.get('Value2',0))
             for m in b.get('Implicits',[])]
