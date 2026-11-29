@@ -42,7 +42,7 @@ Use the star beside an item or manual search to save its filters. The title-bar 
 
 Favorites show item artwork. Search by item name, base or modifier, or choose a category to narrow your saved searches.
 
-The price card shows the first sorted offer, its currency and seller. Expand price ranges to view the median, trend and listing counts.
+The price card shows the first sorted offer, its currency and seller. Use the small price ranges link to view the median, trend and listing counts. The sliders button under Modifiers opens search options.
 
 ![Saved search filtered by modifier and equipment category](docs/favorites.png)
 

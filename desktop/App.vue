@@ -261,7 +261,7 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
  <p v-if="status && !gamePreview" class="status">{{message(status)}}</p>
  <div class="columns">
  <section v-if="item" class="left" ref="filterSection" tabindex="-1"><div v-if="item.uid" class="scope" :aria-label="t('Область поиска')"><button :aria-pressed="exactUnique" @click="setExact(true)">{{t('Этот уник')}}</button><button :aria-pressed="!exactUnique" @click="setExact(false)">{{t('По базе')}} · {{currentBase}}</button></div><label v-if="!exactUnique">{{t('Редкость')}} <select v-model="searchRarity" @change="currency=''"><option value="">{{t('Любая редкость')}}</option><option v-for="r in ['Normal','Magic','Rare','Unique']" :value="r">{{t(r)}}</option></select></label><h2>{{t('Модификаторы')}} <small v-if="selected.length">{{selected.length}} {{t('выбрано')}}</small></h2>
- <details class="advanced-search" :key="item.base+'|'+item.uid" :open="item.source==='trade'"><summary>{{t('Параметры поиска')}} <b v-if="advancedCount">{{advancedCount}}</b></summary><div class="levelrange"><label>{{t('База поиска')}} <select :value="searchBase" style="max-width:230px" @change="changeBase($event.target.value)"><option value="">{{t('Любая база')}}</option><option v-for="[id,name] in baseChoices" :value="id" :key="id">{{name}}</option></select></label></div>
+ <details class="advanced-search" :key="item.base+'|'+item.uid" :open="item.source==='trade'"><summary><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h5m4 0h7M2 14h9m4 0h3"/><circle cx="9" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>{{t('Параметры поиска')}} <b v-if="advancedCount">{{advancedCount}}</b></summary><div class="levelrange"><label>{{t('База поиска')}} <select :value="searchBase" style="max-width:230px" @change="changeBase($event.target.value)"><option value="">{{t('Любая база')}}</option><option v-for="[id,name] in baseChoices" :value="id" :key="id">{{name}}</option></select></label></div>
  <div class="levelrange"><span>{{t('Item level')}}</span><input type="number" min="1" v-model="levelMin" :placeholder="t('От')" :aria-label="t('Минимальный item level')"><span>–</span><input type="number" min="1" v-model="levelMax" :placeholder="t('До')" :aria-label="t('Максимальный item level')"></div>
  <details class="craftslots">
   <summary><span class="disclosure" aria-hidden="true">›</span>{{t('Свободные аффиксы')}}<b v-if="emptyNeeds.some(n=>Number(n)>0)">{{emptyNeeds.filter(n=>Number(n)>0).length}}</b></summary>
@@ -373,4 +373,14 @@ export default {methods:{windowHide(){window.oath.control('hide')},windowClose()
 .listings .table-stripped tbody td{padding:4px 7px;border-bottom:0;line-height:1.2}
 .listings .table-stripped tbody tr:hover{background:#384657}
 .listings .table-stripped tbody td:last-child{color:#afc5d9}
+.shell .advanced-search>summary{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #435a64;border-radius:5px;background:#22313b;color:#dae9ed;font-weight:600;cursor:pointer;list-style:none}
+.shell .advanced-search>summary svg{width:16px;height:16px;color:#a5d8c6}
+.shell .advanced-search>summary::after{content:'';margin-left:auto;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.shell .advanced-search[open]>summary::after{transform:rotate(225deg)}
+.shell .advanced-search>summary:hover{background:#2b3d47}
+.shell .priceband>summary{display:inline-flex;align-items:center;gap:5px;color:#a9b6c5;font-size:11px;font-weight:400;cursor:pointer;list-style:none}
+.shell .priceband>summary::after{content:'+';color:#adbac9}.shell .priceband[open]>summary::after{content:'−'}
+.shell .priceband>summary:hover{text-decoration:underline}
+.shell .advanced-search>summary::-webkit-details-marker,.shell .priceband>summary::-webkit-details-marker{display:none}
+.shell .advanced-search>summary:focus-visible,.shell .priceband>summary:focus-visible{outline:2px solid #99d4c3;outline-offset:2px}
 </style>

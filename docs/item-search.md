@@ -35,3 +35,5 @@ For increased effect of your Vows, the preview uses the observed Sales Board abb
 For increased effect of your Curses, use the observed abbreviation Curs. The query **Curs 30+** returned a Dreadcrown with 35% increased effect of your Curses in the example below.
 
 ![Sales Board results for Curs 30+ showing a 35% Dreadcrown](curse-search.png)
+
+In price check, the sliders button opens search options. The smaller link under the price opens currency statistics.
