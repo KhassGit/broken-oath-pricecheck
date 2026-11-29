@@ -52,3 +52,4 @@ footer{flex:none;padding:6px 12px;display:flex;align-items:center;justify-conten
 .coinmenu{position:relative;font-size:13px}.coinmenu summary{cursor:pointer;border:1px solid var(--edge);border-radius:6px;padding:4px 9px;background:var(--surface)}
 .coinmenu>div{position:absolute;z-index:2;min-width:150px;max-height:160px;overflow:auto;padding:4px;background:#232a36;border:1px solid var(--edge);border-radius:6px}
 .coinmenu button{display:flex;align-items:center;gap:4px;width:100%;text-align:left;padding:4px 6px}.coinmenu button:hover,.coinmenu button:focus{background:#364153}
+.aw-titlebar .openmarket{margin-left:auto;font-size:12px;color:#cbd8e8}.aw-titlebar .aw-close{margin-left:0}.aw-titlebar{position:relative;z-index:5}

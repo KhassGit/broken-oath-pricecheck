@@ -2,7 +2,7 @@ const { app, BrowserWindow, ipcMain, screen, Tray, Menu } = require('electron')
 const { spawn } = require('node:child_process')
 const readline = require('node:readline')
 const path = require('node:path')
-let tray, win, worker, latestCatalog, latestItem
+let marketWindow,tray, win, worker, latestCatalog, latestItem
 if (!app.requestSingleInstanceLock()) app.quit()
 else {
   app.on('second-instance', () => { if(win){ win.show(); win.focus() } })
@@ -15,14 +15,29 @@ else {
     win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
     win.webContents.on('will-navigate',event=>event.preventDefault())
     const showOverlay=()=>{win.show();win.focus()}
+    function openMarket(){
+      if(marketWindow&&!marketWindow.isDestroyed()){marketWindow.show();marketWindow.focus();return}
+      const area=screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea
+      const width=Math.min(1120,Math.floor(area.width*.88)),height=Math.min(760,Math.floor(area.height*.85))
+      marketWindow=new BrowserWindow({x:Math.round(area.x+(area.width-width)/2),y:Math.round(area.y+(area.height-height)/2),width,height,minWidth:550,minHeight:400,frame:false,fullscreenable:false,alwaysOnTop:true,backgroundColor:'#141923',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}})
+      marketWindow.webContents.setWindowOpenHandler(()=>({action:'deny'}))
+      marketWindow.webContents.on('will-navigate',event=>event.preventDefault())
+      marketWindow.on('closed',()=>marketWindow=null)
+      marketWindow.loadFile(path.join(__dirname,'dist/index.html'),{query:{economy:'1'}})
+    }
     tray=new Tray(path.join(__dirname,'dist/tray.png'))
     tray.setToolTip('Oath Pricecheck · Ctrl+D')
-    tray.setContextMenu(Menu.buildFromTemplate([
-      {label:'Открыть прайсчек',click:showOverlay},
-      {label:'Скрыть окно',click:()=>win.hide()},
-      {type:'separator'},
-      {label:'Выход',click:()=>app.quit()}
-    ]))
+    const trayLabels={
+      ru:['Открыть прайсчек','Рынок','Скрыть окно','Выход'],en:['Open price check','Market','Hide window','Quit'],
+      zh:['打开估价','市场','隐藏窗口','退出'],ko:['가격 확인 열기','시장','창 숨기기','종료']}
+    function setTray(language){
+      const labels=trayLabels[language]||trayLabels.ru
+      tray.setContextMenu(Menu.buildFromTemplate([
+        {label:labels[0],click:showOverlay},{label:labels[1],click:openMarket},
+        {label:labels[2],click:()=>win.hide()},{type:'separator'},{label:labels[3],click:()=>app.quit()}
+      ]))
+    }
+    setTray('ru')
     tray.on('click',showOverlay)
     win.on('blur',()=>{if(!app.isQuitting)win.hide()})
     win.once('ready-to-show',()=>win.show())
@@ -30,13 +45,16 @@ else {
       if(!win.isDestroyed())win.webContents.send('overlay-data',data)
     }
     const updates=require('./updater.cjs').setup(send,app.getVersion())
-    ipcMain.on('overlay-ready',()=>{
+    ipcMain.on('overlay-ready',event=>{
+      if(event.sender===marketWindow?.webContents){if(latestCatalog)event.sender.send('overlay-data',latestCatalog);return}
       updates('state')
       if(latestCatalog)send(latestCatalog)
       if(latestItem)send(latestItem)
     })
     ipcMain.on('overlay-control',(_,action)=>{
       if(['check','download','install'].includes(action))updates(action)
+      if(typeof action==='string'&&action.startsWith('lang-'))setTray(action.slice(5))
+      if(action==='market')openMarket()
       if(action==='hide')win.hide()
       if(action==='close')win.hide()
     })
@@ -52,7 +70,7 @@ else {
     worker.on('exit',()=>{if(!app.isQuitting)failed('Модуль распознавания остановился. Перезапусти оверлей.')})
     readline.createInterface({input:worker.stdout}).on('line',line=>{
       let data;try{data=JSON.parse(line)}catch{return}
-      if(data.kind==='catalog')latestCatalog=data
+      if(data.kind==='catalog'){latestCatalog=data;marketWindow?.webContents.send('overlay-data',data)}
       if(data.kind==='item')latestItem=data
       if(data.kind==='unreadable')latestItem=null
       send(data)

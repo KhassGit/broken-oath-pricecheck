@@ -2,6 +2,11 @@
 import {ref,shallowRef,computed,onMounted,reactive} from 'vue'
 import './vendor/installed-theme.css'
 import art from './art.json'
+import Settings from './Settings.vue'
+import {locale,t,message} from './locale'
+import {watch} from 'vue'
+watch(locale,()=>window.oath.control('lang-'+locale.value),{immediate:true})
+const openMarket=()=>window.oath.control('market')
 import Logical from './vendor/FilterBtnLogical.vue'
 import Numeric from './vendor/FilterBtnNumeric.vue'
 import ModifierText from './vendor/ItemModifierText.vue'
@@ -77,7 +82,7 @@ function silver(r){
 }
 const display=computed(()=>hits.value.filter(r=>!currency.value||r[4][currency.value]!=null).slice().sort((a,b)=>
  silver(a)-silver(b)||Number(!!a[4].rivenstone)-Number(!!b[4].rivenstone)||priceGroup(a).localeCompare(priceGroup(b))||Object.values(a[4])[0]/a[7]-Object.values(b[4])[0]/b[7]))
-const fmt=n=>Number(n.toFixed(2)).toLocaleString('ru')
+const fmt=n=>Number(n.toFixed(2)).toLocaleString(locale.value)
 const groups=computed(()=>{
  const g={}
  for(const r of display.value){
@@ -96,31 +101,31 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
 </script>
 <template>
 <main class="shell">
- <header class="aw-titlebar"><img src="/tray.png" width="18" height="18" alt="Oath Pricecheck"><strong>Oath Pricecheck</strong><span class="realm">SC Trade</span><button class="aw-close" title="Закрыть" @click="windowClose">✕</button></header>
- <div class="itembar" :class="item?.rarity?.toLowerCase()"><div v-if="item" class="portrait"><img v-if="artUrl && failedArt!==artUrl" :src="artUrl" :alt="item.title" referrerpolicy="no-referrer" @error="failedArt=artUrl"><img v-else src="/tray.png" alt=""></div><div class="identity filter-name"><h1>{{ item?.title || 'Проверка цены' }}</h1><span>{{ item ? [item.rarity,currentBase,item.ilvl ? "ilvl "+item.ilvl : "",item.uid?.endsWith('_primal')?'Primal':''].filter(Boolean).join(' · ') : 'Наведи на предмет в Broken Oath и нажми Ctrl+D' }}</span></div><button class="pickerBtn" title="Выбрать предмет" aria-label="Выбрать предмет" @click="showPicker=!showPicker">⌕</button></div>
- <div class="scrollbody"><div class="startingprice" v-if="display.length && Object.keys(display[0][4]).length===1"><small>Цена от</small><strong>{{fmt(Object.values(display[0][4])[0]/display[0][7])}}</strong><img v-if="coinIcon(Object.keys(display[0][4])[0])" :src="coinIcon(Object.keys(display[0][4])[0])" alt="">{{coinName(Object.keys(display[0][4])[0])}} <small>/ шт.</small></div><details v-if="groups.length" :key="item" class="priceband"><summary>Диапазоны цен по валютам</summary><div class="stats"><div class="sthead"><span>Валюта</span><span>Лотов</span><span>Мин.</span><span>Медиана</span><span>Макс.</span></div><div v-for="g in groups" :key="g.c"><b><img v-if="coinIcon(g.c)" class="coin" :src="coinIcon(g.c)" alt="">{{coinName(g.c)}}</b><span>{{g.n}}</span><span>{{fmt(g.min)}}</span><strong>{{fmt(g.mid)}}</strong><span>{{fmt(g.max)}}</span></div></div></details>
- <div v-if="showPicker" class="picker"><div><input v-model="lookup" placeholder="Название, база или ID предмета" aria-label="Поиск предмета"><select v-model="rarity"><option value="">Любая редкость</option><option v-for="r in ['Normal','Magic','Rare','Unique']">{{r}}</option></select></div>
- <ul v-if="lookup"><li v-for="c in choices" :key="c.uid+'|'+c.base"><button @click="pick(c)">{{c.name}} <small>{{c.uid||c.base}}</small></button></li><li v-if="!choices.length">Совпадений нет</li></ul></div>
- <p v-if="status" class="status">{{status}}</p>
+ <header class="aw-titlebar"><img src="/tray.png" width="18" height="18" alt="Oath Pricecheck"><strong>Oath Pricecheck</strong><span class="realm">SC Trade</span><button class="openmarket" @click="openMarket">{{t('Рынок')}}</button><Settings/><button class="aw-close" :title="t('Закрыть')" @click="windowClose">✕</button></header>
+ <div class="itembar" :class="item?.rarity?.toLowerCase()"><div v-if="item" class="portrait"><img v-if="artUrl && failedArt!==artUrl" :src="artUrl" :alt="item.title" referrerpolicy="no-referrer" @error="failedArt=artUrl"><img v-else src="/tray.png" alt=""></div><div class="identity filter-name"><h1>{{ item?.title || t('Проверка цены') }}</h1><span>{{ item ? [t(item.rarity),currentBase,item.ilvl ? "ilvl "+item.ilvl : "",item.uid?.endsWith('_primal')?'Primal':''].filter(Boolean).join(' · ') : t('Наведи на предмет в Broken Oath и нажми Ctrl+D') }}</span></div><button class="pickerBtn" :title="t('Выбрать предмет')" :aria-label="t('Выбрать предмет')" @click="showPicker=!showPicker">⌕</button></div>
+ <div class="scrollbody"><div class="startingprice" v-if="display.length && Object.keys(display[0][4]).length===1"><small>{{t('Цена от')}}</small><strong>{{fmt(Object.values(display[0][4])[0]/display[0][7])}}</strong><img v-if="coinIcon(Object.keys(display[0][4])[0])" :src="coinIcon(Object.keys(display[0][4])[0])" alt="">{{coinName(Object.keys(display[0][4])[0])}} <small>/ {{t('шт.')}}</small></div><details v-if="groups.length" :key="item" class="priceband"><summary>{{t('Диапазоны цен по валютам')}}</summary><div class="stats"><div class="sthead"><span>{{t('Валюта')}}</span><span>{{t('Лотов')}}</span><span>{{t('Мин.')}}</span><span>{{t('Медиана')}}</span><span>{{t('Макс.')}}</span></div><div v-for="g in groups" :key="g.c"><b><img v-if="coinIcon(g.c)" class="coin" :src="coinIcon(g.c)" alt="">{{coinName(g.c)}}</b><span>{{g.n}}</span><span>{{fmt(g.min)}}</span><strong>{{fmt(g.mid)}}</strong><span>{{fmt(g.max)}}</span></div></div></details>
+ <div v-if="showPicker" class="picker"><div><input v-model="lookup" :placeholder="t('Название, база или ID предмета')" :aria-label="t('Поиск предмета')"><select v-model="rarity"><option value="">{{t('Любая редкость')}}</option><option v-for="r in ['Normal','Magic','Rare','Unique']" :value="r">{{t(r)}}</option></select></div>
+ <ul v-if="lookup"><li v-for="c in choices" :key="c.uid+'|'+c.base"><button @click="pick(c)">{{c.name}} <small>{{c.uid||c.base}}</small></button></li><li v-if="!choices.length">{{t('Совпадений нет')}}</li></ul></div>
+ <p v-if="status" class="status">{{message(status)}}</p>
  <div class="columns">
- <section v-if="item" class="left"><div v-if="item.uid" class="scope" aria-label="Область поиска"><button :aria-pressed="exactUnique" @click="setExact(true)">Этот уник</button><button :aria-pressed="!exactUnique" @click="setExact(false)">По базе · {{currentBase}}</button></div><label v-if="!exactUnique">Редкость <select v-model="searchRarity" @change="currency=''"><option value="">Любая редкость</option><option v-for="r in ['Normal','Magic','Rare','Unique']">{{r}}</option></select></label><h2>Модификаторы <small v-if="selected.length">{{selected.length}} выбрано</small></h2>
- <div class="levelrange"><span>Item level</span><input type="number" min="1" v-model="levelMin" placeholder="От" aria-label="Минимальный item level"><span>–</span><input type="number" min="1" v-model="levelMax" placeholder="До" aria-label="Максимальный item level"></div>
- <div v-if="item?.implicit.length" class="implicit"><b>IMPLICIT</b> {{item.implicit.join(' · ')}}</div>
+ <section v-if="item" class="left"><div v-if="item.uid" class="scope" :aria-label="t('Область поиска')"><button :aria-pressed="exactUnique" @click="setExact(true)">{{t('Этот уник')}}</button><button :aria-pressed="!exactUnique" @click="setExact(false)">{{t('По базе')}} · {{currentBase}}</button></div><label v-if="!exactUnique">{{t('Редкость')}} <select v-model="searchRarity" @change="currency=''"><option value="">{{t('Любая редкость')}}</option><option v-for="r in ['Normal','Magic','Rare','Unique']" :value="r">{{t(r)}}</option></select></label><h2>{{t('Модификаторы')}} <small v-if="selected.length">{{selected.length}} {{t('выбрано')}}</small></h2>
+ <div class="levelrange"><span>{{t('Item level')}}</span><input type="number" min="1" v-model="levelMin" :placeholder="t('От')" :aria-label="t('Минимальный item level')"><span>–</span><input type="number" min="1" v-model="levelMax" :placeholder="t('До')" :aria-label="t('Максимальный item level')"></div>
+ <div v-if="item?.implicit.length" class="implicit"><b>{{t('IMPLICIT')}}</b> {{item.implicit.join(' · ')}}</div>
  <div v-if="item" class="tools"><Logical :filter="more" text="more"/></div>
- <input v-if="!more.disabled" class="search" v-model="modQuery" placeholder="Найти мод">
+ <input v-if="!more.disabled" class="search" v-model="modQuery" :placeholder="t('Найти мод')">
  <div v-for="m in visibleMods" :key="m.label" class="mod" :class="{on:m.axes.some(a=>!a.disabled)}">
  <button class="check" role="checkbox" :aria-checked="m.axes.some(a=>!a.disabled)" :aria-label="m.label" @click="toggle(m)"><i>{{m.axes.some(a=>!a.disabled)?'✓':''}}</i><span><ModifierText :text="m.label.replace(/\bX\b/g,'#').replace(/\bY\b/g,String(m.vals[1]??'Y'))" :roll="m.vals[0]"/></span></button>
- <button class="star" @click="star(m.label)" :title="stars.has(m.label)?'Из избранного':'В избранное'">{{stars.has(m.label)?'★':'☆'}}</button>
+ <button class="star" @click="star(m.label)" :title="stars.has(m.label)?t('Из избранного'):t('В избранное')">{{stars.has(m.label)?'★':'☆'}}</button>
  <div class="ranges"><Numeric v-for="(axis,i) in m.axes" :key="i" :filter="axis" :name="m.axes.length>1?String(i+1):''"/></div>
- </div><p v-if="item && !visibleMods.length" class="empty">Нет распознанных строк для фильтрации. Можно выбрать мод вручную.</p>
+ </div><p v-if="item && !visibleMods.length" class="empty">{{t('Нет распознанных строк для фильтрации. Можно выбрать мод вручную.')}}</p>
  </section>
- <section v-if="item" class="listings"><h2 aria-live="polite">Предложения <span>{{display.length}}</span><small v-if="selected.length">По выбранным модам · {{selected.length}}</small></h2>
- <div class="marketbar"><details class="coinmenu" ref="currencyMenu" @keydown.esc.stop="currencyMenu.open=false" @focusout="e=>{if(!e.currentTarget.contains(e.relatedTarget))currencyMenu.open=false}"><summary><img v-if="coinIcon(currency)" class="coin" :src="coinIcon(currency)" alt="">{{currency?coinName(currency):'Все валюты'}}</summary><div><button v-for="id in ['',...coins]" :key="id" @click="chooseCurrency(id)"><img v-if="coinIcon(id)" class="coin" :src="coinIcon(id)" alt="">{{id?coinName(id):'Все валюты'}}</button></div></details><small>Продавцов {{countSeller}}</small></div>
+ <section v-if="item" class="listings"><h2 aria-live="polite">{{t('Предложения')}} <span>{{display.length}}</span><small v-if="selected.length">{{t('По выбранным модам')}} · {{selected.length}}</small></h2>
+ <div class="marketbar"><details class="coinmenu" ref="currencyMenu" @keydown.esc.stop="currencyMenu.open=false" @focusout="e=>{if(!e.currentTarget.contains(e.relatedTarget))currencyMenu.open=false}"><summary><img v-if="coinIcon(currency)" class="coin" :src="coinIcon(currency)" alt="">{{currency?coinName(currency):t('Все валюты')}}</summary><div><button v-for="id in ['',...coins]" :key="id" @click="chooseCurrency(id)"><img v-if="coinIcon(id)" class="coin" :src="coinIcon(id)" alt="">{{id?coinName(id):t('Все валюты')}}</button></div></details><small>{{t('Продавцов')}} {{countSeller}}</small></div>
 
- <small v-if="display.length">1 Rivenstone = 60 Gloomsilver</small><table class="table-stripped" v-if="display.length"><thead><tr><th class="aw-heading"><div>Цена за шт. ↑</div></th><th>Продавец</th><th>ilvl</th></tr></thead><tbody><tr v-for="(r,i) in display.slice(0,250)" :key="i"><td><template v-for="([c,n],j) in Object.entries(r[4])" :key="c"><span v-if="j"> + </span><b>{{fmt(n/r[7])}}</b> <img v-if="coinIcon(c)" class="coin" :src="coinIcon(c)" alt="">{{coinName(c)}}</template><small v-if="r[4].rivenstone && Number.isFinite(silver(r))"> ≈ {{fmt(silver(r))}} Gloomsilver</small></td><td>{{r[5]}}</td><td>{{r[6]}}</td></tr></tbody></table>
- <p v-if="item && !display.length" class="empty">В полученном снимке нет совпадений. <span v-if="catalog.capped">API ограничил выдачу. На рынке могут быть другие лоты.</span></p>
+ <small v-if="display.length">1 Rivenstone = 60 Gloomsilver</small><table class="table-stripped" v-if="display.length"><thead><tr><th class="aw-heading"><div>{{t('Цена за шт.')}} ↑</div></th><th>{{t('Продавец')}}</th><th>ilvl</th></tr></thead><tbody><tr v-for="(r,i) in display.slice(0,250)" :key="i"><td><template v-for="([c,n],j) in Object.entries(r[4])" :key="c"><span v-if="j"> + </span><b>{{fmt(n/r[7])}}</b> <img v-if="coinIcon(c)" class="coin" :src="coinIcon(c)" alt="">{{coinName(c)}}</template><small v-if="r[4].rivenstone && Number.isFinite(silver(r))"> ≈ {{fmt(silver(r))}} Gloomsilver</small></td><td>{{r[5]}}</td><td>{{r[6]}}</td></tr></tbody></table>
+ <p v-if="item && !display.length" class="empty">{{t('В полученном снимке нет совпадений.')}} <span v-if="catalog.capped">API ограничил выдачу. На рынке могут быть другие лоты.</span></p>
  </section></div></div>
- <footer><span><b>●</b> {{catalog.count.toLocaleString('ru')}} лотов · {{catalog.date?.slice(11,16)||'…'}} UTC<span v-if="catalog.capped"> · лимит выдачи API</span></span><button :disabled="!updateState.action" @click="updateApp">{{updateState.message}}</button></footer>
+ <footer><span><b>●</b> {{catalog.count.toLocaleString(locale)}} {{t('лотов')}} · {{catalog.date?.slice(11,16)||'…'}} UTC<span v-if="catalog.capped"> · {{t('лимит выдачи API')}}</span></span><button :disabled="!updateState.action" @click="updateApp">{{message(updateState.message)}}</button></footer>
 </main>
 </template>
 <script>

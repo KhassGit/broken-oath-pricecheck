@@ -1,0 +1,111 @@
+import {ref,watch} from 'vue'
+export const languages={ru:'Русский',en:'English',zh:'简体中文',ko:'한국어'}
+export const locale=ref(localStorage.getItem('ui-language')||'ru')
+if(!languages[locale.value])locale.value='ru'
+window.addEventListener('storage',e=>{if(e.key==='ui-language'&&languages[e.newValue])locale.value=e.newValue})
+watch(locale,id=>{localStorage.setItem('ui-language',id);document.documentElement.lang=id},{immediate:true})
+const messages={}
+for(const line of `
+IMPLICIT|Implicit|固有词缀|고정 속성
+Item level|Item level|物品等级|아이템 레벨
+Минимальный item level|Minimum item level|最低物品等级|최소 아이템 레벨
+Максимальный item level|Maximum item level|最高物品等级|최대 아이템 레벨
+Область поиска|Search scope|搜索范围|검색 범위
+Normal|Normal|普通|일반
+Magic|Magic|魔法|마법
+Rare|Rare|稀有|희귀
+Unique|Unique|暗金|고유
+Ctrl+D занят другим приложением.|Ctrl+D is in use by another application.|Ctrl+D 已被其他程序占用。|다른 앱이 Ctrl+D를 사용 중입니다.
+Не удалось определить предмет. Выбери базу или уник вручную.|Item not recognized. Select a base or unique manually.|未识别物品，请手动选择基底或暗金。|아이템을 인식하지 못했습니다. 베이스나 고유 아이템을 선택하세요.
+Модуль распознавания остановился. Перезапусти оверлей.|Item recognition stopped. Restart the overlay.|识别已停止，请重新启动。|인식 모듈이 중지되었습니다. 오버레이를 재시작하세요.
+Ошибка обновления рынка|Market refresh failed|市场更新失败|시장 갱신 실패
+Не запустился модуль распознавания|Recognition failed to start|识别模块启动失败|인식 모듈 시작 실패
+Выгрузка сменилась во время загрузки. Повтори позже.|Market data changed during the download. Try again later.|下载期间市场数据已变化，请稍后重试。|다운로드 중 시장 데이터가 변경되었습니다. 나중에 다시 시도하세요.
+Настройки|Settings|设置|설정
+Язык|Language|语言|언어
+Рынок|Market|市场|시장
+Открыть прайсчек|Open price check|打开估价|가격 확인 열기
+Скрыть окно|Hide window|隐藏窗口|창 숨기기
+Выход|Quit|退出|종료
+Закрыть|Close|关闭|닫기
+Категории|Categories|类别|카테고리
+Все предметы|All items|全部物品|전체 아이템
+Руны|Runes|符文|룬
+Уники|Uniques|暗金装备|고유 아이템
+Идолы|Idols|神像|우상
+Прочее|Other items|其他物品|기타 아이템
+Поиск по названию|Search by name|按名称搜索|이름 검색
+Слот|Slot|部位|슬롯
+Все слоты|All slots|全部部位|모든 슬롯
+Мин. лотов|Min. listings|最低挂单数|최소 매물
+Период|Period|周期|기간
+дн.|days|天|일
+Предмет|Item|物品|아이템
+За период|Change|涨跌|변동
+Динамика|Trend|趋势|추이
+Медиана|Median|中位数|중앙값
+Лотов|Listings|挂单数|매물 수
+Цена от|From|起价|최저가
+Цены выставления|Asking prices|挂单价格|등록 가격
+Снимков за период|Observations in period|周期内快照数|기간 내 관측 수
+Лимит API|API cap|接口数量上限|API 한도
+Загрузка…|Loading…|加载中…|불러오는 중…
+Повторить|Retry|重试|다시 시도
+Не удалось загрузить историю|Could not load history|无法加载历史|기록을 불러오지 못했습니다
+Нет совпадений|No matches|没有结果|검색 결과 없음
+Проверка цены|Price check|估价|가격 확인
+Выбрать предмет|Choose item|选择物品|아이템 선택
+Наведи на предмет в Broken Oath и нажми Ctrl+D|Hover an item in Broken Oath and press Ctrl+D|在游戏中将鼠标移到物品上并按 Ctrl+D|게임에서 아이템에 마우스를 올리고 Ctrl+D를 누르세요
+Диапазоны цен по валютам|Price ranges by currency|各币种价格区间|화폐별 가격 범위
+Валюта|Currency|货币|화폐
+Мин.|Min.|最低|최소
+Макс.|Max.|最高|최대
+Название, база или ID предмета|Item name, base or ID|物品名称、基底或 ID|아이템 이름, 베이스 또는 ID
+Поиск предмета|Find item|搜索物品|아이템 찾기
+Любая редкость|Any rarity|全部稀有度|모든 희귀도
+Совпадений нет|No matches|没有结果|검색 결과 없음
+Этот уник|Exact unique|指定暗金|이 고유 아이템
+По базе|Base type|按基底|베이스
+Редкость|Rarity|稀有度|희귀도
+Модификаторы|Modifiers|词缀|속성
+выбрано|selected|已选|선택됨
+От|Min|最低|최소
+До|Max|最高|최대
+Найти мод|Find modifier|搜索词缀|속성 검색
+Из избранного|Remove favorite|取消收藏|즐겨찾기 해제
+В избранное|Add favorite|收藏|즐겨찾기 추가
+Предложения|Listings|挂单|매물
+По выбранным модам|Filtered modifiers|所选词缀|선택한 속성
+Все валюты|All currencies|全部货币|모든 화폐
+Продавцов|Sellers|卖家数|판매자 수
+Цена за шт.|Unit price|单价|개당 가격
+Продавец|Seller|卖家|판매자
+В полученном снимке нет совпадений.|No matching listings in this snapshot.|当前快照没有匹配结果。|이 스냅샷에 일치하는 매물이 없습니다.
+API ограничил выдачу. На рынке могут быть другие лоты.|The API capped this snapshot. Other listings may exist.|接口限制了快照大小，市场可能还有其他挂单。|API 한도로 일부 매물이 빠질 수 있습니다.
+Нет распознанных строк для фильтрации. Можно выбрать мод вручную.|No modifiers recognized. Select a modifier manually.|未识别到词缀。可手动选择。|인식된 속성이 없습니다. 직접 선택할 수 있습니다.
+Другие моды|More modifiers|更多词缀|다른 속성
+Распознаю предмет…|Reading item…|正在识别物品…|아이템 인식 중…
+Проверить GitHub|Check GitHub|检查 GitHub|GitHub 확인
+Проверяю GitHub…|Checking GitHub…|正在检查 GitHub…|GitHub 확인 중…
+актуально|up to date|最新|최신
+Обновление|Updating|正在更新|업데이트
+Загрузка|Downloading|正在下载|다운로드
+Установка и перезапуск…|Installing and restarting…|正在安装并重启…|설치 후 재시작 중…
+Повторить проверку GitHub|Retry GitHub check|重新检查 GitHub|GitHub 다시 확인
+лотов|listings|个挂单|개 매물
+лимит выдачи API|API cap|接口数量上限|API 한도
+шт.|unit|件|개
+Предыдущая|Previous|上一页|이전
+Следующая|Next|下一页|다음
+`.trim().split('\n')){
+ const [ru,en,zh,ko]=line.split('|')
+ messages[ru]={ru,en,zh,ko}
+}
+export function t(key){return messages[key]?.[locale.value]||key}
+export function message(text){
+ if(!text||locale.value==='ru')return text
+ if(messages[text])return t(text)
+ if(text.includes(': ')){const i=text.indexOf(': ');if(messages[text.slice(0,i)])return t(text.slice(0,i))+': '+message(text.slice(i+2))}
+ for(const key of ['актуально','Обновление','Загрузка'])if(text.includes(key))return text.replace(key,t(key))
+ return text
+}
