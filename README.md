@@ -12,7 +12,7 @@ Run the installer, then hover an English item tooltip in Broken Oath and press *
 
 ## Price check
 
-Rare and magic items initially match the same base across rarities. Unique items match the specific variant, including Primal. Use the base toggle, rarity, item level and affix ranges to refine a search. Expand **Open affixes** to find crafting candidates with spare prefixes or suffixes. Base implicits appear separately from rolled modifiers. Stack prices are shown per unit.
+Rare and magic items initially match the same base across rarities. Unique items match the specific variant, including Primal. Use the base toggle, rarity, item level and affix ranges to refine a search. Expand **Open affixes** to find crafting candidates with spare prefixes or suffixes. Base implicits appear separately from rolled modifiers. Stack prices are shown per unit. Use the fixed Modifiers and Listings shortcuts to jump between filters and offers. Reset filters clears the active search constraints. The median is labelled with its currency and the number of available observations; a trend line appears once there are multiple points.
 
 ## Market
 
