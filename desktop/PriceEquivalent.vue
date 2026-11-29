@@ -18,5 +18,5 @@ function equivalent(statistical){
 const quote=computed(()=>equivalent(false))
 const market=computed(()=>p.book&&equivalent(true))
 </script>
-<template><span v-if="quote" class="equivalent" :title="p.book?t('Курс прайсчека'):'1 Rivenstone = 60 Gloomsilver'">≈ {{quote.text}} <img :src="coinIcon(quote.unit)" :alt="coinName(quote.unit)" :title="coinName(quote.unit)"></span> <span v-if="market&&market.text!==quote?.text" class="equivalent" :title="t('По рынку')">{{t('По рынку')}} ≈ {{market.text}} <img :src="coinIcon(market.unit)" :alt="coinName(market.unit)"></span></template>
+<template><span v-if="quote" class="equivalent" :title="p.book?t('Курс прайсчека'):'1 Rivenstone = 60 Gloomsilver'">≈ {{quote.text}} <img :src="coinIcon(quote.unit)" :alt="coinName(quote.unit)" :title="coinName(quote.unit)"></span> <span v-if="market&&market.text!==quote?.text" class="equivalent" :title="t('По рынку')">{{t('По рынку')}} ≈ {{market.text}} <img :title="coinName(market.unit)" :src="coinIcon(market.unit)" :alt="coinName(market.unit)"></span></template>
 <style scoped>.equivalent{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-size:11px;color:#b6c6d4;font-variant-numeric:tabular-nums}.equivalent img{width:15px;height:15px;object-fit:contain}</style>

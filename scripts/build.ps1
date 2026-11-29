@@ -55,3 +55,11 @@ try {
   Check
 } finally {Pop-Location}
 (Get-FileHash "$release/OathPricecheck-Setup.exe" -Algorithm SHA256).Hash.ToLower()+'  OathPricecheck-Setup.exe'|Add-Content "$release/SHA256SUMS.txt" -Encoding ascii
+# Remove only the staging directory created by this successful run.
+$stagePath=(Resolve-Path -LiteralPath $stage).Path
+if ((Split-Path -Parent $stagePath) -ne (Resolve-Path -LiteralPath $build).Path -or
+    (Split-Path -Leaf $stagePath) -notmatch '^stage-[a-f0-9]{32}$' -or
+    ((Get-Item -LiteralPath $stagePath).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+  throw "Unexpected staging directory: $stagePath"
+}
+Remove-Item -LiteralPath $stagePath -Recurse -ErrorAction Stop
