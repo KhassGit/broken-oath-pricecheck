@@ -18,6 +18,8 @@ Check an item's price, search active SC Trade listings and explore ladder builds
 | [Market and currencies](docs/market.md) | Inspect individual offers, compare Gloomsilver and Rivenstone prices and track 7- or 30-day trends. |
 | [Ladder and build valuations](docs/ladder.md) | Find builds by skill or gear, sort by Sim DPS and compare equipment with priced listings. |
 
+The compact title bar keeps navigation on one line and switches to icon buttons in narrow windows.
+
 The in-game search preview uses short English terms for Fire Resistance, Mana Regeneration Rate, Intelligence and all skill levels. For other modifiers it suggests a short phrase with fewer matches among the available modifier names. Review the phrase and bounds before sending. The board can return related modifiers and base variants. The overlay keeps the exact filters.
 
 ![Market explorer showing item prices, offer counts and trends](docs/market.png)
