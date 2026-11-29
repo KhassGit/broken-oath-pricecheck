@@ -34,7 +34,7 @@ Open **Ladder** to explore public SC Trade characters. Select a hero to inspect 
 
 Gear estimates use the median asking price of listings denominated in Gloomsilver or Rivenstone. Uniques match by base and exact variant. Other items require the same base, rarity and affix IDs, with at most one tier of difference where known. Individual rolls, socketed runes and crafting costs are not priced separately. The total includes priced pieces only. Coverage and comparable listing counts show how much evidence is available.
 
-Expand any equipment slot to see up to twelve comparable listings, including partial matches. Open an offer to compare the hero’s rolled modifier (left) with the listing’s roll (right). Offers are ranked by variant, shared affixes and similar tiers. Prices retain the seller’s original currency. The valuation total uses only qualifying Gloomsilver or Rivenstone comparisons.
+Expand any equipment slot to see up to twelve comparable listings, including partial matches. Open an offer to compare the hero’s rolled modifier (left) with the listing’s roll (right). Offers are ranked by variant, shared affixes and similar tiers. Prices retain the seller’s original currency. The profile shows a strict subtotal and a second total including estimates. Each remaining piece uses the median of all equally close priced offers on its base and rarity. Base-only comparisons are labelled separately. Pieces without a convertible offer remain unpriced. Right-click the tray icon and choose **Ladder** to open the rankings directly.
 
 ![Comparing a ladder item with partially matching offers](docs/gear-comparables.png)
 

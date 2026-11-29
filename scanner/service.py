@@ -70,6 +70,10 @@ def appraise(selection):
             if strict and convertible:prices.append(cost)
             rank=(not strict,not same_variant,-len(shared),-near,len(actual)-len(shared),cost if convertible else float('inf'),str(listing_id))
             offers.append((rank,row,shared,strict))
+        # Use every equally close priced offer, avoiding a bias toward the cheapest displayed rows.
+        candidates=[rank for rank,_,_,_ in offers if rank[-2]!=float('inf')]
+        best=min(candidates)[:-2] if candidates and not prices else None
+        closest=[rank[-2] for rank in candidates if rank[:-2]==best]
         comparable=[]
         for _,row,shared,strict in sorted(offers,key=lambda entry:entry[0])[:12]:
             listing_id,title,rolls=row[9]
@@ -78,6 +82,7 @@ def appraise(selection):
                 prices={c:n/row[7] for c,n in row[4].items()},strict=strict,variant=row[1],
                 matches=[dict(index=i,text=mod_text(row[1],mid,compared[mid][:2])) for i,mid in enumerate(target) if mid in shared]))
         result.append(dict(mods=mods,n=len(prices),price=statistics.median(prices) if prices else None,
+                           approx=statistics.median(closest) if closest else None, approxN=len(closest), baseOnly=bool(best and best[2]==0),
                            offers=comparable,available=len(offers)))
     emit('appraisal',hero=selection['hero'],items=result,date=market[0])
 

@@ -6,6 +6,10 @@ window.addEventListener('storage',e=>{if(e.key==='ui-language'&&languages[e.newV
 watch(locale,id=>{localStorage.setItem('ui-language',id);document.documentElement.lang=id},{immediate:true})
 const messages={}
 for(const line of `
+По точным совпадениям|Strict matches|严格匹配|엄격한 일치
+С учётом аналогов|Including comparable items|含相似物品估价|유사 매물 포함
+Только база|Base only|仅底材|베이스만 일치
+По аналогам|Comparable offers|相似报价|유사 매물
 Уникальное оружие|Unique weapons|独特武器|고유 무기
 Уникальная броня|Unique armour|独特护甲|고유 방어구
 Уникальные украшения|Unique accessories|独特饰品|고유 장신구

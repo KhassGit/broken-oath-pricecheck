@@ -26,16 +26,21 @@ else {
       marketWindow.on('closed',()=>marketWindow=null)
       marketWindow.loadFile(path.join(__dirname,'dist/index.html'),{query:{economy:'1'}})
     }
+    function openSection(section){
+      target={kind:'section',section}
+      if(marketWindow&&!marketWindow.isDestroyed())marketWindow.webContents.send('overlay-data',target)
+      openMarket()
+    }
     tray=new Tray(path.join(__dirname,'dist/tray.png'))
     tray.setToolTip('Oath Pricecheck · Ctrl+D')
     const trayLabels={
-      ru:['Открыть прайсчек','Рынок','Скрыть окно','Выход'],en:['Open price check','Market','Hide window','Quit'],
-      zh:['打开估价','市场','隐藏窗口','退出'],ko:['가격 확인 열기','시장','창 숨기기','종료']}
+      ru:['Открыть прайсчек','Рынок','Ладдер','Скрыть окно','Выход'],en:['Open price check','Market','Ladder','Hide window','Quit'],
+      zh:['打开估价','市场','排行榜','隐藏窗口','退出'],ko:['가격 확인 열기','시장','래더','창 숨기기','종료']}
     function setTray(language){
       const labels=trayLabels[language]||trayLabels.ru
       tray.setContextMenu(Menu.buildFromTemplate([
-        {label:labels[0],click:showOverlay},{label:labels[1],click:openMarket},
-        {label:labels[2],click:()=>win.hide()},{type:'separator'},{label:labels[3],click:()=>app.quit()}
+        {label:labels[0],click:showOverlay},{label:labels[1],click:()=>openSection('market')},{label:labels[2],click:()=>openSection('ladder')},
+        {label:labels[3],click:()=>win.hide()},{type:'separator'},{label:labels[4],click:()=>app.quit()}
       ]))
     }
     setTray('ru')
