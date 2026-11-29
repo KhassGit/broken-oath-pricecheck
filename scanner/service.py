@@ -1,6 +1,7 @@
 """Local IPC for the Electron overlay. stdout contains JSON messages only."""
 import json
 import sys
+import re
 import queue
 import threading
 import pathlib
@@ -28,9 +29,9 @@ def load_catalog():
     emit('catalog', bases=p.BASE, uniques={k:v[:2] for k,v in p.UNIQUE.items()}, date=market[0],
          count=len(market[1]),capped=market[2])
 
-def item(base, uid, rarity, title, lines, implicits, source, background=False):
+def item(base, uid, rarity, title, lines, implicits, source, ilvl=None, background=False):
     global current
-    current=(base,uid,rarity,title,lines,implicits,source)
+    current=(base,uid,rarity,title,lines,implicits,source,ilvl)
     rows=[r for r in market[1] if (not base or base==r[0]) and (not uid or uid==r[1]) and (not rarity or rarity==r[2])]
     catalog=collections.defaultdict(set)
     def add(mid,name):catalog[' '.join(name.split())].add(mid)
@@ -48,7 +49,7 @@ def item(base, uid, rarity, title, lines, implicits, source, background=False):
             if uid or not mid.startswith('unique:'):
                 groups[' '.join(p.label(uid,mid).split())].add(mid)
     for name in rolls:groups[name].update(catalog[name])
-    emit('item',base=base,uid=uid,rarity=rarity,title=title,rows=rows,mods={k:sorted(v) for k,v in groups.items()},
+    emit('item',base=base,uid=uid,rarity=rarity,title=title,ilvl=ilvl,rows=rows,mods={k:sorted(v) for k,v in groups.items()},
          rolls=rolls,implicit=implicits,lines=lines,source=source,background=background)
 
 def capture():
@@ -72,7 +73,10 @@ def scan(path,image,cursor):
     title=next((s['text'] for s in reversed(lines[:i]) if abs(p.pos(s['x'])-p.pos(anchor['x']))<22 and 0<p.pos(anchor['y'])-p.pos(s['y'])<65), None)
     if uid:title=p.UNIQUE[uid][0]
     if not title:title=p.BASE[base]
-    item(base,uid,rarity,title,explicit,implicit,'ocr')
+    left,top=p.pos(anchor['x']),p.pos(anchor['y'])
+    header=' '.join(s['text'] for s in lines if -15 <= p.pos(s['x'])-left < 440 and abs(p.pos(s['y'])-top)<65)
+    level=re.search(r'item level\s+(\d+)',header,re.I)
+    item(base,uid,rarity,title,explicit,implicit,'ocr',int(level[1]) if level else None)
 
 def refresh():
     try:queue_in.put(('market',p.download(market)))

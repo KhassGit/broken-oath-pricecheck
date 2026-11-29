@@ -1,11 +1,24 @@
 <script setup>
 import {ref,shallowRef,computed,onMounted,reactive} from 'vue'
+import art from './art.json'
 import Logical from './vendor/FilterBtnLogical.vue'
 import Numeric from './vendor/FilterBtnNumeric.vue'
 import ModifierText from './vendor/ItemModifierText.vue'
 const catalog=shallowRef({bases:{},uniques:{},count:0}), item=shallowRef(null)
 const status=ref(''), showPicker=ref(true), lookup=ref(''), rarity=ref(''), modQuery=ref(''), currency=ref('')
 const mods=ref([]),more=reactive({disabled:true}),raw=reactive({disabled:true})
+const applied=ref([]), failedArt=ref('')
+const artFile=computed(()=>{
+ const base=item.value?.base||'', uid=item.value?.uid||''
+ return art.uniq[uid] || art.uniq[uid.replace(/_primal$/,'')] || art.base[base] ||
+   (base.startsWith('rune_') && art.rune[base.slice(5)]) ||
+   (base.startsWith('support_') && art.sup[base.slice(8)]) || ''
+})
+const artUrl=computed(()=>artFile.value?'https://builder.lilshrimper.dev/ic/'+encodeURIComponent(artFile.value)+'.webp':'')
+const coinNames={gold:'Gold',ember:'Ember',oathsteel:'Oathsteel',rune:'Glyph Shard',core_ember:'Core Ember',gloomsilver:'Gloomsilver',rivenstone:'Rivenstone'}
+function coinName(id){return coinNames[id]||id.replaceAll('_',' ')}
+function coinIcon(id){return ['gold','ember','oathsteel'].includes(id)?'./currency/'+id+'.png':''}
+function searchMarket(){applied.value=JSON.parse(JSON.stringify(selected.value));currency.value=''}
 let saved
 try{saved=JSON.parse(localStorage.getItem('favorite-mods')||'[]')}catch{saved=[]}
 const stars=ref(new Set(Array.isArray(saved)?saved:[]))
@@ -36,7 +49,7 @@ function receive(data){
    return {label,ids,vals,axes:old?.axes||Array.from({length:count},(_,i)=>({value:vals[i]??0,max:undefined,disabled:true}))}
  })
  if(!data.background){
-  raw.disabled=true;more.disabled=data.source==='ocr';modQuery.value='';currency.value=''
+  applied.value=[];failedArt.value='';raw.disabled=true;more.disabled=data.source==='ocr';modQuery.value='';currency.value=''
   lookup.value='';showPicker.value=false;status.value=''
  }
 }
@@ -44,12 +57,18 @@ const visibleMods=computed(()=>mods.value.filter(m=>
  (modQuery.value?m.label.toLowerCase().includes(modQuery.value.toLowerCase()):!more.disabled||m.vals.length||m.axes.some(a=>!a.disabled)))
  .sort((a,b)=>Number(!!b.vals.length)-Number(!!a.vals.length)||Number(stars.value.has(b.label))-Number(stars.value.has(a.label))||a.label.localeCompare(b.label)))
 const selected=computed(()=>mods.value.filter(m=>m.axes.some(a=>!a.disabled)))
-const hits=computed(()=>(item.value?.rows||[]).filter(r=>selected.value.every(m=>
+const hits=computed(()=>(item.value?.rows||[]).filter(r=>applied.value.every(m=>
  m.ids.some(id=>r[3][id]&&m.axes.every((axis,i)=>axis.disabled||(r[3][id][i]>=axis.value&&(axis.max==null||r[3][id][i]<=axis.max)))))))
 const coins=computed(()=>[...new Set(hits.value.flatMap(r=>Object.keys(r[4])))].sort())
+const priceGroup=r=>Object.keys(r[4]).sort().join('+')
+const frequencies=computed(()=>{
+ const counts=new Map()
+ for(const row of hits.value){const key=priceGroup(row);counts.set(key,(counts.get(key)||0)+1)}
+ return counts
+})
 const display=computed(()=>hits.value.filter(r=>!currency.value||r[4][currency.value]!=null).slice().sort((a,b)=>{
- const cost=r=>Object.keys(r[4]).sort().join('+')
- return cost(a).localeCompare(cost(b))||Object.values(a[4])[0]/a[7]-Object.values(b[4])[0]/b[7]
+ const left=priceGroup(a),right=priceGroup(b)
+ return frequencies.value.get(right)-frequencies.value.get(left)||left.localeCompare(right)||Object.values(a[4])[0]/a[7]-Object.values(b[4])[0]/b[7]
 }))
 const fmt=n=>Number(n.toFixed(2)).toLocaleString('ru')
 const groups=computed(()=>{
@@ -71,12 +90,12 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
 <template>
 <main class="shell">
  <header><div class="brand"><span class="diamond">◈</span> Oath Pricecheck</div><span class="league">SC Trade</span><div class="window-actions"><button title="Скрыть · Esc" @click="windowHide">−</button><button title="Закрыть" @click="windowClose">×</button></div></header>
- <div class="itembar" :class="item?.rarity?.toLowerCase()"><div><h1>{{ item?.title || 'Проверка цены' }}</h1><span>{{ item ? [item.rarity,currentBase,item.uid?.endsWith('_primal')?'Primal':''].filter(Boolean).join(' · ') : 'Наведи на предмет в Broken Oath и нажми Ctrl+D' }}</span></div><button class="pickerBtn" @click="showPicker=!showPicker">Выбрать предмет</button></div>
+ <div class="itembar" :class="item?.rarity?.toLowerCase()"><div v-if="item" class="portrait"><img v-if="artUrl && failedArt!==artUrl" :src="artUrl" :alt="item.title" referrerpolicy="no-referrer" @error="failedArt=artUrl"><small v-else>Нет арта</small></div><div class="identity"><h1>{{ item?.title || 'Проверка цены' }}</h1><span>{{ item ? [item.rarity,currentBase,item.ilvl ? "ilvl "+item.ilvl : "",item.uid?.endsWith('_primal')?'Primal':''].filter(Boolean).join(' · ') : 'Наведи на предмет в Broken Oath и нажми Ctrl+D' }}</span></div><button class="pickerBtn" title="Выбрать предмет" aria-label="Выбрать предмет" @click="showPicker=!showPicker">⌕</button></div>
  <div v-if="showPicker" class="picker"><div><input v-model="lookup" placeholder="Название, база или ID предмета" aria-label="Поиск предмета"><select v-model="rarity"><option value="">Любая редкость</option><option v-for="r in ['Normal','Magic','Rare','Unique']">{{r}}</option></select></div>
  <ul v-if="lookup"><li v-for="c in choices" :key="c.uid+'|'+c.base"><button @click="pick(c)">{{c.name}} <small>{{c.uid||c.base}}</small></button></li><li v-if="!choices.length">Совпадений нет</li></ul></div>
  <p v-if="status" class="status">{{status}}</p>
  <div class="columns">
- <section class="left"><h2>Модификаторы <small v-if="selected.length">{{selected.length}} выбрано</small></h2>
+ <section v-if="item" class="left"><h2>Модификаторы <small v-if="selected.length">{{selected.length}} выбрано</small></h2>
  <div v-if="item?.implicit.length" class="implicit"><b>IMPLICIT</b> {{item.implicit.join(' · ')}}</div>
  <div v-if="item" class="tools"><Logical :filter="more" text="more"/><Logical :filter="raw" text="raw" v-if="item.lines.length"/></div>
  <pre v-if="!raw.disabled && item">{{item.lines.join('\n')}}</pre>
@@ -87,10 +106,11 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
  <div class="ranges"><Numeric v-for="(axis,i) in m.axes" :key="i" :filter="axis" :name="m.axes.length>1?String(i+1):''"/></div>
  </div><p v-if="item && !visibleMods.length" class="empty">Нет распознанных строк для фильтрации. Можно выбрать мод вручную.</p>
  </section>
- <section><h2>Предложения <span>{{display.length}}</span></h2>
- <div class="marketbar"><select v-model="currency"><option value="">Все валюты</option><option v-for="c in coins">{{c}}</option></select><small>Продавцов {{countSeller}}</small></div>
- <div v-if="groups.length" class="stats"><div class="sthead"><span>Валюта</span><span>От</span><span>Медиана</span></div><div v-for="g in groups" :key="g.c"><b>{{g.c}}</b><span>{{fmt(g.min)}}</span><strong>{{fmt(g.mid)}}</strong></div></div>
- <table v-if="display.length"><thead><tr><th>Цена за шт.</th><th>Продавец</th><th>ilvl</th></tr></thead><tbody><tr v-for="(r,i) in display.slice(0,250)" :key="i"><td>{{Object.entries(r[4]).map(([c,n])=>fmt(n/r[7])+' '+c).join(' + ')}}</td><td>{{r[5]}}</td><td>{{r[6]}}</td></tr></tbody></table>
+ <section v-if="item"><button class="searchmarket" @click="searchMarket">Найти {{item.uid ? item.title : currentBase}} <span v-if="selected.length">· {{selected.length}} мод.</span></button>
+ <h2>Предложения <span>{{display.length}}</span><small v-if="JSON.stringify(selected)!==JSON.stringify(applied)">Фильтры изменены · нажми «Найти»</small></h2>
+ <div class="marketbar"><select v-model="currency"><option value="">Все валюты</option><option v-for="c in coins" :value="c">{{coinName(c)}}</option></select><small>Продавцов {{countSeller}}</small></div>
+ <details v-if="groups.length"><summary>Диапазон цен по валютам</summary><div class="stats"><div class="sthead"><span>Валюта</span><span>От</span><span>Медиана</span></div><div v-for="g in groups" :key="g.c"><b><img v-if="coinIcon(g.c)" class="coin" :src="coinIcon(g.c)" alt="">{{coinName(g.c)}}</b><span>{{fmt(g.min)}}</span><strong>{{fmt(g.mid)}}</strong></div></div></details>
+ <table v-if="display.length"><thead><tr><th>Цена за шт.</th><th>Продавец</th><th>ilvl</th></tr></thead><tbody><tr v-for="(r,i) in display.slice(0,250)" :key="i"><td><template v-for="([c,n],j) in Object.entries(r[4])" :key="c"><span v-if="j"> + </span><b>{{fmt(n/r[7])}}</b> <img v-if="coinIcon(c)" class="coin" :src="coinIcon(c)" alt="">{{coinName(c)}}</template></td><td>{{r[5]}}</td><td>{{r[6]}}</td></tr></tbody></table>
  <p v-if="item && !display.length" class="empty">Лотов по выбранным условиям нет.</p>
  </section></div>
  <footer><span><b>●</b> {{catalog.count.toLocaleString('ru')}} лотов · {{catalog.date?.slice(11,16)||'…'}} UTC<span v-if="catalog.capped"> · лимит выдачи API</span></span><kbd>Esc</kbd></footer>

@@ -8,8 +8,8 @@ else {
   app.on('second-instance', () => { if(win){ win.show(); win.focus() } })
   app.whenReady().then(() => {
     const area=screen.getPrimaryDisplay().workAreaSize
-    win=new BrowserWindow({width:Math.min(area.width,810),height:Math.min(area.height,570),
-      minWidth:540,minHeight:360,frame:false,transparent:true,hasShadow:false,
+    win=new BrowserWindow({width:Math.min(area.width,470),height:Math.min(area.height,740),
+      minWidth:345,minHeight:360,frame:false,transparent:true,hasShadow:false,
       alwaysOnTop:true,show:false,autoHideMenuBar:true,
       webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}})
     win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
@@ -43,6 +43,11 @@ else {
       if(data.kind==='unreadable')latestItem=null
       send(data)
       if(data.kind==='unreadable'||(data.kind==='item'&&data.source==='ocr'&&!data.background)){
+        const cursor=screen.getCursorScreenPoint(), bounds=screen.getDisplayNearestPoint(cursor).workArea
+        const [w,h]=win.getSize(), gap=18
+        const x=cursor.x-bounds.x>bounds.width/2?cursor.x-w-gap:cursor.x+gap
+        const clamp=(v,min,max)=>Math.max(min,Math.min(v,max))
+        win.setPosition(clamp(x,bounds.x,bounds.x+bounds.width-w),clamp(cursor.y-75,bounds.y,bounds.y+bounds.height-h))
         win.show();win.focus()
       }
     })
