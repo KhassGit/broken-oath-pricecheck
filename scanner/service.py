@@ -125,6 +125,21 @@ def exchange_rates(rows):
             data[side] = best(v for v, _ in offers) if offers else None
             data[side+'N'] = len(offers)
             data[side+'Sellers'] = len({seller for _, seller in offers})
+        # A two-sided spread is preferable when several sellers quote both sides.
+        rate, source = None, None
+        if data['buySellers'] >= 2 and data['sellSellers'] >= 2 and data['sell'] <= data['buy'] <= 2 * data['sell']:
+            rate, source = (data['buy'] * data['sell']) ** 0.5, 'spread'
+        elif data['items'] >= 3:
+            rate, source = data['estimate'], 'basket'
+        else:
+            for side in ('buy', 'sell'):
+                if data[side+'Sellers'] >= 3:
+                    quotes = defaultdict(list)
+                    for value, seller in direct[coin, side]:
+                        quotes[seller].append(value)
+                    rate, source = median(median(v) for v in quotes.values()), side
+                    break
+        data.update(rate=rate, source=source)
         result[coin] = data
     return result
 

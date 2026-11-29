@@ -23,6 +23,8 @@ for(const line of `
 Продать за|Sell for|卖出价|판매가
 По товарам|Basket estimate|商品估值|상품 추정치
 Товаров|Goods|商品数|상품 수
+Курс прайсчека|Price-check rate|估价汇率|가격 확인 환율
+Двусторонний обмен|Two-sided exchange|双边兑换|양방향 환전
 Вызывает|Triggers|触发|발동
 База поиска|Search base|搜索底材|검색 베이스
 Любая база|Any base|任意底材|모든 베이스
