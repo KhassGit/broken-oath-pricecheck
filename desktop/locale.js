@@ -20,6 +20,17 @@ for(const line of `
 Префиксы|Prefixes|前缀|접두사
 Суффиксы|Suffixes|后缀|접미사
 Пример лота|Example listing|示例挂单|매물 예시
+Ладдер|Ladder|排行榜|순위표
+Кто носит|Who wears it|使用者|착용자
+Профили|Profiles|档案|프로필
+Класс, навык или ID героя|Class, skill or hero ID|职业、技能或英雄 ID|직업, 스킬 또는 영웅 ID
+Персонажи|Characters|角色|캐릭터
+Персонаж|Character|角色|캐릭터
+Основной навык|Main skill|主技能|주요 스킬
+Оценка экипировки|Estimated gear value|装备估价|장비 추정가
+Оценено|Priced|已估价|평가됨
+Навыки|Skills|技能|스킬
+Пассивы|Passives|天赋|패시브
 IMPLICIT|Implicit|固有词缀|고정 속성
 Item level|Item level|物品等级|아이템 레벨
 Минимальный item level|Minimum item level|最低物品等级|최소 아이템 레벨

@@ -44,6 +44,28 @@ def listing_details(selection):
     emit('market-lots',identity=identity,listings=listings,date=market[0],
          ready=bool(market[0]) and all(len(row)>=10 for row in market[1]))
 
+def appraise(selection):
+    import statistics
+    result=[]
+    for item in selection['items'][:100]:
+        base=str(item.get('base','')).lower()
+        uid=str(item.get('unique') or '').lower()
+        affixes=item.get('affixes',[])
+        target={a['id'].lower():a for a in affixes}
+        mods=[mod_text(uid,a['id'].lower(),[a.get('value',0),a.get('value2',0)]) for a in affixes]
+        prices=[]
+        for row in market[1]:
+            if row[:3]!=[base,uid,item.get('rarity')] or not row[4] or not row[4].keys()<={'gloomsilver','rivenstone'}:continue
+            if not uid:
+                if len(row)<10 or not target:continue
+                comparable={mid:(v,tier) for mid,v,_,tier in row[9][2]}
+                if comparable.keys()!=target.keys():continue
+                if any(abs(comparable[mid][1]-a['tier'])>1 for mid,a in target.items()
+                       if isinstance(comparable[mid][1],int) and isinstance(a.get('tier'),int)):continue
+            prices.append((row[4].get('gloomsilver',0)+60*row[4].get('rivenstone',0))/row[7])
+        result.append(dict(mods=mods,n=len(prices),price=statistics.median(prices) if prices else None))
+    emit('appraisal',hero=selection['hero'],items=result,date=market[0])
+
 def load_catalog():
     for base,uid,*_ in market[1]:
         p.BASE.setdefault(base,base.replace('_',' '))
@@ -206,6 +228,7 @@ def main():
             if k=='status':
                 if v.startswith('Ошибка обновления'):refreshing=False
                 emit('status',message=v)
+            if k=='command' and v.get('type')=='appraise':appraise(v)
             if k=='command' and v.get('type')=='market-lots':listing_details(v)
             if k=='command' and v.get('type')=='item':
                 base=v.get('base','');uid=v.get('uid','');rarity=v.get('rarity','')
