@@ -159,9 +159,11 @@ def item_lines(lines,index,image=None,base=''):
 
 def label(uid,mid):
     if mid.startswith('unique:') and uid in UNIQUE:
-        i=int(mid.split(':')[1])
+        index=mid.partition(':')[2]
+        if not index.isdecimal():return ''
+        i=int(index)
         if i<len(UNIQUE[uid][2]): return UNIQUE[uid][2][i]
-    return LABEL.get(mid,LABEL.get(mid.removeprefix('riven95_'),mid))
+    return LABEL.get(mid,LABEL.get(mid.removeprefix('riven95_'),''))
 
 def detected_rolls(lines, available, tiers=None):
     # Collapse wrapped lines after removing the tier annotation and its ranges.

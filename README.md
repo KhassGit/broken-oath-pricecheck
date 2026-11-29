@@ -40,7 +40,7 @@ Expand any equipment slot to see up to twelve comparable listings, including par
 
 ![Comparing a ladder item with partially matching offers](docs/gear-comparables.png)
 
-Open **Item search** from the market or tray to browse active listings without scanning an item. Combine stat groups using AND, NOT, IF, COUNT or WEIGHTED SUM. Each group updates the listings immediately.
+Open **Item search** from the market or tray to browse active listings without scanning an item. Combine stat groups using AND, NOT, IF, COUNT or WEIGHTED SUM. Each group updates the listings immediately. The modifier picker uses in-game effect descriptions, including item-specific Oaths. Roll values in item descriptions use compact decimals.
 
 ![Manual item search with a COUNT stat group](docs/stat-groups.png)
 

@@ -12,7 +12,7 @@ import ctypes
 from ctypes import wintypes
 from PIL import ImageGrab
 import pricecheck as p
-from catalog import render_mod, BASE_TAGS,AFFIX_DEFS,BASE_IMPLICITS,UNIQUE_TEXT
+from catalog import render_mod, search_template, display_number, BASE_TAGS,AFFIX_DEFS,BASE_IMPLICITS
 
 queue_in = queue.Queue()
 stop = threading.Event()
@@ -24,7 +24,8 @@ def emit(kind, **data):
     print(json.dumps(dict(kind=kind, **data), ensure_ascii=True, separators=(',',':')), flush=True)
 
 def mod_text(uid, mid, values):
-    template=UNIQUE_TEXT.get(uid,{}).get(mid) or p.label(uid,mid)
+    template=p.label(uid,mid)
+    if not template:return 'Modifier description unavailable'
     text=render_mod(template,*values)
     return text if text!=mid else f'{mid} · {values[0]}'
 
@@ -189,7 +190,7 @@ def tier_ranges(base, ids, values, ilvl, mark):
             ranges=[(tier['Min'],tier['Max'])]
             if 'Min2' in tier:ranges.append((tier['Min2'],tier['Max2']))
             if not mark and (len(ranges)!=len(values) or not all(lo<=float(v)<=hi for v,(lo,hi) in zip(values,ranges))):continue
-            possible.add((number,' / '.join(f'{lo}–{hi}' for lo,hi in ranges)))
+            possible.add((number,' / '.join(f'{display_number(lo)}–{display_number(hi)}' for lo,hi in ranges)))
     if len(possible)==1:
         number,limits=possible.pop()
         return [mark or '≈'+number,limits]
@@ -200,7 +201,8 @@ def item(base, uid, rarity, title, lines, implicits, source, ilvl=None, backgrou
     current=(base,uid,rarity,title,lines,implicits,source,ilvl)
     rows=[r for r in market[1] if (not base or base==r[0])]
     catalog=collections.defaultdict(set)
-    def add(mid,name):catalog[' '.join(name.split())].add(mid)
+    def add(mid,name):
+        if name:catalog[search_template(name)].add(mid)
     for mid,name in p.LABEL.items():add(mid,name)
     if uid in p.UNIQUE:
         for i,name in enumerate(p.UNIQUE[uid][2]):add(f'{uid}/unique:{i}',name)
@@ -216,7 +218,8 @@ def item(base, uid, rarity, title, lines, implicits, source, ilvl=None, backgrou
         affixes={}
         for mid,values in row[3].items():
             key=f'{row[1]}/{mid}' if mid.startswith('unique:') else mid
-            groups[' '.join(p.label(row[1],mid).split())].add(key)
+            name=search_template(p.label(row[1],mid))
+            if name:groups[name].add(key)
             affixes[key]=values
         scoped_rows.append([*row[:3],affixes,*row[4:]])
     for name in rolls:groups[name].update(catalog[name])
