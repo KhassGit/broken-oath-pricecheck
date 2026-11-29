@@ -33,6 +33,11 @@ for(const line of `
 Пассивы|Passives|天赋|패시브
 Открыть в билдере|Open in Builder|在构筑器中打开|빌더에서 열기
 Сбросить фильтры|Reset filters|重置筛选|필터 초기화
+Похожие лоты|Comparable listings|类似挂单|유사 매물
+Нет лотов той же базы и редкости|No listings with this base and rarity|没有相同基底和稀有度的挂单|같은 베이스와 희귀도 매물 없음
+Входит в оценку|Valuation match|估价匹配|평가 일치
+Сравнение|Comparison|对照|비교
+Совпадает только база и редкость|Only the base and rarity match|仅基底和稀有度匹配|베이스와 희귀도만 일치
 IMPLICIT|Implicit|固有词缀|고정 속성
 Item level|Item level|物品等级|아이템 레벨
 Минимальный item level|Minimum item level|最低物品等级|최소 아이템 레벨

@@ -34,6 +34,14 @@ Open **Ladder** to explore public SC Trade characters. Select a hero to inspect 
 
 Gear estimates use the median asking price of listings denominated in Gloomsilver or Rivenstone. Uniques match by base and exact variant. Other items require the same base, rarity and affix IDs, with at most one tier of difference where known. Individual rolls, socketed runes and crafting costs are not priced separately. The total includes priced pieces only. Coverage and comparable listing counts show how much evidence is available.
 
+Expand any equipment slot to see up to twelve comparable listings, including partial matches. Open an offer to compare the hero’s rolled modifier (left) with the listing’s roll (right). Offers are ranked by variant, shared affixes and similar tiers. Prices retain the seller’s original currency. The valuation total uses only qualifying Gloomsilver or Rivenstone comparisons.
+
+![Comparing a ladder item with partially matching offers](docs/gear-comparables.png)
+
+## Contributing
+
+Bug reports, translations, documentation and code contributions are welcome. [Open an issue](https://github.com/KhassGit/broken-oath-pricecheck/issues) for a bug or suggestion. For code changes, fork the repository, create a branch, test the change and [open a pull request](https://github.com/KhassGit/broken-oath-pricecheck/pulls). For a UI change, include a screenshot in English and describe how you tested it.
+
 ## Data and compatibility
 
 - Windows 10/11 x64 with English Windows OCR. Screenshots are processed locally. The app discovers game data in Steam libraries. Set `BROKEN_OATH_ITEMS` to your `BrokenOath/Data/Items` directory for a custom installation.

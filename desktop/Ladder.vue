@@ -1,7 +1,7 @@
 <script setup>
 import {computed,onMounted,ref,watch} from 'vue'
 import {locale,t} from './locale'
-import {coinIcon,itemIcon} from './marketArt'
+import {coinIcon,coinName,itemIcon} from './marketArt'
 const props=defineProps(['catalog','worn','appraisal'])
 defineEmits(['clear'])
 const index=ref(null),hero=ref(null),build=ref(null),error=ref(false),query=ref(''),page=ref(0)
@@ -65,7 +65,11 @@ onMounted(load)
 <nav v-if="list.length>50"><button :disabled="!page" @click="page--">‹</button>{{page+1}} / {{Math.ceil(list.length/50)}}<button :disabled="(page+1)*50>=list.length" @click="page++">›</button></nav>
 </template><template v-else><button @click="hero=null;build=null;error=false">‹ {{t('Персонажи')}}</button><h1>#{{hero.rank}} {{hero.class}} · {{hero.ascendancy}}</h1><p>RL {{hero.rupture_level}} · {{hero.hero}} · {{pretty(hero.main_skill)}}</p>
 <template v-if="build"><button class="openbuilder" @click="openBuilder">{{t('Открыть в билдере')}} ↗</button><div class="total"><strong>{{t('Оценка экипировки')}}</strong><b>{{priced.length?fmt(total):'—'}} <img :src="coinIcon('gloomsilver')" alt="Gloomsilver"> / {{priced.length?fmt(total/60):'—'}} <img :src="coinIcon('rivenstone')" alt="Rivenstone"></b><small>{{t('Оценено')}} {{priced.length}} / {{build.items.length}}</small></div>
-<h2>{{t('Экипировка')}}</h2><details v-for="(item,i) in build.items" :key="hero.hero+i"><summary><img v-if="itemIcon(item.base,item.unique||'')" :src="itemIcon(item.base,item.unique||'')" alt=""><span>{{name(item)}} <small>{{item.slot}} · ilvl {{item.item_level}}</small></span><strong class="gearprice" v-if="estimates[i]?.price!=null">{{fmt(estimates[i].price)}} <img :src="coinIcon('gloomsilver')" alt="Gloomsilver" title="Gloomsilver"></strong><strong v-else>—</strong><small>{{t('Лотов')}} · {{estimates[i]?.n??'…'}}</small></summary><p v-for="line in catalog.implicits?.[item.base]" class="implicit">{{line}}</p><p v-for="(a,j) in item.affixes">{{estimates[i]?.mods[j]||pretty(a.id)+' · '+a.value}}</p></details>
+<h2>{{t('Экипировка')}}</h2><details v-for="(item,i) in build.items" :key="hero.hero+i"><summary><img v-if="itemIcon(item.base,item.unique||'')" :src="itemIcon(item.base,item.unique||'')" alt=""><span>{{name(item)}} <small>{{item.slot}} · ilvl {{item.item_level}}</small></span><strong class="gearprice" v-if="estimates[i]?.price!=null">{{fmt(estimates[i].price)}} <img :src="coinIcon('gloomsilver')" alt="Gloomsilver" title="Gloomsilver"></strong><strong v-else>—</strong><small>{{t('Лотов')}} · {{estimates[i]?.n??'…'}}</small></summary><p v-for="line in catalog.implicits?.[item.base]" class="implicit">{{line}}</p><p v-for="(a,j) in item.affixes">{{estimates[i]?.mods[j]||pretty(a.id)+' · '+a.value}}</p>
+<div class="comparables" v-if="estimates[i]"><h3>{{t('Похожие лоты')}} · {{estimates[i].offers.length}} / {{estimates[i].available}}</h3>
+<p v-if="!estimates[i].available">{{t('Нет лотов той же базы и редкости')}}</p>
+<details v-for="o in estimates[i].offers" :key="o.id"><summary><span>{{o.title}} <small>{{o.seller}}</small></span><small>{{t(o.strict?'Входит в оценку':'Сравнение')}} · {{o.matches.length}}/{{item.affixes.length}}</small><b class="gearprice" v-for="([c,n],j) in Object.entries(o.prices)">{{j?'+ ':''}}{{fmt(n)}} <img v-if="coinIcon(c)" :src="coinIcon(c)" :alt="coinName(c)" :title="coinName(c)"><template v-else>{{coinName(c)}}</template></b></summary>
+<p v-if="!o.matches.length">{{t('Совпадает только база и редкость')}}</p><p v-for="m in o.matches" :key="m.index"><span>{{estimates[i].mods[m.index]}}</span> → <b>{{m.text}}</b></p></details></div></details>
 <h2>{{t('Навыки')}}</h2><p v-for="s in build.skills"><b>{{pretty(s.skill)}} {{build.gem_levels?.[s.skill]||''}}</b> · {{s.supports.map(pretty).join(' · ')}} <span v-if="s.conduit_link">→ {{pretty(s.conduit_link)}}</span></p>
 <details><summary>{{t('Пассивы')}} · {{build.passive_nodes.length}}</summary><p>{{build.passive_nodes.map(pretty).join(' · ')}}</p><p>{{build.ascendancy?.nodes?.map(pretty).join(' · ')}}</p></details>
 </template></template>
@@ -76,4 +80,5 @@ onMounted(load)
 .total b{display:inline-flex;align-items:center;gap:5px}.openbuilder{margin:4px 0 12px}
 .ladder .total{flex-wrap:wrap;row-gap:4px}.ladder .total b,.ladder .gearprice{display:inline-flex;align-items:center;flex-wrap:nowrap;white-space:nowrap;gap:5px;font-variant-numeric:tabular-nums}.ladder .gearprice img,.ladder .total b img{display:inline-block;width:18px;height:18px;object-fit:contain;flex:none}
 @media(max-width:760px){.ladder{padding:12px}.ladder th,.ladder td{padding:4px}.ladder summary{flex-wrap:wrap}.ladder summary span{min-width:110px}}.ladder button:focus-visible{outline:2px solid #76cbb7}.ladder button:disabled{opacity:.5}
+.comparables{margin:12px 0;padding:10px;background:#192630;border-radius:6px}.comparables h3{color:#bef0d9}.comparables p b{color:#d5e9e1}
 </style>

@@ -12,7 +12,7 @@ import ctypes
 from ctypes import wintypes
 from PIL import ImageGrab
 import pricecheck as p
-from catalog import BASE_TAGS,AFFIX_DEFS,BASE_IMPLICITS,UNIQUE_TEXT
+from catalog import render_mod, BASE_TAGS,AFFIX_DEFS,BASE_IMPLICITS,UNIQUE_TEXT
 
 queue_in = queue.Queue()
 stop = threading.Event()
@@ -25,7 +25,7 @@ def emit(kind, **data):
 
 def mod_text(uid, mid, values):
     template=UNIQUE_TEXT.get(uid,{}).get(mid) or p.label(uid,mid)
-    text=re.sub(r'\b[XY]\b',lambda m:str(values[0 if m[0]=='X' else 1]),template)
+    text=render_mod(template,*values)
     return text if text!=mid else f'{mid} · {values[0]}'
 
 def listing_details(selection):
@@ -54,16 +54,31 @@ def appraise(selection):
         target={a['id'].lower():a for a in affixes}
         mods=[mod_text(uid,a['id'].lower(),[a.get('value',0),a.get('value2',0)]) for a in affixes]
         prices=[]
+        offers=[]
         for row in market[1]:
-            if row[:3]!=[base,uid,item.get('rarity')] or not row[4] or not row[4].keys()<={'gloomsilver','rivenstone'}:continue
-            if not uid:
-                if len(row)<10 or not target:continue
-                comparable={mid:(v,tier) for mid,v,_,tier in row[9][2]}
-                if comparable.keys()!=target.keys():continue
-                if any(abs(comparable[mid][1]-a['tier'])>1 for mid,a in target.items()
-                       if isinstance(comparable[mid][1],int) and isinstance(a.get('tier'),int)):continue
-            prices.append((row[4].get('gloomsilver',0)+60*row[4].get('rivenstone',0))/row[7])
-        result.append(dict(mods=mods,n=len(prices),price=statistics.median(prices) if prices else None))
+            if row[0]!=base or row[2]!=item.get('rarity') or not row[4] or len(row)<10:continue
+            listing_id,title,rolls=row[9]
+            actual={mid:(v,v2,tier) for mid,v,v2,tier in rolls}
+            same_variant=row[1]==uid
+            # Unique line numbers are local to their unique definition.
+            shared=[mid for mid in target if mid in actual and (same_variant or not mid.startswith('unique:'))]
+            near=sum(isinstance(actual[mid][2],int) and isinstance(target[mid].get('tier'),int)
+                     and abs(actual[mid][2]-target[mid]['tier'])<=1 for mid in shared)
+            strict=same_variant and (bool(uid) or (bool(target) and set(actual)==set(target) and near==len(target)))
+            convertible=row[4].keys()<={'gloomsilver','rivenstone'}
+            cost=(row[4].get('gloomsilver',0)+60*row[4].get('rivenstone',0))/row[7] if convertible else None
+            if strict and convertible:prices.append(cost)
+            rank=(not strict,not same_variant,-len(shared),-near,len(actual)-len(shared),cost if convertible else float('inf'),str(listing_id))
+            offers.append((rank,row,shared,strict))
+        comparable=[]
+        for _,row,shared,strict in sorted(offers,key=lambda entry:entry[0])[:12]:
+            listing_id,title,rolls=row[9]
+            compared={mid:(v,v2,tier) for mid,v,v2,tier in rolls}
+            comparable.append(dict(id=listing_id,title=title or p.BASE.get(base,base),seller=row[5],
+                prices={c:n/row[7] for c,n in row[4].items()},strict=strict,variant=row[1],
+                matches=[dict(index=i,text=mod_text(row[1],mid,compared[mid][:2])) for i,mid in enumerate(target) if mid in shared]))
+        result.append(dict(mods=mods,n=len(prices),price=statistics.median(prices) if prices else None,
+                           offers=comparable,available=len(offers)))
     emit('appraisal',hero=selection['hero'],items=result,date=market[0])
 
 def load_catalog():

@@ -29,6 +29,12 @@ BASE_TAGS={}
 BASE_IMPLICITS={}
 AFFIX_DEFS={}
 
+def render_mod(template, first, second=0):
+    text=re.sub(r'\{n\}\|plural\(one=([^,]+),other=([^)]+)\)',
+                lambda m:m[1] if abs(first)==1 else m[2],template)
+    text=text.replace('{v}',str(first)).replace('{n}',str(first))
+    return re.sub(r'\b[XY]\b',lambda m:str(first if m[0]=='X' else second),text)
+
 def load():
     bases,uniques,labels={},{},{}
     folder=item_dir()
@@ -44,11 +50,12 @@ def load():
             ([key+'+'+'+'.join(tags),key+'+'] if tags else [])+[key] if k in templates),stat)
         tag=' '.join(tags)
         text=text.replace('{skills}',tag+' Skills').replace('{tags}',tag).replace('{v}','X').replace('{abs}','X').replace('{v2}','Y')
+        for i,word in enumerate(m.get('Tags',[])):text=text.replace('{tag'+str(i)+'}',word)
         return ' '.join(text.split())
     for b in read('item_bases').get('bases',[]):
         bases[b['Id'].lower()]=b['Name']
         BASE_IMPLICITS[b['Id'].lower()]=[
-            describe(m).replace('X',str(m.get('Value',0))).replace('Y',str(m.get('Value2',0)))
+            render_mod(describe(m),m.get('Value',0),m.get('Value2',0))
             for m in b.get('Implicits',[])]
         BASE_TAGS[b['Id'].lower()]=set(b.get('Tags',[]))
     for u in read('uniques').get('uniques',[]):
