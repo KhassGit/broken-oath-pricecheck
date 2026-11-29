@@ -12,7 +12,7 @@ import ctypes
 from ctypes import wintypes
 from PIL import ImageGrab
 import pricecheck as p
-from catalog import render_mod, search_template, display_number, BASE_TAGS,BASE_HINTS,AFFIX_DEFS,BASE_IMPLICITS
+from catalog import render_mod, search_template, display_number, BASE_TAGS,BASE_HINTS,BASE_FILTERS,AFFIX_DEFS,BASE_IMPLICITS
 
 queue_in = queue.Queue()
 stop = threading.Event()
@@ -169,7 +169,7 @@ def load_catalog():
         for mid,values in affixes.items():
             mods.append(mod_text(uid,mid,values))
         samples[key]={'level':level,'mods':mods,'price':price}
-    emit('catalog', baseHints=BASE_HINTS, exchange=exchange_rates(market[1]), samples=samples, implicits=BASE_IMPLICITS, bases=p.BASE, uniques={k:v[:2] for k,v in p.UNIQUE.items()}, date=market[0],
+    emit('catalog', baseHints=BASE_HINTS, baseFilters=BASE_FILTERS, exchange=exchange_rates(market[1]), samples=samples, implicits=BASE_IMPLICITS, bases=p.BASE, uniques={k:v[:2] for k,v in p.UNIQUE.items()}, date=market[0],
          count=len(market[1]),capped=market[2])
 
 def tier_ranges(base, ids, values, ilvl, mark):

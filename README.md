@@ -51,3 +51,7 @@ For an in-game example of a modifier threshold, see [finding curse effect on the
 Dropdowns in Price Check, Favorites, Market, Ladder and Settings filter as you type. Base choices include the item class and required attributes from the game catalog, such as **Helmet INT/STR**. You can search these labels too.
 
 ![Filtering item bases by helmet type and attributes](docs/base-search.png)
+
+Search across equipment bases by item type, innate defences and item level. Leave the base unrestricted to compare all matching items. Energy Shield includes hybrid bases; choose Exact defences for a pure or specific hybrid profile.
+
+![Searching body armour bases with energy shield and an item level floor](docs/equipment-search.png)

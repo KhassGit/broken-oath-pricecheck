@@ -26,6 +26,7 @@ def item_dir():
 
 BASE_TAGS={}
 BASE_HINTS={}
+BASE_FILTERS={}
 BASE_IMPLICITS={}
 AFFIX_DEFS={}
 
@@ -63,6 +64,8 @@ def load():
     for b in read('item_bases').get('bases',[]):
         bases[b['Id'].lower()]=b['Name']
         kind=b.get('TypeName') or b.get('Class') or b.get('Slot','')
+        defences=[key for key in ('Armour','Evasion','EnergyShield') if b.get(key,0)>0 or key in b.get('Tags',[])]
+        BASE_FILTERS[b['Id'].lower()]=[b.get('Slot',''),defences]
         stats='/'.join(stat.upper() for stat in ('Int','Str','Dex') if b.get('Req'+stat,0)>0)
         BASE_HINTS[b['Id'].lower()]=' '.join(filter(None,('Helmet' if kind=='Helm' else kind,stats)))
         BASE_IMPLICITS[b['Id'].lower()]=[

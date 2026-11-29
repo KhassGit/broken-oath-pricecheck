@@ -43,7 +43,7 @@ function previewGame(direct=false){
  gameName.value=exactUnique.value?catalog.value.uniques[item.value.uid]?.[0]||item.value.title:catalog.value.bases[searchBase.value]||''
  const terms=[]
  const availableLabels=mods.value.map(mod=>mod.label.toLowerCase())
- let partial=Boolean(levelMin.value||levelMax.value||currency.value||searchRarity.value==='Normal'||emptyNeeds.some(Number))
+ let partial=Boolean(slotFilter.value||defenceFilter.value||levelMin.value||levelMax.value||currency.value||searchRarity.value==='Normal'||emptyNeeds.some(Number))
  function term(label,min,max){
   // A contiguous literal from the rendered stat survives substitution of X/Y.
   const parts=label.split(/\b[XY]\b|[,;]/).map(s=>s.replace(/^[^a-z0-9]+|[^a-z0-9]+$/gi,'').trim()).filter(s=>/[a-z]{3}/i.test(s))
@@ -77,7 +77,29 @@ function changeBase(value){
  searchBase.value=value;currency.value=''
  if(value!==item.value?.base){exactUnique.value=false;if(!wideRows.value)requestRows()}
 }
-const baseChoices=computed(()=>Object.entries(catalog.value.bases).sort((a,b)=>a[1].localeCompare(b[1])))
+const slotFilter=ref(''),defenceFilter=ref('')
+const slotLabels={Chest:'Нагрудник',Helm:'Шлем',Boots:'Ботинки',Gloves:'Перчатки',MainHand:'Основная рука',OffHand:'Вторая рука',Ring:'Кольцо',Amulet:'Амулет',Belt:'Пояс',Idol:'Идол',DwarvenRune:'Дворфийская руна'}
+const defenceLabels={Armour:'Armour',Evasion:'Evasion',EnergyShield:'Energy Shield (ES)'}
+function eligibleBase(id){
+ if(!slotFilter.value&&!defenceFilter.value)return true
+ const [slot,defences]=catalog.value.baseFilters?.[id]||['',[]]
+ return (!slotFilter.value||slot===slotFilter.value)&&(!defenceFilter.value||
+   (defenceFilter.value.startsWith('=')?defences.join('/')===defenceFilter.value.slice(1):defences.includes(defenceFilter.value)))
+}
+const defenceOptions=computed(()=>{
+ const profiles=Object.values(catalog.value.baseFilters||{}).filter(([slot])=>!slotFilter.value||slot===slotFilter.value).map(([,d])=>d)
+ const types=[...new Set(profiles.flat())]
+ const exact=[...new Set(profiles.filter(d=>d.length).map(d=>d.join('/')))]
+ return [{value:'',label:t('Любая защита')},...types.map(k=>({value:k,label:defenceLabels[k],detail:t('Включая гибриды')})),...exact.map(k=>({value:'='+k,label:k.split('/').map(v=>defenceLabels[v]).join(' + '),detail:t('Точный профиль')}))]
+})
+function setBaseFilter(field,value){
+ if(field==='slot')slotFilter.value=value
+ else defenceFilter.value=value
+ if(!defenceOptions.value.some(o=>o.value===defenceFilter.value))defenceFilter.value=''
+ changeBase('')
+ exactUnique.value=false
+}
+const baseChoices=computed(()=>Object.entries(catalog.value.bases).filter(([id])=>eligibleBase(id)).sort((a,b)=>a[1].localeCompare(b[1])))
 const failedArt=ref('')
 const artUrl=computed(()=>itemIcon(item.value?.base,item.value?.uid))
 const updateState=ref({message:'Проверить GitHub',action:'check'})
@@ -103,7 +125,7 @@ const choices=computed(()=>{
  return [...uniques,...bases].filter(r=>(r.name+' '+r.uid+' '+r.base+' '+(catalog.value.baseHints?.[r.base]||'')).toLowerCase().includes(q)).slice(0,50)
 })
 const emptyNeeds=reactive(['','',''])
-const advancedCount=computed(()=>Number(searchBase.value!==item.value?.base)+Number(Boolean(levelMin.value))+Number(Boolean(levelMax.value))+emptyNeeds.filter(Number).length)
+const advancedCount=computed(()=>Number(!!slotFilter.value)+Number(!!defenceFilter.value)+Number(searchBase.value!==item.value?.base)+Number(Boolean(levelMin.value))+Number(Boolean(levelMax.value))+emptyNeeds.filter(Number).length)
 const emptyLabels=['Всего','Префиксы','Суффиксы']
 const favoriteWords={ru:['Избранное','Пока нет сохранённых поисков','Удалить из избранного'],en:['Favorites','No saved searches yet','Remove favorite'],zh:['收藏','暂无收藏','移除收藏'],ko:['즐겨찾기','저장한 검색이 없습니다','즐겨찾기 삭제']}
 const favoriteText=computed(()=>favoriteWords[locale.value.split('-')[0]]||favoriteWords.en)
@@ -144,7 +166,7 @@ const favorites=ref(initialFavorites)
 const favoriteIds=computed(()=>new Set(favorites.value.map(entry=>entry.id)))
 let pendingSearch=null
 const activeQuery=computed(()=>item.value && ({base:item.value.base,uid:item.value.uid||'',searchBase:searchBase.value,
-  exact:exactUnique.value,rarity:searchRarity.value,currency:currency.value,
+  ...(slotFilter.value?{slotFilter:slotFilter.value}:{}),...(defenceFilter.value?{defenceFilter:defenceFilter.value}:{}),exact:exactUnique.value,rarity:searchRarity.value,currency:currency.value,
   min:levelMin.value,max:levelMax.value,empty:[...emptyNeeds],
   mods:selected.value.map(({label,ids,axes})=>({label,ids,axes})),groups:statGroups.value}))
 const searchId=computed(()=>JSON.stringify([item.value?.title,activeQuery.value]))
@@ -169,6 +191,7 @@ function openFavorite(entry){
  window.oath.pick({base:pendingSearch.base,uid:pendingSearch.uid,rarity:''})
 }
 function restoreSearch(query){
+ slotFilter.value=query.slotFilter||'';defenceFilter.value=query.defenceFilter||''
  changeBase(query.searchBase)
  exactUnique.value=query.exact;searchRarity.value=query.rarity;currency.value=query.currency
  levelMin.value=query.min;levelMax.value=query.max
@@ -202,7 +225,7 @@ function receive(data){
  })
  if(!data.background){
   statGroups.value=[];gamePreview.value=false
-  searchBase.value=data.base;emptyNeeds.fill('');levelMin.value='';levelMax.value='';exactUnique.value=Boolean(data.uid)
+  slotFilter.value='';defenceFilter.value='';searchBase.value=data.base;emptyNeeds.fill('');levelMin.value='';levelMax.value='';exactUnique.value=Boolean(data.uid)
   searchRarity.value=data.uid||(data.source==='ocr'&&['Magic','Rare'].includes(data.rarity))?'':data.rarity||'';failedArt.value='';more.disabled=data.source==='ocr'||data.source==='trade';modQuery.value='';currency.value=''
   lookup.value='';showPicker.value=false;status.value=''
   if(pendingSearch && data.base===pendingSearch.base && (data.uid||'')===pendingSearch.uid)restoreSearch(pendingSearch)
@@ -213,7 +236,7 @@ const visibleMods=computed(()=>mods.value.filter(m=>
  (modQuery.value?m.label.toLowerCase().includes(modQuery.value.toLowerCase()):!more.disabled||m.vals.length||m.axes.some(a=>!a.disabled)))
  .sort((a,b)=>Number(!!b.vals.length)-Number(!!a.vals.length)||Number(stars.value.has(b.label))-Number(stars.value.has(a.label))||a.label.localeCompare(b.label)))
 const selected=computed(()=>mods.value.filter(m=>m.axes.some(a=>!a.disabled)))
-const hits=computed(()=>(searchBase.value===item.value?.base?item.value?.rows||[]:wideRows.value||[]).filter(r=>(!searchBase.value||r[0]===searchBase.value)&&emptyNeeds.every((n,i)=>!n||(r[8]&&r[8][i]>=n))&&(levelMin.value===''||r[6]>=levelMin.value)&&(levelMax.value===''||r[6]<=levelMax.value)&&(exactUnique.value?r[1]===item.value.uid:!searchRarity.value||r[2]===searchRarity.value)&&matchesStatGroups(r[3],statGroups.value)&&selected.value.every(m=>
+const hits=computed(()=>(searchBase.value===item.value?.base?item.value?.rows||[]:wideRows.value||[]).filter(r=>eligibleBase(r[0])&&(!searchBase.value||r[0]===searchBase.value)&&emptyNeeds.every((n,i)=>!n||(r[8]&&r[8][i]>=n))&&(levelMin.value===''||r[6]>=levelMin.value)&&(levelMax.value===''||r[6]<=levelMax.value)&&(exactUnique.value?r[1]===item.value.uid:!searchRarity.value||r[2]===searchRarity.value)&&matchesStatGroups(r[3],statGroups.value)&&selected.value.every(m=>
  m.ids.some(id=>r[3][id]&&m.axes.every((axis,i)=>axis.disabled||((axis.value==null||r[3][id][i]>=axis.value)&&(axis.max==null||r[3][id][i]<=axis.max)))))))
 const coins=computed(()=>currencyList(hits.value.flatMap(r=>Object.keys(r[4]))))
 const priceGroup=r=>Object.keys(r[4]).sort().join('+')
@@ -240,7 +263,7 @@ const offersSection=ref(null),filterSection=ref(null)
 function jump(section){section?.scrollIntoView({block:'start'});section?.focus({preventScroll:true})}
 function clearFilters(){
  statGroups.value=[]
- searchBase.value=item.value?.base
+ slotFilter.value='';defenceFilter.value='';searchBase.value=item.value?.base
  levelMin.value='';levelMax.value='';emptyNeeds.fill('');currency.value=''
  searchRarity.value='';exactUnique.value=Boolean(item.value?.uid)
  for(const m of mods.value)for(const axis of m.axes)axis.disabled=true
@@ -256,13 +279,13 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
  <p v-if="!filteredFavorites.length">{{favorites.length?favoriteUI[7]:emptyFavoriteLabel}}</p>
  <div v-for="v in filteredFavorites" :key="v.entry.id" class="saved-row"><button class="saved-open" @click="openFavorite(v.entry)"><img :src="v.icon" alt="" @error.once="$event.target.src='./tray.png'"><span><b>{{v.entry.title||v.baseName}}</b><small>{{v.mods||v.baseName||favoriteUI[v.category]}}</small></span></button><button :aria-label="removeLabel" :title="removeLabel" @click="removeListing(v.entry.id)">×</button></div></section>
  <div class="itembar" :class="item?.rarity?.toLowerCase()"><div v-if="item" class="portrait"><img :title="item.title" v-if="artUrl && failedArt!==artUrl" :src="artUrl" :alt="item.title" referrerpolicy="no-referrer" @error="failedArt=artUrl"><img title="Oath Pricecheck" v-else src="/tray.png" alt=""></div><div class="identity filter-name"><h1>{{ item?.source==='trade'?t('Поиск предметов'):item?.title || t('Проверка цены') }}</h1><span>{{ item ? [t(item.rarity),currentBase,item.family&&!currentBase.includes(item.family)?item.family:'',item.ilvl ? "ilvl "+item.ilvl : "",item.uid?.endsWith('_primal')?'Primal':''].filter(Boolean).join(' · ') : t('Наведи на предмет в Broken Oath и нажми Ctrl+D') }}</span></div><button v-if="item" class="pickerBtn lot-star" :title="saveLabel" :aria-label="saveLabel" :aria-pressed="favoriteIds.has(searchId)" @click="toggleSearch">{{favoriteIds.has(searchId)?'★':'☆'}}</button><button class="pickerBtn" :title="t('Поиск предметов')" :aria-label="t('Поиск предметов')" @click="startTrade"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button><button class="pickerBtn" :title="t('Выбрать предмет')" :aria-label="t('Выбрать предмет')" @click="showPicker=!showPicker"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></svg></button></div>
- <nav v-if="item" class="jumpbar"><button @click="jump(filterSection)">{{t('Модификаторы')}}</button><button @click="jump(offersSection)">{{t('Предложения')}} <b>{{display.length}}</b> ↓</button><button v-if="statGroups.length||searchBase!==item.base||selected.length||currency||levelMin||levelMax||emptyNeeds.some(Boolean)||searchRarity" @click="clearFilters">{{t('Сбросить фильтры')}}</button></nav><div class="scrollbody"><section v-if="item" class="quote-summary"><div v-if="display.length" class="offer-quote"><div class="offer-heading">{{t('Цена за шт.')}}</div><div class="offer-amount"><span v-for="([coin,amount],i) in Object.entries(display[0][4])" :key="coin"><em v-if="i">+</em><b>{{fmt(amount/display[0][7])}}</b><img v-if="coinIcon(coin)" :src="coinIcon(coin)" :alt="coinName(coin)">{{coinName(coin)}}</span></div><PriceEquivalent v-if="showConversions" :book="catalog.exchange||{}" :prices="display[0][4]" :count="display[0][7]"/><div class="offer-seller">{{t('Продавец')}} <strong>{{display[0][5]}}</strong></div></div><details v-if="groups.length" :key="item" class="priceband"><summary>{{t('Диапазоны цен по валютам')}}</summary><ItemTrend v-if="item && searchBase===item.base" :item="item" :coin="currency||Object.keys(display[0]?.[4]||{})[0]" :rarity="searchRarity" :exact="exactUnique"/><div class="stats"><div class="sthead"><span>{{t('Валюта')}}</span><span>{{t('Лотов')}}</span><span>{{t('Мин.')}}</span><span>{{t('Медиана')}}</span><span>{{t('Макс.')}}</span></div><div v-for="g in groups" :key="g.c"><b><img :title="coinName(g.c)" v-if="coinIcon(g.c)" class="coin" :src="coinIcon(g.c)" alt="">{{coinName(g.c)}}</b><span>{{g.n}}</span><span>{{fmt(g.min)}}</span><strong>{{fmt(g.mid)}}</strong><span>{{fmt(g.max)}}</span></div></div></details>
+ <nav v-if="item" class="jumpbar"><button @click="jump(filterSection)">{{t('Модификаторы')}}</button><button @click="jump(offersSection)">{{t('Предложения')}} <b>{{display.length}}</b> ↓</button><button v-if="slotFilter||defenceFilter||statGroups.length||searchBase!==item.base||selected.length||currency||levelMin||levelMax||emptyNeeds.some(Boolean)||searchRarity" @click="clearFilters">{{t('Сбросить фильтры')}}</button></nav><div class="scrollbody"><section v-if="item" class="quote-summary"><div v-if="display.length" class="offer-quote"><div class="offer-heading">{{t('Цена за шт.')}}</div><div class="offer-amount"><span v-for="([coin,amount],i) in Object.entries(display[0][4])" :key="coin"><em v-if="i">+</em><b>{{fmt(amount/display[0][7])}}</b><img v-if="coinIcon(coin)" :src="coinIcon(coin)" :alt="coinName(coin)">{{coinName(coin)}}</span></div><PriceEquivalent v-if="showConversions" :book="catalog.exchange||{}" :prices="display[0][4]" :count="display[0][7]"/><div class="offer-seller">{{t('Продавец')}} <strong>{{display[0][5]}}</strong></div></div><details v-if="groups.length" :key="item" class="priceband"><summary>{{t('Диапазоны цен по валютам')}}</summary><ItemTrend v-if="item && searchBase===item.base" :item="item" :coin="currency||Object.keys(display[0]?.[4]||{})[0]" :rarity="searchRarity" :exact="exactUnique"/><div class="stats"><div class="sthead"><span>{{t('Валюта')}}</span><span>{{t('Лотов')}}</span><span>{{t('Мин.')}}</span><span>{{t('Медиана')}}</span><span>{{t('Макс.')}}</span></div><div v-for="g in groups" :key="g.c"><b><img :title="coinName(g.c)" v-if="coinIcon(g.c)" class="coin" :src="coinIcon(g.c)" alt="">{{coinName(g.c)}}</b><span>{{g.n}}</span><span>{{fmt(g.min)}}</span><strong>{{fmt(g.mid)}}</strong><span>{{fmt(g.max)}}</span></div></div></details>
  </section><div v-if="showPicker" class="picker"><div><input v-model="lookup" :placeholder="t('Название, база или ID предмета')" :aria-label="t('Поиск предмета')"><SearchChoice v-model="rarity" :options="[{value:'',label:t('Любая редкость')},...['Normal','Magic','Rare','Unique'].map((r)=>({value:r,label:t(r)}))]"/></div>
  <ul v-if="lookup"><li v-for="c in choices" :key="c.uid+'|'+c.base"><button @click="pick(c)">{{c.name}} <small>{{catalog.baseHints?.[c.base]||c.uid||c.base}}</small></button></li><li v-if="!choices.length">{{t('Совпадений нет')}}</li></ul></div>
  <p v-if="status && !gamePreview" class="status">{{message(status)}}</p>
  <div class="columns">
- <section v-if="item" class="left" ref="filterSection" tabindex="-1"><div v-if="item.uid" class="scope" :aria-label="t('Область поиска')"><button :aria-pressed="exactUnique" @click="setExact(true)">{{t('Этот уник')}}</button><button :aria-pressed="!exactUnique" @click="setExact(false)">{{t('По базе')}} · {{currentBase}}</button></div><label v-if="!exactUnique">{{t('Редкость')}} <SearchChoice v-model="searchRarity" @update:model-value="currency=''" :options="[{value:'',label:t('Любая редкость')},...['Normal','Magic','Rare','Unique'].map((r)=>({value:r,label:t(r)}))]"/></label><h2>{{t('Модификаторы')}} <small v-if="selected.length">{{selected.length}} {{t('выбрано')}}</small></h2>
- <details class="advanced-search" :key="item.base+'|'+item.uid" :open="item.source==='trade'"><summary><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h5m4 0h7M2 14h9m4 0h3"/><circle cx="9" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>{{t('Параметры поиска')}} <b v-if="advancedCount">{{advancedCount}}</b></summary><div class="levelrange"><label>{{t('База поиска')}} <SearchChoice :model-value="searchBase" style="max-width:230px" @update:model-value="changeBase" :options="[{value:'',label:t('Любая база')},...baseChoices.map(([id,name])=>({value:id,label:name,detail:catalog.baseHints?.[id]}))]"/></label></div>
+ <section v-if="item" class="left" ref="filterSection" tabindex="-1"><div v-if="item.uid" class="scope" :aria-label="t('Область поиска')"><button :aria-pressed="exactUnique" @click="setExact(true)">{{t('Этот уник')}}</button><button :aria-pressed="!exactUnique" @click="setExact(false)">{{t('По базе')}} · {{currentBase}}</button></div><div class="mod-heading"><h2>{{t('Модификаторы')}} <small v-if="selected.length">{{selected.length}} {{t('выбрано')}}</small></h2><label v-if="!exactUnique">{{t('Редкость')}} <SearchChoice v-model="searchRarity" @update:model-value="currency=''" :options="[{value:'',label:t('Любая редкость')},...['Normal','Magic','Rare','Unique'].map((r)=>({value:r,label:t(r)}))]"/></label></div>
+ <details class="advanced-search" :key="item.base+'|'+item.uid" :open="item.source==='trade'"><summary><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h5m4 0h7M2 14h9m4 0h3"/><circle cx="9" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>{{t('Параметры поиска')}} <b v-if="advancedCount">{{advancedCount}}</b></summary><div class="base-scope"><label>{{t('Тип предмета')}}<SearchChoice :model-value="slotFilter" @update:model-value="v=>setBaseFilter('slot',v)" :options="[{value:'',label:t('Все слоты')},...Object.entries(slotLabels).map(([value,key])=>({value,label:t(key)}))]"/></label><label>{{t('Защита базы')}}<SearchChoice :model-value="defenceFilter" @update:model-value="v=>setBaseFilter('defence',v)" :options="defenceOptions"/></label></div><div class="levelrange"><label>{{t('База поиска')}} <SearchChoice :model-value="searchBase" style="max-width:230px" @update:model-value="changeBase" :options="[{value:'',label:t('Любая база')},...baseChoices.map(([id,name])=>({value:id,label:name,detail:catalog.baseHints?.[id]}))]"/></label></div>
  <div class="levelrange"><span>{{t('Item level')}}</span><input type="number" min="1" v-model="levelMin" :placeholder="t('От')" :aria-label="t('Минимальный item level')"><span>–</span><input type="number" min="1" v-model="levelMax" :placeholder="t('До')" :aria-label="t('Максимальный item level')"></div>
  <details class="craftslots">
   <summary><span class="disclosure" aria-hidden="true">›</span>{{t('Свободные аффиксы')}}<b v-if="emptyNeeds.some(n=>Number(n)>0)">{{emptyNeeds.filter(n=>Number(n)>0).length}}</b></summary>
@@ -384,4 +407,5 @@ export default {methods:{windowHide(){window.oath.control('hide')},windowClose()
 .shell .priceband>summary:hover{text-decoration:underline}
 .shell .advanced-search>summary::-webkit-details-marker,.shell .priceband>summary::-webkit-details-marker{display:none}
 .shell .advanced-search>summary:focus-visible,.shell .priceband>summary:focus-visible{outline:2px solid #99d4c3;outline-offset:2px}
+.mod-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0}.mod-heading h2{margin:0}.mod-heading label{display:flex;align-items:center;gap:5px;font-size:11px}.base-scope{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.base-scope label{display:grid;min-width:0;gap:3px;font-size:11px;color:#b7c4d1}.shell .scrollbody{overflow-anchor:none;scrollbar-gutter:stable}
 </style>

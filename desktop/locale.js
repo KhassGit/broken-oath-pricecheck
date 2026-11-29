@@ -128,6 +128,22 @@ Ctrl+D занят другим приложением.|Ctrl+D is in use by anoth
 Уники|Uniques|暗金装备|고유 아이템
 Идолы|Idols|神像|우상
 Прочее|Other items|其他物品|기타 아이템
+Нагрудник|Body armour|胸甲|갑옷
+Шлем|Helmet|头盔|투구
+Ботинки|Boots|靴子|장화
+Перчатки|Gloves|手套|장갑
+Основная рука|Main hand|主手|주 무기
+Вторая рука|Off hand|副手|보조 장비
+Кольцо|Ring|戒指|반지
+Амулет|Amulet|护符|목걸이
+Пояс|Belt|腰带|허리띠
+Идол|Idol|神像|우상
+Дворфийская руна|Dwarven rune|矮人符文|드워프 룬
+Тип предмета|Item type|物品类型|아이템 유형
+Защита базы|Base defences|基底防御|베이스 방어
+Любая защита|Any defence|任意防御|모든 방어
+Включая гибриды|Includes hybrids|包括混合|혼합 포함
+Точный профиль|Exact defences|精确防御|정확한 방어
 Поиск по названию|Search by name|按名称搜索|이름 검색
 Слот|Slot|部位|슬롯
 Все слоты|All slots|全部部位|모든 슬롯

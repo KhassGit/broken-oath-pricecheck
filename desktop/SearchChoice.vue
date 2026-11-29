@@ -14,9 +14,9 @@ function place(){
 }
 async function toggle(){
  if(open.value){open.value=false;return}
- query.value='';active.value=0;open.value=true;place();await nextTick();input.value?.focus()
+ query.value='';active.value=0;open.value=true;place();await nextTick();input.value?.focus({preventScroll:true})
 }
-function close(){open.value=false;trigger.value?.focus()}
+function close(){open.value=false;trigger.value?.focus({preventScroll:true})}
 function choose(o){if(o){emit('update:modelValue',o.value);close()}}
 async function move(n){active.value=Math.max(0,Math.min(matches.value.length-1,active.value+n));await nextTick();panel.value?.querySelector('.current')?.scrollIntoView({block:'nearest'})}
 function outside(e){if(open.value&&!panel.value?.contains(e.target)&&!trigger.value?.contains(e.target))open.value=false}
