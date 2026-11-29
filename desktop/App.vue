@@ -1,7 +1,7 @@
 <script setup>
 import {ref,shallowRef,computed,onMounted,reactive} from 'vue'
 import './vendor/installed-theme.css'
-import {itemIcon,coinName,coinIcon} from './marketArt'
+import {itemIcon,coinName,coinIcon,currencyList} from './marketArt'
 import ItemTrend from './ItemTrend.vue'
 import Settings from './Settings.vue'
 import {locale,t,message} from './locale'
@@ -65,7 +65,7 @@ const visibleMods=computed(()=>mods.value.filter(m=>
 const selected=computed(()=>mods.value.filter(m=>m.axes.some(a=>!a.disabled)))
 const hits=computed(()=>(item.value?.rows||[]).filter(r=>(levelMin.value===''||r[6]>=levelMin.value)&&(levelMax.value===''||r[6]<=levelMax.value)&&(exactUnique.value?r[1]===item.value.uid:!searchRarity.value||r[2]===searchRarity.value)&&selected.value.every(m=>
  m.ids.some(id=>r[3][id]&&m.axes.every((axis,i)=>axis.disabled||((axis.value==null||r[3][id][i]>=axis.value)&&(axis.max==null||r[3][id][i]<=axis.max)))))))
-const coins=computed(()=>[...new Set(hits.value.flatMap(r=>Object.keys(r[4])))].sort())
+const coins=computed(()=>currencyList(hits.value.flatMap(r=>Object.keys(r[4]))))
 const priceGroup=r=>Object.keys(r[4]).sort().join('+')
 function silver(r){
  const prices=Object.entries(r[4])

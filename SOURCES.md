@@ -22,3 +22,4 @@
 Значки 17 материалов взяты из игровых текстур T_Forge_Mat_* установленной Steam-версии Broken Oath. Контейнер прочитан через [retoc v0.1.5](https://github.com/trumank/retoc), изображения BC7 декодированы Pillow. Игровая графика принадлежит правообладателям Broken Oath.
 
 Market layout reference: https://poe.ninja/poe1/economy/ . Additional base icons in desktop/public/items are reduced copies of the corresponding Broken Oath Playtest ItemIcons textures.
+Market artwork is bundled from Broken Oath ItemIcons. Jewel shapes and colours follow runes.json. Scar and Suture use related in-game Wound sigil art as substitutes.

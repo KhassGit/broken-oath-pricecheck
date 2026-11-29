@@ -40,11 +40,16 @@ def record(folder):
             continue
         key=(row['base'].lower(),(row.get('unique') or '').lower(),row['rarity'],row.get('slot',''),currency)
         groups[key].append(amount/max(1,row['item'].get('count',1)))
+    def summarize(key, values):
+        floor = min(values)
+        near = sum(price <= floor * 1.1 + 1e-10 for price in values)
+        return [*key, round(statistics.median(values),4), round(floor,4), len(values), near]
+
     file=pathlib.Path(folder)/'history.json'
     days=json.loads(file.read_text()) if file.exists() else {}
     days={k:v for k,v in days.items() if day-dt.timedelta(days=29)<=dt.date.fromisoformat(k)<=day}
     days[str(day)]={'time':stamp,'capped':index['capped'],'rows':[
-        [*key,round(statistics.median(values),4),round(min(values),4),len(values)]
+        summarize(key, values)
         for key,values in sorted(groups.items())]}
     file.write_text(json.dumps(days,separators=(',',':')),encoding='utf8')
     print(stamp,len(groups),'series',len(days),'days')

@@ -13,6 +13,8 @@ for(const line of `
 Экипировка|Equipment|装备|장비
 Показать редкие предложения|Show low confidence|显示低置信度|낮은 신뢰도 표시
 При 1–2 лотах медиана ненадёжна|With only 1–2 listings the median may be misleading|仅有一两条报价时中位数不可靠|매물 1–2개의 중앙값은 신뢰하기 어렵습니다
+Лотов до +10%|Listings within +10%|最低价 +10% 内|최저가 +10% 이내
+От минимума до +10% включительно|From minimum through +10%, inclusive|最低价至 +10%（含）|최저가부터 +10%까지 포함
 IMPLICIT|Implicit|固有词缀|고정 속성
 Item level|Item level|物品等级|아이템 레벨
 Минимальный item level|Minimum item level|最低物品等级|최소 아이템 레벨
