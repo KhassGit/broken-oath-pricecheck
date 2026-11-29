@@ -1,0 +1,121 @@
+"""Local IPC for the Electron overlay. stdout contains JSON messages only."""
+import json
+import sys
+import queue
+import threading
+import pathlib
+import tempfile
+import time
+import collections
+import ctypes
+from ctypes import wintypes
+from PIL import ImageGrab
+import pricecheck as p
+
+queue_in = queue.Queue()
+stop = threading.Event()
+market = p.read_cache()
+last_check = 0
+current = None
+
+def emit(kind, **data):
+    print(json.dumps(dict(kind=kind, **data), ensure_ascii=True, separators=(',',':')), flush=True)
+
+def load_catalog():
+    for base,uid,*_ in market[1]:
+        p.BASE.setdefault(base,base.replace('_',' '))
+        if uid:p.UNIQUE.setdefault(uid,[uid.replace('_',' '),base,[]])
+    emit('catalog', bases=p.BASE, uniques={k:v[:2] for k,v in p.UNIQUE.items()}, date=market[0],
+         count=len(market[1]),capped=market[2])
+
+def item(base, uid, rarity, title, lines, implicits, source, background=False):
+    global current
+    current=(base,uid,rarity,title,lines,implicits,source)
+    rows=[r for r in market[1] if (not base or base==r[0]) and (not uid or uid==r[1]) and (not rarity or rarity==r[2])]
+    catalog=collections.defaultdict(set)
+    def add(mid,name):catalog[' '.join(name.split())].add(mid)
+    for mid,name in p.LABEL.items():add(mid,name)
+    if uid in p.UNIQUE:
+        for i,name in enumerate(p.UNIQUE[uid][2]):add(f'unique:{i}',name)
+    rolls=p.detected_rolls(lines,catalog)
+    # Prefer the longest matching template ("Slam Skills have..." over generic area).
+    for name in list(rolls):
+        if any(name.lower() in other.lower() and rolls[name]==v for other,v in rolls.items() if other!=name):
+            del rolls[name]
+    groups=collections.defaultdict(set)
+    for r in rows:
+        for mid in r[3]:
+            if uid or not mid.startswith('unique:'):
+                groups[' '.join(p.label(uid,mid).split())].add(mid)
+    for name in rolls:groups[name].update(catalog[name])
+    emit('item',base=base,uid=uid,rarity=rarity,title=title,rows=rows,mods={k:sorted(v) for k,v in groups.items()},
+         rolls=rolls,implicit=implicits,lines=lines,source=source,background=background)
+
+def capture():
+    point=wintypes.POINT();p.user.GetCursorPos(ctypes.byref(point))
+    rect=wintypes.RECT();p.user.GetWindowRect(p.user.GetForegroundWindow(),ctypes.byref(rect))
+    left=max(rect.left,point.x-980);right=min(rect.right,point.x+980)
+    top=max(rect.top,point.y-1050);bottom=min(rect.bottom,point.y+1050)
+    with tempfile.TemporaryDirectory() as tmp:
+        path=pathlib.Path(tmp)/'tooltip.png'
+        image=ImageGrab.grab((left,top,right,bottom),all_screens=True)
+        image.save(path)
+        scan(path,image,(point.x-left,point.y-top))
+
+def scan(path,image,cursor):
+    lines=p.recognize(path);choices=p.candidates(lines,cursor)
+    if not choices:
+        emit('unreadable',message='Не удалось определить предмет. Выбери базу или уник вручную.')
+        return
+    _,base,uid,rarity,i=choices[0];anchor=lines[i]
+    explicit,implicit=p.item_lines(lines,i,image)
+    title=next((s['text'] for s in reversed(lines[:i]) if abs(p.pos(s['x'])-p.pos(anchor['x']))<22 and 0<p.pos(anchor['y'])-p.pos(s['y'])<65), None)
+    if uid:title=p.UNIQUE[uid][0]
+    if not title:title=p.BASE[base]
+    item(base,uid,rarity,title,explicit,implicit,'ocr')
+
+def refresh():
+    try:queue_in.put(('market',p.download(market)))
+    except Exception as exc:queue_in.put(('status','Ошибка обновления рынка: '+str(exc)))
+
+def read_commands():
+    for line in sys.stdin:
+        try: data=json.loads(line);queue_in.put(('command',data))
+        except ValueError:continue
+    queue_in.put(('exit',None))
+
+def main():
+    global market,last_check
+    ctypes.windll.shcore.SetProcessDpiAwareness(2)
+    threading.Thread(target=p.hotkeys,args=(queue_in,stop),daemon=True).start()
+    threading.Thread(target=read_commands,daemon=True).start()
+    load_catalog()
+    if len(sys.argv)==3 and sys.argv[1]=="--tooltip-file":
+        from PIL import Image
+        path=pathlib.Path(sys.argv[2]).resolve()
+        with Image.open(path) as img:scan(path,img,(45,65))
+    refreshing=False
+    while True:
+        try:
+            if not refreshing and (not last_check or time.monotonic()-last_check>310):
+                refreshing=True;last_check=time.monotonic()
+                threading.Thread(target=refresh,daemon=True).start()
+            try:k,v=queue_in.get(timeout=1)
+            except queue.Empty:continue
+            if k=='exit':break
+            if k=='capture':capture()
+            if k=='market':
+                refreshing=False;market=v;load_catalog()
+                if current:item(*current,background=True)
+            if k=='status':
+                if v.startswith('Ошибка обновления'):refreshing=False
+                emit('status',message=v)
+            if k=='command' and v.get('type')=='item':
+                base=v.get('base','');uid=v.get('uid','');rarity=v.get('rarity','')
+                if uid in p.UNIQUE:base=p.UNIQUE[uid][1];rarity='Unique'
+                if base in p.BASE:item(base,uid,rarity,p.UNIQUE[uid][0] if uid in p.UNIQUE else p.BASE[base],[],[],'manual')
+        except Exception as exc:emit('unreadable',message=str(exc))
+    stop.set()
+
+if __name__=='__main__': main()
+

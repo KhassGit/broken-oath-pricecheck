@@ -1,0 +1,44 @@
+param([string]$Python='python',[string]$ElectronZip='')
+$ErrorActionPreference='Stop'
+$root=Split-Path $PSScriptRoot
+$build=Join-Path $root 'build'
+$release=Join-Path $root 'release'
+$stage=Join-Path $build ('stage-'+[guid]::NewGuid().ToString('N'))
+$app=Join-Path $stage 'OathPricecheck'
+New-Item -ItemType Directory -Force $build,$release,$app|Out-Null
+function Check {if($LASTEXITCODE -ne 0){throw "Build command exited with $LASTEXITCODE"}}
+$version='45.4.1'
+$archive="electron-v$version-win32-x64.zip"
+$url="https://github.com/electron/electron/releases/download/v$version"
+if(!$ElectronZip){$ElectronZip=Join-Path $build $archive;if(!(Test-Path $ElectronZip)){Invoke-WebRequest "$url/$archive" -OutFile $ElectronZip}}
+$checks=Join-Path $build 'SHASUMS256.txt'
+Invoke-WebRequest "$url/SHASUMS256.txt" -OutFile $checks
+$line=Get-Content $checks|Where-Object {$_ -match ('\s\*?'+[regex]::Escape($archive)+'$')}|Select-Object -First 1
+if(!$line -or (Get-FileHash $ElectronZip -Algorithm SHA256).Hash -ne $line.Split(' ')[0]){throw 'Electron archive checksum mismatch'}
+Expand-Archive -LiteralPath $ElectronZip -DestinationPath $app
+Rename-Item "$app/electron.exe" 'OathPricecheck.exe'
+Push-Location "$root/desktop"
+try{npm ci --ignore-scripts --no-audit --no-fund;Check;npm run build;Check}finally{Pop-Location}
+$ui=Join-Path $app 'resources/app'
+New-Item -ItemType Directory $ui|Out-Null
+foreach($f in @('main.cjs','preload.cjs','package.json','dist')){Copy-Item "$root/desktop/$f" $ui -Recurse}
+& $Python -m PyInstaller --onedir --console --noconfirm --name scanner --workpath "$build/py" --specpath $build --distpath "$app/resources" --add-data "$root/scanner/ocr.ps1;." "$root/scanner/service.py";Check
+$licenses=Join-Path $app 'licenses'
+New-Item -ItemType Directory $licenses|Out-Null
+Copy-Item "$root/desktop/vendor/LICENSE.txt" "$licenses/Awakened-PoE-Trade.txt"
+foreach($pkg in @('vue','vue-i18n','@vue/shared','@vue/reactivity','@vue/runtime-core','@vue/runtime-dom','@intlify/shared','@intlify/core-base','@intlify/message-compiler','tailwindcss')){
+  $lic=Get-ChildItem "$root/desktop/node_modules/$pkg" -Filter 'LICENSE*'|Select-Object -First 1
+  if($lic){Copy-Item $lic.FullName "$licenses/$($pkg.Replace('/','-')).txt"}
+}
+$basePrefix=& $Python -c 'import sys;print(sys.base_prefix)'
+Get-ChildItem $basePrefix -Filter 'LICENSE*'|Copy-Item -Destination $licenses
+$site=& $Python -c 'import sysconfig;print(sysconfig.get_path("purelib"))'
+foreach($dist in (Get-ChildItem $site -Directory |Where-Object Name -Match '^(pillow|pyinstaller)-.*dist-info$')){
+ $target=Join-Path $licenses $dist.Name;New-Item -ItemType Directory $target|Out-Null
+ Get-ChildItem $dist.FullName|Where-Object Name -Match '^(LICENSE|COPYING)'|Copy-Item -Destination $target -Recurse
+}
+Copy-Item "$root/LICENSE","$root/README.md","$root/SOURCES.md" $app
+$zip=Join-Path $release 'OathPricecheck-Windows-x64.zip'
+& tar.exe -a -cf $zip -C $stage OathPricecheck;Check
+(Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()+'  OathPricecheck-Windows-x64.zip'|Set-Content (Join-Path $release 'SHA256SUMS.txt') -Encoding ascii
+Write-Output $zip

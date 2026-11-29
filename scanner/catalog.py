@@ -1,0 +1,53 @@
+"""Read English item names, affixes and stat templates from the player's game."""
+import json
+import os
+from pathlib import Path
+import re
+import winreg
+
+def item_dir():
+    paths=[]
+    if os.environ.get('BROKEN_OATH_ITEMS'):
+        paths.append(Path(os.environ['BROKEN_OATH_ITEMS']))
+    libraries=[]
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,r'Software\Valve\Steam') as key:
+            libraries.append(Path(winreg.QueryValueEx(key,'SteamPath')[0]))
+    except OSError: pass
+    libraries.append(Path(os.environ.get('ProgramFiles(x86)','C:/Program Files (x86)'))/'Steam')
+    for library in list(libraries):
+        try:
+            vdf=(library/'steamapps/libraryfolders.vdf').read_text(encoding='utf8')
+            libraries.extend(Path(v.replace('\\\\','\\')) for v in re.findall(r'"path"\s*"([^"]+)"',vdf))
+        except OSError:pass
+    for lib in libraries:
+        paths.extend(sorted((lib/'steamapps/common').glob('Broken Oath*/BrokenOath/Data/Items')))
+    return next((p for p in paths if (p/'item_bases.json').exists()),None)
+
+def load():
+    bases,uniques,labels={},{},{}
+    folder=item_dir()
+    if not folder:return bases,uniques,labels
+    def read(name):
+        p=folder/(name+'.json')
+        return json.loads(p.read_text(encoding='utf-8-sig')) if p.exists() else {}
+    templates={v['Key']:v['Text'] for v in read('stat_text').get('texts',[])}
+    def describe(m):
+        stat=m.get('Stat','');tags=[t for t in m.get('Tags',[]) if t!='Gem']
+        key=stat+'.'+m.get('Mode','')
+        text=m.get('Text') or next((templates[k] for k in
+            ([key+'+'+'+'.join(tags),key+'+'] if tags else [])+[key] if k in templates),stat)
+        tag=' '.join(tags)
+        text=text.replace('{skills}',tag+' Skills').replace('{tags}',tag).replace('{v}','X').replace('{abs}','X').replace('{v2}','Y')
+        return ' '.join(text.split())
+    for b in read('item_bases').get('bases',[]):bases[b['Id'].lower()]=b['Name']
+    for u in read('uniques').get('uniques',[]):
+        uniques[u['Id'].lower()]=[u['Name'],u['BaseId'].lower(),[describe(a['Mod']) for a in u.get('Mods',[])]]
+    for name in ('affixes','affixes_riven95','affixes_pen95','affixes_vowfx98','mythic_lines'):
+        data=read(name)
+        for a in data.get('affixes',data.get('lines',[])):
+            if 'Mod' in a and 'Id' in a:labels[a['Id'].lower()]=describe(a['Mod'])
+    runes=read('runes')
+    for row in runes.get('runes',[])+runes.get('jewels',[]):
+        bases['rune_'+row['Id'].lower()]=row['Name']
+    return bases,uniques,labels

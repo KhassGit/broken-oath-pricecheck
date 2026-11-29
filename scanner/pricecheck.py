@@ -1,0 +1,169 @@
+import collections
+import concurrent.futures
+import ctypes
+from ctypes import wintypes
+import gzip
+import json
+import os
+import pathlib
+import queue
+import re
+import statistics
+import subprocess
+import tempfile
+import threading
+import time
+from urllib.request import urlopen
+from PIL import ImageGrab
+
+HERE = pathlib.Path(__file__).resolve().parent
+CACHE = pathlib.Path(os.environ['LOCALAPPDATA']) / 'BrokenOathPricecheck'
+API = 'https://clqwoilqnxutwsvdlrth.supabase.co/storage/v1/object/public/public-api/v1/market/bt1-sc-trade/'
+from catalog import load
+BASE, UNIQUE, LABEL = load()
+user = ctypes.windll.user32
+user.GetForegroundWindow.restype = wintypes.HWND
+
+def norm(s):
+    return ' '.join(re.findall(r'[a-z0-9]+', s.lower()))
+
+def compact(x):
+    it=x['item']
+    prices={k:v for k,v in (x.get('price_resources') or {}).items() if v>0}
+    if x['price_gold']>0: prices['gold']=x['price_gold']
+    mods={a['affixId'].lower():[a['value'],a.get('value2',0)] for a in it.get('affixes',[])}
+    return [x['base'].lower(), (x.get('unique') or '').lower(), x['rarity'],mods,prices,x['seller'],x['item_level'],max(1,it.get('count',1))]
+
+def get(file):
+    with urlopen(API+file,timeout=24) as response: return json.load(response)
+
+def download(cache):
+    idx=get('index.json')
+    if cache and cache[0]==idx['generated_at']: return cache
+    with concurrent.futures.ThreadPoolExecutor(6) as workers:
+        pages=workers.map(get,idx['files'])
+        unique={x['id']:compact(x) for page in pages for x in page['listings']}
+    if len(unique)!=idx['total']: raise ValueError('Выгрузка сменилась во время загрузки. Повтори позже.')
+    result=[idx['generated_at'],list(unique.values()),idx.get('capped',False)]
+    CACHE.mkdir(exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=CACHE,delete=False) as f:
+        f.write(gzip.compress(json.dumps(result,separators=(',',':')).encode()))
+    os.replace(f.name,CACHE/'market.gz')
+    return result
+
+def read_cache():
+    for path in [CACHE/'market.gz']:
+        try: return json.loads(gzip.decompress(path.read_bytes()))
+        except (OSError,ValueError): pass
+    return ['',[],False]
+
+def recognize(path):
+    result=subprocess.run(['powershell.exe','-NoProfile','-ExecutionPolicy','Bypass','-File',str(HERE/'ocr.ps1'),str(path)],capture_output=True,creationflags=0x08000000,timeout=18)
+    if result.returncode: raise RuntimeError(result.stderr.decode(errors='replace')[-450:])
+    return json.loads(result.stdout.decode('utf-8-sig'))
+
+def pos(v): return v[0] if isinstance(v,list) else v
+
+def candidates(lines, cursor):
+    found=[]
+    titles=collections.defaultdict(list)
+    for uid,(name,base,_) in UNIQUE.items(): titles[norm(name)].append((base,uid))
+    base_names=[(norm(n),b) for b,n in BASE.items()]
+    for i,line in enumerate(lines):
+        text=norm(line['text'])
+        x,y=pos(line['x']),pos(line['y'])
+        nearby=[norm(s['text']) for s in lines if abs(pos(s['x'])-x)<100 and y-4<=pos(s['y'])<=y+145]
+        distance=abs(x-cursor[0])+abs(y-cursor[1])
+        # A unique title can be split over two lines in a narrow tooltip.
+        nextline=next((s for s in lines if 6<pos(s['y'])-y<32 and abs(pos(s['x'])-x)<12),None)
+        combined=text+' '+norm(nextline['text']) if nextline else text
+        for base,uid in titles.get(text,[])+titles.get(combined,[]):
+            if uid.endswith('_primal')!=('primal' in nearby):continue
+            found.append((distance,base,uid,'Unique',i))
+        rarity=next((r for r in ('Normal','Magic','Rare','Unique') if text.startswith(r.lower()+' ')), '')
+        if rarity and rarity!='Unique':
+            fits=[(len(n),b) for n,b in base_names if (' '+text[len(rarity)+1:]+' ').startswith(' '+n+' ')]
+            if fits:found.append((distance,max(fits)[1],'',rarity,i))
+        # Magic items often put the base between a prefix and a suffix; idols give
+        # only their shape on the rarity line. Stackable currency has no rarity line.
+        hint=next((r for r in ('Normal','Magic','Rare') if any(re.search(r'\b'+r.lower()+r'\b',v) for v in nearby)), '')
+        for n,b in base_names:
+            exact=text in (n,n+' rune',n+' material')
+            if exact and (b.startswith(('rune_','matpack_')) or hint or any('item level' in v for v in nearby)):
+                found.append((distance+60,b,'',hint,i))
+            elif hint and len(n)>5 and (' '+n+' ') in (' '+text+' ') and not rarity:
+                found.append((distance+120,b,'',hint,i))
+    return sorted(set(found))
+
+def item_lines(lines,index,image=None):
+    anchor=lines[index]
+    left,top=pos(anchor['x']),pos(anchor['y'])
+    stop=min((pos(s['y']) for s in lines if -30<=pos(s['x'])-left<65 and pos(s['y'])>top and
+              norm(s['text']).startswith(('if equipped','requires level','forge potential','alt compare'))), default=top+1600)
+    explicit=[];implicit=[]
+    for s in sorted(lines,key=lambda l:pos(l['y'])):
+        x,y=pos(s['x']),pos(s['y'])
+        if not (top<y<stop and -35<=x-left<=110):continue
+        text=s['text']
+        blue=False
+        if image is not None:
+            region=image.crop((int(x),int(y),int(x)+155,int(y)+16)).convert('RGB')
+            marker=image.crop((max(0,int(x)-28),int(y)-1,int(x),int(y)+15)).convert('RGB')
+            blue=(sum(b>125 and b>r*1.18 and b>g*1.06 for r,g,b in region.getdata())>18 and
+                  sum(b>115 and b>r*1.18 and b>g*1.04 for r,g,b in marker.getdata())>=3)
+        if 'dwarven rune' in norm(anchor['text']) and not explicit and norm(text).endswith('to maximum life'):
+            blue=True
+        (implicit if blue else explicit).append(text)
+    return explicit,implicit
+
+def label(uid,mid):
+    if mid.startswith('unique:') and uid in UNIQUE:
+        i=int(mid.split(':')[1])
+        if i<len(UNIQUE[uid][2]): return UNIQUE[uid][2][i]
+    return LABEL.get(mid,LABEL.get(mid.removeprefix('riven95_'),mid))
+
+def detected_rolls(lines, available):
+    # Collapse wrapped lines after removing the tier annotation and its ranges.
+    clean=[re.split(r'\bT[0-9]\b|\[',t,1)[0].strip() for t in lines]
+    numbers=r'([+-]?\d+(?:[.,]\d+)?)'
+    results={}
+    for name in available:
+        template=re.sub(r'[^a-z0-9 ]',' ',name.lower())
+        tokens=template.split()
+        if not any(t in ('x','y') for t in tokens):continue
+        pattern=r'\b'+r'\s+'.join(numbers if t in ('x','y') else re.escape(t) for t in tokens)+r'\b'
+        for i in range(len(clean)):
+            text=' '.join(clean[i:i+2]).lower().replace('+','')
+            text=re.sub(r'[^a-z0-9., -]',' ',text)
+            matched=re.search(pattern,text)
+            if matched:
+                results[name]=[v.replace(',','.') for v in matched.groups()]
+                break
+    return results
+
+def within(mods,ids,lo,hi,axis):
+    return any(k in mods and lo<=mods[k][axis]<=hi for k in ids)
+
+def foreground_game():
+    hwnd=user.GetForegroundWindow()
+    s=ctypes.create_unicode_buffer(512)
+    user.GetWindowTextW(hwnd,s,len(s))
+    return s.value.strip().casefold()=='broken oath'
+
+def hotkeys(events,stop):
+    registered=False
+    msg=wintypes.MSG()
+    failure=False
+    try:
+        while not stop.wait(.035):
+            wanted=foreground_game()
+            if wanted and not registered:
+                registered=bool(user.RegisterHotKey(None,71,0x4002,ord('D')))
+                if not registered and not failure: events.put(('status','Ctrl+D занят другим приложением.'))
+                failure=not registered
+            if registered and not wanted:
+                user.UnregisterHotKey(None,71);registered=False
+            while user.PeekMessageW(ctypes.byref(msg),None,0x312,0x312,1):
+                if foreground_game(): events.put(('capture',None))
+    finally:
+        if registered:user.UnregisterHotKey(None,71)
