@@ -34,22 +34,30 @@ function addRule(group,option){group.rules.push({...option,min:'',max:'',weight:
 const groupHelp={AND:'Все выбранные моды',NOT:'Исключить лоты с любым совпадением',IF:'Если мод есть, он должен попасть в диапазон',COUNT:'Количество совпавших модов', 'WEIGHTED SUM':'Сумма первых значений модов с учётом веса'}
 const startTrade=()=>window.oath.control('trade-search')
 const gamePreview=ref(false),gameName=ref(''),gameMods=ref(''),localConditions=ref(false)
-function windowGameSearch(){window.oath.gameSearch({name:gameName.value.trim(),mods:gameMods.value.trim()})}
-function previewGame(){
+function windowGameSearch(){window.oath.gameSearch({name:gameName.value.trim(),mods:gameMods.value.trim(),rarity:(exactUnique.value?'Unique':searchRarity.value||'').toLowerCase().replace(/^normal$/,'')})}
+function previewGame(direct=false){
  gameName.value=exactUnique.value?catalog.value.uniques[item.value.uid]?.[0]||item.value.title:catalog.value.bases[searchBase.value]||''
  const terms=[]
- let partial=Boolean(levelMin.value||levelMax.value||currency.value||searchRarity.value||emptyNeeds.some(Number))
+ let partial=Boolean(levelMin.value||levelMax.value||currency.value||searchRarity.value==='Normal'||emptyNeeds.some(Number))
  function term(label,min,max){
-  const word=({' +X to maximum Life':'Life','+X to maximum Life':'Life','+X to maximum Mana':'Mana'})[label]
-  if(!word||max!=null&&max!==''||min!=null&&min!==''&&min<0){partial=true;return}
-  terms.push(min==null||min===''?word:word+' '+min+'+')
+  // A contiguous literal from the rendered stat survives substitution of X/Y.
+  const parts=label.split(/\b[XY]\b|[,;]/).map(s=>s.replace(/^[^a-z0-9]+|[^a-z0-9]+$/gi,'').trim()).filter(s=>/[a-z]{3}/i.test(s))
+  const word=parts.sort((a,b)=>b.length-a.length)[0]
+  if(!word){partial=true;return}
+  if(max!=null&&max!==''||min!=null&&min!==''&&min<0||parts.length>1)partial=true
+  terms.push(min==null||min===''||min<0?word:word+' '+min+'+')
  }
- for(const m of selected.value)term(m.label,m.axes[0].value,m.axes[0].max)
+ for(const m of selected.value){
+  const axis=m.axes[0]
+  term(m.label,axis.disabled?null:axis.value,axis.disabled?null:axis.max)
+  if(m.axes.slice(1).some(a=>!a.disabled))partial=true
+ }
  for(const g of statGroups.value){
    if(g.type==='AND')for(const r of g.rules){term(r.label,r.min,r.max);partial=true}
    else if(g.rules.length)partial=true
  }
  gameMods.value=terms.join(', ');localConditions.value=partial;gamePreview.value=true;status.value=''
+ if(direct===true&&(gameName.value||gameMods.value)&&gameMods.value.length<=250&&!partial)windowGameSearch()
 }
 const searchBase=ref(''), wideRows=shallowRef(null)
 function requestRows(){wideRows.value=null;window.oath.control('search-rows')}
@@ -90,7 +98,7 @@ function receive(data){
  if(data.kind==='update'){updateState.value=data;return}
  if(data.kind==='search-rows'){wideRows.value=data.rows;return}
  if(data.kind==='catalog'){catalog.value=data;wideRows.value=null;if(item.value&&searchBase.value!==item.value.base)requestRows();return}
- if(data.kind==='game-search-result'){status.value=data.message;return}
+ if(data.kind==='game-search-result'){status.value=data.message;gamePreview.value=Boolean(data.message);return}
  if(data.kind==='status'){status.value=data.message;return}
  if(data.kind==='unreadable'){item.value=null;mods.value=[];showPicker.value=true;status.value=data.message;return}
  if(data.kind!=='item')return
@@ -182,8 +190,8 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
  </div><p v-if="item && !visibleMods.length" class="empty">{{t('Нет распознанных строк для фильтрации. Можно выбрать мод вручную.')}}</p>
  </section>
  </div></div><section v-if="item" class="listings" ref="offersSection" tabindex="-1"><h2 aria-live="polite">{{t('Предложения')}} <span>{{display.length}}</span><small v-if="selected.length">{{t('По выбранным модам')}} · {{selected.length}}</small></h2>
- <div v-if="gamePreview" class="gamequery"><label>{{t('Название или база')}}<input v-model="gameName" maxlength="250"></label><label>{{t('Модификаторы')}}<input v-model="gameMods" maxlength="250"></label><small v-if="localConditions">{{t('Часть условий доступна только в оверлее')}}</small><small>{{t('Открой Market → Buy в игре и очисти поля поиска')}}</small><small v-if="status">{{t(status)}}</small><div><button @click="gamePreview=false">{{t('Закрыть')}}</button><button :disabled="!(gameName.trim()||gameMods.trim())" @click="windowGameSearch">{{t('Искать в игре')}}</button></div></div>
- <div class="marketbar"><button @click="previewGame">{{t('Поиск в игре')}}</button><details class="coinmenu" ref="currencyMenu" @keydown.esc.stop="currencyMenu.open=false" @focusout="e=>{if(!e.currentTarget.contains(e.relatedTarget))currencyMenu.open=false}"><summary><img :title="coinName(currency)" v-if="coinIcon(currency)" class="coin" :src="coinIcon(currency)" alt="">{{currency?coinName(currency):t('Все валюты')}}</summary><div><button v-for="id in ['',...coins]" :key="id" @click="chooseCurrency(id)"><img :title="coinName(id)" v-if="coinIcon(id)" class="coin" :src="coinIcon(id)" alt="">{{id?coinName(id):t('Все валюты')}}</button></div></details><small>{{t('Продавцов')}} {{countSeller}}</small></div>
+ <div v-if="gamePreview" class="gamequery"><label>{{t('Название или база')}}<input v-model="gameName" maxlength="250"></label><label>{{t('Модификаторы')}}<input v-model="gameMods" maxlength="250"></label><small v-if="localConditions">{{t('Часть условий доступна только в оверлее')}}</small><small>{{t('Открой Market → Buy в игре')}}</small><small v-if="status">{{t(status)}}</small><div><button @click="gamePreview=false">{{t('Закрыть')}}</button><button :disabled="!(gameName.trim()||gameMods.trim())" @click="windowGameSearch">{{t('Искать в игре')}}</button></div></div>
+ <div class="marketbar"><button @click="previewGame(true)">{{t('Найти в игре')}}</button><details class="coinmenu" ref="currencyMenu" @keydown.esc.stop="currencyMenu.open=false" @focusout="e=>{if(!e.currentTarget.contains(e.relatedTarget))currencyMenu.open=false}"><summary><img :title="coinName(currency)" v-if="coinIcon(currency)" class="coin" :src="coinIcon(currency)" alt="">{{currency?coinName(currency):t('Все валюты')}}</summary><div><button v-for="id in ['',...coins]" :key="id" @click="chooseCurrency(id)"><img :title="coinName(id)" v-if="coinIcon(id)" class="coin" :src="coinIcon(id)" alt="">{{id?coinName(id):t('Все валюты')}}</button></div></details><small>{{t('Продавцов')}} {{countSeller}}</small></div>
 
  <small v-if="display.length">1 Rivenstone = 60 Gloomsilver <template v-if="catalog.exchange?.rivenstone?.rate">· {{t('По рынку')}} ≈ {{fmt(catalog.exchange.rivenstone.rate)}}</template></small><table class="table-stripped" v-if="display.length"><thead><tr><th class="aw-heading"><div>{{t('Цена за шт.')}} ↑</div></th><th>{{t('Продавец')}}</th><th>ilvl</th></tr></thead><tbody><tr v-for="(r,i) in display.slice(0,250)" :key="i"><td><template v-for="([c,n],j) in Object.entries(r[4])" :key="c"><span v-if="j"> + </span><b>{{fmt(n/r[7])}}</b> <img :title="coinName(c)" v-if="coinIcon(c)" class="coin" :src="coinIcon(c)" alt="">{{coinName(c)}}</template><PriceEquivalent :book="catalog.exchange||{}" :prices="r[4]" :count="r[7]"/></td><td>{{r[5]}}<small v-if="!searchBase">{{catalog.bases[r[0]]||r[0]}}</small></td><td>{{r[6]}}</td></tr></tbody></table>
  <p v-if="item && searchBase!==item.base && !wideRows" class="empty">{{t('Загрузка…')}}</p><p v-else-if="item && !display.length"  class="empty">{{t('В полученном снимке нет совпадений.')}} <span v-if="catalog.capped">{{t('Лимит API')}}</span></p>

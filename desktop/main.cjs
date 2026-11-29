@@ -135,9 +135,9 @@ else {
     })
     ipcMain.on('game-search',(event,query)=>{
       if(event.sender!==win.webContents||!worker?.stdin.writable)return
-      if(![query?.name,query?.mods].every(s=>typeof s==='string'&&s.length<=250&&/^[ -~]*$/.test(s)))return
+      if(![query?.name,query?.mods].every(s=>typeof s==='string'&&s.length<=250&&!/[\x00-\x1f\x7f]/.test(s))||!['','rare','magic','unique'].includes(query.rarity)){send({kind:'game-search-result',message:'Проверь длину и текст запроса'});return}
       win.hide()
-      setTimeout(()=>{if(worker?.stdin.writable)worker.stdin.write(JSON.stringify({type:'game-search',name:query.name,mods:query.mods})+'\n')},250)
+      setTimeout(()=>{if(worker?.stdin.writable)worker.stdin.write(JSON.stringify({type:'game-search',name:query.name,mods:query.mods,rarity:query.rarity})+'\n')},250)
     })
     ipcMain.on('pick-item',(_,data)=>{
       if(data&&typeof data.base==='string'&&typeof data.uid==='string'&&worker?.stdin.writable)

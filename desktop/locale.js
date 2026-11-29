@@ -28,6 +28,9 @@ for(const line of `
 Название или база|Name or base|名称或基底|이름 또는 베이스
 Часть условий доступна только в оверлее|Some conditions apply only in the overlay|部分条件仅适用于悬浮窗|일부 조건은 오버레이에서만 적용됩니다
 Открой Market → Buy в игре и очисти поля поиска|Open Market → Buy in the game and clear the search fields|打开游戏市场购买页面并清空搜索栏|게임에서 Market → Buy를 열고 검색 필드를 비우세요
+Найти в игре|Find in game|在游戏中查找|게임에서 찾기
+Открой Market → Buy в игре|Open Market → Buy in Broken Oath|请打开游戏市场的购买页面|Broken Oath에서 Market → Buy를 여세요
+Проверь длину и текст запроса|Check the query text and length|请检查查询文本及长度|검색어와 길이를 확인하세요
 Классы|Classes|职业|직업
 Все классы|All classes|全部职业|모든 직업
 Основные навыки|Main skills|主要技能|주력 스킬

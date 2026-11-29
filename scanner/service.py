@@ -315,7 +315,7 @@ def main():
                 emit('status',message=v)
             if k=='command' and v.get('type')=='game-search':
                 from game_search import apply
-                error=apply(v.get('name',''),v.get('mods',''))
+                error=apply(v.get('name',''),v.get('mods',''),v.get('rarity',''))
                 emit('game-search-result',message=error)
             if k=='command' and v.get('type')=='trade-search':item('', '', '', 'Item search', [], [], 'trade')
             if k=='command' and v.get('type')=='search-rows':

@@ -40,9 +40,11 @@ Expand any equipment slot to see up to twelve comparable listings, including par
 
 ![Comparing a ladder item with partially matching offers](docs/gear-comparables.png)
 
-Open **Item search** from the market or tray to browse active listings without scanning an item. Combine stat groups using AND, NOT, IF, COUNT or WEIGHTED SUM. Type into a group to see matches immediately, separated by prefix, suffix, unique and mythic. Select a match to update listings. **Game search** previews the name/base and supported modifier text for the English in-game Buy board. Open the board and clear its search fields before applying. You can edit both fields. Advanced groups and affix types remain overlay conditions. The modifier picker uses in-game effect descriptions, including item-specific Oaths. Roll values in item descriptions use compact decimals.
+Open **Item search** from the market or tray to browse active listings without scanning an item. Combine stat groups using AND, NOT, IF, COUNT or WEIGHTED SUM. Type into a group to see matches immediately, separated by prefix, suffix, unique and mythic. Select a match to update listings. **Find in game** checks for the English Sales Board Buy form, clears the previous search, fills the name or base, supported rarity and comma-separated modifier terms, then clicks Search. When a condition cannot be expressed exactly, review the translated query first. Advanced groups and affix types remain overlay conditions. The modifier picker uses in-game effect descriptions, including item-specific Oaths. Roll values in item descriptions use compact decimals.
 
-![Manual item search with a COUNT stat group](docs/stat-groups.png)
+![Live modifier search grouped by source](docs/stat-groups.png)
+
+![Reviewing conditions that remain local before searching the in-game board](docs/game-search.png)
 
 Hover over currency icons to see their names. Drag the overlay by its title or league label. Open Ladder directly from the price-check title bar. Gloomsilver and Rivenstone offers show a per-unit equivalent at 60:1 in price checks, listings and equipment comparisons. The compact price summary highlights the lowest offer. The price check uses the available monitor height to show more modifiers. Listings scroll independently below the filters, keeping the first offers visible. In the price check, **Search base** can target a different base or **Any base** while retaining the selected modifiers, ranges and crafting filters.
 

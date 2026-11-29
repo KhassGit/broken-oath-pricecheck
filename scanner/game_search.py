@@ -17,14 +17,27 @@ def controls(lines):
         ys = ys if isinstance(ys, list) else [ys]
         for token, x, y in zip(tokens, xs, ys):
             words.setdefault(token.strip(',.'), []).append((x, y))
-    def first(token):
-        return next(iter(words.get(token, [])), None)
-    title, name, mods, clear = map(first, ('sales', 'name', 'mods', 'clear'))
-    if not all((title, name, mods, clear)) or not any('name or base' in l['text'].lower() for l in lines):
-        return None
-    search = next((pos for pos in words.get('search', []) if pos[0] > clear[0] and abs(pos[1]-clear[1]) < 10), None)
-    if search and title[1] < name[1] < clear[1] and abs(name[1]-mods[1]) < 12 and name[0] < mods[0] < search[0]:
-        return [name, mods, search]
+    title=next((l for l in lines if l['text'].strip().lower()=='sales board'),None)
+    save=next((l for l in lines if l['text'].strip().lower()=='save search'),None)
+    if not title or not save:return {}
+    left,bottom=p.pos(save['x']),p.pos(save['y'])
+    top=p.pos(title['y'])
+    def near(token,test):
+        return next((pt for pt in words.get(token,[]) if test(*pt)),None)
+    clear=near('clear',lambda x,y:x>left and top<y<bottom)
+    if not clear:return {}
+    search=near('search',lambda x,y:x>clear[0] and abs(y-clear[1])<10)
+    if not search:return {}
+    fields={'clear':clear,'search':search}
+    for key,phrase in [('name','name or base'),('mods','mods,')]:
+        row=next((l for l in lines if phrase in l['text'].lower() and top<p.pos(l['y'])<clear[1] and p.pos(l['x'])<clear[0]),None)
+        if row:fields[key]=(p.pos(row['x']),p.pos(row['y']))
+    any_rarity=near('rarity',lambda x,y:left<=x<clear[0] and top<y<clear[1])
+    if not any_rarity:return {}
+    for key in ['magic','rare','unique']:
+        pt=near(key,lambda x,y:any_rarity[0]<x<search[0] and abs(y-any_rarity[1])<12)
+        if pt:fields[key]=pt
+    return fields
 
 
 class Key(ctypes.Structure):
@@ -51,25 +64,39 @@ def type_text(text):
         raise RuntimeError('Game text input failed')
 
 
-def apply(name, mods):
-    error='Открой Market → Buy в игре и очисти поля поиска'
+def apply(name, mods, rarity=''):
+    error='Открой Market → Buy в игре'
     if not p.foreground_game():return error
     hwnd=p.user.GetForegroundWindow()
     rect=wintypes.RECT()
     p.user.GetWindowRect(hwnd,ctypes.byref(rect))
+    bounds=(rect.left,rect.top,rect.right,rect.bottom)
+    def click(point):
+        if p.user.GetForegroundWindow()!=hwnd:return False
+        x,y=point
+        p.user.SetCursorPos(int(rect.left+x+3),int(rect.top+y+4))
+        p.user.mouse_event(2,0,0,0,0);p.user.mouse_event(4,0,0,0,0)
+        time.sleep(.1)
+        return True
     with TemporaryDirectory() as directory:
         path=Path(directory)/'market.png'
-        ImageGrab.grab((rect.left,rect.top,rect.right,rect.bottom),all_screens=True).save(path)
-        fields=controls(p.recognize(path))
-    if not fields:return error
-    for (x,y),value in zip(fields,(name,mods,None)):
-        if value=='':continue
-        if p.user.GetForegroundWindow()!=hwnd:return error
-        px,py=int(rect.left+x+3),int(rect.top+y+4)
-        p.user.SetCursorPos(px,py)
-        p.user.mouse_event(2,0,0,0,0);p.user.mouse_event(4,0,0,0,0)
-        time.sleep(.08)
-        if value is not None:
-            if p.user.GetForegroundWindow()!=hwnd:return error
-            type_text(value)
+        def read():
+            if p.user.GetForegroundWindow()!=hwnd:return {}
+            ImageGrab.grab(bounds,all_screens=True).save(path)
+            return controls(p.recognize(path))
+        # Move off the form so its help tooltip cannot cover the search button.
+        p.user.SetCursorPos(rect.left+12,rect.top+16)
+        time.sleep(.2)
+        fields=read()
+        if not fields:return error
+        if not click(fields['clear']):return error
+        fields=read()
+        if not all(k in fields for k in ['name','mods','search']):return error
+        if rarity:
+            if rarity not in fields or not click(fields[rarity]):return error
+        for key,value in [('name',name),('mods',mods)]:
+            if value:
+                if not click(fields[key]) or p.user.GetForegroundWindow()!=hwnd:return error
+                type_text(value)
+        if not click(fields['search']):return error
     return ''
