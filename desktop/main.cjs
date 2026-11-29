@@ -60,6 +60,7 @@ else {
     ipcMain.on('overlay-control',(_,action)=>{
       if(['check','download','install'].includes(action))updates(action)
       if(typeof action==='string'&&action.startsWith('lang-'))setTray(action.slice(5))
+      if(action==='search-rows' && _.sender===win.webContents && worker?.stdin.writable)worker.stdin.write(JSON.stringify({type:action})+'\n')
       if(action==='market')openMarket()
       if(action==='hide')win.hide()
       if(action==='close')win.hide()

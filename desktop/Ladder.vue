@@ -2,7 +2,7 @@
 import {computed,onMounted,ref,watch} from 'vue'
 import {locale,t} from './locale'
 import {coinIcon,coinName,itemIcon} from './marketArt'
-const props=defineProps(['catalog','worn','appraisal'])
+const props=defineProps(['catalog','worn','appraisal','historyData'])
 defineEmits(['clear'])
 const index=ref(null),hero=ref(null),build=ref(null),error=ref(false),query=ref(''),page=ref(0)
 const root='https://clqwoilqnxutwsvdlrth.supabase.co/storage/v1/object/public/public-api/v1/'
@@ -46,7 +46,23 @@ async function openBuilder(){
  window.oath.builder('BOP1.'+encoded)
 }
 const list=computed(()=>(index.value?.heroes||[]).filter(h=>(!props.worn||h.worn?.includes(props.worn))&&[h.hero,h.class,h.ascendancy,pretty(h.main_skill),h.rank].join(' ').toLowerCase().includes(query.value.trim().toLowerCase())))
-const estimates=computed(()=>props.appraisal?.hero===hero.value?.hero?props.appraisal.items:[])
+const historical=computed(()=>{
+ const found=new Map(),cutoff=new Date();cutoff.setUTCHours(0,0,0,0);cutoff.setUTCDate(cutoff.getUTCDate()-29)
+ for(const day of Object.keys(props.historyData||{}).sort().reverse()){
+  if(Date.parse(day)<cutoff.getTime())continue
+  for(const [,uid,rarity,,coin,median,,count] of props.historyData[day].rows){
+   if(uid&&rarity==='Unique'&&coin==='gloomsilver'&&median>0&&!found.has(uid))found.set(uid,{approx:median,approxN:count,historyDay:day})
+  }
+ }
+ return found
+})
+const estimates=computed(()=>{
+ if(!hero.value||props.appraisal?.hero!==hero.value.hero)return []
+ return props.appraisal.items.map((estimate,i)=>{
+  const old=historical.value.get(build.value?.items[i]?.unique?.toLowerCase())
+  return estimate.price==null&&old?{...estimate,...old}:estimate
+ })
+})
 const priced=computed(()=>estimates.value.filter(x=>x.price!=null))
 const total=computed(()=>priced.value.reduce((sum,x)=>sum+x.price,0))
 const approximated=computed(()=>estimates.value.filter(x=>x.price==null&&x.approx!=null))
@@ -67,7 +83,7 @@ onMounted(load)
 <nav v-if="list.length>50"><button :disabled="!page" @click="page--">‹</button>{{page+1}} / {{Math.ceil(list.length/50)}}<button :disabled="(page+1)*50>=list.length" @click="page++">›</button></nav>
 </template><template v-else><button @click="hero=null;build=null;error=false">‹ {{t('Персонажи')}}</button><h1>#{{hero.rank}} {{hero.class}} · {{hero.ascendancy}}</h1><p>RL {{hero.rupture_level}} · {{hero.hero}} · {{pretty(hero.main_skill)}}</p>
 <template v-if="build"><button class="openbuilder" @click="openBuilder">{{t('Открыть в билдере')}} ↗</button><div class="total"><strong>{{t('По точным совпадениям')}}</strong><b>{{priced.length?fmt(total):'—'}} <img :src="coinIcon('gloomsilver')" alt="Gloomsilver"> / {{priced.length?fmt(total/60):'—'}} <img :src="coinIcon('rivenstone')" alt="Rivenstone"></b><small>{{t('Оценено')}} {{priced.length}} / {{build.items.length}}</small></div><div class="total"><strong>{{t('С учётом аналогов')}}</strong><b>≈ {{priced.length+approximated.length?fmt(combined):'—'}} <img :src="coinIcon('gloomsilver')" alt="Gloomsilver"> / {{priced.length+approximated.length?fmt(combined/60):'—'}} <img :src="coinIcon('rivenstone')" alt="Rivenstone"></b><small>{{t('Оценено')}} {{priced.length+approximated.length}} / {{build.items.length}}</small></div>
-<h2>{{t('Экипировка')}}</h2><details v-for="(item,i) in build.items" :key="hero.hero+i"><summary><img v-if="itemIcon(item.base,item.unique||'')" :src="itemIcon(item.base,item.unique||'')" alt=""><span>{{name(item)}} <small>{{item.slot}} · ilvl {{item.item_level}}</small></span><strong class="gearprice" v-if="estimates[i]?.price!=null">{{fmt(estimates[i].price)}} <img :src="coinIcon('gloomsilver')" alt="Gloomsilver" title="Gloomsilver"></strong><strong v-else-if="estimates[i]?.approx!=null" class="gearprice">≈ {{fmt(estimates[i].approx)}} <img :src="coinIcon('gloomsilver')" alt="Gloomsilver"></strong><strong v-else>—</strong><small v-if="estimates[i]?.approx!=null">{{t(estimates[i].baseOnly?'Только база':'По аналогам')}} · {{estimates[i].approxN}}</small><small v-else>{{t('Лотов')}} · {{estimates[i]?.n??'…'}}</small></summary><p v-for="line in catalog.implicits?.[item.base]" class="implicit">{{line}}</p><p v-for="(a,j) in item.affixes">{{estimates[i]?.mods[j]||pretty(a.id)+' · '+a.value}}</p>
+<h2>{{t('Экипировка')}}</h2><details v-for="(item,i) in build.items" :key="hero.hero+i"><summary><img v-if="itemIcon(item.base,item.unique||'')" :src="itemIcon(item.base,item.unique||'')" alt=""><span>{{name(item)}} <small>{{item.slot}} · ilvl {{item.item_level}}</small></span><strong class="gearprice" v-if="estimates[i]?.price!=null">{{fmt(estimates[i].price)}} <img :src="coinIcon('gloomsilver')" alt="Gloomsilver" title="Gloomsilver"></strong><strong v-else-if="estimates[i]?.approx!=null" class="gearprice">≈ {{fmt(estimates[i].approx)}} <img :src="coinIcon('gloomsilver')" alt="Gloomsilver"></strong><strong v-else>—</strong><small v-if="estimates[i]?.approx!=null"><template v-if="estimates[i].historyDay">{{t('Из истории')}} · {{estimates[i].historyDay}}</template><template v-else>{{t(estimates[i].baseOnly?'Только база':'По аналогам')}}</template> · {{estimates[i].approxN}}</small><small v-else>{{t('Лотов')}} · {{estimates[i]?.n??'…'}}</small></summary><p v-for="line in catalog.implicits?.[item.base]" class="implicit">{{line}}</p><p v-for="(a,j) in item.affixes">{{estimates[i]?.mods[j]||pretty(a.id)+' · '+a.value}}</p>
 <div class="comparables" v-if="estimates[i]"><h3>{{t('Похожие лоты')}} · {{estimates[i].offers.length}} / {{estimates[i].available}}</h3>
 <p v-if="!estimates[i].available">{{t('Нет лотов той же базы и редкости')}}</p>
 <details v-for="o in estimates[i].offers" :key="o.id"><summary><span>{{o.title}} <small>{{o.seller}}</small></span><small>{{t(o.strict?'Входит в оценку':'Сравнение')}} · {{o.matches.length}}/{{item.affixes.length}}</small><b class="gearprice" v-for="([c,n],j) in Object.entries(o.prices)">{{j?'+ ':''}}{{fmt(n)}} <img v-if="coinIcon(c)" :src="coinIcon(c)" :alt="coinName(c)" :title="coinName(c)"><template v-else>{{coinName(c)}}</template></b></summary>

@@ -248,6 +248,12 @@ def main():
             if k=='status':
                 if v.startswith('Ошибка обновления'):refreshing=False
                 emit('status',message=v)
+            if k=='command' and v.get('type')=='search-rows':
+                rows=[]
+                for row in market[1]:
+                    mods={(f'{row[1]}/{key}' if key.startswith('unique:') else key):value for key,value in row[3].items()}
+                    rows.append([*row[:3],mods,*row[4:9]])
+                emit('search-rows',rows=rows,date=market[0])
             if k=='command' and v.get('type')=='appraise':appraise(v)
             if k=='command' and v.get('type')=='market-lots':listing_details(v)
             if k=='command' and v.get('type')=='item':

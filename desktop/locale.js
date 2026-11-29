@@ -6,6 +6,9 @@ window.addEventListener('storage',e=>{if(e.key==='ui-language'&&languages[e.newV
 watch(locale,id=>{localStorage.setItem('ui-language',id);document.documentElement.lang=id},{immediate:true})
 const messages={}
 for(const line of `
+База поиска|Search base|搜索底材|검색 베이스
+Любая база|Any base|任意底材|모든 베이스
+Из истории|Historical price|历史价格|과거 가격
 По точным совпадениям|Strict matches|严格匹配|엄격한 일치
 С учётом аналогов|Including comparable items|含相似物品估价|유사 매물 포함
 Только база|Base only|仅底材|베이스만 일치

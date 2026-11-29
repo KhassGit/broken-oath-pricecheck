@@ -34,9 +34,11 @@ Open **Ladder** to explore public SC Trade characters. Select a hero to inspect 
 
 Gear estimates use the median asking price of listings denominated in Gloomsilver or Rivenstone. Uniques match by base and exact variant. Other items require the same base, rarity and affix IDs, with at most one tier of difference where known. Individual rolls, socketed runes and crafting costs are not priced separately. The total includes priced pieces only. Coverage and comparable listing counts show how much evidence is available.
 
-Expand any equipment slot to see up to twelve comparable listings, including partial matches. Open an offer to compare the hero’s rolled modifier (left) with the listing’s roll (right). Offers are ranked by variant, shared affixes and similar tiers. Prices retain the seller’s original currency. The profile shows a strict subtotal and a second total including estimates. Each remaining piece uses the median of all equally close priced offers on its base and rarity. Base-only comparisons are labelled separately. Pieces without a convertible offer remain unpriced. Right-click the tray icon and choose **Ladder** to open the rankings directly.
+Expand any equipment slot to see up to twelve comparable listings, including partial matches. Open an offer to compare the hero’s rolled modifier (left) with the listing’s roll (right). Offers are ranked by variant, shared affixes and similar tiers. Prices retain the seller’s original currency. The profile shows a strict subtotal and a second total including estimates. Each remaining piece uses the median of all equally close priced offers on its base and rarity. Base-only comparisons are labelled separately. Pieces without a convertible offer remain unpriced. If a unique lacks a strict live price, a dated median for the same unique variant from the last 30 UTC days takes priority over partial comparisons. Historical estimates count only toward the inclusive total. Right-click the tray icon and choose **Ladder** to open the rankings directly.
 
 ![Comparing a ladder item with partially matching offers](docs/gear-comparables.png)
+
+The compact price summary highlights the lowest offer. Listings scroll independently below the filters, keeping the first offers visible. In the price check, **Search base** can target a different base or **Any base** while retaining the selected modifiers, ranges and crafting filters.
 
 ## Contributing
 
