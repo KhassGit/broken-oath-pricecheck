@@ -8,11 +8,13 @@ Rare and magic items initially match the same base across rarities. Unique items
 
 ## Find an item from scratch
 
-Open **Item search** from the market or tray to browse active listings without scanning an item. Combine stat groups using AND, NOT, IF, COUNT or WEIGHTED SUM. Type into a group to see matches immediately, separated by prefix, suffix, unique and mythic. Select a match to update listings. **Find in game** checks for the English Sales Board Buy form, clears the previous search, fills the name or base, supported rarity and comma-separated modifier terms, then clicks Search. When a condition cannot be expressed exactly, review the translated query first. Advanced groups and affix types remain overlay conditions. The modifier picker uses in-game effect descriptions, including item-specific Oaths. Roll values in item descriptions use compact decimals.
+Open **Item search** from the market or tray to browse active listings without scanning an item. Combine stat groups using AND, NOT, IF, COUNT or WEIGHTED SUM. Type into a group to see matches immediately, separated by prefix, suffix, unique and mythic. Select a match to update listings. **Search in-game market** checks for the English Sales Board Buy form, clears the previous search, fills the name or base, supported rarity and comma-separated modifier terms, then clicks Search. When a condition cannot be expressed exactly, review the translated query first. Advanced groups and affix types remain overlay conditions. The modifier picker uses in-game effect descriptions, including item-specific Oaths. Roll values in item descriptions use compact decimals.
 
 ![Live modifier search grouped by source](stat-groups.png)
 
 ![Reviewing conditions that remain local before searching the in-game board](game-search.png)
+
+**Search options** contains the base, item level and open affix filters. Use the **Conversions** arrow icon above the offers to show equivalent prices alongside the original amounts.
 
 ## Reading the overlay
 

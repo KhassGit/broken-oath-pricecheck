@@ -24,7 +24,7 @@ def controls(lines):
     top=p.pos(title['y'])
     def near(token,test):
         return next((pt for pt in words.get(token,[]) if test(*pt)),None)
-    clear=near('clear',lambda x,y:x>left and top<y<bottom)
+    clear=near('clear',lambda x,y:x>left and 0<bottom-y<(bottom-top)*0.13)
     if not clear:return {}
     search=near('search',lambda x,y:x>clear[0] and abs(y-clear[1])<10)
     if not search:return {}
@@ -94,9 +94,12 @@ def apply(name, mods, rarity=''):
         if not all(k in fields for k in ['name','mods','search']):return error
         if rarity:
             if rarity not in fields or not click(fields[rarity]):return error
-        for key,value in [('name',name),('mods',mods)]:
+        for key,value in [('mods',mods),('name',name)]:
             if value:
                 if not click(fields[key]) or p.user.GetForegroundWindow()!=hwnd:return error
                 type_text(value)
-        if not click(fields['search']):return error
+        # Autocomplete inserts rows and pushes Search below its original position.
+        time.sleep(.2)
+        fields=read()
+        if 'search' not in fields or not click(fields['search']):return error
     return ''

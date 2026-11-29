@@ -31,6 +31,9 @@ for(const line of `
 Найти в игре|Find in game|在游戏中查找|게임에서 찾기
 Открой Market → Buy в игре|Open Market → Buy in Broken Oath|请打开游戏市场的购买页面|Broken Oath에서 Market → Buy를 여세요
 Проверь длину и текст запроса|Check the query text and length|请检查查询文本及长度|검색어와 길이를 확인하세요
+Искать на рынке игры|Search in-game market|搜索游戏市场|게임 시장 검색
+Пересчёт валют|Conversions|货币换算|환산
+Параметры поиска|Search options|搜索选项|검색 옵션
 Классы|Classes|职业|직업
 Все классы|All classes|全部职业|모든 직업
 Основные навыки|Main skills|主要技能|주력 스킬

@@ -7,7 +7,7 @@ Check an item's price, search active SC Trade listings and explore ladder builds
 ## Quick start
 
 1. Run the installer and open Broken Oath. Item recognition requires English game tooltips and the English Windows OCR language pack.
-2. Hover an item and press **Ctrl+D** to see asking prices. Select a modifier to narrow the listings immediately.
+2. Hover an item and press **Ctrl+D** to see asking prices. Select a modifier to narrow the listings immediately. Use **Search in-game market** directly below the item name to send the query to the open Buy board.
 3. Press **Ctrl+Shift+F** to start a fresh search or **Ctrl+Shift+D** to reopen the overlay. **Esc** hides it. Change the shortcuts and interface language in **Settings**.
 
 ## Player guides
