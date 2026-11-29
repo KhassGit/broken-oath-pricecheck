@@ -1,6 +1,6 @@
-# Oath Pricecheck
+# Oath Pricecheck — Broken Oath Trade Overlay
 
-A Windows overlay for price checking, market research and ladder builds in Broken Oath. Hover an item in the game and press **Ctrl+D** to compare active SC Trade listings.
+An open-source Windows trade overlay for **Broken Oath**. Hover an item and press **Ctrl+D** to check its price, or press **Ctrl+Shift+F** to search active SC Trade listings by modifier. Browse market price history and inspect equipment from ladder builds.
 
 **[Download for Windows x64](https://github.com/KhassGit/broken-oath-pricecheck/releases/latest/download/OathPricecheck-Setup.exe)** · [Releases and checksums](https://github.com/KhassGit/broken-oath-pricecheck/releases) · [Report an issue](https://github.com/KhassGit/broken-oath-pricecheck/issues)
 
@@ -40,7 +40,7 @@ Expand any equipment slot to see up to twelve comparable listings, including par
 
 ![Comparing a ladder item with partially matching offers](docs/gear-comparables.png)
 
-Open **Item search** from the market or tray to browse active listings without scanning an item. Combine stat groups using AND, NOT, IF, COUNT or WEIGHTED SUM. Each group updates the listings immediately. The modifier picker uses in-game effect descriptions, including item-specific Oaths. Roll values in item descriptions use compact decimals.
+Open **Item search** from the market or tray to browse active listings without scanning an item. Combine stat groups using AND, NOT, IF, COUNT or WEIGHTED SUM. Type into a group to see matches immediately, separated by prefix, suffix, unique and mythic. Select a match to update listings. **Game search** previews the name/base and supported modifier text for the English in-game Buy board. Open the board and clear its search fields before applying. You can edit both fields. Advanced groups and affix types remain overlay conditions. The modifier picker uses in-game effect descriptions, including item-specific Oaths. Roll values in item descriptions use compact decimals.
 
 ![Manual item search with a COUNT stat group](docs/stat-groups.png)
 

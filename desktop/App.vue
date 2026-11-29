@@ -1,6 +1,7 @@
 <script setup>
 import {inSilver} from './exchange'
 import {matchesStatGroups} from './statGroups.mjs'
+import ModFinder from './ModFinder.vue'
 import PriceEquivalent from './PriceEquivalent.vue'
 import {ref,shallowRef,computed,onMounted,reactive} from 'vue'
 import './vendor/installed-theme.css'
@@ -20,13 +21,36 @@ const statGroups=ref([])
 let nextGroup=0
 const expandedGroup=ref(0)
 function addGroup(){expandedGroup.value=nextGroup+1;statGroups.value.push({id:++nextGroup,type:'AND',min:1,max:'',query:'',rules:[]})}
-function addRule(group,label){
- const mod=mods.value.find(m=>m.label===label)
- if(mod&&!group.rules.some(r=>r.label===label))group.rules.push({label,ids:mod.ids,min:'',max:'',weight:1})
- group.query=''
-}
+const finderOptions=computed(()=>mods.value.flatMap(m=>{
+ const sides=new Map()
+ for(const id of m.ids){
+  const side=id.includes('/unique:')?'Unique':item.value?.modTypes?.[id]||'Other'
+  if(!sides.has(side))sides.set(side,[])
+  sides.get(side).push(id)
+ }
+ return [...sides].map(([side,ids])=>({key:side+'|'+m.label,label:m.label,side,ids}))
+}).sort((a,b)=>a.label.localeCompare(b.label)))
+function addRule(group,option){group.rules.push({...option,min:'',max:'',weight:1})}
 const groupHelp={AND:'Все выбранные моды',NOT:'Исключить лоты с любым совпадением',IF:'Если мод есть, он должен попасть в диапазон',COUNT:'Количество совпавших модов', 'WEIGHTED SUM':'Сумма первых значений модов с учётом веса'}
 const startTrade=()=>window.oath.control('trade-search')
+const gamePreview=ref(false),gameName=ref(''),gameMods=ref(''),localConditions=ref(false)
+function windowGameSearch(){window.oath.gameSearch({name:gameName.value.trim(),mods:gameMods.value.trim()})}
+function previewGame(){
+ gameName.value=exactUnique.value?catalog.value.uniques[item.value.uid]?.[0]||item.value.title:catalog.value.bases[searchBase.value]||''
+ const terms=[]
+ let partial=Boolean(levelMin.value||levelMax.value||currency.value||searchRarity.value||emptyNeeds.some(Number))
+ function term(label,min,max){
+  const word=({' +X to maximum Life':'Life','+X to maximum Life':'Life','+X to maximum Mana':'Mana'})[label]
+  if(!word||max!=null&&max!==''||min!=null&&min!==''&&min<0){partial=true;return}
+  terms.push(min==null||min===''?word:word+' '+min+'+')
+ }
+ for(const m of selected.value)term(m.label,m.axes[0].value,m.axes[0].max)
+ for(const g of statGroups.value){
+   if(g.type==='AND')for(const r of g.rules){term(r.label,r.min,r.max);partial=true}
+   else if(g.rules.length)partial=true
+ }
+ gameMods.value=terms.join(', ');localConditions.value=partial;gamePreview.value=true;status.value=''
+}
 const searchBase=ref(''), wideRows=shallowRef(null)
 function requestRows(){wideRows.value=null;window.oath.control('search-rows')}
 function changeBase(value){
@@ -66,6 +90,7 @@ function receive(data){
  if(data.kind==='update'){updateState.value=data;return}
  if(data.kind==='search-rows'){wideRows.value=data.rows;return}
  if(data.kind==='catalog'){catalog.value=data;wideRows.value=null;if(item.value&&searchBase.value!==item.value.base)requestRows();return}
+ if(data.kind==='game-search-result'){status.value=data.message;return}
  if(data.kind==='status'){status.value=data.message;return}
  if(data.kind==='unreadable'){item.value=null;mods.value=[];showPicker.value=true;status.value=data.message;return}
  if(data.kind!=='item')return
@@ -77,7 +102,7 @@ function receive(data){
    return {label,ids,vals,side:data.sides?.[label],tier:data.tiers?.[label],axes:old?.axes||Array.from({length:count},(_,i)=>({value:vals[i]??0,max:undefined,disabled:true}))}
  })
  if(!data.background){
-  statGroups.value=[]
+  statGroups.value=[];gamePreview.value=false
   searchBase.value=data.base;emptyNeeds.fill('');levelMin.value='';levelMax.value='';exactUnique.value=Boolean(data.uid)
   searchRarity.value=data.uid||(data.source==='ocr'&&['Magic','Rare'].includes(data.rarity))?'':data.rarity||'';failedArt.value='';more.disabled=data.source==='ocr'||data.source==='trade';modQuery.value='';currency.value=''
   lookup.value='';showPicker.value=false;status.value=''
@@ -145,9 +170,8 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
    <header><button class="foldgroup" :aria-expanded="expandedGroup===g.id" @click="expandedGroup=expandedGroup===g.id?0:g.id">{{expandedGroup===g.id?'▾':'▸'}} {{t('Группа модов')}} {{index+1}} · {{g.rules.length}}</button><select v-model="g.type" :aria-label="t('Условие')"><option v-for="type in ['AND','NOT','IF','COUNT','WEIGHTED SUM']">{{type}}</option></select><button :aria-label="t('Удалить')" :title="t('Удалить')" @click="statGroups.splice(index,1)">×</button></header>
    <template v-if="expandedGroup===g.id"><small>{{t(groupHelp[g.type])}}</small>
    <div v-if="['COUNT','WEIGHTED SUM'].includes(g.type)" class="statbounds"><label>{{t('От')}} <input type="number" v-model.number="g.min"></label><label>{{t('До')}} <input type="number" v-model.number="g.max"></label></div>
-   <div class="statrule" v-for="(r,i) in g.rules" :key="r.label"><span>{{r.label}}</span><div class="statbounds"><template v-if="g.type==='WEIGHTED SUM'"><label>{{t('Вес')}} <input type="number" step="any" v-model.number="r.weight"></label></template><template v-else><input type="number" v-model.number="r.min" :placeholder="t('От')" :aria-label="t('От')"><input type="number" v-model.number="r.max" :placeholder="t('До')" :aria-label="t('До')"></template><button :aria-label="t('Удалить')" @click="g.rules.splice(i,1)">×</button></div></div>
-   <input type="search" v-model="g.query" :placeholder="t('Найти мод')" :aria-label="t('Найти мод')">
-   <select :aria-label="t('Добавить мод')" value="" @change="addRule(g,$event.target.value);$event.target.value=''"><option value="" disabled>{{t('Добавить мод')}}</option><option v-for="m in mods.filter(m=>m.label.toLowerCase().includes(g.query.toLowerCase())&&!g.rules.some(r=>r.label===m.label))" :key="m.label">{{m.label}}</option></select>
+   <div class="statrule" v-for="(r,i) in g.rules" :key="r.key"><span><small>{{t(r.side)}}</small> {{r.label}}</span><div class="statbounds"><template v-if="g.type==='WEIGHTED SUM'"><label>{{t('Вес')}} <input type="number" step="any" v-model.number="r.weight"></label></template><template v-else><input type="number" v-model.number="r.min" :placeholder="t('От')" :aria-label="t('От')"><input type="number" v-model.number="r.max" :placeholder="t('До')" :aria-label="t('До')"></template><button :aria-label="t('Удалить')" @click="g.rules.splice(i,1)">×</button></div></div>
+   <ModFinder :options="finderOptions" :rules="g.rules" @pick="addRule(g,$event)"/>
   </template></section></div>
  <div v-if="item" class="tools"><Logical :filter="more" text="more"/></div>
  <input v-if="!more.disabled" class="search" v-model="modQuery" :placeholder="t('Найти мод')">
@@ -158,7 +182,8 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
  </div><p v-if="item && !visibleMods.length" class="empty">{{t('Нет распознанных строк для фильтрации. Можно выбрать мод вручную.')}}</p>
  </section>
  </div></div><section v-if="item" class="listings" ref="offersSection" tabindex="-1"><h2 aria-live="polite">{{t('Предложения')}} <span>{{display.length}}</span><small v-if="selected.length">{{t('По выбранным модам')}} · {{selected.length}}</small></h2>
- <div class="marketbar"><details class="coinmenu" ref="currencyMenu" @keydown.esc.stop="currencyMenu.open=false" @focusout="e=>{if(!e.currentTarget.contains(e.relatedTarget))currencyMenu.open=false}"><summary><img :title="coinName(currency)" v-if="coinIcon(currency)" class="coin" :src="coinIcon(currency)" alt="">{{currency?coinName(currency):t('Все валюты')}}</summary><div><button v-for="id in ['',...coins]" :key="id" @click="chooseCurrency(id)"><img :title="coinName(id)" v-if="coinIcon(id)" class="coin" :src="coinIcon(id)" alt="">{{id?coinName(id):t('Все валюты')}}</button></div></details><small>{{t('Продавцов')}} {{countSeller}}</small></div>
+ <div v-if="gamePreview" class="gamequery"><label>{{t('Название или база')}}<input v-model="gameName" maxlength="250"></label><label>{{t('Модификаторы')}}<input v-model="gameMods" maxlength="250"></label><small v-if="localConditions">{{t('Часть условий доступна только в оверлее')}}</small><small>{{t('Открой Market → Buy в игре и очисти поля поиска')}}</small><small v-if="status">{{t(status)}}</small><div><button @click="gamePreview=false">{{t('Закрыть')}}</button><button :disabled="!(gameName.trim()||gameMods.trim())" @click="windowGameSearch">{{t('Искать в игре')}}</button></div></div>
+ <div class="marketbar"><button @click="previewGame">{{t('Поиск в игре')}}</button><details class="coinmenu" ref="currencyMenu" @keydown.esc.stop="currencyMenu.open=false" @focusout="e=>{if(!e.currentTarget.contains(e.relatedTarget))currencyMenu.open=false}"><summary><img :title="coinName(currency)" v-if="coinIcon(currency)" class="coin" :src="coinIcon(currency)" alt="">{{currency?coinName(currency):t('Все валюты')}}</summary><div><button v-for="id in ['',...coins]" :key="id" @click="chooseCurrency(id)"><img :title="coinName(id)" v-if="coinIcon(id)" class="coin" :src="coinIcon(id)" alt="">{{id?coinName(id):t('Все валюты')}}</button></div></details><small>{{t('Продавцов')}} {{countSeller}}</small></div>
 
  <small v-if="display.length">1 Rivenstone = 60 Gloomsilver <template v-if="catalog.exchange?.rivenstone?.rate">· {{t('По рынку')}} ≈ {{fmt(catalog.exchange.rivenstone.rate)}}</template></small><table class="table-stripped" v-if="display.length"><thead><tr><th class="aw-heading"><div>{{t('Цена за шт.')}} ↑</div></th><th>{{t('Продавец')}}</th><th>ilvl</th></tr></thead><tbody><tr v-for="(r,i) in display.slice(0,250)" :key="i"><td><template v-for="([c,n],j) in Object.entries(r[4])" :key="c"><span v-if="j"> + </span><b>{{fmt(n/r[7])}}</b> <img :title="coinName(c)" v-if="coinIcon(c)" class="coin" :src="coinIcon(c)" alt="">{{coinName(c)}}</template><PriceEquivalent :book="catalog.exchange||{}" :prices="r[4]" :count="r[7]"/></td><td>{{r[5]}}<small v-if="!searchBase">{{catalog.bases[r[0]]||r[0]}}</small></td><td>{{r[6]}}</td></tr></tbody></table>
  <p v-if="item && searchBase!==item.base && !wideRows" class="empty">{{t('Загрузка…')}}</p><p v-else-if="item && !display.length"  class="empty">{{t('В полученном снимке нет совпадений.')}} <span v-if="catalog.capped">{{t('Лимит API')}}</span></p>
@@ -192,7 +217,7 @@ export default {methods:{windowHide(){window.oath.control('hide')},windowClose()
 .quote-summary .priceband{margin:4px 0 0;padding:5px 0 0;border:0;border-top:1px solid #ffffff20}
 </style><style scoped>
 .shell>.listings{flex:0 1 clamp(160px,33vh,265px);min-height:min(160px,35vh);padding:0 16px 8px;overflow:auto;scrollbar-gutter:stable;border-top:1px solid #435467;background:#18212b}
-.itembar .pickerBtn{display:inline-grid;place-items:center;box-sizing:border-box;flex:0 0 30px;width:30px;height:30px;padding:0;line-height:1}.pickerBtn svg{display:block;width:17px;height:17px}.stat-builder{margin:6px 0}.addgroup{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid #48675f;border-radius:5px;background:#21332f;color:#b5e4d6;cursor:pointer;user-select:none}.addgroup:hover{background:#2a433d}.addgroup span{font:16px/1 sans-serif}.statgroup{display:grid;gap:7px;margin-top:6px;padding:10px;border:1px solid #3a515d;border-radius:6px;background:#1d2833}.statgroup header,.statbounds,.statrule{display:flex;align-items:center;gap:6px}.statgroup .foldgroup{flex:1;text-align:left}.statrule span{flex:1;min-width:0;overflow-wrap:anywhere}.statgroup{min-width:0}.statgroup header select{max-width:42%}.statrule{flex-wrap:wrap}.statbounds{flex-shrink:0}.statgroup small{color:#b4c5cd}.statgroup select,.statgroup input{min-width:0;max-width:100%}.statbounds input{width:54px}.statrule{border-top:1px solid #35434e;padding-top:5px}.statgroup>select{width:100%}
+.itembar .pickerBtn{display:inline-grid;place-items:center;box-sizing:border-box;flex:0 0 30px;width:30px;height:30px;padding:0;line-height:1}.pickerBtn svg{display:block;width:17px;height:17px}.gamequery{display:grid;gap:5px;padding:8px;background:#253340;border-radius:5px}.gamequery label{display:grid;grid-template-columns:95px 1fr;align-items:center}.gamequery input{min-width:0}.gamequery div{display:flex;justify-content:flex-end;gap:5px}.stat-builder{margin:6px 0}.addgroup{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid #48675f;border-radius:5px;background:#21332f;color:#b5e4d6;cursor:pointer;user-select:none}.addgroup:hover{background:#2a433d}.addgroup span{font:16px/1 sans-serif}.statgroup{display:grid;gap:7px;margin-top:6px;padding:10px;border:1px solid #3a515d;border-radius:6px;background:#1d2833}.statgroup header,.statbounds,.statrule{display:flex;align-items:center;gap:6px}.statgroup .foldgroup{flex:1;text-align:left}.statrule span{flex:1;min-width:0;overflow-wrap:anywhere}.statgroup{min-width:0}.statgroup header select{max-width:42%}.statrule{flex-wrap:wrap}.statbounds{flex-shrink:0}.statgroup small{color:#b4c5cd}.statgroup select,.statgroup input{min-width:0;max-width:100%}.statbounds input{width:54px}.statrule{border-top:1px solid #35434e;padding-top:5px}.statgroup>select{width:100%}
 .listings .marketbar{margin:3px 0}
 .listings h2{margin:0 0 4px;padding-top:8px}
 .listings thead{position:sticky;top:0;z-index:1;background:#253241}

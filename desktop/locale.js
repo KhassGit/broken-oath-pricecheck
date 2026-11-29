@@ -23,6 +23,11 @@ for(const line of `
 Назначить|Assign|设置|지정
 Сочетание занято|Shortcut unavailable|快捷键不可用|사용할 수 없는 단축키
 Горячие клавиши|Shortcuts|快捷键|단축키
+Поиск в игре|Game search|游戏内搜索|게임 내 검색
+Искать в игре|Apply search|应用搜索|검색 적용
+Название или база|Name or base|名称或基底|이름 또는 베이스
+Часть условий доступна только в оверлее|Some conditions apply only in the overlay|部分条件仅适用于悬浮窗|일부 조건은 오버레이에서만 적용됩니다
+Открой Market → Buy в игре и очисти поля поиска|Open Market → Buy in the game and clear the search fields|打开游戏市场购买页面并清空搜索栏|게임에서 Market → Buy를 열고 검색 필드를 비우세요
 Классы|Classes|职业|직업
 Все классы|All classes|全部职业|모든 직업
 Основные навыки|Main skills|主要技能|주력 스킬

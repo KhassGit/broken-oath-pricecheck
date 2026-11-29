@@ -133,6 +133,12 @@ else {
       if(!['base','uid','rarity'].every(k=>typeof selection?.[k]==='string'))return
       worker.stdin.write(JSON.stringify({...selection,type:'market-lots'})+'\n')
     })
+    ipcMain.on('game-search',(event,query)=>{
+      if(event.sender!==win.webContents||!worker?.stdin.writable)return
+      if(![query?.name,query?.mods].every(s=>typeof s==='string'&&s.length<=250&&/^[ -~]*$/.test(s)))return
+      win.hide()
+      setTimeout(()=>{if(worker?.stdin.writable)worker.stdin.write(JSON.stringify({type:'game-search',name:query.name,mods:query.mods})+'\n')},250)
+    })
     ipcMain.on('pick-item',(_,data)=>{
       if(data&&typeof data.base==='string'&&typeof data.uid==='string'&&worker?.stdin.writable)
         worker.stdin.write(JSON.stringify({type:'item',base:data.base,uid:data.uid,rarity:data.rarity})+'\n')
@@ -148,6 +154,7 @@ else {
       let data;try{data=JSON.parse(line)}catch{return}
       if(data.kind==='market-lots'||data.kind==='appraisal'){marketWindow?.webContents.send('overlay-data',data);return}
       if(data.kind==='catalog'){latestCatalog=data;marketWindow?.webContents.send('overlay-data',data)}
+      if(data.kind==='game-search-result'&&data.message)showOverlay()
       if(data.kind==='item')latestItem=data
       if(data.kind==='unreadable')latestItem=null
       send(data)

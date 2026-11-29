@@ -227,7 +227,7 @@ def item(base, uid, rarity, title, lines, implicits, source, ilvl=None, backgrou
         sides={AFFIX_DEFS.get(mid,{}).get('Type') for mid in ids}
         return sides.pop() if len(sides)==1 else None
     tags=BASE_TAGS.get(base,set())
-    emit('item',sides={k:side(ids) for k,ids in groups.items()},family=next((label for tag,label in [('CoreTouched','Core Touched'),('GnomeMade','Gnome Made')] if tag in tags),''),base=base,uid=uid,rarity=rarity,title=title,ilvl=ilvl,rows=scoped_rows,mods={k:sorted(v) for k,v in groups.items()},
+    emit('item',modTypes={mid:a.get('Type') for mid,a in AFFIX_DEFS.items()},sides={k:side(ids) for k,ids in groups.items()},family=next((label for tag,label in [('CoreTouched','Core Touched'),('GnomeMade','Gnome Made')] if tag in tags),''),base=base,uid=uid,rarity=rarity,title=title,ilvl=ilvl,rows=scoped_rows,mods={k:sorted(v) for k,v in groups.items()},
          tiers={k:info for k,v in rolls.items() if (info:=tier_ranges(base,catalog[k],v,ilvl,marks.get(k))) and (not uid or k in marks)},rolls=rolls,implicit=implicits,lines=lines,source=source,background=background)
 
 def capture():
@@ -313,6 +313,10 @@ def main():
             if k=='status':
                 if v.startswith('Ошибка обновления'):refreshing=False
                 emit('status',message=v)
+            if k=='command' and v.get('type')=='game-search':
+                from game_search import apply
+                error=apply(v.get('name',''),v.get('mods',''))
+                emit('game-search-result',message=error)
             if k=='command' and v.get('type')=='trade-search':item('', '', '', 'Item search', [], [], 'trade')
             if k=='command' and v.get('type')=='search-rows':
                 rows=[]
