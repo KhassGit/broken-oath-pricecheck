@@ -106,6 +106,28 @@ def focus_market_window():
         if user.GetForegroundWindow() == hwnd:
             return hwnd
         time.sleep(.05)
+    # Windows may deny foreground activation after the overlay hides. Only click
+    # the inert Sales Board heading when the full Buy form is visibly identified.
+    rect = wintypes.RECT()
+    if user.GetWindowRect(hwnd, ctypes.byref(rect)):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'visible-board.png'
+            ImageGrab.grab((rect.left, rect.top, rect.right, rect.bottom), all_screens=True).save(path)
+            lines = p.recognize(path)
+        if controls(lines):
+            title = next(line for line in lines if line['text'].strip().lower() == 'sales board')
+            point = wintypes.POINT(rect.left + int(p.pos(title['x'])) + 2, rect.top + int(p.pos(title['y'])) + 2)
+            user.WindowFromPoint.argtypes = [wintypes.POINT]
+            user.WindowFromPoint.restype = wintypes.HWND
+            if user.WindowFromPoint(point) == hwnd:
+                user.SetCursorPos(point.x, point.y)
+                if user.WindowFromPoint(point) == hwnd:
+                    user.mouse_event(2, 0, 0, 0, 0)
+                    user.mouse_event(4, 0, 0, 0, 0)
+                    for _ in range(12):
+                        if user.GetForegroundWindow() == hwnd:
+                            return hwnd
+                        time.sleep(.05)
     return None
 
 
