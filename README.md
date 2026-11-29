@@ -20,7 +20,7 @@ Check an item's price, search active SC Trade listings and explore ladder builds
 
 The compact title bar keeps navigation on one line and switches to icon buttons in narrow windows.
 
-The in-game search preview uses short English terms for Fire Resistance, Mana Regeneration Rate, Intelligence and all skill levels. For other modifiers it suggests a short phrase with fewer matches among the available modifier names. Review the phrase and bounds before sending. The board can return related modifiers and base variants. The overlay keeps the exact filters.
+The **Search in-game market (Beta)** preview uses short English terms for Fire Resistance, Mana Regeneration Rate, Intelligence and all skill levels. For other modifiers it suggests a short phrase with fewer matches among the available modifier names. Review the phrase and bounds before sending. The board can return related modifiers and base variants. The overlay keeps the exact filters.
 
 ![Market explorer showing item prices, offer counts and trends](docs/market.png)
 

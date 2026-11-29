@@ -113,6 +113,7 @@ def apply(name, mods, rarity=''):
         fields=read()
         if not fields:return error
         frame=ImageGrab.grab(bounds,all_screens=True)
+        full_lines=None
         for key,value in [('name',name),('mods',mods)]:
             if not value:continue
             x,y=original[key]
@@ -120,7 +121,17 @@ def apply(name, mods, rarity=''):
             crop=frame.crop((x-5,y-5,right,y+22))
             crop.resize((crop.width*2,crop.height*2)).save(path)
             actual=' '.join(line['text'] for line in p.recognize(path))
-            if ''.join(actual.lower().split()) != ''.join(value.lower().split()):
+            expected=''.join(value.casefold().split())
+            if ''.join(actual.casefold().split()) == expected:
+                continue
+            # Cropping and upscaling occasionally confuses a digit or letter.
+            # Accept an exact reading from the same input in the unscaled frame.
+            if full_lines is None:
+                frame.save(path)
+                full_lines=p.recognize(path)
+            if not any(abs(p.pos(line['x'])-x)<12 and abs(p.pos(line['y'])-y)<10
+                       and ''.join(line['text'].casefold().split())==expected
+                       for line in full_lines):
                 return 'Проверь текст полей рынка: автоматический поиск остановлен'
         if 'search' not in fields or not click(fields['search']):return error
     return ''
