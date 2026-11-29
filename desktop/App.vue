@@ -134,10 +134,13 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
  <section v-if="item" class="left" ref="filterSection" tabindex="-1"><div v-if="item.uid" class="scope" :aria-label="t('Область поиска')"><button :aria-pressed="exactUnique" @click="setExact(true)">{{t('Этот уник')}}</button><button :aria-pressed="!exactUnique" @click="setExact(false)">{{t('По базе')}} · {{currentBase}}</button></div><label v-if="!exactUnique">{{t('Редкость')}} <select v-model="searchRarity" @change="currency=''"><option value="">{{t('Любая редкость')}}</option><option v-for="r in ['Normal','Magic','Rare','Unique']" :value="r">{{t(r)}}</option></select></label><h2>{{t('Модификаторы')}} <small v-if="selected.length">{{selected.length}} {{t('выбрано')}}</small></h2>
  <div class="levelrange"><label>{{t('База поиска')}} <select :value="searchBase" style="max-width:230px" @change="changeBase($event.target.value)"><option value="">{{t('Любая база')}}</option><option v-for="[id,name] in baseChoices" :value="id" :key="id">{{name}}</option></select></label></div>
  <div class="levelrange"><span>{{t('Item level')}}</span><input type="number" min="1" v-model="levelMin" :placeholder="t('От')" :aria-label="t('Минимальный item level')"><span>–</span><input type="number" min="1" v-model="levelMax" :placeholder="t('До')" :aria-label="t('Максимальный item level')"></div>
- <details class="craftslots"><summary>{{t('Свободные аффиксы')}} <b v-if="emptyNeeds.some(Boolean)">●</b></summary><div><label v-for="(label,i) in emptyLabels">{{t(label)}} ≥ <input type="number" min="0" :max="i===0?6:3" v-model.number="emptyNeeds[i]" placeholder="0"></label></div></details>
+ <details class="craftslots">
+  <summary><span class="disclosure" aria-hidden="true">›</span>{{t('Свободные аффиксы')}}<b v-if="emptyNeeds.some(n=>Number(n)>0)">{{emptyNeeds.filter(n=>Number(n)>0).length}}</b></summary>
+  <div class="slotgrid"><label v-for="(label,i) in emptyLabels" :key="label"><span>{{t(label)}}</span><span class="slotfield"><small aria-hidden="true">≥</small><input type="number" min="0" :max="i===0?6:3" v-model.number="emptyNeeds[i]" placeholder="0"></span></label></div>
+ </details>
  <div v-if="item?.implicit.length"  class="implicit"><b>{{t('IMPLICIT')}}</b> {{item.implicit.join(' · ')}}</div>
  <div class="stat-builder">
-  <button class="addgroup" @click="addGroup">＋ {{t('Группа модов')}}</button>
+  <button class="addgroup" @click="addGroup"><span aria-hidden="true">＋</span> {{t('Группа модов')}}</button>
   <section class="statgroup" v-for="(g,index) in statGroups" :key="g.id">
    <header><button class="foldgroup" :aria-expanded="expandedGroup===g.id" @click="expandedGroup=expandedGroup===g.id?0:g.id">{{expandedGroup===g.id?'▾':'▸'}} {{t('Группа модов')}} {{index+1}} · {{g.rules.length}}</button><select v-model="g.type" :aria-label="t('Условие')"><option v-for="type in ['AND','NOT','IF','COUNT','WEIGHTED SUM']">{{type}}</option></select><button :aria-label="t('Удалить')" :title="t('Удалить')" @click="statGroups.splice(index,1)">×</button></header>
    <template v-if="expandedGroup===g.id"><small>{{t(groupHelp[g.type])}}</small>
@@ -169,7 +172,14 @@ export default {methods:{windowHide(){window.oath.control('hide')},windowClose()
 
 <style scoped>.rolltier{margin-left:auto;color:#e4bd78;font-variant-numeric:tabular-nums;font-weight:700}</style>
 
-<style scoped>.craftslots{margin:5px 0 9px;color:#aec1cd}.craftslots summary{cursor:pointer}.craftslots>div{display:flex;gap:8px;padding:7px 0}.craftslots input{width:38px}.craftslots b{color:#69c7af}.affixside{color:#a2b7c2;font-size:10px}</style>
+<style scoped>.craftslots{margin:6px 0;color:#d2dce4;border:1px solid #374555;border-radius:7px;background:#1a232f}
+.craftslots summary{display:flex;align-items:center;gap:8px;min-height:30px;padding:0 10px;font-weight:600;cursor:pointer;user-select:none;list-style:none}
+.craftslots summary::-webkit-details-marker{display:none}.disclosure{font:20px/1 sans-serif;color:#9cafbd}.craftslots[open] .disclosure{transform:rotate(90deg)}
+.craftslots summary b{margin-left:auto;color:#8cd8c3}.slotgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px 10px 10px}
+.craftslots .slotgrid label{display:grid;gap:3px;min-width:0;margin:0;color:#b8c6d2;font-size:12px}
+.slotfield{display:flex;align-items:center;gap:4px;padding:0 6px;background:#111a24;border:1px solid #415063;border-radius:4px}
+.slotfield small{color:#91a4b6}.slotfield:focus-within{border-color:#85cdb9}.slotfield input{width:100%;min-width:0;height:25px;border:0;background:transparent;color:#edf4f7;outline:none;font:inherit}
+.affixside{color:#a2b7c2;font-size:10px}</style>
 
 <style scoped>.jumpbar{display:flex;flex:none;align-items:center;gap:5px;padding:4px 12px;border-bottom:1px solid #354355;background:#1a2330}.jumpbar button{font-size:12px;padding:3px 7px;border-radius:4px;color:#bed2de}.jumpbar button:hover{background:#2c3d4e}.jumpbar b{color:#a4dfca}.jumpbar button:last-child:nth-child(3){margin-left:auto}.shell :focus-visible{outline:2px solid #76cbb7;outline-offset:1px}</style>
 <style scoped>
@@ -182,7 +192,7 @@ export default {methods:{windowHide(){window.oath.control('hide')},windowClose()
 .quote-summary .priceband{margin:4px 0 0;padding:5px 0 0;border:0;border-top:1px solid #ffffff20}
 </style><style scoped>
 .shell>.listings{flex:0 1 clamp(160px,33vh,265px);min-height:min(160px,35vh);padding:0 16px 8px;overflow:auto;scrollbar-gutter:stable;border-top:1px solid #435467;background:#18212b}
-.itembar .pickerBtn{display:inline-grid;place-items:center;box-sizing:border-box;flex:0 0 30px;width:30px;height:30px;padding:0;line-height:1}.pickerBtn svg{display:block;width:17px;height:17px}.stat-builder{margin:6px 0}.addgroup{color:#b4dfd4}.statgroup{display:grid;gap:7px;margin-top:6px;padding:10px;border:1px solid #3a515d;border-radius:6px;background:#1d2833}.statgroup header,.statbounds,.statrule{display:flex;align-items:center;gap:6px}.statgroup .foldgroup{flex:1;text-align:left}.statrule span{flex:1;min-width:0;overflow-wrap:anywhere}.statgroup{min-width:0}.statgroup header select{max-width:42%}.statrule{flex-wrap:wrap}.statbounds{flex-shrink:0}.statgroup small{color:#b4c5cd}.statgroup select,.statgroup input{min-width:0;max-width:100%}.statbounds input{width:54px}.statrule{border-top:1px solid #35434e;padding-top:5px}.statgroup>select{width:100%}
+.itembar .pickerBtn{display:inline-grid;place-items:center;box-sizing:border-box;flex:0 0 30px;width:30px;height:30px;padding:0;line-height:1}.pickerBtn svg{display:block;width:17px;height:17px}.stat-builder{margin:6px 0}.addgroup{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid #48675f;border-radius:5px;background:#21332f;color:#b5e4d6;cursor:pointer;user-select:none}.addgroup:hover{background:#2a433d}.addgroup span{font:16px/1 sans-serif}.statgroup{display:grid;gap:7px;margin-top:6px;padding:10px;border:1px solid #3a515d;border-radius:6px;background:#1d2833}.statgroup header,.statbounds,.statrule{display:flex;align-items:center;gap:6px}.statgroup .foldgroup{flex:1;text-align:left}.statrule span{flex:1;min-width:0;overflow-wrap:anywhere}.statgroup{min-width:0}.statgroup header select{max-width:42%}.statrule{flex-wrap:wrap}.statbounds{flex-shrink:0}.statgroup small{color:#b4c5cd}.statgroup select,.statgroup input{min-width:0;max-width:100%}.statbounds input{width:54px}.statrule{border-top:1px solid #35434e;padding-top:5px}.statgroup>select{width:100%}
 .listings .marketbar{margin:3px 0}
 .listings h2{margin:0 0 4px;padding-top:8px}
 .listings thead{position:sticky;top:0;z-index:1;background:#253241}
