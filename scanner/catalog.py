@@ -24,6 +24,9 @@ def item_dir():
         paths.extend(sorted((lib/'steamapps/common').glob('Broken Oath*/BrokenOath/Data/Items')))
     return next((p for p in paths if (p/'item_bases.json').exists()),None)
 
+BASE_TAGS={}
+AFFIX_DEFS={}
+
 def load():
     bases,uniques,labels={},{},{}
     folder=item_dir()
@@ -40,13 +43,17 @@ def load():
         tag=' '.join(tags)
         text=text.replace('{skills}',tag+' Skills').replace('{tags}',tag).replace('{v}','X').replace('{abs}','X').replace('{v2}','Y')
         return ' '.join(text.split())
-    for b in read('item_bases').get('bases',[]):bases[b['Id'].lower()]=b['Name']
+    for b in read('item_bases').get('bases',[]):
+        bases[b['Id'].lower()]=b['Name']
+        BASE_TAGS[b['Id'].lower()]=set(b.get('Tags',[]))
     for u in read('uniques').get('uniques',[]):
         uniques[u['Id'].lower()]=[u['Name'],u['BaseId'].lower(),[describe(a['Mod']) for a in u.get('Mods',[])]]
     for name in ('affixes','affixes_riven95','affixes_pen95','affixes_vowfx98','mythic_lines'):
         data=read(name)
         for a in data.get('affixes',data.get('lines',[])):
-            if 'Mod' in a and 'Id' in a:labels[a['Id'].lower()]=describe(a['Mod'])
+            if 'Mod' in a and 'Id' in a:
+                labels[a['Id'].lower()]=describe(a['Mod'])
+                AFFIX_DEFS[a['Id'].lower()]=a
     runes=read('runes')
     for row in runes.get('runes',[])+runes.get('jewels',[]):
         bases['rune_'+row['Id'].lower()]=row['Name']

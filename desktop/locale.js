@@ -6,6 +6,13 @@ window.addEventListener('storage',e=>{if(e.key==='ui-language'&&languages[e.newV
 watch(locale,id=>{localStorage.setItem('ui-language',id);document.documentElement.lang=id},{immediate:true})
 const messages={}
 for(const line of `
+Уникальное оружие|Unique weapons|独特武器|고유 무기
+Уникальная броня|Unique armour|独特护甲|고유 방어구
+Уникальные украшения|Unique accessories|独特饰品|고유 장신구
+Вторая рука|Unique offhands|独特副手|고유 보조 장비
+Экипировка|Equipment|装备|장비
+Показать редкие предложения|Show low confidence|显示低置信度|낮은 신뢰도 표시
+При 1–2 лотах медиана ненадёжна|With only 1–2 listings the median may be misleading|仅有一两条报价时中位数不可靠|매물 1–2개의 중앙값은 신뢰하기 어렵습니다
 IMPLICIT|Implicit|固有词缀|고정 속성
 Item level|Item level|物品等级|아이템 레벨
 Минимальный item level|Minimum item level|最低物品等级|최소 아이템 레벨

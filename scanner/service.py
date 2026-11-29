@@ -12,6 +12,7 @@ import ctypes
 from ctypes import wintypes
 from PIL import ImageGrab
 import pricecheck as p
+from catalog import BASE_TAGS,AFFIX_DEFS
 
 queue_in = queue.Queue()
 stop = threading.Event()
@@ -29,6 +30,27 @@ def load_catalog():
     emit('catalog', bases=p.BASE, uniques={k:v[:2] for k,v in p.UNIQUE.items()}, date=market[0],
          count=len(market[1]),capped=market[2])
 
+def tier_ranges(base, ids, values, ilvl, mark):
+    tags=BASE_TAGS.get(base,set())
+    possible=set()
+    for mid in ids:
+        affix=AFFIX_DEFS.get(mid,{})
+        ordinary=AFFIX_DEFS.get(mid.removeprefix('riven95_'),{})
+        required=set(ordinary.get('BaseTags',[]))
+        if not ordinary or (required and not required & tags) or set(ordinary.get('ExcludeTags',[])) & tags:continue
+        for rank,tier in enumerate(affix.get('Tiers',[]),1):
+            number='T0' if mid.startswith('riven95_') else f'T{rank}'
+            if mark and number!=mark:continue
+            if ilvl and tier.get('ILvl',0)>ilvl and not mark:continue
+            ranges=[(tier['Min'],tier['Max'])]
+            if 'Min2' in tier:ranges.append((tier['Min2'],tier['Max2']))
+            if not mark and (len(ranges)!=len(values) or not all(lo<=float(v)<=hi for v,(lo,hi) in zip(values,ranges))):continue
+            possible.add((number,' / '.join(f'{lo}–{hi}' for lo,hi in ranges)))
+    if len(possible)==1:
+        number,limits=possible.pop()
+        return [mark or '≈'+number,limits]
+    return [mark,''] if mark else None
+
 def item(base, uid, rarity, title, lines, implicits, source, ilvl=None, background=False):
     global current
     current=(base,uid,rarity,title,lines,implicits,source,ilvl)
@@ -38,7 +60,8 @@ def item(base, uid, rarity, title, lines, implicits, source, ilvl=None, backgrou
     for mid,name in p.LABEL.items():add(mid,name)
     if uid in p.UNIQUE:
         for i,name in enumerate(p.UNIQUE[uid][2]):add(f'{uid}/unique:{i}',name)
-    rolls=p.detected_rolls(lines,catalog)
+    marks={}
+    rolls=p.detected_rolls(lines,catalog,marks)
     # Prefer the longest matching template ("Slam Skills have..." over generic area).
     for name in list(rolls):
         if any(name.lower() in other.lower() and rolls[name]==v for other,v in rolls.items() if other!=name):
@@ -54,7 +77,7 @@ def item(base, uid, rarity, title, lines, implicits, source, ilvl=None, backgrou
         scoped_rows.append([*row[:3],affixes,*row[4:]])
     for name in rolls:groups[name].update(catalog[name])
     emit('item',base=base,uid=uid,rarity=rarity,title=title,ilvl=ilvl,rows=scoped_rows,mods={k:sorted(v) for k,v in groups.items()},
-         rolls=rolls,implicit=implicits,lines=lines,source=source,background=background)
+         tiers={k:info for k,v in rolls.items() if (info:=tier_ranges(base,catalog[k],v,ilvl,marks.get(k))) and (not uid or k in marks)},rolls=rolls,implicit=implicits,lines=lines,source=source,background=background)
 
 def capture():
     point=wintypes.POINT();p.user.GetCursorPos(ctypes.byref(point))

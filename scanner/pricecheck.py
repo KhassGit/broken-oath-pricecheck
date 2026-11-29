@@ -102,6 +102,11 @@ def item_lines(lines,index,image=None):
     left,top=pos(anchor['x']),pos(anchor['y'])
     stop=min((pos(s['y']) for s in lines if -30<=pos(s['x'])-left<65 and pos(s['y'])>top and
               norm(s['text']).startswith(('if equipped','requires level','forge potential','alt compare'))), default=top+1600)
+    tier_marks=[]
+    for line in lines:
+        if not left+120<pos(line['x'])<left+475:continue
+        match=re.match(r'^(?:T|1)([0-9IlL])\s*(?:\[|$)',line['text'],re.I)
+        if match:tier_marks.append((pos(line['y']),match[1] if match[1].isdigit() else '1'))
     explicit=[];implicit=[]
     for s in sorted(lines,key=lambda l:pos(l['y'])):
         x,y=pos(s['x']),pos(s['y'])
@@ -115,6 +120,9 @@ def item_lines(lines,index,image=None):
                   sum(b>115 and b>r*1.18 and b>g*1.04 for r,g,b in marker.getdata())>=3)
         if 'dwarven rune' in norm(anchor['text']) and not explicit and norm(text).endswith('to maximum life'):
             blue=True
+        if not blue and not re.search(r'\bT\d\b',text):
+            closest=min(tier_marks,key=lambda pair:abs(pair[0]-y),default=None)
+            if closest and abs(closest[0]-y)<=8:text+=' T'+closest[1]
         (implicit if blue else explicit).append(text)
     return explicit,implicit
 
@@ -124,7 +132,7 @@ def label(uid,mid):
         if i<len(UNIQUE[uid][2]): return UNIQUE[uid][2][i]
     return LABEL.get(mid,LABEL.get(mid.removeprefix('riven95_'),mid))
 
-def detected_rolls(lines, available):
+def detected_rolls(lines, available, tiers=None):
     # Collapse wrapped lines after removing the tier annotation and its ranges.
     clean=[re.split(r'\bT[0-9]\b|\[',t,1)[0].strip() for t in lines]
     numbers=r'([+-]?\d+(?:[.,]\d+)?)'
@@ -139,6 +147,13 @@ def detected_rolls(lines, available):
             text=re.sub(r'[^a-z0-9., -]',' ',text)
             matched=re.search(pattern,text)
             if matched:
+                if tiers is not None:
+                    first=re.sub(r'[^a-z0-9., -]',' ',clean[i].lower().replace('+',''))
+                    start=i if matched.start()<len(first) else i+1
+                    end=i if matched.end()<=len(first) else i+1
+                    for raw in lines[start:end+1]:
+                        mark=re.search(r'\bT([0-9])\b',raw,re.I)
+                        if mark:tiers[name]='T'+mark[1];break
                 results[name]=[v.replace(',','.') for v in matched.groups()]
                 break
     return results

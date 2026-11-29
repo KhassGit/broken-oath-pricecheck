@@ -20,3 +20,5 @@
 В 1.1.3 использованы CSS панели заголовка, имени, кнопки и строк таблицы из локальной сборки Awakened PoE Trade 3.29.102 (MIT) и шрифт Exo 2 из её app.asar. Лицензия шрифта находится в desktop/public/font/OFL.txt. rcedit встраивает значок Windows при упаковке.
 Установщик Windows использует electron-builder и NSIS. Проверка GitHub Releases и установка обновлений реализованы через electron-updater. Изображение Rivenstone взято из предоставленного игрового скриншота.
 Значки 17 материалов взяты из игровых текстур T_Forge_Mat_* установленной Steam-версии Broken Oath. Контейнер прочитан через [retoc v0.1.5](https://github.com/trumank/retoc), изображения BC7 декодированы Pillow. Игровая графика принадлежит правообладателям Broken Oath.
+
+Market layout reference: https://poe.ninja/poe1/economy/ . Additional base icons in desktop/public/items are reduced copies of the corresponding Broken Oath Playtest ItemIcons textures.

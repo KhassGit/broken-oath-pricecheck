@@ -1,7 +1,7 @@
 <script setup>
 import {ref,shallowRef,computed,onMounted,reactive} from 'vue'
 import './vendor/installed-theme.css'
-import art from './art.json'
+import {itemIcon,coinName,coinIcon} from './marketArt'
 import ItemTrend from './ItemTrend.vue'
 import Settings from './Settings.vue'
 import {locale,t,message} from './locale'
@@ -15,16 +15,7 @@ const catalog=shallowRef({bases:{},uniques:{},count:0}), item=shallowRef(null)
 const status=ref(''), showPicker=ref(true), lookup=ref(''), rarity=ref(''), modQuery=ref(''), currency=ref('')
 const mods=ref([]),more=reactive({disabled:true})
 const failedArt=ref('')
-const artFile=computed(()=>{
- const base=item.value?.base||'', uid=item.value?.uid||''
- return art.uniq[uid] || art.uniq[uid.replace(/_primal$/,'')] || art.base[base] ||
-   (base.startsWith('rune_') && art.rune[base.slice(5)]) ||
-   (base.startsWith('support_') && art.sup[base.slice(8)]) || ''
-})
-const artUrl=computed(()=>artFile.value?'https://builder.lilshrimper.dev/ic/'+encodeURIComponent(artFile.value)+'.webp':'')
-const coinNames={gold:'Gold',ember:'Ember',oathsteel:'Oathsteel',rune:'Glyph Shard',core_ember:'Core Ember',gloomsilver:'Gloomsilver',rivenstone:'Rivenstone'}
-function coinName(id){return coinNames[id]||id.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase())}
-function coinIcon(id){return ['bog_amber', 'cog', 'core_ember', 'deepstone', 'ember', 'forgeheart', 'frost_iron', 'gloomsilver', 'gold', 'heartwood', 'oathcinder', 'oathshard', 'oathsteel', 'rivenstone', 'rivet', 'rune', 'sunstone', 'whetstone'].includes(id)?'./currency/'+id+'.png':''}
+const artUrl=computed(()=>itemIcon(item.value?.base,item.value?.uid))
 const updateState=ref({message:'Проверить GitHub',action:'check'})
 function updateApp(){window.oath.control(updateState.value.action)}
 const levelMin=ref(''),levelMax=ref(''),currencyMenu=ref(null)
@@ -60,7 +51,7 @@ function receive(data){
  mods.value=Object.entries(data.mods).map(([label,ids])=>{
    const vals=(data.rolls[label]||[]).map(Number),old=previous.get(label)
    const count=Math.max(1,vals.length,/\bY\b/.test(label)?2:1)
-   return {label,ids,vals,axes:old?.axes||Array.from({length:count},(_,i)=>({value:vals[i]??0,max:undefined,disabled:true}))}
+   return {label,ids,vals,tier:data.tiers?.[label],axes:old?.axes||Array.from({length:count},(_,i)=>({value:vals[i]??0,max:undefined,disabled:true}))}
  })
  if(!data.background){
   levelMin.value='';levelMax.value='';exactUnique.value=Boolean(data.uid)
@@ -115,7 +106,7 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
  <div v-if="item" class="tools"><Logical :filter="more" text="more"/></div>
  <input v-if="!more.disabled" class="search" v-model="modQuery" :placeholder="t('Найти мод')">
  <div v-for="m in visibleMods" :key="m.label" class="mod" :class="{on:m.axes.some(a=>!a.disabled)}">
- <button class="check" role="checkbox" :aria-checked="m.axes.some(a=>!a.disabled)" :aria-label="m.label" @click="toggle(m)"><i>{{m.axes.some(a=>!a.disabled)?'✓':''}}</i><span><ModifierText :text="m.label.replace(/\bX\b/g,'#').replace(/\bY\b/g,String(m.vals[1]??'Y'))" :roll="m.vals[0]"/></span></button>
+ <button class="check" role="checkbox" :aria-checked="m.axes.some(a=>!a.disabled)" :aria-label="m.label" @click="toggle(m)"><i>{{m.axes.some(a=>!a.disabled)?'✓':''}}</i><span><ModifierText :text="m.label.replace(/\bX\b/g,'#').replace(/\bY\b/g,String(m.vals[1]??'Y'))" :roll="m.vals[0]"/></span><small v-if="m.tier" class="rolltier" :title="m.tier[1]">{{m.tier[0]}}</small></button>
  <button class="star" @click="star(m.label)" :title="stars.has(m.label)?t('Из избранного'):t('В избранное')">{{stars.has(m.label)?'★':'☆'}}</button>
  <div class="ranges"><Numeric v-for="(axis,i) in m.axes" :key="i" :filter="axis" :name="m.axes.length>1?String(i+1):''"/></div>
  </div><p v-if="item && !visibleMods.length" class="empty">{{t('Нет распознанных строк для фильтрации. Можно выбрать мод вручную.')}}</p>
@@ -132,3 +123,5 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
 <script>
 export default {methods:{windowHide(){window.oath.control('hide')},windowClose(){window.oath.control('close')}}}
 </script>
+
+<style scoped>.rolltier{margin-left:auto;color:#e4bd78;font-variant-numeric:tabular-nums;font-weight:700}</style>
