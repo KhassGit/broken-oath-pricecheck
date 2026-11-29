@@ -7,7 +7,7 @@ import Numeric from './vendor/FilterBtnNumeric.vue'
 import ModifierText from './vendor/ItemModifierText.vue'
 const catalog=shallowRef({bases:{},uniques:{},count:0}), item=shallowRef(null)
 const status=ref(''), showPicker=ref(true), lookup=ref(''), rarity=ref(''), modQuery=ref(''), currency=ref('')
-const mods=ref([]),more=reactive({disabled:true}),raw=reactive({disabled:true})
+const mods=ref([]),more=reactive({disabled:true})
 const failedArt=ref('')
 const artFile=computed(()=>{
  const base=item.value?.base||'', uid=item.value?.uid||''
@@ -56,7 +56,7 @@ function receive(data){
  })
  if(!data.background){
   exactUnique.value=Boolean(data.uid)
-  searchRarity.value=data.uid||(data.source==='ocr'&&['Magic','Rare'].includes(data.rarity))?'':data.rarity||'';failedArt.value='';raw.disabled=true;more.disabled=data.source==='ocr';modQuery.value='';currency.value=''
+  searchRarity.value=data.uid||(data.source==='ocr'&&['Magic','Rare'].includes(data.rarity))?'':data.rarity||'';failedArt.value='';more.disabled=data.source==='ocr';modQuery.value='';currency.value=''
   lookup.value='';showPicker.value=false;status.value=''
  }
 }
@@ -96,15 +96,14 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
 <main class="shell">
  <header class="aw-titlebar"><img src="/tray.png" width="18" height="18" alt="Oath Pricecheck"><strong>Oath Pricecheck</strong><span class="realm">SC Trade</span><button class="aw-close" title="Закрыть" @click="windowClose">✕</button></header>
  <div class="itembar" :class="item?.rarity?.toLowerCase()"><div v-if="item" class="portrait"><img v-if="artUrl && failedArt!==artUrl" :src="artUrl" :alt="item.title" referrerpolicy="no-referrer" @error="failedArt=artUrl"><img v-else src="/tray.png" alt=""></div><div class="identity filter-name"><h1>{{ item?.title || 'Проверка цены' }}</h1><span>{{ item ? [item.rarity,currentBase,item.ilvl ? "ilvl "+item.ilvl : "",item.uid?.endsWith('_primal')?'Primal':''].filter(Boolean).join(' · ') : 'Наведи на предмет в Broken Oath и нажми Ctrl+D' }}</span></div><button class="pickerBtn" title="Выбрать предмет" aria-label="Выбрать предмет" @click="showPicker=!showPicker">⌕</button></div>
- <div class="scrollbody"><div v-if="groups.length" class="priceband"><strong>Цены за единицу</strong><div class="stats"><div class="sthead"><span>Валюта</span><span>Мин.</span><span>Медиана</span><span>Макс.</span></div><div v-for="g in groups" :key="g.c"><b><img v-if="coinIcon(g.c)" class="coin" :src="coinIcon(g.c)" alt="">{{coinName(g.c)}}</b><span>{{fmt(g.min)}}</span><strong>{{fmt(g.mid)}}</strong><span>{{fmt(g.max)}}</span></div></div></div>
+ <div class="scrollbody"><details v-if="groups.length" :key="item" class="priceband"><summary>Диапазоны цен по валютам</summary><div class="stats"><div class="sthead"><span>Валюта</span><span>Мин.</span><span>Медиана</span><span>Макс.</span></div><div v-for="g in groups" :key="g.c"><b><img v-if="coinIcon(g.c)" class="coin" :src="coinIcon(g.c)" alt="">{{coinName(g.c)}}</b><span>{{fmt(g.min)}}</span><strong>{{fmt(g.mid)}}</strong><span>{{fmt(g.max)}}</span></div></div></details>
  <div v-if="showPicker" class="picker"><div><input v-model="lookup" placeholder="Название, база или ID предмета" aria-label="Поиск предмета"><select v-model="rarity"><option value="">Любая редкость</option><option v-for="r in ['Normal','Magic','Rare','Unique']">{{r}}</option></select></div>
  <ul v-if="lookup"><li v-for="c in choices" :key="c.uid+'|'+c.base"><button @click="pick(c)">{{c.name}} <small>{{c.uid||c.base}}</small></button></li><li v-if="!choices.length">Совпадений нет</li></ul></div>
  <p v-if="status" class="status">{{status}}</p>
  <div class="columns">
  <section v-if="item" class="left"><div v-if="item.uid" class="scope" aria-label="Область поиска"><button :aria-pressed="exactUnique" @click="setExact(true)">Этот уник</button><button :aria-pressed="!exactUnique" @click="setExact(false)">По базе · {{currentBase}}</button></div><label v-if="!exactUnique">Редкость <select v-model="searchRarity" @change="currency=''"><option value="">Любая редкость</option><option v-for="r in ['Normal','Magic','Rare','Unique']">{{r}}</option></select></label><h2>Модификаторы <small v-if="selected.length">{{selected.length}} выбрано</small></h2>
  <div v-if="item?.implicit.length" class="implicit"><b>IMPLICIT</b> {{item.implicit.join(' · ')}}</div>
- <div v-if="item" class="tools"><Logical :filter="more" text="more"/><Logical :filter="raw" text="raw" v-if="item.lines.length"/></div>
- <pre v-if="!raw.disabled && item">{{item.lines.join('\n')}}</pre>
+ <div v-if="item" class="tools"><Logical :filter="more" text="more"/></div>
  <input v-if="!more.disabled" class="search" v-model="modQuery" placeholder="Найти мод">
  <div v-for="m in visibleMods" :key="m.label" class="mod" :class="{on:m.axes.some(a=>!a.disabled)}">
  <button class="check" role="checkbox" :aria-checked="m.axes.some(a=>!a.disabled)" :aria-label="m.label" @click="toggle(m)"><i>{{m.axes.some(a=>!a.disabled)?'✓':''}}</i><span><ModifierText :text="m.label.replace(/\bX\b/g,'#').replace(/\bY\b/g,String(m.vals[1]??'Y'))" :roll="m.vals[0]"/></span></button>

@@ -74,8 +74,20 @@ def scan(path,image,cursor):
         emit('unreadable',message='Не удалось определить предмет. Выбери базу или уник вручную.')
         return
     _,base,uid,rarity,i=choices[0];anchor=lines[i]
-    explicit,implicit=p.item_lines(lines,i,image)
-    title=next((s['text'] for s in reversed(lines[:i]) if abs(p.pos(s['x'])-p.pos(anchor['x']))<22 and 0<p.pos(anchor['y'])-p.pos(s['y'])<65), None)
+    left,top=p.pos(anchor['x']),p.pos(anchor['y'])
+    header_index=next((j for j,s in enumerate(lines) if abs(p.pos(s['x'])-left)<24
+        and 0<=p.pos(s['y'])-top<=130 and re.match(r'^(Magic|Rare|Normal|Unique)\s',s['text'],re.I)),i)
+    explicit,implicit=p.item_lines(lines,header_index,image)
+    bottom=p.pos(lines[header_index]['y'])
+    parts=[]
+    for line in reversed(lines[:header_index]):
+        y=p.pos(line['y'])
+        if abs(p.pos(line['x'])-left)>=24 or y>=bottom:continue
+        if bottom-y>55 or p.norm(line['text'])=='currently equipped':break
+        parts.append(line['text'])
+        bottom=y
+        if header_index!=i and line is anchor:break
+    title=' '.join(reversed(parts)) or None
     if base.startswith('rune_'):
         rarity=''
         title=p.BASE.get(base,base)
@@ -84,6 +96,7 @@ def scan(path,image,cursor):
     if uid:title=p.UNIQUE[uid][0]
     if not title:title=p.BASE[base]
     left,top=p.pos(anchor['x']),p.pos(anchor['y'])
+    top=p.pos(lines[header_index]['y'])
     header=' '.join(s['text'] for s in lines if -15 <= p.pos(s['x'])-left < 440 and abs(p.pos(s['y'])-top)<65)
     level=re.search(r'item level\s+(\d+)',header,re.I)
     item(base,uid,rarity,title,explicit,implicit,'ocr',int(level[1]) if level else None)
