@@ -15,6 +15,7 @@ else {
     win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
     win.webContents.on('will-navigate',event=>event.preventDefault())
     const showOverlay=()=>{win.show();win.focus()}
+    let target
     function openMarket(){
       if(marketWindow&&!marketWindow.isDestroyed()){marketWindow.show();marketWindow.focus();return}
       const area=screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea
@@ -46,7 +47,7 @@ else {
     }
     const updates=require('./updater.cjs').setup(send,app.getVersion())
     ipcMain.on('overlay-ready',event=>{
-      if(event.sender===marketWindow?.webContents){if(latestCatalog)event.sender.send('overlay-data',latestCatalog);return}
+      if(event.sender===marketWindow?.webContents){if(latestCatalog)event.sender.send('overlay-data',latestCatalog);if(target)event.sender.send('overlay-data',target);return}
       updates('state')
       if(latestCatalog)send(latestCatalog)
       if(latestItem)send(latestItem)
@@ -57,6 +58,12 @@ else {
       if(action==='market')openMarket()
       if(action==='hide')win.hide()
       if(action==='close')win.hide()
+    })
+    ipcMain.on('market-trend',(event,selection)=>{
+      if(event.sender!==win.webContents||selection?.base!==latestItem?.base)return
+      target={...selection,kind:'trend'}
+      if(marketWindow&&!marketWindow.isDestroyed())marketWindow.webContents.send('overlay-data',target)
+      openMarket()
     })
     ipcMain.on('pick-item',(_,data)=>{
       if(data&&typeof data.base==='string'&&typeof data.uid==='string'&&worker?.stdin.writable)

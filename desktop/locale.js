@@ -21,6 +21,8 @@ Ctrl+D занят другим приложением.|Ctrl+D is in use by anoth
 Ошибка обновления рынка|Market refresh failed|市场更新失败|시장 갱신 실패
 Не запустился модуль распознавания|Recognition failed to start|识别模块启动失败|인식 모듈 시작 실패
 Выгрузка сменилась во время загрузки. Повтори позже.|Market data changed during the download. Try again later.|下载期间市场数据已变化，请稍后重试。|다운로드 중 시장 데이터가 변경되었습니다. 나중에 다시 시도하세요.
+Открыть в рынке|Open in market|在市场中打开|시장에서 열기
+Нет наблюдений|No observations|暂无数据|관측값 없음
 Настройки|Settings|设置|설정
 Язык|Language|语言|언어
 Рынок|Market|市场|시장
