@@ -60,6 +60,7 @@ def capture():
     with tempfile.TemporaryDirectory() as tmp:
         path=pathlib.Path(tmp)/'tooltip.png'
         image=ImageGrab.grab((left,top,right,bottom),all_screens=True)
+        emit("scanning", x=point.x, y=point.y)
         image.save(path)
         scan(path,image,(point.x-left,point.y-top))
 

@@ -19,6 +19,8 @@ Expand-Archive -LiteralPath $ElectronZip -DestinationPath $app
 Rename-Item "$app/electron.exe" 'OathPricecheck.exe'
 Push-Location "$root/desktop"
 try{npm ci --ignore-scripts --no-audit --no-fund;Check;npm run build;Check}finally{Pop-Location}
+Push-Location "$root/desktop"
+try { node -e "require('rcedit')(process.argv[1],{icon:'public/oath.ico'}).catch(e=>{console.error(e);process.exit(1)})" "$app/OathPricecheck.exe";Check } finally { Pop-Location }
 $ui=Join-Path $app 'resources/app'
 New-Item -ItemType Directory $ui|Out-Null
 foreach($f in @('main.cjs','preload.cjs','package.json','dist')){Copy-Item "$root/desktop/$f" $ui -Recurse}
@@ -42,3 +44,4 @@ $zip=Join-Path $release 'OathPricecheck-Windows-x64.zip'
 & tar.exe -a -cf $zip -C $stage OathPricecheck;Check
 (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()+'  OathPricecheck-Windows-x64.zip'|Set-Content (Join-Path $release 'SHA256SUMS.txt') -Encoding ascii
 Write-Output $zip
+
