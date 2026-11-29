@@ -159,7 +159,7 @@ export default {methods:{windowHide(){window.oath.control('hide')},windowClose()
 .quote-summary :deep(.trend){padding:5px 0}
 .quote-summary .priceband{margin:4px 0 0;padding:5px 0 0;border:0;border-top:1px solid #ffffff20}
 </style><style scoped>
-.shell>.listings{flex:0 1 33%;min-height:min(160px,35vh);padding:8px 16px;overflow:auto;scrollbar-gutter:stable;border-top:1px solid #435467;background:#18212b}
+.shell>.listings{flex:0 1 clamp(160px,33vh,265px);min-height:min(160px,35vh);padding:8px 16px;overflow:auto;scrollbar-gutter:stable;border-top:1px solid #435467;background:#18212b}
 .listings .marketbar{margin:3px 0}
 .listings h2{margin:0 0 4px}
 .listings thead{position:sticky;top:0;background:#253241}

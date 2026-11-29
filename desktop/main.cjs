@@ -7,8 +7,10 @@ if (!app.requestSingleInstanceLock()) app.quit()
 else {
   app.on('second-instance', () => { if(win){ win.show(); win.focus() } })
   app.whenReady().then(() => {
-    const area=screen.getPrimaryDisplay().workAreaSize
-    win=new BrowserWindow({width:Math.min(area.width,470),height:Math.min(area.height,740),
+    const overlayHeight=area=>Math.max(360,Math.min(1160,area.height-16))
+    const area=screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workAreaSize
+    let monitorHeight=area.height
+    win=new BrowserWindow({width:Math.min(area.width,470),height:overlayHeight(area),
       minWidth:345,minHeight:360,frame:false,transparent:true,hasShadow:false,
       icon:path.join(__dirname,"dist/oath.ico"),skipTaskbar:true,alwaysOnTop:true,show:false,autoHideMenuBar:true,
       webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}})
@@ -105,6 +107,7 @@ else {
       if(data.kind==='scanning'||(replay && data.kind==='item'&&!data.background)){
         const cursor=data.kind==='scanning'?screen.screenToDipPoint({x:data.x,y:data.y}):screen.getCursorScreenPoint()
         const bounds=screen.getDisplayNearestPoint(cursor).workArea
+        if(bounds.height!==monitorHeight){win.setSize(win.getSize()[0],overlayHeight(bounds));monitorHeight=bounds.height}
         const [w,h]=win.getSize()
         const clamp=(v,min,max)=>Math.max(min,Math.min(v,max))
         const centerX=bounds.x+(bounds.width-w)/2, centerY=bounds.y+(bounds.height-h)/2

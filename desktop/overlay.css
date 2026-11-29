@@ -64,3 +64,7 @@ footer{flex:none;padding:6px 12px;display:flex;align-items:center;justify-conten
 .market-bars i { width:3px; border-radius:1px; background:currentColor; height:5px }
 .market-bars i:nth-child(2) { height:9px }
 .market-bars i:last-child { height:13px }
+
+/* Non-interactive title content belongs to the native drag region. */
+.aw-titlebar,.economy>header{user-select:none;-webkit-app-region:drag}
+.aw-titlebar>strong,.aw-titlebar>.realm,.aw-titlebar>img,.economy>header>b,.economy>header>img{pointer-events:none;-webkit-user-drag:none}
