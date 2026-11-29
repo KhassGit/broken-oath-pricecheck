@@ -1,0 +1,48 @@
+"""Build one shared SC Trade equipment index from the public ladder."""
+import concurrent.futures
+import json
+import pathlib
+import sys
+import time
+from urllib.request import urlopen
+
+ROOT = 'https://clqwoilqnxutwsvdlrth.supabase.co/storage/v1/object/public/public-api/v1/'
+
+def read(path):
+    for attempt in range(3):
+        try:
+            with urlopen(ROOT + path, timeout=25) as response:
+                return json.load(response)
+        except OSError:
+            if attempt == 2:
+                raise
+            time.sleep(2 ** attempt)
+
+def index(folder):
+    file = pathlib.Path(folder) / 'ladder.json'
+    ladder = read('ladder/bt1-sc-trade.json')
+    previous = json.loads(file.read_text()) if file.exists() else {}
+    cached = {h['hero']: h for h in previous.get('heroes', [])}
+
+    def equipment(hero):
+        if not hero.get('has_build'):
+            return hero
+        old = cached.get(hero['hero'], {})
+        if old.get('updated_at') == hero.get('updated_at') and 'worn' in old:
+            return dict(hero, worn=old['worn'])
+        try:
+            build = read(hero['build'])['build']
+        except OSError:
+            return hero
+        return dict(hero, worn=sorted({item['unique'].lower() for item in build['items'] if item.get('unique')}))
+
+    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+        heroes = list(pool.map(equipment, ladder['heroes']))
+    covered = sum('worn' in h for h in heroes)
+    if not covered:
+        raise ValueError('No public equipment profiles available')
+    file.write_text(json.dumps(dict(time=ladder['generated_at'], heroes=heroes, covered=covered), separators=(',', ':')))
+    print(f'{covered}/{len(heroes)} profiles indexed')
+
+if __name__ == '__main__':
+    index(sys.argv[1])
