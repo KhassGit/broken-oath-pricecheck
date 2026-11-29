@@ -31,6 +31,7 @@ for(const line of `
 Оценено|Priced|已估价|평가됨
 Навыки|Skills|技能|스킬
 Пассивы|Passives|天赋|패시브
+Открыть в билдере|Open in Builder|在构筑器中打开|빌더에서 열기
 IMPLICIT|Implicit|固有词缀|고정 속성
 Item level|Item level|物品等级|아이템 레벨
 Минимальный item level|Minimum item level|最低物品等级|최소 아이템 레벨

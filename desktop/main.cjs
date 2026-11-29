@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, screen, Tray, Menu } = require('electron')
+const { app, BrowserWindow, ipcMain, screen, Tray, Menu, shell } = require('electron')
 const { spawn } = require('node:child_process')
 const readline = require('node:readline')
 const path = require('node:path')
@@ -64,6 +64,10 @@ else {
       target={...selection,kind:'trend'}
       if(marketWindow&&!marketWindow.isDestroyed())marketWindow.webContents.send('overlay-data',target)
       openMarket()
+    })
+    ipcMain.on('open-build',(event,code)=>{
+      if(event.sender===marketWindow?.webContents&&typeof code==='string'&&/^BOP1\.[A-Za-z0-9_-]{1,100000}$/.test(code))
+        shell.openExternal('https://builder.lilshrimper.dev/build/character/#build='+code)
     })
     ipcMain.on('appraise',(event,data)=>{
       if(event.sender!==marketWindow?.webContents||!Array.isArray(data?.items)||data.items.length>100||!worker?.stdin.writable)return

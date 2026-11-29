@@ -31,6 +31,20 @@ async function open(h){
   build.value=result.build;price()
  }catch{if(hero.value?.hero===h.hero)error.value=true}
 }
+async function openBuilder(){
+ const b=build.value,h=hero.value
+ const plan={classId:h.class,level:h.level,name:h.class+' #'+h.rank,league:'bt1-sc-trade',rupture:h.rupture_level,
+  mainSkill:b.main_skill||h.main_skill,passives:b.passive_nodes.filter(id=>!id.startsWith('start_')),bonusPoints:b.bonus_passive_points,
+  gemLevels:b.gem_levels,gems:[...new Set([...Object.keys(b.gem_levels),...b.skills.map(s=>s.skill),...b.hotbar])],hotbar:b.hotbar,
+  dragonNodes:b.ascendancy?.nodes||[],dragonAspect:b.ascendancy?.aspect||'',
+  sockets:b.skills.map(s=>({skill:s.skill,supports:s.supports,conduit:s.conduit_link||''})),
+  items:b.items.map(i=>({...i,unique:i.unique||'None',level:i.item_level,
+   affixes:i.affixes.map(a=>({...a,v:a.value,v2:a.value2||0}))}))}
+ const compressed=new Blob([JSON.stringify(plan)]).stream().pipeThrough(new CompressionStream('deflate'))
+ const bytes=new Uint8Array(await new Response(compressed).arrayBuffer())
+ const encoded=btoa(Array.from(bytes,b=>String.fromCharCode(b)).join('')).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+ window.oath.builder('BOP1.'+encoded)
+}
 const list=computed(()=>(index.value?.heroes||[]).filter(h=>(!props.worn||h.worn?.includes(props.worn))&&[h.hero,h.class,h.ascendancy,pretty(h.main_skill),h.rank].join(' ').toLowerCase().includes(query.value.trim().toLowerCase())))
 const estimates=computed(()=>props.appraisal?.hero===hero.value?.hero?props.appraisal.items:[])
 const priced=computed(()=>estimates.value.filter(x=>x.price!=null))
@@ -50,8 +64,8 @@ onMounted(load)
 <table v-if="list.length"><thead><tr><th>#</th><th>{{t('Персонаж')}}</th><th>RL</th><th>{{t('Основной навык')}}</th><th>Guardian DPS</th></tr></thead><tbody><tr v-for="h in list.slice(page*50,(page+1)*50)" :key="h.hero"><td>{{h.rank}}</td><td><button :disabled="!h.has_build" @click="open(h)">{{h.class}} · {{h.ascendancy}} · {{h.level}}</button></td><td>{{h.rupture_level}}</td><td>{{pretty(h.main_skill)}}</td><td>{{h.guardian_dps_median?fmt(h.guardian_dps_median):'—'}}</td></tr></tbody></table>
 <nav v-if="list.length>50"><button :disabled="!page" @click="page--">‹</button>{{page+1}} / {{Math.ceil(list.length/50)}}<button :disabled="(page+1)*50>=list.length" @click="page++">›</button></nav>
 </template><template v-else><button @click="hero=null;build=null;error=false">‹ {{t('Персонажи')}}</button><h1>#{{hero.rank}} {{hero.class}} · {{hero.ascendancy}}</h1><p>RL {{hero.rupture_level}} · {{hero.hero}} · {{pretty(hero.main_skill)}}</p>
-<template v-if="build"><div class="total"><strong>{{t('Оценка экипировки')}}</strong><b>{{priced.length?fmt(total):'—'}} <img :src="coinIcon('gloomsilver')" alt="Gloomsilver"> / {{priced.length?fmt(total/60):'—'}} <img :src="coinIcon('rivenstone')" alt="Rivenstone"></b><small>{{t('Оценено')}} {{priced.length}} / {{build.items.length}}</small></div>
-<h2>{{t('Экипировка')}}</h2><details v-for="(item,i) in build.items" :key="hero.hero+i"><summary><img v-if="itemIcon(item.base,item.unique||'')" :src="itemIcon(item.base,item.unique||'')" alt=""><span>{{name(item)}} <small>{{item.slot}} · ilvl {{item.item_level}}</small></span><strong>{{estimates[i]?.price!=null?fmt(estimates[i].price)+' G':'—'}}</strong><small>{{t('Лотов')}} · {{estimates[i]?.n??'…'}}</small></summary><p v-for="line in catalog.implicits?.[item.base]" class="implicit">{{line}}</p><p v-for="(a,j) in item.affixes">{{estimates[i]?.mods[j]||pretty(a.id)+' · '+a.value}}</p></details>
+<template v-if="build"><button class="openbuilder" @click="openBuilder">{{t('Открыть в билдере')}} ↗</button><div class="total"><strong>{{t('Оценка экипировки')}}</strong><b>{{priced.length?fmt(total):'—'}} <img :src="coinIcon('gloomsilver')" alt="Gloomsilver"> / {{priced.length?fmt(total/60):'—'}} <img :src="coinIcon('rivenstone')" alt="Rivenstone"></b><small>{{t('Оценено')}} {{priced.length}} / {{build.items.length}}</small></div>
+<h2>{{t('Экипировка')}}</h2><details v-for="(item,i) in build.items" :key="hero.hero+i"><summary><img v-if="itemIcon(item.base,item.unique||'')" :src="itemIcon(item.base,item.unique||'')" alt=""><span>{{name(item)}} <small>{{item.slot}} · ilvl {{item.item_level}}</small></span><strong class="gearprice" v-if="estimates[i]?.price!=null">{{fmt(estimates[i].price)}} <img :src="coinIcon('gloomsilver')" alt="Gloomsilver" title="Gloomsilver"></strong><strong v-else>—</strong><small>{{t('Лотов')}} · {{estimates[i]?.n??'…'}}</small></summary><p v-for="line in catalog.implicits?.[item.base]" class="implicit">{{line}}</p><p v-for="(a,j) in item.affixes">{{estimates[i]?.mods[j]||pretty(a.id)+' · '+a.value}}</p></details>
 <h2>{{t('Навыки')}}</h2><p v-for="s in build.skills"><b>{{pretty(s.skill)}} {{build.gem_levels?.[s.skill]||''}}</b> · {{s.supports.map(pretty).join(' · ')}} <span v-if="s.conduit_link">→ {{pretty(s.conduit_link)}}</span></p>
 <details><summary>{{t('Пассивы')}} · {{build.passive_nodes.length}}</summary><p>{{build.passive_nodes.map(pretty).join(' · ')}}</p><p>{{build.ascendancy?.nodes?.map(pretty).join(' · ')}}</p></details>
 </template></template>
@@ -59,4 +73,6 @@ onMounted(load)
 </article></template>
 <style scoped>
 .ladder{grid-column:1/-1;overflow:auto;padding:20px 28px;background:#19242e;color:#e1eaf2}.ladder h1{font-size:25px}.ladder h2{margin:18px 0 7px;font-size:17px}.ladder small,.ladder p{color:#adbdcc}.ladder p{margin:6px 0}.ladder input,.ladder button{border-radius:5px;background:#283949;padding:5px 10px;color:#cbe4eb}.ladder input{margin:8px;width:230px}.ladder table{width:100%;border-collapse:collapse}.ladder td,.ladder th{padding:6px 10px;border-bottom:1px solid #364552;text-align:left}.ladder tbody tr:nth-child(odd),.ladder details{background:#222f3a}.ladder nav,.total,summary{display:flex;align-items:center;gap:12px}.ladder nav{justify-content:center;padding:10px}.total{background:#253d43;padding:14px;border-radius:7px}.total img{width:18px;vertical-align:middle}.ladder details{border-bottom:1px solid #364552;padding:6px 12px}.ladder summary{cursor:pointer;min-height:32px}.ladder summary img{width:27px;height:27px;object-fit:contain}.ladder summary span{flex:1}.ladder summary small{margin-left:8px}.ladder .implicit{color:#97c3ea}
+.total b{display:inline-flex;align-items:center;gap:5px}.openbuilder{margin:4px 0 12px}
+.ladder .total{flex-wrap:wrap;row-gap:4px}.ladder .total b,.ladder .gearprice{display:inline-flex;align-items:center;flex-wrap:nowrap;white-space:nowrap;gap:5px;font-variant-numeric:tabular-nums}.ladder .gearprice img,.ladder .total b img{display:inline-block;width:18px;height:18px;object-fit:contain;flex:none}
 </style>

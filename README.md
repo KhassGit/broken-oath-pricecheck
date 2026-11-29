@@ -1,72 +1,48 @@
-# ![Значок приложения](desktop/public/tray.png) Oath Pricecheck
+# Oath Pricecheck
 
-Оверлей для проверки цен в Broken Oath на Windows. Наведите курсор на предмет и нажмите **Ctrl+D**, чтобы сравнить его с активными предложениями SC Trade прямо в игре.
+A Windows overlay for price checking, market research and ladder builds in Broken Oath. Hover an item in the game and press **Ctrl+D** to compare active SC Trade listings.
 
-**[Скачать для Windows x64](https://github.com/KhassGit/broken-oath-pricecheck/releases/latest/download/OathPricecheck-Setup.exe)** · [Версии и контрольные суммы](https://github.com/KhassGit/broken-oath-pricecheck/releases) · [Сообщить об ошибке](https://github.com/KhassGit/broken-oath-pricecheck/issues)
+**[Download for Windows x64](https://github.com/KhassGit/broken-oath-pricecheck/releases/latest/download/OathPricecheck-Setup.exe)** · [Releases and checksums](https://github.com/KhassGit/broken-oath-pricecheck/releases) · [Report an issue](https://github.com/KhassGit/broken-oath-pricecheck/issues)
 
-![Проверка цены редкого шлема Phantom Circlet](docs/overlay.png)
+![Price checking a rare Phantom Circlet](docs/overlay.png)
 
-## Начало работы
+## Getting started
 
-1. Запустите **OathPricecheck-Setup.exe**. Установщик откроет приложение и создаст ярлык на рабочем столе. Для первого обновления цен нужен интернет.
-2. Откройте английскую подсказку предмета в игре и нажмите **Ctrl+D**. Оверлей появится у курсора.
-3. Отметьте нужные модификаторы, задайте диапазоны. Выдача обновляется сразу. Под предметом появятся минимум, медиана и максимум за единицу в каждой валюте. Ниже можно проверить отдельные предложения.
+Run the installer, then hover an English item tooltip in Broken Oath and press **Ctrl+D**. Select modifiers or adjust their ranges to update the results immediately. Click the game or press **Esc** to hide the overlay. Use the tray icon to reopen or quit. The app checks GitHub Releases for updates. Choose English, Russian, Simplified Chinese or Korean in Settings.
 
-Клик по игре или **Esc** скрывает окно. Левый клик по значку в системном трее открывает его снова. Для завершения работы выберите **Выход** в меню значка.
+## Price check
 
-При запуске и каждые пять минут работы приложение проверяет GitHub Releases. Новый стабильный релиз загружается автоматически, затем оверлей устанавливает его и перезапускается. Для перехода с версии 1.2.3 или старше запустите установщик либо используйте кнопку обновления в старой версии. Цены сортируются за единицу по курсу **1 Rivenstone = 60 Gloomsilver**. Остальные валюты идут следом.
+Rare and magic items initially match the same base across rarities. Unique items match the specific variant, including Primal. Use the base toggle, rarity, item level and affix ranges to refine a search. Expand **Open affixes** to find crafting candidates with spare prefixes or suffixes. Base implicits appear separately from rolled modifiers. Stack prices are shown per unit.
 
-## Как сравниваются предметы
+## Market
 
-| Предмет | Что ищет оверлей |
-| --- | --- |
-| Редкая экипировка, идол или дворфийская руна | Лоты той же базы любой редкости с выбранными модами. Поле «Редкость» сужает выборку |
-| Уникальный предмет | По умолчанию конкретный уник и его вариант, включая Primal. «По базе» переключает поиск на базовый предмет с выбранными модами и редкостью |
-| Обычная руна или другой стопочный предмет | Предложения той же базы с ценой за одну единицу |
+Open **Market** from the title bar. Browse by category, search by name and compare the median asking price with the lowest offer. The count beneath the minimum includes listings within 10% of that price. Gloomsilver and Rivenstone appear side by side at 60:1. Low-confidence prices are visible by default.
 
-Например, при проверке редкого Phantom Circlet можно оставить только **+2 to Level of all Skill Gems**. Кольца, другие шлемы и диадемы с меньшим роллом в такую выборку не попадут. Если текст подсказки обрезан, выберите базу вручную.
+![Market categories and prices](docs/market.png)
 
-Для поиска экипировки под докрафт раскройте **Свободные аффиксы**. Например, «Всего ≥ 2» и «Суффиксы ≥ 1» оставят предметы, где можно добавить ещё два свойства, включая суффикс.
+Hover an item for a sample listing, then move onto the tooltip to scroll. Click the item to browse all matching listings in the current snapshot. Each listing has its own price, seller, stack size and item level. Hover a listing to inspect its exact rolls and affix tiers. A daily median series supports 7- and 30-day trends as observations accumulate. [Shared market history](https://github.com/KhassGit/broken-oath-pricecheck/tree/market-history)
 
-## Рынок
+![A unique item preview](docs/market-item.png)
 
-Откройте **Рынок** в верхней панели прайсчека. Выберите раздел слева или введите название предмета. В таблице видны медиана цены выставления за единицу, минимум, количество лотов в пределах +10% от минимума и изменение за 7 или 30 дней. Gloomsilver и Rivenstone показаны рядом по курсу 60 к 1.
+![Individual listings and rolled modifiers](docs/market-lots.png)
 
-![Раздел уникальных предметов с ценами и фильтрами](docs/market.png)
+## Ladder
 
-Наведите курсор на название или перейдите к нему клавишей Tab. Карточка показывает базовые свойства и модификаторы одного из самых дешёвых лотов для этой позиции и валюты. У одинаково названных уников могут встречаться разные эффекты.
+Open **Ladder** to explore public SC Trade characters. Select a hero to inspect equipment, linked skills, gem levels, passives and ascendancy. **Open in Builder** opens the character planner in your browser with that hero's gear, skills and tree loaded. From a unique item's market listings, choose **Who wears it** to see matching heroes and their main skills.
 
-![Карточка Hands of the Gemwright с модификаторами лота](docs/market-item.png)
+![Ladder character with item and build valuations](docs/ladder-profile.png)
 
-Щёлкните строку предмета или нажмите Enter на его названии. Откроются все предложения той же базы, варианта и редкости из текущего снимка SC Trade, включая цены в других валютах. Наведите курсор на конкретную строку, чтобы увидеть модификаторы именно этого лота, их значения и тиры. Цены приведены за единицу, размер стопки указан отдельно. Если с момента записи истории предложения исчезли, список будет пуст.
+Gear estimates use the median asking price of listings denominated in Gloomsilver or Rivenstone. Uniques match by base and exact variant. Other items require the same base, rarity and affix IDs, with at most one tier of difference where known. Individual rolls, socketed runes and crafting costs are not priced separately. The total includes priced pieces only. Coverage and comparable listing counts show how much evidence is available.
 
-![Предложения Phantom Circlet и свойства конкретного экземпляра](docs/market-lots.png)
+## Data and compatibility
 
-Позиции с одним или двумя предложениями видны по умолчанию. Снимите флажок **Показать редкие предложения**, чтобы скрыть их. История состоит из дневных снимков активных предложений. GitHub Actions обновляет точку текущего дня каждые шесть часов. [История рынка](https://github.com/KhassGit/broken-oath-pricecheck/tree/market-history)
+- Windows 10/11 x64 with English Windows OCR. Screenshots are processed locally. The app discovers game data in Steam libraries. Set `BROKEN_OATH_ITEMS` to your `BrokenOath/Data/Items` directory for a custom installation.
+- The market feed is checked about every five minutes. The API may cap its snapshot. All prices refer to active asking prices. Ladder equipment is indexed hourly and individual builds are fetched when opened. [Broken Oath public API](https://playbrokenoath.com/api)
+- Market cache is stored in `%LOCALAPPDATA%/BrokenOathPricecheck`. The installer bundles common game artwork. Additional catalogue images may be fetched from Broken Oath Builder.
 
-## Ладдер
+## Build from source
 
-Во вкладке **Ладдер** выберите героя SC Trade. Профиль показывает экипировку, базовые и дополнительные свойства, навыки с поддержками, связи Conduit, пассивы и восхождение. Фильтр принимает класс, основной навык, место или публичный ID. В рынке откройте уник и нажмите **Кто носит**, чтобы увидеть персонажей с этим вариантом и их основные навыки.
-
-Оценка использует медиану цен выставления за единицу в Gloomsilver и Rivenstone. Для уников сравнивается точный вариант на той же базе, для остальных вещей — база, редкость и одинаковый набор аффиксов с разницей не более одного тира при известных тирах. Числовые роллы внутри тира, вставленные руны и стоимость крафта отдельно не оцениваются. Общая сумма учитывает только вещи с аналогами. Рядом указано покрытие.
-
-![Профиль ладдера с оценкой вещей по слотам](docs/ladder-profile.png)
-
-Общий индекс экипировки обновляется раз в час. Счётчик профилей показывает, для какой части рейтинга удалось прочитать экипировку. Карточка героя загружается из публичного API при открытии.
-
-## Данные и совместимость
-
-- **Рынок.** Broken Oath Public API публикует снимки активных предложений. Оверлей проверяет обновления примерно раз в пять минут. Таблица показывает до 250 совпадений, диапазоны учитывают всю полученную выборку одно­валютных лотов. Время снимка и ограничение выдачи видны внизу окна.
-- **Распознавание.** Windows 10/11 x64 с английским OCR. Скриншот обрабатывается локально. Основные иконки входят в установщик. Для дополнительных предметов из каталога приложение может загрузить арт у Broken Oath Builder.
-- **Каталог.** Приложение находит данные игры в библиотеках Steam. Для другой установки задайте `BROKEN_OATH_ITEMS` с путём к `BrokenOath/Data/Items`. Кэш рынка хранится в `%LOCALAPPDATA%/BrokenOathPricecheck`.
-
-## Авторы и лицензии
-
-Весь новый код Oath Pricecheck, адаптация интерфейса, документация и сборка созданы нейросетью OpenAI Codex по заданиям KhassGit. Проект использует компоненты и оформление Awakened PoE Trade. Собственный код распространяется под MIT. [Источники и лицензии](SOURCES.md)
-
-## Сборка из исходников
-
-Windows x64, PowerShell, Node.js 22.12+ и Python 3.14 x64. В корне репозитория:
+Windows x64, PowerShell, Node.js 22.12+ and Python 3.14 x64:
 
 ```powershell
 python -m venv build-env
@@ -74,6 +50,8 @@ python -m venv build-env
 .\scripts\build.ps1 -Python (Resolve-Path .\build-env\Scripts\python.exe)
 ```
 
-Результат находится в `release/OathPricecheck-Windows-x64.zip`. Сценарий сверяет архив Electron с опубликованным SHA-256. Для уже скачанного архива используйте параметр `-ElectronZip`.
+Builds produce a Windows installer and portable ZIP under `release`. The build script verifies the Electron download checksum and accepts an existing archive via `-ElectronZip`.
 
-Лицензия собственного кода — [MIT](LICENSE).
+## Credits and license
+
+All original application code, UI adaptations, documentation and packaging were generated by OpenAI Codex at KhassGit's direction. The project incorporates components from Awakened PoE Trade. Original code is MIT licensed. Game artwork belongs to its respective owners. [Sources and licenses](SOURCES.md) · [MIT license](LICENSE)
