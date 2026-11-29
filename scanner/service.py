@@ -309,6 +309,7 @@ def main():
             if k=='status':
                 if v.startswith('Ошибка обновления'):refreshing=False
                 emit('status',message=v)
+            if k=='command' and v.get('type')=='trade-search':item('', '', '', 'Item search', [], [], 'trade')
             if k=='command' and v.get('type')=='search-rows':
                 rows=[]
                 for row in market[1]:

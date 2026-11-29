@@ -41,11 +41,12 @@ else {
     function setTray(language){
       const labels=trayLabels[language]||trayLabels.ru
       tray.setContextMenu(Menu.buildFromTemplate([
-        {label:labels[0],click:showOverlay},{label:labels[1],click:()=>openSection('market')},{label:labels[2],click:()=>openSection('ladder')},
+        {label:labels[0],click:showOverlay},{label:({ru:'Поиск предметов',en:'Item search',zh:'物品搜索',ko:'아이템 검색'})[language]||'Item search',click:startTrade},{label:labels[1],click:()=>openSection('market')},{label:labels[2],click:()=>openSection('ladder')},
         {label:labels[3],click:()=>win.hide()},{type:'separator'},{label:labels[4],click:()=>app.quit()}
       ]))
     }
     setTray('ru')
+    function startTrade(){showOverlay();if(worker?.stdin.writable)worker.stdin.write(JSON.stringify({type:'trade-search'})+'\n')}
     tray.on('click',showOverlay)
     win.on('blur',()=>{if(!app.isQuitting)win.hide()})
     win.once('ready-to-show',()=>win.show())
@@ -63,6 +64,7 @@ else {
       if(['check','download','install'].includes(action))updates(action)
       if(typeof action==='string'&&action.startsWith('lang-'))setTray(action.slice(5))
       if(action==='search-rows' && _.sender===win.webContents && worker?.stdin.writable)worker.stdin.write(JSON.stringify({type:action})+'\n')
+      if(action==='trade-search')startTrade()
       if(action==='market')openSection('market')
       if(action==='ladder')openSection('ladder')
       if(action==='hide')win.hide()

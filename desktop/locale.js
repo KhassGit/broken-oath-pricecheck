@@ -6,6 +6,17 @@ window.addEventListener('storage',e=>{if(e.key==='ui-language'&&languages[e.newV
 watch(locale,id=>{localStorage.setItem('ui-language',id);document.documentElement.lang=id},{immediate:true})
 const messages={}
 for(const line of `
+Поиск предметов|Item search|物品搜索|아이템 검색
+Группа модов|Stat group|词缀组|옵션 그룹
+Условие|Condition|条件|조건
+Вес|Weight|权重|가중치
+Добавить мод|Add modifier|添加词缀|옵션 추가
+Удалить|Remove|移除|삭제
+Все выбранные моды|Require every modifier|需要全部词缀|모든 옵션 필요
+Исключить лоты с любым совпадением|Exclude listings matching any rule|排除匹配任一规则的物品|하나라도 일치하면 제외
+Если мод есть, он должен попасть в диапазон|If present, the modifier must be in range|存在的词缀必须在范围内|옵션이 있으면 범위 충족
+Количество совпавших модов|Number of matching modifiers|匹配词缀数量|일치 옵션 수
+Сумма первых значений модов с учётом веса|Weighted sum of first roll values|首项数值的加权和|첫 수치의 가중합
 Классы|Classes|职业|직업
 Все классы|All classes|全部职业|모든 직업
 Основные навыки|Main skills|主要技能|주력 스킬

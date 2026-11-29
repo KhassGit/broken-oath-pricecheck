@@ -38,6 +38,10 @@ Expand any equipment slot to see up to twelve comparable listings, including par
 
 ![Comparing a ladder item with partially matching offers](docs/gear-comparables.png)
 
+Open **Item search** from the market or tray to browse active listings without scanning an item. Combine stat groups using AND, NOT, IF, COUNT or WEIGHTED SUM. Each group updates the listings immediately.
+
+![Manual item search with a COUNT stat group](docs/stat-groups.png)
+
 Hover over currency icons to see their names. Drag the overlay by its title or league label. Open Ladder directly from the price-check title bar. Gloomsilver and Rivenstone offers show a per-unit equivalent at 60:1 in price checks, listings and equipment comparisons. The compact price summary highlights the lowest offer. The price check uses the available monitor height to show more modifiers. Listings scroll independently below the filters, keeping the first offers visible. In the price check, **Search base** can target a different base or **Any base** while retaining the selected modifiers, ranges and crafting filters.
 
 The native ladder includes clickable league meta, filters for class, main skill, used gem, unique and base, and sorting by rank, Rupture, level or measured Guardian DPS.

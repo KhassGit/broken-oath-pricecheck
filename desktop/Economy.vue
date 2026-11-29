@@ -33,6 +33,7 @@ const ordered=computed(()=>[...(lots.value?.listings||[])].sort((a,b)=>lotPrice(
 const showUnquoted=ref(false)
 const exchangeCoins=computed(()=>currencyList(Object.keys(catalog.value.exchange||{})).filter(c=>c!=='gloomsilver'))
 const hasQuote=c=>{const v=catalog.value.exchange?.[c];return c==='rivenstone'||v?.buy!=null||v?.sell!=null||v?.estimate!=null}
+const startTrade=()=>window.oath.control('trade-search')
 const closeMarket=()=>window.close()
 const data=ref({}),catalog=ref({bases:{},uniques:{}}),error=ref(false),loading=ref(false)
 const category=ref('Все предметы'),query=ref(''),currency=ref('gloomsilver'),slot=ref(''),min=ref(1),days=ref(7),sort=ref(5),descending=ref(true),page=ref(0)
@@ -89,7 +90,7 @@ async function load(){loading.value=true;error.value=false;try{
 }catch{error.value=true}finally{loading.value=false}}
 onMounted(()=>{window.oath.listen(d=>{if(d.kind==='section'){if(d.section==='ladder')goLadder();else {tab.value='market';back()}} if(d.kind==='appraisal')appraisal.value=d; if(d.kind==='catalog'){catalog.value=d;requestLots()} if(d.kind==='market-lots'&&detail.value&&d.identity.every((v,i)=>v===detail.value[i])){lots.value=d;lotPage.value=Math.min(lotPage.value,Math.max(0,Math.ceil(d.listings.length/50)-1))}  if(d.kind==='trend'){tab.value='market';back();focus.value=d;query.value='';category.value=categories[0];currency.value=d.coin;days.value=d.days;min.value=1;slot.value='';page.value=0}});load()})
 </script>
-<template><main class="economy"><header><img title="Oath Pricecheck" src="/tray.png" alt="">Oath Pricecheck <b>SC Trade</b><button class="tab" :aria-pressed="tab==='market'" @click="tab='market'">{{t('Рынок')}}</button><button class="tab" :aria-pressed="tab==='ladder'" @click="goLadder()">{{t('Ладдер')}}</button><Settings/><button @click="closeMarket" :title="t('Закрыть')">×</button></header>
+<template><main class="economy"><header><img title="Oath Pricecheck" src="/tray.png" alt="">Oath Pricecheck <b>SC Trade</b><button class="tab" @click="startTrade">⌕ {{t('Поиск предметов')}}</button><button class="tab" :aria-pressed="tab==='market'" @click="tab='market'">{{t('Рынок')}}</button><button class="tab" :aria-pressed="tab==='ladder'" @click="goLadder()">{{t('Ладдер')}}</button><Settings/><button @click="closeMarket" :title="t('Закрыть')">×</button></header>
 <Ladder v-if="tab==='ladder'" :catalog="catalog" :worn="worn" :appraisal="appraisal" :history-data="data" @clear="worn=''"/><aside v-show="tab==='market'"><h2>{{t('Категории')}}</h2><button v-for="c in categories" :class="{active:c===category}" @click="back();focus=null;category=c"><img :title="t(c)" class="category-icon" :src="'./'+categoryIcons[c]" alt="">{{t(c)}}</button><h2>{{t('Экипировка')}}</h2><button v-for="(_,c) in sections" :class="{active:c===category}" @click="back();focus=null;category=c"><img :title="t(c)" class="category-icon" :src="'./'+categoryIcons[c]" alt="">{{t(c)}}</button></aside>
 <section v-show="tab==='market'" @scroll="hover=null"><template v-if="category==='Валюты'&&!detail"><h1>{{t('Валюты')}}</h1><p>{{t('Цена за единицу в Gloomsilver')}} · {{catalog.date?.slice(0,16).replace('T',' ')}} UTC</p>
 <p>{{t('Обменные предложения и оценка по общим товарам')}}</p>
