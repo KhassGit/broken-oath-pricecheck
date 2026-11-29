@@ -12,7 +12,7 @@ import ctypes
 from ctypes import wintypes
 from PIL import ImageGrab
 import pricecheck as p
-from catalog import BASE_TAGS,AFFIX_DEFS
+from catalog import BASE_TAGS,AFFIX_DEFS,BASE_IMPLICITS,UNIQUE_TEXT
 
 queue_in = queue.Queue()
 stop = threading.Event()
@@ -27,7 +27,26 @@ def load_catalog():
     for base,uid,*_ in market[1]:
         p.BASE.setdefault(base,base.replace('_',' '))
         if uid:p.UNIQUE.setdefault(uid,[uid.replace('_',' '),base,[]])
-    emit('catalog', bases=p.BASE, uniques={k:v[:2] for k,v in p.UNIQUE.items()}, date=market[0],
+    samples={}
+    for row in market[1]:
+        base,uid,rarity,affixes,prices,_,level,count=row[:8]
+        if not prices:continue
+        if prices.keys() <= {'gloomsilver','rivenstone'}:
+            coin='gloomsilver'
+            price=(prices.get(coin,0)+60*prices.get('rivenstone',0))/count
+        elif len(prices)==1:
+            coin,amount=next(iter(prices.items()))
+            price=amount/count
+        else:continue
+        key='|'.join((base,uid,rarity,coin))
+        if key in samples and samples[key]['price']<=price:continue
+        mods=[]
+        for mid,values in affixes.items():
+            template=UNIQUE_TEXT.get(uid,{}).get(mid) or p.label(uid,mid)
+            text=re.sub(r'\b[XY]\b',lambda m:str(values[0 if m[0]=='X' else 1]),template)
+            mods.append(text if text!=mid else f'{mid} · {values[0]}')
+        samples[key]={'level':level,'mods':mods,'price':price}
+    emit('catalog', samples=samples, implicits=BASE_IMPLICITS, bases=p.BASE, uniques={k:v[:2] for k,v in p.UNIQUE.items()}, date=market[0],
          count=len(market[1]),capped=market[2])
 
 def tier_ranges(base, ids, values, ilvl, mark):

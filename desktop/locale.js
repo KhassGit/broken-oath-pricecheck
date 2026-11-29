@@ -19,6 +19,7 @@ for(const line of `
 Всего|Total|总数|전체
 Префиксы|Prefixes|前缀|접두사
 Суффиксы|Suffixes|后缀|접미사
+Пример лота|Example listing|示例挂单|매물 예시
 IMPLICIT|Implicit|固有词缀|고정 속성
 Item level|Item level|物品等级|아이템 레벨
 Минимальный item level|Minimum item level|最低物品等级|최소 아이템 레벨

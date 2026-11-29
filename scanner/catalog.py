@@ -24,6 +24,7 @@ def item_dir():
         paths.extend(sorted((lib/'steamapps/common').glob('Broken Oath*/BrokenOath/Data/Items')))
     return next((p for p in paths if (p/'item_bases.json').exists()),None)
 
+UNIQUE_TEXT={}
 BASE_TAGS={}
 BASE_IMPLICITS={}
 AFFIX_DEFS={}
@@ -51,6 +52,7 @@ def load():
             for m in b.get('Implicits',[])]
         BASE_TAGS[b['Id'].lower()]=set(b.get('Tags',[]))
     for u in read('uniques').get('uniques',[]):
+        UNIQUE_TEXT[u['Id'].lower()]={f'unique:{i}':a['Text'] for i,a in enumerate(u.get('Mods',[])) if a.get('Text')}
         uniques[u['Id'].lower()]=[u['Name'],u['BaseId'].lower(),[describe(a['Mod']) for a in u.get('Mods',[])]]
     for name in ('affixes','affixes_riven95','affixes_pen95','affixes_vowfx98','mythic_lines'):
         data=read(name)
