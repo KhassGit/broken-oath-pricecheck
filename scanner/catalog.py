@@ -25,6 +25,7 @@ def item_dir():
     return next((p for p in paths if (p/'item_bases.json').exists()),None)
 
 BASE_TAGS={}
+BASE_IMPLICITS={}
 AFFIX_DEFS={}
 
 def load():
@@ -45,6 +46,9 @@ def load():
         return ' '.join(text.split())
     for b in read('item_bases').get('bases',[]):
         bases[b['Id'].lower()]=b['Name']
+        BASE_IMPLICITS[b['Id'].lower()]=[
+            describe(m).replace('X',str(m.get('Value',0))).replace('Y',str(m.get('Value2',0)))
+            for m in b.get('Implicits',[])]
         BASE_TAGS[b['Id'].lower()]=set(b.get('Tags',[]))
     for u in read('uniques').get('uniques',[]):
         uniques[u['Id'].lower()]=[u['Name'],u['BaseId'].lower(),[describe(a['Mod']) for a in u.get('Mods',[])]]

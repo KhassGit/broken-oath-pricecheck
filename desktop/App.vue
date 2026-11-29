@@ -38,6 +38,8 @@ const choices=computed(()=>{
  const uniques=Object.entries(catalog.value.uniques).map(([uid,[name,base]])=>({base,uid,name}))
  return [...uniques,...bases].filter(r=>(r.name+' '+r.uid+' '+r.base).toLowerCase().includes(q)).slice(0,50)
 })
+const emptyNeeds=reactive(['','',''])
+const emptyLabels=['Всего','Префиксы','Суффиксы']
 function pick(c){window.oath.pick({base:c.base,uid:c.uid,rarity:c.uid?'Unique':rarity.value})}
 function receive(data){
  if(data.kind==='scanning'){item.value=null;mods.value=[];showPicker.value=false;status.value='Распознаю предмет…';return}
@@ -51,10 +53,10 @@ function receive(data){
  mods.value=Object.entries(data.mods).map(([label,ids])=>{
    const vals=(data.rolls[label]||[]).map(Number),old=previous.get(label)
    const count=Math.max(1,vals.length,/\bY\b/.test(label)?2:1)
-   return {label,ids,vals,tier:data.tiers?.[label],axes:old?.axes||Array.from({length:count},(_,i)=>({value:vals[i]??0,max:undefined,disabled:true}))}
+   return {label,ids,vals,side:data.sides?.[label],tier:data.tiers?.[label],axes:old?.axes||Array.from({length:count},(_,i)=>({value:vals[i]??0,max:undefined,disabled:true}))}
  })
  if(!data.background){
-  levelMin.value='';levelMax.value='';exactUnique.value=Boolean(data.uid)
+  emptyNeeds.fill('');levelMin.value='';levelMax.value='';exactUnique.value=Boolean(data.uid)
   searchRarity.value=data.uid||(data.source==='ocr'&&['Magic','Rare'].includes(data.rarity))?'':data.rarity||'';failedArt.value='';more.disabled=data.source==='ocr';modQuery.value='';currency.value=''
   lookup.value='';showPicker.value=false;status.value=''
  }
@@ -63,7 +65,7 @@ const visibleMods=computed(()=>mods.value.filter(m=>
  (modQuery.value?m.label.toLowerCase().includes(modQuery.value.toLowerCase()):!more.disabled||m.vals.length||m.axes.some(a=>!a.disabled)))
  .sort((a,b)=>Number(!!b.vals.length)-Number(!!a.vals.length)||Number(stars.value.has(b.label))-Number(stars.value.has(a.label))||a.label.localeCompare(b.label)))
 const selected=computed(()=>mods.value.filter(m=>m.axes.some(a=>!a.disabled)))
-const hits=computed(()=>(item.value?.rows||[]).filter(r=>(levelMin.value===''||r[6]>=levelMin.value)&&(levelMax.value===''||r[6]<=levelMax.value)&&(exactUnique.value?r[1]===item.value.uid:!searchRarity.value||r[2]===searchRarity.value)&&selected.value.every(m=>
+const hits=computed(()=>(item.value?.rows||[]).filter(r=>emptyNeeds.every((n,i)=>!n||(r[8]&&r[8][i]>=n))&&(levelMin.value===''||r[6]>=levelMin.value)&&(levelMax.value===''||r[6]<=levelMax.value)&&(exactUnique.value?r[1]===item.value.uid:!searchRarity.value||r[2]===searchRarity.value)&&selected.value.every(m=>
  m.ids.some(id=>r[3][id]&&m.axes.every((axis,i)=>axis.disabled||((axis.value==null||r[3][id][i]>=axis.value)&&(axis.max==null||r[3][id][i]<=axis.max)))))))
 const coins=computed(()=>currencyList(hits.value.flatMap(r=>Object.keys(r[4]))))
 const priceGroup=r=>Object.keys(r[4]).sort().join('+')
@@ -94,7 +96,7 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
 <template>
 <main class="shell">
  <header class="aw-titlebar"><img src="/tray.png" width="18" height="18" alt="Oath Pricecheck"><strong>Oath Pricecheck</strong><span class="realm">SC Trade</span><button class="openmarket" @click="openMarket"><span class="market-bars" aria-hidden="true"><i></i><i></i><i></i></span>{{t('Рынок')}}</button><Settings/><button class="aw-close" :title="t('Закрыть')" @click="windowClose">✕</button></header>
- <div class="itembar" :class="item?.rarity?.toLowerCase()"><div v-if="item" class="portrait"><img v-if="artUrl && failedArt!==artUrl" :src="artUrl" :alt="item.title" referrerpolicy="no-referrer" @error="failedArt=artUrl"><img v-else src="/tray.png" alt=""></div><div class="identity filter-name"><h1>{{ item?.title || t('Проверка цены') }}</h1><span>{{ item ? [t(item.rarity),currentBase,item.ilvl ? "ilvl "+item.ilvl : "",item.uid?.endsWith('_primal')?'Primal':''].filter(Boolean).join(' · ') : t('Наведи на предмет в Broken Oath и нажми Ctrl+D') }}</span></div><button class="pickerBtn" :title="t('Выбрать предмет')" :aria-label="t('Выбрать предмет')" @click="showPicker=!showPicker">⌕</button></div>
+ <div class="itembar" :class="item?.rarity?.toLowerCase()"><div v-if="item" class="portrait"><img v-if="artUrl && failedArt!==artUrl" :src="artUrl" :alt="item.title" referrerpolicy="no-referrer" @error="failedArt=artUrl"><img v-else src="/tray.png" alt=""></div><div class="identity filter-name"><h1>{{ item?.title || t('Проверка цены') }}</h1><span>{{ item ? [t(item.rarity),currentBase,item.family&&!currentBase.includes(item.family)?item.family:'',item.ilvl ? "ilvl "+item.ilvl : "",item.uid?.endsWith('_primal')?'Primal':''].filter(Boolean).join(' · ') : t('Наведи на предмет в Broken Oath и нажми Ctrl+D') }}</span></div><button class="pickerBtn" :title="t('Выбрать предмет')" :aria-label="t('Выбрать предмет')" @click="showPicker=!showPicker">⌕</button></div>
  <div class="scrollbody"><div class="startingprice" v-if="display.length && Object.keys(display[0][4]).length===1"><small>{{t('Цена от')}}</small><strong>{{fmt(Object.values(display[0][4])[0]/display[0][7])}}</strong><img v-if="coinIcon(Object.keys(display[0][4])[0])" :src="coinIcon(Object.keys(display[0][4])[0])" alt="">{{coinName(Object.keys(display[0][4])[0])}} <small>/ {{t('шт.')}}</small></div><ItemTrend v-if="item" :item="item" :coin="currency||Object.keys(display[0]?.[4]||{})[0]" :rarity="searchRarity" :exact="exactUnique"/><details v-if="groups.length" :key="item" class="priceband"><summary>{{t('Диапазоны цен по валютам')}}</summary><div class="stats"><div class="sthead"><span>{{t('Валюта')}}</span><span>{{t('Лотов')}}</span><span>{{t('Мин.')}}</span><span>{{t('Медиана')}}</span><span>{{t('Макс.')}}</span></div><div v-for="g in groups" :key="g.c"><b><img v-if="coinIcon(g.c)" class="coin" :src="coinIcon(g.c)" alt="">{{coinName(g.c)}}</b><span>{{g.n}}</span><span>{{fmt(g.min)}}</span><strong>{{fmt(g.mid)}}</strong><span>{{fmt(g.max)}}</span></div></div></details>
  <div v-if="showPicker" class="picker"><div><input v-model="lookup" :placeholder="t('Название, база или ID предмета')" :aria-label="t('Поиск предмета')"><select v-model="rarity"><option value="">{{t('Любая редкость')}}</option><option v-for="r in ['Normal','Magic','Rare','Unique']" :value="r">{{t(r)}}</option></select></div>
  <ul v-if="lookup"><li v-for="c in choices" :key="c.uid+'|'+c.base"><button @click="pick(c)">{{c.name}} <small>{{c.uid||c.base}}</small></button></li><li v-if="!choices.length">{{t('Совпадений нет')}}</li></ul></div>
@@ -102,11 +104,12 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
  <div class="columns">
  <section v-if="item" class="left"><div v-if="item.uid" class="scope" :aria-label="t('Область поиска')"><button :aria-pressed="exactUnique" @click="setExact(true)">{{t('Этот уник')}}</button><button :aria-pressed="!exactUnique" @click="setExact(false)">{{t('По базе')}} · {{currentBase}}</button></div><label v-if="!exactUnique">{{t('Редкость')}} <select v-model="searchRarity" @change="currency=''"><option value="">{{t('Любая редкость')}}</option><option v-for="r in ['Normal','Magic','Rare','Unique']" :value="r">{{t(r)}}</option></select></label><h2>{{t('Модификаторы')}} <small v-if="selected.length">{{selected.length}} {{t('выбрано')}}</small></h2>
  <div class="levelrange"><span>{{t('Item level')}}</span><input type="number" min="1" v-model="levelMin" :placeholder="t('От')" :aria-label="t('Минимальный item level')"><span>–</span><input type="number" min="1" v-model="levelMax" :placeholder="t('До')" :aria-label="t('Максимальный item level')"></div>
- <div v-if="item?.implicit.length" class="implicit"><b>{{t('IMPLICIT')}}</b> {{item.implicit.join(' · ')}}</div>
+ <details class="craftslots"><summary>{{t('Свободные аффиксы')}} <b v-if="emptyNeeds.some(Boolean)">●</b></summary><div><label v-for="(label,i) in emptyLabels">{{t(label)}} ≥ <input type="number" min="0" :max="i===0?6:3" v-model.number="emptyNeeds[i]" placeholder="0"></label></div></details>
+ <div v-if="item?.implicit.length"  class="implicit"><b>{{t('IMPLICIT')}}</b> {{item.implicit.join(' · ')}}</div>
  <div v-if="item" class="tools"><Logical :filter="more" text="more"/></div>
  <input v-if="!more.disabled" class="search" v-model="modQuery" :placeholder="t('Найти мод')">
  <div v-for="m in visibleMods" :key="m.label" class="mod" :class="{on:m.axes.some(a=>!a.disabled)}">
- <button class="check" role="checkbox" :aria-checked="m.axes.some(a=>!a.disabled)" :aria-label="m.label" @click="toggle(m)"><i>{{m.axes.some(a=>!a.disabled)?'✓':''}}</i><span><ModifierText :text="m.label.replace(/\bX\b/g,'#').replace(/\bY\b/g,String(m.vals[1]??'Y'))" :roll="m.vals[0]"/></span><small v-if="m.tier" class="rolltier" :title="m.tier[1]">{{m.tier[0]}}</small></button>
+ <button class="check" role="checkbox" :aria-checked="m.axes.some(a=>!a.disabled)" :aria-label="m.label" @click="toggle(m)"><i>{{m.axes.some(a=>!a.disabled)?'✓':''}}</i><span><ModifierText :text="m.label.replace(/\bX\b/g,'#').replace(/\bY\b/g,String(m.vals[1]??'Y'))" :roll="m.vals[0]"/></span><small v-if="m.side" class="affixside">{{t(m.side)}}</small><small v-if="m.tier" class="rolltier" :title="m.tier[1]">{{m.tier[0]}}</small></button>
  <button class="star" @click="star(m.label)" :title="stars.has(m.label)?t('Из избранного'):t('В избранное')">{{stars.has(m.label)?'★':'☆'}}</button>
  <div class="ranges"><Numeric v-for="(axis,i) in m.axes" :key="i" :filter="axis" :name="m.axes.length>1?String(i+1):''"/></div>
  </div><p v-if="item && !visibleMods.length" class="empty">{{t('Нет распознанных строк для фильтрации. Можно выбрать мод вручную.')}}</p>
@@ -125,3 +128,5 @@ export default {methods:{windowHide(){window.oath.control('hide')},windowClose()
 </script>
 
 <style scoped>.rolltier{margin-left:auto;color:#e4bd78;font-variant-numeric:tabular-nums;font-weight:700}</style>
+
+<style scoped>.craftslots{margin:5px 0 9px;color:#aec1cd}.craftslots summary{cursor:pointer}.craftslots>div{display:flex;gap:8px;padding:7px 0}.craftslots input{width:38px}.craftslots b{color:#69c7af}.affixside{color:#a2b7c2;font-size:10px}</style>

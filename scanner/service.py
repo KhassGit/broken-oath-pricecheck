@@ -31,6 +31,9 @@ def load_catalog():
          count=len(market[1]),capped=market[2])
 
 def tier_ranges(base, ids, values, ilvl, mark):
+    if isinstance(mark,tuple):
+        mark,observed=mark
+        if observed:return [mark,observed]
     tags=BASE_TAGS.get(base,set())
     possible=set()
     for mid in ids:
@@ -76,7 +79,11 @@ def item(base, uid, rarity, title, lines, implicits, source, ilvl=None, backgrou
             affixes[key]=values
         scoped_rows.append([*row[:3],affixes,*row[4:]])
     for name in rolls:groups[name].update(catalog[name])
-    emit('item',base=base,uid=uid,rarity=rarity,title=title,ilvl=ilvl,rows=scoped_rows,mods={k:sorted(v) for k,v in groups.items()},
+    def side(ids):
+        sides={AFFIX_DEFS.get(mid,{}).get('Type') for mid in ids}
+        return sides.pop() if len(sides)==1 else None
+    tags=BASE_TAGS.get(base,set())
+    emit('item',sides={k:side(ids) for k,ids in groups.items()},family=next((label for tag,label in [('CoreTouched','Core Touched'),('GnomeMade','Gnome Made')] if tag in tags),''),base=base,uid=uid,rarity=rarity,title=title,ilvl=ilvl,rows=scoped_rows,mods={k:sorted(v) for k,v in groups.items()},
          tiers={k:info for k,v in rolls.items() if (info:=tier_ranges(base,catalog[k],v,ilvl,marks.get(k))) and (not uid or k in marks)},rolls=rolls,implicit=implicits,lines=lines,source=source,background=background)
 
 def capture():
@@ -100,13 +107,14 @@ def scan(path,image,cursor):
     left,top=p.pos(anchor['x']),p.pos(anchor['y'])
     header_index=next((j for j,s in enumerate(lines) if abs(p.pos(s['x'])-left)<24
         and 0<=p.pos(s['y'])-top<=130 and re.match(r'^(Magic|Rare|Normal|Unique)\s',s['text'],re.I)),i)
-    explicit,implicit=p.item_lines(lines,header_index,image)
+    explicit,implicit=p.item_lines(lines,header_index,image,base)
     bottom=p.pos(lines[header_index]['y'])
     parts=[]
     for line in reversed(lines[:header_index]):
         y=p.pos(line['y'])
         if abs(p.pos(line['x'])-left)>=24 or y>=bottom:continue
         if bottom-y>55 or p.norm(line['text'])=='currently equipped':break
+        if re.search(r'[+%•]|\b(?:monsters|item rarity|pack size|rupture)\b',line['text'],re.I):break
         parts.append(line['text'])
         bottom=y
         if header_index!=i and line is anchor:break

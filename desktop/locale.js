@@ -15,6 +15,10 @@ for(const line of `
 При 1–2 лотах медиана ненадёжна|With only 1–2 listings the median may be misleading|仅有一两条报价时中位数不可靠|매물 1–2개의 중앙값은 신뢰하기 어렵습니다
 Лотов до +10%|Listings within +10%|最低价 +10% 内|최저가 +10% 이내
 От минимума до +10% включительно|From minimum through +10%, inclusive|最低价至 +10%（含）|최저가부터 +10%까지 포함
+Свободные аффиксы|Open affixes|空余词缀|빈 속성
+Всего|Total|总数|전체
+Префиксы|Prefixes|前缀|접두사
+Суффиксы|Suffixes|后缀|접미사
 IMPLICIT|Implicit|固有词缀|고정 속성
 Item level|Item level|物品等级|아이템 레벨
 Минимальный item level|Minimum item level|最低物品等级|최소 아이템 레벨
@@ -112,6 +116,7 @@ API ограничил выдачу. На рынке могут быть дру�
  const [ru,en,zh,ko]=line.split('|')
  messages[ru]={ru,en,zh,ko}
 }
+Object.assign(messages,{Prefix:{ru:'Префикс',en:'Prefix',zh:'前缀',ko:'접두사'},Suffix:{ru:'Суффикс',en:'Suffix',zh:'后缀',ko:'접미사'}})
 export function t(key){return messages[key]?.[locale.value]||key}
 export function message(text){
  if(!text||locale.value==='ru')return text

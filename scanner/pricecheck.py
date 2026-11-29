@@ -19,7 +19,7 @@ from PIL import ImageGrab
 HERE = pathlib.Path(__file__).resolve().parent
 CACHE = pathlib.Path(os.environ['LOCALAPPDATA']) / 'BrokenOathPricecheck'
 API = 'https://clqwoilqnxutwsvdlrth.supabase.co/storage/v1/object/public/public-api/v1/market/bt1-sc-trade/'
-from catalog import load
+from catalog import load, BASE_IMPLICITS, AFFIX_DEFS
 BASE, UNIQUE, LABEL = load()
 user = ctypes.windll.user32
 user.GetForegroundWindow.restype = wintypes.HWND
@@ -27,19 +27,30 @@ user.GetForegroundWindow.restype = wintypes.HWND
 def norm(s):
     return ' '.join(re.findall(r'[a-z0-9]+', s.lower()))
 
+def free_slots(rarity, slot, affixes):
+    limits={'Magic':1,'Rare':3}
+    cap=limits.get(rarity)
+    if not cap or slot not in {'MainHand','OffHand','Helm','Gloves','Boots','Chest','Belt','Ring','Amulet'}:
+        return None
+    if any(a.get('bScar93') for a in affixes):return None
+    sides=[AFFIX_DEFS.get(a['affixId'].lower(),{}).get('Type') for a in affixes]
+    if any(s not in ('Prefix','Suffix') for s in sides):return None
+    prefix,suffix=cap-sides.count('Prefix'),cap-sides.count('Suffix')
+    return [prefix+suffix,prefix,suffix] if min(prefix,suffix)>=0 else None
+
 def compact(x):
     it=x['item']
     prices={k:v for k,v in (x.get('price_resources') or {}).items() if v>0}
     if x['price_gold']>0: prices['gold']=x['price_gold']
     mods={a['affixId'].lower():[a['value'],a.get('value2',0)] for a in it.get('affixes',[])}
-    return [x['base'].lower(), (x.get('unique') or '').lower(), x['rarity'],mods,prices,x['seller'],x['item_level'],max(1,it.get('count',1))]
+    return [x['base'].lower(), (x.get('unique') or '').lower(), x['rarity'],mods,prices,x['seller'],x['item_level'],max(1,it.get('count',1)),free_slots(x['rarity'],x.get('slot'),it.get('affixes',[]))]
 
 def get(file):
     with urlopen(API+file,timeout=24) as response: return json.load(response)
 
 def download(cache):
     idx=get('index.json')
-    if cache and cache[0]==idx['generated_at']: return cache
+    if cache and cache[0]==idx['generated_at'] and (not cache[1] or len(cache[1][0])>=9): return cache
     with concurrent.futures.ThreadPoolExecutor(6) as workers:
         pages=workers.map(get,idx['files'])
         unique={x['id']:compact(x) for page in pages for x in page['listings']}
@@ -97,7 +108,7 @@ def candidates(lines, cursor):
                 found.append((distance+120,b,'',hint,i))
     return sorted(set(found))
 
-def item_lines(lines,index,image=None):
+def item_lines(lines,index,image=None,base=''):
     anchor=lines[index]
     left,top=pos(anchor['x']),pos(anchor['y'])
     stop=min((pos(s['y']) for s in lines if -30<=pos(s['x'])-left<65 and pos(s['y'])>top and
@@ -108,16 +119,35 @@ def item_lines(lines,index,image=None):
         match=re.match(r'^(?:T|1)([0-9IlL])\s*(?:\[|$)',line['text'],re.I)
         if match:tier_marks.append((pos(line['y']),match[1] if match[1].isdigit() else '1'))
     explicit=[];implicit=[]
+    intrinsic={norm(v) for v in BASE_IMPLICITS.get(base,[])}
     for s in sorted(lines,key=lambda l:pos(l['y'])):
         x,y=pos(s['x']),pos(s['y'])
         if not (top<y<stop and -35<=x-left<=110):continue
-        text=s['text']
+        text=re.sub(r'\bofyour\b','of your',s['text'],flags=re.I)
+        annotation=re.match(r'^(?:T|1)([0-9OIl])\s*\[',text,re.I)
+        if annotation and explicit:
+            rank=annotation[1].upper().replace('O','0').replace('I','1').replace('L','1')
+            explicit[-1]+=' T'+rank+' '+text[text.find('['):text.find(']')+1]
+            continue
         blue=False
         if image is not None:
             region=image.crop((int(x),int(y),int(x)+155,int(y)+16)).convert('RGB')
             marker=image.crop((max(0,int(x)-28),int(y)-1,int(x),int(y)+15)).convert('RGB')
             blue=(sum(b>125 and b>r*1.18 and b>g*1.06 for r,g,b in region.getdata())>18 and
-                  sum(b>115 and b>r*1.18 and b>g*1.04 for r,g,b in marker.getdata())>=3)
+                  (text.lstrip().startswith(('•','♦','◆')) or sum(b>115 and b>r*1.18 and b>g*1.04 for r,g,b in marker.getdata())>=3))
+        if image is not None and re.match(r'^to\s',text,re.I) and x>left+35:
+            # Recover a coloured number omitted by Windows OCR.
+            strip=image.crop((int(left)-5,int(y)-11,min(image.width,int(left)+440),int(y)+21)).convert('RGB')
+            with tempfile.TemporaryDirectory() as tmp:
+                file=pathlib.Path(tmp)/'roll.png'
+                strip.resize((strip.width*2,strip.height*2)).getchannel('R').point(lambda v:255 if v>180 else 0).save(file)
+                prefix=' '.join(row['text'] for row in recognize(file)).strip()
+                number=re.match(r'^([+-]?\d+(?:[.,]\d+)?%?)\s+to\b',prefix,re.I)
+                if number:text=number[1]+' '+text
+        canonical=norm(text)
+        if canonical in intrinsic and not any(re.search(r'\bT\d\b',v) for v in explicit):
+            blue=True
+        if blue:intrinsic.discard(canonical)
         if 'dwarven rune' in norm(anchor['text']) and not explicit and norm(text).endswith('to maximum life'):
             blue=True
         if not blue and not re.search(r'\bT\d\b',text):
@@ -153,7 +183,10 @@ def detected_rolls(lines, available, tiers=None):
                     end=i if matched.end()<=len(first) else i+1
                     for raw in lines[start:end+1]:
                         mark=re.search(r'\bT([0-9])\b',raw,re.I)
-                        if mark:tiers[name]='T'+mark[1];break
+                        if mark:
+                            observed=re.search(r'\[(\d+(?:[.,]\d+)?)\s*[-–]\s*(\d+(?:[.,]\d+)?)\]',raw[mark.end():])
+                            tiers[name]=('T'+mark[1], '–'.join(observed.groups()) if observed else '')
+                            break
                 results[name]=[v.replace(',','.') for v in matched.groups()]
                 break
     return results
