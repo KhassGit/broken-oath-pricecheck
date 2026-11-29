@@ -1,4 +1,5 @@
 const observed = new Map([
+  ['increased effect of your vows', 'Vo'],
   ['fire resistance', 'Fire Re'],
   ['increased mana regeneration rate', 'Mana Re'],
   ['to intelligence', 'Int'],

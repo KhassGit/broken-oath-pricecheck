@@ -31,6 +31,7 @@ for(const line of `
 Найти в игре|Find in game|在游戏中查找|게임에서 찾기
 Открой Market → Buy в игре|Open Market → Buy in Broken Oath|请打开游戏市场的购买页面|Broken Oath에서 Market → Buy를 여세요
 Проверь текст полей рынка: автоматический поиск остановлен|Check the market fields. Automatic search stopped because the text could not be verified.|请检查市场搜索框。无法验证输入，已停止自动搜索。|시장 입력란을 확인하세요. 입력을 확인할 수 없어 검색을 중단했습니다.
+Не удалось активировать окно Broken Oath|Could not focus the Broken Oath window|无法激活 Broken Oath 窗口|Broken Oath 창을 활성화할 수 없습니다
 Проверь длину и текст запроса|Check the query text and length|请检查查询文本及长度|검색어와 길이를 확인하세요
 Искать на рынке игры|Search in-game market|搜索游戏市场|게임 시장 검색
 Пересчёт валют|Conversions|货币换算|환산

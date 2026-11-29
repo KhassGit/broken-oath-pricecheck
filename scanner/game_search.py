@@ -71,10 +71,49 @@ def type_text(text, hwnd):
     return True
 
 
+def focus_market_window():
+    user = p.user
+    windows = []
+    enum_proc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+    @enum_proc
+    def find_game(window, _):
+        title = ctypes.create_unicode_buffer(256)
+        if user.IsWindowVisible(window):
+            user.GetWindowTextW(window, title, len(title))
+            if title.value.strip().casefold() == 'broken oath':
+                windows.append(window)
+                return False
+        return True
+
+    user.EnumWindows(find_game, 0)
+    hwnd = windows[0] if windows else None
+    if not hwnd:
+        return None
+    if user.IsIconic(hwnd):
+        user.ShowWindow(hwnd, 9)  # SW_RESTORE
+    if user.GetForegroundWindow() != hwnd:
+        foreground = user.GetForegroundWindow()
+        other = user.GetWindowThreadProcessId(foreground, None) if foreground else 0
+        current = ctypes.windll.kernel32.GetCurrentThreadId()
+        attached = other and other != current and user.AttachThreadInput(current, other, True)
+        try:
+            user.SetForegroundWindow(hwnd)
+        finally:
+            if attached:
+                user.AttachThreadInput(current, other, False)
+    for _ in range(12):
+        if user.GetForegroundWindow() == hwnd:
+            return hwnd
+        time.sleep(.05)
+    return None
+
+
 def apply(name, mods, rarity=''):
     error='Открой Market → Buy в игре'
-    if not p.foreground_game():return error
-    hwnd=p.user.GetForegroundWindow()
+    focus_error='Не удалось активировать окно Broken Oath'
+    hwnd=focus_market_window()
+    if not hwnd:return focus_error
     rect=wintypes.RECT()
     p.user.GetWindowRect(hwnd,ctypes.byref(rect))
     bounds=(rect.left,rect.top,rect.right,rect.bottom)
@@ -95,8 +134,8 @@ def apply(name, mods, rarity=''):
         p.user.SetCursorPos(rect.left+12,rect.top+16)
         time.sleep(.2)
         fields=read()
-        if not fields:return error
-        if not click(fields['clear']):return error
+        if not fields:return error if p.user.GetForegroundWindow()==hwnd else focus_error
+        if not click(fields['clear']):return focus_error
         fields=read()
         if not all(k in fields for k in ['name','mods','search']):return error
         if rarity:
@@ -111,7 +150,7 @@ def apply(name, mods, rarity=''):
         # Autocomplete inserts rows and pushes Search below its original position.
         time.sleep(.2)
         fields=read()
-        if not fields:return error
+        if not fields:return error if p.user.GetForegroundWindow()==hwnd else focus_error
         frame=ImageGrab.grab(bounds,all_screens=True)
         full_lines=None
         for key,value in [('name',name),('mods',mods)]:

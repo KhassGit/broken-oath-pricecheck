@@ -26,4 +26,6 @@ Assign shortcuts for item capture, opening the overlay, item search, Market and 
 
 ![Shortcut and language settings](shortcuts.png)
 
-The **Search in-game market (Beta)** preview uses short English terms for Fire Resistance, Mana Regeneration Rate, Intelligence and all skill levels. For other modifiers it suggests a short phrase with fewer matches among the available modifier names. Review the phrase and bounds before sending. The board can return related modifiers and base variants. The overlay keeps the exact filters.
+Select modifiers, then click **Search in-game market (Beta)** directly below the last modifier. The inline preview uses short English terms for Fire Resistance, Mana Regeneration Rate, Intelligence and all skill levels. For other modifiers it suggests a short phrase with fewer matches among the available modifier names. Review the phrase and bounds before sending. The board can return related modifiers and base variants. The overlay keeps the exact filters.
+
+For increased effect of your Vows, the preview uses the observed Sales Board abbreviation, for example `Vo 15+`. Check the full modifier on each result.
