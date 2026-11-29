@@ -12,6 +12,8 @@ def controls(lines):
     words = {}
     for line in lines:
         tokens = line['text'].lower().split()
+        if not isinstance(line['x'], list) and tokens == ['any', 'rarity']:
+            tokens = ['rarity']
         xs, ys = line['x'], line['y']
         xs = xs if isinstance(xs, list) else [xs]
         ys = ys if isinstance(ys, list) else [ys]
@@ -58,10 +60,15 @@ class Input(ctypes.Structure):
     _fields_ = [('type',wintypes.DWORD),('payload',Payload)]
 
 
-def type_text(text):
-    events = [Input(1,Payload(key=Key(0,ord(ch),flag,0,0))) for ch in text for flag in (4,6)]
-    if events and p.user.SendInput(len(events),(Input*len(events))(*events),ctypes.sizeof(Input)) != len(events):
-        raise RuntimeError('Game text input failed')
+def type_text(text, hwnd):
+    for ch in text:
+        if p.user.GetForegroundWindow() != hwnd:
+            return False
+        events = (Input*2)(*(Input(1,Payload(key=Key(0,ord(ch),flag,0,0))) for flag in (4,6)))
+        if p.user.SendInput(2, events, ctypes.sizeof(Input)) != 2:
+            return False
+        time.sleep(.035)
+    return True
 
 
 def apply(name, mods, rarity=''):
@@ -97,9 +104,23 @@ def apply(name, mods, rarity=''):
         for key,value in [('mods',mods),('name',name)]:
             if value:
                 if not click(fields[key]) or p.user.GetForegroundWindow()!=hwnd:return error
-                type_text(value)
+                if not type_text(value, hwnd):return error
+        # Check the editable row itself; autocomplete can repeat the same words below it.
+        original=fields
+        p.user.SetCursorPos(rect.left+12,rect.top+16)
         # Autocomplete inserts rows and pushes Search below its original position.
         time.sleep(.2)
         fields=read()
+        if not fields:return error
+        frame=ImageGrab.grab(bounds,all_screens=True)
+        for key,value in [('name',name),('mods',mods)]:
+            if not value:continue
+            x,y=original[key]
+            right=original['mods'][0]-8 if key=='name' else original['search'][0]+24
+            crop=frame.crop((x-5,y-5,right,y+22))
+            crop.resize((crop.width*2,crop.height*2)).save(path)
+            actual=' '.join(line['text'] for line in p.recognize(path))
+            if ''.join(actual.lower().split()) != ''.join(value.lower().split()):
+                return 'Проверь текст полей рынка: автоматический поиск остановлен'
         if 'search' not in fields or not click(fields['search']):return error
     return ''

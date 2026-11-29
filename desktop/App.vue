@@ -1,5 +1,6 @@
 <script setup>
 import {inSilver} from './exchange'
+import {boardPhrase} from './boardPhrase.mjs'
 import {matchesStatGroups} from './statGroups.mjs'
 import ModFinder from './ModFinder.vue'
 import PriceEquivalent from './PriceEquivalent.vue'
@@ -40,14 +41,22 @@ function windowGameSearch(){window.oath.gameSearch({name:gameName.value.trim(),m
 function previewGame(direct=false){
  gameName.value=exactUnique.value?catalog.value.uniques[item.value.uid]?.[0]||item.value.title:catalog.value.bases[searchBase.value]||''
  const terms=[]
+ const availableLabels=mods.value.map(mod=>mod.label.toLowerCase())
  let partial=Boolean(levelMin.value||levelMax.value||currency.value||searchRarity.value==='Normal'||emptyNeeds.some(Number))
  function term(label,min,max){
   // A contiguous literal from the rendered stat survives substitution of X/Y.
   const parts=label.split(/\b[XY]\b|[,;]/).map(s=>s.replace(/^[^a-z0-9]+|[^a-z0-9]+$/gi,'').trim()).filter(s=>/[a-z]{3}/i.test(s))
-  const word=parts.sort((a,b)=>b.length-a.length)[0]?.replace(/^to (?=.+ Resistance$)/i,'')
+  let word=parts.sort((a,b)=>b.length-a.length)[0]?.replace(/^to (?=.+ Resistance$)/i,'')
+  const suggestion=boardPhrase(word,availableLabels)
+  if(suggestion!==word){word=suggestion;partial=true}
   if(!word){partial=true;return}
-  if(max!=null&&max!==''||min!=null&&min!==''&&min<0||parts.length>1)partial=true
-  terms.push(min==null||min===''||min<0?word:word+' '+min+'+')
+  const hasMin=min!=null&&min!==''
+  const hasMax=max!=null&&max!==''
+  // MktRange112 uses "Life 40-60". Keep unsupported bounds in the overlay.
+  const bounded=hasMin&&hasMax&&Number.isInteger(Number(min))&&Number.isInteger(Number(max))&&min>=0&&Number(max)>=Number(min)
+  if((hasMax&&!bounded)||(hasMin&&min<0)||parts.length>1)partial=true
+  if(bounded)terms.push(word+' '+min+'-'+max)
+  else terms.push(!hasMin||min<0?word:word+' '+min+'+')
  }
  for(const m of selected.value){
   const axis=m.axes[0]
@@ -95,6 +104,53 @@ const choices=computed(()=>{
 const emptyNeeds=reactive(['','',''])
 const advancedCount=computed(()=>Number(searchBase.value!==item.value?.base)+Number(Boolean(levelMin.value))+Number(Boolean(levelMax.value))+emptyNeeds.filter(Number).length)
 const emptyLabels=['Всего','Префиксы','Суффиксы']
+const favoriteWords={ru:['Избранное','Пока нет избранных лотов','Удалить из избранного'],en:['Favorites','No saved listings yet','Remove favorite'],zh:['收藏','暂无收藏','移除收藏'],ko:['즐겨찾기','저장한 매물이 없습니다','즐겨찾기 삭제']}
+const favoriteText=computed(()=>favoriteWords[locale.value.split('-')[0]]||favoriteWords.en)
+const favoriteLabel=computed(()=>favoriteText.value[0]),emptyFavoriteLabel=computed(()=>favoriteText.value[1]),removeLabel=computed(()=>favoriteText.value[2])
+const favoritesOpen=ref(false)
+const favoritesKey='favorite-listings-v1'
+let initialFavorites=[]
+try{const stored=JSON.parse(localStorage.getItem(favoritesKey)||'[]');if(Array.isArray(stored))initialFavorites=stored}catch{}
+const favorites=ref(initialFavorites)
+const favoriteIds=computed(()=>new Set(favorites.value.map(entry=>entry.id)))
+const listingId=row=>JSON.stringify(row)
+let pendingSearch=null
+function toggleListing(row){
+ const id=listingId(row)
+ if(favoriteIds.value.has(id)){removeListing(id);return}
+ const query={base:item.value.base,uid:item.value.uid||'',searchBase:searchBase.value,
+  exact:exactUnique.value,rarity:searchRarity.value,currency:currency.value,
+  min:levelMin.value,max:levelMax.value,empty:[...emptyNeeds],
+  mods:selected.value.map(({label,ids,axes})=>({label,ids,axes})),groups:statGroups.value}
+ const title=catalog.value.uniques[row[1]]?.[0]||catalog.value.bases[row[0]]||row[0]
+ const entry={id,title,seller:row[5],query}
+ favorites.value.unshift(JSON.parse(JSON.stringify(entry)))
+ localStorage.setItem(favoritesKey,JSON.stringify(favorites.value))
+}
+function removeListing(id){
+ favorites.value=favorites.value.filter(entry=>entry.id!==id)
+ localStorage.setItem(favoritesKey,JSON.stringify(favorites.value))
+}
+function openFavorite(entry){
+ pendingSearch=entry.query
+ favoritesOpen.value=false
+ if(!pendingSearch.base){startTrade();return}
+ window.oath.pick({base:pendingSearch.base,uid:pendingSearch.uid,rarity:''})
+}
+function restoreSearch(query){
+ changeBase(query.searchBase)
+ exactUnique.value=query.exact;searchRarity.value=query.rarity;currency.value=query.currency
+ levelMin.value=query.min;levelMax.value=query.max
+ emptyNeeds.splice(0,3,...query.empty)
+ statGroups.value=JSON.parse(JSON.stringify(query.groups))
+ nextGroup=Math.max(nextGroup,...statGroups.value.map(g=>g.id))
+ for(const saved of query.mods){
+  const mod=mods.value.find(m=>m.label===saved.label)
+  const axes=saved.axes.map(axis=>({...axis}))
+  if(mod){mod.axes=axes;mod.ids=[...saved.ids]}
+  else mods.value.push({...saved,axes,vals:[]})
+ }
+}
 function pick(c){window.oath.pick({base:c.base,uid:c.uid,rarity:c.uid?'Unique':rarity.value})}
 function receive(data){
  if(data.kind==='scanning'){item.value=null;mods.value=[];showPicker.value=false;status.value='Распознаю предмет…';return}
@@ -117,6 +173,8 @@ function receive(data){
   searchBase.value=data.base;emptyNeeds.fill('');levelMin.value='';levelMax.value='';exactUnique.value=Boolean(data.uid)
   searchRarity.value=data.uid||(data.source==='ocr'&&['Magic','Rare'].includes(data.rarity))?'':data.rarity||'';failedArt.value='';more.disabled=data.source==='ocr'||data.source==='trade';modQuery.value='';currency.value=''
   lookup.value='';showPicker.value=false;status.value=''
+  if(pendingSearch && data.base===pendingSearch.base && (data.uid||'')===pendingSearch.uid)restoreSearch(pendingSearch)
+  pendingSearch=null
  }
 }
 const visibleMods=computed(()=>mods.value.filter(m=>
@@ -160,7 +218,8 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
 </script>
 <template>
 <main class="shell">
- <header class="aw-titlebar"><img title="Oath Pricecheck" src="/tray.png" width="18" height="18" alt="Oath Pricecheck"><strong>Oath Pricecheck</strong><span class="realm">SC Trade</span><button class="openmarket" @click="openMarket"><span class="market-bars" aria-hidden="true"><i></i><i></i><i></i></span>{{t('Рынок')}}</button><button class="ladder-shortcut" @click="windowLadder"><img src="/ladder-art/rank.svg" alt="">{{t('Ладдер')}}</button><Settings/><button class="aw-close" :title="t('Закрыть')" @click="windowClose">✕</button></header>
+ <header class="aw-titlebar"><img title="Oath Pricecheck" src="/tray.png" width="18" height="18" alt="Oath Pricecheck"><strong>Oath Pricecheck</strong><span class="realm">SC Trade</span><button class="openmarket" @click="openMarket"><span class="market-bars" aria-hidden="true"><i></i><i></i><i></i></span>{{t('Рынок')}}</button><button class="ladder-shortcut" @click="windowLadder"><img src="/ladder-art/rank.svg" alt="">{{t('Ладдер')}}</button><button class="favorite-trigger" :title="favoriteLabel" :aria-label="favoriteLabel" :aria-expanded="favoritesOpen" @click="favoritesOpen=!favoritesOpen">★</button><Settings/><button class="aw-close" :title="t('Закрыть')" @click="windowClose">✕</button></header>
+ <section v-if="favoritesOpen" class="saved-list"><strong>{{favoriteLabel}}</strong><p v-if="!favorites.length">{{emptyFavoriteLabel}}</p><div v-for="entry in favorites" :key="entry.id"><button @click="openFavorite(entry)">{{entry.title}} · {{entry.seller}}</button><button :aria-label="removeLabel" :title="removeLabel" @click="removeListing(entry.id)">×</button></div></section>
  <div class="itembar" :class="item?.rarity?.toLowerCase()"><div v-if="item" class="portrait"><img :title="item.title" v-if="artUrl && failedArt!==artUrl" :src="artUrl" :alt="item.title" referrerpolicy="no-referrer" @error="failedArt=artUrl"><img title="Oath Pricecheck" v-else src="/tray.png" alt=""></div><div class="identity filter-name"><h1>{{ item?.source==='trade'?t('Поиск предметов'):item?.title || t('Проверка цены') }}</h1><span>{{ item ? [t(item.rarity),currentBase,item.family&&!currentBase.includes(item.family)?item.family:'',item.ilvl ? "ilvl "+item.ilvl : "",item.uid?.endsWith('_primal')?'Primal':''].filter(Boolean).join(' · ') : t('Наведи на предмет в Broken Oath и нажми Ctrl+D') }}</span></div><button class="pickerBtn" :title="t('Поиск предметов')" :aria-label="t('Поиск предметов')" @click="startTrade"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button><button class="pickerBtn" :title="t('Выбрать предмет')" :aria-label="t('Выбрать предмет')" @click="showPicker=!showPicker"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></svg></button></div>
  <nav v-if="item" class="jumpbar"><button class="game-primary" @click="previewGame(true)"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>{{t('Искать на рынке игры')}}</button><button @click="jump(filterSection)">{{t('Модификаторы')}}</button><button @click="jump(offersSection)">{{t('Предложения')}} <b>{{display.length}}</b> ↓</button><button v-if="statGroups.length||searchBase!==item.base||selected.length||currency||levelMin||levelMax||emptyNeeds.some(Boolean)||searchRarity" @click="clearFilters">{{t('Сбросить фильтры')}}</button></nav><div class="scrollbody"><section v-if="item" class="quote-summary"><div class="startingprice" v-if="display.length && Object.keys(display[0][4]).length===1"><small>{{t('Цена от')}}</small><strong>{{fmt(Object.values(display[0][4])[0]/display[0][7])}}</strong><img :title="coinName(Object.keys(display[0][4])[0])" v-if="coinIcon(Object.keys(display[0][4])[0])" :src="coinIcon(Object.keys(display[0][4])[0])" alt="">{{coinName(Object.keys(display[0][4])[0])}} <small>/ {{t('шт.')}}</small><PriceEquivalent v-if="showConversions" :book="catalog.exchange||{}" :prices="display[0][4]" :count="display[0][7]"/></div><ItemTrend v-if="item && searchBase===item.base" :item="item" :coin="currency||Object.keys(display[0]?.[4]||{})[0]" :rarity="searchRarity" :exact="exactUnique"/><details v-if="groups.length" :key="item" class="priceband"><summary>{{t('Диапазоны цен по валютам')}}</summary><div class="stats"><div class="sthead"><span>{{t('Валюта')}}</span><span>{{t('Лотов')}}</span><span>{{t('Мин.')}}</span><span>{{t('Медиана')}}</span><span>{{t('Макс.')}}</span></div><div v-for="g in groups" :key="g.c"><b><img :title="coinName(g.c)" v-if="coinIcon(g.c)" class="coin" :src="coinIcon(g.c)" alt="">{{coinName(g.c)}}</b><span>{{g.n}}</span><span>{{fmt(g.min)}}</span><strong>{{fmt(g.mid)}}</strong><span>{{fmt(g.max)}}</span></div></div></details>
  </section><div v-if="showPicker" class="picker"><div><input v-model="lookup" :placeholder="t('Название, база или ID предмета')" :aria-label="t('Поиск предмета')"><select v-model="rarity"><option value="">{{t('Любая редкость')}}</option><option v-for="r in ['Normal','Magic','Rare','Unique']" :value="r">{{t(r)}}</option></select></div>
@@ -196,7 +255,7 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
  <div v-if="gamePreview" class="gamequery"><label>{{t('Название или база')}}<input v-model="gameName" maxlength="250"></label><label>{{t('Модификаторы')}}<input v-model="gameMods" maxlength="250"></label><small v-if="localConditions">{{t('Часть условий доступна только в оверлее')}}</small><small>{{t('Открой Market → Buy в игре')}}</small><small v-if="status">{{t(status)}}</small><div><button @click="gamePreview=false">{{t('Закрыть')}}</button><button :disabled="!(gameName.trim()||gameMods.trim())" @click="windowGameSearch">{{t('Искать в игре')}}</button></div></div>
  <div class="marketbar"><button class="fx-toggle" :title="t('Пересчёт валют')" :aria-label="t('Пересчёт валют')" :aria-pressed="showConversions" @click="toggleConversions"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M3 8h16l-4-4m6 12H5l4 4"/></svg></button><details class="coinmenu" ref="currencyMenu" @keydown.esc.stop="currencyMenu.open=false" @focusout="e=>{if(!e.currentTarget.contains(e.relatedTarget))currencyMenu.open=false}"><summary><img :title="coinName(currency)" v-if="coinIcon(currency)" class="coin" :src="coinIcon(currency)" alt="">{{currency?coinName(currency):t('Все валюты')}}</summary><div><button v-for="id in ['',...coins]" :key="id" @click="chooseCurrency(id)"><img :title="coinName(id)" v-if="coinIcon(id)" class="coin" :src="coinIcon(id)" alt="">{{id?coinName(id):t('Все валюты')}}</button></div></details><small>{{t('Продавцов')}} {{countSeller}}</small></div>
 
- <small v-if="display.length && showConversions">1 Rivenstone = 60 Gloomsilver <template v-if="catalog.exchange?.rivenstone?.rate">· {{t('По рынку')}} ≈ {{fmt(catalog.exchange.rivenstone.rate)}}</template></small><table class="table-stripped" v-if="display.length"><thead><tr><th class="aw-heading"><div>{{t('Цена за шт.')}} ↑</div></th><th>{{t('Продавец')}}</th><th>ilvl</th></tr></thead><tbody><tr v-for="(r,i) in display.slice(0,250)" :key="i"><td><template v-for="([c,n],j) in Object.entries(r[4])" :key="c"><span v-if="j"> + </span><span class="ask-price" :title="coinName(c)"><img v-if="coinIcon(c)" class="coin" :src="coinIcon(c)" :alt="coinName(c)"><b>{{fmt(n/r[7])}}</b><span class="currency-name">{{coinName(c)}}</span></span></template><PriceEquivalent v-if="showConversions" :book="catalog.exchange||{}" :prices="r[4]" :count="r[7]"/></td><td>{{r[5]}}<small v-if="!searchBase">{{catalog.bases[r[0]]||r[0]}}</small></td><td>{{r[6]}}</td></tr></tbody></table>
+ <small v-if="display.length && showConversions">1 Rivenstone = 60 Gloomsilver <template v-if="catalog.exchange?.rivenstone?.rate">· {{t('По рынку')}} ≈ {{fmt(catalog.exchange.rivenstone.rate)}}</template></small><table class="table-stripped" v-if="display.length"><thead><tr><th class="aw-heading"><div>{{t('Цена за шт.')}} ↑</div></th><th>{{t('Продавец')}}</th><th>ilvl</th></tr></thead><tbody><tr v-for="(r,i) in display.slice(0,250)" :key="i"><td><button class="lot-star" :title="favoriteLabel" :aria-label="favoriteLabel" :aria-pressed="favoriteIds.has(listingId(r))" @click="toggleListing(r)">{{favoriteIds.has(listingId(r))?'★':'☆'}}</button><template v-for="([c,n],j) in Object.entries(r[4])" :key="c"><span v-if="j"> + </span><span class="ask-price" :title="coinName(c)"><img v-if="coinIcon(c)" class="coin" :src="coinIcon(c)" :alt="coinName(c)"><b>{{fmt(n/r[7])}}</b><span class="currency-name">{{coinName(c)}}</span></span></template><PriceEquivalent v-if="showConversions" :book="catalog.exchange||{}" :prices="r[4]" :count="r[7]"/></td><td>{{r[5]}}<small v-if="!searchBase">{{catalog.bases[r[0]]||r[0]}}</small></td><td>{{r[6]}}</td></tr></tbody></table>
  <p v-if="item && searchBase!==item.base && !wideRows" class="empty">{{t('Загрузка…')}}</p><p v-else-if="item && !display.length"  class="empty">{{t('В полученном снимке нет совпадений.')}} <span v-if="catalog.capped">{{t('Лимит API')}}</span></p>
  </section>
  <footer><span><b>●</b> {{catalog.count.toLocaleString(locale)}} {{t('лотов')}} · {{catalog.date?.slice(11,16)||'…'}} UTC<span v-if="catalog.capped"> · {{t('лимит выдачи API')}}</span></span><button :disabled="!updateState.action" @click="updateApp">{{message(updateState.message)}}</button></footer>
@@ -234,3 +293,9 @@ export default {methods:{windowHide(){window.oath.control('hide')},windowClose()
 .listings thead{position:sticky;top:0;z-index:1;background:#253241}
 </style>
 <style scoped>.shell .ladder-shortcut{display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border:1px solid #476056;background:#223830;color:#bcdfce;border-radius:5px;-webkit-app-region:no-drag}.ladder-shortcut img{width:14px;height:14px}@media(max-width:420px){.shell .realm{display:none}}</style>
+
+<style scoped>
+.favorite-trigger,.lot-star{color:#d7b66e;padding:3px 6px}
+.saved-list{flex:none;max-height:35vh;overflow:auto;padding:10px 16px;background:#202b37;border-bottom:1px solid #405061}
+.saved-list div{display:flex;justify-content:space-between}.saved-list button{padding:5px;text-align:left}
+</style>

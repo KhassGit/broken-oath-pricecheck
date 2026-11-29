@@ -25,3 +25,5 @@ Hover over currency icons to see their names. Drag the overlay by its title or l
 Assign shortcuts for item capture, opening the overlay, item search, Market and Ladder under **Settings → Shortcuts**. Click an action, then press Ctrl, Alt or Shift together with a letter, digit or function key.
 
 ![Shortcut and language settings](shortcuts.png)
+
+The in-game search preview uses short English terms for Fire Resistance, Mana Regeneration Rate, Intelligence and all skill levels. For other modifiers it suggests a short phrase with fewer matches among the available modifier names. Review the phrase and bounds before sending. The board can return related modifiers and base variants. The overlay keeps the exact filters.
