@@ -43,14 +43,15 @@ def compact(x):
     prices={k:v for k,v in (x.get('price_resources') or {}).items() if v>0}
     if x['price_gold']>0: prices['gold']=x['price_gold']
     mods={a['affixId'].lower():[a['value'],a.get('value2',0)] for a in it.get('affixes',[])}
-    return [x['base'].lower(), (x.get('unique') or '').lower(), x['rarity'],mods,prices,x['seller'],x['item_level'],max(1,it.get('count',1)),free_slots(x['rarity'],x.get('slot'),it.get('affixes',[]))]
+    return [x['base'].lower(), (x.get('unique') or '').lower(), x['rarity'],mods,prices,x['seller'],x['item_level'],max(1,it.get('count',1)),free_slots(x['rarity'],x.get('slot'),it.get('affixes',[])),
+            [x['id'],it.get('name',''),[[a['affixId'].lower(),a['value'],a.get('value2',0),a.get('tier')] for a in it.get('affixes',[])]]]
 
 def get(file):
     with urlopen(API+file,timeout=24) as response: return json.load(response)
 
 def download(cache):
     idx=get('index.json')
-    if cache and cache[0]==idx['generated_at'] and (not cache[1] or len(cache[1][0])>=9): return cache
+    if cache and cache[0]==idx['generated_at'] and (not cache[1] or len(cache[1][0])>=10): return cache
     with concurrent.futures.ThreadPoolExecutor(6) as workers:
         pages=workers.map(get,idx['files'])
         unique={x['id']:compact(x) for page in pages for x in page['listings']}

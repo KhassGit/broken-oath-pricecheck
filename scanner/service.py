@@ -23,6 +23,27 @@ current = None
 def emit(kind, **data):
     print(json.dumps(dict(kind=kind, **data), ensure_ascii=True, separators=(',',':')), flush=True)
 
+def mod_text(uid, mid, values):
+    template=UNIQUE_TEXT.get(uid,{}).get(mid) or p.label(uid,mid)
+    text=re.sub(r'\b[XY]\b',lambda m:str(values[0 if m[0]=='X' else 1]),template)
+    return text if text!=mid else f'{mid} · {values[0]}'
+
+def listing_details(selection):
+    identity=[selection[k] for k in ('base','uid','rarity')]
+    listings=[]
+    for row in market[1]:
+        if row[:3]!=identity or len(row)<10:continue
+        listing_id,title,affixes=row[9]
+        mods=[]
+        for mid,v,v2,tier in affixes:
+            rank=''
+            if mid.startswith('riven95_'):rank='T0'
+            elif not mid.startswith('unique:') and isinstance(tier,int) and tier>=0:rank=f'T{tier+1}'
+            mods.append({'text':mod_text(identity[1],mid,[v,v2]),'rank':rank})
+        listings.append(dict(id=listing_id,title=title,mods=mods,prices=row[4],seller=row[5],level=row[6],count=row[7]))
+    emit('market-lots',identity=identity,listings=listings,date=market[0],
+         ready=bool(market[0]) and all(len(row)>=10 for row in market[1]))
+
 def load_catalog():
     for base,uid,*_ in market[1]:
         p.BASE.setdefault(base,base.replace('_',' '))
@@ -42,9 +63,7 @@ def load_catalog():
         if key in samples and samples[key]['price']<=price:continue
         mods=[]
         for mid,values in affixes.items():
-            template=UNIQUE_TEXT.get(uid,{}).get(mid) or p.label(uid,mid)
-            text=re.sub(r'\b[XY]\b',lambda m:str(values[0 if m[0]=='X' else 1]),template)
-            mods.append(text if text!=mid else f'{mid} · {values[0]}')
+            mods.append(mod_text(uid,mid,values))
         samples[key]={'level':level,'mods':mods,'price':price}
     emit('catalog', samples=samples, implicits=BASE_IMPLICITS, bases=p.BASE, uniques={k:v[:2] for k,v in p.UNIQUE.items()}, date=market[0],
          count=len(market[1]),capped=market[2])
@@ -187,6 +206,7 @@ def main():
             if k=='status':
                 if v.startswith('Ошибка обновления'):refreshing=False
                 emit('status',message=v)
+            if k=='command' and v.get('type')=='market-lots':listing_details(v)
             if k=='command' and v.get('type')=='item':
                 base=v.get('base','');uid=v.get('uid','');rarity=v.get('rarity','')
                 if uid in p.UNIQUE:base=p.UNIQUE[uid][1];rarity='Unique'

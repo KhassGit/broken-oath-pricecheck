@@ -65,6 +65,11 @@ else {
       if(marketWindow&&!marketWindow.isDestroyed())marketWindow.webContents.send('overlay-data',target)
       openMarket()
     })
+    ipcMain.on('market-lots',(event,selection)=>{
+      if(event.sender!==marketWindow?.webContents||!worker?.stdin.writable)return
+      if(!['base','uid','rarity'].every(k=>typeof selection?.[k]==='string'))return
+      worker.stdin.write(JSON.stringify({...selection,type:'market-lots'})+'\n')
+    })
     ipcMain.on('pick-item',(_,data)=>{
       if(data&&typeof data.base==='string'&&typeof data.uid==='string'&&worker?.stdin.writable)
         worker.stdin.write(JSON.stringify({type:'item',base:data.base,uid:data.uid,rarity:data.rarity})+'\n')
@@ -77,6 +82,7 @@ else {
     worker.on('exit',()=>{if(!app.isQuitting)failed('Модуль распознавания остановился. Перезапусти оверлей.')})
     readline.createInterface({input:worker.stdout}).on('line',line=>{
       let data;try{data=JSON.parse(line)}catch{return}
+      if(data.kind==='market-lots'){marketWindow?.webContents.send('overlay-data',data);return}
       if(data.kind==='catalog'){latestCatalog=data;marketWindow?.webContents.send('overlay-data',data)}
       if(data.kind==='item')latestItem=data
       if(data.kind==='unreadable')latestItem=null
