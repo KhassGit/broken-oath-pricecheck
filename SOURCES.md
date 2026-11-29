@@ -23,3 +23,5 @@
 
 Market layout reference: https://poe.ninja/poe1/economy/ . Additional base icons in desktop/public/items are reduced copies of the corresponding Broken Oath Playtest ItemIcons textures.
 Market artwork is bundled from Broken Oath ItemIcons. Jewel shapes and colours follow runes.json. Scar and Suture use related in-game Wound sigil art as substitutes.
+
+The ladder uses the class and gem sprite sheets and icon coordinates from [Broken Oath Builder](https://builder.lilshrimper.dev/ladder/). Game artwork belongs to Crater Studios.

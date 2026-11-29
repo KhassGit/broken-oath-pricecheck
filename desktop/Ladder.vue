@@ -1,9 +1,10 @@
 <script setup>
 import {computed,onMounted,ref,watch} from 'vue'
+import art from './ladderArt.json'
 import {locale,t} from './locale'
 import {coinIcon,coinName,itemIcon} from './marketArt'
 const props=defineProps(['catalog','worn','appraisal','historyData'])
-defineEmits(['clear'])
+const emit=defineEmits(['clear'])
 const index=ref(null),hero=ref(null),build=ref(null),error=ref(false),query=ref(''),page=ref(0)
 const root='https://clqwoilqnxutwsvdlrth.supabase.co/storage/v1/object/public/public-api/v1/'
 const cache=new Map()
@@ -45,7 +46,40 @@ async function openBuilder(){
  const encoded=btoa(Array.from(bytes,b=>String.fromCharCode(b)).join('')).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
  window.oath.builder('BOP1.'+encoded)
 }
-const list=computed(()=>(index.value?.heroes||[]).filter(h=>(!props.worn||h.worn?.includes(props.worn))&&[h.hero,h.class,h.ascendancy,pretty(h.main_skill),h.rank].join(' ').toLowerCase().includes(query.value.trim().toLowerCase())))
+const meta=ref(null), cls=ref(''), skill=ref(''), gem=ref(''), gear=ref(''), keyFilter=ref(''), order=ref('rank')
+const heroes=computed(()=>index.value?.heroes||[])
+const label=id=>art.names[id]||pretty(id)
+const wornName=id=>props.catalog.uniques?.[id]?.[0]||props.catalog.bases?.[id]||pretty(id)
+const options=fn=>computed(()=>[...new Set(heroes.value.flatMap(fn).filter(Boolean))].sort((a,b)=>label(a).localeCompare(label(b))))
+const skills=options(h=>[h.main_skill])
+const gems=options(h=>h.gems||[h.main_skill,...(h.main_supports||[])])
+const gearNames=computed(()=>[...new Set(heroes.value.flatMap(h=>[...(h.worn||[]),...(h.bases||[])]).map(wornName))].sort())
+function reset(){query.value='';cls.value='';skill.value='';gem.value='';gear.value='';keyFilter.value='';order.value='rank';if(props.worn)emit('clear')}
+const list=computed(()=>heroes.value.filter(h=>
+ (!cls.value||h.class===cls.value)&&(!skill.value||h.main_skill===skill.value)&&
+ (!gem.value||(h.gems||[h.main_skill,...(h.main_supports||[])]).includes(gem.value))&&
+ (!keyFilter.value||h.keys?.includes(keyFilter.value))&&(!props.worn||h.worn?.includes(props.worn))&&
+ (!gear.value||[...(h.worn||[]),...(h.bases||[])].some(id=>wornName(id).toLowerCase().includes(gear.value.trim().toLowerCase())))&&
+ [h.hero,h.class,h.ascendancy,label(h.main_skill),h.rank].join(' ').toLowerCase().includes(query.value.trim().toLowerCase())
+ ).sort((a,b)=>(order.value==='rank'?0:(b[order.value]||0)-(a[order.value]||0))||a.rank-b.rank))
+watch([cls,skill,gem,gear,keyFilter,order],()=>page.value=0)
+function icon(kind,id){
+ const sheet=art[kind],i=kind==='class'?sheet.order.indexOf(id):sheet.idx[id]
+ if(i==null||i<0)return null
+ const cols=sheet.cols||sheet.order.length,rows=sheet.rows||1
+ return {backgroundImage:'url(./ladder-art/'+kind+'.webp)',backgroundSize:cols*100+'% '+rows*100+'%',backgroundPosition:(100*(i%cols)/Math.max(1,cols-1))+'% '+(100*Math.floor(i/cols)/Math.max(1,rows-1))+'%'}
+}
+const groups=computed(()=>{
+ const m=meta.value
+ if(!m)return []
+ return [['Классы',m.classes,'class'],['Основные навыки',m.main_skills,'skill'],['Уники',m.uniques,'unique'],['Глубина по навыку',m.main_skills.slice(0,5),'depth'],['Ключевые пассивы',m.keystones,'key']]
+})
+function applyMeta(type,r){
+ if(type==='class')cls.value=r.id
+ else if(type==='unique')gear.value=wornName(r.id)
+ else if(type==='key')keyFilter.value=r.id
+ else {skill.value=r.skill;if(type==='depth')order.value='rupture_level'}
+}
 const historical=computed(()=>{
  const found=new Map(),cutoff=new Date();cutoff.setUTCHours(0,0,0,0);cutoff.setUTCDate(cutoff.getUTCDate()-29)
  for(const day of Object.keys(props.historyData||{}).sort().reverse()){
@@ -71,15 +105,17 @@ const name=item=>props.catalog.uniques[item.unique]?.[0]||props.catalog.bases[it
 watch(()=>props.worn,()=>{hero.value=null;build.value=null;page.value=0;query.value=''})
 watch(query,()=>page.value=0)
 watch(()=>props.catalog.date,price)
-onMounted(load)
+onMounted(()=>{load();json(root+'meta/bt1-sc-trade.json').then(value=>meta.value=value).catch(()=>{})})
 </script>
 <template><article class="ladder">
 <template v-if="!hero"><h1>{{t('Ладдер')}} <small>SC Trade</small></h1>
 <p v-if="index">{{index.time.slice(0,16).replace('T',' ')}} UTC · {{t('Профили')}} {{index.covered}} / {{index.heroes.length}}</p>
 <button v-if="worn" @click="$emit('clear')">{{t('Кто носит')}} · {{catalog.uniques[worn]?.[0]||pretty(worn)}} ×</button>
-<input v-model="query" :placeholder="t('Класс, навык или ID героя')">
+<details class="lad-meta" open v-if="groups.length"><summary>{{t('Мета')}} · {{meta.window_days}} {{t('дн.')}}</summary><div class="metrics"><section v-for="[heading,rows,type] in groups"><h3>{{t(heading)}}</h3><button v-for="r in rows.slice(0,8)" @click="applyMeta(type,r)" :title="type==='unique'?wornName(r.id):label(r.skill||r.id)"><i v-if="type==='class'||r.skill" :style="icon(type==='class'?'class':'gem',r.skill||r.id)"></i><img v-if="type==='unique'&&itemIcon('',r.id)" :src="itemIcon('',r.id)" alt=""><span>{{type==='unique'?wornName(r.id):label(r.skill||r.id)}}</span><b>{{type==='depth'?'RL '+r.best_rupture_level:r.share+'%'}}</b></button></section></div></details>
+<div class="class-tabs"><button :aria-pressed="!cls" @click="cls=''">{{t('Все классы')}}</button><button v-for="c in art.class.order" :aria-pressed="cls===c" @click="cls=c"><i :style="icon('class',c)"></i>{{c}}</button></div>
+<div class="lad-filters"><input v-model="query" :placeholder="t('Класс, навык или ID героя')"><select v-model="skill"><option value="">{{t('Основные навыки')}}</option><option v-for="id in skills" :value="id">{{label(id)}}</option></select><select v-model="gem"><option value="">{{t('Любой камень')}}</option><option v-for="id in gems" :value="id">{{label(id)}}</option></select><input v-model="gear" list="lad-gear" :placeholder="t('Предмет или база')"><datalist id="lad-gear"><option v-for="n in gearNames" :value="n"/></datalist><select v-model="order"><option value="rank">{{t('Ранг')}}</option><option value="rupture_level">Rupture</option><option value="guardian_dps_median">Guardian DPS</option><option value="level">{{t('Уровень')}}</option></select><button @click="reset">{{t('Сбросить фильтры')}}</button><button v-if="keyFilter" @click="keyFilter=''">{{label(keyFilter)}} ×</button></div>
 <p>{{t('Персонажи')}} · {{list.length}}</p>
-<p v-if="index&&!list.length&&!error" class="nohits">{{t('Нет совпадений')}} <button v-if="query" @click="query=''">{{t('Сбросить фильтры')}}</button></p><table v-if="list.length"><thead><tr><th>#</th><th>{{t('Персонаж')}}</th><th>RL</th><th>{{t('Основной навык')}}</th><th>Guardian DPS</th></tr></thead><tbody><tr v-for="h in list.slice(page*50,(page+1)*50)" :key="h.hero"><td>{{h.rank}}</td><td><button :disabled="!h.has_build" @click="open(h)">{{h.class}} · {{h.ascendancy}} · {{h.level}}</button></td><td>{{h.rupture_level}}</td><td>{{pretty(h.main_skill)}}</td><td>{{h.guardian_dps_median?fmt(h.guardian_dps_median):'—'}}</td></tr></tbody></table>
+<p v-if="index&&!list.length&&!error" class="nohits">{{t('Нет совпадений')}} <button v-if="query" @click="query=''">{{t('Сбросить фильтры')}}</button></p><table v-if="list.length"><thead><tr><th>#</th><th>{{t('Персонаж')}}</th><th>RL</th><th>{{t('Основной навык')}}</th><th>Guardian DPS</th></tr></thead><tbody><tr v-for="h in list.slice(page*50,(page+1)*50)" :key="h.hero"><td>{{h.rank}}</td><td><button :disabled="!h.has_build" @click="open(h)"><i class="sprite" :style="icon('class',h.class)"></i>{{h.class}} · {{h.ascendancy}} · {{h.level}}</button></td><td>{{h.rupture_level}}</td><td><i v-if="icon('gem',h.main_skill)" class="sprite" :style="icon('gem',h.main_skill)"></i>{{label(h.main_skill)}}</td><td>{{h.guardian_dps_median?fmt(h.guardian_dps_median):'—'}}</td></tr></tbody></table>
 <nav v-if="list.length>50"><button :disabled="!page" @click="page--">‹</button>{{page+1}} / {{Math.ceil(list.length/50)}}<button :disabled="(page+1)*50>=list.length" @click="page++">›</button></nav>
 </template><template v-else><button @click="hero=null;build=null;error=false">‹ {{t('Персонажи')}}</button><h1>#{{hero.rank}} {{hero.class}} · {{hero.ascendancy}}</h1><p>RL {{hero.rupture_level}} · {{hero.hero}} · {{pretty(hero.main_skill)}}</p>
 <template v-if="build"><button class="openbuilder" @click="openBuilder">{{t('Открыть в билдере')}} ↗</button><div class="total"><strong>{{t('По точным совпадениям')}}</strong><b>{{priced.length?fmt(total):'—'}} <img :src="coinIcon('gloomsilver')" alt="Gloomsilver"> / {{priced.length?fmt(total/60):'—'}} <img :src="coinIcon('rivenstone')" alt="Rivenstone"></b><small>{{t('Оценено')}} {{priced.length}} / {{build.items.length}}</small></div><div class="total"><strong>{{t('С учётом аналогов')}}</strong><b>≈ {{priced.length+approximated.length?fmt(combined):'—'}} <img :src="coinIcon('gloomsilver')" alt="Gloomsilver"> / {{priced.length+approximated.length?fmt(combined/60):'—'}} <img :src="coinIcon('rivenstone')" alt="Rivenstone"></b><small>{{t('Оценено')}} {{priced.length+approximated.length}} / {{build.items.length}}</small></div>
@@ -99,4 +135,15 @@ onMounted(load)
 .ladder .total{flex-wrap:wrap;row-gap:4px}.ladder .total b,.ladder .gearprice{display:inline-flex;align-items:center;flex-wrap:nowrap;white-space:nowrap;gap:5px;font-variant-numeric:tabular-nums}.ladder .gearprice img,.ladder .total b img{display:inline-block;width:18px;height:18px;object-fit:contain;flex:none}
 @media(max-width:760px){.ladder{padding:12px}.ladder th,.ladder td{padding:4px}.ladder summary{flex-wrap:wrap}.ladder summary span{min-width:110px}}.ladder button:focus-visible{outline:2px solid #76cbb7}.ladder button:disabled{opacity:.5}
 .comparables{margin:12px 0;padding:10px;background:#192630;border-radius:6px}.comparables h3{color:#bef0d9}.comparables p b{color:#d5e9e1}
+</style>
+
+<style scoped>
+.ladder .lad-meta{margin:12px 0;border:1px solid #354955;border-radius:8px;background:#202d38}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;padding:8px 0}
+.metrics h3{font-size:12px;color:#afd6ca;margin:0 0 6px}.metrics button{display:flex;align-items:center;width:100%;gap:4px;padding:4px;background:transparent;text-align:left}
+.metrics button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.metrics button b{color:#e9cc92;font-size:11px}
+.metrics img,.metrics i,.sprite,.class-tabs i{display:inline-block;width:20px;height:20px;flex:none;vertical-align:middle;margin-right:4px}
+.class-tabs,.lad-filters{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:8px 0}.class-tabs [aria-pressed=true]{background:#36594f;color:#dbffef}
+.lad-filters input,.lad-filters select{margin:0;width:150px;color:#dbe8f0;background:#23333f;border:1px solid #415260;border-radius:5px;padding:6px}
+.metrics button:hover{background:#334750}
 </style>

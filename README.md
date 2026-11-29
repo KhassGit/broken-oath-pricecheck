@@ -40,6 +40,10 @@ Expand any equipment slot to see up to twelve comparable listings, including par
 
 The compact price summary highlights the lowest offer. Listings scroll independently below the filters, keeping the first offers visible. In the price check, **Search base** can target a different base or **Any base** while retaining the selected modifiers, ranges and crafting filters.
 
+The native ladder includes clickable league meta, filters for class, main skill, used gem, unique and base, and sorting by rank, Rupture, level or measured Guardian DPS.
+
+![Ladder meta and filters](docs/ladder-meta.png)
+
 ## Contributing
 
 Bug reports, translations, documentation and code contributions are welcome. [Open an issue](https://github.com/KhassGit/broken-oath-pricecheck/issues) for a bug or suggestion. For code changes, fork the repository, create a branch, test the change and [open a pull request](https://github.com/KhassGit/broken-oath-pricecheck/pulls). For a UI change, include a screenshot in English and describe how you tested it.

@@ -6,6 +6,15 @@ window.addEventListener('storage',e=>{if(e.key==='ui-language'&&languages[e.newV
 watch(locale,id=>{localStorage.setItem('ui-language',id);document.documentElement.lang=id},{immediate:true})
 const messages={}
 for(const line of `
+Классы|Classes|职业|직업
+Все классы|All classes|全部职业|모든 직업
+Основные навыки|Main skills|主要技能|주력 스킬
+Глубина по навыку|Deepest by skill|技能最高层数|스킬별 최고 층
+Мета|Meta|流派统计|메타
+Любой камень|Any gem|任意宝石|모든 젬
+Предмет или база|Item or base|物品或底材|아이템 또는 베이스
+Ранг|Rank|排名|순위
+Ключевые пассивы|Keystones|核心天赋|핵심 패시브
 База поиска|Search base|搜索底材|검색 베이스
 Любая база|Any base|任意底材|모든 베이스
 Из истории|Historical price|历史价格|과거 가격
