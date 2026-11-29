@@ -86,6 +86,49 @@ def appraise(selection):
                            offers=comparable,available=len(offers)))
     emit('appraisal',hero=selection['hero'],items=result,date=market[0])
 
+def exchange_rates(rows):
+    from statistics import median
+    from collections import defaultdict
+    silver = 'gloomsilver'
+    direct = defaultdict(list)
+    basket = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
+    currencies = set()
+    for base, _, _, _, prices, seller, _, count, *_ in rows:
+        currencies.update(prices)
+        if len(prices) != 1 or count <= 0:
+            continue
+        coin, amount = next(iter(prices.items()))
+        if amount <= 0:
+            continue
+        price = amount / count
+        if base.startswith('matpack_'):
+            resource = base.removeprefix('matpack_')
+            currencies.add(resource)
+            if coin == silver and resource != silver:
+                direct[resource, 'buy'].append((price, seller))
+            if resource == silver and coin != silver:
+                direct[coin, 'sell'].append((1 / price, seller))
+        if base.startswith(('matpack_', 'rune_', 'jewel_')):
+            basket[base][coin][seller].append(price)
+    result = {}
+    for coin in currencies - {silver}:
+        ratios = []
+        for base, book in basket.items():
+            if base in ('matpack_'+silver, 'matpack_'+coin):
+                continue
+            a, b = book.get(silver, {}), book.get(coin, {})
+            if min(len(a), len(b)) >= 3:
+                ratios.append(median(median(v) for v in a.values()) / median(median(v) for v in b.values()))
+        data = {'estimate': median(ratios) if ratios else None, 'items': len(ratios)}
+        for side, best in [('buy', min), ('sell', max)]:
+            offers = direct[coin, side]
+            data[side] = best(v for v, _ in offers) if offers else None
+            data[side+'N'] = len(offers)
+            data[side+'Sellers'] = len({seller for _, seller in offers})
+        result[coin] = data
+    return result
+
+
 def load_catalog():
     for base,uid,*_ in market[1]:
         p.BASE.setdefault(base,base.replace('_',' '))
@@ -107,7 +150,7 @@ def load_catalog():
         for mid,values in affixes.items():
             mods.append(mod_text(uid,mid,values))
         samples[key]={'level':level,'mods':mods,'price':price}
-    emit('catalog', samples=samples, implicits=BASE_IMPLICITS, bases=p.BASE, uniques={k:v[:2] for k,v in p.UNIQUE.items()}, date=market[0],
+    emit('catalog', exchange=exchange_rates(market[1]), samples=samples, implicits=BASE_IMPLICITS, bases=p.BASE, uniques={k:v[:2] for k,v in p.UNIQUE.items()}, date=market[0],
          count=len(market[1]),capped=market[2])
 
 def tier_ranges(base, ids, values, ilvl, mark):

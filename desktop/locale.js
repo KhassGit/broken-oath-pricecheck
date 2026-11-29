@@ -15,6 +15,15 @@ for(const line of `
 Предмет или база|Item or base|物品或底材|아이템 또는 베이스
 Ранг|Rank|排名|순위
 Ключевые пассивы|Keystones|核心天赋|핵심 패시브
+Уровень|Level|等级|레벨
+Валюты|Currencies|货币|화폐
+Цена за единицу в Gloomsilver|Gloomsilver per unit|每单位的 Gloomsilver 价格|단위당 Gloomsilver 가격
+Обменные предложения и оценка по общим товарам|Best exchange offers and an estimate from comparable goods|最佳兑换报价与可比商品估值|최우선 환전 호가 및 공통 상품 추정치
+Купить за|Buy for|买入价|구매가
+Продать за|Sell for|卖出价|판매가
+По товарам|Basket estimate|商品估值|상품 추정치
+Товаров|Goods|商品数|상품 수
+Вызывает|Triggers|触发|발동
 База поиска|Search base|搜索底材|검색 베이스
 Любая база|Any base|任意底材|모든 베이스
 Из истории|Historical price|历史价格|과거 가격

@@ -42,7 +42,15 @@ Open Ladder directly from the price-check title bar. Gloomsilver and Rivenstone 
 
 The native ladder includes clickable league meta, filters for class, main skill, used gem, unique and base, and sorting by rank, Rupture, level or measured Guardian DPS.
 
+Click **Sim DPS** to sort the full filtered ladder before pagination. This hourly estimate runs Broken Oath Builder’s boss simulation at the hero’s Rupture level. Hover for the unrounded display value and simulated skill. Unavailable estimates appear as a dash at the bottom. Character skill cards show gem levels, linked supports and triggered skills with Builder artwork and names.
+
+![Character skills and linked supports](docs/ladder-skills.png)
+
 ![Ladder meta and filters](docs/ladder-meta.png)
+
+**Market → Currencies** shows the best buy and sell offers in Gloomsilver, with listing and seller counts. The basket estimate compares stackable goods priced in both currencies by at least three sellers on each side. It takes the median per seller, then the median across sellers and finally across goods. These are asking prices. The display conversion remains 60:1.
+
+![Currency exchange offers and basket estimates](docs/currencies.png)
 
 ## Contributing
 

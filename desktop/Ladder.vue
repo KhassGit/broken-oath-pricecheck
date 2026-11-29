@@ -56,13 +56,27 @@ const skills=options(h=>[h.main_skill])
 const gems=options(h=>h.gems||[h.main_skill,...(h.main_supports||[])])
 const gearNames=computed(()=>[...new Set(heroes.value.flatMap(h=>[...(h.worn||[]),...(h.bases||[])]).map(wornName))].sort())
 function reset(){query.value='';cls.value='';skill.value='';gem.value='';gear.value='';keyFilter.value='';order.value='rank';if(props.worn)emit('clear')}
+const ascendingSim=ref(false)
+function sortSim(){
+ ascendingSim.value=order.value==='sim_dps'?!ascendingSim.value:false
+ order.value='sim_dps';page.value=0
+}
+function compareHeroes(a,b){
+ const field=order.value
+ if(field==='rank')return a.rank-b.rank
+ if(field==='sim_dps'&&(a[field]==null||b[field]==null))return Number(a[field]==null)-Number(b[field]==null)||a.rank-b.rank
+ const diff=(b[field]||0)-(a[field]||0)
+ return (field==='sim_dps'&&ascendingSim.value?-diff:diff)||a.rank-b.rank
+}
+const skillRows=computed(()=>(build.value?.skills||[]).filter(s=>s.skill&&s.skill!=='hidden'))
+const shortDps=n=>new Intl.NumberFormat(locale.value,{notation:'compact',maximumFractionDigits:2}).format(n)
 const list=computed(()=>heroes.value.filter(h=>
  (!cls.value||h.class===cls.value)&&(!skill.value||h.main_skill===skill.value)&&
  (!gem.value||(h.gems||[h.main_skill,...(h.main_supports||[])]).includes(gem.value))&&
  (!keyFilter.value||h.keys?.includes(keyFilter.value))&&(!props.worn||h.worn?.includes(props.worn))&&
  (!gear.value||[...(h.worn||[]),...(h.bases||[])].some(id=>wornName(id).toLowerCase().includes(gear.value.trim().toLowerCase())))&&
  [h.hero,h.class,h.ascendancy,label(h.main_skill),h.rank].join(' ').toLowerCase().includes(query.value.trim().toLowerCase())
- ).sort((a,b)=>(order.value==='rank'?0:(b[order.value]||0)-(a[order.value]||0))||a.rank-b.rank))
+ ).sort(compareHeroes))
 watch([cls,skill,gem,gear,keyFilter,order],()=>page.value=0)
 function icon(kind,id){
  const sheet=art[kind],i=kind==='class'?sheet.order.indexOf(id):sheet.idx[id]
@@ -114,9 +128,9 @@ onMounted(()=>{load();json(root+'meta/bt1-sc-trade.json').then(value=>meta.value
 <button v-if="worn" @click="$emit('clear')">{{t('Кто носит')}} · {{catalog.uniques[worn]?.[0]||pretty(worn)}} ×</button>
 <details class="lad-meta" open v-if="groups.length"><summary>{{t('Мета')}} · {{meta.window_days}} {{t('дн.')}}</summary><div class="metrics"><section v-for="[heading,rows,type] in groups"><h3>{{t(heading)}}</h3><button v-for="r in rows.slice(0,8)" @click="applyMeta(type,r)" :title="type==='unique'?wornName(r.id):label(r.skill||r.id)"><i v-if="type==='class'||r.skill" :style="icon(type==='class'?'class':'gem',r.skill||r.id)"></i><img v-if="type==='unique'&&itemIcon('',r.id)" :src="itemIcon('',r.id)" alt=""><span>{{type==='unique'?wornName(r.id):label(r.skill||r.id)}}</span><b>{{type==='depth'?'RL '+r.best_rupture_level:r.share+'%'}}</b></button></section></div></details>
 <div class="class-tabs"><button :aria-pressed="!cls" @click="cls=''">{{t('Все классы')}}</button><button v-for="c in art.class.order" :aria-pressed="cls===c" @click="cls=c"><i :style="icon('class',c)"></i>{{c}}</button></div>
-<div class="lad-filters"><input v-model="query" :placeholder="t('Класс, навык или ID героя')"><select v-model="skill"><option value="">{{t('Основные навыки')}}</option><option v-for="id in skills" :value="id">{{label(id)}}</option></select><select v-model="gem"><option value="">{{t('Любой камень')}}</option><option v-for="id in gems" :value="id">{{label(id)}}</option></select><input v-model="gear" list="lad-gear" :placeholder="t('Предмет или база')"><datalist id="lad-gear"><option v-for="n in gearNames" :value="n"/></datalist><select v-model="order"><option value="rank">{{t('Ранг')}}</option><option value="rupture_level">Rupture</option><option value="guardian_dps_median">Guardian DPS</option><option value="level">{{t('Уровень')}}</option></select><button @click="reset">{{t('Сбросить фильтры')}}</button><button v-if="keyFilter" @click="keyFilter=''">{{label(keyFilter)}} ×</button></div>
+<div class="lad-filters"><input v-model="query" :placeholder="t('Класс, навык или ID героя')"><select v-model="skill"><option value="">{{t('Основные навыки')}}</option><option v-for="id in skills" :value="id">{{label(id)}}</option></select><select v-model="gem"><option value="">{{t('Любой камень')}}</option><option v-for="id in gems" :value="id">{{label(id)}}</option></select><input v-model="gear" list="lad-gear" :placeholder="t('Предмет или база')"><datalist id="lad-gear"><option v-for="n in gearNames" :value="n"/></datalist><select v-model="order" @change="ascendingSim=false"><option value="rank">{{t('Ранг')}}</option><option value="rupture_level">Rupture</option><option value="sim_dps">Sim DPS</option><option value="guardian_dps_median">Guardian DPS</option><option value="level">{{t('Уровень')}}</option></select><button @click="reset">{{t('Сбросить фильтры')}}</button><button v-if="keyFilter" @click="keyFilter=''">{{label(keyFilter)}} ×</button></div>
 <p>{{t('Персонажи')}} · {{list.length}}</p>
-<p v-if="index&&!list.length&&!error" class="nohits">{{t('Нет совпадений')}} <button v-if="query" @click="query=''">{{t('Сбросить фильтры')}}</button></p><table v-if="list.length"><thead><tr><th>#</th><th>{{t('Персонаж')}}</th><th>RL</th><th>{{t('Основной навык')}}</th><th>Guardian DPS</th></tr></thead><tbody><tr v-for="h in list.slice(page*50,(page+1)*50)" :key="h.hero"><td>{{h.rank}}</td><td><button :disabled="!h.has_build" @click="open(h)"><i class="sprite" :style="icon('class',h.class)"></i>{{h.class}} · {{h.ascendancy}} · {{h.level}}</button></td><td>{{h.rupture_level}}</td><td><i v-if="icon('gem',h.main_skill)" class="sprite" :style="icon('gem',h.main_skill)"></i>{{label(h.main_skill)}}</td><td>{{h.guardian_dps_median?fmt(h.guardian_dps_median):'—'}}</td></tr></tbody></table>
+<p v-if="index&&!list.length&&!error" class="nohits">{{t('Нет совпадений')}} <button v-if="query" @click="query=''">{{t('Сбросить фильтры')}}</button></p><table v-if="list.length"><thead><tr><th>#</th><th>{{t('Персонаж')}}</th><th>RL</th><th>{{t('Основной навык')}}</th><th>Guardian DPS</th><th :aria-sort="order==='sim_dps'?(ascendingSim?'ascending':'descending'):'none'"><button class="sim-sort" @click="sortSim">Sim DPS {{order==='sim_dps'?(ascendingSim?'↑':'↓'):'↕'}}</button></th></tr></thead><tbody><tr v-for="h in list.slice(page*50,(page+1)*50)" :key="h.hero"><td>{{h.rank}}</td><td><button :disabled="!h.has_build" @click="open(h)"><i class="sprite" :style="icon('class',h.class)"></i>{{h.class}} · {{h.ascendancy}} · {{h.level}}</button></td><td>{{h.rupture_level}}</td><td><i v-if="icon('gem',h.main_skill)" class="sprite" :style="icon('gem',h.main_skill)"></i>{{label(h.main_skill)}}</td><td>{{h.guardian_dps_median?fmt(h.guardian_dps_median):'—'}}</td><td class="sim-cell" :title="h.sim_dps!=null?fmt(h.sim_dps)+' · '+label(h.sim_skill):''">{{h.sim_dps!=null?shortDps(h.sim_dps):'—'}}<small v-if="h.sim_skill&&h.sim_skill!==h.main_skill">{{label(h.sim_skill)}}</small></td></tr></tbody></table>
 <nav v-if="list.length>50"><button :disabled="!page" @click="page--">‹</button>{{page+1}} / {{Math.ceil(list.length/50)}}<button :disabled="(page+1)*50>=list.length" @click="page++">›</button></nav>
 </template><template v-else><button @click="hero=null;build=null;error=false">‹ {{t('Персонажи')}}</button><h1>#{{hero.rank}} {{hero.class}} · {{hero.ascendancy}}</h1><p>RL {{hero.rupture_level}} · {{hero.hero}} · {{pretty(hero.main_skill)}}</p>
 <template v-if="build"><button class="openbuilder" @click="openBuilder">{{t('Открыть в билдере')}} ↗</button><div class="valuations"><section v-for="card in [{key:'strict',title:'По точным совпадениям',sum:total,count:priced.length},{key:'estimate',title:'С учётом аналогов',sum:combined,count:priced.length+approximated.length}]" :key="card.key" class="valuation" :class="card.key">
@@ -129,7 +143,12 @@ onMounted(()=>{load();json(root+'meta/bt1-sc-trade.json').then(value=>meta.value
 <p v-if="!estimates[i].available">{{t('Нет лотов той же базы и редкости')}}</p>
 <details v-for="o in estimates[i].offers" :key="o.id"><summary><span>{{o.title}} <small>{{o.seller}}</small></span><small>{{t(o.strict?'Входит в оценку':'Сравнение')}} · {{o.matches.length}}/{{item.affixes.length}}</small><b class="gearprice" v-for="([c,n],j) in Object.entries(o.prices)">{{j?'+ ':''}}{{fmt(n)}} <img v-if="coinIcon(c)" :src="coinIcon(c)" :alt="coinName(c)" :title="coinName(c)"><template v-else>{{coinName(c)}}</template></b><PriceEquivalent :prices="o.prices"/></summary>
 <p v-if="!o.matches.length">{{t('Совпадает только база и редкость')}}</p><p v-for="m in o.matches" :key="m.index"><span>{{estimates[i].mods[m.index]}}</span> → <b>{{m.text}}</b></p></details></div></details>
-<h2>{{t('Навыки')}}</h2><p v-for="s in build.skills"><b>{{pretty(s.skill)}} {{build.gem_levels?.[s.skill]||''}}</b> · {{s.supports.map(pretty).join(' · ')}} <span v-if="s.conduit_link">→ {{pretty(s.conduit_link)}}</span></p>
+<h2>{{t('Навыки')}} <small>{{skillRows.length}}</small></h2>
+<div class="skill-grid"><section v-for="s in skillRows" :key="s.skill" class="skill-card" :class="{primary:s.skill===hero.main_skill}">
+<div class="skill-heading"><i v-if="icon('gem',s.skill)" :style="icon('gem',s.skill)"></i><b>{{label(s.skill)}}</b><small v-if="build.gem_levels?.[s.skill]">{{t('Уровень')}} {{build.gem_levels[s.skill]}}</small></div>
+<div class="supports"><span v-for="(id,j) in (s.supports||[]).filter(x=>x&&x!=='hidden'&&x!=='None')" :key="j"><img v-if="itemIcon('support_'+id)" :src="itemIcon('support_'+id)" alt="">{{label(id)}}</span></div>
+<div class="conduit" v-if="s.conduit_link&&!['hidden','None'].includes(s.conduit_link)"><span>{{t('Вызывает')}}</span><i v-if="icon('gem',s.conduit_link)" :style="icon('gem',s.conduit_link)"></i>{{label(s.conduit_link)}}</div>
+</section></div>
 <details><summary>{{t('Пассивы')}} · {{build.passive_nodes.length}}</summary><p>{{build.passive_nodes.map(pretty).join(' · ')}}</p><p>{{build.ascendancy?.nodes?.map(pretty).join(' · ')}}</p></details>
 </template></template>
 <p v-if="error">{{t('Не удалось загрузить историю')}} <button @click="hero?open(hero):load()">{{t('Повторить')}}</button></p><p v-else-if="!index||(hero&&!build)">{{t('Загрузка…')}}</p>
@@ -163,4 +182,14 @@ onMounted(()=>{load();json(root+'meta/bt1-sc-trade.json').then(value=>meta.value
 .valuation-price b{font-size:24px;line-height:1.2;color:#f2f4f7}.valuation-price b small{font-size:15px;color:var(--tone)}
 .valuation-price span{color:#e0c993;font-size:14px}.valuation-price img{width:19px;height:19px;object-fit:contain}
 .coverage{display:flex;align-items:center;gap:6px;color:#b2c0cb;font-size:11px}.coverage strong{font-variant-numeric:tabular-nums}.coverage progress{margin-left:auto;border:0;width:34%;height:4px;border-radius:3px;overflow:hidden}.coverage progress::-webkit-progress-bar{background:#131d23}.coverage progress::-webkit-progress-value{background:var(--tone)}
+</style>
+
+<style scoped>
+.sim-cell{color:#a9dbc6;font-variant-numeric:tabular-nums}.sim-cell small{display:block;margin:2px 0 0}.ladder .sim-sort{color:#b6e5cf;padding:3px 6px}
+.skill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(295px,100%),1fr));gap:8px;margin:8px 0 14px}
+.skill-card{border:1px solid #354854;background:#202d37;border-radius:7px;padding:10px 12px}.skill-card.primary{border-color:#587e71}
+.skill-heading,.conduit,.supports,.supports span{display:flex;align-items:center;gap:6px}.skill-heading b{color:#e1edf4}.skill-heading small{margin-left:auto;color:#b5c8d5}
+.skill-heading i,.conduit i{width:28px;height:28px;flex:none;border-radius:4px}.supports{flex-wrap:wrap;margin-top:6px;gap:4px}
+.supports span{padding:2px 6px 2px 3px;color:#c6d3df;background:#293846;border-radius:4px;font-size:12px}.supports img,.conduit i{width:18px;height:18px;object-fit:contain}
+.conduit{border-top:1px solid #374855;margin-top:7px;padding-top:6px;color:#addfc7;font-size:12px}.conduit span{color:#a6b7c5}
 </style>
