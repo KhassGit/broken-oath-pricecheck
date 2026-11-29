@@ -11,7 +11,7 @@ concurrency:
 jobs:
   snapshot:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -19,6 +19,8 @@ jobs:
           ref: market-history
           path: market-data
       - run: python3 scripts/ladder_index.py market-data
+      - run: pip install playwright==1.56.0 && python -m playwright install --with-deps chromium
+      - run: python3 scripts/ladder_sim.py market-data
       - working-directory: market-data
         run: |
           git config user.name "github-actions[bot]"
