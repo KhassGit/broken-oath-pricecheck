@@ -8,7 +8,7 @@ A Windows overlay for price checking, market research and ladder builds in Broke
 
 ## Getting started
 
-Run the installer, then hover an English item tooltip in Broken Oath and press **Ctrl+D**. Select modifiers or adjust their ranges to update the results immediately. Click the game or press **Esc** to hide the overlay. Press **Ctrl+Shift+D** to reopen the window. Under **Settings → Shortcuts**, click an action and press Ctrl, Alt or Shift together with a letter, digit or function key. Market and Ladder shortcuts are optional. The settings menu also links to GitHub. Collapse stat groups to keep the listing table in view on smaller displays. The app checks GitHub Releases for updates. Choose English, Russian, Simplified Chinese or Korean in Settings. Your language is saved in your application profile across updates.
+Run the installer, then hover an English item tooltip in Broken Oath and press **Ctrl+D**. Select modifiers or adjust their ranges to update the results immediately. Click the game or press **Esc** to hide the overlay. Press **Ctrl+Shift+D** to reopen the window. Press **Ctrl+Shift+F** for a fresh **Item search** from anywhere, including when the overlay is hidden. Under **Settings → Shortcuts**, click an action and press Ctrl, Alt or Shift together with a letter, digit or function key. Market and Ladder shortcuts are optional. The settings menu also links to GitHub. Collapse stat groups to keep the listing table in view on smaller displays. The app checks GitHub Releases for updates. Choose English, Russian, Simplified Chinese or Korean in Settings. Your language is saved in your application profile across updates.
 
 ![Shortcut and language settings](docs/shortcuts.png)
 

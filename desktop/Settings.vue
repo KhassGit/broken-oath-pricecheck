@@ -3,7 +3,7 @@ import {ref} from 'vue'
 import {locale,languages,t} from './locale'
 const open=ref(false),editing=ref(''),keys=ref({}),error=ref('')
 const windowGit=()=>window.oath.control('github')
-const labels={capture:'Проверить предмет',overlay:'Открыть прайсчек',market:'Рынок',ladder:'Ладдер'}
+const labels={capture:'Проверить предмет',overlay:'Открыть прайсчек',trade:'Поиск предметов',market:'Рынок',ladder:'Ладдер'}
 async function toggle(){open.value=!open.value;editing.value='';error.value='';if(open.value)keys.value=await window.oath.bindings()}
 async function save(action,key){
  const result=await window.oath.bindings({action,key})

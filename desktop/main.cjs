@@ -19,8 +19,8 @@ else {
     const showOverlay=()=>{win.show();win.focus()}
     const fs=require('node:fs')
     const settingsPath=path.join(app.getPath('userData'),'hotkeys.json')
-    const defaults={capture:'Ctrl+D',overlay:'Ctrl+Shift+D',market:'',ladder:''}
-    const actions={overlay:showOverlay,market:()=>openSection('market'),ladder:()=>openSection('ladder')}
+    const defaults={capture:'Ctrl+D',overlay:'Ctrl+Shift+D',trade:'Ctrl+Shift+F',market:'',ladder:''}
+    const actions={overlay:showOverlay,trade:startTrade,market:()=>openSection('market'),ladder:()=>openSection('ladder')}
     let bindings={...defaults}
     try{Object.assign(bindings,JSON.parse(fs.readFileSync(settingsPath,'utf8')))}catch{}
     function captureKey(){
