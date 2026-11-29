@@ -4,6 +4,10 @@
 
 **[Скачать для Windows x64](https://github.com/KhassGit/broken-oath-pricecheck/releases/latest/download/OathPricecheck-Windows-x64.zip)** · [Версии и контрольные суммы](https://github.com/KhassGit/broken-oath-pricecheck/releases) · [Сообщить об ошибке](https://github.com/KhassGit/broken-oath-pricecheck/issues)
 
+| Цены по валютам | Поиск по модификаторам |
+| --- | --- |
+| ![Цены за единицу Phantom Circlet в четырёх валютах](docs/price-range.png) | ![Выбран один модификатор из четырёх распознанных](docs/mod-filters.png) |
+
 ## Начало работы
 
 1. Распакуйте архив и запустите **OathPricecheck.exe**. Для первого обновления цен нужен интернет.
