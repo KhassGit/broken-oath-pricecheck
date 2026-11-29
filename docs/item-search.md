@@ -29,3 +29,9 @@ Assign shortcuts for item capture, opening the overlay, item search, Market and 
 Select modifiers, then click **Search in-game market (Beta)** directly below the last modifier. The inline preview uses short English terms for Fire Resistance, Mana Regeneration Rate, Intelligence and all skill levels. For other modifiers it suggests a short phrase with fewer matches among the available modifier names. Review the phrase and bounds before sending. The board can return related modifiers and base variants. The overlay keeps the exact filters.
 
 For increased effect of your Vows, the preview uses the observed Sales Board abbreviation, for example `Vo 15+`. Check the full modifier on each result.
+
+### Curse effect example
+
+For increased effect of your Curses, use the observed abbreviation Curs. The query **Curs 30+** returned a Dreadcrown with 35% increased effect of your Curses in the example below.
+
+![Sales Board results for Curs 30+ showing a 35% Dreadcrown](curse-search.png)

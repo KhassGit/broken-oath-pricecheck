@@ -45,3 +45,5 @@ Favorites show item artwork. Search by item name, base or modifier, or choose a 
 The price card shows the first sorted offer, its currency and seller. Expand price ranges to view the median, trend and listing counts.
 
 ![Saved search filtered by modifier and equipment category](docs/favorites.png)
+
+For an in-game example of a modifier threshold, see [finding curse effect on the Sales Board](docs/item-search.md#curse-effect-example).
