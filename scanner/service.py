@@ -72,6 +72,11 @@ def scan(path,image,cursor):
     _,base,uid,rarity,i=choices[0];anchor=lines[i]
     explicit,implicit=p.item_lines(lines,i,image)
     title=next((s['text'] for s in reversed(lines[:i]) if abs(p.pos(s['x'])-p.pos(anchor['x']))<22 and 0<p.pos(anchor['y'])-p.pos(s['y'])<65), None)
+    if base.startswith('rune_'):
+        rarity=''
+        title=p.BASE.get(base,base)
+        if p.norm(anchor['text']).endswith(' rune') and not title.lower().endswith(' rune'):
+            title+=' Rune'
     if uid:title=p.UNIQUE[uid][0]
     if not title:title=p.BASE[base]
     left,top=p.pos(anchor['x']),p.pos(anchor['y'])

@@ -89,7 +89,9 @@ def candidates(lines, cursor):
         hint=next((r for r in ('Normal','Magic','Rare') if any(re.search(r'\b'+r.lower()+r'\b',v) for v in nearby)), '')
         for n,b in base_names:
             exact=text in (n,n+' rune',n+' material')
-            if exact and (b.startswith(('rune_','matpack_')) or hint or any('item level' in v for v in nearby)):
+            if b.startswith('rune_') and text in (n,n+' rune'):
+                found.append((distance-500 if text.endswith(' rune') else distance+40,b,'','',i))
+            elif exact and (b.startswith(('rune_','matpack_')) or hint or any('item level' in v for v in nearby)):
                 found.append((distance+60,b,'',hint,i))
             elif hint and len(n)>5 and (' '+n+' ') in (' '+text+' ') and not rarity:
                 found.append((distance+120,b,'',hint,i))
