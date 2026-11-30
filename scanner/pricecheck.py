@@ -156,7 +156,8 @@ def equipment_candidates(lines, cursor, titles, base_names):
     found = []
     for i, row in enumerate(lines):
         header = norm(row["text"])
-        match = RARITY_HEADER.match(header)
+        clipped = header.startswith("nique ")
+        match = RARITY_HEADER.match("u" + header if clipped else header)
         if not match:
             continue
         x, y = pos(row["x"]), pos(row["y"])
@@ -168,7 +169,7 @@ def equipment_candidates(lines, cursor, titles, base_names):
         )
         above = [(h, t) for h, t in column if h < y]
         below = [(h, t) for h, t in column if h > y]
-        base_text = header[len(match[1]) :].strip()
+        base_text = match.string[match.end() :].strip()
         for h, text in below[:2]:
             if h - y > 110 or RARITY_HEADER.match(text):
                 break
@@ -219,6 +220,13 @@ def equipment_candidates(lines, cursor, titles, base_names):
             if title in titles:
                 matches = titles[title]
                 break
+            if clipped and len(title) >= 6:
+                # A covered left edge can remove the initial letter of both rows.
+                alternatives.update(
+                    candidate
+                    for candidate, variants in titles.items()
+                    if candidate[1:] == title and any(b == base for b, _ in variants)
+                )
             folded = title.replace("l", "i")
             for candidate, variants in titles.items():
                 if candidate.replace("l", "i") == folded and any(

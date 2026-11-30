@@ -131,3 +131,5 @@ For each detected tier badge, price check rereads the corresponding modifier and
 Ctrl+D fills **Item type** from the scanned base. To compare all idols, keep **Idol** and choose **Any base**. You can still change either filter.
 
 ![Item type prefilled for a scanned idol](idol-slot.png)
+
+![Exact unique search for Shadowsilk Wraps after a clipped tooltip scan](shadowsilk-scan.png)

@@ -81,6 +81,21 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(item["uid"], "wyrmblade_of_the_black_oath")
         self.assertEqual(item["base"], "greatsword_6")
 
+    def test_clipped_unique_header_requires_matching_base(self):
+        rows = [
+            dict(x=[301], y=[342], text="hadowsilk Wraps"),
+            dict(x=[301], y=[367], text="nique Hunter Gloves - Tier"),
+        ]
+        self.assertEqual(self.scan(rows, (580, 360)).kwargs["uid"], "shadowsilk_wraps")
+        self.assertEqual(
+            self.scan(
+                rows + [dict(x=[301], y=[387], text="PRIMAL")], (580, 360)
+            ).kwargs["uid"],
+            "shadowsilk_wraps_primal",
+        )
+        rows[1]["text"] = "nique Runed Circlet - Tier"
+        self.assertEqual(self.scan(rows, (580, 360)).args, ("unreadable",))
+
     def test_three_line_title(self):
         rows = ["Wyrmblade", "of the Black", "Oath", "Unique Oathkeeper Blade"]
         lines = [dict(x=[60], y=[25 + 33 * i], text=t) for i, t in enumerate(rows)]
