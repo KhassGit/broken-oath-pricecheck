@@ -92,7 +92,10 @@
       "unlock": "Known when the Forge opens",
       "v2cost": null,
       "v2rl": 1,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": ["life_large", "life"],
+      "grade": 1
     },
     {
       "id": "forge_unmake",
@@ -104,7 +107,10 @@
       "unlock": "Known when the Forge opens",
       "v2cost": null,
       "v2rl": 1,
-      "secret": false
+      "secret": false,
+      "kind": "RemoveCrafted",
+      "affixes": [],
+      "grade": 2
     },
     {
       "id": "forge_str",
@@ -119,7 +125,10 @@
       "unlock": "Forge Tablet, found in Myrh Forest",
       "v2cost": ["ember", 2, "", 0],
       "v2rl": 1,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": ["str_flat"],
+      "grade": 1
     },
     {
       "id": "forge_dex",
@@ -134,7 +143,10 @@
       "unlock": "Forge Tablet, found in Myrh Forest",
       "v2cost": ["ember", 2, "", 0],
       "v2rl": 1,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": ["dex_flat"],
+      "grade": 1
     },
     {
       "id": "forge_int",
@@ -149,7 +161,10 @@
       "unlock": "Forge Tablet, found in Myrh Forest",
       "v2cost": ["ember", 2, "", 0],
       "v2rl": 1,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": ["int_flat"],
+      "grade": 1
     },
     {
       "id": "forge_regen",
@@ -164,7 +179,10 @@
       "unlock": "Forge Tablet, found in Myrh Forest",
       "v2cost": ["ember", 3, "", 0],
       "v2rl": 1,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": ["life_regen"],
+      "grade": 1
     },
     {
       "id": "forge_phys",
@@ -179,7 +197,10 @@
       "unlock": "Forge Tablet, found in Myrh Forest",
       "v2cost": null,
       "v2rl": 20,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": ["phys_added_local", "attack_added_phys"],
+      "grade": 2
     },
     {
       "id": "forge_speed",
@@ -194,7 +215,16 @@
       "unlock": "Forge Tablet, found in Myrh Forest",
       "v2cost": null,
       "v2rl": 20,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": [
+        "attack_speed_local",
+        "cast_speed",
+        "attack_speed",
+        "cast_speed_jewel",
+        "cast_speed_2h"
+      ],
+      "grade": 2
     },
     {
       "id": "forge_fire_res",
@@ -209,7 +239,10 @@
       "unlock": "Forge Tablet, found in the Desolated Plains",
       "v2cost": ["ember", 2, "", 0],
       "v2rl": 1,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": ["fire_res"],
+      "grade": 1
     },
     {
       "id": "forge_fire_damage",
@@ -224,7 +257,10 @@
       "unlock": "Forge Tablet, found in the Desolated Plains",
       "v2cost": null,
       "v2rl": 20,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": ["fire_added_local", "fire_spell_added", "fire_dmg_inc", "fire_spell_added_2h"],
+      "grade": 2
     },
     {
       "id": "forge_crit",
@@ -239,7 +275,10 @@
       "unlock": "Forge Tablet, found in the Desolated Plains",
       "v2cost": null,
       "v2rl": 40,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": ["crit_local", "crit_global"],
+      "grade": 2
     },
     {
       "id": "forge_move",
@@ -254,7 +293,10 @@
       "unlock": "Forge Tablet, found in the Desolated Plains",
       "v2cost": ["ember", 6, "", 0],
       "v2rl": 1,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": ["move_speed"],
+      "grade": 2
     },
     {
       "id": "forge_cold_res",
@@ -269,7 +311,10 @@
       "unlock": "Forge Tablet, found in the Harmoniyan Lands",
       "v2cost": ["ember", 2, "", 0],
       "v2rl": 1,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": ["cold_res"],
+      "grade": 1
     },
     {
       "id": "forge_defence",
@@ -284,7 +329,18 @@
       "unlock": "Forge Tablet, found in the Harmoniyan Lands",
       "v2cost": ["ember", 3, "", 0],
       "v2rl": 1,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": [
+        "armour_local",
+        "evasion_local",
+        "es_local",
+        "armour_local_small",
+        "evasion_local_small",
+        "es_local_small",
+        "es_global"
+      ],
+      "grade": 1
     },
     {
       "id": "forge_es",
@@ -299,7 +355,10 @@
       "unlock": "Forge Tablet, found in the Harmoniyan Lands",
       "v2cost": ["ember", 3, "", 0],
       "v2rl": 1,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": ["es_local", "es_local_small", "es_global"],
+      "grade": 1
     },
     {
       "id": "forge_cold_damage",
@@ -314,7 +373,10 @@
       "unlock": "Forge Tablet, found in the Harmoniyan Lands",
       "v2cost": null,
       "v2rl": 20,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": ["cold_added_local", "cold_spell_added", "cold_dmg_inc", "cold_spell_added_2h"],
+      "grade": 2
     },
     {
       "id": "forge_reroll",
@@ -329,7 +391,10 @@
       "unlock": "Forge Tablet, found in the Harmoniyan Lands",
       "v2cost": null,
       "v2rl": 40,
-      "secret": false
+      "secret": false,
+      "kind": "RerollValues",
+      "affixes": [],
+      "grade": 2
     },
     {
       "id": "forge_poison_res",
@@ -344,7 +409,10 @@
       "unlock": "Forge Tablet, found in the Massadian Fire Lands",
       "v2cost": ["ember", 2, "", 0],
       "v2rl": 1,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": ["poison_res"],
+      "grade": 1
     },
     {
       "id": "forge_spell",
@@ -359,7 +427,10 @@
       "unlock": "Forge Tablet, found in the Massadian Fire Lands",
       "v2cost": null,
       "v2rl": 20,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": ["spell_inc", "spell_inc_2h"],
+      "grade": 2
     },
     {
       "id": "forge_leech",
@@ -374,7 +445,10 @@
       "unlock": "Forge Tablet, found in the Massadian Fire Lands",
       "v2cost": null,
       "v2rl": 20,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": ["life_leech", "life_on_kill", "ring_life_leech", "ring_life_on_kill"],
+      "grade": 2
     },
     {
       "id": "forge_defence_inc",
@@ -389,7 +463,10 @@
       "unlock": "Forge Tablet, found in the Massadian Fire Lands",
       "v2cost": null,
       "v2rl": 20,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": ["defence_inc"],
+      "grade": 2
     },
     {
       "id": "forge_minion",
@@ -404,7 +481,10 @@
       "unlock": "Forge Tablet, found in the Massadian Fire Lands",
       "v2cost": null,
       "v2rl": 20,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": ["minion_dmg", "minion_dmg_2h", "minion_life", "minion_speed"],
+      "grade": 2
     },
     {
       "id": "forge_lightning_res",
@@ -419,7 +499,10 @@
       "unlock": "Forge Tablet, found in the Kabarian Swamp",
       "v2cost": ["ember", 2, "", 0],
       "v2rl": 1,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": ["lightning_res"],
+      "grade": 1
     },
     {
       "id": "forge_mana_regen",
@@ -434,7 +517,10 @@
       "unlock": "Forge Tablet, found in the Kabarian Swamp",
       "v2cost": null,
       "v2rl": 20,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": ["mana_regen", "mana_on_kill"],
+      "grade": 1
     },
     {
       "id": "forge_lightning_damage",
@@ -449,7 +535,15 @@
       "unlock": "Forge Tablet, found in the Kabarian Swamp",
       "v2cost": null,
       "v2rl": 20,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": [
+        "lightning_added_local",
+        "lightning_spell_added",
+        "lightning_dmg_inc",
+        "lightning_spell_added_2h"
+      ],
+      "grade": 2
     },
     {
       "id": "forge_mana",
@@ -461,7 +555,10 @@
       "unlock": "Edda teaches it at Forge level 2",
       "v2cost": null,
       "v2rl": 1,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": ["mana"],
+      "grade": 1
     },
     {
       "id": "forge_imbue",
@@ -473,7 +570,10 @@
       "unlock": "Edda teaches it at Forge level 2",
       "v2cost": null,
       "v2rl": 10,
-      "secret": false
+      "secret": false,
+      "kind": "Imbue",
+      "affixes": [],
+      "grade": 1
     },
     {
       "id": "forge_reforge",
@@ -485,7 +585,10 @@
       "unlock": "Edda teaches it at Forge level 3",
       "v2cost": null,
       "v2rl": 20,
-      "secret": false
+      "secret": false,
+      "kind": "Reforge",
+      "affixes": [],
+      "grade": 2
     },
     {
       "id": "forge_ascend",
@@ -497,7 +600,10 @@
       "unlock": "Edda teaches it at Forge level 3",
       "v2cost": null,
       "v2rl": 20,
-      "secret": false
+      "secret": false,
+      "kind": "Ascend",
+      "affixes": [],
+      "grade": 2
     },
     {
       "id": "forge_keep_prefixes",
@@ -509,7 +615,10 @@
       "unlock": "Edda teaches it at Forge level 4",
       "v2cost": null,
       "v2rl": 40,
-      "secret": false
+      "secret": false,
+      "kind": "KeepPrefixes",
+      "affixes": [],
+      "grade": 2
     },
     {
       "id": "forge_keep_suffixes",
@@ -521,7 +630,10 @@
       "unlock": "Edda teaches it at Forge level 4",
       "v2cost": null,
       "v2rl": 40,
-      "secret": false
+      "secret": false,
+      "kind": "KeepSuffixes",
+      "affixes": [],
+      "grade": 2
     },
     {
       "id": "forge_temper",
@@ -533,7 +645,10 @@
       "unlock": "Forge Tablet, from a Guardian",
       "v2cost": null,
       "v2rl": 80,
-      "secret": false
+      "secret": false,
+      "kind": "Temper",
+      "affixes": [],
+      "grade": 3
     },
     {
       "id": "forge_all_res",
@@ -545,7 +660,10 @@
       "unlock": "Forge Tablet, from a Guardian",
       "v2cost": null,
       "v2rl": 80,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": ["all_res"],
+      "grade": 3
     },
     {
       "id": "forge_crit_multi",
@@ -557,7 +675,10 @@
       "unlock": "Forge Tablet, from a Guardian",
       "v2cost": null,
       "v2rl": 80,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": ["crit_multi"],
+      "grade": 3
     },
     {
       "id": "forge_area",
@@ -569,7 +690,10 @@
       "unlock": "Forge Tablet, from a Guardian",
       "v2cost": null,
       "v2rl": 80,
-      "secret": false
+      "secret": false,
+      "kind": "AddAffix",
+      "affixes": ["area"],
+      "grade": 3
     },
     {
       "id": "forge_bow_gems",
@@ -581,7 +705,10 @@
       "unlock": "Forge Tablet, from a Guardian",
       "v2cost": null,
       "v2rl": null,
-      "secret": true
+      "secret": true,
+      "kind": "AddAffix",
+      "affixes": ["skill_level_bow"],
+      "grade": 3
     },
     {
       "id": "forge_unique",
@@ -593,7 +720,10 @@
       "unlock": "Forge Tablet, from a Guardian",
       "v2cost": null,
       "v2rl": 80,
-      "secret": false
+      "secret": false,
+      "kind": "RerollUnique",
+      "affixes": [],
+      "grade": 3
     },
     {
       "id": "forge_hone",
@@ -605,7 +735,10 @@
       "unlock": "Known when the Forge opens",
       "v2cost": null,
       "v2rl": 1,
-      "secret": false
+      "secret": false,
+      "kind": "RerollMod",
+      "affixes": [],
+      "grade": 1
     },
     {
       "id": "forge_recast",
@@ -617,7 +750,10 @@
       "unlock": "Edda teaches it at Forge level 2",
       "v2cost": null,
       "v2rl": 5,
-      "secret": false
+      "secret": false,
+      "kind": "ReplaceMod",
+      "affixes": [],
+      "grade": 2
     },
     {
       "id": "forge_quench",
@@ -629,7 +765,10 @@
       "unlock": "Edda teaches it at Forge level 3",
       "v2cost": null,
       "v2rl": 60,
-      "secret": false
+      "secret": false,
+      "kind": "RerollTiers",
+      "affixes": [],
+      "grade": 3
     },
     {
       "id": "forge_chisel",
@@ -641,7 +780,10 @@
       "unlock": "Known when the Forge opens",
       "v2cost": null,
       "v2rl": 1,
-      "secret": false
+      "secret": false,
+      "kind": "RemoveMod",
+      "affixes": [],
+      "grade": 2
     },
     {
       "id": "forge_anneal",
@@ -653,7 +795,10 @@
       "unlock": "Edda teaches it at Forge level 2",
       "v2cost": null,
       "v2rl": 40,
-      "secret": false
+      "secret": false,
+      "kind": "UpgradeMod",
+      "affixes": [],
+      "grade": 3
     },
     {
       "id": "forge_echo_add",
@@ -665,7 +810,10 @@
       "unlock": "Known when the Forge opens",
       "v2cost": null,
       "v2rl": null,
-      "secret": false
+      "secret": false,
+      "kind": "EchoAdd",
+      "affixes": [],
+      "grade": 1
     },
     {
       "id": "forge_echo_temper",
@@ -677,7 +825,10 @@
       "unlock": "Known when the Forge opens",
       "v2cost": null,
       "v2rl": null,
-      "secret": false
+      "secret": false,
+      "kind": "EchoUpgrade",
+      "affixes": [],
+      "grade": 1
     },
     {
       "id": "forge_echo_reroll",
@@ -689,7 +840,10 @@
       "unlock": "Known when the Forge opens",
       "v2cost": null,
       "v2rl": null,
-      "secret": false
+      "secret": false,
+      "kind": "EchoReroll",
+      "affixes": [],
+      "grade": 1
     },
     {
       "id": "forge_echo_remove",
@@ -701,7 +855,10 @@
       "unlock": "Known when the Forge opens",
       "v2cost": null,
       "v2rl": null,
-      "secret": false
+      "secret": false,
+      "kind": "EchoRemove",
+      "affixes": [],
+      "grade": 2
     },
     {
       "id": "forge_socket",
@@ -713,7 +870,10 @@
       "unlock": "Known when the Forge opens",
       "v2cost": null,
       "v2rl": 1,
-      "secret": false
+      "secret": false,
+      "kind": "AddSocket",
+      "affixes": [],
+      "grade": 2
     },
     {
       "id": "forge_sky_temper",
@@ -725,7 +885,10 @@
       "unlock": "Learnt with your first Core Ember (a Core Rupture's Lord)",
       "v2cost": null,
       "v2rl": 100,
-      "secret": false
+      "secret": false,
+      "kind": "Temper",
+      "affixes": [],
+      "grade": 4
     },
     {
       "id": "forge_sky_anneal",
@@ -737,7 +900,10 @@
       "unlock": "Learnt with your first Core Ember (a Core Rupture's Lord)",
       "v2cost": null,
       "v2rl": 100,
-      "secret": false
+      "secret": false,
+      "kind": "UpgradeMod",
+      "affixes": [],
+      "grade": 4
     },
     {
       "id": "forge_hone_glyph",
@@ -749,7 +915,10 @@
       "unlock": "Known when the Forge opens",
       "v2cost": null,
       "v2rl": 40,
-      "secret": false
+      "secret": false,
+      "kind": "Hone",
+      "affixes": [],
+      "grade": 2
     },
     {
       "id": "forge_hone_steel",
@@ -761,7 +930,10 @@
       "unlock": "Known when the Forge opens",
       "v2cost": null,
       "v2rl": 60,
-      "secret": false
+      "secret": false,
+      "kind": "Hone",
+      "affixes": [],
+      "grade": 3
     },
     {
       "id": "forge_hone_ember",
@@ -773,7 +945,10 @@
       "unlock": "Learnt with your first Core Ember (a Core Rupture's Lord)",
       "v2cost": null,
       "v2rl": 100,
-      "secret": false
+      "secret": false,
+      "kind": "Hone",
+      "affixes": [],
+      "grade": 4
     },
     {
       "id": "forge_quality81_whet",
@@ -785,7 +960,10 @@
       "unlock": "Known when the Forge opens",
       "v2cost": null,
       "v2rl": 1,
-      "secret": false
+      "secret": false,
+      "kind": "Hone",
+      "affixes": [],
+      "grade": 1
     },
     {
       "id": "forge_quality81_rivet",
@@ -797,7 +975,10 @@
       "unlock": "Known when the Forge opens",
       "v2cost": null,
       "v2rl": 1,
-      "secret": false
+      "secret": false,
+      "kind": "Hone",
+      "affixes": [],
+      "grade": 1
     },
     {
       "id": "forge_gloom_anneal",
@@ -809,7 +990,10 @@
       "unlock": "Known when the Forge opens",
       "v2cost": null,
       "v2rl": 100,
-      "secret": false
+      "secret": false,
+      "kind": "UpgradeMod",
+      "affixes": [],
+      "grade": 3
     },
     {
       "id": "forge_unswear",
@@ -821,7 +1005,10 @@
       "unlock": "Known when the Forge opens",
       "v2cost": null,
       "v2rl": 40,
-      "secret": false
+      "secret": false,
+      "kind": "Unswear",
+      "affixes": [],
+      "grade": 3
     },
     {
       "id": "forge_heart",
@@ -833,7 +1020,10 @@
       "unlock": "Known when the Forge opens",
       "v2cost": null,
       "v2rl": 40,
-      "secret": false
+      "secret": false,
+      "kind": "Forgeheart",
+      "affixes": [],
+      "grade": 3
     },
     {
       "id": "forge_oathshard",
@@ -845,7 +1035,10 @@
       "unlock": "Known when the Forge opens",
       "v2cost": null,
       "v2rl": null,
-      "secret": false
+      "secret": false,
+      "kind": "Oathshard",
+      "affixes": [],
+      "grade": 3
     },
     {
       "id": "forge_rivenstone",
@@ -857,7 +1050,10 @@
       "unlock": "Known when the Forge opens",
       "v2cost": null,
       "v2rl": null,
-      "secret": false
+      "secret": false,
+      "kind": "UpgradeMod",
+      "affixes": [],
+      "grade": 3
     },
     {
       "id": "forge_runehold",
@@ -869,7 +1065,10 @@
       "unlock": "Known when the Forge opens",
       "v2cost": null,
       "v2rl": null,
-      "secret": false
+      "secret": false,
+      "kind": "RuneHold",
+      "affixes": [],
+      "grade": 3
     },
     {
       "id": "forge_oathbind",
@@ -881,7 +1080,10 @@
       "unlock": "Known when the Forge opens",
       "v2cost": null,
       "v2rl": null,
-      "secret": false
+      "secret": false,
+      "kind": "Bind",
+      "affixes": [],
+      "grade": 3
     },
     {
       "id": "forge_rivenbind",
@@ -896,7 +1098,10 @@
       "unlock": "Known when the Forge opens",
       "v2cost": null,
       "v2rl": null,
-      "secret": false
+      "secret": false,
+      "kind": "Bind",
+      "affixes": [],
+      "grade": 3
     },
     {
       "id": "forge_redforge",
@@ -911,7 +1116,10 @@
       "unlock": "Known when the Forge opens",
       "v2cost": null,
       "v2rl": null,
-      "secret": false
+      "secret": false,
+      "kind": "Bind",
+      "affixes": [],
+      "grade": 3
     },
     {
       "id": "forge_gloom_gems",
@@ -923,7 +1131,10 @@
       "unlock": "Known when the Forge opens",
       "v2cost": null,
       "v2rl": null,
-      "secret": true
+      "secret": true,
+      "kind": "AddAffix",
+      "affixes": ["skill_level", "skill_level_2h"],
+      "grade": 3
     },
     {
       "id": "forge_gloom_rot",
@@ -935,7 +1146,10 @@
       "unlock": "Known when the Forge opens",
       "v2cost": null,
       "v2rl": null,
-      "secret": true
+      "secret": true,
+      "kind": "AddAffix",
+      "affixes": ["dot_multi"],
+      "grade": 3
     },
     {
       "id": "forge_gloom_ward",
@@ -947,7 +1161,10 @@
       "unlock": "Known when the Forge opens",
       "v2cost": null,
       "v2rl": null,
-      "secret": true
+      "secret": true,
+      "kind": "AddAffix",
+      "affixes": ["phys_as_elem"],
+      "grade": 3
     },
     {
       "id": "forge_gloom_wick",
@@ -959,7 +1176,10 @@
       "unlock": "Known when the Forge opens",
       "v2cost": null,
       "v2rl": null,
-      "secret": true
+      "secret": true,
+      "kind": "AddAffix",
+      "affixes": ["cooldown_recovery"],
+      "grade": 3
     }
   ]
 }

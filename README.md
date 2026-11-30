@@ -17,7 +17,7 @@ Price check and ladder valuations use posted currency exchange offers from the c
 | Guide | What you can do |
 | --- | --- |
 | [Price check and item search](docs/item-search.md) | Recognize wrapped names and bases from the hovered tooltip, identify Primal variants in price checks and individual listings, compare wrapped red Riven T0 rolls on hybrid bases, attack-damage ranges and rune rolls, read visible tier badges, filter by tier or open affixes, and save a search. |
-| [Crafting library](docs/idol-crafting.md) | Simulate a Restring → Family Infusing → Awakening idol craft with tier odds, configure a donor for a selected unique and estimate crafting outcomes, open crafting recipes from Market currency tooltips, switch between the Forge simulator, Cube simulator and linked crafting database, or search by recipe name and material. |
+| [Crafting library](docs/idol-crafting.md) | Simulate a Restring → Family Infusing → Awakening idol craft with tier odds, configure a donor for a selected unique and estimate crafting outcomes, open crafting recipes from Market currency tooltips, carry a custom item between Forge and Cube recipes, track materials and remaining Forge Potential, or search by recipe name and material. |
 | [Market and currencies](docs/market.md) | Find uniques by modifier, check drop sources, inspect listings and compare currency prices and trends. |
 | [Ladder and build valuations](docs/ladder.md) | Find builds by skill or gear, sort by Sim DPS and compare equipment with priced listings. |
 

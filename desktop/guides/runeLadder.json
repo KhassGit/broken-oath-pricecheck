@@ -1,0 +1,212 @@
+[
+  {
+    "name": "Fe",
+    "tier": 1,
+    "next": "Ur",
+    "index": 1
+  },
+  {
+    "name": "Ur",
+    "tier": 1,
+    "next": "Thurs",
+    "index": 2
+  },
+  {
+    "name": "Thurs",
+    "tier": 1,
+    "next": "As",
+    "index": 3
+  },
+  {
+    "name": "As",
+    "tier": 1,
+    "next": "Reid",
+    "index": 4
+  },
+  {
+    "name": "Reid",
+    "tier": 1,
+    "next": "Kaun",
+    "index": 5
+  },
+  {
+    "name": "Kaun",
+    "tier": 1,
+    "next": "Hagal",
+    "index": 6
+  },
+  {
+    "name": "Hagal",
+    "tier": 2,
+    "next": "Naud",
+    "index": 7
+  },
+  {
+    "name": "Naud",
+    "tier": 2,
+    "next": "Isa",
+    "index": 8
+  },
+  {
+    "name": "Isa",
+    "tier": 2,
+    "next": "Ar",
+    "index": 9
+  },
+  {
+    "name": "Ar",
+    "tier": 2,
+    "next": "Sol",
+    "index": 10
+  },
+  {
+    "name": "Sol",
+    "tier": 2,
+    "next": "Tyr",
+    "index": 11
+  },
+  {
+    "name": "Tyr",
+    "tier": 2,
+    "next": "Bjarkan",
+    "index": 12
+  },
+  {
+    "name": "Bjarkan",
+    "tier": 3,
+    "next": "Madr",
+    "index": 13
+  },
+  {
+    "name": "Madr",
+    "tier": 3,
+    "next": "Logr",
+    "index": 14
+  },
+  {
+    "name": "Logr",
+    "tier": 3,
+    "next": "Yr",
+    "index": 15
+  },
+  {
+    "name": "Yr",
+    "tier": 3,
+    "next": "Wunjo",
+    "index": 16
+  },
+  {
+    "name": "Wunjo",
+    "tier": 3,
+    "next": "Ehwaz",
+    "index": 17
+  },
+  {
+    "name": "Ehwaz",
+    "tier": 4,
+    "next": "Othala",
+    "index": 18
+  },
+  {
+    "name": "Othala",
+    "tier": 4,
+    "next": "Dagaz",
+    "index": 19
+  },
+  {
+    "name": "Dagaz",
+    "tier": 4,
+    "next": null,
+    "index": 20
+  },
+  {
+    "name": "Gebo",
+    "tier": 5,
+    "next": null,
+    "index": 21
+  },
+  {
+    "name": "Perthro",
+    "tier": 5,
+    "next": null,
+    "index": 22
+  },
+  {
+    "name": "Algiz",
+    "tier": 5,
+    "next": null,
+    "index": 23
+  },
+  {
+    "name": "Ingwaz",
+    "tier": 5,
+    "next": null,
+    "index": 24
+  },
+  {
+    "name": "Jera",
+    "tier": 6,
+    "next": null,
+    "index": 25
+  },
+  {
+    "name": "Eihwaz",
+    "tier": 6,
+    "next": null,
+    "index": 26
+  },
+  {
+    "name": "Ior",
+    "tier": 6,
+    "next": null,
+    "index": 27
+  },
+  {
+    "name": "Ear",
+    "tier": 6,
+    "next": null,
+    "index": 28
+  },
+  {
+    "name": "Cweorth",
+    "tier": 6,
+    "next": null,
+    "index": 29
+  },
+  {
+    "name": "Calc",
+    "tier": 6,
+    "next": null,
+    "index": 30
+  },
+  {
+    "name": "Stan",
+    "tier": 6,
+    "next": null,
+    "index": 31
+  },
+  {
+    "name": "Gar",
+    "tier": 6,
+    "next": null,
+    "index": 32
+  },
+  {
+    "name": "Ac",
+    "tier": 6,
+    "next": null,
+    "index": 33
+  },
+  {
+    "name": "Aesc",
+    "tier": 6,
+    "next": null,
+    "index": 34
+  },
+  {
+    "name": "Nyd",
+    "tier": 6,
+    "next": null,
+    "index": 35
+  }
+]

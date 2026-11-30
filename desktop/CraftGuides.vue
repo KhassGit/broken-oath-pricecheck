@@ -5,7 +5,9 @@ import { categories, groups, findGuides, translate } from './guides/catalog.mjs'
 import {
   database,
   forgeLabs,
-  cubeLabs,
+  cubeWorkshops,
+  sessionRecipes,
+  materialRecipes,
   currenciesFor,
   recordFor,
   cubeRecords,
@@ -13,8 +15,10 @@ import {
 import ForgeReference from './guides/ForgeReference.vue';
 import GuideArticle from './guides/GuideArticle.vue';
 import CraftKeywords from './guides/CraftKeywords.vue';
-import ForgeLab from './guides/ForgeLab.vue';
+import MaterialSession from './guides/MaterialSession.vue';
+import CraftSession from './guides/CraftSession.vue';
 import IdolSimulator from './guides/IdolSimulator.vue';
+import SigilSession from './guides/SigilSession.vue';
 import PracticeCube from './guides/PracticeCube.vue';
 const props = defineProps({ initialGuide: Object });
 const mode = ref('database');
@@ -24,7 +28,7 @@ const modes = {
   cube: 'Cube simulator|Симулятор куба|魔方模拟器|큐브 시뮬레이터',
 };
 const guides = computed(() =>
-  mode.value === 'database' ? database : mode.value === 'forge' ? forgeLabs : cubeLabs,
+  mode.value === 'database' ? database : mode.value === 'forge' ? forgeLabs : cubeWorkshops,
 );
 const sections = computed(() =>
   Object.entries(categories).filter(([id]) => guides.value.some((g) => g.category === id)),
@@ -58,7 +62,7 @@ function switchMode(next, entry = null) {
 const labEntry = computed(() =>
   article.value?.category === 'forge'
     ? forgeLabs.find((g) => g.id === article.value.id)
-    : article.value?.lab,
+    : cubeWorkshops.find((g) => g.recipe === article.value?.recipe),
 );
 function openRecord(g) {
   switchMode('database', recordFor(g));
@@ -135,9 +139,21 @@ watch([article, category, group, query], () => {
         ><button v-if="mode !== 'database'" class="back" @click="openRecord(article)">
           {{ msg('Database entry|Карточка в базе|资料|데이터베이스 항목') }} ›
         </button>
-        <ForgeLab v-if="mode === 'forge'" :guide="article" :key="article.id" />
+        <CraftSession v-if="mode === 'forge'" :guide="article" :recipes="sessionRecipes" />
         <template v-else-if="mode === 'cube'"
-          ><IdolSimulator v-if="article.recipe === 'Restring'" /><PracticeCube
+          ><SigilSession
+            v-if="['SigilBind', 'OathBind'].includes(article.op)"
+            :guide="article" /><MaterialSession
+            v-if="materialRecipes.some((r) => r.recipe === article.recipe)"
+            :guide="materialRecipes.find((r) => r.recipe === article.recipe)"
+            :recipes="materialRecipes" /><CraftSession
+            v-if="sessionRecipes.some((r) => r.category === 'cube' && r.recipe === article.recipe)"
+            :guide="
+              sessionRecipes.find((r) => r.category === 'cube' && r.recipe === article.recipe)
+            "
+            :recipes="sessionRecipes" /><IdolSimulator
+            v-if="article.recipe === 'Restring'" /><PracticeCube
+            v-if="article.category !== 'cube'"
             :key="article.recipe"
             :guide="article"
         /></template>
