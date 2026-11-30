@@ -99,3 +99,5 @@ Hover the rune and press **Ctrl+D**. The title shows its rolled name. Select the
 Hover the stash item and press **Ctrl+D**. The overlay ignores the equipped comparison cards. **Exact unique** prices the displayed **Primal** or **Non-Primal** variant separately. The item picker also labels the variants for manual searches.
 
 ![Exact Primal unique price check](primal-price-check.png)
+
+Primal listings carry a **Primal** badge beside the asking price and in the item tooltip. Each badge uses the listed item's variant, including in searches across bases.

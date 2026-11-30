@@ -1,10 +1,10 @@
 <script setup>
-import { ref, shallowRef, onBeforeUnmount } from 'vue';
+import { computed, ref, shallowRef, onBeforeUnmount } from 'vue';
 import { itemIcon, coinIcon, coinName } from '../marketArt';
 import SearchChoice from '../SearchChoice.vue';
 import PriceEquivalent from '../PriceEquivalent.vue';
 import { locale, t } from '../locale';
-defineProps({
+const props = defineProps({
   display: Array,
   selectedCount: Number,
   coins: Array,
@@ -14,6 +14,7 @@ defineProps({
   searchBase: String,
   loading: Boolean,
 });
+const primalIds = computed(() => new Set(props.catalog.primalUniques));
 const currency = defineModel('currency', { type: String });
 defineEmits(['toggleConversions']);
 const section = ref(null);
@@ -137,6 +138,7 @@ function inspectLot(row, event) {
                 }}</b
                 ><span class="currency-name">{{ coinName(c) }}</span></span
               ></template
+            ><span v-if="primalIds.has(r[1])" class="primal-label">Primal</span
             ><PriceEquivalent
               v-if="showConversions"
               :book="catalog.exchange || {}"
@@ -174,7 +176,8 @@ function inspectLot(row, event) {
               lotTip.row[0]
             }}</strong><small
               >{{ t(lotTip.row[2]) }} · {{ catalog.bases[lotTip.row[0]] || lotTip.row[0] }} · ilvl
-              {{ lotTip.card.level }}</small
+              {{ lotTip.card.level
+              }}<span v-if="primalIds.has(lotTip.row[1])" class="primal-label">Primal</span></small
             >
           </div>
         </header>
