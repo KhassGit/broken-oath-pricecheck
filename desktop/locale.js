@@ -220,6 +220,8 @@ API ограничил выдачу. На рынке могут быть дру�
 Другие моды|More modifiers|更多词缀|다른 속성
 Распознаю предмет…|Reading item…|正在识别物品…|아이템 인식 중…
 Проверить GitHub|Check GitHub|检查 GitHub|GitHub 확인
+Обновление готово|Update ready|更新已就绪|업데이트 준비 완료
+Перезапустить сейчас|Restart now|立即重启|지금 재시작
 Проверяю GitHub…|Checking GitHub…|正在检查 GitHub…|GitHub 확인 중…
 актуально|up to date|最新|최신
 Обновление|Updating|正在更新|업데이트

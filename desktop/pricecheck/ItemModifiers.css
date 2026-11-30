@@ -1,8 +1,14 @@
 .rolltier {
   margin-left: auto;
-  color: #e4bd78;
+  color: #a9b5c3;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
+}
+.rolltier[data-tier='T0'] {
+  color: #ff7378;
+}
+.rolltier[data-tier='T1'] {
+  color: #e4bd78;
 }
 .affixside {
   color: #a2b7c2;

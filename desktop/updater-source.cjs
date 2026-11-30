@@ -3,6 +3,7 @@ const { autoUpdater } = require('electron-updater');
 exports.setup = (send, version) => {
   let state;
   let checking = false;
+  let readyVersion;
   let installing = false;
   const report = (message, action = '') => {
     state = { kind: 'update', message, action };
@@ -18,15 +19,14 @@ exports.setup = (send, version) => {
     report('Обновление · ' + Math.floor(progress.percent) + '%'),
   );
   autoUpdater.on('error', () => report('Повторить проверку GitHub', 'check'));
-  autoUpdater.on('update-downloaded', () => {
-    if (installing) return;
-    installing = true;
-    report('Установка и перезапуск…');
-    autoUpdater.quitAndInstall(true, true);
+  autoUpdater.on('update-downloaded', (info) => {
+    readyVersion = info.version;
+    state = { kind: 'update', action: 'install', version: readyVersion };
+    send(state);
   });
 
   async function check() {
-    if (checking || installing) return;
+    if (checking || installing || readyVersion) return;
     checking = true;
     try {
       const result = await autoUpdater.checkForUpdates();
@@ -42,5 +42,10 @@ exports.setup = (send, version) => {
   return (action) => {
     if (action === 'state' && state) send(state);
     if (action === 'check') check();
+    if (action === 'install' && readyVersion && !installing) {
+      installing = true;
+      report('Установка и перезапуск…');
+      autoUpdater.quitAndInstall(true, true);
+    }
   };
 };

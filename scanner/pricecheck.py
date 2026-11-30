@@ -177,6 +177,29 @@ def equipment_candidates(lines, cursor, titles, base_names):
             for name, base in base_names
             if name and (base_text.strip() + " ").startswith(name + " ")
         ]
+        if (
+            not fits
+            and rarity in {"Normal", "Magic", "Rare"}
+            and re.search(r"\bidol\b", header)
+        ):
+            # Idol headers give the shape; the base is in the wrapped item title.
+            title_parts = []
+            previous = y
+            for height, part in reversed(above):
+                if previous - height > 55 or RARITY_HEADER.match(part):
+                    break
+                title_parts.insert(0, part)
+                previous = height
+                if len(title_parts) == 3:
+                    break
+            title = " " + " ".join(title_parts) + " "
+            matches = [
+                (len(n), b)
+                for n, b in base_names
+                if b.startswith("idol_") and " " + n + " " in title
+            ]
+            if len(matches) == 1:
+                fits = matches
         if not fits:
             continue
         base = max(fits)[1]
@@ -359,6 +382,58 @@ def compact_riven_lines(image, left, top, stop):
     return recovered
 
 
+@lru_cache(maxsize=1)
+def riven_bounds():
+    bounds = collections.defaultdict(list)
+    for mid, affix in AFFIX_DEFS.items():
+        if mid.startswith("riven95_"):
+            for tier in affix.get("Tiers", []):
+                if "Min" in tier and "Max" in tier:
+                    bounds[label("", mid)].append((tier["Min"], tier["Max"]))
+    return bounds
+
+
+def recover_badged_rolls(image, left, stop, tier_marks, explicit):
+    """Read the badge row independently when the main pass missed its T0 roll."""
+    for y in sorted({round(y) for y, tier in tier_marks if tier == "0"}):
+        nearby = [line for line in explicit if re.search(r"\bT0\b", line)]
+        if len(nearby) == 1 and sum(t == "0" for _, t in tier_marks) == 1:
+            known = detected_rolls(nearby, riven_templates())
+            if any(
+                any(
+                    lo <= float(values[0]) <= hi
+                    for lo, hi in riven_bounds().get(name, [])
+                )
+                for name, values in known.items()
+            ):
+                continue
+        x = max(0, int(left) - 2)
+        bottom = min(
+            int(stop),
+            y + 44,
+            *([round(h) - 3 for h, _ in tier_marks if h > y + 9] or [image.height]),
+        )
+        if bottom <= y - 4:
+            continue
+        tile = image.crop((x, max(0, y - 4), min(image.width, x + 395), bottom))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "badge-row.png"
+            tile.resize((tile.width * 3, tile.height * 3)).getchannel("R").point(
+                lambda v: 255 if v > 155 else 0
+            ).save(path)
+            words = [
+                r["text"] for r in reading_order(recognize(path)) if pos(r["x"]) < 170
+            ]
+        phrase = re.sub(r"\bT[0O]\b", "", " ".join(words))
+        confirmed = detected_rolls([phrase], riven_templates())
+        if confirmed and all(
+            not riven_bounds().get(name)
+            or any(lo <= float(values[0]) <= hi for lo, hi in riven_bounds()[name])
+            for name, values in confirmed.items()
+        ):
+            explicit.insert(0, phrase + " T0")
+
+
 def item_lines(lines, index, image=None, base="", body_left=None):
     anchor = lines[index]
     left, top = pos(anchor["x"]), pos(anchor["y"])
@@ -501,11 +576,19 @@ def item_lines(lines, index, image=None, base="", body_left=None):
         (implicit if blue else explicit).append(text)
     if image is not None:
         marks = {}
-        detected_rolls(explicit, riven_templates(), marks)
+        primary = detected_rolls(explicit, riven_templates(), marks)
         for text in compact_riven_lines(image, left, top, stop):
             labels = detected_rolls([text], riven_templates())
-            if any(marks.get(label, [""])[0] != "T0" for label in labels):
+            if any(
+                marks.get(label, [""])[0] != "T0"
+                or (
+                    len(primary[label][0]) > len(values[0])
+                    and primary[label][0].endswith(values[0])
+                )
+                for label, values in labels.items()
+            ):
                 explicit.insert(0, text)
+        recover_badged_rolls(image, left, stop, tier_marks, explicit)
     return explicit, implicit
 
 
@@ -562,7 +645,9 @@ def detected_rolls(lines, available, tiers=None):
     length = 0
     for raw in lines:
         line = re.split(r"\bT[0-9]\b|\[", raw, 1)[0]
-        line = fold_ocr(line).lower().replace("+", "")
+        line = fold_ocr(line).lower().replace("+", " ")
+        line = re.sub(r"\bi\s+ncreased\b", "increased", line)
+        line = re.sub(r"\bdarnage\b", "damage", line)
         line = re.sub(r"(?<!\d)[.,]|[.,](?!\d)", " ", line)
         line = re.sub(r"[^a-z0-9., -]", " ", line).strip()
         offsets.append(length)
@@ -591,6 +676,8 @@ def detected_rolls(lines, available, tiers=None):
                 )
             elif tokens[-1] == "damage":
                 pattern += r"(?!\s+to\s+attacks\b)"
+        if name.startswith("+X Afterimages on Melee Attacks"):
+            pattern = r"\b" + numbers + r"\s+afterimages?\s+on\s+melee\s+attacks\b"
         matched = re.search(pattern, text)
         if matched:
             if tiers is not None:

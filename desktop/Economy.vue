@@ -1,4 +1,5 @@
 <script setup>
+import UpdateBanner from './UpdateBanner.vue';
 import uniqueDrops from './uniqueDrops.json';
 import SearchChoice from './SearchChoice.vue';
 import { inSilver } from './exchange';
@@ -10,6 +11,7 @@ import CraftGuides from './CraftGuides.vue';
 import Ladder from './Ladder.vue';
 import Settings from './Settings.vue';
 import { itemIcon, coinIcon, coinName, currencyList } from './marketArt';
+const readyVersion = ref('');
 const hover = ref(null),
   tab = ref('market'),
   worn = ref(''),
@@ -316,6 +318,7 @@ async function load() {
 }
 onMounted(() => {
   window.oath.listen((d) => {
+    if (d.kind === 'update') readyVersion.value = d.action === 'install' ? d.version : '';
     if (d.kind === 'section') {
       if (d.section === 'ladder') goLadder();
       else {
@@ -354,7 +357,7 @@ onMounted(() => {
 });
 </script>
 <template>
-  <main class="economy">
+  <main class="economy" :class="{ 'update-ready': readyVersion }">
     <header>
       <img title="Oath Pricecheck" src="/tray.png" alt="" />Oath Pricecheck <b>SC Trade</b
       ><button class="tab" @click="startTrade">⌕ {{ t('Поиск предметов') }}</button
@@ -373,6 +376,7 @@ onMounted(() => {
         {{ t('Гайды по крафту') }}</button
       ><Settings /><button @click="closeMarket" :title="t('Закрыть')">×</button>
     </header>
+    <UpdateBanner v-if="readyVersion" :version="readyVersion" class="market-update" />
     <CraftGuides v-if="tab === 'guides'" /><Ladder
       v-if="tab === 'ladder'"
       :catalog="catalog"
@@ -800,6 +804,12 @@ onMounted(() => {
   </main>
 </template>
 <style scoped>
+.economy.update-ready {
+  grid-template-rows: 40px auto minmax(0, 1fr);
+}
+.market-update {
+  grid-column: 1/-1;
+}
 .economy {
   height: 100vh;
   display: grid;

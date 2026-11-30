@@ -61,7 +61,13 @@ function toggle(m) {
           :text="m.label.replace(/\bX\b/g, '#').replace(/\bY\b/g, String(m.vals[1] ?? 'Y'))"
           :roll="m.vals[0]" /></span
       ><small v-if="m.side" class="affixside">{{ t(m.side) }}</small
-      ><small v-if="m.tier" class="rolltier" :title="m.tier[1]">{{ m.tier[0] }}</small>
+      ><small
+        v-if="m.tier"
+        class="rolltier"
+        :data-tier="m.tier[0].replace(/^≈/, '')"
+        :title="m.tier[1]"
+        >{{ m.tier[0] }}</small
+      >
     </button>
     <div class="ranges" :title="isDamageRange(m.label) ? t('Average hit damage') : undefined">
       <Numeric v-for="(axis, i) in m.axes" :key="i" :filter="axis" name="" />

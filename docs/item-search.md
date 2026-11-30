@@ -119,3 +119,7 @@ On hybrid equipment, a local Riven modifier can name both defences across two li
 ![Ash Hold hybrid Riven modifier](ash-hold.png)
 
 Compact tier badges take priority over estimates. On Ash Hold the game labels **Adds 9 to 15 Physical Damage to Attacks** as **T3**. When a badge cannot be read, the overlay prefixes a roll-based estimate with **≈**.
+
+The tier next to each roll is red for T0, gold for T1 and steel for T2 and below. A downloaded update stays above the item until you choose Restart now or exit the app.
+
+![Oath Heart tier badges and a simulated update-ready notification](update-ready.png)

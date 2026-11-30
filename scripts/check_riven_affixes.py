@@ -92,6 +92,49 @@ def main():
         "X% increased Cast Speed": "T1",
     }.items():
         assert payload["tiers"][name][0] == rank, payload["tiers"]
+    for filename, title in [
+        ("thorn-path.png", "Thorn Path"),
+        ("shade-thane.png", "Shade-thane's Ancestor Idol of the Glacier Hold"),
+    ]:
+        example = fixture.with_name(filename)
+        with Image.open(example) as image:
+            service.scan(example, image, (image.width - 1, image.height // 2))
+        assert payload["title"] == title, payload["title"]
+        if filename == "thorn-path.png":
+            assert payload["rolls"]["+X to Evasion Rating"] == ["161"]
+            assert payload["tiers"]["+X to Evasion Rating"][0] == "T0"
+            assert any(
+                "Movement Speed" in k and v == ["38"]
+                for k, v in payload["rolls"].items()
+            )
+        else:
+            assert payload["base"] == "idol_ancestor"
+            assert any(
+                "Afterimage" in k and v == ["1"] for k, v in payload["rolls"].items()
+            )
+            assert payload["rolls"]["+X% to Cold Resistance"] == ["13"]
+    label = "+X to Evasion Rating"
+    assert pricecheck.detected_rolls(["18+161 to Evasion Rating T0"], [label])[
+        label
+    ] == ["161"]
+    from unittest.mock import patch
+
+    amulet = fixture.with_name("oath-heart.png")
+    original_ocr = pricecheck.recognize
+
+    def drop_fire_line(path):
+        rows = original_ocr(path)
+        if Path(path) == amulet:
+            return [r for r in rows if "increased Fire Damage" not in r["text"]]
+        return rows
+
+    with (
+        patch.object(pricecheck, "recognize", side_effect=drop_fire_line),
+        Image.open(amulet) as image,
+    ):
+        service.scan(amulet, image, (image.width - 1, image.height // 2))
+    assert payload["rolls"]["X% increased Fire Damage"] == ["73"], payload["rolls"]
+    assert payload["tiers"]["X% increased Fire Damage"][0] == "T0"
     from tempfile import TemporaryDirectory
 
     with TemporaryDirectory() as tmp, Image.open(fixture) as image:

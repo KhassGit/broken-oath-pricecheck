@@ -274,9 +274,16 @@ else {
     function send(data) {
       if (!win.isDestroyed()) win.webContents.send('overlay-data', data);
     }
-    const updates = testMode ? () => {} : require('./updater.cjs').setup(send, app.getVersion());
+    const updates = testMode
+      ? () => {}
+      : require('./updater.cjs').setup((data) => {
+          send(data);
+          if (marketWindow && !marketWindow.isDestroyed())
+            marketWindow.webContents.send('overlay-data', data);
+        }, app.getVersion());
     ipcMain.on('overlay-ready', (event) => {
       if (event.sender === marketWindow?.webContents) {
+        updates('state');
         if (latestCatalog) event.sender.send('overlay-data', latestCatalog);
         if (target) event.sender.send('overlay-data', target);
         return;

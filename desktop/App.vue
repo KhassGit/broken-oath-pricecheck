@@ -1,4 +1,5 @@
 <script setup>
+import UpdateBanner from './UpdateBanner.vue';
 import ItemCard from './pricecheck/ItemCard.vue';
 import PriceSummary from './pricecheck/PriceSummary.vue';
 import ListingResults from './pricecheck/ListingResults.vue';
@@ -156,6 +157,7 @@ onMounted(() => {
         ★</button
       ><Settings /><button class="aw-close" :title="t('Закрыть')" @click="windowClose">✕</button>
     </header>
+    <UpdateBanner v-if="updateState.action === 'install'" :version="updateState.version" />
     <SavedSearchPanel
       v-if="favoritesOpen"
       :count="favorites.length"
@@ -404,7 +406,11 @@ onMounted(() => {
         {{ catalog.date?.slice(11, 16) || '…' }} UTC<span v-if="catalog.capped">
           · {{ t('лимит выдачи API') }}</span
         ></span
-      ><button :disabled="!updateState.action" @click="updateApp">
+      ><button
+        v-if="updateState.action !== 'install'"
+        :disabled="!updateState.action"
+        @click="updateApp"
+      >
         {{ message(updateState.message) }}
       </button>
     </footer>

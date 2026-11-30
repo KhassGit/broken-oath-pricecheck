@@ -40,3 +40,6 @@ All original application code, UI adaptations, documentation and packaging were 
 The [idol crafting guide](docs/idol-crafting.md) includes whole-chain odds for Restring, Family Infusing and Awakening.
 Market tooltips show unique drop weights and known Guardian or chase sources.
 Currencies also show the lowest direct gold price per unit when a gold listing is available.
+
+Downloaded updates appear above the item or Market view. Select **Restart now** to install immediately, or exit the app to install later.
+Price check highlights T0 in red, T1 in gold and lower tiers in steel. Wrapped magic idol names and coloured numeric rolls are recognized.
