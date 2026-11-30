@@ -1,0 +1,20 @@
+[
+  {
+    "recipe": "Family Imbuing",
+    "category": "gear",
+    "group": "rarity",
+    "icon": "i_arm_brigandine_3_helm",
+    "title": "Make a white base magic|Повысить белую базу до синей|普通基底升级为魔法|일반 베이스를 마법으로 승급",
+    "ingredients": "Place a white item with nothing socketed and one jewel in the Cube. Remove any socketed items first.|Положи белый предмет без вставок и один самоцвет в куб.|放入未镶嵌的普通物品和一颗珠宝。|아무것도 장착하지 않은 일반 아이템과 주얼 한 개를 넣으세요.",
+    "outcome": "The base and item level stay. One magic mod belongs to the jewel family.|База и ilvl сохранятся. Один мод будет из семейства самоцвета.|保留基底与物品等级。一条词缀来自珠宝系列。|베이스와 아이템 레벨이 유지되며 주얼 계열 옵션 하나가 붙습니다."
+  },
+  {
+    "recipe": "Family Reforge",
+    "category": "gear",
+    "group": "reroll",
+    "icon": "i_arm_brigandine_e5_helm",
+    "title": "Reforge rare gear by family|Перековать жёлтую вещь под семейство|按系列重铸稀有装备|계열별 희귀 장비 재련",
+    "ingredients": "Place a rare item and three jewels of one family in the Cube.|Положи жёлтую вещь и три самоцвета одного семейства в куб.|放入稀有装备和三颗同系列珠宝。|희귀 장비와 같은 계열 주얼 세 개를 넣으세요.",
+    "outcome": "Every old mod is replaced. At least one new mod belongs to that family. Base, item level, sockets and socketed runes stay.|Все старые моды заменятся. Минимум один новый мод будет из выбранного семейства. База, ilvl, сокеты и вставленные руны сохранятся.|替换全部词缀，至少一条来自该系列。保留基底、物品等级、插槽与符文。|모든 옵션을 바꾸며 최소 하나는 선택한 계열입니다. 베이스, 레벨, 소켓과 장착 룬은 유지됩니다."
+  }
+]

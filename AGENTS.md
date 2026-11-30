@@ -12,3 +12,10 @@ After each patch, push the tested commit to GitHub and publish the matching tagg
 - For changes to OCR or desktop window behavior, exercise the affected workflow in a packaged Windows build. Distinguish screenshot replay from live gameplay in the verification notes.
 - Keep each pull request focused. Include reproduction steps for bugs and explain user-visible changes. For reviews, address or discuss actionable comments before marking them resolved.
 - Contributors may use the optional tools listed in CONTRIBUTING.md. Keep every required check runnable from the command line by a contributor without an AI assistant.
+
+## File and module boundaries
+
+- Keep App.vue responsible for composing screens and connecting desktop events. Put new price-check behavior in desktop/pricecheck. Use useItemScope for base selection, useOfferPrices for offer summaries and useSavedSearches for favorite queries. Keep Sales Board query formatting in boardQuery.mjs.
+- Extract a component when a panel owns its markup and interactions. Extract a composable when several reactive values implement one workflow. Keep deterministic matching and formatting functions independent of Vue and test them with Node.
+- During review, name the responsibility of each changed module. When a change adds another responsibility, split it in the same patch. Avoid generic helpers or numbered file fragments.
+- Store guide records by category under desktop/guides. Keep catalog search separate from article rendering. Check a new guide through category navigation and a material search, verify its recipe and illustrations, and supply all supported languages.

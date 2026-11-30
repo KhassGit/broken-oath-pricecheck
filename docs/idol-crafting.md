@@ -1,4 +1,9 @@
-# Idol crafting
+# Crafting library
+
+Open **Market → Craft guides** to browse eight offline recipes. Choose **Idols** or **Equipment**, then a crafting goal. Search within the selection by material, recipe name or desired result. For example, search for **Rough** under **All guides**. Open a card for ingredients and steps. **← Results** returns to the same search.
+
+![Crafting library](guide-library.png)
+
 Open **Market → Craft guides** and choose what you want to change. The guides work offline. Open **Settler Wagon → Cube** in the game and check the recipe preview before transmuting.
 
 ![Craft guides in the Market window](craft-guides.png)

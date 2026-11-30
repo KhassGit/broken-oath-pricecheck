@@ -68,3 +68,9 @@ The standard Git and npm workflow above works for everyone. If you use Codex, th
 | Inspect and exercise the Electron UI interactively during a layout or interaction change | [playwright-interactive](https://github.com/openai/skills/tree/main/skills/.curated/playwright-interactive) |
 
 In Codex, ask the skill installer for the named skill. The repository's pull-request checks use the same commands that contributors run locally.
+
+### Where to make a change
+
+Start in `desktop/pricecheck/useItemScope.js` for base filters, `useOfferPrices.js` for prices, `useSavedSearches.js` for favorites and `boardQuery.mjs` for the in-game search string. The saved-search panel owns its markup and styles. App.vue connects those workflows to the desktop window.
+
+For crafting guides, edit the category records in `desktop/guides/`. The catalog handles search and navigation data. GuideArticle renders a recipe. Add coverage for search changes in `desktop/tests/`. Keep component, state and pure calculation boundaries explicit when extending a feature. See [the repository rules](AGENTS.md) for review expectations.

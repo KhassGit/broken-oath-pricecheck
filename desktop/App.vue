@@ -1,7 +1,11 @@
 <script setup>
+import { useItemScope } from './pricecheck/useItemScope';
+import { useOfferPrices } from './pricecheck/useOfferPrices';
+import { useSavedSearches } from './pricecheck/useSavedSearches';
+import SavedSearchPanel from './pricecheck/SavedSearchPanel.vue';
 import SearchChoice from './SearchChoice.vue';
-import { inSilver } from './exchange';
-import { boardPhrase } from './boardPhrase.mjs';
+
+import { buildBoardQuery } from './pricecheck/boardQuery.mjs';
 import {
   filterListings,
   ordinaryRarities,
@@ -14,7 +18,7 @@ import ModFinder from './ModFinder.vue';
 import PriceEquivalent from './PriceEquivalent.vue';
 import { ref, shallowRef, computed, onMounted, reactive } from 'vue';
 import './vendor/installed-theme.css';
-import { itemIcon, coinName, coinIcon, currencyList } from './marketArt';
+import { itemIcon, coinName, coinIcon } from './marketArt';
 import ItemTrend from './ItemTrend.vue';
 import Settings from './Settings.vue';
 import { locale, t, message } from './locale';
@@ -174,65 +178,18 @@ function previewGame(direct = false) {
   gameName.value = exactUnique.value
     ? catalog.value.uniques[item.value.uid]?.[0] || item.value.title
     : catalog.value.bases[searchBase.value] || '';
-  const terms = [];
-  const availableLabels = mods.value.map((mod) => mod.label.toLowerCase());
-  let partial = Boolean(
-    enabledImplicits.value.length ||
-    slotFilter.value ||
-    defenceFilter.value ||
-    levelMin.value ||
-    levelMax.value ||
-    currency.value ||
-    ['Normal', 'Non-unique'].includes(searchRarity.value),
-  );
-  function term(label, min, max) {
-    // A contiguous literal from the rendered stat survives substitution of X/Y.
-    const parts = label
-      .split(/\b[XY]\b|[,;]/)
-      .map((s) => s.replace(/^[^a-z0-9]+|[^a-z0-9]+$/gi, '').trim())
-      .filter((s) => /[a-z]{3}/i.test(s));
-    let word = parts.sort((a, b) => b.length - a.length)[0]?.replace(/^to (?=.+ Resistance$)/i, '');
-    const suggestion = boardPhrase(word, availableLabels);
-    if (suggestion !== word) {
-      word = suggestion;
-      partial = true;
-    }
-    if (!word) {
-      partial = true;
-      return;
-    }
-    const hasMin = min != null && min !== '';
-    const hasMax = max != null && max !== '';
-    // MktRange112 uses "Life 40-60". Keep unsupported bounds in the overlay.
-    const bounded =
-      hasMin &&
-      hasMax &&
-      Number.isInteger(Number(min)) &&
-      Number.isInteger(Number(max)) &&
-      min >= 0 &&
-      Number(max) >= Number(min);
-    if ((hasMax && !bounded) || (hasMin && min < 0) || parts.length > 1) partial = true;
-    if (bounded) terms.push(word + ' ' + min + '-' + max);
-    else terms.push(!hasMin || min < 0 ? word : word + ' ' + min + '+');
-  }
-  for (const m of selected.value) {
-    const axis = m.axes[0];
-    if (isDamageRange(m.label) && m.axes.length === 1) {
-      term(m.label, null, null);
-      partial = true;
-      continue;
-    }
-    term(m.label, axis.disabled ? null : axis.value, axis.disabled ? null : axis.max);
-    if (m.axes.slice(1).some((a) => !a.disabled)) partial = true;
-  }
-  for (const g of statGroups.value) {
-    if (g.type === 'AND')
-      for (const r of g.rules) {
-        if (!r.requiresDefence && r.slotIndex == null) term(r.label, r.min, r.max);
-        partial = true;
-      }
-    else if (g.rules.length) partial = true;
-  }
+  const { terms, partial } = buildBoardQuery({
+    mods: mods.value,
+    enabledImplicits: enabledImplicits.value,
+    slotFilter: slotFilter.value,
+    defenceFilter: defenceFilter.value,
+    levelMin: levelMin.value,
+    levelMax: levelMax.value,
+    currency: currency.value,
+    searchRarity: searchRarity.value,
+    selected: selected.value,
+    statGroups: statGroups.value,
+  });
   gameMods.value = terms.join(', ');
   localConditions.value = partial;
   gamePreview.value = true;
@@ -245,93 +202,29 @@ function previewGame(direct = false) {
   )
     windowGameSearch();
 }
-const searchBase = ref(''),
-  wideRows = shallowRef(null);
-function requestRows() {
-  wideRows.value = null;
-  window.oath.control('search-rows');
-}
-function changeBase(value) {
-  searchBase.value = value;
-  currency.value = '';
-  if (value !== item.value?.base) {
-    exactUnique.value = false;
-    if (!wideRows.value) requestRows();
-  }
-}
-const slotFilter = ref(''),
-  defenceFilter = ref('');
-const slotLabels = {
-  Chest: 'Нагрудник',
-  Helm: 'Шлем',
-  Boots: 'Ботинки',
-  Gloves: 'Перчатки',
-  MainHand: 'Основная рука',
-  OffHand: 'Вторая рука',
-  Ring: 'Кольцо',
-  Amulet: 'Амулет',
-  Belt: 'Пояс',
-  Idol: 'Идол',
-  DwarvenRune: 'Дворфийская руна',
-};
-const defenceLabels = { Armour: 'Armour', Evasion: 'Evasion', EnergyShield: 'Energy Shield (ES)' };
-function eligibleBase(id) {
-  if (!slotFilter.value && !defenceFilter.value) return true;
-  const [slot, defences] = catalog.value.baseFilters?.[id] || ['', []];
-  return (
-    (!slotFilter.value || slot === slotFilter.value) &&
-    (!defenceFilter.value ||
-      (defenceFilter.value.startsWith('=')
-        ? defences.join('/') === defenceFilter.value.slice(1)
-        : defences.includes(defenceFilter.value)))
-  );
-}
-const defenceOptions = computed(() => {
-  const profiles = Object.values(catalog.value.baseFilters || {})
-    .filter(([slot]) => !slotFilter.value || slot === slotFilter.value)
-    .map(([, d]) => d);
-  const types = [...new Set(profiles.flat())];
-  const exact = [...new Set(profiles.filter((d) => d.length).map((d) => d.join('/')))];
-  return [
-    { value: '', label: t('Любая защита') },
-    ...types.map((k) => ({ value: k, label: defenceLabels[k], detail: t('Включая гибриды') })),
-    ...exact.map((k) => ({
-      value: '=' + k,
-      label: k
-        .split('/')
-        .map((v) => defenceLabels[v])
-        .join(' + '),
-      detail: t('Точный профиль'),
-    })),
-  ];
-});
-function setBaseFilter(field, value) {
-  if (field === 'slot') slotFilter.value = value;
-  else defenceFilter.value = value;
-  if (!defenceOptions.value.some((o) => o.value === defenceFilter.value)) defenceFilter.value = '';
-  changeBase('');
-  exactUnique.value = false;
-}
-const baseChoices = computed(() =>
-  Object.entries(catalog.value.bases)
-    .filter(([id]) => eligibleBase(id))
-    .sort((a, b) => a[1].localeCompare(b[1])),
-);
+const {
+  searchBase,
+  wideRows,
+  slotFilter,
+  defenceFilter,
+  slotLabels,
+  defenceOptions,
+  eligibleBase,
+  baseChoices,
+  setBaseFilter,
+  changeBase,
+  requestRows,
+  levelMin,
+  levelMax,
+  searchRarity,
+  exactUnique,
+  setExact,
+} = useItemScope(catalog, item, currency);
 const failedArt = ref('');
 const artUrl = computed(() => itemIcon(item.value?.base, item.value?.uid));
 const updateState = ref({ message: 'Проверить GitHub', action: 'check' });
 function updateApp() {
   window.oath.control(updateState.value.action);
-}
-const levelMin = ref(''),
-  levelMax = ref('');
-
-const searchRarity = ref(''),
-  exactUnique = ref(false);
-function setExact(value) {
-  exactUnique.value = value;
-  if (value) changeBase(item.value.base);
-  currency.value = '';
 }
 const choices = computed(() => {
   const q = lookup.value.trim().toLowerCase();
@@ -354,137 +247,6 @@ const choices = computed(() => {
     )
     .slice(0, 50);
 });
-const favoriteWords = {
-  ru: ['Избранное', 'Пока нет сохранённых поисков', 'Удалить из избранного'],
-  en: ['Favorites', 'No saved searches yet', 'Remove favorite'],
-  zh: ['收藏', '暂无收藏', '移除收藏'],
-  ko: ['즐겨찾기', '저장한 검색이 없습니다', '즐겨찾기 삭제'],
-};
-const favoriteText = computed(() => favoriteWords[locale.value.split('-')[0]] || favoriteWords.en);
-const favoriteLabel = computed(() => favoriteText.value[0]),
-  emptyFavoriteLabel = computed(() => favoriteText.value[1]),
-  removeLabel = computed(() => favoriteText.value[2]);
-const favoritesOpen = ref(false);
-const favoritesKey = 'favorite-listings-v1';
-let initialFavorites = [];
-try {
-  const stored = JSON.parse(localStorage.getItem(favoritesKey) || '[]');
-  if (Array.isArray(stored)) initialFavorites = stored;
-} catch {}
-function cleanFavoriteTitle(title) {
-  return (title || '').replace(/^(?:Buy\s+)+/i, '').trim();
-}
-for (const entry of initialFavorites) {
-  if (Array.isArray(entry.query?.empty)) {
-    const q = entry.query;
-    const rules = slotRules
-      .filter((r) => Number(q.empty[r.slotIndex]) > 0)
-      .map((r) => ({ ...r, min: Number(q.empty[r.slotIndex]), max: '', weight: 1, tier: '' }));
-    if (rules.length)
-      q.groups.push({
-        id: 1 + Math.max(0, ...q.groups.map((g) => g.id)),
-        type: 'AND',
-        min: 1,
-        max: '',
-        query: '',
-        rules,
-      });
-    delete q.empty;
-  }
-  entry.title = cleanFavoriteTitle(entry.title);
-  if (entry.card) {
-    entry.card.title = cleanFavoriteTitle(entry.card.title);
-    entry.id = JSON.stringify([entry.card.title, entry.query]);
-  }
-}
-const favoriteFilter = ref(''),
-  favoriteCategory = ref('');
-const favoriteUI = computed(
-  () =>
-    ({
-      en: [
-        'Search names or modifiers',
-        'All categories',
-        'Uniques',
-        'Runes',
-        'Idols',
-        'Equipment & other',
-        'Any base',
-        'No matching searches',
-      ],
-      ru: [
-        'Название или модификатор',
-        'Все категории',
-        'Уники',
-        'Руны',
-        'Идолы',
-        'Шмот и прочее',
-        'Любая база',
-        'Совпадений нет',
-      ],
-      zh: [
-        '搜索名称或词缀',
-        '所有类别',
-        '传奇',
-        '符文',
-        '神像',
-        '装备及其他',
-        '任意基底',
-        '没有匹配的搜索',
-      ],
-      ko: [
-        '이름 또는 속성 검색',
-        '모든 분류',
-        '고유',
-        '룬',
-        '우상',
-        '장비 및 기타',
-        '모든 베이스',
-        '검색 결과 없음',
-      ],
-    })[locale.value.split('-')[0]] || [
-      'Search names or modifiers',
-      'All categories',
-      'Uniques',
-      'Runes',
-      'Idols',
-      'Equipment & other',
-      'Any base',
-      'No matching searches',
-    ],
-);
-function favoriteView(entry) {
-  const q = entry.query,
-    base = q.searchBase || q.base || '',
-    uid = q.exact ? q.uid || '' : '';
-  const baseName = catalog.value.bases[base] || base;
-  const category = uid
-    ? 2
-    : /rune/i.test(baseName + ' ' + base)
-      ? 3
-      : /idol/i.test(baseName + ' ' + base)
-        ? 4
-        : base
-          ? 5
-          : 6;
-  const mods = [...q.mods, ...q.groups.flatMap((g) => g.rules || [])]
-    .map((m) => m.label)
-    .filter(Boolean)
-    .join(' · ');
-  return { entry, category, mods, baseName, icon: itemIcon(base, uid) || './tray.png' };
-}
-const filteredFavorites = computed(() => {
-  const words = favoriteFilter.value.toLowerCase().trim().split(/\s+/);
-  return favorites.value
-    .map(favoriteView)
-    .filter(
-      (v) =>
-        (!favoriteCategory.value || favoriteCategory.value === v.category) &&
-        words.every((w) => [v.entry.title, v.baseName, v.mods].join(' ').toLowerCase().includes(w)),
-    );
-});
-const favorites = ref(initialFavorites);
-const favoriteIds = computed(() => new Set(favorites.value.map((entry) => entry.id)));
 let pendingSearch = null;
 const activeQuery = computed(
   () =>
@@ -504,34 +266,22 @@ const activeQuery = computed(
       groups: statGroups.value,
     },
 );
-const searchId = computed(() => JSON.stringify([item.value?.title, activeQuery.value]));
-const saveLabel = computed(() =>
-  favoriteIds.value.has(searchId.value)
-    ? removeLabel.value
-    : { ru: 'Сохранить поиск', zh: '保存搜索', ko: '검색 저장' }[locale.value.split('-')[0]] ||
-      'Save search',
-);
-function toggleSearch() {
-  const id = searchId.value;
-  if (favoriteIds.value.has(id)) {
-    removeListing(id);
-    return;
-  }
-  const { title, source, rarity, ilvl, mods, rolls, sides, tiers, family, implicit } = item.value;
-  const entry = {
-    id,
-    title:
-      source === 'trade' ? catalog.value.bases[searchBase.value] || t('Поиск предметов') : title,
-    query: activeQuery.value,
-    card: { title, source, rarity, ilvl, mods, rolls, sides, tiers, family, implicit },
-  };
-  favorites.value.unshift(JSON.parse(JSON.stringify(entry)));
-  localStorage.setItem(favoritesKey, JSON.stringify(favorites.value));
-}
-function removeListing(id) {
-  favorites.value = favorites.value.filter((entry) => entry.id !== id);
-  localStorage.setItem(favoritesKey, JSON.stringify(favorites.value));
-}
+const {
+  favoriteLabel,
+  emptyFavoriteLabel,
+  removeLabel,
+  favoritesOpen,
+  favorites,
+  favoriteUI,
+  favoriteFilter,
+  favoriteCategory,
+  filteredFavorites,
+  saveLabel,
+  favoriteIds,
+  searchId,
+  toggleSearch,
+  removeListing,
+} = useSavedSearches(catalog, item, slotRules, searchBase, activeQuery);
 function openFavorite(entry) {
   pendingSearch = { ...entry.query, card: entry.card };
   favoritesOpen.value = false;
@@ -752,47 +502,9 @@ const hits = computed(() =>
     },
   ),
 );
-const coins = computed(() => currencyList(hits.value.flatMap((r) => Object.keys(r[4]))));
-const priceGroup = (r) => Object.keys(r[4]).sort().join('+');
-function silver(r) {
-  return inSilver(r[4], r[7], catalog.value.exchange) ?? Infinity;
-}
-const display = computed(() =>
-  hits.value
-    .filter((r) => !currency.value || r[4][currency.value] != null)
-    .slice()
-    .sort(
-      (a, b) =>
-        silver(a) - silver(b) ||
-        Number(!!a[4].rivenstone) - Number(!!b[4].rivenstone) ||
-        priceGroup(a).localeCompare(priceGroup(b)) ||
-        Object.values(a[4])[0] / a[7] - Object.values(b[4])[0] / b[7],
-    ),
-);
 const fmt = (n) => Number(n.toFixed(2)).toLocaleString(locale.value);
-const groups = computed(() => {
-  const g = {};
-  for (const r of display.value) {
-    const entries = Object.entries(r[4]);
-    if (entries.length !== 1) continue;
-    const [c, n] = entries[0];
-    (g[c] ??= []).push(n / r[7]);
-  }
-  return Object.entries(g)
-    .sort((a, b) => b[1].length - a[1].length)
-    .map(([c, a]) => {
-      a.sort((i, j) => i - j);
-      const i = Math.floor(a.length / 2);
-      return {
-        c,
-        min: a[0],
-        max: a[a.length - 1],
-        mid: a.length % 2 ? a[i] : (a[i - 1] + a[i]) / 2,
-        n: a.length,
-      };
-    });
-});
-const countSeller = computed(() => new Set(display.value.map((r) => r[5])).size);
+
+const { coins, display, groups, countSeller } = useOfferPrices(hits, currency, catalog);
 const currentBase = computed(() => catalog.value.bases[item.value?.base] || '');
 const offersSection = ref(null),
   filterSection = ref(null);
@@ -856,37 +568,19 @@ onMounted(() => {
         ★</button
       ><Settings /><button class="aw-close" :title="t('Закрыть')" @click="windowClose">✕</button>
     </header>
-    <section v-if="favoritesOpen" class="saved-list">
-      <strong>{{ favoriteLabel }} · {{ favorites.length }}</strong>
-      <div v-if="favorites.length" class="saved-filters">
-        <input
-          type="search"
-          v-model="favoriteFilter"
-          :placeholder="favoriteUI[0]"
-          :aria-label="favoriteUI[0]"
-        /><SearchChoice
-          v-model="favoriteCategory"
-          :label="favoriteUI[1]"
-          :options="[
-            { value: '', label: favoriteUI[1] },
-            ...[2, 3, 4, 5, 6].map((n) => ({ value: n, label: favoriteUI[n] })),
-          ]"
-        />
-      </div>
-      <p v-if="!filteredFavorites.length">
-        {{ favorites.length ? favoriteUI[7] : emptyFavoriteLabel }}
-      </p>
-      <div v-for="v in filteredFavorites" :key="v.entry.id" class="saved-row">
-        <button class="saved-open" @click="openFavorite(v.entry)">
-          <img :src="v.icon" alt="" @error.once="$event.target.src = './tray.png'" /><span
-            ><b>{{ v.entry.title || v.baseName }}</b
-            ><small>{{ v.mods || v.baseName || favoriteUI[v.category] }}</small></span
-          ></button
-        ><button :aria-label="removeLabel" :title="removeLabel" @click="removeListing(v.entry.id)">
-          ×
-        </button>
-      </div>
-    </section>
+    <SavedSearchPanel
+      v-if="favoritesOpen"
+      :count="favorites.length"
+      :favorite-label="favoriteLabel"
+      :favorite-u-i="favoriteUI"
+      :filtered-favorites="filteredFavorites"
+      :empty-favorite-label="emptyFavoriteLabel"
+      :remove-label="removeLabel"
+      v-model:filter="favoriteFilter"
+      v-model:category="favoriteCategory"
+      @open="openFavorite"
+      @remove="removeListing"
+    />
     <div class="itembar" :class="item?.rarity?.toLowerCase()">
       <div v-if="item" class="portrait">
         <img
