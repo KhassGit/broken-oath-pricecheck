@@ -1,0 +1,133 @@
+.listings .ask-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #f0d9a8;
+  font-variant-numeric: tabular-nums;
+}
+.listings .ask-price .currency-name {
+  color: #c6d2dd;
+  font-size: 12px;
+}
+.listings .ask-price .coin {
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+}
+.listings tbody td {
+  padding: 5px 6px;
+}
+.listings tbody tr:nth-child(even) {
+  background: #202b37;
+}
+.listings tbody td:last-child {
+  color: #aabac7;
+}
+.marketbar .fx-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 26px;
+  border: 1px solid #405160;
+  border-radius: 4px;
+}
+.fx-toggle {
+  font-size: 11px;
+  color: #b7c7d2;
+}
+.fx-toggle[aria-pressed='true'] {
+  color: #9fe2c6;
+}
+.listings .marketbar {
+  margin: 3px 0;
+}
+.listings h2 {
+  margin: 0 0 4px;
+  padding-top: 8px;
+}
+.listings thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #253241;
+}
+
+.listings .table-stripped {
+  border-spacing: 0;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.listings .table-stripped tbody tr:nth-child(odd) {
+  background: #2a3544;
+}
+.listings .table-stripped tbody tr:nth-child(even) {
+  background: #202935;
+}
+.listings .table-stripped tbody td {
+  padding: 4px 7px;
+  border-bottom: 0;
+  line-height: 1.2;
+}
+.listings .table-stripped tbody tr:hover {
+  background: #384657;
+}
+.listings .table-stripped tbody td:last-child {
+  color: #afc5d9;
+}
+.listing-card {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 10px 12px;
+  border: 1px solid #806848;
+  border-radius: 6px;
+  background: #211d18;
+  color: #eee1c9;
+  box-shadow: 0 4px 14px #0009;
+}
+.listing-card header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #504538;
+}
+.listing-card header img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+.listing-card strong {
+  font:
+    18px Georgia,
+    serif;
+  color: #f3d794;
+}
+.listing-card small,
+.listing-card footer {
+  display: block;
+  font-size: 11px;
+  color: #c6b8a0;
+}
+.listing-card footer {
+  margin-top: 5px;
+}
+.lot-implicit {
+  color: #98c5eb;
+}
+.lot-implicit,
+.lot-affix {
+  padding: 4px 0;
+}
+.lot-affix {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  border-bottom: 1px solid #ffffff0e;
+}
+.lot-affix b {
+  color: #dfb663;
+  white-space: nowrap;
+}

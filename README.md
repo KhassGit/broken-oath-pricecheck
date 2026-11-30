@@ -27,7 +27,7 @@ Check an item's price, search active SC Trade listings and explore ladder builds
 
 ## Contribute
 
-Players and developers are welcome to contribute fixes, translations, recipes and documentation. Start with the [contributor guide](CONTRIBUTING.md) to find the relevant files, run checks locally and submit a pull request from your fork.
+Players and developers are welcome to contribute fixes, translations, recipes and documentation. Start with the [contributor guide](CONTRIBUTING.md) to find the relevant files, locate the modifier editor and listing components, run checks locally and submit a pull request from your fork.
 
 ## Development and credits
 

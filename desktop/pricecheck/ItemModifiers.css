@@ -1,0 +1,16 @@
+.rolltier {
+  margin-left: auto;
+  color: #e4bd78;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.affixside {
+  color: #a2b7c2;
+  font-size: 10px;
+}
+.implicit-mod .check {
+  grid-column: 1/-1;
+}
+.implicit-mod .affixside {
+  color: #91a9bb;
+}

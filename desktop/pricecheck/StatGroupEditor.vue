@@ -1,0 +1,219 @@
+<script setup>
+import { computed, ref } from 'vue';
+import SearchChoice from '../SearchChoice.vue';
+import Logical from '../vendor/FilterBtnLogical.vue';
+import ModFinder from '../ModFinder.vue';
+import { locale, t } from '../locale';
+import { slotRules } from './slotRules.mjs';
+const props = defineProps({
+  mods: Array,
+  item: Object,
+  more: Object,
+  catalog: Object,
+  searchBase: String,
+  slotFilter: String,
+  defenceFilter: String,
+  eligibleBase: Function,
+});
+const statGroups = defineModel({ type: Array, required: true });
+const emit = defineEmits(['expand']);
+const expandSearch = () => emit('expand');
+const expandedGroup = ref(0);
+const fmt = (n) => Number(n.toFixed(2)).toLocaleString(locale.value);
+function addGroup(type = 'AND') {
+  expandSearch();
+  const id = Math.max(0, ...statGroups.value.map((group) => group.id)) + 1;
+  expandedGroup.value = id;
+  statGroups.value.push({ id, type, min: 1, max: '', query: '', rules: [] });
+}
+const finderOptions = computed(() =>
+  props.mods
+    .flatMap((m) => {
+      const sides = new Map();
+      for (const id of m.ids) {
+        const side = id.includes('/unique:') ? 'Unique' : props.item?.modTypes?.[id] || 'Other';
+        if (!sides.has(side)) sides.set(side, []);
+        sides.get(side).push(id);
+      }
+      return [...sides].map(([side, ids]) => ({
+        key: side + '|' + m.label,
+        label: m.label,
+        side,
+        ids,
+      }));
+    })
+    .concat(
+      [
+        {
+          key: 'local-es-percent',
+          label: 'X% increased Energy Shield (local defences)',
+          side: 'Prefix',
+          ids: ['defence_inc', 'riven95_defence_inc'],
+          requiresDefence: 'EnergyShield',
+          aliases: ['% ES', 'ES %', 'percent ES', 'процент ЕС', '% энерг щит'],
+        },
+      ],
+      slotRules,
+    )
+    .sort((a, b) => a.label.localeCompare(b.label)),
+);
+const scopedTags = computed(() => {
+  const tags = props.catalog.baseTags || {};
+  if (props.searchBase) return [tags[props.searchBase] || []];
+  if (props.slotFilter || props.defenceFilter)
+    return Object.keys(tags)
+      .filter(props.eligibleBase)
+      .map((id) => tags[id]);
+  return null;
+});
+function tierOptions(rule) {
+  const ranges = new Map();
+  for (const id of rule.ids) {
+    const def = props.catalog.tierDefs?.[id];
+    if (!def) continue;
+    const [required, excluded, tiers] = def;
+    if (
+      scopedTags.value &&
+      !scopedTags.value.some(
+        (tags) =>
+          (!required.length || required.some((t) => tags.includes(t))) &&
+          !excluded.some((t) => tags.includes(t)),
+      )
+    )
+      continue;
+    tiers.forEach(([lo, hi], i) => {
+      const rank = id.startsWith('riven95_') ? 0 : i + 1;
+      const bounds = ranges.get(rank);
+      ranges.set(rank, bounds ? [Math.min(lo, bounds[0]), Math.max(hi, bounds[1])] : [lo, hi]);
+    });
+  }
+  if (typeof rule.tier === 'number' && !ranges.has(rule.tier)) ranges.set(rule.tier, null);
+  return [
+    { value: '', label: t('Любой тир') },
+    ...[...ranges]
+      .sort(([a], [b]) => a - b)
+      .map(([value, bounds]) => ({
+        value,
+        label: 'T' + value + (value ? '+' : ''),
+        detail: bounds ? '[' + bounds.map(fmt).join('–') + ']' : '',
+        minimum: bounds?.[0],
+      })),
+  ];
+}
+function selectTier(rule, value) {
+  const option = tierOptions(rule).find((o) => o.value === value);
+  rule.tier = value;
+  rule.min = option?.minimum ?? '';
+}
+function addRule(group, option) {
+  group.rules.push({
+    ...option,
+    min: option.slotIndex == null ? '' : 1,
+    max: '',
+    weight: 1,
+    tier: '',
+  });
+}
+const groupHelp = {
+  AND: 'Все выбранные моды',
+  NOT: 'Исключить лоты с любым совпадением',
+  IF: 'Если мод есть, он должен попасть в диапазон',
+  COUNT: 'Количество совпавших модов',
+  'WEIGHTED SUM': 'Сумма первых значений модов с учётом веса',
+};
+</script>
+<template>
+  <div class="stat-builder">
+    <div class="mod-actions">
+      <Logical :filter="more" text="more" /><SearchChoice
+        class="addgroup"
+        :label="t('Группа модов')"
+        :placeholder="'＋ ' + t('Группа модов')"
+        :options="
+          Object.keys(groupHelp).map((value) => ({
+            value,
+            label: value,
+            detail: t(groupHelp[value]),
+          }))
+        "
+        @update:model-value="addGroup"
+      />
+    </div>
+    <section class="statgroup" v-for="(g, index) in statGroups" :key="g.id">
+      <header>
+        <button
+          class="foldgroup"
+          :aria-expanded="expandedGroup === g.id"
+          @click="expandedGroup = expandedGroup === g.id ? 0 : g.id"
+        >
+          {{ expandedGroup === g.id ? '▾' : '▸' }} {{ t('Группа модов') }} {{ index + 1 }} ·
+          {{ g.rules.length }}</button
+        ><SearchChoice
+          v-model="g.type"
+          :label="t('Условие')"
+          :options="[...Object.keys(groupHelp).map((value) => ({ value, label: value }))]"
+        /><button
+          :aria-label="t('Удалить')"
+          :title="t('Удалить')"
+          @click="statGroups.splice(index, 1)"
+        >
+          ×
+        </button>
+      </header>
+      <template v-if="expandedGroup === g.id"
+        ><small>{{ t(groupHelp[g.type]) }}</small>
+        <div v-if="['COUNT', 'WEIGHTED SUM'].includes(g.type)" class="rule-fields group-range">
+          <label
+            >{{ t('От')
+            }}<input
+              type="number"
+              :min="g.type === 'COUNT' ? 0 : undefined"
+              :step="g.type === 'COUNT' ? 1 : 'any'"
+              v-model.number="g.min"
+              placeholder="—" /></label
+          ><label
+            >{{ t('До')
+            }}<input
+              type="number"
+              :min="g.type === 'COUNT' ? 0 : undefined"
+              :step="g.type === 'COUNT' ? 1 : 'any'"
+              v-model.number="g.max"
+              placeholder="—"
+          /></label>
+        </div>
+        <div class="statrule" v-for="(r, i) in g.rules" :key="r.key">
+          <div class="rule-name">
+            <small>{{ t(r.side) }}</small><strong>{{ r.label }}</strong
+            ><button :aria-label="t('Удалить')" @click="g.rules.splice(i, 1)">×</button>
+          </div>
+          <div class="rule-fields">
+            <label v-if="tierOptions(r).length > 1"
+              >{{ t('Тир')
+              }}<SearchChoice
+                :model-value="r.tier ?? ''"
+                @update:model-value="(v) => selectTier(r, v)"
+                :label="t('Тир')"
+                :options="tierOptions(r)" /></label
+            ><label v-if="g.type === 'WEIGHTED SUM'"
+              >{{ t('Вес') }}<input type="number" step="any" v-model.number="r.weight" /></label
+            ><template v-else
+              ><label
+                >{{ t('От')
+                }}<input type="number" step="any" v-model.number="r.min" placeholder="—" /></label
+              ><label
+                >{{ t('До')
+                }}<input type="number" step="any" v-model.number="r.max" placeholder="—" /></label
+            ></template>
+          </div>
+        </div>
+        <ModFinder
+          @focusin="expandSearch"
+          :options="finderOptions"
+          :rules="g.rules"
+          @pick="addRule(g, $event)"
+        />
+      </template>
+    </section>
+  </div>
+</template>
+<style scoped src="./StatGroupEditor.css"></style>

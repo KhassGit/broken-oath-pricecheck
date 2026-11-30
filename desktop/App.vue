@@ -1,4 +1,8 @@
 <script setup>
+import ListingResults from './pricecheck/ListingResults.vue';
+import ItemModifiers from './pricecheck/ItemModifiers.vue';
+import StatGroupEditor from './pricecheck/StatGroupEditor.vue';
+import { slotRules } from './pricecheck/slotRules.mjs';
 import { useItemScope } from './pricecheck/useItemScope';
 import { useOfferPrices } from './pricecheck/useOfferPrices';
 import { useSavedSearches } from './pricecheck/useSavedSearches';
@@ -14,7 +18,7 @@ import {
   isDamageRange,
 } from './pricecheck/listingFilters.mjs';
 import { modifierScore } from './modifierSearch.mjs';
-import ModFinder from './ModFinder.vue';
+
 import PriceEquivalent from './PriceEquivalent.vue';
 import { ref, shallowRef, computed, onMounted, reactive } from 'vue';
 import './vendor/installed-theme.css';
@@ -24,9 +28,7 @@ import Settings from './Settings.vue';
 import { locale, t, message } from './locale';
 const windowLadder = () => window.oath.control('ladder');
 const openMarket = () => window.oath.control('market');
-import Logical from './vendor/FilterBtnLogical.vue';
-import Numeric from './vendor/FilterBtnNumeric.vue';
-import ModifierText from './vendor/ItemModifierText.vue';
+
 const catalog = shallowRef({ bases: {}, uniques: {}, count: 0 }),
   item = shallowRef(null);
 const status = ref(''),
@@ -38,128 +40,17 @@ const status = ref(''),
 const mods = ref([]),
   more = reactive({ disabled: true });
 const statGroups = ref([]);
-let nextGroup = 0;
+
 const showConversions = ref(localStorage.getItem('price-conversions') === 'on');
 function toggleConversions() {
   showConversions.value = !showConversions.value;
   localStorage.setItem('price-conversions', showConversions.value ? 'on' : 'off');
 }
-const expandedGroup = ref(0);
+
 const wideSearch = ref(false);
 const windowLayout = () => window.oath.control(wideSearch.value ? 'compact-search' : 'wide-search');
 const expandSearch = () => window.oath.control('wide-search');
-function addGroup(type = 'AND') {
-  expandSearch();
-  expandedGroup.value = nextGroup + 1;
-  statGroups.value.push({ id: ++nextGroup, type, min: 1, max: '', query: '', rules: [] });
-}
-const slotRules = ['Affix', 'Prefix', 'Suffix'].map((name, slotIndex) => ({
-  key: 'empty-' + name.toLowerCase(),
-  label: 'Empty ' + name,
-  side: 'Pseudo',
-  ids: [],
-  slotIndex,
-  aliases: [
-    'open ' + name,
-    'free ' + name,
-    ['свободные аффиксы', 'свободные префиксы', 'свободные суффиксы'][slotIndex],
-  ],
-}));
-const finderOptions = computed(() =>
-  mods.value
-    .flatMap((m) => {
-      const sides = new Map();
-      for (const id of m.ids) {
-        const side = id.includes('/unique:') ? 'Unique' : item.value?.modTypes?.[id] || 'Other';
-        if (!sides.has(side)) sides.set(side, []);
-        sides.get(side).push(id);
-      }
-      return [...sides].map(([side, ids]) => ({
-        key: side + '|' + m.label,
-        label: m.label,
-        side,
-        ids,
-      }));
-    })
-    .concat(
-      [
-        {
-          key: 'local-es-percent',
-          label: 'X% increased Energy Shield (local defences)',
-          side: 'Prefix',
-          ids: ['defence_inc', 'riven95_defence_inc'],
-          requiresDefence: 'EnergyShield',
-          aliases: ['% ES', 'ES %', 'percent ES', 'процент ЕС', '% энерг щит'],
-        },
-      ],
-      slotRules,
-    )
-    .sort((a, b) => a.label.localeCompare(b.label)),
-);
-const scopedTags = computed(() => {
-  const tags = catalog.value.baseTags || {};
-  if (searchBase.value) return [tags[searchBase.value] || []];
-  if (slotFilter.value || defenceFilter.value)
-    return Object.keys(tags)
-      .filter(eligibleBase)
-      .map((id) => tags[id]);
-  return null;
-});
-function tierOptions(rule) {
-  const ranges = new Map();
-  for (const id of rule.ids) {
-    const def = catalog.value.tierDefs?.[id];
-    if (!def) continue;
-    const [required, excluded, tiers] = def;
-    if (
-      scopedTags.value &&
-      !scopedTags.value.some(
-        (tags) =>
-          (!required.length || required.some((t) => tags.includes(t))) &&
-          !excluded.some((t) => tags.includes(t)),
-      )
-    )
-      continue;
-    tiers.forEach(([lo, hi], i) => {
-      const rank = id.startsWith('riven95_') ? 0 : i + 1;
-      const bounds = ranges.get(rank);
-      ranges.set(rank, bounds ? [Math.min(lo, bounds[0]), Math.max(hi, bounds[1])] : [lo, hi]);
-    });
-  }
-  if (typeof rule.tier === 'number' && !ranges.has(rule.tier)) ranges.set(rule.tier, null);
-  return [
-    { value: '', label: t('Любой тир') },
-    ...[...ranges]
-      .sort(([a], [b]) => a - b)
-      .map(([value, bounds]) => ({
-        value,
-        label: 'T' + value + (value ? '+' : ''),
-        detail: bounds ? '[' + bounds.map(fmt).join('–') + ']' : '',
-        minimum: bounds?.[0],
-      })),
-  ];
-}
-function selectTier(rule, value) {
-  const option = tierOptions(rule).find((o) => o.value === value);
-  rule.tier = value;
-  rule.min = option?.minimum ?? '';
-}
-function addRule(group, option) {
-  group.rules.push({
-    ...option,
-    min: option.slotIndex == null ? '' : 1,
-    max: '',
-    weight: 1,
-    tier: '',
-  });
-}
-const groupHelp = {
-  AND: 'Все выбранные моды',
-  NOT: 'Исключить лоты с любым совпадением',
-  IF: 'Если мод есть, он должен попасть в диапазон',
-  COUNT: 'Количество совпавших модов',
-  'WEIGHTED SUM': 'Сумма первых значений модов с учётом веса',
-};
+
 const startTrade = () => window.oath.control('trade-search');
 const gamePreview = ref(false),
   gameName = ref(''),
@@ -302,7 +193,7 @@ function restoreSearch(query) {
   levelMin.value = query.min;
   levelMax.value = query.max;
   statGroups.value = JSON.parse(JSON.stringify(query.groups));
-  nextGroup = Math.max(nextGroup, ...statGroups.value.map((g) => g.id));
+
   for (const saved of query.mods) {
     const mod = mods.value.find((m) => m.label === saved.label);
     const axes = saved.axes.map((axis) => ({ ...axis }));
@@ -315,46 +206,19 @@ function restoreSearch(query) {
 function pick(c) {
   window.oath.pick({ base: c.base, uid: c.uid, rarity: c.uid ? 'Unique' : rarity.value });
 }
-const lotTip = shallowRef(null);
-let tipTimer;
-function holdTip() {
-  clearTimeout(tipTimer);
-}
-function leaveTip() {
-  holdTip();
-  tipTimer = setTimeout(() => (lotTip.value = null), 240);
-}
-function inspectLot(row, event) {
-  holdTip();
-  const id = row[9]?.[0];
-  if (id == null) {
-    lotTip.value = null;
-    return;
-  }
-  const rect = event.currentTarget.getBoundingClientRect();
-  const above = rect.top > innerHeight - rect.bottom;
-  const style = {
-    left: Math.max(12, rect.left) + 'px',
-    right: Math.max(12, innerWidth - rect.right) + 'px',
-    maxHeight: Math.max(60, (above ? rect.top : innerHeight - rect.bottom) - 12) + 'px',
-    ...(above ? { bottom: innerHeight - rect.top + 2 + 'px' } : { top: rect.bottom + 2 + 'px' }),
-  };
-  lotTip.value = { id, row, style };
-  window.oath.listingCard(id);
-}
+
 function receive(data) {
   if (data.kind === 'search-layout') {
     wideSearch.value = data.wide;
     document.title = data.wide ? t('Поиск предметов') + ' · Oath Pricecheck' : 'Oath Pricecheck';
-    lotTip.value = null;
+    offersSection.value?.clearTip();
     return;
   }
   if (data.kind === 'listing-card') {
-    if (lotTip.value?.id === data.id)
-      lotTip.value = data.card ? { ...lotTip.value, card: data.card } : null;
+    offersSection.value?.receiveCard(data);
     return;
   }
-  if (['item', 'scanning', 'search-rows'].includes(data.kind)) lotTip.value = null;
+  if (['item', 'scanning', 'search-rows'].includes(data.kind)) offersSection.value?.clearTip();
   if (data.kind === 'scanning') {
     item.value = null;
     mods.value = [];
@@ -478,11 +342,7 @@ const matchingImplicitBases = computed(() => {
       .map(([base]) => base),
   );
 });
-function toggleImplicit(key) {
-  enabledImplicits.value = enabledImplicits.value.includes(key)
-    ? enabledImplicits.value.filter((k) => k !== key)
-    : [...enabledImplicits.value, key];
-}
+
 const selected = computed(() => mods.value.filter((m) => m.axes.some((a) => !a.disabled)));
 const selectedCount = computed(() => selected.value.length + enabledImplicits.value.length);
 const hits = computed(() =>
@@ -525,10 +385,7 @@ function clearFilters() {
   exactUnique.value = Boolean(item.value?.uid);
   for (const m of mods.value) for (const axis of m.axes) axis.disabled = true;
 }
-function toggle(m) {
-  const enabled = m.axes.some((a) => !a.disabled);
-  for (const a of m.axes) a.disabled = enabled;
-}
+
 onMounted(() => {
   window.oath.listen(receive);
   window.addEventListener('keydown', (e) => {
@@ -661,7 +518,7 @@ onMounted(() => {
         @click="jump(filterSection)"
       >
         {{ t('Модификаторы') }}</button
-      ><button @click="jump(offersSection)">
+      ><button @click="offersSection?.focusResults()">
         {{ t('Предложения') }} <b>{{ display.length }}</b> ↓</button
       ><button
         v-if="
@@ -840,168 +697,27 @@ onMounted(() => {
               </h2>
             </div>
 
-            <div class="stat-builder">
-              <div class="mod-actions">
-                <Logical :filter="more" text="more" /><SearchChoice
-                  class="addgroup"
-                  :label="t('Группа модов')"
-                  :placeholder="'＋ ' + t('Группа модов')"
-                  :options="
-                    Object.keys(groupHelp).map((value) => ({
-                      value,
-                      label: value,
-                      detail: t(groupHelp[value]),
-                    }))
-                  "
-                  @update:model-value="addGroup"
-                />
-              </div>
-              <section class="statgroup" v-for="(g, index) in statGroups" :key="g.id">
-                <header>
-                  <button
-                    class="foldgroup"
-                    :aria-expanded="expandedGroup === g.id"
-                    @click="expandedGroup = expandedGroup === g.id ? 0 : g.id"
-                  >
-                    {{ expandedGroup === g.id ? '▾' : '▸' }} {{ t('Группа модов') }}
-                    {{ index + 1 }} · {{ g.rules.length }}</button
-                  ><SearchChoice
-                    v-model="g.type"
-                    :label="t('Условие')"
-                    :options="[...Object.keys(groupHelp).map((value) => ({ value, label: value }))]"
-                  /><button
-                    :aria-label="t('Удалить')"
-                    :title="t('Удалить')"
-                    @click="statGroups.splice(index, 1)"
-                  >
-                    ×
-                  </button>
-                </header>
-                <template v-if="expandedGroup === g.id"
-                  ><small>{{ t(groupHelp[g.type]) }}</small>
-                  <div
-                    v-if="['COUNT', 'WEIGHTED SUM'].includes(g.type)"
-                    class="rule-fields group-range"
-                  >
-                    <label
-                      >{{ t('От')
-                      }}<input
-                        type="number"
-                        :min="g.type === 'COUNT' ? 0 : undefined"
-                        :step="g.type === 'COUNT' ? 1 : 'any'"
-                        v-model.number="g.min"
-                        placeholder="—" /></label
-                    ><label
-                      >{{ t('До')
-                      }}<input
-                        type="number"
-                        :min="g.type === 'COUNT' ? 0 : undefined"
-                        :step="g.type === 'COUNT' ? 1 : 'any'"
-                        v-model.number="g.max"
-                        placeholder="—"
-                    /></label>
-                  </div>
-                  <div class="statrule" v-for="(r, i) in g.rules" :key="r.key">
-                    <div class="rule-name">
-                      <small>{{ t(r.side) }}</small><strong>{{ r.label }}</strong
-                      ><button :aria-label="t('Удалить')" @click="g.rules.splice(i, 1)">×</button>
-                    </div>
-                    <div class="rule-fields">
-                      <label v-if="tierOptions(r).length > 1"
-                        >{{ t('Тир')
-                        }}<SearchChoice
-                          :model-value="r.tier ?? ''"
-                          @update:model-value="(v) => selectTier(r, v)"
-                          :label="t('Тир')"
-                          :options="tierOptions(r)" /></label
-                      ><label v-if="g.type === 'WEIGHTED SUM'"
-                        >{{ t('Вес')
-                        }}<input type="number" step="any" v-model.number="r.weight" /></label
-                      ><template v-else
-                        ><label
-                          >{{ t('От')
-                          }}<input
-                            type="number"
-                            step="any"
-                            v-model.number="r.min"
-                            placeholder="—" /></label
-                        ><label
-                          >{{ t('До')
-                          }}<input
-                            type="number"
-                            step="any"
-                            v-model.number="r.max"
-                            placeholder="—" /></label
-                      ></template>
-                    </div>
-                  </div>
-                  <ModFinder
-                    @focusin="expandSearch"
-                    :options="finderOptions"
-                    :rules="g.rules"
-                    @pick="addRule(g, $event)"
-                  />
-                </template>
-              </section>
-            </div>
-
-            <input
-              v-if="!more.disabled"
-              class="search"
-              @focus="expandSearch"
-              v-model="modQuery"
-              :placeholder="t('Найти мод')"
+            <StatGroupEditor
+              v-model="statGroups"
+              :mods="mods"
+              :item="item"
+              :more="more"
+              :catalog="catalog"
+              :search-base="searchBase"
+              :slot-filter="slotFilter"
+              :defence-filter="defenceFilter"
+              :eligible-base="eligibleBase"
+              @expand="expandSearch"
             />
-            <div
-              v-for="[key, line] in implicitRows"
-              :key="'implicit:' + key"
-              class="mod implicit-mod"
-              :class="{ on: enabledImplicits.includes(key) }"
-            >
-              <button
-                class="check"
-                role="checkbox"
-                :aria-checked="enabledImplicits.includes(key)"
-                @click="toggleImplicit(key)"
-              >
-                <i>{{ enabledImplicits.includes(key) ? '✓' : '' }}</i><span>{{
-                  line.replace(/^[\s•♦◆·]+/, '')
-                }}</span
-                ><small class="affixside">{{ t('IMPLICIT') }}</small>
-              </button>
-            </div>
-            <div
-              v-for="m in visibleMods"
-              :key="m.label"
-              class="mod"
-              :class="{ on: m.axes.some((a) => !a.disabled) }"
-            >
-              <button
-                class="check"
-                role="checkbox"
-                :aria-checked="m.axes.some((a) => !a.disabled)"
-                :aria-label="m.label"
-                @click="toggle(m)"
-              >
-                <i>{{ m.axes.some((a) => !a.disabled) ? '✓' : '' }}</i><span
-                  ><ModifierText
-                    :text="
-                      m.label.replace(/\bX\b/g, '#').replace(/\bY\b/g, String(m.vals[1] ?? 'Y'))
-                    "
-                    :roll="m.vals[0]" /></span
-                ><small v-if="m.side" class="affixside">{{ t(m.side) }}</small
-                ><small v-if="m.tier" class="rolltier" :title="m.tier[1]">{{ m.tier[0] }}</small>
-              </button>
-              <div
-                class="ranges"
-                :title="isDamageRange(m.label) ? t('Average hit damage') : undefined"
-              >
-                <Numeric v-for="(axis, i) in m.axes" :key="i" :filter="axis" name="" />
-              </div>
-            </div>
-            <p v-if="item && !visibleMods.length && !implicitRows.length" class="empty">
-              {{ t('Нет распознанных строк для фильтрации. Можно выбрать мод вручную.') }}
-            </p>
+
+            <ItemModifiers
+              :more="more"
+              :visible-mods="visibleMods"
+              :implicit-rows="implicitRows"
+              v-model:implicits="enabledImplicits"
+              v-model:query="modQuery"
+              @expand="expandSearch"
+            />
             <div class="mod-search-action">
               <button class="game-primary" @click="previewGame(true)">
                 <svg
@@ -1039,143 +755,20 @@ onMounted(() => {
           </section>
         </div>
       </div>
-      <section v-if="item" class="listings" ref="offersSection" tabindex="-1">
-        <h2 aria-live="polite">
-          {{ t('Предложения') }} <span>{{ display.length }}</span><small v-if="selectedCount"
-            >{{ t('По выбранным модам') }} · {{ selectedCount }}</small
-          >
-        </h2>
-
-        <div class="marketbar">
-          <button
-            class="fx-toggle"
-            :title="t('Пересчёт валют')"
-            :aria-label="t('Пересчёт валют')"
-            :aria-pressed="showConversions"
-            @click="toggleConversions"
-          >
-            <svg
-              aria-hidden="true"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.7"
-            >
-              <path d="M3 8h16l-4-4m6 12H5l4 4" />
-            </svg></button
-          ><SearchChoice
-            v-model="currency"
-            :options="
-              ['', ...coins].map((id) => ({
-                value: id,
-                label: id ? coinName(id) : t('Все валюты'),
-                icon: coinIcon(id),
-              }))
-            "
-          /><small>{{ t('Продавцов') }} {{ countSeller }}</small>
-        </div>
-
-        <small v-if="display.length && showConversions"
-          >1 Rivenstone = 60 Gloomsilver
-          <template v-if="catalog.exchange?.rivenstone?.rate"
-            >· {{ t('По рынку') }} ≈ {{ fmt(catalog.exchange.rivenstone.rate) }}</template
-          ></small
-        >
-        <table class="table-stripped" v-if="display.length">
-          <thead>
-            <tr>
-              <th class="aw-heading">
-                <div>{{ t('Цена за шт.') }} ↑</div>
-              </th>
-              <th>{{ t('Продавец') }}</th>
-              <th>ilvl</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="(r, i) in display.slice(0, 250)"
-              :key="r[9]?.[0] ?? i"
-              tabindex="0"
-              @mouseenter="inspectLot(r, $event)"
-              @mouseleave="leaveTip"
-              @focus="inspectLot(r, $event)"
-              @blur="leaveTip"
-              @keydown.esc.stop="lotTip = null"
-            >
-              <td>
-                <template v-for="([c, n], j) in Object.entries(r[4])" :key="c"
-                  ><span v-if="j"> + </span
-                  ><span class="ask-price" :title="coinName(c)"
-                    ><img
-                      v-if="coinIcon(c)"
-                      class="coin"
-                      :src="coinIcon(c)"
-                      :alt="coinName(c)"
-                    /><b>{{ fmt(n / r[7]) }}</b
-                    ><span class="currency-name">{{ coinName(c) }}</span></span
-                  ></template
-                ><PriceEquivalent
-                  v-if="showConversions"
-                  :book="catalog.exchange || {}"
-                  :prices="r[4]"
-                  :count="r[7]"
-                />
-              </td>
-              <td>
-                {{ r[5] }}<small v-if="!searchBase">{{ catalog.bases[r[0]] || r[0] }}</small>
-              </td>
-              <td>{{ r[6] }}</td>
-            </tr>
-          </tbody>
-        </table>
-        <Teleport to="body"
-          ><aside
-            v-if="lotTip?.card"
-            class="listing-card"
-            role="tooltip"
-            tabindex="0"
-            :style="lotTip.style"
-            @mouseenter="holdTip"
-            @mouseleave="leaveTip"
-            @focus="holdTip"
-            @blur="leaveTip"
-            @keydown.esc.stop="lotTip = null"
-          >
-            <header>
-              <img :src="itemIcon(lotTip.row[0], lotTip.row[1]) || './tray.png'" alt="" />
-              <div>
-                <strong>{{
-                  lotTip.card.title ||
-                  catalog.uniques[lotTip.row[1]]?.[0] ||
-                  catalog.bases[lotTip.row[0]] ||
-                  lotTip.row[0]
-                }}</strong><small
-                  >{{ t(lotTip.row[2]) }} · {{ catalog.bases[lotTip.row[0]] || lotTip.row[0] }} ·
-                  ilvl {{ lotTip.card.level }}</small
-                >
-              </div>
-            </header>
-            <div v-for="line in catalog.implicits?.[lotTip.row[0]]" class="lot-implicit">
-              {{ line }}
-            </div>
-            <div v-for="(mod, n) in lotTip.card.mods" :key="n" class="lot-affix">
-              {{ mod.text }}<b>{{ mod.rank }}</b>
-            </div>
-            <footer>{{ t('Продавец') }} · {{ lotTip.card.seller }}</footer>
-          </aside></Teleport
-        >
-        <p v-if="item && searchBase !== item.base && !wideRows" class="empty">
-          {{ t('Загрузка…') }}
-        </p>
-        <p v-else-if="item && !display.length" class="empty">
-          {{ t('В полученном снимке нет совпадений.') }}
-          <span v-if="catalog.capped">{{ t('Лимит API') }}</span>
-        </p>
-      </section>
+      <ListingResults
+        v-if="item"
+        ref="offersSection"
+        :display="display"
+        :selected-count="selectedCount"
+        :coins="coins"
+        :count-seller="countSeller"
+        :show-conversions="showConversions"
+        :catalog="catalog"
+        :search-base="searchBase"
+        :loading="searchBase !== item.base && !wideRows"
+        v-model:currency="currency"
+        @toggle-conversions="toggleConversions"
+      />
     </div>
     <footer>
       <span

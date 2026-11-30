@@ -74,3 +74,13 @@ In Codex, ask the skill installer for the named skill. The repository's pull-req
 Start in `desktop/pricecheck/useItemScope.js` for base filters, `useOfferPrices.js` for prices, `useSavedSearches.js` for favorites and `boardQuery.mjs` for the in-game search string. The saved-search panel owns its markup and styles. App.vue connects those workflows to the desktop window.
 
 For crafting guides, edit the category records in `desktop/guides/`. The catalog handles search and navigation data. GuideArticle renders a recipe. Add coverage for search changes in `desktop/tests/`. Keep component, state and pure calculation boundaries explicit when extending a feature. See [the repository rules](AGENTS.md) for review expectations.
+
+### Price-check components
+
+| To change | Open |
+| --- | --- |
+| Scanned modifiers, implicit checkboxes and roll inputs | `desktop/pricecheck/ItemModifiers.vue` |
+| Group editor, modifier picker options and tier ranges | `desktop/pricecheck/StatGroupEditor.vue` |
+| Listing rows, currency selector and listing tooltip | `desktop/pricecheck/ListingResults.vue` |
+
+Each component has a matching CSS file. App.vue connects the panels to the current item, saved searches and Electron events. Changes to the meaning of a condition belong in the matching functions covered by the Node tests. See [price-check verification](desktop/pricecheck/AGENTS.md) for the UI scenarios.
