@@ -113,3 +113,7 @@ Primal listings carry a **Primal** badge beside the asking price and in the item
 Compact tooltips can show multiple red Riven rolls. Select either T0 row to filter by that modifier.
 
 ![Dusk Coat with two recognized T0 rolls](dusk-coat.png)
+
+On hybrid equipment, a local Riven modifier can name both defences across two lines. Ash Hold shows **127% increased Evasion and Energy Shield** as one T0 filter.
+
+![Ash Hold hybrid Riven modifier](ash-hold.png)

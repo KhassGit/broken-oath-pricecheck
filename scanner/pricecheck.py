@@ -1,4 +1,5 @@
 from bisect import bisect_right
+from functools import lru_cache
 import collections
 import concurrent.futures
 import ctypes
@@ -318,6 +319,8 @@ def compact_riven_lines(image, left, top, stop):
         else:
             bands.append([y, y])
     recovered = []
+    previous_end = None
+    paragraph = []
     for start, end in bands:
         if not 5 <= end - start <= 29:
             continue
@@ -330,9 +333,17 @@ def compact_riven_lines(image, left, top, stop):
             words = [
                 s["text"] for s in reading_order(recognize(file)) if pos(s["x"]) < 180
             ]
-        text = " ".join(words)
+        if previous_end is None or start - previous_end > 2 * (end - start + 1):
+            paragraph.clear()
+        previous_end = end
+        paragraph.append(" ".join(words))
+        # A tier badge may sit beside the first line of a wrapped modifier.
+        text = " ".join(re.sub(r"\bT[0O]\b", "", part) for part in paragraph)
         if detected_rolls([text], riven_templates()):
             recovered.append(text + " T0")
+            # Retain the text for a longer hybrid label on the next line.
+            if not re.search(r"\band\s*$", text, re.I):
+                paragraph.clear()
     return recovered
 
 
@@ -455,6 +466,10 @@ def item_lines(lines, index, image=None, base="", body_left=None):
                 number = re.match(r"^([+-]?\d+(?:[.,]\d+)?%?)\s+to\b", prefix, re.I)
                 if number:
                     text = number[1] + " " + text
+        if text.lstrip().startswith(("•", "♦", "◆")) and not any(
+            re.search(r"\bT\d\b", v) for v in explicit
+        ):
+            blue = True
         canonical = norm(text)
         if canonical in intrinsic and not any(
             re.search(r"\bT\d\b", v) for v in explicit
@@ -497,12 +512,33 @@ def fold_ocr(text):
     )
 
 
-def riven_templates():
-    return {label("", key) for key in AFFIX_DEFS if key.startswith("riven95_")} | {
-        "X% increased Energy Shield",
-        "X% increased Armour",
-        "X% increased Evasion Rating",
+def local_defence_labels(defences):
+    names = [
+        name
+        for key, name in (
+            ("Armour", "Armour"),
+            ("Evasion", "Evasion"),
+            ("EnergyShield", "Energy Shield"),
+        )
+        if key in defences
+    ]
+    labels = {
+        "X% increased " + ("Evasion Rating" if name == "Evasion" else name)
+        for name in names
     }
+    if len(names) > 1:
+        labels.add("X% increased " + " and ".join(names))
+    return labels
+
+
+@lru_cache(maxsize=1)
+def riven_templates():
+    from catalog import BASE_FILTERS
+
+    labels = {label("", key) for key in AFFIX_DEFS if key.startswith("riven95_")}
+    for defences in {tuple(entry[1]) for entry in BASE_FILTERS.values()}:
+        labels.update(local_defence_labels(defences))
+    return labels
 
 
 def detected_rolls(lines, available, tiers=None):

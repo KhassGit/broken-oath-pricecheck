@@ -330,20 +330,10 @@ def item(
             add(f"{uid}/unique:{i}", name)
     marks = {}
     defences = BASE_FILTERS.get(base, ["", []])[1]
-    defence_names = {
-        "EnergyShield": "Energy Shield",
-        "Evasion": "Evasion Rating",
-        "Armour": "Armour",
+    local_labels = {
+        name: {"defence_inc", "riven95_defence_inc"}
+        for name in p.local_defence_labels(defences)
     }
-    local_labels = {}
-    for defence in defences:
-        text = "X% increased " + defence_names[defence]
-        local_labels[text] = {"defence_inc", "riven95_defence_inc"}
-    if {"Armour", "Evasion"} <= set(defences):
-        local_labels["X% increased Armour and Evasion"] = {
-            "defence_inc",
-            "riven95_defence_inc",
-        }
     # Local defence rolls use the base's stat name on the tooltip and a shared ID in listings.
     rolls = p.detected_rolls(lines, catalog.keys() | local_labels.keys(), marks)
     for name in rolls.keys() & local_labels.keys():

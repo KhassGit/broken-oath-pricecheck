@@ -34,6 +34,18 @@ def main():
         assert float(rolls[label][0]) == tier["Min"], key
         assert marks[label][0] == "T0", key
         assert service.affix_rank(key, None) == 0, key
+        assert label in pricecheck.riven_templates(), key
+        for offset in range(1, len(text.split())):
+            words = text.split()
+            lines = [" ".join(words[:offset]), " ".join(words[offset:]) + " T0"]
+            assert pricecheck.detected_rolls(lines, [label]) == rolls, (key, offset)
+    for family in (
+        ("Armour", "Evasion"),
+        ("Armour", "EnergyShield"),
+        ("Evasion", "EnergyShield"),
+    ):
+        for label in pricecheck.local_defence_labels(family):
+            assert label in pricecheck.riven_templates(), label
     fixture = Path(__file__).parent / "fixtures" / "wyrm-fang.png"
     with Image.open(fixture) as image:
         service.scan(fixture, image, (image.width - 1, image.height // 2))
@@ -61,6 +73,16 @@ def main():
         assert payload["rolls"].get(label) == [value], payload["rolls"]
         assert payload["tiers"][label][0] == "T0", payload["tiers"]
     assert payload["rolls"]["X% increased Armour and Evasion"] == ["78"]
+    fixture = fixture.with_name("ash-hold.png")
+    with Image.open(fixture) as image:
+        service.scan(fixture, image, (image.width - 1, image.height // 2))
+    hybrid = "X% increased Evasion and Energy Shield"
+    assert payload["rolls"].get(hybrid) == ["127"], payload["rolls"]
+    assert payload["tiers"][hybrid][0] == "T0", payload["tiers"]
+    assert "riven95_defence_inc" in payload["mods"][hybrid]
+    assert any("Poison Damage" in line for line in payload["implicit"]), payload[
+        "implicit"
+    ]
     for element in ("Cold", "Lightning", "Fire", "Physical"):
         attack = f"Adds X to Y {element} Attack Damage"
         local = f"Adds X to Y {element} Damage"
