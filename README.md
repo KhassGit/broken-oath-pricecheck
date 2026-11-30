@@ -67,3 +67,7 @@ Count and Weighted Sum groups have separate minimum and maximum fields. Leave ei
 Hover or focus a player listing in Price Check to inspect its item artwork, base, item level, base implicits and the seller's rolled modifiers with available tiers. Move onto the card to scroll.
 
 ![Inspecting a player's listed item inside Price Check](docs/listing-tooltip.png)
+
+Item Search opens in a wide window with filters and live listings side by side. Adding a stat group expands an existing price check in place. Use Compact view to return with the same filters; Ctrl+D starts a compact price check.
+
+![Wide search with a modifier group beside the matching listings](docs/wide-search.png)

@@ -89,7 +89,24 @@ else {
       setTray(id)
     }
     setTray(savedLanguage||'en')
-    function startTrade(){showOverlay();if(worker?.stdin.writable)worker.stdin.write(JSON.stringify({type:'trade-search'})+'\n')}
+    let compactBounds=null
+    function searchWindow(wide){
+      if(wide===Boolean(compactBounds))return
+      const area=screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea
+      if(wide){
+        compactBounds=win.getBounds()
+        const width=Math.min(1120,Math.round(area.width*.94)),height=Math.min(800,Math.round(area.height*.9))
+        win.setBounds({x:area.x+Math.round((area.width-width)/2),y:area.y+Math.round((area.height-height)/2),width,height})
+      }else{
+        const width=Math.min(compactBounds.width,area.width),height=Math.min(compactBounds.height,area.height)
+        const x=Math.max(area.x,Math.min(compactBounds.x,area.x+area.width-width))
+        const y=Math.max(area.y,Math.min(compactBounds.y,area.y+area.height-height))
+        win.setBounds({x,y,width,height})
+        compactBounds=null
+      }
+      send({kind:'search-layout',wide})
+    }
+    function startTrade(){searchWindow(true);showOverlay();if(worker?.stdin.writable)worker.stdin.write(JSON.stringify({type:'trade-search'})+'\n')}
     tray.on('click',showOverlay)
     win.on('blur',()=>{if(!app.isQuitting)win.hide()})
     win.once('ready-to-show',()=>win.show())
@@ -107,6 +124,7 @@ else {
       if(['check','download','install'].includes(action))updates(action)
       if(typeof action==='string'&&action.startsWith('lang-'))applyLanguage(action.slice(5))
       if(action==='search-rows' && _.sender===win.webContents && worker?.stdin.writable)worker.stdin.write(JSON.stringify({type:action})+'\n')
+      if(_.sender===win.webContents&&['wide-search','compact-search'].includes(action))searchWindow(action==='wide-search')
       if(action==='trade-search')startTrade()
       if(action==='github')shell.openExternal('https://github.com/KhassGit/broken-oath-pricecheck')
       if(action==='market')openSection('market')
@@ -159,6 +177,7 @@ else {
       if(data.kind==='market-lots'||data.kind==='appraisal'){marketWindow?.webContents.send('overlay-data',data);return}
       if(data.kind==='catalog'){latestCatalog=data;marketWindow?.webContents.send('overlay-data',data)}
       if(data.kind==='game-search-result'&&data.message)showOverlay()
+      if(data.kind==='scanning')searchWindow(false)
       if(data.kind==='item')latestItem=data
       if(data.kind==='unreadable')latestItem=null
       send(data)
