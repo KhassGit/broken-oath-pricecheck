@@ -10,7 +10,8 @@ export function loadHistory() {
     )
       .then(async (response) => {
         if (!response.ok) throw Error(response.status);
-        cached = await response.json();
+        const days = await response.json();
+        cached = Object.fromEntries(Object.entries(days).filter(([, day]) => day.directQuotes));
         expires = Date.now() + 300000;
         return cached;
       })

@@ -13,6 +13,7 @@ import ctypes
 from ctypes import wintypes
 from PIL import ImageGrab
 import pricecheck as p
+from currency_quotes import exchange_rates, silver_price
 from comparison_cards import hovered_item_lines
 from catalog import (
     render_mod,
@@ -106,6 +107,7 @@ def listing_details(selection):
 def appraise(selection):
     import statistics
 
+    book = market_rates()
     result = []
     for item in selection["items"][:100]:
         base = str(item.get("base", "")).lower()
@@ -145,13 +147,8 @@ def appraise(selection):
                 bool(uid)
                 or (bool(target) and set(actual) == set(target) and near == len(target))
             )
-            convertible = row[4].keys() <= {"gloomsilver", "rivenstone"}
-            cost = (
-                (row[4].get("gloomsilver", 0) + 60 * row[4].get("rivenstone", 0))
-                / row[7]
-                if convertible
-                else None
-            )
+            cost = silver_price(row[4], row[7], book)
+            convertible = cost is not None
             if strict and convertible:
                 prices.append(cost)
             rank = (
@@ -202,73 +199,8 @@ def appraise(selection):
     emit("appraisal", hero=selection["hero"], items=result, date=market[0])
 
 
-def exchange_rates(rows):
-    from statistics import median
-    from collections import defaultdict
-
-    silver = "gloomsilver"
-    direct = defaultdict(list)
-    basket = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
-    usage = defaultdict(int)
-    currencies = set()
-    for base, _, _, _, prices, seller, _, count, *_ in rows:
-        currencies.update(prices)
-        for currency in prices:
-            usage[currency] += 1
-        if len(prices) != 1 or count <= 0:
-            continue
-        coin, amount = next(iter(prices.items()))
-        if amount <= 0:
-            continue
-        price = amount / count
-        if base.startswith("matpack_"):
-            resource = base.removeprefix("matpack_")
-            currencies.add(resource)
-            if coin == silver and resource != silver:
-                direct[resource, "buy"].append((price, seller))
-            if resource == silver and coin != silver:
-                direct[coin, "sell"].append((1 / price, seller))
-        if base.startswith(("matpack_", "rune_", "jewel_")):
-            basket[base][coin][seller].append(price)
-    result = {}
-    for coin in currencies - {silver}:
-        ratios = []
-        for base, book in basket.items():
-            if base in ("matpack_" + silver, "matpack_" + coin):
-                continue
-            a, b = book.get(silver, {}), book.get(coin, {})
-            if min(len(a), len(b)) >= 3:
-                ratios.append(
-                    median(median(v) for v in a.values())
-                    / median(median(v) for v in b.values())
-                )
-        data = {"estimate": median(ratios) if ratios else None, "items": len(ratios)}
-        for side, best in [("buy", min), ("sell", max)]:
-            offers = direct[coin, side]
-            data[side] = best(v for v, _ in offers) if offers else None
-            data[side + "N"] = len(offers)
-            data[side + "Sellers"] = len({seller for _, seller in offers})
-        # A two-sided spread is preferable when several sellers quote both sides.
-        rate, source = None, None
-        if (
-            data["buySellers"] >= 2
-            and data["sellSellers"] >= 2
-            and data["sell"] <= data["buy"] <= 2 * data["sell"]
-        ):
-            rate, source = (data["buy"] * data["sell"]) ** 0.5, "spread"
-        elif data["items"] >= 3:
-            rate, source = data["estimate"], "basket"
-        else:
-            for side in ("buy", "sell"):
-                if data[side + "Sellers"] >= 3:
-                    quotes = defaultdict(list)
-                    for value, seller in direct[coin, side]:
-                        quotes[seller].append(value)
-                    rate, source = median(median(v) for v in quotes.values()), side
-                    break
-        data.update(rate=rate, source=source, usage=usage[coin])
-        result[coin] = data
-    return result
+def market_rates():
+    return exchange_rates((row[0], row[4], row[5], row[7]) for row in market[1])
 
 
 def load_catalog():
@@ -276,14 +208,16 @@ def load_catalog():
         p.BASE.setdefault(base, base.replace("_", " "))
         if uid:
             p.UNIQUE.setdefault(uid, [uid.replace("_", " "), base, []])
+    book = market_rates()
     samples = {}
     for row in market[1]:
         base, uid, rarity, affixes, prices, _, level, count = row[:8]
         if not prices:
             continue
-        if prices.keys() <= {"gloomsilver", "rivenstone"}:
+        converted = silver_price(prices, count, book)
+        if converted is not None and prices.keys() <= {"gloomsilver", "rivenstone"}:
             coin = "gloomsilver"
-            price = (prices.get(coin, 0) + 60 * prices.get("rivenstone", 0)) / count
+            price = converted
         elif len(prices) == 1:
             coin, amount = next(iter(prices.items()))
             price = amount / count
@@ -319,7 +253,7 @@ def load_catalog():
         },
         baseHints=BASE_HINTS,
         baseFilters=BASE_FILTERS,
-        exchange=exchange_rates(market[1]),
+        exchange=book,
         samples=samples,
         implicits=BASE_IMPLICITS,
         bases=p.BASE,

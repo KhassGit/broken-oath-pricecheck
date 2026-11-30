@@ -304,16 +304,20 @@ def item_lines(lines, index, image=None, base="", body_left=None):
                 crop_top = max(int(top), int(y) - 90)
                 for earlier in lines:
                     ey = pos(earlier["y"])
-                    if (crop_top < ey < y - 19 and -35 <= pos(earlier["x"]) - left < 475
-                            and re.match(r"^(?:T|1)[0-9OIl]\s*\[", earlier["text"], re.I)):
+                    if (
+                        crop_top < ey < y - 19
+                        and -35 <= pos(earlier["x"]) - left < 475
+                        and re.match(r"^(?:T|1)[0-9OIl]\s*\[", earlier["text"], re.I)
+                    ):
                         crop_top = int(ey) + 16
-                strip = image.crop((int(x) - 3, crop_top,
-                                    min(image.width, int(x) + 385), int(y) - 2))
+                strip = image.crop(
+                    (int(x) - 3, crop_top, min(image.width, int(x) + 385), int(y) - 2)
+                )
                 with tempfile.TemporaryDirectory() as tmp:
                     file = pathlib.Path(tmp) / "riven.png"
-                    strip.resize((strip.width * 3, strip.height * 3)).getchannel("R").point(
-                        lambda v: 255 if v > 160 else 0
-                    ).save(file)
+                    strip.resize((strip.width * 3, strip.height * 3)).getchannel(
+                        "R"
+                    ).point(lambda v: 255 if v > 160 else 0).save(file)
                     recovered = [row["text"] for row in reading_order(recognize(file))]
                 if detected_rolls(recovered, templates):
                     explicit.extend(recovered)
@@ -441,7 +445,9 @@ def detected_rolls(lines, available, tiers=None):
         )
         if tokens[:4] == ["adds", "x", "to", "y"]:
             if tokens[-2:] == ["attack", "damage"]:
-                pattern = pattern.replace(r"attack\s+damage", r"(?:attack\s+damage|damage\s+to\s+attacks)")
+                pattern = pattern.replace(
+                    r"attack\s+damage", r"(?:attack\s+damage|damage\s+to\s+attacks)"
+                )
             elif tokens[-1] == "damage":
                 pattern += r"(?!\s+to\s+attacks\b)"
         matched = re.search(pattern, text)

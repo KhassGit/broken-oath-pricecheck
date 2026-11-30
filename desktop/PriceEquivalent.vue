@@ -4,13 +4,13 @@ import { computed } from 'vue';
 import { coinIcon, coinName } from './marketArt';
 import { locale, t } from './locale';
 const p = defineProps({ prices: Object, book: Object, count: { type: Number, default: 1 } });
-function equivalent(statistical) {
+function equivalent() {
   const keys = Object.keys(p.prices || {});
-  const book = p.book ?? { rivenstone: { rate: 60 } };
-  const silver = inSilver(p.prices, p.count, book, statistical);
+  const book = p.book || {};
+  const silver = inSilver(p.prices, p.count, book);
   if (silver == null) return null;
   const unit = keys.length === 1 && keys[0] === 'gloomsilver' ? 'rivenstone' : 'gloomsilver';
-  const rate = statistical ? book.rivenstone?.rate : 60;
+  const rate = book.rivenstone?.rate;
   if (unit === 'rivenstone' && !rate) return null;
   const value = unit === 'rivenstone' ? silver / rate : silver;
   return {
@@ -18,20 +18,12 @@ function equivalent(statistical) {
     text: new Intl.NumberFormat(locale.value, { maximumSignificantDigits: 4 }).format(value),
   };
 }
-const quote = computed(() => equivalent(false));
-const market = computed(() => p.book && equivalent(true));
+const quote = computed(equivalent);
 </script>
 <template>
-  <span
-    v-if="quote"
-    class="equivalent"
-    :title="p.book ? t('Курс прайсчека') : '1 Rivenstone = 60 Gloomsilver'"
+  <span v-if="quote" class="equivalent" :title="t('Курс прайсчека')"
     >≈ {{ quote.text }}
     <img :src="coinIcon(quote.unit)" :alt="coinName(quote.unit)" :title="coinName(quote.unit)"
-  /></span>
-  <span v-if="market && market.text !== quote?.text" class="equivalent" :title="t('По рынку')"
-    >{{ t('По рынку') }} ≈ {{ market.text }}
-    <img :title="coinName(market.unit)" :src="coinIcon(market.unit)" :alt="coinName(market.unit)"
   /></span>
 </template>
 <style scoped>

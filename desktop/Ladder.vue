@@ -428,8 +428,8 @@ onMounted(() => {
                 ><small v-if="card.key === 'estimate' && card.count">≈</small
                 >{{ card.count ? fmt(card.sum) : '—' }}
                 <img :src="coinIcon('gloomsilver')" alt="Gloomsilver" title="Gloomsilver" /></b
-              ><span v-if="card.count"
-                >{{ fmt(card.sum / 60) }}
+              ><span v-if="card.count && catalog.exchange?.rivenstone?.rate"
+                >{{ fmt(card.sum / catalog.exchange.rivenstone.rate) }}
                 <img :src="coinIcon('rivenstone')" alt="Rivenstone" title="Rivenstone"
               /></span>
             </div>
@@ -456,14 +456,18 @@ onMounted(() => {
             ><strong class="gearprice" v-if="estimates[i]?.price != null"
               >{{ fmt(estimates[i].price) }}
               <img :src="coinIcon('gloomsilver')" alt="Gloomsilver" title="Gloomsilver" />
-              <PriceEquivalent :prices="{ gloomsilver: estimates[i].price }" /></strong
+              <PriceEquivalent
+                :book="catalog.exchange"
+                :prices="{ gloomsilver: estimates[i].price }" /></strong
             ><strong v-else-if="estimates[i]?.approx != null" class="gearprice"
               >≈ {{ fmt(estimates[i].approx) }}
               <img
                 :title="coinName('gloomsilver')"
                 :src="coinIcon('gloomsilver')"
                 alt="Gloomsilver" />
-              <PriceEquivalent :prices="{ gloomsilver: estimates[i].approx }" /></strong
+              <PriceEquivalent
+                :book="catalog.exchange"
+                :prices="{ gloomsilver: estimates[i].approx }" /></strong
             ><strong v-else>—</strong
             ><small v-if="estimates[i]?.approx != null"
               ><template v-if="estimates[i].historyDay"
@@ -500,7 +504,7 @@ onMounted(() => {
                     :alt="coinName(c)"
                     :title="coinName(c)"
                   /><template v-else>{{ coinName(c) }}</template></b
-                ><PriceEquivalent :prices="o.prices" />
+                ><PriceEquivalent :book="catalog.exchange" :prices="o.prices" />
               </summary>
               <p v-if="!o.matches.length">{{ t('Совпадает только база и редкость') }}</p>
               <p v-for="m in o.matches" :key="m.index">

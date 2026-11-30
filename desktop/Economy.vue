@@ -85,7 +85,7 @@ const exchangeCoins = computed(() =>
 );
 const hasQuote = (c) => {
   const v = catalog.value.exchange?.[c];
-  return c === 'rivenstone' || v?.buy != null || v?.sell != null || v?.estimate != null;
+  return v?.rate != null;
 };
 const startTrade = () => window.oath.control('trade-search');
 const closeMarket = () => window.close();
@@ -392,12 +392,8 @@ onMounted(() => {
           {{ t('Цена за единицу в Gloomsilver') }} ·
           {{ catalog.date?.slice(0, 16).replace('T', ' ') }} UTC
         </p>
-        <p>{{ t('Обменные предложения и оценка по общим товарам') }}</p>
-        <p>
-          <b>1 Rivenstone = 60 Gloomsilver</b
-          ><span v-if="catalog.exchange?.rivenstone?.rate">
-            · {{ t('По рынку') }} ≈ {{ fmt(catalog.exchange.rivenstone.rate) }}</span
-          >
+        <p v-if="catalog.exchange?.rivenstone?.rate">
+          1 Rivenstone ≈ {{ fmt(catalog.exchange.rivenstone.rate) }} Gloomsilver
         </p>
         <label
           ><input type="checkbox" v-model="showUnquoted" />
@@ -411,7 +407,6 @@ onMounted(() => {
               <th>{{ t('Валюта') }}</th>
               <th>{{ t('Купить за') }}</th>
               <th>{{ t('Продать за') }}</th>
-              <th>{{ t('По товарам') }}</th>
               <th>{{ t('По рынку') }}</th>
             </tr>
           </thead>
@@ -436,16 +431,6 @@ onMounted(() => {
                     >{{ t('Лотов') }} {{ catalog.exchange[c][side + 'N'] }} · {{ t('Продавцов') }}
                     {{ catalog.exchange[c][side + 'Sellers'] }}</small
                   ></template
-                ><span v-else>—</span>
-              </td>
-              <td>
-                <template v-if="catalog.exchange?.[c]?.estimate != null"
-                  >≈ {{ fmt(catalog.exchange[c].estimate) }}
-                  <img
-                    :title="coinName('gloomsilver')"
-                    :src="coinIcon('gloomsilver')"
-                    alt="Gloomsilver"
-                  /><small>{{ t('Товаров') }} {{ catalog.exchange[c].items }}</small></template
                 ><span v-else>—</span>
               </td>
               <td>
@@ -656,8 +641,7 @@ onMounted(() => {
               <td v-for="i in [5, 6]" :class="{ sorted: sort === i }">
                 <div
                   class="money"
-                  v-if="r[4] === 'gloomsilver'"
-                  title="60 Gloomsilver = 1 Rivenstone"
+                  v-if="r[4] === 'gloomsilver' && catalog.exchange?.rivenstone?.rate"
                 >
                   <template
                     v-for="(unit, n) in currency === 'rivenstone'
@@ -665,7 +649,9 @@ onMounted(() => {
                       : ['gloomsilver', 'rivenstone']"
                     :key="unit"
                     ><span v-if="n" class="slash">/</span
-                    ><span>{{ fmt(unit === 'rivenstone' ? r[i] / 60 : r[i]) }}</span
+                    ><span>{{
+                      fmt(unit === 'rivenstone' ? r[i] / catalog.exchange.rivenstone.rate : r[i])
+                    }}</span
                     ><img :title="coinName(unit)" :src="coinIcon(unit)" :alt="coinName(unit)"
                   /></template>
                 </div>

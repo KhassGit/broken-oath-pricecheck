@@ -102,11 +102,8 @@ function inspectLot(row, event) {
       /><small>{{ t('Продавцов') }} {{ countSeller }}</small>
     </div>
 
-    <small v-if="display.length && showConversions"
-      >1 Rivenstone = 60 Gloomsilver
-      <template v-if="catalog.exchange?.rivenstone?.rate"
-        >· {{ t('По рынку') }} ≈ {{ fmt(catalog.exchange.rivenstone.rate) }}</template
-      ></small
+    <small v-if="display.length && showConversions && catalog.exchange?.rivenstone?.rate"
+      >1 Rivenstone ≈ {{ fmt(catalog.exchange.rivenstone.rate) }} Gloomsilver</small
     >
     <table class="table-stripped" v-if="display.length">
       <thead>

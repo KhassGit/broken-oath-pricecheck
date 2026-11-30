@@ -10,6 +10,8 @@ Check an item's price, search active SC Trade listings and explore ladder builds
 2. Hover an item and press **Ctrl+D** to see asking prices. Select a modifier to narrow the listings immediately.
 3. Press **Ctrl+Shift+F** to start a fresh search or **Ctrl+Shift+D** to reopen the overlay. **Esc** hides the compact price check. Change the shortcuts and interface language in **Settings**.
 
+Price check and ladder valuations use posted currency exchange offers from the current market snapshot.
+
 ## Player guides
 
 | Guide | What you can do |

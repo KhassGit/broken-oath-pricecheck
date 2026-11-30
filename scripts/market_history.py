@@ -9,6 +9,9 @@ import statistics
 import sys
 from urllib.request import urlopen
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scanner"))
+from currency_quotes import exchange_rates, silver_price  # noqa: E402
+
 API = "https://clqwoilqnxutwsvdlrth.supabase.co/storage/v1/object/public/public-api/v1/market/bt1-sc-trade/"
 
 
@@ -29,17 +32,26 @@ def record(folder):
     if len(listings) != index["total"] or fetch("index.json")["generated_at"] != stamp:
         raise RuntimeError("Market snapshot changed; retry later")
     groups = collections.defaultdict(list)
-    for row in listings.values():
+
+    def order(row):
         costs = {k: v for k, v in (row.get("price_resources") or {}).items() if v > 0}
         if row["price_gold"] > 0:
             costs["gold"] = row["price_gold"]
+        return (
+            row["base"].lower(),
+            costs,
+            row["seller"],
+            max(1, row["item"].get("count", 1)),
+        )
+
+    book = exchange_rates(map(order, listings.values()))
+    for row in listings.values():
+        _, costs, _, count = order(row)
         if not costs:
             continue
-        if set(costs) <= {"gloomsilver", "rivenstone"}:
-            currency, amount = (
-                "gloomsilver",
-                costs.get("gloomsilver", 0) + 60 * costs.get("rivenstone", 0),
-            )
+        converted = silver_price(costs, count, book)
+        if converted is not None and set(costs) <= {"gloomsilver", "rivenstone"}:
+            currency, amount = "gloomsilver", converted * count
         elif len(costs) == 1:
             currency, amount = next(iter(costs.items()))
         else:
@@ -73,6 +85,7 @@ def record(folder):
     }
     days[str(day)] = {
         "time": stamp,
+        "directQuotes": True,
         "capped": index["capped"],
         "rows": [summarize(key, values) for key, values in sorted(groups.items())],
     }
