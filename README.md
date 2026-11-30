@@ -79,3 +79,7 @@ Choose the group operator when adding a stat group. In the modifier picker, pref
 Search for `% ES` to match the local increased Defences prefix on bases with Energy Shield, including hybrid bases.
 
 ![Choosing modifier groups and matching local Energy Shield by tier](docs/modifier-search.png)
+
+In Market → Uniques, enter **Cold** in **Modifier text** to find matching unique effects or base implicits. The name filter remains independent. Hover a result to inspect individual modifiers with highlighted search terms.
+
+![Finding Cold effects on unique items in the market](docs/market-modifiers.png)

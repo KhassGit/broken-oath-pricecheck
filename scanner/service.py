@@ -182,7 +182,7 @@ def load_catalog():
         for mid,values in affixes.items():
             mods.append(mod_text(uid,mid,values))
         samples[key]={'level':level,'mods':mods,'price':price}
-    emit('catalog', baseHints=BASE_HINTS, baseFilters=BASE_FILTERS, exchange=exchange_rates(market[1]), samples=samples, implicits=BASE_IMPLICITS, bases=p.BASE, uniques={k:v[:2] for k,v in p.UNIQUE.items()}, date=market[0],
+    emit('catalog', uniqueMods={uid:[search_template(line) for line in value[2] if line] for uid,value in p.UNIQUE.items() if len(value)>2}, baseHints=BASE_HINTS, baseFilters=BASE_FILTERS, exchange=exchange_rates(market[1]), samples=samples, implicits=BASE_IMPLICITS, bases=p.BASE, uniques={k:v[:2] for k,v in p.UNIQUE.items()}, date=market[0],
          count=len(market[1]),capped=market[2])
 
 def tier_ranges(base, ids, values, ilvl, mark):
