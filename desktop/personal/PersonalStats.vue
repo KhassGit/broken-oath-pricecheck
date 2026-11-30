@@ -56,6 +56,7 @@ const totals = computed(() => {
   return out;
 });
 const corners = computed(() => ({
+  'left-below-party': tr('Left, below party', 'Слева под группой'),
   'top-left': tr('Top left', 'Сверху слева'),
   'top-right': tr('Top right', 'Сверху справа'),
   'bottom-left': tr('Bottom left', 'Снизу слева'),

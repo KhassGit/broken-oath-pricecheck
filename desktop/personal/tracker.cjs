@@ -6,7 +6,7 @@ const defaults = {
   enabled: false,
   scale: 1,
   opacity: 0.72,
-  corner: 'top-right',
+  corner: 'left-below-party',
   display: 0,
   coins: ['gold', 'rivenstone', 'gloomsilver'],
 };
@@ -104,7 +104,13 @@ async function startTracker(area, preview = false, market = () => null) {
       width,
       height,
       x: rect.x + (s.corner.endsWith('right') ? rect.width - width - 10 : 10),
-      y: rect.y + (s.corner.startsWith('bottom') ? rect.height - height - 10 : 10),
+      y:
+        rect.y +
+        (s.corner === 'left-below-party'
+          ? Math.max(10, Math.min(Math.round(rect.height * 0.44), rect.height - height - 10))
+          : s.corner.startsWith('bottom')
+            ? rect.height - height - 10
+            : 10),
     });
     hud.setOpacity(s.opacity);
     hud.showInactive();
@@ -125,7 +131,9 @@ async function startTracker(area, preview = false, market = () => null) {
       enabled: value.enabled === true,
       scale: Math.max(0.7, Math.min(2, Number(value.scale) || 1)),
       opacity: Math.max(0.3, Math.min(1, Number(value.opacity) || 0.88)),
-      corner: ['top-left', 'top-right', 'bottom-left', 'bottom-right'].includes(value.corner)
+      corner: ['left-below-party', 'top-left', 'top-right', 'bottom-left', 'bottom-right'].includes(
+        value.corner,
+      )
         ? value.corner
         : defaults.corner,
       display: Number(value.display) || 0,

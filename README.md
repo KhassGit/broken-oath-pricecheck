@@ -12,7 +12,7 @@ Check an item's price, search active SC Trade listings and explore ladder builds
 
 Price check and ladder valuations use posted currency exchange offers from the current market snapshot.
 
-Market → Personal stats tracks pouch changes, cumulative Rivenstone income and income per hour using current market quotes. Switch between map pickups and all wallet movements. Use **Ctrl+Shift+H** in game or open the **HUD** tab to toggle a translucent click-through HUD with per-currency visibility, monitor, corner, opacity and scale controls. History and HUD settings stay in your application profile across updates. [Personal stats](docs/personal-stats.png). Ctrl+D shows a history sparkline beneath the first offer. [Price history](docs/compact-history.png).
+Market → Personal stats tracks pouch changes, cumulative Rivenstone income and income per hour using current market quotes. Switch between map pickups and all wallet movements. Use **Ctrl+Shift+H** in game or open the **HUD** tab to toggle a translucent click-through HUD with per-currency visibility, monitor, corner, opacity and scale controls. New profiles place the HUD on the left below the party list. Existing profiles can select **Left, below party** in HUD settings. The map rate uses confirmed currency pickups divided by time spent in Rifts. The HUD tab shows the available shortcut, which you can change in Settings. History and HUD settings stay in your application profile across updates. [Personal stats](docs/personal-stats.png). Ctrl+D shows a history sparkline beneath the first offer. [Price history](docs/compact-history.png).
 
 ## Player guides
 
