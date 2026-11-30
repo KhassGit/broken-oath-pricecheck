@@ -25,3 +25,5 @@ Choose **Market → Uniques** and enter `Cold` in **Modifier text**. The filter 
 ![Direct currency exchange offers](currencies.png)
 
 Hover a unique to see its item art, rolls, rarity flags and relative drop weight. Known Guardian and chase sources include their recorded requirements. A weight is relative within a loot pool. The card uses the available window height and scrolls for longer items.
+
+**Gold per unit** shows the lowest direct gold asking price per unit in the snapshot. A dash means no direct gold listing was observed.

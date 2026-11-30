@@ -39,3 +39,4 @@ All original application code, UI adaptations, documentation and packaging were 
 
 The [idol crafting guide](docs/idol-crafting.md) includes whole-chain odds for Restring, Family Infusing and Awakening.
 Market tooltips show unique drop weights and known Guardian or chase sources.
+Currencies also show the lowest direct gold price per unit when a gold listing is available.

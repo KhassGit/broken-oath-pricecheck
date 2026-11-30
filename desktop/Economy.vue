@@ -104,12 +104,10 @@ const ordered = computed(() =>
   ),
 );
 const showUnquoted = ref(false);
-const exchangeCoins = computed(() =>
-  currencyList(Object.keys(catalog.value.exchange || {})).filter((c) => c !== 'gloomsilver'),
-);
+const exchangeCoins = computed(() => currencyList(Object.keys(catalog.value.exchange || {})));
 const hasQuote = (c) => {
   const v = catalog.value.exchange?.[c];
-  return v?.rate != null;
+  return v?.rate != null || v?.goldAsk != null;
 };
 const startTrade = () => window.oath.control('trade-search');
 const closeMarket = () => window.close();
@@ -432,6 +430,7 @@ onMounted(() => {
               <th>{{ t('Купить за') }}</th>
               <th>{{ t('Продать за') }}</th>
               <th>{{ t('По рынку') }}</th>
+              <th>{{ t('Золото за единицу') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -474,6 +473,12 @@ onMounted(() => {
                       }[catalog.exchange[c].source],
                     )
                   }}</small></template
+                ><span v-else>—</span>
+              </td>
+              <td>
+                <template v-if="catalog.exchange?.[c]?.goldAsk != null"
+                  >{{ fmt(catalog.exchange[c].goldAsk) }}
+                  <img :src="coinIcon('gold')" alt="Gold" /></template
                 ><span v-else>—</span>
               </td>
             </tr>
