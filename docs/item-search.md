@@ -84,7 +84,7 @@ Assign shortcuts for item capture, opening the overlay, item search, Market and 
 
 ### Riven modifiers
 
-A red Riven affix appears with its roll and T0 badge in the scanned modifier list. For example, Bone Carapace on an Astral Robe can show **126% increased Energy Shield · T0**. Wrapped weapon rolls are supported too, such as **202% increased Physical Damage · T0** on Wyrm Fang. Select the modifier to search by its roll. In a stat group, select **T0** to require the Riven tier. The picker includes Riven affixes even when the current snapshot has no examples.
+A red Riven affix appears with its roll and T0 badge in the scanned modifier list. For example, Bone Carapace on an Astral Robe can show **126% increased Energy Shield · T0**. Added damage to attacks keeps both endpoints and matches the attack modifier on jewellery and armour. Wrapped weapon rolls are supported too, such as **202% increased Physical Damage · T0** on Wyrm Fang. Select the modifier to search by its roll. In a stat group, select **T0** to require the Riven tier. The picker includes Riven affixes even when the current snapshot has no examples.
 
 ![Bone Carapace with the detected Riven roll](riven-pricecheck.png)
 
@@ -101,3 +101,5 @@ Hover the stash item and press **Ctrl+D**. The overlay ignores the equipped comp
 ![Exact Primal unique price check](primal-price-check.png)
 
 Primal listings carry a **Primal** badge beside the asking price and in the item tooltip. Each badge uses the listed item's variant, including in searches across bases.
+
+![Gloom March with its T1 cold attack damage filter selected](gloom-march.png)

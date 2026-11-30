@@ -42,6 +42,20 @@ def main():
     assert payload["rolls"].get(physical) == ["202"], payload["rolls"]
     assert payload["tiers"][physical] == ["T0", "188\u2013204"], payload["tiers"]
     assert payload["rolls"]["Adds X to Y Lightning Damage"] == ["33", "62"]
+    fixture = fixture.with_name("gloom-march.png")
+    with Image.open(fixture) as image:
+        service.scan(fixture, image, (390, 45))
+    cold = "Adds X to Y Cold Attack Damage"
+    assert payload["rolls"][cold] == ["10", "57"]
+    assert payload["tiers"][cold] == ["T1", "9\u201310 / 47\u201358"]
+    assert "attack_added_cold" in payload["mods"][cold]
+    assert "Adds X to Y Cold Damage" not in payload["rolls"]
+    for element in ("Cold", "Lightning", "Fire", "Physical"):
+        attack = f"Adds X to Y {element} Attack Damage"
+        local = f"Adds X to Y {element} Damage"
+        assert pricecheck.detected_rolls(
+            [f"Adds IO to 57 {element} T1", "Damage to Attacks"], [attack, local]
+        ) == {attack: ["10", "57"]}
     print(
         f"Verified {len(keys)} Riven affixes, including search with an empty market snapshot."
     )

@@ -424,7 +424,10 @@ def detected_rolls(lines, available, tiers=None):
         clean.append(line)
         length += len(line) + 1
     text = " ".join(clean)
-    numbers = r"([+-]?\d+(?:[.,]\d+)?)"
+    # Windows OCR can render a numeric roll such as 10 as IO. Interpret
+    # lookalikes only where the catalogue explicitly expects a number.
+    numbers = r"([+-]?[0-9oil]+(?:[.,][0-9oil]+)?)"
+    digits = str.maketrans({"i": "1", "l": "1", "o": "0", ",": "."})
     results = {}
     for name in available:
         template = re.sub(r"[^a-z0-9 ]", " ", name.lower())
@@ -436,6 +439,11 @@ def detected_rolls(lines, available, tiers=None):
             + r"\s+".join(numbers if t in ("x", "y") else re.escape(t) for t in tokens)
             + r"\b"
         )
+        if tokens[:4] == ["adds", "x", "to", "y"]:
+            if tokens[-2:] == ["attack", "damage"]:
+                pattern = pattern.replace(r"attack\s+damage", r"(?:attack\s+damage|damage\s+to\s+attacks)")
+            elif tokens[-1] == "damage":
+                pattern += r"(?!\s+to\s+attacks\b)"
         matched = re.search(pattern, text)
         if matched:
             if tiers is not None:
@@ -453,7 +461,7 @@ def detected_rolls(lines, available, tiers=None):
                             "–".join(observed.groups()) if observed else "",
                         )
                         break
-            results[name] = [v.replace(",", ".") for v in matched.groups()]
+            results[name] = [v.translate(digits) for v in matched.groups()]
     return results
 
 
