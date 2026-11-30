@@ -29,10 +29,13 @@ const art = computed(() => itemIcon(props.row[0], props.row[1]));
     <div class="plot">
       <header>
         <div>
-          {{ t('Медиана') }}
+          <span class="median">{{ t('Медиана') }}</span>
           <b v-if="points.length"
             >{{ points.at(-1)[1].toLocaleString(locale) }}
             <img v-if="coinIcon(row[4])" :src="coinIcon(row[4])" alt="" /> {{ coinName(row[4]) }}</b
+          >
+          <span v-if="points.length" class="minimum"
+            >{{ t('Мин.') }} {{ points.at(-1)[2].toLocaleString(locale) }}</span
           >
         </div>
         <div class="period">
@@ -53,6 +56,13 @@ const art = computed(() => itemIcon(props.row[0], props.row[1]));
   </article>
 </template>
 <style scoped>
+.median {
+  color: #80d8ba;
+}
+.minimum {
+  color: #f4bd75;
+  margin-left: 10px;
+}
 .card {
   display: grid;
   grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr);

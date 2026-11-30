@@ -1,31 +1,37 @@
 <script setup>
+import { t } from './locale';
 import { computed, ref } from 'vue';
 const props = defineProps({ points: Array, currency: String, locale: String, large: Boolean });
 const selected = ref(null);
 const width = computed(() => (props.large ? 720 : 100));
 const height = computed(() => (props.large ? 128 : 26));
 const prices = computed(() => props.points.map(([, price]) => price));
-const low = computed(() => Math.min(...prices.value));
+const low = computed(() =>
+  Math.min(...prices.value, ...(props.large ? props.points.map((p) => p[2]) : [])),
+);
 const high = computed(() => Math.max(...prices.value));
 const chart = computed(() => {
   const start = props.points[0]?.[0],
     span = props.points.at(-1)?.[0] - start;
   const pad = props.large ? 10 : 4;
-  return props.points.map(([day, price]) => ({
+  const y = (value) =>
+    high.value === low.value
+      ? height.value / 2
+      : pad + ((height.value - 2 * pad) * (high.value - value)) / (high.value - low.value);
+  return props.points.map(([day, price, minimum, count]) => ({
+    minimum,
+    count,
+    minY: props.large ? y(minimum) : null,
     day,
     price,
     x: span ? pad + ((width.value - 2 * pad) * (day - start)) / span : width.value / 2,
-    y:
-      high.value === low.value
-        ? height.value / 2
-        : pad + ((height.value - 2 * pad) * (high.value - price)) / (high.value - low.value),
+    y: y(price),
   }));
 });
-const path = computed(() =>
+const path = (axis) =>
   chart.value
-    .map((p, i, all) => (i && p.day - all[i - 1].day < 2 ? 'L' : 'M') + p.x + ' ' + p.y)
-    .join(' '),
-);
+    .map((p, i, all) => (i && p.day - all[i - 1].day < 2 ? 'L' : 'M') + p.x + ' ' + p[axis])
+    .join(' ');
 const active = computed(() => chart.value[selected.value]);
 const stroke = computed(() =>
   prices.value.at(-1) < prices.value[0]
@@ -64,9 +70,9 @@ function move(event) {
         <line v-for="y in [10, height / 2, height - 10]" x1="0" :x2="width" :y1="y" :y2="y" />
       </g>
       <path
-        :d="path"
+        :d="path('y')"
         fill="none"
-        :stroke="stroke"
+        :stroke="large ? '#80d8ba' : stroke"
         stroke-width="1.8"
         vector-effect="non-scaling-stroke"
         stroke-linejoin="round"
@@ -77,8 +83,19 @@ function move(event) {
         :cx="p.x"
         :cy="p.y"
         :r="large ? 2.8 : i === chart.length - 1 || chart.length < 4 ? 2 : 0"
-        :fill="stroke"
+        :fill="large ? '#80d8ba' : stroke"
       />
+      <template v-if="large">
+        <path
+          :d="path('minY')"
+          fill="none"
+          stroke="#f4bd75"
+          stroke-dasharray="5 4"
+          vector-effect="non-scaling-stroke"
+          stroke-width="1.7"
+        />
+        <circle v-for="p in chart" :key="p.day" :cx="p.x" :cy="p.minY" r="2" fill="#f4bd75" />
+      </template>
       <line
         v-if="large && active"
         :x1="active.x"
@@ -95,7 +112,13 @@ function move(event) {
       ><span v-if="chart.length > 1">{{ timestamp(chart.at(-1).day) }} UTC</span>
     </div>
     <span v-if="active" class="readout" role="tooltip"
-      >{{ timestamp(active.day) }} UTC · {{ price(active.price) }} {{ currency }}</span
+      >{{ timestamp(active.day) }} UTC ·
+      <template v-if="large">{{ t('Медиана') + ' ' }}</template>{{ price(active.price) }}
+      {{ currency
+      }}<template v-if="large">
+        · {{ t('Мин.') }} {{ price(active.minimum) }} {{ currency }} · {{ t('Лотов') }}
+        {{ active.count }}</template
+      ></span
     >
   </div>
 </template>

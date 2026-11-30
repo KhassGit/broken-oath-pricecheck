@@ -155,8 +155,32 @@ const history = computed(() => {
     for (const row of data.value[day].rows) {
       const id = key(row);
       if (!result.has(id)) result.set(id, []);
-      result.get(id).push([dayNumber(day), row[5]]);
+      result.get(id).push([dayNumber(day), row[5], row[6], row[7]]);
     }
+  return result;
+});
+const currencyHistory = computed(() => {
+  const observations = new Map(
+    dates.value.map((date) => [Date.parse(date), data.value[date].exchange || {}]),
+  );
+  const live = Date.parse(catalog.value.date);
+  if (Number.isFinite(live) && catalog.value.exchange) {
+    observations.set(
+      live,
+      Object.fromEntries(
+        Object.entries(catalog.value.exchange).map(([coin, quote]) => [coin, quote.rate]),
+      ),
+    );
+  }
+  const times = [...observations.keys()].sort((a, b) => a - b);
+  const cutoff = times.at(-1) - 86400000;
+  const result = {};
+  for (const time of times) {
+    if (time <= cutoff) continue;
+    for (const [coin, rate] of Object.entries(observations.get(time))) {
+      if (rate > 0) (result[coin] ||= []).push([time / 86400000, rate]);
+    }
+  }
   return result;
 });
 function group(r) {
@@ -425,6 +449,7 @@ onMounted(() => {
               <th>{{ t('Продать за') }}</th>
               <th>{{ t('По рынку') }}</th>
               <th>{{ t('Золото за единицу') }}</th>
+              <th>{{ t('Динамика') }} · 24 h</th>
             </tr>
           </thead>
           <tbody>
@@ -474,6 +499,14 @@ onMounted(() => {
                   >{{ fmt(catalog.exchange[c].goldAsk) }}
                   <img :src="coinIcon('gold')" alt="Gold" /></template
                 ><span v-else>—</span>
+              </td>
+              <td>
+                <MarketSparkline
+                  v-if="currencyHistory[c]?.length"
+                  :points="currencyHistory[c]"
+                  currency="Gloomsilver"
+                  :locale="locale"
+                /><span v-else>—</span>
               </td>
             </tr>
           </tbody>
