@@ -108,7 +108,7 @@ else {
     }
     function startTrade(){searchWindow(true);showOverlay();if(worker?.stdin.writable)worker.stdin.write(JSON.stringify({type:'trade-search'})+'\n')}
     tray.on('click',showOverlay)
-    win.on('blur',()=>{if(!app.isQuitting)win.hide()})
+    win.on('blur',()=>{if(!app.isQuitting && !compactBounds)win.hide()})
     win.once('ready-to-show',()=>win.show())
     function send(data){
       if(!win.isDestroyed())win.webContents.send('overlay-data',data)

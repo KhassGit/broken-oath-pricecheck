@@ -302,7 +302,7 @@ function clearFilters(){
  for(const m of mods.value)for(const axis of m.axes)axis.disabled=true
 }
 function toggle(m){const enabled=m.axes.some(a=>!a.disabled);for(const a of m.axes)a.disabled=enabled}
-onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>{if(e.key==='Escape')window.oath.control('hide')})})
+onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!wideSearch.value)window.oath.control('hide')})})
 </script>
 <template>
 <main class="shell" :class="{wide:wideSearch}">
