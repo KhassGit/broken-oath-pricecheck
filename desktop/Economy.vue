@@ -3,6 +3,7 @@ import UpdateBanner from './UpdateBanner.vue';
 import uniqueDrops from './uniqueDrops.json';
 import SearchChoice from './SearchChoice.vue';
 import { inSilver } from './exchange';
+import MarketSparkline from './MarketSparkline.vue';
 import PriceEquivalent from './PriceEquivalent.vue';
 import { ref, computed, onMounted, onUnmounted, shallowRef, watch, watchEffect } from 'vue';
 import { locale, t } from './locale';
@@ -122,7 +123,7 @@ const category = ref('Все предметы'),
   currency = ref('gloomsilver'),
   slot = ref(''),
   min = ref(1),
-  days = ref(7),
+  days = ref(1),
   sort = ref(5),
   descending = ref(true),
   page = ref(0);
@@ -289,21 +290,6 @@ function order(i) {
 }
 watch([low, category, currency, query, modQuery, slot, min, sort, days], () => (page.value = 0));
 const shown = computed(() => rows.value.slice(page.value * 50, page.value * 50 + 50));
-function line(r) {
-  const pts = history.value.get(key(r)),
-    vs = pts.map((p) => p[1]),
-    lo = Math.min(...vs),
-    hi = Math.max(...vs);
-  return pts
-    .map(
-      ([d, v], i) =>
-        (i && d - pts[i - 1][0] < 2 ? 'L' : 'M') +
-        (2 + 96 * (1 - (dayNumber(last.value) - d) / days.value)) +
-        ' ' +
-        (hi === lo ? 12 : 22 - (20 * (v - lo)) / (hi - lo)),
-    )
-    .join(' ');
-}
 const fmt = (n) => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(n);
 let refreshTimer;
 onUnmounted(() => clearInterval(refreshTimer));
@@ -716,9 +702,13 @@ onMounted(() => {
               </td>
               <td>{{ r[7] }}</td>
               <td>
-                <svg v-if="history.get(key(r)).length > 1" viewBox="0 0 100 24">
-                  <path :d="line(r)" fill="none" stroke="#77cfac" stroke-width="2" /></svg
-                ><span v-else>—</span>
+                <MarketSparkline
+                  :points="history.get(key(r))"
+                  :end="dayNumber(last)"
+                  :days="days"
+                  :currency="coinName(r[4])"
+                  :locale="locale"
+                />
               </td>
             </tr>
           </tbody>
