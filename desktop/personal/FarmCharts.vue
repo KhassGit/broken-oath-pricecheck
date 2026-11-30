@@ -7,11 +7,12 @@ import MarketSparkline from '../MarketSparkline.vue';
 const props = defineProps({ sessions: Array, book: Object, compact: Boolean });
 const ru = computed(() => locale.value === 'ru');
 const cards = computed(() =>
-  ['rivenstone', 'gold', 'gloomsilver'].map((id) => ({
+  ['rivenstone', 'gold'].map((id) => ({
     id,
     ...income(props.sessions, props.book, id === 'rivenstone' ? null : id),
   })),
 );
+const silver = computed(() => income(props.sessions, props.book, 'gloomsilver'));
 const fmt = (n) =>
   n === null
     ? '—'
@@ -23,7 +24,15 @@ const fmt = (n) =>
 <template>
   <div class="farm-charts" :class="{ compact }">
     <section v-for="c in cards" :key="c.id" :class="c.id">
-      <header><img :src="coinIcon(c.id)" alt="" />{{ coinName(c.id) }}</header>
+      <header>
+        <img :src="coinIcon(c.id)" alt="" />{{
+          c.id === 'rivenstone'
+            ? ru
+              ? 'Итого в Rivenstone'
+              : 'Total in Rivenstone'
+            : coinName(c.id)
+        }}
+      </header>
       <strong>{{ fmt(c.total) }}</strong>
       <small>{{ fmt(c.perHour) }} {{ ru ? 'в час' : '/ hour' }}</small>
       <MarketSparkline
@@ -35,14 +44,35 @@ const fmt = (n) =>
       <div v-else class="empty"></div>
     </section>
   </div>
+  <small class="quote"
+    >{{ ru ? 'Подобрано Gloomsilver' : 'Gloomsilver picked up' }} · {{ fmt(silver.total) }} ({{
+      fmt(silver.perHour)
+    }}
+    {{ ru ? 'в час' : '/ hour' }})</small
+  >
+  <small class="quote exchange"
+    >{{ ru ? 'Покупка 1 Rivenstone' : 'Buy 1 Rivenstone' }} ·
+    {{
+      book.rivenstone?.buy > 0
+        ? fmt(book.rivenstone.buy) + ' Gloomsilver'
+        : ru
+          ? 'нет лотов за Gloomsilver'
+          : 'no Gloomsilver ask'
+    }}</small
+  >
   <small v-if="cards[0].missing.length" class="missing"
     >{{ ru ? 'Без курса' : 'Unpriced' }} · {{ cards[0].missing.length }}</small
   >
 </template>
 <style scoped>
+.quote {
+  display: block;
+  color: #bbcbd4;
+  font-size: 0.8em;
+}
 .farm-charts {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5em;
   margin: 0.4em 0;
 }

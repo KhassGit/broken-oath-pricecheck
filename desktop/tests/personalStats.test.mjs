@@ -35,13 +35,16 @@ test('income uses current cross-rates, positive receipts and actual log duration
     coins: { ember: { gain: 100, spent: 80 }, rivenstone: { gain: 1 }, gold: { gain: 900 } },
     minutes: { 1: { ember: 100 }, 3: { rivenstone: 1, gold: 900 } },
   };
-  const value = income([s], { ember: { rate: 2 }, rivenstone: { rate: 100 } });
+  const value = income([s], { ember: { rate: 2 }, rivenstone: { buy: 100, rate: 100 } });
   assert.equal(value.total, 3);
   assert.equal(value.perHour, 6);
   assert.deepEqual(value.missing, ['gold']);
   assert.equal(value.points.at(-1)[1], 3);
   assert.equal(rivenRate('gold', { rivenstone: { goldAsk: 5000000 } }), 1 / 5000000);
-  assert.equal(income([{ ...s, complete: false }], { rivenstone: { rate: 100 } }).perHour, null);
+  assert.equal(
+    income([{ ...s, complete: false }], { rivenstone: { buy: 100, rate: 100 } }).perHour,
+    null,
+  );
   assert.equal(rivenRate('ember', {}), null);
 });
 
@@ -91,8 +94,10 @@ test('only evidenced map pickups enter HUD income even when a sale occurs inside
   assert.equal(f.duration, 60000);
   assert.deepEqual(f.coins, { gold: { gain: 40, spent: 0 }, oathsteel: { gain: 2, spent: 0 } });
   assert.equal(
-    income([{ ...f, complete: true }], { rivenstone: { rate: 100 }, oathsteel: { rate: 50 } })
-      .perHour,
+    income([{ ...f, complete: true }], {
+      rivenstone: { buy: 100, rate: 100 },
+      oathsteel: { rate: 50 },
+    }).perHour,
     60,
   );
 });
@@ -181,4 +186,10 @@ test('saved wallet confirms the 25 to 26 silver pickup once before the pouch log
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test('silver buys Rivenstone at the lowest seller ask, with no reverse-quote fallback', () => {
+  assert.equal(rivenRate('gloomsilver', { rivenstone: { buy: 80, sell: 25, rate: 25 } }), 1 / 80);
+  assert.equal(rivenRate('gloomsilver', { rivenstone: { buy: null, sell: 25, rate: 25 } }), null);
+  assert.equal(rivenRate('rivenstone', {}), 1);
 });
