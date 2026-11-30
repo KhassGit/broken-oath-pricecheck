@@ -59,3 +59,7 @@ Search across equipment bases by item type, innate defences and item level. Leav
 Each tiered modifier in a stat group has its own exact tier and roll filters. Any tier includes listings with an unknown rank.
 
 ![Stat group with a tier filter and roll bounds](docs/stat-tiers.png)
+
+Count and Weighted Sum groups have separate minimum and maximum fields. Leave either field empty for an open-ended range.
+
+![Minimum and maximum matching modifiers in a Count group](docs/count-group.png)

@@ -306,7 +306,7 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
   <section class="statgroup" v-for="(g,index) in statGroups" :key="g.id">
    <header><button class="foldgroup" :aria-expanded="expandedGroup===g.id" @click="expandedGroup=expandedGroup===g.id?0:g.id">{{expandedGroup===g.id?'▾':'▸'}} {{t('Группа модов')}} {{index+1}} · {{g.rules.length}}</button><SearchChoice v-model="g.type" :label="t('Условие')" :options="[...['AND','NOT','IF','COUNT','WEIGHTED SUM'].map((type)=>({value:type,label:type}))]"/><button :aria-label="t('Удалить')" :title="t('Удалить')" @click="statGroups.splice(index,1)">×</button></header>
    <template v-if="expandedGroup===g.id"><small>{{t(groupHelp[g.type])}}</small>
-   <div v-if="['COUNT','WEIGHTED SUM'].includes(g.type)" class="statbounds"><label>{{t('От')}} <input type="number" v-model.number="g.min"></label><label>{{t('До')}} <input type="number" v-model.number="g.max"></label></div>
+   <div v-if="['COUNT','WEIGHTED SUM'].includes(g.type)" class="rule-fields group-range"><label>{{t('От')}}<input type="number" :min="g.type==='COUNT'?0:undefined" :step="g.type==='COUNT'?1:'any'" v-model.number="g.min" placeholder="—"></label><label>{{t('До')}}<input type="number" :min="g.type==='COUNT'?0:undefined" :step="g.type==='COUNT'?1:'any'" v-model.number="g.max" placeholder="—"></label></div>
    <div class="statrule" v-for="(r,i) in g.rules" :key="r.key"><div class="rule-name"><small>{{t(r.side)}}</small><strong>{{r.label}}</strong><button :aria-label="t('Удалить')" @click="g.rules.splice(i,1)">×</button></div><div class="rule-fields"><label v-if="tierOptions(r).length>1">{{t('Тир')}}<SearchChoice :model-value="r.tier??''" @update:model-value="v=>r.tier=v" :label="t('Тир')" :options="tierOptions(r)"/></label><label v-if="g.type==='WEIGHTED SUM'">{{t('Вес')}}<input type="number" step="any" v-model.number="r.weight"></label><template v-else><label>{{t('От')}}<input type="number" step="any" v-model.number="r.min" placeholder="—"></label><label>{{t('До')}}<input type="number" step="any" v-model.number="r.max" placeholder="—"></label></template></div></div>
    <ModFinder :options="finderOptions" :rules="g.rules" @pick="addRule(g,$event)"/>
   </template></section></div>
@@ -334,7 +334,8 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
 export default {methods:{windowHide(){window.oath.control('hide')},windowClose(){window.oath.control('close')}}}
 </script>
 
-<style scoped>.rolltier{margin-left:auto;color:#e4bd78;font-variant-numeric:tabular-nums;font-weight:700}</style>
+<style scoped>.rolltier{margin-left:auto;color:#e4bd78;font-variant-numeric:tabular-nums;font-weight:700}.group-range{max-width:20rem}.group-range input:focus-visible{outline:2px solid #99d4c3;outline-offset:1px}
+</style>
 
 <style scoped>.craftslots{margin:6px 0;color:#d2dce4;border:1px solid #374555;border-radius:7px;background:#1a232f}
 .craftslots summary{display:flex;align-items:center;gap:8px;min-height:30px;padding:0 10px;font-weight:600;cursor:pointer;user-select:none;list-style:none}
@@ -343,9 +344,11 @@ export default {methods:{windowHide(){window.oath.control('hide')},windowClose()
 .craftslots .slotgrid label{display:grid;gap:3px;min-width:0;margin:0;color:#b8c6d2;font-size:12px}
 .slotfield{display:flex;align-items:center;gap:4px;padding:0 6px;background:#111a24;border:1px solid #415063;border-radius:4px}
 .slotfield small{color:#91a4b6}.slotfield:focus-within{border-color:#85cdb9}.slotfield input{width:100%;min-width:0;height:25px;border:0;background:transparent;color:#edf4f7;outline:none;font:inherit}
-.affixside{color:#a2b7c2;font-size:10px}</style>
+.affixside{color:#a2b7c2;font-size:10px}.group-range{max-width:20rem}.group-range input:focus-visible{outline:2px solid #99d4c3;outline-offset:1px}
+</style>
 
-<style scoped>.jumpbar{display:flex;flex:none;align-items:center;gap:5px;padding:4px 12px;border-bottom:1px solid #354355;background:#1a2330}.jumpbar button{font-size:12px;padding:3px 7px;border-radius:4px;color:#bed2de}.jumpbar button:hover{background:#2c3d4e}.jumpbar b{color:#a4dfca}.jumpbar button:last-child:nth-child(3){margin-left:auto}.shell :focus-visible{outline:2px solid #76cbb7;outline-offset:1px}</style>
+<style scoped>.jumpbar{display:flex;flex:none;align-items:center;gap:5px;padding:4px 12px;border-bottom:1px solid #354355;background:#1a2330}.jumpbar button{font-size:12px;padding:3px 7px;border-radius:4px;color:#bed2de}.jumpbar button:hover{background:#2c3d4e}.jumpbar b{color:#a4dfca}.jumpbar button:last-child:nth-child(3){margin-left:auto}.shell :focus-visible{outline:2px solid #76cbb7;outline-offset:1px}.group-range{max-width:20rem}.group-range input:focus-visible{outline:2px solid #99d4c3;outline-offset:1px}
+</style>
 <style scoped>
 .quote-summary{margin:9px 12px;padding:9px 12px 7px;border:1px solid #47505b;border-left:3px solid #d7b771;border-radius:7px;background:linear-gradient(110deg,#302c25,#202a33 52%,#1c242e)}
 .quote-summary .startingprice{display:flex;align-items:baseline;gap:6px;padding:0;color:#f2dcaa;font-size:14px}
@@ -354,19 +357,23 @@ export default {methods:{windowHide(){window.oath.control('hide')},windowClose()
 .quote-summary .startingprice small{font-size:11px;color:#c2c8cf}
 .quote-summary :deep(.trend){padding:5px 0}
 .quote-summary .priceband{margin:4px 0 0;padding:5px 0 0;border:0;border-top:1px solid #ffffff20}
+.group-range{max-width:20rem}.group-range input:focus-visible{outline:2px solid #99d4c3;outline-offset:1px}
 </style><style scoped>
 .shell>.listings{flex:0 1 clamp(160px,33vh,265px);min-height:min(160px,35vh);padding:0 16px 8px;overflow:auto;scrollbar-gutter:stable;border-top:1px solid #435467;background:#18212b}
 .itembar .pickerBtn{display:inline-grid;place-items:center;box-sizing:border-box;flex:0 0 30px;width:30px;height:30px;padding:0;line-height:1}.pickerBtn svg{display:block;width:17px;height:17px}.jumpbar{flex-wrap:wrap;align-items:center}.mod-search-action .game-primary{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;background:#b4e7d1;color:#152d24;border-radius:5px;font-weight:700}.mod-search-action .game-primary:hover{background:#cbf5e1}.advanced-search>summary{cursor:pointer;user-select:none;color:#becdd8;padding:5px 0}.advanced-search b{color:#9edbc2}.mod-actions{display:flex;gap:7px;align-items:center}.listings .ask-price{display:inline-flex;align-items:center;gap:6px;color:#f0d9a8;font-variant-numeric:tabular-nums}.listings .ask-price .currency-name{color:#c6d2dd;font-size:12px}.listings .ask-price .coin{width:19px;height:19px;object-fit:contain}.listings tbody td{padding:5px 6px}.listings tbody tr:nth-child(even){background:#202b37}.listings tbody td:last-child{color:#aabac7}.marketbar .fx-toggle{display:inline-grid;place-items:center;width:28px;height:26px;border:1px solid #405160;border-radius:4px}.fx-toggle{font-size:11px;color:#b7c7d2}.fx-toggle[aria-pressed=true]{color:#9fe2c6}.gamequery{display:grid;gap:5px;padding:8px;background:#253340;border-radius:5px}.gamequery label{display:grid;grid-template-columns:95px 1fr;align-items:center}.gamequery input{min-width:0}.gamequery div{display:flex;justify-content:flex-end;gap:5px}.stat-builder{margin:6px 0}.addgroup{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid #48675f;border-radius:5px;background:#21332f;color:#b5e4d6;cursor:pointer;user-select:none}.addgroup:hover{background:#2a433d}.addgroup span{font:16px/1 sans-serif}.statgroup{display:grid;gap:7px;margin-top:6px;padding:10px;border:1px solid #3a515d;border-radius:6px;background:#1d2833}.statgroup header,.statbounds,.statrule{display:flex;align-items:center;gap:6px}.statgroup .foldgroup{flex:1;text-align:left}.statrule span{flex:1;min-width:0;overflow-wrap:anywhere}.statgroup{min-width:0}.statgroup header select{max-width:42%}.statrule{flex-wrap:wrap}.statbounds{flex-shrink:0}.statgroup small{color:#b4c5cd}.statgroup select,.statgroup input{min-width:0;max-width:100%}.statbounds input{width:54px}.statrule{border-top:1px solid #35434e;padding-top:5px}.statgroup>select{width:100%}
 .listings .marketbar{margin:3px 0}
 .listings h2{margin:0 0 4px;padding-top:8px}
 .listings thead{position:sticky;top:0;z-index:1;background:#253241}
+.group-range{max-width:20rem}.group-range input:focus-visible{outline:2px solid #99d4c3;outline-offset:1px}
 </style>
-<style scoped>.shell .ladder-shortcut{display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border:1px solid #476056;background:#223830;color:#bcdfce;border-radius:5px;-webkit-app-region:no-drag}.ladder-shortcut img{width:14px;height:14px}@media(max-width:420px){.shell .realm{display:none}}</style>
+<style scoped>.shell .ladder-shortcut{display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border:1px solid #476056;background:#223830;color:#bcdfce;border-radius:5px;-webkit-app-region:no-drag}.ladder-shortcut img{width:14px;height:14px}@media(max-width:420px){.shell .realm{display:none}}.group-range{max-width:20rem}.group-range input:focus-visible{outline:2px solid #99d4c3;outline-offset:1px}
+</style>
 
 <style scoped>
 .favorite-trigger,.lot-star{color:#d7b66e;padding:3px 6px}
 .saved-list{flex:none;max-height:35vh;overflow:auto;padding:10px 16px;background:#202b37;border-bottom:1px solid #405061}
 .saved-filters,.saved-row,.saved-open{display:flex;align-items:center;gap:8px}.saved-filters{margin:8px 0}.saved-filters input,.saved-open{flex:1;min-width:0}.saved-filters select{max-width:45%}.saved-row{border-top:1px solid #354352}.saved-open img{width:32px;height:32px;object-fit:contain}.saved-open span{min-width:0}.saved-open b,.saved-open small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.saved-open small{color:#aeb9c6}.saved-list button{padding:5px;text-align:left}
+.group-range{max-width:20rem}.group-range input:focus-visible{outline:2px solid #99d4c3;outline-offset:1px}
 </style>
 
 <style scoped>
@@ -376,9 +383,11 @@ export default {methods:{windowHide(){window.oath.control('hide')},windowClose()
 .shell .aw-titlebar>.favorite-trigger,.shell .aw-titlebar>.aw-close,.aw-titlebar :deep(.settings>button){width:26px;padding:0}
 @media(max-width:450px){.shell .aw-titlebar>.realm{display:none}}
 @media(max-width:395px){.aw-titlebar .nav-label{display:none}.shell .aw-titlebar>.openmarket,.shell .aw-titlebar>.ladder-shortcut{width:29px;padding:0}}
+.group-range{max-width:20rem}.group-range input:focus-visible{outline:2px solid #99d4c3;outline-offset:1px}
 </style>
 
-<style scoped>.mod-search-action{padding:8px 0 2px}.mod-search-action + .gamequery{margin-top:6px}.game-primary .beta-label{border:1px solid currentColor;border-radius:3px;padding:0 3px;font-size:9px;line-height:14px}</style>
+<style scoped>.mod-search-action{padding:8px 0 2px}.mod-search-action + .gamequery{margin-top:6px}.game-primary .beta-label{border:1px solid currentColor;border-radius:3px;padding:0 3px;font-size:9px;line-height:14px}.group-range{max-width:20rem}.group-range input:focus-visible{outline:2px solid #99d4c3;outline-offset:1px}
+</style>
 
 <style scoped>
 .shell .gamequery{gap:7px;padding:10px;border:1px solid #384758;border-radius:6px;background:#1c2632}
@@ -388,6 +397,7 @@ export default {methods:{windowHide(){window.oath.control('hide')},windowClose()
 .shell .gamequery button{padding:4px 10px;border:1px solid #435260;border-radius:4px}
 .shell .gamequery button:last-child{background:#b4e7d1;color:#152d24;font-weight:700}
 .shell .gamequery .query-error{color:#f0c989}
+.group-range{max-width:20rem}.group-range input:focus-visible{outline:2px solid #99d4c3;outline-offset:1px}
 </style>
 
 <style scoped>
@@ -420,4 +430,5 @@ export default {methods:{windowHide(){window.oath.control('hide')},windowClose()
 .statgroup .statrule{display:grid;gap:7px;padding:8px;border:1px solid #394756;background:#19222d;border-radius:5px}
 .rule-name{display:flex;align-items:center;gap:6px}.rule-name strong{flex:1;font-size:12px;overflow-wrap:anywhere}.rule-name small{font-size:10px;background:#2b3d4c;border-radius:3px;padding:2px 5px}.rule-name button{color:#aebbc8;padding:2px 6px}
 .rule-fields{display:flex;gap:7px;align-items:end}.rule-fields label{display:grid;gap:3px;min-width:0;flex:1;color:#acbac7;font-size:10px}.rule-fields input,.rule-fields .choice-trigger{width:100%;box-sizing:border-box;height:26px;background:#121b25;border:1px solid #425365;border-radius:4px;color:#e3eaf0;padding:3px 6px}
+.group-range{max-width:20rem}.group-range input:focus-visible{outline:2px solid #99d4c3;outline-offset:1px}
 </style>
