@@ -21,7 +21,9 @@
         [70, 450, 12, 14],
         [56, 700, 7, 10],
         [20, 60, 5, 6]
-      ]
+      ],
+      "group": "IdolLife",
+      "families": ["Vigor"]
     },
     {
       "id": "idol_life_m",
@@ -34,7 +36,9 @@
         [70, 450, 20, 26],
         [56, 700, 13, 19],
         [20, 60, 10, 12]
-      ]
+      ],
+      "group": "IdolLife",
+      "families": ["Vigor"]
     },
     {
       "id": "idol_life_l",
@@ -47,7 +51,9 @@
         [70, 450, 29, 36],
         [56, 700, 17, 26],
         [20, 60, 13, 16]
-      ]
+      ],
+      "group": "IdolLife",
+      "families": ["Vigor"]
     },
     {
       "id": "idol_life_x",
@@ -60,7 +66,9 @@
         [70, 450, 38, 46],
         [56, 700, 23, 32],
         [20, 60, 17, 22]
-      ]
+      ],
+      "group": "IdolLife",
+      "families": ["Vigor"]
     },
     {
       "id": "idol_mana_s",
@@ -73,7 +81,9 @@
         [70, 450, 10, 13],
         [56, 700, 6, 9],
         [20, 60, 4, 5]
-      ]
+      ],
+      "group": "IdolMana",
+      "families": []
     },
     {
       "id": "idol_mana_m",
@@ -86,7 +96,9 @@
         [70, 450, 19, 23],
         [56, 700, 10, 16],
         [20, 60, 8, 9]
-      ]
+      ],
+      "group": "IdolMana",
+      "families": []
     },
     {
       "id": "idol_mana_l",
@@ -99,7 +111,9 @@
         [70, 450, 26, 32],
         [56, 700, 14, 22],
         [20, 60, 10, 13]
-      ]
+      ],
+      "group": "IdolMana",
+      "families": []
     },
     {
       "id": "idol_mana_x",
@@ -112,7 +126,9 @@
         [70, 450, 32, 42],
         [56, 700, 19, 28],
         [20, 60, 14, 18]
-      ]
+      ],
+      "group": "IdolMana",
+      "families": []
     },
     {
       "id": "idol_es_s",
@@ -125,7 +141,9 @@
         [70, 450, 7, 9],
         [56, 700, 4, 6],
         [20, 60, 3, 3]
-      ]
+      ],
+      "group": "IdolEs",
+      "families": []
     },
     {
       "id": "idol_es_m",
@@ -138,7 +156,9 @@
         [70, 450, 13, 16],
         [56, 700, 7, 10],
         [20, 60, 5, 6]
-      ]
+      ],
+      "group": "IdolEs",
+      "families": []
     },
     {
       "id": "idol_es_l",
@@ -151,7 +171,9 @@
         [70, 450, 17, 22],
         [56, 700, 12, 14],
         [20, 60, 9, 10]
-      ]
+      ],
+      "group": "IdolEs",
+      "families": []
     },
     {
       "id": "idol_es_x",
@@ -164,7 +186,9 @@
         [70, 450, 23, 28],
         [56, 700, 14, 19],
         [20, 60, 10, 13]
-      ]
+      ],
+      "group": "IdolEs",
+      "families": []
     },
     {
       "id": "idol_armour_s",
@@ -177,7 +201,9 @@
         [70, 450, 5, 6],
         [56, 700, 3, 4],
         [20, 60, 2, 2]
-      ]
+      ],
+      "group": "IdolArmour",
+      "families": []
     },
     {
       "id": "idol_armour_m",
@@ -190,7 +216,9 @@
         [70, 450, 9, 11],
         [56, 700, 5, 7],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolArmour",
+      "families": []
     },
     {
       "id": "idol_armour_l",
@@ -203,7 +231,9 @@
         [70, 450, 12, 15],
         [56, 700, 8, 10],
         [20, 60, 6, 7]
-      ]
+      ],
+      "group": "IdolArmour",
+      "families": []
     },
     {
       "id": "idol_armour_x",
@@ -216,7 +246,9 @@
         [70, 450, 16, 19],
         [56, 700, 10, 13],
         [20, 60, 8, 9]
-      ]
+      ],
+      "group": "IdolArmour",
+      "families": []
     },
     {
       "id": "idol_evasion_s",
@@ -229,7 +261,9 @@
         [70, 450, 5, 6],
         [56, 700, 3, 4],
         [20, 60, 2, 2]
-      ]
+      ],
+      "group": "IdolEvasion",
+      "families": []
     },
     {
       "id": "idol_evasion_m",
@@ -242,7 +276,9 @@
         [70, 450, 9, 11],
         [56, 700, 5, 7],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolEvasion",
+      "families": []
     },
     {
       "id": "idol_evasion_l",
@@ -255,7 +291,9 @@
         [70, 450, 12, 15],
         [56, 700, 8, 10],
         [20, 60, 6, 7]
-      ]
+      ],
+      "group": "IdolEvasion",
+      "families": []
     },
     {
       "id": "idol_evasion_x",
@@ -268,7 +306,9 @@
         [70, 450, 16, 19],
         [56, 700, 10, 13],
         [20, 60, 8, 9]
-      ]
+      ],
+      "group": "IdolEvasion",
+      "families": []
     },
     {
       "id": "idol_phys_s",
@@ -281,7 +321,9 @@
         [70, 450, 5, 6],
         [56, 700, 3, 4],
         [20, 60, 2, 2]
-      ]
+      ],
+      "group": "IdolPhys",
+      "families": ["Might"]
     },
     {
       "id": "idol_phys_m",
@@ -294,7 +336,9 @@
         [70, 450, 9, 11],
         [56, 700, 5, 7],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolPhys",
+      "families": ["Might"]
     },
     {
       "id": "idol_phys_l",
@@ -307,7 +351,9 @@
         [70, 450, 12, 15],
         [56, 700, 8, 10],
         [20, 60, 6, 7]
-      ]
+      ],
+      "group": "IdolPhys",
+      "families": ["Might"]
     },
     {
       "id": "idol_phys_x",
@@ -320,7 +366,9 @@
         [70, 450, 16, 19],
         [56, 700, 10, 13],
         [20, 60, 8, 9]
-      ]
+      ],
+      "group": "IdolPhys",
+      "families": ["Might"]
     },
     {
       "id": "idol_elemental_s",
@@ -333,7 +381,9 @@
         [70, 450, 5, 6],
         [56, 700, 3, 4],
         [20, 60, 2, 2]
-      ]
+      ],
+      "group": "IdolElemental",
+      "families": ["Ward", "Prism"]
     },
     {
       "id": "idol_elemental_m",
@@ -346,7 +396,9 @@
         [70, 450, 9, 11],
         [56, 700, 5, 7],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolElemental",
+      "families": ["Ward", "Prism"]
     },
     {
       "id": "idol_elemental_l",
@@ -359,7 +411,9 @@
         [70, 450, 12, 15],
         [56, 700, 8, 10],
         [20, 60, 6, 7]
-      ]
+      ],
+      "group": "IdolElemental",
+      "families": ["Ward", "Prism"]
     },
     {
       "id": "idol_elemental_x",
@@ -372,7 +426,9 @@
         [70, 450, 16, 19],
         [56, 700, 10, 13],
         [20, 60, 8, 9]
-      ]
+      ],
+      "group": "IdolElemental",
+      "families": ["Ward", "Prism"]
     },
     {
       "id": "idol_spell_s",
@@ -385,7 +441,9 @@
         [70, 450, 5, 6],
         [56, 700, 3, 4],
         [20, 60, 2, 2]
-      ]
+      ],
+      "group": "IdolSpell",
+      "families": []
     },
     {
       "id": "idol_spell_m",
@@ -398,7 +456,9 @@
         [70, 450, 9, 11],
         [56, 700, 5, 7],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolSpell",
+      "families": []
     },
     {
       "id": "idol_spell_l",
@@ -411,7 +471,9 @@
         [70, 450, 12, 15],
         [56, 700, 8, 10],
         [20, 60, 6, 7]
-      ]
+      ],
+      "group": "IdolSpell",
+      "families": []
     },
     {
       "id": "idol_spell_x",
@@ -424,7 +486,9 @@
         [70, 450, 16, 19],
         [56, 700, 10, 13],
         [20, 60, 8, 9]
-      ]
+      ],
+      "group": "IdolSpell",
+      "families": []
     },
     {
       "id": "idol_melee_s",
@@ -437,7 +501,9 @@
         [70, 450, 5, 6],
         [56, 700, 3, 4],
         [20, 60, 2, 2]
-      ]
+      ],
+      "group": "IdolMelee",
+      "families": []
     },
     {
       "id": "idol_melee_m",
@@ -450,7 +516,9 @@
         [70, 450, 9, 11],
         [56, 700, 5, 7],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolMelee",
+      "families": []
     },
     {
       "id": "idol_melee_l",
@@ -463,7 +531,9 @@
         [70, 450, 12, 15],
         [56, 700, 8, 10],
         [20, 60, 6, 7]
-      ]
+      ],
+      "group": "IdolMelee",
+      "families": []
     },
     {
       "id": "idol_melee_x",
@@ -476,7 +546,9 @@
         [70, 450, 16, 19],
         [56, 700, 10, 13],
         [20, 60, 8, 9]
-      ]
+      ],
+      "group": "IdolMelee",
+      "families": []
     },
     {
       "id": "idol_minion_s",
@@ -489,7 +561,9 @@
         [70, 450, 5, 6],
         [56, 700, 3, 4],
         [20, 60, 2, 2]
-      ]
+      ],
+      "group": "IdolMinion",
+      "families": ["Legion"]
     },
     {
       "id": "idol_minion_m",
@@ -502,7 +576,9 @@
         [70, 450, 9, 11],
         [56, 700, 5, 7],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolMinion",
+      "families": ["Legion"]
     },
     {
       "id": "idol_minion_l",
@@ -515,7 +591,9 @@
         [70, 450, 12, 15],
         [56, 700, 8, 10],
         [20, 60, 6, 7]
-      ]
+      ],
+      "group": "IdolMinion",
+      "families": ["Legion"]
     },
     {
       "id": "idol_minion_x",
@@ -528,7 +606,9 @@
         [70, 450, 16, 19],
         [56, 700, 10, 13],
         [20, 60, 8, 9]
-      ]
+      ],
+      "group": "IdolMinion",
+      "families": ["Legion"]
     },
     {
       "id": "idol_fire_res_s",
@@ -541,7 +621,9 @@
         [70, 450, 5, 6],
         [56, 700, 3, 4],
         [20, 60, 2, 2]
-      ]
+      ],
+      "group": "IdolFireRes",
+      "families": ["Ember", "Ward"]
     },
     {
       "id": "idol_fire_res_m",
@@ -554,7 +636,9 @@
         [70, 450, 9, 11],
         [56, 700, 5, 7],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolFireRes",
+      "families": ["Ember", "Ward"]
     },
     {
       "id": "idol_fire_res_l",
@@ -567,7 +651,9 @@
         [70, 450, 12, 15],
         [56, 700, 8, 10],
         [20, 60, 6, 7]
-      ]
+      ],
+      "group": "IdolFireRes",
+      "families": ["Ember", "Ward"]
     },
     {
       "id": "idol_fire_res_x",
@@ -580,7 +666,9 @@
         [70, 450, 16, 19],
         [56, 700, 10, 13],
         [20, 60, 8, 9]
-      ]
+      ],
+      "group": "IdolFireRes",
+      "families": ["Ember", "Ward"]
     },
     {
       "id": "idol_cold_res_s",
@@ -593,7 +681,9 @@
         [70, 450, 5, 6],
         [56, 700, 3, 4],
         [20, 60, 2, 2]
-      ]
+      ],
+      "group": "IdolColdRes",
+      "families": ["Frost", "Ward"]
     },
     {
       "id": "idol_cold_res_m",
@@ -606,7 +696,9 @@
         [70, 450, 9, 11],
         [56, 700, 5, 7],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolColdRes",
+      "families": ["Frost", "Ward"]
     },
     {
       "id": "idol_cold_res_l",
@@ -619,7 +711,9 @@
         [70, 450, 12, 15],
         [56, 700, 8, 10],
         [20, 60, 6, 7]
-      ]
+      ],
+      "group": "IdolColdRes",
+      "families": ["Frost", "Ward"]
     },
     {
       "id": "idol_cold_res_x",
@@ -632,7 +726,9 @@
         [70, 450, 16, 19],
         [56, 700, 10, 13],
         [20, 60, 8, 9]
-      ]
+      ],
+      "group": "IdolColdRes",
+      "families": ["Frost", "Ward"]
     },
     {
       "id": "idol_lightning_res_s",
@@ -645,7 +741,9 @@
         [70, 450, 5, 6],
         [56, 700, 3, 4],
         [20, 60, 2, 2]
-      ]
+      ],
+      "group": "IdolLightningRes",
+      "families": ["Storm", "Ward"]
     },
     {
       "id": "idol_lightning_res_m",
@@ -658,7 +756,9 @@
         [70, 450, 9, 11],
         [56, 700, 5, 7],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolLightningRes",
+      "families": ["Storm", "Ward"]
     },
     {
       "id": "idol_lightning_res_l",
@@ -671,7 +771,9 @@
         [70, 450, 12, 15],
         [56, 700, 8, 10],
         [20, 60, 6, 7]
-      ]
+      ],
+      "group": "IdolLightningRes",
+      "families": ["Storm", "Ward"]
     },
     {
       "id": "idol_lightning_res_x",
@@ -684,7 +786,9 @@
         [70, 450, 16, 19],
         [56, 700, 10, 13],
         [20, 60, 8, 9]
-      ]
+      ],
+      "group": "IdolLightningRes",
+      "families": ["Storm", "Ward"]
     },
     {
       "id": "idol_poison_res_s",
@@ -697,7 +801,9 @@
         [70, 450, 5, 6],
         [56, 700, 3, 4],
         [20, 60, 2, 2]
-      ]
+      ],
+      "group": "IdolPoisonRes",
+      "families": ["Ward"]
     },
     {
       "id": "idol_poison_res_m",
@@ -710,7 +816,9 @@
         [70, 450, 9, 11],
         [56, 700, 5, 7],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolPoisonRes",
+      "families": ["Ward"]
     },
     {
       "id": "idol_poison_res_l",
@@ -723,7 +831,9 @@
         [70, 450, 12, 15],
         [56, 700, 8, 10],
         [20, 60, 6, 7]
-      ]
+      ],
+      "group": "IdolPoisonRes",
+      "families": ["Ward"]
     },
     {
       "id": "idol_poison_res_x",
@@ -736,7 +846,9 @@
         [70, 450, 16, 19],
         [56, 700, 10, 13],
         [20, 60, 8, 9]
-      ]
+      ],
+      "group": "IdolPoisonRes",
+      "families": ["Ward"]
     },
     {
       "id": "idol_move_s",
@@ -748,7 +860,9 @@
         [84, 250, 3, 3],
         [70, 450, 2, 2],
         [56, 700, 1, 1]
-      ]
+      ],
+      "group": "IdolMove",
+      "families": []
     },
     {
       "id": "idol_move_m",
@@ -761,7 +875,9 @@
         [70, 450, 4, 4],
         [56, 700, 2, 2],
         [20, 60, 1, 1]
-      ]
+      ],
+      "group": "IdolMove",
+      "families": []
     },
     {
       "id": "idol_move_l",
@@ -774,7 +890,9 @@
         [70, 450, 5, 5],
         [56, 700, 2, 2],
         [20, 60, 1, 1]
-      ]
+      ],
+      "group": "IdolMove",
+      "families": []
     },
     {
       "id": "idol_move_x",
@@ -787,7 +905,9 @@
         [70, 450, 6, 6],
         [56, 700, 3, 3],
         [20, 60, 2, 2]
-      ]
+      ],
+      "group": "IdolMove",
+      "families": []
     },
     {
       "id": "idol_regen_s",
@@ -799,7 +919,9 @@
         [84, 250, 5, 6],
         [70, 450, 3, 4],
         [56, 700, 1, 2]
-      ]
+      ],
+      "group": "IdolRegen",
+      "families": []
     },
     {
       "id": "idol_regen_m",
@@ -812,7 +934,9 @@
         [70, 450, 5, 7],
         [56, 700, 2, 4],
         [20, 60, 1, 1]
-      ]
+      ],
+      "group": "IdolRegen",
+      "families": []
     },
     {
       "id": "idol_regen_l",
@@ -825,7 +949,9 @@
         [70, 450, 8, 10],
         [56, 700, 2, 5],
         [20, 60, 1, 1]
-      ]
+      ],
+      "group": "IdolRegen",
+      "families": []
     },
     {
       "id": "idol_regen_x",
@@ -838,7 +964,9 @@
         [70, 450, 10, 13],
         [56, 700, 3, 6],
         [20, 60, 2, 2]
-      ]
+      ],
+      "group": "IdolRegen",
+      "families": []
     },
     {
       "id": "idol_attack_speed_s",
@@ -850,7 +978,9 @@
         [84, 250, 3, 3],
         [70, 450, 2, 2],
         [56, 700, 1, 1]
-      ]
+      ],
+      "group": "IdolAttackSpeed",
+      "families": ["Swift"]
     },
     {
       "id": "idol_attack_speed_m",
@@ -863,7 +993,9 @@
         [70, 450, 4, 4],
         [56, 700, 2, 2],
         [20, 60, 1, 1]
-      ]
+      ],
+      "group": "IdolAttackSpeed",
+      "families": ["Swift"]
     },
     {
       "id": "idol_attack_speed_l",
@@ -876,7 +1008,9 @@
         [70, 450, 5, 5],
         [56, 700, 2, 2],
         [20, 60, 1, 1]
-      ]
+      ],
+      "group": "IdolAttackSpeed",
+      "families": ["Swift"]
     },
     {
       "id": "idol_attack_speed_x",
@@ -889,7 +1023,9 @@
         [70, 450, 6, 6],
         [56, 700, 3, 3],
         [20, 60, 2, 2]
-      ]
+      ],
+      "group": "IdolAttackSpeed",
+      "families": ["Swift"]
     },
     {
       "id": "idol_cast_speed_s",
@@ -901,7 +1037,9 @@
         [84, 250, 3, 3],
         [70, 450, 2, 2],
         [56, 700, 1, 1]
-      ]
+      ],
+      "group": "IdolCastSpeed",
+      "families": ["Mind"]
     },
     {
       "id": "idol_cast_speed_m",
@@ -914,7 +1052,9 @@
         [70, 450, 4, 4],
         [56, 700, 2, 2],
         [20, 60, 1, 1]
-      ]
+      ],
+      "group": "IdolCastSpeed",
+      "families": ["Mind"]
     },
     {
       "id": "idol_cast_speed_l",
@@ -927,7 +1067,9 @@
         [70, 450, 5, 5],
         [56, 700, 2, 2],
         [20, 60, 1, 1]
-      ]
+      ],
+      "group": "IdolCastSpeed",
+      "families": ["Mind"]
     },
     {
       "id": "idol_cast_speed_x",
@@ -940,7 +1082,9 @@
         [70, 450, 6, 6],
         [56, 700, 3, 3],
         [20, 60, 2, 2]
-      ]
+      ],
+      "group": "IdolCastSpeed",
+      "families": ["Mind"]
     },
     {
       "id": "idol_crit_s",
@@ -953,7 +1097,9 @@
         [70, 450, 7, 9],
         [56, 700, 4, 6],
         [20, 60, 3, 3]
-      ]
+      ],
+      "group": "IdolCrit",
+      "families": ["Keen"]
     },
     {
       "id": "idol_crit_m",
@@ -966,7 +1112,9 @@
         [70, 450, 13, 16],
         [56, 700, 7, 11],
         [20, 60, 5, 6]
-      ]
+      ],
+      "group": "IdolCrit",
+      "families": ["Keen"]
     },
     {
       "id": "idol_crit_l",
@@ -979,7 +1127,9 @@
         [70, 450, 18, 22],
         [56, 700, 10, 15],
         [20, 60, 8, 9]
-      ]
+      ],
+      "group": "IdolCrit",
+      "families": ["Keen"]
     },
     {
       "id": "idol_crit_x",
@@ -992,7 +1142,9 @@
         [70, 450, 22, 29],
         [56, 700, 13, 19],
         [20, 60, 10, 12]
-      ]
+      ],
+      "group": "IdolCrit",
+      "families": ["Keen"]
     },
     {
       "id": "idol_crit_multi_s",
@@ -1005,7 +1157,9 @@
         [70, 450, 4, 5],
         [56, 700, 2, 3],
         [20, 60, 1, 1]
-      ]
+      ],
+      "group": "IdolCritMulti",
+      "families": []
     },
     {
       "id": "idol_crit_multi_m",
@@ -1018,7 +1172,9 @@
         [70, 450, 7, 9],
         [56, 700, 4, 5],
         [20, 60, 3, 3]
-      ]
+      ],
+      "group": "IdolCritMulti",
+      "families": []
     },
     {
       "id": "idol_crit_multi_l",
@@ -1031,7 +1187,9 @@
         [70, 450, 10, 12],
         [56, 700, 5, 8],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolCritMulti",
+      "families": []
     },
     {
       "id": "idol_crit_multi_x",
@@ -1044,7 +1202,9 @@
         [70, 450, 13, 16],
         [56, 700, 6, 10],
         [20, 60, 4, 5]
-      ]
+      ],
+      "group": "IdolCritMulti",
+      "families": []
     },
     {
       "id": "idol_life_kill_s",
@@ -1056,7 +1216,9 @@
         [84, 250, 5, 6],
         [70, 450, 3, 4],
         [56, 700, 1, 2]
-      ]
+      ],
+      "group": "IdolLifeKill",
+      "families": []
     },
     {
       "id": "idol_life_kill_m",
@@ -1069,7 +1231,9 @@
         [70, 450, 5, 7],
         [56, 700, 2, 4],
         [20, 60, 1, 1]
-      ]
+      ],
+      "group": "IdolLifeKill",
+      "families": []
     },
     {
       "id": "idol_life_kill_l",
@@ -1082,7 +1246,9 @@
         [70, 450, 8, 10],
         [56, 700, 2, 5],
         [20, 60, 1, 1]
-      ]
+      ],
+      "group": "IdolLifeKill",
+      "families": []
     },
     {
       "id": "idol_life_kill_x",
@@ -1095,7 +1261,9 @@
         [70, 450, 10, 13],
         [56, 700, 3, 6],
         [20, 60, 2, 2]
-      ]
+      ],
+      "group": "IdolLifeKill",
+      "families": []
     },
     {
       "id": "idol_mana_regen_s",
@@ -1108,7 +1276,9 @@
         [70, 450, 7, 9],
         [56, 700, 4, 6],
         [20, 60, 3, 3]
-      ]
+      ],
+      "group": "IdolManaRegen",
+      "families": ["Wellspring"]
     },
     {
       "id": "idol_mana_regen_m",
@@ -1121,7 +1291,9 @@
         [70, 450, 13, 16],
         [56, 700, 7, 11],
         [20, 60, 5, 6]
-      ]
+      ],
+      "group": "IdolManaRegen",
+      "families": ["Wellspring"]
     },
     {
       "id": "idol_mana_regen_l",
@@ -1134,7 +1306,9 @@
         [70, 450, 18, 22],
         [56, 700, 10, 15],
         [20, 60, 8, 9]
-      ]
+      ],
+      "group": "IdolManaRegen",
+      "families": ["Wellspring"]
     },
     {
       "id": "idol_mana_regen_x",
@@ -1147,7 +1321,9 @@
         [70, 450, 22, 29],
         [56, 700, 13, 19],
         [20, 60, 10, 12]
-      ]
+      ],
+      "group": "IdolManaRegen",
+      "families": ["Wellspring"]
     },
     {
       "id": "idol_area_s",
@@ -1159,7 +1335,9 @@
         [84, 250, 4, 5],
         [70, 450, 3, 3],
         [56, 700, 1, 2]
-      ]
+      ],
+      "group": "IdolArea",
+      "families": []
     },
     {
       "id": "idol_area_m",
@@ -1172,7 +1350,9 @@
         [70, 450, 5, 5],
         [56, 700, 2, 4],
         [20, 60, 1, 1]
-      ]
+      ],
+      "group": "IdolArea",
+      "families": []
     },
     {
       "id": "idol_area_l",
@@ -1185,7 +1365,9 @@
         [70, 450, 8, 8],
         [56, 700, 2, 5],
         [20, 60, 1, 1]
-      ]
+      ],
+      "group": "IdolArea",
+      "families": []
     },
     {
       "id": "idol_area_x",
@@ -1198,7 +1380,9 @@
         [70, 450, 10, 10],
         [56, 700, 3, 6],
         [20, 60, 2, 2]
-      ]
+      ],
+      "group": "IdolArea",
+      "families": []
     },
     {
       "id": "idol_str_s",
@@ -1211,7 +1395,9 @@
         [70, 450, 4, 5],
         [56, 700, 2, 3],
         [20, 60, 1, 1]
-      ]
+      ],
+      "group": "IdolStr",
+      "families": []
     },
     {
       "id": "idol_str_m",
@@ -1224,7 +1410,9 @@
         [70, 450, 7, 9],
         [56, 700, 4, 5],
         [20, 60, 3, 3]
-      ]
+      ],
+      "group": "IdolStr",
+      "families": []
     },
     {
       "id": "idol_str_l",
@@ -1237,7 +1425,9 @@
         [70, 450, 10, 12],
         [56, 700, 5, 8],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolStr",
+      "families": []
     },
     {
       "id": "idol_str_x",
@@ -1250,7 +1440,9 @@
         [70, 450, 13, 16],
         [56, 700, 6, 10],
         [20, 60, 4, 5]
-      ]
+      ],
+      "group": "IdolStr",
+      "families": []
     },
     {
       "id": "idol_dex_s",
@@ -1263,7 +1455,9 @@
         [70, 450, 4, 5],
         [56, 700, 2, 3],
         [20, 60, 1, 1]
-      ]
+      ],
+      "group": "IdolDex",
+      "families": []
     },
     {
       "id": "idol_dex_m",
@@ -1276,7 +1470,9 @@
         [70, 450, 7, 9],
         [56, 700, 4, 5],
         [20, 60, 3, 3]
-      ]
+      ],
+      "group": "IdolDex",
+      "families": []
     },
     {
       "id": "idol_dex_l",
@@ -1289,7 +1485,9 @@
         [70, 450, 10, 12],
         [56, 700, 5, 8],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolDex",
+      "families": []
     },
     {
       "id": "idol_dex_x",
@@ -1302,7 +1500,9 @@
         [70, 450, 13, 16],
         [56, 700, 6, 10],
         [20, 60, 4, 5]
-      ]
+      ],
+      "group": "IdolDex",
+      "families": []
     },
     {
       "id": "idol_int_s",
@@ -1315,7 +1515,9 @@
         [70, 450, 4, 5],
         [56, 700, 2, 3],
         [20, 60, 1, 1]
-      ]
+      ],
+      "group": "IdolInt",
+      "families": []
     },
     {
       "id": "idol_int_m",
@@ -1328,7 +1530,9 @@
         [70, 450, 7, 9],
         [56, 700, 4, 5],
         [20, 60, 3, 3]
-      ]
+      ],
+      "group": "IdolInt",
+      "families": []
     },
     {
       "id": "idol_int_l",
@@ -1341,7 +1545,9 @@
         [70, 450, 10, 12],
         [56, 700, 5, 8],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolInt",
+      "families": []
     },
     {
       "id": "idol_int_x",
@@ -1354,7 +1560,9 @@
         [70, 450, 13, 16],
         [56, 700, 6, 10],
         [20, 60, 4, 5]
-      ]
+      ],
+      "group": "IdolInt",
+      "families": []
     },
     {
       "id": "idol_ballista_speed_m",
@@ -1367,7 +1575,9 @@
         [70, 450, 5, 5],
         [56, 700, 3, 4],
         [20, 60, 2, 2]
-      ]
+      ],
+      "group": "IdolTotemSpeed",
+      "families": []
     },
     {
       "id": "idol_ballista_speed_l",
@@ -1380,7 +1590,9 @@
         [70, 450, 7, 8],
         [56, 700, 5, 6],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolTotemSpeed",
+      "families": []
     },
     {
       "id": "idol_ballista_speed_x",
@@ -1393,7 +1605,9 @@
         [70, 450, 9, 10],
         [56, 700, 6, 8],
         [20, 60, 4, 5]
-      ]
+      ],
+      "group": "IdolTotemSpeed",
+      "families": []
     },
     {
       "id": "idol_ballista_life_m",
@@ -1406,7 +1620,9 @@
         [70, 450, 8, 9],
         [56, 700, 5, 7],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolTotemLife",
+      "families": []
     },
     {
       "id": "idol_ballista_life_l",
@@ -1419,7 +1635,9 @@
         [70, 450, 11, 13],
         [56, 700, 8, 10],
         [20, 60, 6, 7]
-      ]
+      ],
+      "group": "IdolTotemLife",
+      "families": []
     },
     {
       "id": "idol_ballista_life_x",
@@ -1432,7 +1650,9 @@
         [70, 450, 14, 17],
         [56, 700, 10, 13],
         [20, 60, 8, 9]
-      ]
+      ],
+      "group": "IdolTotemLife",
+      "families": []
     },
     {
       "id": "idol_minion_life_m",
@@ -1445,7 +1665,9 @@
         [70, 450, 5, 5],
         [56, 700, 3, 4],
         [20, 60, 2, 2]
-      ]
+      ],
+      "group": "IdolMinionLife",
+      "families": []
     },
     {
       "id": "idol_minion_life_l",
@@ -1458,7 +1680,9 @@
         [70, 450, 7, 8],
         [56, 700, 5, 6],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolMinionLife",
+      "families": []
     },
     {
       "id": "idol_minion_life_x",
@@ -1471,7 +1695,9 @@
         [70, 450, 9, 10],
         [56, 700, 6, 8],
         [20, 60, 4, 5]
-      ]
+      ],
+      "group": "IdolMinionLife",
+      "families": []
     },
     {
       "id": "idol_minion_speed_m",
@@ -1484,7 +1710,9 @@
         [70, 450, 3, 3],
         [56, 700, 2, 2],
         [20, 60, 1, 1]
-      ]
+      ],
+      "group": "IdolMinionSpeed",
+      "families": []
     },
     {
       "id": "idol_minion_speed_l",
@@ -1497,7 +1725,9 @@
         [70, 450, 4, 4],
         [56, 700, 3, 3],
         [20, 60, 2, 2]
-      ]
+      ],
+      "group": "IdolMinionSpeed",
+      "families": []
     },
     {
       "id": "idol_minion_speed_x",
@@ -1510,7 +1740,9 @@
         [70, 450, 5, 5],
         [56, 700, 4, 4],
         [20, 60, 3, 3]
-      ]
+      ],
+      "group": "IdolMinionSpeed",
+      "families": []
     },
     {
       "id": "idol_channel_area_m",
@@ -1523,7 +1755,9 @@
         [70, 450, 5, 5],
         [56, 700, 3, 4],
         [20, 60, 2, 2]
-      ]
+      ],
+      "group": "IdolChannelArea",
+      "families": []
     },
     {
       "id": "idol_channel_area_l",
@@ -1536,7 +1770,9 @@
         [70, 450, 7, 8],
         [56, 700, 5, 6],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolChannelArea",
+      "families": []
     },
     {
       "id": "idol_channel_area_x",
@@ -1549,7 +1785,9 @@
         [70, 450, 9, 10],
         [56, 700, 6, 8],
         [20, 60, 4, 5]
-      ]
+      ],
+      "group": "IdolChannelArea",
+      "families": []
     },
     {
       "id": "idol_channel_cost_m",
@@ -1562,7 +1800,9 @@
         [70, 450, 3, 3],
         [56, 700, 2, 2],
         [20, 60, 1, 1]
-      ]
+      ],
+      "group": "IdolChannelCost",
+      "families": []
     },
     {
       "id": "idol_channel_cost_l",
@@ -1575,7 +1815,9 @@
         [70, 450, 4, 4],
         [56, 700, 3, 3],
         [20, 60, 2, 2]
-      ]
+      ],
+      "group": "IdolChannelCost",
+      "families": []
     },
     {
       "id": "idol_channel_cost_x",
@@ -1588,7 +1830,9 @@
         [70, 450, 5, 5],
         [56, 700, 4, 4],
         [20, 60, 3, 3]
-      ]
+      ],
+      "group": "IdolChannelCost",
+      "families": []
     },
     {
       "id": "idol_slam_damage_m",
@@ -1601,7 +1845,9 @@
         [70, 450, 7, 8],
         [56, 700, 5, 6],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolSlam",
+      "families": []
     },
     {
       "id": "idol_slam_damage_l",
@@ -1614,7 +1860,9 @@
         [70, 450, 10, 12],
         [56, 700, 7, 9],
         [20, 60, 5, 6]
-      ]
+      ],
+      "group": "IdolSlam",
+      "families": []
     },
     {
       "id": "idol_slam_damage_x",
@@ -1627,7 +1875,9 @@
         [70, 450, 13, 16],
         [56, 700, 9, 12],
         [20, 60, 7, 8]
-      ]
+      ],
+      "group": "IdolSlam",
+      "families": []
     },
     {
       "id": "idol_slam_area_m",
@@ -1640,7 +1890,9 @@
         [70, 450, 4, 5],
         [56, 700, 3, 3],
         [20, 60, 2, 2]
-      ]
+      ],
+      "group": "IdolSlamArea",
+      "families": []
     },
     {
       "id": "idol_slam_area_l",
@@ -1653,7 +1905,9 @@
         [70, 450, 6, 7],
         [56, 700, 4, 5],
         [20, 60, 3, 3]
-      ]
+      ],
+      "group": "IdolSlamArea",
+      "families": []
     },
     {
       "id": "idol_slam_area_x",
@@ -1666,7 +1920,9 @@
         [70, 450, 8, 9],
         [56, 700, 5, 6],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolSlamArea",
+      "families": []
     },
     {
       "id": "idol_chain_damage_m",
@@ -1679,7 +1935,9 @@
         [70, 450, 7, 8],
         [56, 700, 5, 6],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolChain",
+      "families": []
     },
     {
       "id": "idol_chain_damage_l",
@@ -1692,7 +1950,9 @@
         [70, 450, 10, 12],
         [56, 700, 7, 9],
         [20, 60, 5, 6]
-      ]
+      ],
+      "group": "IdolChain",
+      "families": []
     },
     {
       "id": "idol_chain_damage_x",
@@ -1705,7 +1965,9 @@
         [70, 450, 13, 16],
         [56, 700, 9, 12],
         [20, 60, 7, 8]
-      ]
+      ],
+      "group": "IdolChain",
+      "families": []
     },
     {
       "id": "idol_orbit_damage_m",
@@ -1718,7 +1980,9 @@
         [70, 450, 7, 8],
         [56, 700, 5, 6],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolOrbit",
+      "families": []
     },
     {
       "id": "idol_orbit_damage_l",
@@ -1731,7 +1995,9 @@
         [70, 450, 10, 12],
         [56, 700, 7, 9],
         [20, 60, 5, 6]
-      ]
+      ],
+      "group": "IdolOrbit",
+      "families": []
     },
     {
       "id": "idol_orbit_damage_x",
@@ -1744,7 +2010,9 @@
         [70, 450, 13, 16],
         [56, 700, 9, 12],
         [20, 60, 7, 8]
-      ]
+      ],
+      "group": "IdolOrbit",
+      "families": []
     },
     {
       "id": "idol_bow_area_m",
@@ -1757,7 +2025,9 @@
         [70, 450, 4, 5],
         [56, 700, 3, 3],
         [20, 60, 2, 2]
-      ]
+      ],
+      "group": "IdolBowArea",
+      "families": []
     },
     {
       "id": "idol_bow_area_l",
@@ -1770,7 +2040,9 @@
         [70, 450, 6, 7],
         [56, 700, 4, 5],
         [20, 60, 3, 3]
-      ]
+      ],
+      "group": "IdolBowArea",
+      "families": []
     },
     {
       "id": "idol_bow_area_x",
@@ -1783,7 +2055,9 @@
         [70, 450, 8, 9],
         [56, 700, 5, 6],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolBowArea",
+      "families": []
     },
     {
       "id": "idol_projectile_damage_m",
@@ -1796,7 +2070,9 @@
         [70, 450, 6, 6],
         [56, 700, 4, 5],
         [20, 60, 3, 3]
-      ]
+      ],
+      "group": "IdolProjectile",
+      "families": []
     },
     {
       "id": "idol_projectile_damage_l",
@@ -1809,7 +2085,9 @@
         [70, 450, 8, 9],
         [56, 700, 6, 7],
         [20, 60, 4, 5]
-      ]
+      ],
+      "group": "IdolProjectile",
+      "families": []
     },
     {
       "id": "idol_projectile_damage_x",
@@ -1822,7 +2100,9 @@
         [70, 450, 10, 12],
         [56, 700, 8, 9],
         [20, 60, 6, 7]
-      ]
+      ],
+      "group": "IdolProjectile",
+      "families": []
     },
     {
       "id": "idol_holy_damage_m",
@@ -1835,7 +2115,9 @@
         [70, 450, 7, 8],
         [56, 700, 5, 6],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolHoly",
+      "families": []
     },
     {
       "id": "idol_holy_damage_l",
@@ -1848,7 +2130,9 @@
         [70, 450, 10, 12],
         [56, 700, 7, 9],
         [20, 60, 5, 6]
-      ]
+      ],
+      "group": "IdolHoly",
+      "families": []
     },
     {
       "id": "idol_holy_damage_x",
@@ -1861,7 +2145,9 @@
         [70, 450, 13, 16],
         [56, 700, 9, 12],
         [20, 60, 7, 8]
-      ]
+      ],
+      "group": "IdolHoly",
+      "families": []
     },
     {
       "id": "idol_poison_damage_m",
@@ -1874,7 +2160,9 @@
         [70, 450, 6, 6],
         [56, 700, 4, 5],
         [20, 60, 3, 3]
-      ]
+      ],
+      "group": "IdolPoison",
+      "families": []
     },
     {
       "id": "idol_poison_damage_l",
@@ -1887,7 +2175,9 @@
         [70, 450, 8, 9],
         [56, 700, 6, 7],
         [20, 60, 4, 5]
-      ]
+      ],
+      "group": "IdolPoison",
+      "families": []
     },
     {
       "id": "idol_poison_damage_x",
@@ -1900,7 +2190,9 @@
         [70, 450, 10, 12],
         [56, 700, 8, 9],
         [20, 60, 6, 7]
-      ]
+      ],
+      "group": "IdolPoison",
+      "families": []
     },
     {
       "id": "idol_fire_damage_m",
@@ -1913,7 +2205,9 @@
         [70, 450, 6, 6],
         [56, 700, 4, 5],
         [20, 60, 3, 3]
-      ]
+      ],
+      "group": "IdolFire",
+      "families": ["Ember"]
     },
     {
       "id": "idol_fire_damage_l",
@@ -1926,7 +2220,9 @@
         [70, 450, 8, 9],
         [56, 700, 6, 7],
         [20, 60, 4, 5]
-      ]
+      ],
+      "group": "IdolFire",
+      "families": ["Ember"]
     },
     {
       "id": "idol_fire_damage_x",
@@ -1939,7 +2235,9 @@
         [70, 450, 10, 12],
         [56, 700, 8, 9],
         [20, 60, 6, 7]
-      ]
+      ],
+      "group": "IdolFire",
+      "families": ["Ember"]
     },
     {
       "id": "idol_cold_damage_m",
@@ -1952,7 +2250,9 @@
         [70, 450, 6, 6],
         [56, 700, 4, 5],
         [20, 60, 3, 3]
-      ]
+      ],
+      "group": "IdolCold",
+      "families": ["Frost"]
     },
     {
       "id": "idol_cold_damage_l",
@@ -1965,7 +2265,9 @@
         [70, 450, 8, 9],
         [56, 700, 6, 7],
         [20, 60, 4, 5]
-      ]
+      ],
+      "group": "IdolCold",
+      "families": ["Frost"]
     },
     {
       "id": "idol_cold_damage_x",
@@ -1978,7 +2280,9 @@
         [70, 450, 10, 12],
         [56, 700, 8, 9],
         [20, 60, 6, 7]
-      ]
+      ],
+      "group": "IdolCold",
+      "families": ["Frost"]
     },
     {
       "id": "idol_lightning_damage_m",
@@ -1991,7 +2295,9 @@
         [70, 450, 6, 6],
         [56, 700, 4, 5],
         [20, 60, 3, 3]
-      ]
+      ],
+      "group": "IdolLightning",
+      "families": ["Storm"]
     },
     {
       "id": "idol_lightning_damage_l",
@@ -2004,7 +2310,9 @@
         [70, 450, 8, 9],
         [56, 700, 6, 7],
         [20, 60, 4, 5]
-      ]
+      ],
+      "group": "IdolLightning",
+      "families": ["Storm"]
     },
     {
       "id": "idol_lightning_damage_x",
@@ -2017,7 +2325,9 @@
         [70, 450, 10, 12],
         [56, 700, 8, 9],
         [20, 60, 6, 7]
-      ]
+      ],
+      "group": "IdolLightning",
+      "families": ["Storm"]
     },
     {
       "id": "idol_movement_damage_m",
@@ -2030,7 +2340,9 @@
         [70, 450, 4, 5],
         [56, 700, 3, 3],
         [20, 60, 2, 2]
-      ]
+      ],
+      "group": "IdolMovement",
+      "families": []
     },
     {
       "id": "idol_movement_damage_l",
@@ -2043,7 +2355,9 @@
         [70, 450, 6, 7],
         [56, 700, 4, 5],
         [20, 60, 3, 3]
-      ]
+      ],
+      "group": "IdolMovement",
+      "families": []
     },
     {
       "id": "idol_movement_damage_x",
@@ -2056,7 +2370,9 @@
         [70, 450, 8, 9],
         [56, 700, 5, 6],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolMovement",
+      "families": []
     },
     {
       "id": "idol_trap_damage_m",
@@ -2069,7 +2385,9 @@
         [70, 450, 7, 8],
         [56, 700, 5, 6],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolTrap",
+      "families": []
     },
     {
       "id": "idol_trap_damage_l",
@@ -2082,7 +2400,9 @@
         [70, 450, 10, 12],
         [56, 700, 7, 9],
         [20, 60, 5, 6]
-      ]
+      ],
+      "group": "IdolTrap",
+      "families": []
     },
     {
       "id": "idol_trap_damage_x",
@@ -2095,7 +2415,9 @@
         [70, 450, 13, 16],
         [56, 700, 9, 12],
         [20, 60, 7, 8]
-      ]
+      ],
+      "group": "IdolTrap",
+      "families": []
     },
     {
       "id": "idol_shield_damage_m",
@@ -2108,7 +2430,9 @@
         [70, 450, 7, 8],
         [56, 700, 5, 6],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolShield",
+      "families": []
     },
     {
       "id": "idol_shield_damage_l",
@@ -2121,7 +2445,9 @@
         [70, 450, 10, 12],
         [56, 700, 7, 9],
         [20, 60, 5, 6]
-      ]
+      ],
+      "group": "IdolShield",
+      "families": []
     },
     {
       "id": "idol_shield_damage_x",
@@ -2134,7 +2460,9 @@
         [70, 450, 13, 16],
         [56, 700, 9, 12],
         [20, 60, 7, 8]
-      ]
+      ],
+      "group": "IdolShield",
+      "families": []
     },
     {
       "id": "idol_bleed_damage_m",
@@ -2147,7 +2475,9 @@
         [70, 450, 7, 8],
         [56, 700, 5, 6],
         [20, 60, 4, 4]
-      ]
+      ],
+      "group": "IdolBleed",
+      "families": []
     },
     {
       "id": "idol_bleed_damage_l",
@@ -2160,7 +2490,9 @@
         [70, 450, 10, 12],
         [56, 700, 7, 9],
         [20, 60, 5, 6]
-      ]
+      ],
+      "group": "IdolBleed",
+      "families": []
     },
     {
       "id": "idol_bleed_damage_x",
@@ -2173,7 +2505,9 @@
         [70, 450, 13, 16],
         [56, 700, 9, 12],
         [20, 60, 7, 8]
-      ]
+      ],
+      "group": "IdolBleed",
+      "families": []
     },
     {
       "id": "idol_mana_leech_l",
@@ -2186,7 +2520,9 @@
         [70, 450, 0.14, 0.17],
         [56, 700, 0.1, 0.12],
         [20, 60, 0.08, 0.09]
-      ]
+      ],
+      "group": "IdolManaLeech",
+      "families": []
     },
     {
       "id": "idol_mana_leech_x",
@@ -2199,7 +2535,9 @@
         [70, 450, 0.18, 0.22],
         [56, 700, 0.13, 0.16],
         [20, 60, 0.1, 0.12]
-      ]
+      ],
+      "group": "IdolManaLeech",
+      "families": []
     },
     {
       "id": "idol_grand_chain_plus",
@@ -2207,7 +2545,9 @@
       "side": "Prefix",
       "tags": ["IdolGrand"],
       "weight": 4,
-      "tiers": [[84, 250, 1, 1]]
+      "tiers": [[84, 250, 1, 1]],
+      "group": "IdolGrand",
+      "families": []
     },
     {
       "id": "idol_grand_ballista_plus",
@@ -2215,7 +2555,9 @@
       "side": "Prefix",
       "tags": ["IdolGrand"],
       "weight": 1,
-      "tiers": [[84, 250, 1, 1]]
+      "tiers": [[84, 250, 1, 1]],
+      "group": "IdolGrand",
+      "families": []
     },
     {
       "id": "idol_grand_orbit_plus",
@@ -2223,7 +2565,9 @@
       "side": "Prefix",
       "tags": ["IdolGrand"],
       "weight": 4,
-      "tiers": [[84, 250, 1, 1]]
+      "tiers": [[84, 250, 1, 1]],
+      "group": "IdolGrand",
+      "families": []
     },
     {
       "id": "idol_grand_skeleton_plus",
@@ -2231,7 +2575,9 @@
       "side": "Prefix",
       "tags": ["IdolGrand"],
       "weight": 4,
-      "tiers": [[84, 250, 1, 1]]
+      "tiers": [[84, 250, 1, 1]],
+      "group": "IdolGrand",
+      "families": []
     },
     {
       "id": "idol_grand_slam_spike",
@@ -2239,7 +2585,9 @@
       "side": "Prefix",
       "tags": ["IdolGrand"],
       "weight": 4,
-      "tiers": [[84, 250, 1, 1]]
+      "tiers": [[84, 250, 1, 1]],
+      "group": "IdolGrand",
+      "families": []
     },
     {
       "id": "idol_grand_bow_projectile",
@@ -2247,7 +2595,9 @@
       "side": "Prefix",
       "tags": ["IdolGrand"],
       "weight": 4,
-      "tiers": [[84, 250, 1, 1]]
+      "tiers": [[84, 250, 1, 1]],
+      "group": "IdolGrand",
+      "families": []
     },
     {
       "id": "idol_grand_channel_ramp",
@@ -2258,7 +2608,9 @@
       "tiers": [
         [70, 250, 4, 5],
         [56, 450, 3, 4]
-      ]
+      ],
+      "group": "IdolGrand",
+      "families": []
     },
     {
       "id": "idol_grand_phys_as_fire",
@@ -2269,7 +2621,9 @@
       "tiers": [
         [70, 250, 6, 7],
         [56, 450, 4, 5]
-      ]
+      ],
+      "group": "IdolGrand",
+      "families": ["Ember", "Might"]
     },
     {
       "id": "idol_grand_phys_as_cold",
@@ -2280,7 +2634,9 @@
       "tiers": [
         [70, 250, 6, 7],
         [56, 450, 4, 5]
-      ]
+      ],
+      "group": "IdolGrand",
+      "families": ["Frost", "Might"]
     },
     {
       "id": "idol_grand_phys_as_lightning",
@@ -2291,7 +2647,9 @@
       "tiers": [
         [70, 250, 6, 7],
         [56, 450, 4, 5]
-      ]
+      ],
+      "group": "IdolGrand",
+      "families": ["Storm", "Might"]
     },
     {
       "id": "idol_grand_elemental_pen",
@@ -2302,7 +2660,9 @@
       "tiers": [
         [70, 250, 4, 5],
         [56, 450, 3, 3]
-      ]
+      ],
+      "group": "IdolGrand",
+      "families": ["Ward", "Prism"]
     },
     {
       "id": "idol_grand_life_inc",
@@ -2313,7 +2673,9 @@
       "tiers": [
         [70, 250, 6, 7],
         [56, 450, 4, 5]
-      ]
+      ],
+      "group": "IdolGrand",
+      "families": ["Vigor"]
     },
     {
       "id": "idol_grand_max_res",
@@ -2321,7 +2683,9 @@
       "side": "Prefix",
       "tags": ["IdolGrand"],
       "weight": 40,
-      "tiers": [[56, 250, 1, 1]]
+      "tiers": [[56, 250, 1, 1]],
+      "group": "IdolGrand",
+      "families": ["Ward", "Prism"]
     },
     {
       "id": "idol_grand_max_poison_res",
@@ -2329,7 +2693,9 @@
       "side": "Prefix",
       "tags": ["IdolGrand"],
       "weight": 40,
-      "tiers": [[56, 250, 1, 1]]
+      "tiers": [[56, 250, 1, 1]],
+      "group": "IdolGrand",
+      "families": []
     },
     {
       "id": "idol_grand_melee_afterimage",
@@ -2337,7 +2703,9 @@
       "side": "Prefix",
       "tags": ["IdolGrand"],
       "weight": 4,
-      "tiers": [[84, 250, 1, 1]]
+      "tiers": [[84, 250, 1, 1]],
+      "group": "IdolGrand",
+      "families": []
     },
     {
       "id": "idol_grand_skeleton_wizard_plus",
@@ -2345,7 +2713,9 @@
       "side": "Prefix",
       "tags": ["IdolGrand"],
       "weight": 4,
-      "tiers": [[84, 250, 1, 1]]
+      "tiers": [[84, 250, 1, 1]],
+      "group": "IdolGrand",
+      "families": []
     },
     {
       "id": "idol_grand_eng_totem",
@@ -2356,7 +2726,9 @@
       "tiers": [
         [84, 250, 28, 36],
         [70, 450, 20, 26]
-      ]
+      ],
+      "group": "IdolGrand",
+      "families": []
     },
     {
       "id": "idol_grand_eng_afterimage",
@@ -2367,7 +2739,9 @@
       "tiers": [
         [84, 250, 8, 10],
         [70, 450, 5, 7]
-      ]
+      ],
+      "group": "IdolGrand",
+      "families": []
     },
     {
       "id": "idol_grand_eng_orbit",
@@ -2378,7 +2752,9 @@
       "tiers": [
         [84, 250, 8, 10],
         [70, 450, 5, 7]
-      ]
+      ],
+      "group": "IdolGrand",
+      "families": []
     },
     {
       "id": "idol_grand_eng_trap",
@@ -2389,7 +2765,9 @@
       "tiers": [
         [84, 250, 12, 16],
         [70, 450, 8, 10]
-      ]
+      ],
+      "group": "IdolGrand",
+      "families": []
     },
     {
       "id": "idol_grand_eng_minion",
@@ -2400,7 +2778,9 @@
       "tiers": [
         [84, 250, 8, 10],
         [70, 450, 6, 7]
-      ]
+      ],
+      "group": "IdolGrand",
+      "families": []
     },
     {
       "id": "idol_grand_eng_brand",
@@ -2411,7 +2791,9 @@
       "tiers": [
         [84, 250, 28, 36],
         [70, 450, 20, 26]
-      ]
+      ],
+      "group": "IdolGrand",
+      "families": []
     },
     {
       "id": "idol_grand_eng_slam",
@@ -2422,7 +2804,9 @@
       "tiers": [
         [84, 250, 15, 18],
         [70, 450, 11, 13]
-      ]
+      ],
+      "group": "IdolGrand",
+      "families": []
     },
     {
       "id": "idol_grand_trap_plus",
@@ -2430,7 +2814,9 @@
       "side": "Prefix",
       "tags": ["IdolGrand"],
       "weight": 4,
-      "tiers": [[84, 250, 1, 1]]
+      "tiers": [[84, 250, 1, 1]],
+      "group": "IdolGrand",
+      "families": []
     },
     {
       "id": "idol_grand_spark_plus",
@@ -2438,7 +2824,9 @@
       "side": "Prefix",
       "tags": ["IdolGrand"],
       "weight": 4,
-      "tiers": [[84, 250, 1, 1]]
+      "tiers": [[84, 250, 1, 1]],
+      "group": "IdolGrand",
+      "families": []
     },
     {
       "id": "idol_entropy_multi_s",
@@ -2450,7 +2838,9 @@
         [84, 250, 7, 8],
         [70, 450, 5, 6],
         [56, 700, 4, 4]
-      ]
+      ],
+      "group": "IdolEntropyMulti",
+      "families": []
     },
     {
       "id": "idol_entropy_multi_m",
@@ -2462,7 +2852,9 @@
         [84, 250, 12, 14],
         [70, 450, 9, 11],
         [56, 700, 6, 8]
-      ]
+      ],
+      "group": "IdolEntropyMulti",
+      "families": []
     },
     {
       "id": "idol_entropy_sooner_l",
@@ -2473,7 +2865,9 @@
       "tiers": [
         [84, 250, 0.2, 0.25],
         [70, 450, 0.1, 0.2]
-      ]
+      ],
+      "group": "IdolEntropySooner",
+      "families": []
     },
     {
       "id": "idol_chaospen_x",
@@ -2481,7 +2875,23 @@
       "side": "Suffix",
       "tags": ["Idol4", "IdolGrand"],
       "weight": 20,
-      "tiers": [[84, 250, 2, 4]]
+      "tiers": [[84, 250, 2, 4]],
+      "group": "IdolChaosPen",
+      "families": []
     }
+  ],
+  "families": [
+    "Ember",
+    "Frost",
+    "Storm",
+    "Might",
+    "Legion",
+    "Vigor",
+    "Ward",
+    "Swift",
+    "Mind",
+    "Keen",
+    "Wellspring",
+    "Prism"
   ]
 }

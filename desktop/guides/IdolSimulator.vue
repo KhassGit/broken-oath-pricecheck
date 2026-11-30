@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
+import IdolContinuation from './IdolContinuation.vue';
 import data from './idolRolls.json';
 import { eligiblePool, tierChances, rollLine } from './idolSimulator.mjs';
 import { translate } from './catalog.mjs';
@@ -8,7 +9,7 @@ const msg = (s) => translate(s, locale.value);
 const base = ref(data.bases[0]),
   ilvl = ref(84),
   side = ref('Prefix'),
-  both = ref(true),
+  both = ref(false),
   targetId = ref(''),
   rank = ref(0);
 const pools = computed(() =>
@@ -30,12 +31,31 @@ const chance = computed(() =>
 const result = ref([]),
   runs = ref(0),
   hits = ref(0);
+const history = ref([]);
+const rare = computed(() => Boolean(history.value.at(-1)?.rare));
+function advance(step) {
+  history.value.push({ ...step, previous: result.value });
+  result.value = step.lines;
+}
+function undoStep() {
+  const step = history.value.pop();
+  if (step) result.value = step.previous;
+}
 function reset() {
+  history.value = [];
   runs.value = 0;
   hits.value = 0;
   result.value = [];
 }
-watch([base, side, ilvl, targetId, both, rank], reset, { flush: 'sync' });
+watch([base, ilvl], reset, { flush: 'sync' });
+watch(
+  [side, targetId, both, rank],
+  () => {
+    hits.value = 0;
+    runs.value = 0;
+  },
+  { flush: 'sync' },
+);
 watch(chances, (rows) => {
   if (!rows.some((t) => t.rank === rank.value)) rank.value = 0;
 });
@@ -44,8 +64,8 @@ const canRoll = computed(() =>
     target.value && (!both.value || (pools.value.Prefix.length && pools.value.Suffix.length)),
   ),
 );
-function simulate(n) {
-  if (!canRoll.value) return;
+function simulate(n, stopOnHit = false) {
+  if (!canRoll.value || history.value.length) return;
   for (let i = 0; i < n; i++) {
     const line = rollLine(pool.value);
     if (line.id === target.value.id && (!rank.value || line.rank <= rank.value)) hits.value++;
@@ -53,8 +73,9 @@ function simulate(n) {
       ? rollLine(pools.value[side.value === 'Prefix' ? 'Suffix' : 'Prefix'])
       : null;
     result.value = [line, other].filter(Boolean);
+    runs.value++;
+    if (stopOnHit && line.id === target.value.id && (!rank.value || line.rank <= rank.value)) break;
   }
-  runs.value += n;
 }
 const pct = (v) =>
   new Intl.NumberFormat(locale.value, { style: 'percent', maximumFractionDigits: 2 }).format(v);
@@ -127,7 +148,9 @@ const sideName = (s) =>
         <div class="item">
           <img :src="'./market-art/' + base.icon + '.webp'" :alt="base.name" />
           <div>
-            <strong>{{ base.name }}</strong><small>Magic · ilvl {{ ilvl }}</small>
+            <strong>{{ base.name }}</strong><small
+              >{{ rare ? 'Rare' : 'Magic' }} · ilvl {{ ilvl }}</small
+            >
           </div>
           <ul v-if="result.length">
             <li
@@ -147,16 +170,39 @@ const sideName = (s) =>
             )
           }}
         </p>
-        <button :disabled="!canRoll" @click="simulate(1)">
+        <button :disabled="!canRoll || history.length > 0" @click="simulate(1)">
           {{ msg('Roll once|Крутить|模拟一次|한 번 굴리기') }}
         </button>
-        <button :disabled="!canRoll" @click="simulate(1000)">× 1 000</button>
-        <button v-if="runs" @click="reset">{{ msg('Reset|Сбросить|重置|초기화') }}</button>
+        <button :disabled="!canRoll || history.length > 0" @click="simulate(1000)">× 1 000</button>
+        <button :disabled="!canRoll || history.length > 0" @click="simulate(1000, true)">
+          {{
+            msg(
+              'Until target (max 1,000)|До цели (до 1 000)|直到命中（最多1000次）|목표까지 (최대 1,000회)',
+            )
+          }}
+        </button>
+        <button v-if="result.length" @click="reset">{{ msg('Reset|Сбросить|重置|초기화') }}</button>
         <p aria-live="polite">
           {{ msg('Target hits|Попадания в цель|命中目标|목표 적중') }} · {{ hits }} / {{ runs }}
         </p>
       </div>
     </div>
+    <IdolContinuation
+      :pools="pools"
+      :lines="result"
+      :families="data.families"
+      :rare="rare"
+      @advance="advance"
+    />
+    <section v-if="history.length">
+      <div v-for="(step, i) in history" :key="i">
+        <strong>{{ step.recipe }}</strong>
+        <div v-for="draw in step.draws" :key="draw.line.id">
+          + {{ draw.line.text }} · T{{ draw.line.rank }} · {{ pct(draw.probability) }}
+        </div>
+      </div>
+      <button @click="undoStep">{{ msg('Undo craft|Отменить крафт|撤销制作|제작 취소') }}</button>
+    </section>
     <details>
       <summary>
         {{

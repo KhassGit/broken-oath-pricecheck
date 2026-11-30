@@ -30,3 +30,5 @@ Each article includes an offline Practice Cube. Choose example ingredients in or
 Open **Idols → Reroll mods → Restring** to simulate ordinary idol affixes. Select the base, level, target modifier and tier. Roll once to inspect the item or run 1,000 trials. Odds are conditional on the selected affix slots.
 
 ![Idol roll simulator](idol-simulator.png)
+
+Roll a single line until the target, then continue on the same idol. Family Infusing adds a compatible opposite-side line. Awakening keeps the rolls and upgrades the idol to rare. Inspect conditional odds before crafting, or undo the last craft. Jewel-family matches use a stat/tag model; the number of additional Awakening lines is selectable because its distribution is unknown.
