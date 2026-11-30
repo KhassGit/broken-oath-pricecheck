@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { scannedModifiers } from '../pricecheck/scanResult.mjs';
+
+test('refresh preserves selected bounds while a fresh scan uses the new item rolls', () => {
+  const label = 'X% increased Energy Shield';
+  const scan = {
+    mods: { [label]: ['riven95_defence_inc'] },
+    rolls: { [label]: ['126'] },
+    tiers: { [label]: ['T0', '116–132'] },
+    sides: { [label]: 'Prefix' },
+  };
+  const [first] = scannedModifiers(scan, []);
+  first.axes[0].value = 120;
+  first.axes[0].disabled = false;
+  const [refresh] = scannedModifiers({ ...scan, background: true }, [first]);
+  assert.equal(refresh.axes[0].value, 120);
+  assert.equal(refresh.axes[0].disabled, false);
+  const [fresh] = scannedModifiers(scan, [first]);
+  assert.equal(fresh.axes[0].value, 126);
+  assert.equal(fresh.axes[0].disabled, true);
+  assert.deepEqual(fresh.tier, ['T0', '116–132']);
+});

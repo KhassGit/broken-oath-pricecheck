@@ -11,3 +11,5 @@ Run `npm run check` from `desktop/`. For panel moves, exercise the affected rows
 | Listings        | Change currency, inspect a listing, dismiss its tooltip and jump to results in both window layouts.                  |
 
 When a recurring review issue reveals a missing convention, add one concrete example or executable regression check next to the affected feature. Keep this file focused on price-check behavior; repository-wide commands belong in the root instructions.
+
+During play, use the packaged replay or --test-windows mode for UI tests. Keep windows on the rightmost monitor and preserve foreground focus.

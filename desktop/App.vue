@@ -4,41 +4,17 @@ import PriceSummary from './pricecheck/PriceSummary.vue';
 import ListingResults from './pricecheck/ListingResults.vue';
 import ItemModifiers from './pricecheck/ItemModifiers.vue';
 import StatGroupEditor from './pricecheck/StatGroupEditor.vue';
-import { slotRules } from './pricecheck/slotRules.mjs';
-import { useItemScope } from './pricecheck/useItemScope';
-import { useOfferPrices } from './pricecheck/useOfferPrices';
-import { useSavedSearches } from './pricecheck/useSavedSearches';
 import SavedSearchPanel from './pricecheck/SavedSearchPanel.vue';
 import SearchChoice from './SearchChoice.vue';
 
-import { buildBoardQuery } from './pricecheck/boardQuery.mjs';
-import {
-  filterListings,
-  ordinaryRarities,
-  implicitKey,
-  damageAverage,
-  isDamageRange,
-} from './pricecheck/listingFilters.mjs';
-import { modifierScore } from './modifierSearch.mjs';
-
-import { ref, shallowRef, computed, onMounted, reactive } from 'vue';
+import { usePriceSearch } from './pricecheck/usePriceSearch';
+import { ordinaryRarities } from './pricecheck/listingFilters.mjs';
+import { ref, onMounted } from 'vue';
 import './vendor/installed-theme.css';
 import Settings from './Settings.vue';
 import { locale, t, message } from './locale';
 const windowLadder = () => window.oath.control('ladder');
 const openMarket = () => window.oath.control('market');
-
-const catalog = shallowRef({ bases: {}, uniques: {}, count: 0 }),
-  item = shallowRef(null);
-const status = ref(''),
-  showPicker = ref(true),
-  lookup = ref(''),
-  rarity = ref(''),
-  modQuery = ref(''),
-  currency = ref('');
-const mods = ref([]),
-  more = reactive({ disabled: true });
-const statGroups = ref([]);
 
 const showConversions = ref(localStorage.getItem('price-conversions') === 'on');
 function toggleConversions() {
@@ -50,47 +26,9 @@ const wideSearch = ref(false);
 const windowLayout = () => window.oath.control(wideSearch.value ? 'compact-search' : 'wide-search');
 const expandSearch = () => window.oath.control('wide-search');
 
-const startTrade = () => window.oath.control('trade-search');
-const gamePreview = ref(false),
-  gameName = ref(''),
-  gameMods = ref(''),
-  localConditions = ref(false);
-function windowGameSearch() {
-  window.oath.gameSearch({
-    name: gameName.value.trim(),
-    mods: gameMods.value.trim(),
-    rarity: (exactUnique.value ? 'Unique' : searchRarity.value || '')
-      .toLowerCase()
-      .replace(/^(normal|non-unique)$/, ''),
-  });
-}
-function previewGame(direct = false) {
-  gameName.value = exactUnique.value
-    ? catalog.value.uniques[item.value.uid]?.[0] || item.value.title
-    : catalog.value.bases[searchBase.value] || '';
-  const { terms, partial } = buildBoardQuery({
-    mods: mods.value,
-    enabledImplicits: enabledImplicits.value,
-    slotFilter: slotFilter.value,
-    defenceFilter: defenceFilter.value,
-    levelMin: levelMin.value,
-    levelMax: levelMax.value,
-    currency: currency.value,
-    searchRarity: searchRarity.value,
-    selected: selected.value,
-    statGroups: statGroups.value,
-  });
-  gameMods.value = terms.join(', ');
-  localConditions.value = partial;
-  gamePreview.value = true;
-  status.value = '';
-  if (
-    direct === true &&
-    (gameName.value || gameMods.value) &&
-    gameMods.value.length <= 250 &&
-    !partial
-  )
-    windowGameSearch();
+const updateState = ref({ message: 'Проверить GitHub', action: 'check' });
+function updateApp() {
+  window.oath.control(updateState.value.action);
 }
 const {
   searchBase,
@@ -103,58 +41,11 @@ const {
   baseChoices,
   setBaseFilter,
   changeBase,
-  requestRows,
   levelMin,
   levelMax,
   searchRarity,
   exactUnique,
   setExact,
-} = useItemScope(catalog, item, currency);
-const updateState = ref({ message: 'Проверить GitHub', action: 'check' });
-function updateApp() {
-  window.oath.control(updateState.value.action);
-}
-const choices = computed(() => {
-  const q = lookup.value.trim().toLowerCase();
-  if (!q) return [];
-  const bases = Object.entries(catalog.value.bases).map(([base, name]) => ({
-    base,
-    uid: '',
-    name,
-  }));
-  const uniques = Object.entries(catalog.value.uniques).map(([uid, [name, base]]) => ({
-    base,
-    uid,
-    name,
-  }));
-  return [...uniques, ...bases]
-    .filter((r) =>
-      (r.name + ' ' + r.uid + ' ' + r.base + ' ' + (catalog.value.baseHints?.[r.base] || ''))
-        .toLowerCase()
-        .includes(q),
-    )
-    .slice(0, 50);
-});
-let pendingSearch = null;
-const activeQuery = computed(
-  () =>
-    item.value && {
-      base: item.value.base,
-      uid: item.value.uid || '',
-      searchBase: searchBase.value,
-      ...(slotFilter.value ? { slotFilter: slotFilter.value } : {}),
-      ...(defenceFilter.value ? { defenceFilter: defenceFilter.value } : {}),
-      exact: exactUnique.value,
-      rarity: searchRarity.value,
-      currency: currency.value,
-      min: levelMin.value,
-      max: levelMax.value,
-      ...(enabledImplicits.value.length ? { implicits: [...enabledImplicits.value] } : {}),
-      mods: selected.value.map(({ label, ids, axes }) => ({ label, ids, axes })),
-      groups: statGroups.value,
-    },
-);
-const {
   favoriteLabel,
   emptyFavoriteLabel,
   removeLabel,
@@ -169,41 +60,45 @@ const {
   searchId,
   toggleSearch,
   removeListing,
-} = useSavedSearches(catalog, item, slotRules, searchBase, activeQuery);
-function openFavorite(entry) {
-  pendingSearch = { ...entry.query, card: entry.card };
-  favoritesOpen.value = false;
-  if (!pendingSearch.base) {
-    startTrade();
-    return;
-  }
-  window.oath.pick({ base: pendingSearch.base, uid: pendingSearch.uid, rarity: '' });
+  catalog,
+  item,
+  status,
+  showPicker,
+  lookup,
+  rarity,
+  modQuery,
+  currency,
+  mods,
+  more,
+  statGroups,
+  startTrade,
+  gamePreview,
+  gameName,
+  gameMods,
+  localConditions,
+  windowGameSearch,
+  previewGame,
+  choices,
+  openFavorite,
+  pick,
+  visibleMods,
+  enabledImplicits,
+  implicitRows,
+  selectedCount,
+  coins,
+  display,
+  groups,
+  countSeller,
+  currentBase,
+  clearFilters,
+  receiveSearchEvent,
+} = usePriceSearch();
+const offersSection = ref(null),
+  filterSection = ref(null);
+function jump(section) {
+  section?.scrollIntoView({ block: 'start' });
+  section?.focus({ preventScroll: true });
 }
-function restoreSearch(query) {
-  enabledImplicits.value = [...(query.implicits || [])];
-  slotFilter.value = query.slotFilter || '';
-  defenceFilter.value = query.defenceFilter || '';
-  changeBase(query.searchBase);
-  exactUnique.value = query.exact;
-  searchRarity.value = query.rarity;
-  currency.value = query.currency;
-  levelMin.value = query.min;
-  levelMax.value = query.max;
-  statGroups.value = JSON.parse(JSON.stringify(query.groups));
-
-  for (const saved of query.mods) {
-    const mod = mods.value.find((m) => m.label === saved.label);
-    const axes = saved.axes.map((axis) => ({ ...axis }));
-    if (mod) {
-      mod.axes = axes;
-      mod.ids = [...saved.ids];
-    } else mods.value.push({ ...saved, axes, vals: [] });
-  }
-}
-function pick(c) {
-  window.oath.pick({ base: c.base, uid: c.uid, rarity: c.uid ? 'Unique' : rarity.value });
-}
-
 function receive(data) {
   if (data.kind === 'search-layout') {
     wideSearch.value = data.wide;
@@ -216,171 +111,12 @@ function receive(data) {
     return;
   }
   if (['item', 'scanning', 'search-rows'].includes(data.kind)) offersSection.value?.clearTip();
-  if (data.kind === 'scanning') {
-    item.value = null;
-    mods.value = [];
-    showPicker.value = false;
-    status.value = 'Распознаю предмет…';
-    return;
-  }
   if (data.kind === 'update') {
     updateState.value = data;
     return;
   }
-  if (data.kind === 'search-rows') {
-    wideRows.value = data.rows;
-    return;
-  }
-  if (data.kind === 'catalog') {
-    catalog.value = data;
-    wideRows.value = null;
-    if (item.value && searchBase.value !== item.value.base) requestRows();
-    return;
-  }
-  if (data.kind === 'game-search-result') {
-    status.value = data.message;
-    gamePreview.value = Boolean(data.message);
-    return;
-  }
-  if (data.kind === 'status') {
-    status.value = data.message;
-    return;
-  }
-  if (data.kind === 'unreadable') {
-    item.value = null;
-    mods.value = [];
-    showPicker.value = true;
-    status.value = data.message;
-    return;
-  }
-  if (data.kind !== 'item') return;
-  const previous = data.background ? new Map(mods.value.map((m) => [m.label, m])) : new Map();
-  if (
-    !data.background &&
-    pendingSearch?.card &&
-    data.base === pendingSearch.base &&
-    (data.uid || '') === pendingSearch.uid
-  )
-    data = { ...data, ...pendingSearch.card };
-  item.value = data;
-  mods.value = Object.entries(data.mods).map(([label, ids]) => {
-    const vals = (data.rolls[label] || []).map(Number),
-      old = previous.get(label);
-    const count = isDamageRange(label) ? 1 : Math.max(1, vals.length, /\bY\b/.test(label) ? 2 : 1);
-    return {
-      label,
-      ids,
-      vals,
-      side: data.sides?.[label],
-      tier: data.tiers?.[label],
-      axes:
-        old?.axes ||
-        Array.from({ length: count }, (_, i) => ({
-          value: isDamageRange(label) ? damageAverage(vals) : (vals[i] ?? 0),
-          max: undefined,
-          disabled: true,
-        })),
-    };
-  });
-  if (!data.background) {
-    statGroups.value = [];
-    gamePreview.value = false;
-    enabledImplicits.value = [];
-    slotFilter.value = '';
-    defenceFilter.value = '';
-    searchBase.value = data.base;
-    levelMin.value = '';
-    levelMax.value = '';
-    exactUnique.value = Boolean(data.uid);
-    searchRarity.value = data.uid ? '' : data.rarity || '';
-    if (!data.uid && data.source === 'ocr' && ['Magic', 'Rare'].includes(data.rarity))
-      searchRarity.value = 'Non-unique';
-    more.disabled = data.source === 'ocr' || data.source === 'trade';
-    modQuery.value = '';
-    currency.value = '';
-    lookup.value = '';
-    showPicker.value = false;
-    status.value = '';
-    if (pendingSearch && data.base === pendingSearch.base && (data.uid || '') === pendingSearch.uid)
-      restoreSearch(pendingSearch);
-    pendingSearch = null;
-  }
+  receiveSearchEvent(data);
 }
-const visibleMods = computed(() =>
-  mods.value
-    .filter((m) =>
-      modQuery.value
-        ? modifierScore(m.label, modQuery.value) >= 0
-        : !more.disabled || m.vals.length || m.axes.some((a) => !a.disabled),
-    )
-    .sort(
-      (a, b) => Number(!!b.vals.length) - Number(!!a.vals.length) || a.label.localeCompare(b.label),
-    ),
-);
-const enabledImplicits = ref([]);
-const implicitRows = computed(() => {
-  const lines = [
-    ...(catalog.value.implicits?.[item.value?.base] || []),
-    ...(item.value?.implicit || []),
-  ];
-  return [...new Map(lines.map((text) => [implicitKey(text), text])).entries()].filter(
-    ([key]) => key,
-  );
-});
-const matchingImplicitBases = computed(() => {
-  if (!enabledImplicits.value.length) return null;
-  return new Set(
-    Object.entries(catalog.value.implicits || {})
-      .filter(([, lines]) => {
-        const keys = lines.map(implicitKey);
-        return enabledImplicits.value.every((key) => keys.includes(key));
-      })
-      .map(([base]) => base),
-  );
-});
-
-const selected = computed(() => mods.value.filter((m) => m.axes.some((a) => !a.disabled)));
-const selectedCount = computed(() => selected.value.length + enabledImplicits.value.length);
-const hits = computed(() =>
-  filterListings(
-    searchBase.value === item.value?.base ? item.value?.rows || [] : wideRows.value || [],
-    {
-      base: searchBase.value,
-      uniqueId: exactUnique.value ? item.value?.uid : '',
-      rarity: searchRarity.value,
-      minLevel: levelMin.value,
-      maxLevel: levelMax.value,
-      modifiers: selected.value,
-      groups: statGroups.value,
-      baseFilters: catalog.value.baseFilters,
-      implicitBases: matchingImplicitBases.value,
-      eligibleBase,
-    },
-  ),
-);
-
-const { coins, display, groups, countSeller } = useOfferPrices(hits, currency, catalog);
-const currentBase = computed(() => catalog.value.bases[item.value?.base] || '');
-const offersSection = ref(null),
-  filterSection = ref(null);
-function jump(section) {
-  section?.scrollIntoView({ block: 'start' });
-  section?.focus({ preventScroll: true });
-}
-function clearFilters() {
-  enabledImplicits.value = [];
-  statGroups.value = [];
-  slotFilter.value = '';
-  defenceFilter.value = '';
-  searchBase.value = item.value?.base;
-  levelMin.value = '';
-  levelMax.value = '';
-  currency.value = '';
-  searchRarity.value = '';
-  exactUnique.value = Boolean(item.value?.uid);
-  for (const m of mods.value) for (const axis of m.axes) axis.disabled = true;
-}
-
 onMounted(() => {
   window.oath.listen(receive);
   window.addEventListener('keydown', (e) => {

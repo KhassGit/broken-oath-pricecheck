@@ -1,0 +1,24 @@
+import { damageAverage, isDamageRange } from './listingFilters.mjs';
+
+export function scannedModifiers(data, current) {
+  const previous = data.background ? new Map(current.map((mod) => [mod.label, mod])) : new Map();
+  return Object.entries(data.mods).map(([label, ids]) => {
+    const vals = (data.rolls[label] || []).map(Number),
+      old = previous.get(label);
+    const count = isDamageRange(label) ? 1 : Math.max(1, vals.length, /\bY\b/.test(label) ? 2 : 1);
+    return {
+      label,
+      ids,
+      vals,
+      side: data.sides?.[label],
+      tier: data.tiers?.[label],
+      axes:
+        old?.axes ||
+        Array.from({ length: count }, (_, i) => ({
+          value: isDamageRange(label) ? damageAverage(vals) : (vals[i] ?? 0),
+          max: undefined,
+          disabled: true,
+        })),
+    };
+  });
+}

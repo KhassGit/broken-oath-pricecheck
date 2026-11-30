@@ -1,0 +1,352 @@
+import { computed, ref, reactive, shallowRef } from 'vue';
+import { useSavedSearches } from './useSavedSearches';
+import { useItemScope } from './useItemScope';
+import { useOfferPrices } from './useOfferPrices';
+import { slotRules } from './slotRules.mjs';
+import { filterListings, implicitKey } from './listingFilters.mjs';
+import { modifierScore } from '../modifierSearch.mjs';
+import { buildBoardQuery } from './boardQuery.mjs';
+import { createScanHandler } from './scanEvents';
+export function usePriceSearch() {
+  const catalog = shallowRef({ bases: {}, uniques: {}, count: 0 }),
+    item = shallowRef(null);
+  const status = ref(''),
+    showPicker = ref(true),
+    lookup = ref(''),
+    rarity = ref(''),
+    modQuery = ref(''),
+    currency = ref('');
+  const mods = ref([]),
+    more = reactive({ disabled: true });
+  const statGroups = ref([]);
+
+  const startTrade = () => window.oath.control('trade-search');
+  const gamePreview = ref(false),
+    gameName = ref(''),
+    gameMods = ref(''),
+    localConditions = ref(false);
+  function windowGameSearch() {
+    window.oath.gameSearch({
+      name: gameName.value.trim(),
+      mods: gameMods.value.trim(),
+      rarity: (exactUnique.value ? 'Unique' : searchRarity.value || '')
+        .toLowerCase()
+        .replace(/^(normal|non-unique)$/, ''),
+    });
+  }
+  function previewGame(direct = false) {
+    gameName.value = exactUnique.value
+      ? catalog.value.uniques[item.value.uid]?.[0] || item.value.title
+      : catalog.value.bases[searchBase.value] || '';
+    const { terms, partial } = buildBoardQuery({
+      mods: mods.value,
+      enabledImplicits: enabledImplicits.value,
+      slotFilter: slotFilter.value,
+      defenceFilter: defenceFilter.value,
+      levelMin: levelMin.value,
+      levelMax: levelMax.value,
+      currency: currency.value,
+      searchRarity: searchRarity.value,
+      selected: selected.value,
+      statGroups: statGroups.value,
+    });
+    gameMods.value = terms.join(', ');
+    localConditions.value = partial;
+    gamePreview.value = true;
+    status.value = '';
+    if (
+      direct === true &&
+      (gameName.value || gameMods.value) &&
+      gameMods.value.length <= 250 &&
+      !partial
+    )
+      windowGameSearch();
+  }
+  const {
+    searchBase,
+    wideRows,
+    slotFilter,
+    defenceFilter,
+    slotLabels,
+    defenceOptions,
+    eligibleBase,
+    baseChoices,
+    setBaseFilter,
+    changeBase,
+    requestRows,
+    levelMin,
+    levelMax,
+    searchRarity,
+    exactUnique,
+    setExact,
+  } = useItemScope(catalog, item, currency);
+  const choices = computed(() => {
+    const q = lookup.value.trim().toLowerCase();
+    if (!q) return [];
+    const bases = Object.entries(catalog.value.bases).map(([base, name]) => ({
+      base,
+      uid: '',
+      name,
+    }));
+    const uniques = Object.entries(catalog.value.uniques).map(([uid, [name, base]]) => ({
+      base,
+      uid,
+      name,
+    }));
+    return [...uniques, ...bases]
+      .filter((r) =>
+        (r.name + ' ' + r.uid + ' ' + r.base + ' ' + (catalog.value.baseHints?.[r.base] || ''))
+          .toLowerCase()
+          .includes(q),
+      )
+      .slice(0, 50);
+  });
+  let pendingSearch = null;
+  const activeQuery = computed(
+    () =>
+      item.value && {
+        base: item.value.base,
+        uid: item.value.uid || '',
+        searchBase: searchBase.value,
+        ...(slotFilter.value ? { slotFilter: slotFilter.value } : {}),
+        ...(defenceFilter.value ? { defenceFilter: defenceFilter.value } : {}),
+        exact: exactUnique.value,
+        rarity: searchRarity.value,
+        currency: currency.value,
+        min: levelMin.value,
+        max: levelMax.value,
+        ...(enabledImplicits.value.length ? { implicits: [...enabledImplicits.value] } : {}),
+        mods: selected.value.map(({ label, ids, axes }) => ({ label, ids, axes })),
+        groups: statGroups.value,
+      },
+  );
+  const {
+    favoriteLabel,
+    emptyFavoriteLabel,
+    removeLabel,
+    favoritesOpen,
+    favorites,
+    favoriteUI,
+    favoriteFilter,
+    favoriteCategory,
+    filteredFavorites,
+    saveLabel,
+    favoriteIds,
+    searchId,
+    toggleSearch,
+    removeListing,
+  } = useSavedSearches(catalog, item, slotRules, searchBase, activeQuery);
+  function openFavorite(entry) {
+    pendingSearch = { ...entry.query, card: entry.card };
+    favoritesOpen.value = false;
+    if (!pendingSearch.base) {
+      startTrade();
+      return;
+    }
+    window.oath.pick({ base: pendingSearch.base, uid: pendingSearch.uid, rarity: '' });
+  }
+  function restoreSearch(query) {
+    enabledImplicits.value = [...(query.implicits || [])];
+    slotFilter.value = query.slotFilter || '';
+    defenceFilter.value = query.defenceFilter || '';
+    changeBase(query.searchBase);
+    exactUnique.value = query.exact;
+    searchRarity.value = query.rarity;
+    currency.value = query.currency;
+    levelMin.value = query.min;
+    levelMax.value = query.max;
+    statGroups.value = JSON.parse(JSON.stringify(query.groups));
+
+    for (const saved of query.mods) {
+      const mod = mods.value.find((m) => m.label === saved.label);
+      const axes = saved.axes.map((axis) => ({ ...axis }));
+      if (mod) {
+        mod.axes = axes;
+        mod.ids = [...saved.ids];
+      } else mods.value.push({ ...saved, axes, vals: [] });
+    }
+  }
+  function pick(c) {
+    window.oath.pick({ base: c.base, uid: c.uid, rarity: c.uid ? 'Unique' : rarity.value });
+  }
+
+  function resolveItem(data) {
+    if (
+      !data.background &&
+      pendingSearch?.card &&
+      data.base === pendingSearch.base &&
+      (data.uid || '') === pendingSearch.uid
+    )
+      data = { ...data, ...pendingSearch.card };
+    return data;
+  }
+  function resetForItem(data) {
+    statGroups.value = [];
+    gamePreview.value = false;
+    enabledImplicits.value = [];
+    slotFilter.value = '';
+    defenceFilter.value = '';
+    searchBase.value = data.base;
+    levelMin.value = '';
+    levelMax.value = '';
+    exactUnique.value = Boolean(data.uid);
+    searchRarity.value = data.uid ? '' : data.rarity || '';
+    if (!data.uid && data.source === 'ocr' && ['Magic', 'Rare'].includes(data.rarity))
+      searchRarity.value = 'Non-unique';
+    more.disabled = data.source === 'ocr' || data.source === 'trade';
+    modQuery.value = '';
+    currency.value = '';
+    lookup.value = '';
+    showPicker.value = false;
+    status.value = '';
+    if (pendingSearch && data.base === pendingSearch.base && (data.uid || '') === pendingSearch.uid)
+      restoreSearch(pendingSearch);
+    pendingSearch = null;
+  }
+  const visibleMods = computed(() =>
+    mods.value
+      .filter((m) =>
+        modQuery.value
+          ? modifierScore(m.label, modQuery.value) >= 0
+          : !more.disabled || m.vals.length || m.axes.some((a) => !a.disabled),
+      )
+      .sort(
+        (a, b) =>
+          Number(!!b.vals.length) - Number(!!a.vals.length) || a.label.localeCompare(b.label),
+      ),
+  );
+  const enabledImplicits = ref([]);
+  const implicitRows = computed(() => {
+    const lines = [
+      ...(catalog.value.implicits?.[item.value?.base] || []),
+      ...(item.value?.implicit || []),
+    ];
+    return [...new Map(lines.map((text) => [implicitKey(text), text])).entries()].filter(
+      ([key]) => key,
+    );
+  });
+  const matchingImplicitBases = computed(() => {
+    if (!enabledImplicits.value.length) return null;
+    return new Set(
+      Object.entries(catalog.value.implicits || {})
+        .filter(([, lines]) => {
+          const keys = lines.map(implicitKey);
+          return enabledImplicits.value.every((key) => keys.includes(key));
+        })
+        .map(([base]) => base),
+    );
+  });
+
+  const selected = computed(() => mods.value.filter((m) => m.axes.some((a) => !a.disabled)));
+  const selectedCount = computed(() => selected.value.length + enabledImplicits.value.length);
+  const hits = computed(() =>
+    filterListings(
+      searchBase.value === item.value?.base ? item.value?.rows || [] : wideRows.value || [],
+      {
+        base: searchBase.value,
+        uniqueId: exactUnique.value ? item.value?.uid : '',
+        rarity: searchRarity.value,
+        minLevel: levelMin.value,
+        maxLevel: levelMax.value,
+        modifiers: selected.value,
+        groups: statGroups.value,
+        baseFilters: catalog.value.baseFilters,
+        implicitBases: matchingImplicitBases.value,
+        eligibleBase,
+      },
+    ),
+  );
+
+  const { coins, display, groups, countSeller } = useOfferPrices(hits, currency, catalog);
+  const currentBase = computed(() => catalog.value.bases[item.value?.base] || '');
+  function clearFilters() {
+    enabledImplicits.value = [];
+    statGroups.value = [];
+    slotFilter.value = '';
+    defenceFilter.value = '';
+    searchBase.value = item.value?.base;
+    levelMin.value = '';
+    levelMax.value = '';
+    currency.value = '';
+    searchRarity.value = '';
+    exactUnique.value = Boolean(item.value?.uid);
+    for (const m of mods.value) for (const axis of m.axes) axis.disabled = true;
+  }
+
+  const receiveSearchEvent = createScanHandler({
+    item,
+    mods,
+    showPicker,
+    status,
+    wideRows,
+    catalog,
+    searchBase,
+    requestRows,
+    gamePreview,
+    resolveItem,
+    resetForItem,
+  });
+  return {
+    searchBase,
+    wideRows,
+    slotFilter,
+    defenceFilter,
+    slotLabels,
+    defenceOptions,
+    eligibleBase,
+    baseChoices,
+    setBaseFilter,
+    changeBase,
+    levelMin,
+    levelMax,
+    searchRarity,
+    exactUnique,
+    setExact,
+    favoriteLabel,
+    emptyFavoriteLabel,
+    removeLabel,
+    favoritesOpen,
+    favorites,
+    favoriteUI,
+    favoriteFilter,
+    favoriteCategory,
+    filteredFavorites,
+    saveLabel,
+    favoriteIds,
+    searchId,
+    toggleSearch,
+    removeListing,
+    catalog,
+    item,
+    status,
+    showPicker,
+    lookup,
+    rarity,
+    modQuery,
+    currency,
+    mods,
+    more,
+    statGroups,
+    startTrade,
+    gamePreview,
+    gameName,
+    gameMods,
+    localConditions,
+    windowGameSearch,
+    previewGame,
+    choices,
+    openFavorite,
+    pick,
+    visibleMods,
+    enabledImplicits,
+    implicitRows,
+    selectedCount,
+    coins,
+    display,
+    groups,
+    countSeller,
+    currentBase,
+    clearFilters,
+    receiveSearchEvent,
+  };
+}

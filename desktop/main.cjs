@@ -13,21 +13,50 @@ const readline = require('node:readline');
 const path = require('node:path');
 const windowIcon = path.join(__dirname, 'dist/oath.ico');
 let marketWindow, tray, win, worker, latestCatalog, latestItem;
+const replay = process.argv.find((s) => s.startsWith('--tooltip-file='));
+const testMode = Boolean(replay) || process.argv.includes('--test-windows');
+if (testMode && !app.commandLine.hasSwitch('user-data-dir')) {
+  app.setPath('userData', path.join(app.getPath('temp'), 'oath-pricecheck-test-profile'));
+}
+function windowArea() {
+  if (!testMode) return screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
+  return screen
+    .getAllDisplays()
+    .reduce((right, display) =>
+      display.bounds.x + display.bounds.width > right.bounds.x + right.bounds.width
+        ? display
+        : right,
+    ).workArea;
+}
+function testPosition(area, width, height) {
+  return {
+    x: area.x + Math.max(0, area.width - width - 12),
+    y: area.y + Math.max(0, Math.round((area.height - height) / 2)),
+  };
+}
+function reveal(window) {
+  if (testMode) window.showInactive();
+  else {
+    window.show();
+    window.focus();
+  }
+}
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => {
     if (win) {
-      win.show();
-      win.focus();
+      reveal(win);
     }
   });
   app.whenReady().then(() => {
     const overlayHeight = (area) => Math.max(360, Math.min(1160, area.height - 16));
-    const area = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workAreaSize;
+    const area = windowArea();
     let monitorHeight = area.height;
     win = new BrowserWindow({
       width: Math.min(area.width, 470),
       height: overlayHeight(area),
+      ...(testMode && testPosition(area, Math.min(area.width, 470), overlayHeight(area))),
+      focusable: !testMode,
       minWidth: 345,
       minHeight: 360,
       frame: false,
@@ -48,8 +77,7 @@ else {
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     win.webContents.on('will-navigate', (event) => event.preventDefault());
     const showOverlay = () => {
-      win.show();
-      win.focus();
+      reveal(win);
     };
     const fs = require('node:fs');
     const settingsPath = path.join(app.getPath('userData'), 'hotkeys.json');
@@ -72,18 +100,20 @@ else {
     } catch {}
     function captureKey() {
       if (worker?.stdin.writable)
-        worker.stdin.write(JSON.stringify({ type: 'capture-key', key: bindings.capture }) + '\n');
+        worker.stdin.write(
+          JSON.stringify({ type: 'capture-key', key: testMode ? '' : bindings.capture }) + '\n',
+        );
     }
     const active = new Map();
     function bind(action, key) {
-      if (!key) return true;
+      if (testMode || !key) return true;
       if (!globalShortcut.register(key, actions[action])) return false;
       active.set(action, key);
       return true;
     }
     for (const action of Object.keys(actions)) bind(action, bindings[action]);
     ipcMain.handle('key-bindings', (_, change) => {
-      if (!change) return { ...bindings };
+      if (!change || testMode) return { ...bindings };
       const { action, key } = change;
       if (
         !Object.hasOwn(defaults, action) ||
@@ -116,11 +146,10 @@ else {
     let target;
     function openMarket() {
       if (marketWindow && !marketWindow.isDestroyed()) {
-        marketWindow.show();
-        marketWindow.focus();
+        reveal(marketWindow);
         return;
       }
-      const area = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
+      const area = windowArea();
       const width = Math.min(1120, Math.floor(area.width * 0.88)),
         height = Math.min(760, Math.floor(area.height * 0.85));
       marketWindow = new BrowserWindow({
@@ -128,6 +157,9 @@ else {
         y: Math.round(area.y + (area.height - height) / 2),
         width,
         height,
+        ...(testMode && testPosition(area, width, height)),
+        show: !testMode,
+        focusable: !testMode,
         minWidth: 550,
         minHeight: 400,
         icon: windowIcon,
@@ -143,6 +175,7 @@ else {
           sandbox: true,
         },
       });
+      if (testMode) marketWindow.once('ready-to-show', () => marketWindow?.showInactive());
       marketWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
       marketWindow.webContents.on('will-navigate', (event) => event.preventDefault());
       marketWindow.on('closed', () => (marketWindow = null));
@@ -204,7 +237,7 @@ else {
     let compactBounds = null;
     function searchWindow(wide) {
       if (wide === Boolean(compactBounds)) return;
-      const area = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
+      const area = windowArea();
       if (wide) {
         compactBounds = win.getBounds();
         const width = Math.min(1120, Math.round(area.width * 0.94)),
@@ -212,6 +245,7 @@ else {
         win.setBounds({
           x: area.x + Math.round((area.width - width) / 2),
           y: area.y + Math.round((area.height - height) / 2),
+          ...(testMode && testPosition(area, width, height)),
           width,
           height,
         });
@@ -236,11 +270,11 @@ else {
     win.on('blur', () => {
       if (!app.isQuitting && !compactBounds) win.hide();
     });
-    win.once('ready-to-show', () => win.show());
+    win.once('ready-to-show', () => (testMode ? win.showInactive() : win.show()));
     function send(data) {
       if (!win.isDestroyed()) win.webContents.send('overlay-data', data);
     }
-    const updates = require('./updater.cjs').setup(send, app.getVersion());
+    const updates = testMode ? () => {} : require('./updater.cjs').setup(send, app.getVersion());
     ipcMain.on('overlay-ready', (event) => {
       if (event.sender === marketWindow?.webContents) {
         if (latestCatalog) event.sender.send('overlay-data', latestCatalog);
@@ -304,6 +338,7 @@ else {
       worker.stdin.write(JSON.stringify({ ...selection, type: 'market-lots' }) + '\n');
     });
     ipcMain.on('game-search', (event, query) => {
+      if (testMode) return;
       if (event.sender !== win.webContents || !worker?.stdin.writable) return;
       if (
         ![query?.name, query?.mods].every(
@@ -340,7 +375,6 @@ else {
         );
     });
     win.loadFile(path.join(__dirname, 'dist/index.html'));
-    const replay = process.argv.find((s) => s.startsWith('--tooltip-file='));
     worker = spawn(
       path.join(process.resourcesPath, 'scanner', 'scanner.exe'),
       replay ? ['--tooltip-file', replay.slice(15)] : [],
@@ -349,7 +383,7 @@ else {
     captureKey();
     function failed(message) {
       send({ kind: 'status', message });
-      if (!win.isDestroyed()) win.show();
+      if (!win.isDestroyed()) reveal(win);
     }
     worker.on('error', (e) => failed('Не запустился модуль распознавания: ' + e.message));
     worker.on('exit', () => {
@@ -376,6 +410,13 @@ else {
       if (data.kind === 'unreadable') latestItem = null;
       send(data);
       if (data.kind === 'scanning' || (replay && data.kind === 'item' && !data.background)) {
+        if (testMode) {
+          const area = windowArea();
+          const [width, height] = win.getSize();
+          win.setBounds({ ...testPosition(area, width, height), width, height });
+          win.showInactive();
+          return;
+        }
         const cursor =
           data.kind === 'scanning'
             ? screen.screenToDipPoint({ x: data.x, y: data.y })
