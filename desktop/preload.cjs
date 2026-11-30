@@ -1,14 +1,17 @@
-const {contextBridge,ipcRenderer}=require('electron')
-contextBridge.exposeInMainWorld('oath',{
- listen:callback=>{ipcRenderer.on('overlay-data',(_,data)=>callback(data));ipcRenderer.send('overlay-ready')},
- appraise:data=>ipcRenderer.send('appraise',data),
- builder:code=>ipcRenderer.send('open-build',code),
- listingCard:id=>ipcRenderer.send('listing-card',id),
- lots:data=>ipcRenderer.send('market-lots',data),
- trend:data=>ipcRenderer.send('market-trend',data),
- language:()=>ipcRenderer.sendSync('get-language'),
- gameSearch:data=>ipcRenderer.send('game-search',data),
- bindings:data=>ipcRenderer.invoke('key-bindings',data),
- pick:data=>ipcRenderer.send('pick-item',data),
- control:action=>ipcRenderer.send('overlay-control',action)
-})
+const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('oath', {
+  listen: (callback) => {
+    ipcRenderer.on('overlay-data', (_, data) => callback(data));
+    ipcRenderer.send('overlay-ready');
+  },
+  appraise: (data) => ipcRenderer.send('appraise', data),
+  builder: (code) => ipcRenderer.send('open-build', code),
+  listingCard: (id) => ipcRenderer.send('listing-card', id),
+  lots: (data) => ipcRenderer.send('market-lots', data),
+  trend: (data) => ipcRenderer.send('market-trend', data),
+  language: () => ipcRenderer.sendSync('get-language'),
+  gameSearch: (data) => ipcRenderer.send('game-search', data),
+  bindings: (data) => ipcRenderer.invoke('key-bindings', data),
+  pick: (data) => ipcRenderer.send('pick-item', data),
+  control: (action) => ipcRenderer.send('overlay-control', action),
+});

@@ -1,86 +1,165 @@
 """Read English item names, affixes and stat templates from the player's game."""
+
 import json
 import os
 from pathlib import Path
 import re
 import winreg
 
+
 def item_dir():
-    paths=[]
-    if os.environ.get('BROKEN_OATH_ITEMS'):
-        paths.append(Path(os.environ['BROKEN_OATH_ITEMS']))
-    libraries=[]
+    paths = []
+    if os.environ.get("BROKEN_OATH_ITEMS"):
+        paths.append(Path(os.environ["BROKEN_OATH_ITEMS"]))
+    libraries = []
     try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,r'Software\Valve\Steam') as key:
-            libraries.append(Path(winreg.QueryValueEx(key,'SteamPath')[0]))
-    except OSError: pass
-    libraries.append(Path(os.environ.get('ProgramFiles(x86)','C:/Program Files (x86)'))/'Steam')
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as key:
+            libraries.append(Path(winreg.QueryValueEx(key, "SteamPath")[0]))
+    except OSError:
+        pass
+    libraries.append(
+        Path(os.environ.get("ProgramFiles(x86)", "C:/Program Files (x86)")) / "Steam"
+    )
     for library in list(libraries):
         try:
-            vdf=(library/'steamapps/libraryfolders.vdf').read_text(encoding='utf8')
-            libraries.extend(Path(v.replace('\\\\','\\')) for v in re.findall(r'"path"\s*"([^"]+)"',vdf))
-        except OSError:pass
+            vdf = (library / "steamapps/libraryfolders.vdf").read_text(encoding="utf8")
+            libraries.extend(
+                Path(v.replace("\\\\", "\\"))
+                for v in re.findall(r'"path"\s*"([^"]+)"', vdf)
+            )
+        except OSError:
+            pass
     for lib in libraries:
-        paths.extend(sorted((lib/'steamapps/common').glob('Broken Oath*/BrokenOath/Data/Items')))
-    return next((p for p in paths if (p/'item_bases.json').exists()),None)
+        paths.extend(
+            sorted(
+                (lib / "steamapps/common").glob("Broken Oath*/BrokenOath/Data/Items")
+            )
+        )
+    return next((p for p in paths if (p / "item_bases.json").exists()), None)
 
-BASE_TAGS={}
-BASE_HINTS={}
-BASE_FILTERS={}
-BASE_IMPLICITS={}
-AFFIX_DEFS={}
+
+BASE_TAGS = {}
+BASE_HINTS = {}
+BASE_FILTERS = {}
+BASE_IMPLICITS = {}
+AFFIX_DEFS = {}
+
 
 def display_number(value):
-    if not isinstance(value,float):return str(value)
-    if 0 < abs(value) < 0.01:return format(value,'.2g')
-    return format(value,'.2f').rstrip('0').rstrip('.') or '0'
+    if not isinstance(value, float):
+        return str(value)
+    if 0 < abs(value) < 0.01:
+        return format(value, ".2g")
+    return format(value, ".2f").rstrip("0").rstrip(".") or "0"
+
 
 def search_template(text):
-    return re.sub(r'\{n\}\|plural\(one=([^,]+),other=([^)]+)\)',r'\2',text)
+    return re.sub(r"\{n\}\|plural\(one=([^,]+),other=([^)]+)\)", r"\2", text)
+
 
 def render_mod(template, first, second=0):
-    text=re.sub(r'\{n\}\|plural\(one=([^,]+),other=([^)]+)\)',
-                lambda m:m[1] if abs(first)==1 else m[2],template)
-    text=text.replace('{v}',display_number(first)).replace('{n}',display_number(first))
-    return re.sub(r'\b[XY]\b',lambda m:display_number(first if m[0]=='X' else second),text)
+    text = re.sub(
+        r"\{n\}\|plural\(one=([^,]+),other=([^)]+)\)",
+        lambda m: m[1] if abs(first) == 1 else m[2],
+        template,
+    )
+    text = text.replace("{v}", display_number(first)).replace(
+        "{n}", display_number(first)
+    )
+    return re.sub(
+        r"\b[XY]\b", lambda m: display_number(first if m[0] == "X" else second), text
+    )
+
 
 def load():
-    bases,uniques,labels={},{},{}
-    folder=item_dir()
-    if not folder:return bases,uniques,labels
+    bases, uniques, labels = {}, {}, {}
+    folder = item_dir()
+    if not folder:
+        return bases, uniques, labels
+
     def read(name):
-        p=folder/(name+'.json')
-        return json.loads(p.read_text(encoding='utf-8-sig')) if p.exists() else {}
-    templates={v['Key']:v['Text'] for v in read('stat_text').get('texts',[])}
+        p = folder / (name + ".json")
+        return json.loads(p.read_text(encoding="utf-8-sig")) if p.exists() else {}
+
+    templates = {v["Key"]: v["Text"] for v in read("stat_text").get("texts", [])}
+
     def describe(m):
-        stat=m.get('Stat','');tags=[t for t in m.get('Tags',[]) if t!='Gem']
-        key=stat+'.'+m.get('Mode','')
-        text=m.get('Text') or next((templates[k] for k in
-            ([key+'+'+'+'.join(tags),key+'+'+tags[0],key+'+'] if tags else [])+[key] if k in templates),'')
-        tag=' '.join(tags)
-        text=text.replace('{skills}',tag+' Skills').replace('{tags}',tag).replace('{v}','X').replace('{abs}','X').replace('{v2}','Y')
-        for i,word in enumerate(m.get('Tags',[])):text=text.replace('{tag'+str(i)+'}',word)
-        return ' '.join(re.sub(r'(?<![\w.])-?\d+\.\d{4,}',lambda n:display_number(float(n[0])),text).split())
-    for b in read('item_bases').get('bases',[]):
-        bases[b['Id'].lower()]=b['Name']
-        kind=b.get('TypeName') or b.get('Class') or b.get('Slot','')
-        defences=[key for key in ('Armour','Evasion','EnergyShield') if b.get(key,0)>0 or key in b.get('Tags',[])]
-        BASE_FILTERS[b['Id'].lower()]=[b.get('Slot',''),defences]
-        stats='/'.join(stat.upper() for stat in ('Int','Str','Dex') if b.get('Req'+stat,0)>0)
-        BASE_HINTS[b['Id'].lower()]=' '.join(filter(None,('Helmet' if kind=='Helm' else kind,stats)))
-        BASE_IMPLICITS[b['Id'].lower()]=[
-            render_mod(describe(m),m.get('Value',0),m.get('Value2',0))
-            for m in b.get('Implicits',[])]
-        BASE_TAGS[b['Id'].lower()]=set(b.get('Tags',[]))
-    for u in read('uniques').get('uniques',[]):
-        uniques[u['Id'].lower()]=[u['Name'],u['BaseId'].lower(),[describe({**a['Mod'],'Text':a.get('Text') or a['Mod'].get('Text','')}) for a in u.get('Mods',[])]]
-    for name in ('affixes','affixes_riven95','affixes_pen95','affixes_vowfx98','mythic_lines'):
-        data=read(name)
-        for a in data.get('affixes',data.get('lines',[])):
-            if 'Mod' in a and 'Id' in a:
-                labels[a['Id'].lower()]=describe(a['Mod'])
-                AFFIX_DEFS[a['Id'].lower()]=a
-    runes=read('runes')
-    for row in runes.get('runes',[])+runes.get('jewels',[]):
-        bases['rune_'+row['Id'].lower()]=row['Name']
-    return bases,uniques,labels
+        stat = m.get("Stat", "")
+        tags = [t for t in m.get("Tags", []) if t != "Gem"]
+        key = stat + "." + m.get("Mode", "")
+        text = m.get("Text") or next(
+            (
+                templates[k]
+                for k in (
+                    [key + "+" + "+".join(tags), key + "+" + tags[0], key + "+"]
+                    if tags
+                    else []
+                )
+                + [key]
+                if k in templates
+            ),
+            "",
+        )
+        tag = " ".join(tags)
+        text = (
+            text.replace("{skills}", tag + " Skills")
+            .replace("{tags}", tag)
+            .replace("{v}", "X")
+            .replace("{abs}", "X")
+            .replace("{v2}", "Y")
+        )
+        for i, word in enumerate(m.get("Tags", [])):
+            text = text.replace("{tag" + str(i) + "}", word)
+        return " ".join(
+            re.sub(
+                r"(?<![\w.])-?\d+\.\d{4,}", lambda n: display_number(float(n[0])), text
+            ).split()
+        )
+
+    for b in read("item_bases").get("bases", []):
+        bases[b["Id"].lower()] = b["Name"]
+        kind = b.get("TypeName") or b.get("Class") or b.get("Slot", "")
+        defences = [
+            key
+            for key in ("Armour", "Evasion", "EnergyShield")
+            if b.get(key, 0) > 0 or key in b.get("Tags", [])
+        ]
+        BASE_FILTERS[b["Id"].lower()] = [b.get("Slot", ""), defences]
+        stats = "/".join(
+            stat.upper() for stat in ("Int", "Str", "Dex") if b.get("Req" + stat, 0) > 0
+        )
+        BASE_HINTS[b["Id"].lower()] = " ".join(
+            filter(None, ("Helmet" if kind == "Helm" else kind, stats))
+        )
+        BASE_IMPLICITS[b["Id"].lower()] = [
+            render_mod(describe(m), m.get("Value", 0), m.get("Value2", 0))
+            for m in b.get("Implicits", [])
+        ]
+        BASE_TAGS[b["Id"].lower()] = set(b.get("Tags", []))
+    for u in read("uniques").get("uniques", []):
+        uniques[u["Id"].lower()] = [
+            u["Name"],
+            u["BaseId"].lower(),
+            [
+                describe(
+                    {**a["Mod"], "Text": a.get("Text") or a["Mod"].get("Text", "")}
+                )
+                for a in u.get("Mods", [])
+            ],
+        ]
+    for name in (
+        "affixes",
+        "affixes_riven95",
+        "affixes_pen95",
+        "affixes_vowfx98",
+        "mythic_lines",
+    ):
+        data = read(name)
+        for a in data.get("affixes", data.get("lines", [])):
+            if "Mod" in a and "Id" in a:
+                labels[a["Id"].lower()] = describe(a["Mod"])
+                AFFIX_DEFS[a["Id"].lower()] = a
+    runes = read("runes")
+    for row in runes.get("runes", []) + runes.get("jewels", []):
+        bases["rune_" + row["Id"].lower()] = row["Name"]
+    return bases, uniques, labels

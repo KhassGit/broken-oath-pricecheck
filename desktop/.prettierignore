@@ -1,0 +1,8 @@
+dist/
+node_modules/
+public/
+vendor/
+art.json
+ladderArt.json
+localArt.json
+package-lock.json

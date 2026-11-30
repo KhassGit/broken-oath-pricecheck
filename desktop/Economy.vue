@@ -1,152 +1,1272 @@
 <script setup>
-import SearchChoice from "./SearchChoice.vue"
-import {inSilver} from './exchange'
-import PriceEquivalent from './PriceEquivalent.vue'
-import {ref,computed,onMounted,watch} from 'vue'
-import {locale,t} from './locale'
-import {loadHistory} from './history'
-import CraftGuides from './CraftGuides.vue'
-import Ladder from './Ladder.vue'
-import Settings from './Settings.vue'
-import {itemIcon,coinIcon,coinName,currencyList} from './marketArt'
-const hover=ref(null),tab=ref('market'),worn=ref(''),appraisal=ref(null)
-watch([tab,locale],()=>{document.title=t(tab.value==='ladder'?'Ладдер':'Рынок')+' · Oath Pricecheck'},{immediate:true})
-let closeTimer
-function hold(){clearTimeout(closeTimer)}
-function leave(){hold();closeTimer=setTimeout(()=>hover.value=null,260)}
-function goLadder(uid=''){hover.value=null;worn.value=uid;tab.value='ladder'}
+import SearchChoice from './SearchChoice.vue';
+import { inSilver } from './exchange';
+import PriceEquivalent from './PriceEquivalent.vue';
+import { ref, computed, onMounted, watch } from 'vue';
+import { locale, t } from './locale';
+import { loadHistory } from './history';
+import CraftGuides from './CraftGuides.vue';
+import Ladder from './Ladder.vue';
+import Settings from './Settings.vue';
+import { itemIcon, coinIcon, coinName, currencyList } from './marketArt';
+const hover = ref(null),
+  tab = ref('market'),
+  worn = ref(''),
+  appraisal = ref(null);
+watch(
+  [tab, locale],
+  () => {
+    document.title = t(tab.value === 'ladder' ? 'Ладдер' : 'Рынок') + ' · Oath Pricecheck';
+  },
+  { immediate: true },
+);
+let closeTimer;
+function hold() {
+  clearTimeout(closeTimer);
+}
+function leave() {
+  hold();
+  closeTimer = setTimeout(() => (hover.value = null), 260);
+}
+function goLadder(uid = '') {
+  hover.value = null;
+  worn.value = uid;
+  tab.value = 'ladder';
+}
 
-function preview(row,e,lot=null){
- hold();const rect=e.currentTarget.getBoundingClientRect()
- hover.value={row,lot,x:Math.max(8,Math.min(rect.right+8,window.innerWidth-338)),y:Math.max(8,Math.min(rect.top,window.innerHeight-350))}
+function preview(row, e, lot = null) {
+  hold();
+  const rect = e.currentTarget.getBoundingClientRect();
+  hover.value = {
+    row,
+    lot,
+    x: Math.max(8, Math.min(rect.right + 8, window.innerWidth - 338)),
+    y: Math.max(8, Math.min(rect.top, window.innerHeight - 350)),
+  };
 }
-const sample=computed(()=>{const r=hover.value?.row;return r&&catalog.value.samples?.[[r[0],r[1],r[2],r[4]].join('|')]})
-const detail=ref(null),lots=ref(null),lotPage=ref(0)
-function requestLots(){
- if(detail.value){const [base,uid,rarity]=detail.value;window.oath.lots({base,uid,rarity})}
-}
-function openLots(row){
- detail.value=row;lots.value=null;lotPage.value=0;hover.value=null;requestLots()
-}
-function back(){detail.value=null;hover.value=null}
-function lotPrice(lot){
- return inSilver(lot.prices,lot.count,catalog.value.exchange)??Infinity
-}
-const ordered=computed(()=>[...(lots.value?.listings||[])].sort((a,b)=>lotPrice(a)-lotPrice(b)||Object.keys(a.prices).sort().join().localeCompare(Object.keys(b.prices).sort().join())||Object.values(a.prices)[0]/a.count-Object.values(b.prices)[0]/b.count))
-const showUnquoted=ref(false)
-const exchangeCoins=computed(()=>currencyList(Object.keys(catalog.value.exchange||{})).filter(c=>c!=='gloomsilver'))
-const hasQuote=c=>{const v=catalog.value.exchange?.[c];return c==='rivenstone'||v?.buy!=null||v?.sell!=null||v?.estimate!=null}
-const startTrade=()=>window.oath.control('trade-search')
-const closeMarket=()=>window.close()
-const data=ref({}),catalog=ref({bases:{},uniques:{}}),error=ref(false),loading=ref(false)
-const category=ref('Все предметы'),query=ref(''),currency=ref('gloomsilver'),slot=ref(''),min=ref(1),days=ref(7),sort=ref(5),descending=ref(true),page=ref(0)
-const categories=['Все предметы','Валюты','Руны','Уники','Идолы','Прочее']
-const categoryIcons={
-  "Все предметы": "currency/gold.png", "Валюты":"currency/gloomsilver.png",
-  "Руны": "market-art/i_rune_othala_r64.webp",
-  "Уники": "market-art/p_u_dreadcrown.webp",
-  "Идолы": "market-art/i_idol_pebble.webp",
-  "Прочее": "currency/forgeheart.png",
-  "Уникальное оружие": "market-art/i_wpn_u_overclock_coil.webp",
-  "Уникальная броня": "market-art/p_u_aftershock_greaves.webp",
-  "Уникальные украшения": "market-art/i_jwl_rune_ring.webp",
-  "Вторая рука": "market-art/p_u_aegis_of_the_oath.webp"
-}
-const dates=computed(()=>Object.keys(data.value).sort())
-const last=computed(()=>dates.value.at(-1))
-const current=computed(()=>data.value[last.value]?.rows||[])
-const dayNumber=k=>Date.parse(k)/86400000
-const period=computed(()=>dates.value.filter(k=>dayNumber(last.value)-dayNumber(k)<days.value))
-const key=r=>JSON.stringify(r.slice(0,5))
-const history=computed(()=>{
- const result=new Map()
- for(const day of period.value)for(const row of data.value[day].rows){
-  const id=key(row);if(!result.has(id))result.set(id,[])
-  result.get(id).push([dayNumber(day),row[5]])
- }
- return result
-})
-function group(r){return r[1]?'Уники':r[0].includes('rune')?'Руны':r[0].includes('idol')?'Идолы':'Прочее'}
-function name(r){return catalog.value.uniques[r[1]]?.[0]||catalog.value.bases[r[0]]||(r[1]||r[0]).replaceAll('_',' ')}
-const low=ref(true)
-
-const sections={'Уникальное оружие':['MainHand'],'Уникальная броня':['Helm','Chest','Boots','Gloves'],'Уникальные украшения':['Ring','Amulet','Belt'],'Вторая рука':['OffHand']}
-function categoryMatch(r){return category.value===categories[0]||group(r)===category.value||Boolean(r[1]&&sections[category.value]?.includes(r[3]))||((category.value==='Руны'||category.value==='Идолы')&&r[0].includes(category.value==='Руны'?'rune':'idol'))}
-const coins=computed(()=>currencyList(current.value.map(r=>r[4])))
-const slots=computed(()=>[...new Set(current.value.map(r=>r[3]).filter(Boolean))].sort())
-function change(r){const pts=history.value.get(key(r));return pts?.length>1&&pts[0][1]>0?100*(r[5]/pts[0][1]-1):null}
-const focus=ref(null)
-const modQuery=ref('')
-const modWords=computed(()=>[...new Set(modQuery.value.trim().toLowerCase().split(/\s+/).filter(Boolean))])
-function catalogMods(row){return catalog.value.uniqueMods?.[row[1]]||[]}
-function sampleFor(row){return catalog.value.samples?.[[row[0],row[1],row[2],row[4]].join('|')]}
-function matchesLine(line){const text=line.toLowerCase();return modWords.value.every(w=>text.includes(w))}
-function matchesMods(row){
- if(!modWords.value.length)return true
- return [catalogMods(row),catalog.value.implicits?.[row[0]],sampleFor(row)?.mods].some(lines=>lines?.some(matchesLine))
-}
-function fragments(line){
- const parts=[]
- let start=0
- const text=line.toLowerCase()
- while(start<line.length){
-  let next=-1,word=''
-  for(const w of modWords.value){
-   const pos=text.indexOf(w,start)
-   if(pos>=0&&(next<0||pos<next||pos===next&&w.length>word.length)){next=pos;word=w}
+const sample = computed(() => {
+  const r = hover.value?.row;
+  return r && catalog.value.samples?.[[r[0], r[1], r[2], r[4]].join('|')];
+});
+const detail = ref(null),
+  lots = ref(null),
+  lotPage = ref(0);
+function requestLots() {
+  if (detail.value) {
+    const [base, uid, rarity] = detail.value;
+    window.oath.lots({ base, uid, rarity });
   }
-  if(next<0){parts.push([line.slice(start),false]);break}
-  if(next>start)parts.push([line.slice(start,next),false])
-  parts.push([line.slice(next,next+word.length),true]);start=next+word.length
- }
- return parts
 }
-const tipLines=computed(()=>hover.value?.lot?.mods||((sample.value?.mods?.length?sample.value.mods:catalogMods(hover.value.row)).map(text=>({text}))))
-const catalogMatches=computed(()=>hover.value&&!hover.value.lot&&modWords.value.length&&
- !tipLines.value.some(m=>matchesLine(m.text))?catalogMods(hover.value.row).filter(matchesLine):[])
-const rows=computed(()=>current.value.filter(r=>(!focus.value||(r[0]===focus.value.base&&r[1]===focus.value.uid&&(!focus.value.rarity||r[2]===focus.value.rarity)))&&r[4]===(currency.value==='rivenstone'?'gloomsilver':currency.value)&&(!slot.value||r[3]===slot.value)&&r[7]>=min.value&&(low.value||focus.value||r[7]>=3)&&categoryMatch(r)&&matchesMods(r)&&(name(r)+' '+r[0]+' '+r[1]).toLowerCase().includes(query.value.toLowerCase())).sort((a,b)=>{
- const value=r=>sort.value===8?change(r):r[sort.value]
- const x=value(a),y=value(b);return (x==null)-(y==null)||(descending.value?y-x:x-y)||name(a).localeCompare(name(b))
-}))
-function order(i){descending.value=sort.value===i?!descending.value:true;sort.value=i}
-watch([low,category,currency,query,modQuery,slot,min,sort,days],()=>page.value=0)
-const shown=computed(()=>rows.value.slice(page.value*50,page.value*50+50))
-function line(r){
- const pts=history.value.get(key(r)),vs=pts.map(p=>p[1]),lo=Math.min(...vs),hi=Math.max(...vs)
- return pts.map(([d,v],i)=>(i&&d-pts[i-1][0]===1?'L':'M')+(2+96*(1-(dayNumber(last.value)-d)/(days.value-1)))+' '+(hi===lo?12:22-20*(v-lo)/(hi-lo))).join(' ')
+function openLots(row) {
+  detail.value = row;
+  lots.value = null;
+  lotPage.value = 0;
+  hover.value = null;
+  requestLots();
 }
-const fmt=n=>new Intl.NumberFormat(locale.value,{maximumFractionDigits:2}).format(n)
-async function load(){loading.value=true;error.value=false;try{
- data.value=await loadHistory()
-}catch{error.value=true}finally{loading.value=false}}
-onMounted(()=>{window.oath.listen(d=>{if(d.kind==='section'){if(d.section==='ladder')goLadder();else {tab.value='market';back()}} if(d.kind==='appraisal')appraisal.value=d; if(d.kind==='catalog'){catalog.value=d;requestLots()} if(d.kind==='market-lots'&&detail.value&&d.identity.every((v,i)=>v===detail.value[i])){lots.value=d;lotPage.value=Math.min(lotPage.value,Math.max(0,Math.ceil(d.listings.length/50)-1))}  if(d.kind==='trend'){tab.value='market';back();focus.value=d;query.value='';modQuery.value='';category.value=categories[0];currency.value=d.coin;days.value=d.days;min.value=1;slot.value='';page.value=0}});load()})
+function back() {
+  detail.value = null;
+  hover.value = null;
+}
+function lotPrice(lot) {
+  return inSilver(lot.prices, lot.count, catalog.value.exchange) ?? Infinity;
+}
+const ordered = computed(() =>
+  [...(lots.value?.listings || [])].sort(
+    (a, b) =>
+      lotPrice(a) - lotPrice(b) ||
+      Object.keys(a.prices).sort().join().localeCompare(Object.keys(b.prices).sort().join()) ||
+      Object.values(a.prices)[0] / a.count - Object.values(b.prices)[0] / b.count,
+  ),
+);
+const showUnquoted = ref(false);
+const exchangeCoins = computed(() =>
+  currencyList(Object.keys(catalog.value.exchange || {})).filter((c) => c !== 'gloomsilver'),
+);
+const hasQuote = (c) => {
+  const v = catalog.value.exchange?.[c];
+  return c === 'rivenstone' || v?.buy != null || v?.sell != null || v?.estimate != null;
+};
+const startTrade = () => window.oath.control('trade-search');
+const closeMarket = () => window.close();
+const data = ref({}),
+  catalog = ref({ bases: {}, uniques: {} }),
+  error = ref(false),
+  loading = ref(false);
+const category = ref('Все предметы'),
+  query = ref(''),
+  currency = ref('gloomsilver'),
+  slot = ref(''),
+  min = ref(1),
+  days = ref(7),
+  sort = ref(5),
+  descending = ref(true),
+  page = ref(0);
+const categories = ['Все предметы', 'Валюты', 'Руны', 'Уники', 'Идолы', 'Прочее'];
+const categoryIcons = {
+  'Все предметы': 'currency/gold.png',
+  Валюты: 'currency/gloomsilver.png',
+  Руны: 'market-art/i_rune_othala_r64.webp',
+  Уники: 'market-art/p_u_dreadcrown.webp',
+  Идолы: 'market-art/i_idol_pebble.webp',
+  Прочее: 'currency/forgeheart.png',
+  'Уникальное оружие': 'market-art/i_wpn_u_overclock_coil.webp',
+  'Уникальная броня': 'market-art/p_u_aftershock_greaves.webp',
+  'Уникальные украшения': 'market-art/i_jwl_rune_ring.webp',
+  'Вторая рука': 'market-art/p_u_aegis_of_the_oath.webp',
+};
+const dates = computed(() => Object.keys(data.value).sort());
+const last = computed(() => dates.value.at(-1));
+const current = computed(() => data.value[last.value]?.rows || []);
+const dayNumber = (k) => Date.parse(k) / 86400000;
+const period = computed(() =>
+  dates.value.filter((k) => dayNumber(last.value) - dayNumber(k) < days.value),
+);
+const key = (r) => JSON.stringify(r.slice(0, 5));
+const history = computed(() => {
+  const result = new Map();
+  for (const day of period.value)
+    for (const row of data.value[day].rows) {
+      const id = key(row);
+      if (!result.has(id)) result.set(id, []);
+      result.get(id).push([dayNumber(day), row[5]]);
+    }
+  return result;
+});
+function group(r) {
+  return r[1]
+    ? 'Уники'
+    : r[0].includes('rune')
+      ? 'Руны'
+      : r[0].includes('idol')
+        ? 'Идолы'
+        : 'Прочее';
+}
+function name(r) {
+  return (
+    catalog.value.uniques[r[1]]?.[0] ||
+    catalog.value.bases[r[0]] ||
+    (r[1] || r[0]).replaceAll('_', ' ')
+  );
+}
+const low = ref(true);
+
+const sections = {
+  'Уникальное оружие': ['MainHand'],
+  'Уникальная броня': ['Helm', 'Chest', 'Boots', 'Gloves'],
+  'Уникальные украшения': ['Ring', 'Amulet', 'Belt'],
+  'Вторая рука': ['OffHand'],
+};
+function categoryMatch(r) {
+  return (
+    category.value === categories[0] ||
+    group(r) === category.value ||
+    Boolean(r[1] && sections[category.value]?.includes(r[3])) ||
+    ((category.value === 'Руны' || category.value === 'Идолы') &&
+      r[0].includes(category.value === 'Руны' ? 'rune' : 'idol'))
+  );
+}
+const coins = computed(() => currencyList(current.value.map((r) => r[4])));
+const slots = computed(() => [...new Set(current.value.map((r) => r[3]).filter(Boolean))].sort());
+function change(r) {
+  const pts = history.value.get(key(r));
+  return pts?.length > 1 && pts[0][1] > 0 ? 100 * (r[5] / pts[0][1] - 1) : null;
+}
+const focus = ref(null);
+const modQuery = ref('');
+const modWords = computed(() => [
+  ...new Set(modQuery.value.trim().toLowerCase().split(/\s+/).filter(Boolean)),
+]);
+function catalogMods(row) {
+  return catalog.value.uniqueMods?.[row[1]] || [];
+}
+function sampleFor(row) {
+  return catalog.value.samples?.[[row[0], row[1], row[2], row[4]].join('|')];
+}
+function matchesLine(line) {
+  const text = line.toLowerCase();
+  return modWords.value.every((w) => text.includes(w));
+}
+function matchesMods(row) {
+  if (!modWords.value.length) return true;
+  return [catalogMods(row), catalog.value.implicits?.[row[0]], sampleFor(row)?.mods].some((lines) =>
+    lines?.some(matchesLine),
+  );
+}
+function fragments(line) {
+  const parts = [];
+  let start = 0;
+  const text = line.toLowerCase();
+  while (start < line.length) {
+    let next = -1,
+      word = '';
+    for (const w of modWords.value) {
+      const pos = text.indexOf(w, start);
+      if (pos >= 0 && (next < 0 || pos < next || (pos === next && w.length > word.length))) {
+        next = pos;
+        word = w;
+      }
+    }
+    if (next < 0) {
+      parts.push([line.slice(start), false]);
+      break;
+    }
+    if (next > start) parts.push([line.slice(start, next), false]);
+    parts.push([line.slice(next, next + word.length), true]);
+    start = next + word.length;
+  }
+  return parts;
+}
+const tipLines = computed(
+  () =>
+    hover.value?.lot?.mods ||
+    (sample.value?.mods?.length ? sample.value.mods : catalogMods(hover.value.row)).map((text) => ({
+      text,
+    })),
+);
+const catalogMatches = computed(() =>
+  hover.value &&
+  !hover.value.lot &&
+  modWords.value.length &&
+  !tipLines.value.some((m) => matchesLine(m.text))
+    ? catalogMods(hover.value.row).filter(matchesLine)
+    : [],
+);
+const rows = computed(() =>
+  current.value
+    .filter(
+      (r) =>
+        (!focus.value ||
+          (r[0] === focus.value.base &&
+            r[1] === focus.value.uid &&
+            (!focus.value.rarity || r[2] === focus.value.rarity))) &&
+        r[4] === (currency.value === 'rivenstone' ? 'gloomsilver' : currency.value) &&
+        (!slot.value || r[3] === slot.value) &&
+        r[7] >= min.value &&
+        (low.value || focus.value || r[7] >= 3) &&
+        categoryMatch(r) &&
+        matchesMods(r) &&
+        (name(r) + ' ' + r[0] + ' ' + r[1]).toLowerCase().includes(query.value.toLowerCase()),
+    )
+    .sort((a, b) => {
+      const value = (r) => (sort.value === 8 ? change(r) : r[sort.value]);
+      const x = value(a),
+        y = value(b);
+      return (
+        (x == null) - (y == null) ||
+        (descending.value ? y - x : x - y) ||
+        name(a).localeCompare(name(b))
+      );
+    }),
+);
+function order(i) {
+  descending.value = sort.value === i ? !descending.value : true;
+  sort.value = i;
+}
+watch([low, category, currency, query, modQuery, slot, min, sort, days], () => (page.value = 0));
+const shown = computed(() => rows.value.slice(page.value * 50, page.value * 50 + 50));
+function line(r) {
+  const pts = history.value.get(key(r)),
+    vs = pts.map((p) => p[1]),
+    lo = Math.min(...vs),
+    hi = Math.max(...vs);
+  return pts
+    .map(
+      ([d, v], i) =>
+        (i && d - pts[i - 1][0] === 1 ? 'L' : 'M') +
+        (2 + 96 * (1 - (dayNumber(last.value) - d) / (days.value - 1))) +
+        ' ' +
+        (hi === lo ? 12 : 22 - (20 * (v - lo)) / (hi - lo)),
+    )
+    .join(' ');
+}
+const fmt = (n) => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(n);
+async function load() {
+  loading.value = true;
+  error.value = false;
+  try {
+    data.value = await loadHistory();
+  } catch {
+    error.value = true;
+  } finally {
+    loading.value = false;
+  }
+}
+onMounted(() => {
+  window.oath.listen((d) => {
+    if (d.kind === 'section') {
+      if (d.section === 'ladder') goLadder();
+      else {
+        tab.value = 'market';
+        back();
+      }
+    }
+    if (d.kind === 'appraisal') appraisal.value = d;
+    if (d.kind === 'catalog') {
+      catalog.value = d;
+      requestLots();
+    }
+    if (
+      d.kind === 'market-lots' &&
+      detail.value &&
+      d.identity.every((v, i) => v === detail.value[i])
+    ) {
+      lots.value = d;
+      lotPage.value = Math.min(lotPage.value, Math.max(0, Math.ceil(d.listings.length / 50) - 1));
+    }
+    if (d.kind === 'trend') {
+      tab.value = 'market';
+      back();
+      focus.value = d;
+      query.value = '';
+      modQuery.value = '';
+      category.value = categories[0];
+      currency.value = d.coin;
+      days.value = d.days;
+      min.value = 1;
+      slot.value = '';
+      page.value = 0;
+    }
+  });
+  load();
+});
 </script>
-<template><main class="economy"><header><img title="Oath Pricecheck" src="/tray.png" alt="">Oath Pricecheck <b>SC Trade</b><button class="tab" @click="startTrade">⌕ {{t('Поиск предметов')}}</button><button class="tab" :aria-pressed="tab==='market'" @click="tab='market'">{{t('Рынок')}}</button><button class="tab" :aria-pressed="tab==='ladder'" @click="goLadder()">{{t('Ладдер')}}</button><button class="tab" :aria-pressed="tab==='guides'" @click="hover=null;tab='guides'">{{t('Гайды по крафту')}}</button><Settings/><button @click="closeMarket" :title="t('Закрыть')">×</button></header>
-<CraftGuides v-if="tab==='guides'"/><Ladder v-if="tab==='ladder'" :catalog="catalog" :worn="worn" :appraisal="appraisal" :history-data="data" @clear="worn=''"/><aside v-show="tab==='market'"><h2>{{t('Категории')}}</h2><button v-for="c in categories" :class="{active:c===category}" @click="back();focus=null;category=c"><img :title="t(c)" class="category-icon" :src="'./'+categoryIcons[c]" alt="">{{t(c)}}</button><h2>{{t('Экипировка')}}</h2><button v-for="(_,c) in sections" :class="{active:c===category}" @click="back();focus=null;category=c"><img :title="t(c)" class="category-icon" :src="'./'+categoryIcons[c]" alt="">{{t(c)}}</button></aside>
-<section v-show="tab==='market'" @scroll="hover=null"><template v-if="category==='Валюты'&&!detail"><h1>{{t('Валюты')}}</h1><p>{{t('Цена за единицу в Gloomsilver')}} · {{catalog.date?.slice(0,16).replace('T',' ')}} UTC</p>
-<p>{{t('Обменные предложения и оценка по общим товарам')}}</p>
-<p><b>1 Rivenstone = 60 Gloomsilver</b><span v-if="catalog.exchange?.rivenstone?.rate"> · {{t('По рынку')}} ≈ {{fmt(catalog.exchange.rivenstone.rate)}}</span></p>
-<label><input type="checkbox" v-model="showUnquoted"> {{t('Показать валюты без котировок')}} ({{exchangeCoins.filter(c=>!hasQuote(c)).length}})</label><table class="exchange"><thead><tr><th>{{t('Валюта')}}</th><th>{{t('Купить за')}}</th><th>{{t('Продать за')}}</th><th>{{t('По товарам')}}</th><th>{{t('По рынку')}}</th></tr></thead><tbody>
-<tr v-for="c in exchangeCoins.filter(c=>showUnquoted||hasQuote(c))" :key="c"><td><img :title="coinName(c)" :src="coinIcon(c)" v-if="coinIcon(c)" alt="">{{coinName(c)}}<small>{{t('Лотов с ценой в валюте')}} · {{catalog.exchange?.[c]?.usage||0}}</small></td><td v-for="side in ['buy','sell']"><template v-if="catalog.exchange?.[c]?.[side]!=null">{{fmt(catalog.exchange[c][side])}} <img :title="coinName('gloomsilver')" :src="coinIcon('gloomsilver')" alt="Gloomsilver"><small>{{t('Лотов')}} {{catalog.exchange[c][side+'N']}} · {{t('Продавцов')}} {{catalog.exchange[c][side+'Sellers']}}</small></template><span v-else>—</span></td><td><template v-if="catalog.exchange?.[c]?.estimate!=null">≈ {{fmt(catalog.exchange[c].estimate)}} <img :title="coinName('gloomsilver')" :src="coinIcon('gloomsilver')" alt="Gloomsilver"><small>{{t('Товаров')}} {{catalog.exchange[c].items}}</small></template><span v-else>—</span></td><td><template v-if="catalog.exchange?.[c]?.rate">≈ {{fmt(catalog.exchange[c].rate)}} <img :title="coinName('gloomsilver')" :src="coinIcon('gloomsilver')" alt="Gloomsilver"><small>{{t(({basket:'По товарам',spread:'Двусторонний обмен',buy:'Купить за',sell:'Продать за'})[catalog.exchange[c].source])}}</small></template><span v-else>—</span></td></tr></tbody></table></template><template v-else-if="detail"><button class="return" @click="back">‹ {{t('Рынок')}}</button><h1>{{name(detail)}}</h1><button class="wearers" v-if="detail[1]" @click="goLadder(detail[1])">{{t('Кто носит')}} →</button><p>{{t('Предложения')}} · {{ordered.length}} · {{t('Все валюты')}} <span v-if="lots?.date">· {{lots.date.slice(0,16).replace('T',' ')}} UTC</span></p><p v-if="!lots?.ready">{{t('Загрузка…')}}</p><p v-else-if="!ordered.length">{{t('Нет совпадений')}}</p><table v-else class="lotlist"><thead><tr><th>{{t('Предмет')}}</th><th>{{t('Продавец')}}</th><th>ilvl</th><th>×</th><th>{{t('Цена за шт.')}}</th></tr></thead><tbody><tr v-for="lot in ordered.slice(lotPage*50,(lotPage+1)*50)" :key="lot.id" tabindex="0" @mouseenter="preview(detail,$event,lot)" @mouseleave="leave" @focus="preview(detail,$event,lot)" @blur="leave" @keydown.esc="hover=null"><td>{{lot.title||name(detail)}}</td><td>{{lot.seller}}</td><td>{{lot.level}}</td><td>{{lot.count}}</td><td><span class="money"><template v-for="([c,n],j) in Object.entries(lot.prices)" :key="c"><span v-if="j">+</span>{{fmt(n/lot.count)}} <img v-if="coinIcon(c)" :src="coinIcon(c)" :alt="coinName(c)" :title="coinName(c)"><span v-else>{{coinName(c)}}</span></template><PriceEquivalent :book="catalog.exchange||{}" :prices="lot.prices" :count="lot.count"/></span></td></tr></tbody></table><nav v-if="ordered.length>50"><button :disabled="lotPage===0" @click="lotPage--">{{t('Предыдущая')}}</button>{{lotPage+1}} / {{Math.ceil(ordered.length/50)}}<button :disabled="(lotPage+1)*50>=ordered.length" @click="lotPage++">{{t('Следующая')}}</button></nav></template><template v-else><div class="crumb"><button @click="focus=null;category=categories[0];query='';slot=''">{{t('Рынок')}}</button> › {{t(category)}} <span v-if="focus"> › {{name([focus.base,focus.uid])}}</span></div><h1>{{focus ? name([focus.base,focus.uid]) : t(category)}} <button v-if="focus" @click="focus=null" :title="t('Все предметы')">×</button></h1><p>{{t('Цены выставления')}} · {{data[last]?.time?.slice(0,16).replace('T',' ')}} UTC · {{t('Снимков за период')}}: {{period.length}} <span v-if="data[last]?.capped"> · {{t('Лимит API')}}</span></p>
-<div class="econfilters"><label>{{t('Предмет')}}<input v-model="query" :placeholder="t('Поиск по названию')"></label><label>{{t('Модификаторы')}}<input type="search" class="mod-text-search" v-model="modQuery" :placeholder="t('Текст мода')"></label><div class="coinfilter">{{t('Валюта')}}<SearchChoice v-model="currency" :options="coins.map(id=>({value:id,label:coinName(id),icon:coinIcon(id)}))"/></div><label>{{t('Слот')}}<SearchChoice v-model="slot" :options="[{value:'',label:t('Все слоты')},...slots.map((s)=>({value:s,label:s}))]"/></label><label>{{t('Мин. лотов')}}<input type="number" min="1" v-model.number="min"></label><label>{{t('Период')}}<SearchChoice v-model="days" :options="[...[7,30].map((n)=>({value:n,label:n+' '+t('дн.')}))]"/></label><label class="low"><input type="checkbox" v-model="low">{{t('Показать редкие предложения')}}</label></div><p class="warn" v-if="low">{{t('При 1–2 лотах медиана ненадёжна')}}</p>
-<p v-if="loading">{{t('Загрузка…')}}</p><p v-else-if="error">{{t('Не удалось загрузить историю')}} <button @click="load">{{t('Повторить')}}</button></p>
-<table v-else><thead><tr><th>{{t('Предмет')}}</th><th :class="{sorted:sort===i}" v-for="[i,k] in [[5,'Медиана'],[6,'Мин.'],[8,'За период'],[7,'Лотов']]"><button @click="order(i)">{{t(k)}} {{sort===i?(descending?'↓':'↑'):''}}</button></th><th>{{t('Динамика')}}</th></tr></thead><tbody><tr v-for="r in shown" :key="key(r)" class="open-lots" @click="openLots(r)"><td><div class="identity" role="button" tabindex="0" @keydown.enter.prevent="openLots(r)" @keydown.space.prevent="openLots(r)" @mouseenter="preview(r,$event)" @focus="preview(r,$event)" @mouseleave="leave" @blur="leave" @keydown.esc="hover=null"><span class="artbox"><span aria-hidden="true">◇</span><img v-if="itemIcon(r[0],r[1])" :src="itemIcon(r[0],r[1])" loading="lazy" alt="" @error="e=>e.target.hidden=true"></span><div>{{name(r)}}<small>{{t(r[2])}} {{r[1]?.endsWith('_primal')?'· Primal':''}}</small></div></div></td><td v-for="i in [5,6]" :class="{sorted:sort===i}"><div class="money" v-if="r[4]==='gloomsilver'" title="60 Gloomsilver = 1 Rivenstone"><template v-for="(unit,n) in (currency==='rivenstone'?['rivenstone','gloomsilver']:['gloomsilver','rivenstone'])" :key="unit"><span v-if="n" class="slash">/</span><span>{{fmt(unit==='rivenstone'?r[i]/60:r[i])}}</span><img :title="coinName(unit)" :src="coinIcon(unit)" :alt="coinName(unit)"></template></div><div class="money" v-else>{{fmt(r[i])}} <img :title="coinName(r[4])" v-if="coinIcon(r[4])" :src="coinIcon(r[4])" :alt="coinName(r[4])"><small v-else>{{coinName(r[4])}}</small></div><small class="near" v-if="i===6 && r[8]!=null" :title="t('От минимума до +10% включительно')">{{t('Лотов до +10%')}} · {{r[8]}}</small></td><td :class="change(r)>0?'up':change(r)<0?'down':''">{{change(r)==null?'—':(change(r)>0?'+':'')+fmt(change(r))+'%'}}</td><td>{{r[7]}}</td><td><svg v-if="history.get(key(r)).length>1" viewBox="0 0 100 24"><path :d="line(r)" fill="none" stroke="#77cfac" stroke-width="2"/></svg><span v-else>—</span></td></tr></tbody></table>
-<p v-if="!loading&&!error&&!rows.length">{{t('Нет совпадений')}}</p>
-<nav v-if="rows.length>50"><button :disabled="page===0" @click="page--">{{t('Предыдущая')}}</button> {{page+1}} / {{Math.ceil(rows.length/50)}} <button :disabled="(page+1)*50>=rows.length" @click="page++">{{t('Следующая')}}</button></nav></template></section><div v-if="hover" role="tooltip" tabindex="0" @mouseenter="hold" @mouseleave="leave" @focus="hold" @blur="leave" @wheel.stop @keydown.esc="hover=null" class="itemtip" :style="{left:hover.x+'px',top:hover.y+'px'}"><h3>{{hover.lot?.title||name(hover.row)}}</h3><small>{{t(hover.row[2])}} · {{catalog.bases[hover.row[0]]||hover.row[0]}} <template v-if="hover.lot||sample">· ilvl {{hover.lot?.level??sample.level}}</template></small><div v-if="catalog.implicits?.[hover.row[0]]?.length" class="tipbase"><p v-for="line in catalog.implicits[hover.row[0]]"><template v-for="[part,hit] in fragments(line)"><mark v-if="hit">{{part}}</mark><template v-else>{{part}}</template></template></p></div><ul class="readable-mods"><li v-for="(mod,i) in tipLines" :key="i"><span><template v-for="[part,hit] in fragments(mod.text)"><mark v-if="hit">{{part}}</mark><template v-else>{{part}}</template></template></span><b v-if="mod.rank">{{mod.rank}}</b></li></ul><div v-if="catalogMatches.length"><small>{{t('Модификаторы из каталога')}}</small><p v-for="line in catalogMatches"><template v-for="[part,hit] in fragments(line)"><mark v-if="hit">{{part}}</mark><template v-else>{{part}}</template></template></p></div><footer v-if="hover.lot">{{hover.lot.seller}} · {{Object.entries(hover.lot.prices).map(([c,v])=>fmt(v/hover.lot.count)+' '+coinName(c)).join(' + ')}}</footer><footer v-else-if="sample">{{t('Пример лота')}} · {{fmt(sample.price)}} {{coinName(hover.row[4])}}</footer></div></main></template>
+<template>
+  <main class="economy">
+    <header>
+      <img title="Oath Pricecheck" src="/tray.png" alt="" />Oath Pricecheck <b>SC Trade</b
+      ><button class="tab" @click="startTrade">⌕ {{ t('Поиск предметов') }}</button
+      ><button class="tab" :aria-pressed="tab === 'market'" @click="tab = 'market'">
+        {{ t('Рынок') }}</button
+      ><button class="tab" :aria-pressed="tab === 'ladder'" @click="goLadder()">
+        {{ t('Ладдер') }}</button
+      ><button
+        class="tab"
+        :aria-pressed="tab === 'guides'"
+        @click="
+          hover = null;
+          tab = 'guides';
+        "
+      >
+        {{ t('Гайды по крафту') }}</button
+      ><Settings /><button @click="closeMarket" :title="t('Закрыть')">×</button>
+    </header>
+    <CraftGuides v-if="tab === 'guides'" /><Ladder
+      v-if="tab === 'ladder'"
+      :catalog="catalog"
+      :worn="worn"
+      :appraisal="appraisal"
+      :history-data="data"
+      @clear="worn = ''"
+    />
+    <aside v-show="tab === 'market'">
+      <h2>{{ t('Категории') }}</h2>
+      <button
+        v-for="c in categories"
+        :class="{ active: c === category }"
+        @click="
+          back();
+          focus = null;
+          category = c;
+        "
+      >
+        <img :title="t(c)" class="category-icon" :src="'./' + categoryIcons[c]" alt="" />{{ t(c) }}
+      </button>
+      <h2>{{ t('Экипировка') }}</h2>
+      <button
+        v-for="(_, c) in sections"
+        :class="{ active: c === category }"
+        @click="
+          back();
+          focus = null;
+          category = c;
+        "
+      >
+        <img :title="t(c)" class="category-icon" :src="'./' + categoryIcons[c]" alt="" />{{ t(c) }}
+      </button>
+    </aside>
+    <section v-show="tab === 'market'" @scroll="hover = null">
+      <template v-if="category === 'Валюты' && !detail"
+        ><h1>{{ t('Валюты') }}</h1>
+        <p>
+          {{ t('Цена за единицу в Gloomsilver') }} ·
+          {{ catalog.date?.slice(0, 16).replace('T', ' ') }} UTC
+        </p>
+        <p>{{ t('Обменные предложения и оценка по общим товарам') }}</p>
+        <p>
+          <b>1 Rivenstone = 60 Gloomsilver</b
+          ><span v-if="catalog.exchange?.rivenstone?.rate">
+            · {{ t('По рынку') }} ≈ {{ fmt(catalog.exchange.rivenstone.rate) }}</span
+          >
+        </p>
+        <label
+          ><input type="checkbox" v-model="showUnquoted" />
+          {{ t('Показать валюты без котировок') }} ({{
+            exchangeCoins.filter((c) => !hasQuote(c)).length
+          }})</label
+        >
+        <table class="exchange">
+          <thead>
+            <tr>
+              <th>{{ t('Валюта') }}</th>
+              <th>{{ t('Купить за') }}</th>
+              <th>{{ t('Продать за') }}</th>
+              <th>{{ t('По товарам') }}</th>
+              <th>{{ t('По рынку') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="c in exchangeCoins.filter((c) => showUnquoted || hasQuote(c))" :key="c">
+              <td>
+                <img :title="coinName(c)" :src="coinIcon(c)" v-if="coinIcon(c)" alt="" />{{
+                  coinName(c)
+                }}<small
+                  >{{ t('Лотов с ценой в валюте') }} ·
+                  {{ catalog.exchange?.[c]?.usage || 0 }}</small
+                >
+              </td>
+              <td v-for="side in ['buy', 'sell']">
+                <template v-if="catalog.exchange?.[c]?.[side] != null"
+                  >{{ fmt(catalog.exchange[c][side]) }}
+                  <img
+                    :title="coinName('gloomsilver')"
+                    :src="coinIcon('gloomsilver')"
+                    alt="Gloomsilver"
+                  /><small
+                    >{{ t('Лотов') }} {{ catalog.exchange[c][side + 'N'] }} · {{ t('Продавцов') }}
+                    {{ catalog.exchange[c][side + 'Sellers'] }}</small
+                  ></template
+                ><span v-else>—</span>
+              </td>
+              <td>
+                <template v-if="catalog.exchange?.[c]?.estimate != null"
+                  >≈ {{ fmt(catalog.exchange[c].estimate) }}
+                  <img
+                    :title="coinName('gloomsilver')"
+                    :src="coinIcon('gloomsilver')"
+                    alt="Gloomsilver"
+                  /><small>{{ t('Товаров') }} {{ catalog.exchange[c].items }}</small></template
+                ><span v-else>—</span>
+              </td>
+              <td>
+                <template v-if="catalog.exchange?.[c]?.rate"
+                  >≈ {{ fmt(catalog.exchange[c].rate) }}
+                  <img
+                    :title="coinName('gloomsilver')"
+                    :src="coinIcon('gloomsilver')"
+                    alt="Gloomsilver"
+                  /><small>{{
+                    t(
+                      {
+                        basket: 'По товарам',
+                        spread: 'Двусторонний обмен',
+                        buy: 'Купить за',
+                        sell: 'Продать за',
+                      }[catalog.exchange[c].source],
+                    )
+                  }}</small></template
+                ><span v-else>—</span>
+              </td>
+            </tr>
+          </tbody>
+        </table></template
+      ><template v-else-if="detail"
+        ><button class="return" @click="back">‹ {{ t('Рынок') }}</button>
+        <h1>{{ name(detail) }}</h1>
+        <button class="wearers" v-if="detail[1]" @click="goLadder(detail[1])">
+          {{ t('Кто носит') }} →
+        </button>
+        <p>
+          {{ t('Предложения') }} · {{ ordered.length }} · {{ t('Все валюты') }}
+          <span v-if="lots?.date">· {{ lots.date.slice(0, 16).replace('T', ' ') }} UTC</span>
+        </p>
+        <p v-if="!lots?.ready">{{ t('Загрузка…') }}</p>
+        <p v-else-if="!ordered.length">{{ t('Нет совпадений') }}</p>
+        <table v-else class="lotlist">
+          <thead>
+            <tr>
+              <th>{{ t('Предмет') }}</th>
+              <th>{{ t('Продавец') }}</th>
+              <th>ilvl</th>
+              <th>×</th>
+              <th>{{ t('Цена за шт.') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="lot in ordered.slice(lotPage * 50, (lotPage + 1) * 50)"
+              :key="lot.id"
+              tabindex="0"
+              @mouseenter="preview(detail, $event, lot)"
+              @mouseleave="leave"
+              @focus="preview(detail, $event, lot)"
+              @blur="leave"
+              @keydown.esc="hover = null"
+            >
+              <td>{{ lot.title || name(detail) }}</td>
+              <td>{{ lot.seller }}</td>
+              <td>{{ lot.level }}</td>
+              <td>{{ lot.count }}</td>
+              <td>
+                <span class="money"
+                  ><template v-for="([c, n], j) in Object.entries(lot.prices)" :key="c"
+                    ><span v-if="j">+</span>{{ fmt(n / lot.count) }}
+                    <img
+                      v-if="coinIcon(c)"
+                      :src="coinIcon(c)"
+                      :alt="coinName(c)"
+                      :title="coinName(c)"
+                    /><span v-else>{{ coinName(c) }}</span></template
+                  ><PriceEquivalent
+                    :book="catalog.exchange || {}"
+                    :prices="lot.prices"
+                    :count="lot.count"
+                /></span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <nav v-if="ordered.length > 50">
+          <button :disabled="lotPage === 0" @click="lotPage--">{{ t('Предыдущая') }}</button>{{
+            lotPage + 1
+          }}
+          / {{ Math.ceil(ordered.length / 50)
+          }}<button :disabled="(lotPage + 1) * 50 >= ordered.length" @click="lotPage++">
+            {{ t('Следующая') }}
+          </button>
+        </nav></template
+      ><template v-else
+        ><div class="crumb">
+          <button
+            @click="
+              focus = null;
+              category = categories[0];
+              query = '';
+              slot = '';
+            "
+          >
+            {{ t('Рынок') }}
+          </button>
+          › {{ t(category) }} <span v-if="focus"> › {{ name([focus.base, focus.uid]) }}</span>
+        </div>
+        <h1>
+          {{ focus ? name([focus.base, focus.uid]) : t(category) }}
+          <button v-if="focus" @click="focus = null" :title="t('Все предметы')">×</button>
+        </h1>
+        <p>
+          {{ t('Цены выставления') }} · {{ data[last]?.time?.slice(0, 16).replace('T', ' ') }} UTC ·
+          {{ t('Снимков за период') }}: {{ period.length }}
+          <span v-if="data[last]?.capped"> · {{ t('Лимит API') }}</span>
+        </p>
+        <div class="econfilters">
+          <label
+            >{{ t('Предмет')
+            }}<input v-model="query" :placeholder="t('Поиск по названию')" /></label
+          ><label
+            >{{ t('Модификаторы')
+            }}<input
+              type="search"
+              class="mod-text-search"
+              v-model="modQuery"
+              :placeholder="t('Текст мода')"
+          /></label>
+          <div class="coinfilter">
+            {{ t('Валюта')
+            }}<SearchChoice
+              v-model="currency"
+              :options="coins.map((id) => ({ value: id, label: coinName(id), icon: coinIcon(id) }))"
+            />
+          </div>
+          <label
+            >{{ t('Слот')
+            }}<SearchChoice
+              v-model="slot"
+              :options="[
+                { value: '', label: t('Все слоты') },
+                ...slots.map((s) => ({ value: s, label: s })),
+              ]" /></label
+          ><label>{{ t('Мин. лотов') }}<input type="number" min="1" v-model.number="min" /></label
+          ><label
+            >{{ t('Период')
+            }}<SearchChoice
+              v-model="days"
+              :options="[
+                ...[7, 30].map((n) => ({ value: n, label: n + ' ' + t('дн.') })),
+              ]" /></label
+          ><label class="low"
+            ><input type="checkbox" v-model="low" />{{ t('Показать редкие предложения') }}</label
+          >
+        </div>
+        <p class="warn" v-if="low">{{ t('При 1–2 лотах медиана ненадёжна') }}</p>
+        <p v-if="loading">{{ t('Загрузка…') }}</p>
+        <p v-else-if="error">
+          {{ t('Не удалось загрузить историю') }}
+          <button @click="load">{{ t('Повторить') }}</button>
+        </p>
+        <table v-else>
+          <thead>
+            <tr>
+              <th>{{ t('Предмет') }}</th>
+              <th
+                :class="{ sorted: sort === i }"
+                v-for="[i, k] in [
+                  [5, 'Медиана'],
+                  [6, 'Мин.'],
+                  [8, 'За период'],
+                  [7, 'Лотов'],
+                ]"
+              >
+                <button @click="order(i)">
+                  {{ t(k) }} {{ sort === i ? (descending ? '↓' : '↑') : '' }}
+                </button>
+              </th>
+              <th>{{ t('Динамика') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="r in shown" :key="key(r)" class="open-lots" @click="openLots(r)">
+              <td>
+                <div
+                  class="identity"
+                  role="button"
+                  tabindex="0"
+                  @keydown.enter.prevent="openLots(r)"
+                  @keydown.space.prevent="openLots(r)"
+                  @mouseenter="preview(r, $event)"
+                  @focus="preview(r, $event)"
+                  @mouseleave="leave"
+                  @blur="leave"
+                  @keydown.esc="hover = null"
+                >
+                  <span class="artbox"
+                    ><span aria-hidden="true">◇</span
+                    ><img
+                      v-if="itemIcon(r[0], r[1])"
+                      :src="itemIcon(r[0], r[1])"
+                      loading="lazy"
+                      alt=""
+                      @error="(e) => (e.target.hidden = true)"
+                  /></span>
+                  <div>
+                    {{ name(r)
+                    }}<small>{{ t(r[2]) }} {{ r[1]?.endsWith('_primal') ? '· Primal' : '' }}</small>
+                  </div>
+                </div>
+              </td>
+              <td v-for="i in [5, 6]" :class="{ sorted: sort === i }">
+                <div
+                  class="money"
+                  v-if="r[4] === 'gloomsilver'"
+                  title="60 Gloomsilver = 1 Rivenstone"
+                >
+                  <template
+                    v-for="(unit, n) in currency === 'rivenstone'
+                      ? ['rivenstone', 'gloomsilver']
+                      : ['gloomsilver', 'rivenstone']"
+                    :key="unit"
+                    ><span v-if="n" class="slash">/</span
+                    ><span>{{ fmt(unit === 'rivenstone' ? r[i] / 60 : r[i]) }}</span
+                    ><img :title="coinName(unit)" :src="coinIcon(unit)" :alt="coinName(unit)"
+                  /></template>
+                </div>
+                <div class="money" v-else>
+                  {{ fmt(r[i]) }}
+                  <img
+                    :title="coinName(r[4])"
+                    v-if="coinIcon(r[4])"
+                    :src="coinIcon(r[4])"
+                    :alt="coinName(r[4])"
+                  /><small v-else>{{ coinName(r[4]) }}</small>
+                </div>
+                <small
+                  class="near"
+                  v-if="i === 6 && r[8] != null"
+                  :title="t('От минимума до +10% включительно')"
+                  >{{ t('Лотов до +10%') }} · {{ r[8] }}</small
+                >
+              </td>
+              <td :class="change(r) > 0 ? 'up' : change(r) < 0 ? 'down' : ''">
+                {{ change(r) == null ? '—' : (change(r) > 0 ? '+' : '') + fmt(change(r)) + '%' }}
+              </td>
+              <td>{{ r[7] }}</td>
+              <td>
+                <svg v-if="history.get(key(r)).length > 1" viewBox="0 0 100 24">
+                  <path :d="line(r)" fill="none" stroke="#77cfac" stroke-width="2" /></svg
+                ><span v-else>—</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p v-if="!loading && !error && !rows.length">{{ t('Нет совпадений') }}</p>
+        <nav v-if="rows.length > 50">
+          <button :disabled="page === 0" @click="page--">{{ t('Предыдущая') }}</button>
+          {{ page + 1 }} / {{ Math.ceil(rows.length / 50) }}
+          <button :disabled="(page + 1) * 50 >= rows.length" @click="page++">
+            {{ t('Следующая') }}
+          </button>
+        </nav></template
+      >
+    </section>
+    <div
+      v-if="hover"
+      role="tooltip"
+      tabindex="0"
+      @mouseenter="hold"
+      @mouseleave="leave"
+      @focus="hold"
+      @blur="leave"
+      @wheel.stop
+      @keydown.esc="hover = null"
+      class="itemtip"
+      :style="{ left: hover.x + 'px', top: hover.y + 'px' }"
+    >
+      <h3>{{ hover.lot?.title || name(hover.row) }}</h3>
+      <small
+        >{{ t(hover.row[2]) }} · {{ catalog.bases[hover.row[0]] || hover.row[0] }}
+        <template v-if="hover.lot || sample"
+          >· ilvl {{ hover.lot?.level ?? sample.level }}</template
+        ></small
+      >
+      <div v-if="catalog.implicits?.[hover.row[0]]?.length" class="tipbase">
+        <p v-for="line in catalog.implicits[hover.row[0]]">
+          <template v-for="[part, hit] in fragments(line)"
+            ><mark v-if="hit">{{ part }}</mark
+            ><template v-else>{{ part }}</template></template
+          >
+        </p>
+      </div>
+      <ul class="readable-mods">
+        <li v-for="(mod, i) in tipLines" :key="i">
+          <span
+            ><template v-for="[part, hit] in fragments(mod.text)"
+              ><mark v-if="hit">{{ part }}</mark
+              ><template v-else>{{ part }}</template></template
+            ></span
+          ><b v-if="mod.rank">{{ mod.rank }}</b>
+        </li>
+      </ul>
+      <div v-if="catalogMatches.length">
+        <small>{{ t('Модификаторы из каталога') }}</small>
+        <p v-for="line in catalogMatches">
+          <template v-for="[part, hit] in fragments(line)"
+            ><mark v-if="hit">{{ part }}</mark
+            ><template v-else>{{ part }}</template></template
+          >
+        </p>
+      </div>
+      <footer v-if="hover.lot">
+        {{ hover.lot.seller }} ·
+        {{
+          Object.entries(hover.lot.prices)
+            .map(([c, v]) => fmt(v / hover.lot.count) + ' ' + coinName(c))
+            .join(' + ')
+        }}
+      </footer>
+      <footer v-else-if="sample">
+        {{ t('Пример лота') }} · {{ fmt(sample.price) }} {{ coinName(hover.row[4]) }}
+      </footer>
+    </div>
+  </main>
+</template>
 <style scoped>
-.economy{height:100vh;display:grid;grid-template:40px minmax(0,1fr)/145px minmax(0,1fr);background:#141923;border:1px solid #434e60;border-radius:10px;overflow:hidden}
-header{grid-column:1/3;display:flex;align-items:center;gap:10px;padding:0 14px;background:#202733;-webkit-app-region:drag}header img{width:21px}header b{flex:1;color:#a8b6c6;font-size:12px}header button{font-size:21px}
-aside{padding:18px 8px;border-right:1px solid #333d4a}aside h2{padding-left:8px;color:#99a9ba}aside button{display:block;border-radius:6px;width:100%;text-align:left;padding:8px}.active{background:#2c3c41;color:#b3e3cb}section{padding:18px 22px;overflow:auto}h1{color:#f2e2c1}p{color:#abb6c7;margin:4px 0 12px}.econfilters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.econfilters label{display:grid;gap:3px;color:#b5c2d1;font-size:12px}.econfilters input,.econfilters select{border:1px solid #414c5b;background:#202733;padding:5px;border-radius:5px}.econfilters input[type=number]{width:65px}td,th{text-align:right}td:first-child,th:first-child{text-align:left}td img{width:28px;height:28px;object-fit:contain;display:inline-block;margin-right:7px;vertical-align:middle}td small{margin-left:5px}td svg{width:78px;height:24px;margin-left:auto}nav{display:flex;gap:15px;align-items:center;justify-content:center;margin:12px}button:disabled{opacity:.4}
+.economy {
+  height: 100vh;
+  display: grid;
+  grid-template: 40px minmax(0, 1fr) / 145px minmax(0, 1fr);
+  background: #141923;
+  border: 1px solid #434e60;
+  border-radius: 10px;
+  overflow: hidden;
+}
+header {
+  grid-column: 1/3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  background: #202733;
+  -webkit-app-region: drag;
+}
+header img {
+  width: 21px;
+}
+header b {
+  flex: 1;
+  color: #a8b6c6;
+  font-size: 12px;
+}
+header button {
+  font-size: 21px;
+}
+aside {
+  padding: 18px 8px;
+  border-right: 1px solid #333d4a;
+}
+aside h2 {
+  padding-left: 8px;
+  color: #99a9ba;
+}
+aside button {
+  display: block;
+  border-radius: 6px;
+  width: 100%;
+  text-align: left;
+  padding: 8px;
+}
+.active {
+  background: #2c3c41;
+  color: #b3e3cb;
+}
+section {
+  padding: 18px 22px;
+  overflow: auto;
+}
+h1 {
+  color: #f2e2c1;
+}
+p {
+  color: #abb6c7;
+  margin: 4px 0 12px;
+}
+.econfilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+.econfilters label {
+  display: grid;
+  gap: 3px;
+  color: #b5c2d1;
+  font-size: 12px;
+}
+.econfilters input,
+.econfilters select {
+  border: 1px solid #414c5b;
+  background: #202733;
+  padding: 5px;
+  border-radius: 5px;
+}
+.econfilters input[type='number'] {
+  width: 65px;
+}
+td,
+th {
+  text-align: right;
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+}
+td img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  display: inline-block;
+  margin-right: 7px;
+  vertical-align: middle;
+}
+td small {
+  margin-left: 5px;
+}
+td svg {
+  width: 78px;
+  height: 24px;
+  margin-left: auto;
+}
+nav {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  justify-content: center;
+  margin: 12px;
+}
+button:disabled {
+  opacity: 0.4;
+}
 
-.economy{background:#1d272f;grid-template-columns:180px minmax(0,1fr)}aside{background:#141d24}aside h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin:18px 0 8px}.active{border-left:3px solid #12bc9b}.crumb{color:#9eb2c2;margin:0 0 12px}.crumb button{color:#9fc9db}h1{font-size:27px;color:#f4f6f8}.econfilters{align-items:end}.coinfilter{font-size:12px;color:#b5c2d1}.coinfilter details{position:relative;background:#202d38}.coinfilter summary,.coinfilter button{display:flex;align-items:center;gap:7px;padding:6px;cursor:pointer}.coinfilter summary{border:1px solid #4b5968}.coinfilter details>div{position:absolute;z-index:3;min-width:145px;max-height:280px;overflow:auto;background:#1c2834;border:1px solid #536270}.coinfilter button{width:100%}.coinfilter button:hover{background:#304654}.coinfilter img,.money img{height:19px;width:19px;object-fit:contain;margin:0}.low{display:flex!important;align-items:center;padding:6px}.warn{color:#ffcd9c}.identity,.money{display:flex;align-items:center;gap:9px}.money{justify-content:flex-end;font-variant-numeric:tabular-nums}.artbox{position:relative;display:grid;place-items:center;width:36px;height:36px;color:#637c88;background:#1b252f;border-radius:4px}.artbox img{position:absolute;inset:0;width:100%;height:100%;background:#1b252f;margin:0}.artbox img[hidden]{display:none}.identity small{display:block;margin:2px 0 0;color:#95a9b7}.economy table{width:100%;border-collapse:collapse}.economy th,.economy td{padding:8px;border-bottom:1px solid #35424d}.economy tbody tr{background:#202a33}.economy tbody tr:nth-child(even){background:#242e38}.economy tbody tr:hover{background:#2d3e49}.economy .sorted{background:#32424e}.economy th.sorted{border-bottom:2px solid #10bf9d}.up{color:#43d4a8}.down{color:#f09789}
+.economy {
+  background: #1d272f;
+  grid-template-columns: 180px minmax(0, 1fr);
+}
+aside {
+  background: #141d24;
+}
+aside h2 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 18px 0 8px;
+}
+.active {
+  border-left: 3px solid #12bc9b;
+}
+.crumb {
+  color: #9eb2c2;
+  margin: 0 0 12px;
+}
+.crumb button {
+  color: #9fc9db;
+}
+h1 {
+  font-size: 27px;
+  color: #f4f6f8;
+}
+.econfilters {
+  align-items: end;
+}
+.coinfilter {
+  font-size: 12px;
+  color: #b5c2d1;
+}
+.coinfilter details {
+  position: relative;
+  background: #202d38;
+}
+.coinfilter summary,
+.coinfilter button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px;
+  cursor: pointer;
+}
+.coinfilter summary {
+  border: 1px solid #4b5968;
+}
+.coinfilter details > div {
+  position: absolute;
+  z-index: 3;
+  min-width: 145px;
+  max-height: 280px;
+  overflow: auto;
+  background: #1c2834;
+  border: 1px solid #536270;
+}
+.coinfilter button {
+  width: 100%;
+}
+.coinfilter button:hover {
+  background: #304654;
+}
+.coinfilter img,
+.money img {
+  height: 19px;
+  width: 19px;
+  object-fit: contain;
+  margin: 0;
+}
+.low {
+  display: flex !important;
+  align-items: center;
+  padding: 6px;
+}
+.warn {
+  color: #ffcd9c;
+}
+.identity,
+.money {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.money {
+  justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+.artbox {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: #637c88;
+  background: #1b252f;
+  border-radius: 4px;
+}
+.artbox img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #1b252f;
+  margin: 0;
+}
+.artbox img[hidden] {
+  display: none;
+}
+.identity small {
+  display: block;
+  margin: 2px 0 0;
+  color: #95a9b7;
+}
+.economy table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.economy th,
+.economy td {
+  padding: 8px;
+  border-bottom: 1px solid #35424d;
+}
+.economy tbody tr {
+  background: #202a33;
+}
+.economy tbody tr:nth-child(even) {
+  background: #242e38;
+}
+.economy tbody tr:hover {
+  background: #2d3e49;
+}
+.economy .sorted {
+  background: #32424e;
+}
+.economy th.sorted {
+  border-bottom: 2px solid #10bf9d;
+}
+.up {
+  color: #43d4a8;
+}
+.down {
+  color: #f09789;
+}
 
-.economy{background:#18212b}.economy aside{background:#101923}.economy header{background:#263343}.econfilters{background:#202d3b;border:1px solid #36465a;border-radius:10px;padding:11px 13px;gap:10px}.econfilters label,.coinfilter{font-size:11px;color:#acbccd}.econfilters input:not([type=checkbox]),.econfilters select,.coinfilter summary{height:32px;box-sizing:border-box;border:1px solid #46566a;border-radius:6px;background:#121d29;color:#e6edf5;padding:5px 9px}.coinfilter details{border-radius:6px}.coinfilter details>div{border-radius:7px;margin-top:4px;box-shadow:0 8px 24px #090e1688}.econfilters :focus-visible{outline:2px solid #62cbbb;outline-offset:2px}.economy td.sorted{background:#293c48}.money{gap:4px;white-space:nowrap}.money img{width:17px;height:17px}.slash,.near{color:#9fb4be}.near{display:block;font-size:10px;margin-top:3px}.economy th{background:#1c2934}.economy tbody tr:hover td{background:#304351}
-aside button{display:flex;align-items:center;gap:9px;min-height:39px}.category-icon{width:23px;height:23px;flex:0 0 23px;object-fit:contain}
-.itemtip{position:fixed;z-index:10;width:min(322px,90vw);max-height:340px;overflow:auto;pointer-events:auto;overscroll-behavior:contain;background:#211c16fa;border:1px solid #89714b;border-radius:6px;box-shadow:0 8px 32px #0009;padding:13px 15px}.itemtip h3{font:600 19px Georgia,serif;color:#f3cc87;margin:0 0 3px}.itemtip small,.itemtip footer{color:#c5b497}.itemtip p{margin:4px 0;color:#eee1c9}.tipbase,.tipmods,.itemtip footer{border-top:1px solid #544332;margin-top:8px;padding-top:5px}.tipbase p{color:#98c3ee}.itemtip footer{font-size:11px}
-.open-lots{cursor:pointer}.return{padding:6px 0;color:#9ac9d5}.tipmods b{color:#e4bc76}.lotlist tr:focus{outline:1px solid #73c8b3}
-header .tab,.wearers{font-size:13px;padding:5px 12px;border-radius:5px;background:#283748;color:#bcd2dc;-webkit-app-region:no-drag}header .tab[aria-pressed=true]{background:#294a49;color:#a6ebd8}.wearers{margin-bottom:8px}
-@media(max-width:800px){.economy{grid-template-columns:140px minmax(0,1fr)}section{padding:12px}.econfilters{gap:6px;padding:8px}.economy td,.economy th{padding:5px}.category-icon{width:18px;height:18px;flex-basis:18px}.money{gap:2px}}aside{overflow-y:auto}.economy button:focus-visible,.economy summary:focus-visible,.identity:focus-visible{outline:2px solid #76cbb7;outline-offset:-2px}
+.economy {
+  background: #18212b;
+}
+.economy aside {
+  background: #101923;
+}
+.economy header {
+  background: #263343;
+}
+.econfilters {
+  background: #202d3b;
+  border: 1px solid #36465a;
+  border-radius: 10px;
+  padding: 11px 13px;
+  gap: 10px;
+}
+.econfilters label,
+.coinfilter {
+  font-size: 11px;
+  color: #acbccd;
+}
+.econfilters input:not([type='checkbox']),
+.econfilters select,
+.coinfilter summary {
+  height: 32px;
+  box-sizing: border-box;
+  border: 1px solid #46566a;
+  border-radius: 6px;
+  background: #121d29;
+  color: #e6edf5;
+  padding: 5px 9px;
+}
+.coinfilter details {
+  border-radius: 6px;
+}
+.coinfilter details > div {
+  border-radius: 7px;
+  margin-top: 4px;
+  box-shadow: 0 8px 24px #090e1688;
+}
+.econfilters :focus-visible {
+  outline: 2px solid #62cbbb;
+  outline-offset: 2px;
+}
+.economy td.sorted {
+  background: #293c48;
+}
+.money {
+  gap: 4px;
+  white-space: nowrap;
+}
+.money img {
+  width: 17px;
+  height: 17px;
+}
+.slash,
+.near {
+  color: #9fb4be;
+}
+.near {
+  display: block;
+  font-size: 10px;
+  margin-top: 3px;
+}
+.economy th {
+  background: #1c2934;
+}
+.economy tbody tr:hover td {
+  background: #304351;
+}
+aside button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 39px;
+}
+.category-icon {
+  width: 23px;
+  height: 23px;
+  flex: 0 0 23px;
+  object-fit: contain;
+}
+.itemtip {
+  position: fixed;
+  z-index: 10;
+  width: min(322px, 90vw);
+  max-height: 340px;
+  overflow: auto;
+  pointer-events: auto;
+  overscroll-behavior: contain;
+  background: #211c16fa;
+  border: 1px solid #89714b;
+  border-radius: 6px;
+  box-shadow: 0 8px 32px #0009;
+  padding: 13px 15px;
+}
+.itemtip h3 {
+  font:
+    600 19px Georgia,
+    serif;
+  color: #f3cc87;
+  margin: 0 0 3px;
+}
+.itemtip small,
+.itemtip footer {
+  color: #c5b497;
+}
+.itemtip p {
+  margin: 4px 0;
+  color: #eee1c9;
+}
+.tipbase,
+.tipmods,
+.itemtip footer {
+  border-top: 1px solid #544332;
+  margin-top: 8px;
+  padding-top: 5px;
+}
+.tipbase p {
+  color: #98c3ee;
+}
+.itemtip footer {
+  font-size: 11px;
+}
+.open-lots {
+  cursor: pointer;
+}
+.return {
+  padding: 6px 0;
+  color: #9ac9d5;
+}
+.tipmods b {
+  color: #e4bc76;
+}
+.lotlist tr:focus {
+  outline: 1px solid #73c8b3;
+}
+header .tab,
+.wearers {
+  font-size: 13px;
+  padding: 5px 12px;
+  border-radius: 5px;
+  background: #283748;
+  color: #bcd2dc;
+  -webkit-app-region: no-drag;
+}
+header .tab[aria-pressed='true'] {
+  background: #294a49;
+  color: #a6ebd8;
+}
+.wearers {
+  margin-bottom: 8px;
+}
+@media (max-width: 800px) {
+  .economy {
+    grid-template-columns: 140px minmax(0, 1fr);
+  }
+  section {
+    padding: 12px;
+  }
+  .econfilters {
+    gap: 6px;
+    padding: 8px;
+  }
+  .economy td,
+  .economy th {
+    padding: 5px;
+  }
+  .category-icon {
+    width: 18px;
+    height: 18px;
+    flex-basis: 18px;
+  }
+  .money {
+    gap: 2px;
+  }
+}
+aside {
+  overflow-y: auto;
+}
+.economy button:focus-visible,
+.economy summary:focus-visible,
+.identity:focus-visible {
+  outline: 2px solid #76cbb7;
+  outline-offset: -2px;
+}
 </style>
 
-<style scoped>.exchange img{width:18px;height:18px;vertical-align:middle;object-fit:contain;margin:0 4px}.exchange small{display:block;color:#a7bdc8;font-size:11px}.exchange td{font-variant-numeric:tabular-nums}.itemtip .readable-mods{list-style:none;margin:6px 0;padding:0}.readable-mods li{display:flex;gap:8px;justify-content:space-between;padding:6px 8px;border-left:2px solid #625342;line-height:1.45;color:#ebdecb;font-weight:400}.readable-mods li:nth-child(odd){background:#ffffff08}.readable-mods li+li{border-top:1px solid #ffffff12}.readable-mods b{color:#ddb773;font-size:11px}.itemtip mark{background:#624e2c;color:#fff1c9;border-radius:2px}.econfilters .mod-text-search{min-width:95px;max-width:155px}
+<style scoped>
+.exchange img {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  object-fit: contain;
+  margin: 0 4px;
+}
+.exchange small {
+  display: block;
+  color: #a7bdc8;
+  font-size: 11px;
+}
+.exchange td {
+  font-variant-numeric: tabular-nums;
+}
+.itemtip .readable-mods {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+}
+.readable-mods li {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-left: 2px solid #625342;
+  line-height: 1.45;
+  color: #ebdecb;
+  font-weight: 400;
+}
+.readable-mods li:nth-child(odd) {
+  background: #ffffff08;
+}
+.readable-mods li + li {
+  border-top: 1px solid #ffffff12;
+}
+.readable-mods b {
+  color: #ddb773;
+  font-size: 11px;
+}
+.itemtip mark {
+  background: #624e2c;
+  color: #fff1c9;
+  border-radius: 2px;
+}
+.econfilters .mod-text-search {
+  min-width: 95px;
+  max-width: 155px;
+}
 </style>

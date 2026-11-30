@@ -17,229 +17,437 @@ from urllib.request import urlopen
 from PIL import ImageGrab
 
 HERE = pathlib.Path(__file__).resolve().parent
-CACHE = pathlib.Path(os.environ['LOCALAPPDATA']) / 'BrokenOathPricecheck'
-API = 'https://clqwoilqnxutwsvdlrth.supabase.co/storage/v1/object/public/public-api/v1/market/bt1-sc-trade/'
+CACHE = pathlib.Path(os.environ["LOCALAPPDATA"]) / "BrokenOathPricecheck"
+API = "https://clqwoilqnxutwsvdlrth.supabase.co/storage/v1/object/public/public-api/v1/market/bt1-sc-trade/"
 from catalog import load, BASE_IMPLICITS, AFFIX_DEFS
+
 BASE, UNIQUE, LABEL = load()
 user = ctypes.windll.user32
 user.GetForegroundWindow.restype = wintypes.HWND
 
+
 def norm(s):
-    return ' '.join(re.findall(r'[a-z0-9]+', s.lower()))
+    return " ".join(re.findall(r"[a-z0-9]+", s.lower()))
+
 
 def free_slots(rarity, slot, affixes):
-    limits={'Magic':1,'Rare':3}
-    cap=limits.get(rarity)
-    if not cap or slot not in {'MainHand','OffHand','Helm','Gloves','Boots','Chest','Belt','Ring','Amulet'}:
+    limits = {"Magic": 1, "Rare": 3}
+    cap = limits.get(rarity)
+    if not cap or slot not in {
+        "MainHand",
+        "OffHand",
+        "Helm",
+        "Gloves",
+        "Boots",
+        "Chest",
+        "Belt",
+        "Ring",
+        "Amulet",
+    }:
         return None
-    if any(a.get('bScar93') for a in affixes):return None
-    sides=[AFFIX_DEFS.get(a['affixId'].lower(),{}).get('Type') for a in affixes]
-    if any(s not in ('Prefix','Suffix') for s in sides):return None
-    prefix,suffix=cap-sides.count('Prefix'),cap-sides.count('Suffix')
-    return [prefix+suffix,prefix,suffix] if min(prefix,suffix)>=0 else None
+    if any(a.get("bScar93") for a in affixes):
+        return None
+    sides = [AFFIX_DEFS.get(a["affixId"].lower(), {}).get("Type") for a in affixes]
+    if any(s not in ("Prefix", "Suffix") for s in sides):
+        return None
+    prefix, suffix = cap - sides.count("Prefix"), cap - sides.count("Suffix")
+    return [prefix + suffix, prefix, suffix] if min(prefix, suffix) >= 0 else None
+
 
 def compact(x):
-    it=x['item']
-    prices={k:v for k,v in (x.get('price_resources') or {}).items() if v>0}
-    if x['price_gold']>0: prices['gold']=x['price_gold']
-    mods={a['affixId'].lower():[a['value'],a.get('value2',0)] for a in it.get('affixes',[])}
-    return [x['base'].lower(), (x.get('unique') or '').lower(), x['rarity'],mods,prices,x['seller'],x['item_level'],max(1,it.get('count',1)),free_slots(x['rarity'],x.get('slot'),it.get('affixes',[])),
-            [x['id'],it.get('name',''),[[a['affixId'].lower(),a['value'],a.get('value2',0),a.get('tier')] for a in it.get('affixes',[])]]]
+    it = x["item"]
+    prices = {k: v for k, v in (x.get("price_resources") or {}).items() if v > 0}
+    if x["price_gold"] > 0:
+        prices["gold"] = x["price_gold"]
+    mods = {
+        a["affixId"].lower(): [a["value"], a.get("value2", 0)]
+        for a in it.get("affixes", [])
+    }
+    return [
+        x["base"].lower(),
+        (x.get("unique") or "").lower(),
+        x["rarity"],
+        mods,
+        prices,
+        x["seller"],
+        x["item_level"],
+        max(1, it.get("count", 1)),
+        free_slots(x["rarity"], x.get("slot"), it.get("affixes", [])),
+        [
+            x["id"],
+            it.get("name", ""),
+            [
+                [a["affixId"].lower(), a["value"], a.get("value2", 0), a.get("tier")]
+                for a in it.get("affixes", [])
+            ],
+        ],
+    ]
+
 
 def get(file):
-    with urlopen(API+file,timeout=24) as response: return json.load(response)
+    with urlopen(API + file, timeout=24) as response:
+        return json.load(response)
+
 
 def download(cache):
-    idx=get('index.json')
-    if cache and cache[0]==idx['generated_at'] and (not cache[1] or len(cache[1][0])>=10): return cache
+    idx = get("index.json")
+    if (
+        cache
+        and cache[0] == idx["generated_at"]
+        and (not cache[1] or len(cache[1][0]) >= 10)
+    ):
+        return cache
     with concurrent.futures.ThreadPoolExecutor(6) as workers:
-        pages=workers.map(get,idx['files'])
-        unique={x['id']:compact(x) for page in pages for x in page['listings']}
-    if len(unique)!=idx['total']: raise ValueError('Выгрузка сменилась во время загрузки. Повтори позже.')
-    result=[idx['generated_at'],list(unique.values()),idx.get('capped',False)]
+        pages = workers.map(get, idx["files"])
+        unique = {x["id"]: compact(x) for page in pages for x in page["listings"]}
+    if len(unique) != idx["total"]:
+        raise ValueError("Выгрузка сменилась во время загрузки. Повтори позже.")
+    result = [idx["generated_at"], list(unique.values()), idx.get("capped", False)]
     CACHE.mkdir(exist_ok=True)
-    with tempfile.NamedTemporaryFile(dir=CACHE,delete=False) as f:
-        f.write(gzip.compress(json.dumps(result,separators=(',',':')).encode()))
-    os.replace(f.name,CACHE/'market.gz')
+    with tempfile.NamedTemporaryFile(dir=CACHE, delete=False) as f:
+        f.write(gzip.compress(json.dumps(result, separators=(",", ":")).encode()))
+    os.replace(f.name, CACHE / "market.gz")
     return result
 
+
 def read_cache():
-    for path in [CACHE/'market.gz']:
-        try: return json.loads(gzip.decompress(path.read_bytes()))
-        except (OSError,ValueError): pass
-    return ['',[],False]
+    for path in [CACHE / "market.gz"]:
+        try:
+            return json.loads(gzip.decompress(path.read_bytes()))
+        except (OSError, ValueError):
+            pass
+    return ["", [], False]
+
 
 def recognize(path):
-    result=subprocess.run(['powershell.exe','-NoProfile','-ExecutionPolicy','Bypass','-File',str(HERE/'ocr.ps1'),str(path)],capture_output=True,creationflags=0x08000000,timeout=18)
-    if result.returncode: raise RuntimeError(result.stderr.decode(errors='replace')[-450:])
-    return json.loads(result.stdout.decode('utf-8-sig'))
+    result = subprocess.run(
+        [
+            "powershell.exe",
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            str(HERE / "ocr.ps1"),
+            str(path),
+        ],
+        capture_output=True,
+        creationflags=0x08000000,
+        timeout=18,
+    )
+    if result.returncode:
+        raise RuntimeError(result.stderr.decode(errors="replace")[-450:])
+    return json.loads(result.stdout.decode("utf-8-sig"))
 
-def pos(v): return v[0] if isinstance(v,list) else v
+
+def pos(v):
+    return v[0] if isinstance(v, list) else v
+
 
 def candidates(lines, cursor):
-    found=[]
-    titles=collections.defaultdict(list)
-    for uid,(name,base,_) in UNIQUE.items(): titles[norm(name)].append((base,uid))
-    base_names=[(norm(n),b) for b,n in BASE.items()]
-    for i,line in enumerate(lines):
-        text=norm(line['text'])
-        x,y=pos(line['x']),pos(line['y'])
-        nearby=[norm(s['text']) for s in lines if abs(pos(s['x'])-x)<100 and y-4<=pos(s['y'])<=y+145]
-        distance=abs(x-cursor[0])+abs(y-cursor[1])
+    found = []
+    titles = collections.defaultdict(list)
+    for uid, (name, base, _) in UNIQUE.items():
+        titles[norm(name)].append((base, uid))
+    base_names = [(norm(n), b) for b, n in BASE.items()]
+    for i, line in enumerate(lines):
+        text = norm(line["text"])
+        x, y = pos(line["x"]), pos(line["y"])
+        nearby = [
+            norm(s["text"])
+            for s in lines
+            if abs(pos(s["x"]) - x) < 100 and y - 4 <= pos(s["y"]) <= y + 145
+        ]
+        distance = abs(x - cursor[0]) + abs(y - cursor[1])
         # A unique title can be split over two lines in a narrow tooltip.
-        nextline=next((s for s in lines if 6<pos(s['y'])-y<32 and abs(pos(s['x'])-x)<12),None)
-        combined=text+' '+norm(nextline['text']) if nextline else text
-        for base,uid in titles.get(text,[])+titles.get(combined,[]):
-            if uid.endswith('_primal')!=('primal' in nearby):continue
-            found.append((distance,base,uid,'Unique',i))
-        rarity=next((r for r in ('Normal','Magic','Rare','Unique') if text.startswith(r.lower()+' ')), '')
-        if rarity and rarity!='Unique':
-            fits=[(len(n),b) for n,b in base_names if (' '+text[len(rarity)+1:]+' ').startswith(' '+n+' ')]
-            if fits:found.append((distance,max(fits)[1],'',rarity,i))
+        nextline = next(
+            (
+                s
+                for s in lines
+                if 6 < pos(s["y"]) - y < 32 and abs(pos(s["x"]) - x) < 12
+            ),
+            None,
+        )
+        combined = text + " " + norm(nextline["text"]) if nextline else text
+        for base, uid in titles.get(text, []) + titles.get(combined, []):
+            if uid.endswith("_primal") != ("primal" in nearby):
+                continue
+            found.append((distance, base, uid, "Unique", i))
+        rarity = next(
+            (
+                r
+                for r in ("Normal", "Magic", "Rare", "Unique")
+                if text.startswith(r.lower() + " ")
+            ),
+            "",
+        )
+        if rarity and rarity != "Unique":
+            fits = [
+                (len(n), b)
+                for n, b in base_names
+                if (" " + text[len(rarity) + 1 :] + " ").startswith(" " + n + " ")
+            ]
+            if fits:
+                found.append((distance, max(fits)[1], "", rarity, i))
         # Magic items often put the base between a prefix and a suffix; idols give
         # only their shape on the rarity line. Stackable currency has no rarity line.
-        hint=next((r for r in ('Normal','Magic','Rare') if any(re.search(r'\b'+r.lower()+r'\b',v) for v in nearby)), '')
-        for n,b in base_names:
-            exact=text in (n,n+' rune',n+' material')
-            if b.startswith('rune_') and text in (n,n+' rune'):
-                found.append((distance-500 if text.endswith(' rune') else distance+40,b,'','',i))
-            elif exact and (b.startswith(('rune_','matpack_')) or hint or any('item level' in v for v in nearby)):
-                found.append((distance+60,b,'',hint,i))
-            elif hint and len(n)>5 and (' '+n+' ') in (' '+text+' ') and not rarity:
-                found.append((distance+120,b,'',hint,i))
+        hint = next(
+            (
+                r
+                for r in ("Normal", "Magic", "Rare")
+                if any(re.search(r"\b" + r.lower() + r"\b", v) for v in nearby)
+            ),
+            "",
+        )
+        for n, b in base_names:
+            exact = text in (n, n + " rune", n + " material")
+            if b.startswith("rune_") and text in (n, n + " rune"):
+                found.append(
+                    (
+                        distance - 500 if text.endswith(" rune") else distance + 40,
+                        b,
+                        "",
+                        "",
+                        i,
+                    )
+                )
+            elif exact and (
+                b.startswith(("rune_", "matpack_"))
+                or hint
+                or any("item level" in v for v in nearby)
+            ):
+                found.append((distance + 60, b, "", hint, i))
+            elif (
+                hint
+                and len(n) > 5
+                and (" " + n + " ") in (" " + text + " ")
+                and not rarity
+            ):
+                found.append((distance + 120, b, "", hint, i))
     return sorted(set(found))
 
-def item_lines(lines,index,image=None,base=''):
-    anchor=lines[index]
-    left,top=pos(anchor['x']),pos(anchor['y'])
-    stop=min((pos(s['y']) for s in lines if -30<=pos(s['x'])-left<65 and pos(s['y'])>top and
-              norm(s['text']).startswith(('if equipped','requires level','forge potential','alt compare'))), default=top+1600)
-    tier_marks=[]
+
+def item_lines(lines, index, image=None, base=""):
+    anchor = lines[index]
+    left, top = pos(anchor["x"]), pos(anchor["y"])
+    stop = min(
+        (
+            pos(s["y"])
+            for s in lines
+            if -30 <= pos(s["x"]) - left < 65
+            and pos(s["y"]) > top
+            and norm(s["text"]).startswith(
+                ("if equipped", "requires level", "forge potential", "alt compare")
+            )
+        ),
+        default=top + 1600,
+    )
+    tier_marks = []
     for line in lines:
-        if not left+120<pos(line['x'])<left+475:continue
-        match=re.match(r'^(?:T|1)([0-9IlL])\s*(?:\[|$)',line['text'],re.I)
-        if match:tier_marks.append((pos(line['y']),match[1] if match[1].isdigit() else '1'))
-    explicit=[];implicit=[];previous_y=None
-    intrinsic={norm(v) for v in BASE_IMPLICITS.get(base,[])}
-    for s in sorted(lines,key=lambda l:pos(l['y'])):
-        x,y=pos(s['x']),pos(s['y'])
-        if not (top<y<stop and -35<=x-left<=110):continue
-        text=re.sub(r'\bofyour\b','of your',s['text'],flags=re.I)
-        annotation=re.match(r'^(?:T|1)([0-9OIl])\s*\[',text,re.I)
-        if annotation and annotation[1].upper() in ('0','O') and image is not None:
+        if not left + 120 < pos(line["x"]) < left + 475:
+            continue
+        match = re.match(r"^(?:T|1)([0-9IlL])\s*(?:\[|$)", line["text"], re.I)
+        if match:
+            tier_marks.append((pos(line["y"]), match[1] if match[1].isdigit() else "1"))
+    explicit = []
+    implicit = []
+    previous_y = None
+    intrinsic = {norm(v) for v in BASE_IMPLICITS.get(base, [])}
+    for s in sorted(lines, key=lambda l: pos(l["y"])):
+        x, y = pos(s["x"]), pos(s["y"])
+        if not (top < y < stop and -35 <= x - left <= 110):
+            continue
+        text = re.sub(r"\bofyour\b", "of your", s["text"], flags=re.I)
+        annotation = re.match(r"^(?:T|1)([0-9OIl])\s*\[", text, re.I)
+        if annotation and annotation[1].upper() in ("0", "O") and image is not None:
             # Riven text fades into red. Read the preceding row through its red channel.
-            strip=image.crop((int(x)-3,int(y)-34,min(image.width,int(x)+365),int(y)-2))
+            strip = image.crop(
+                (int(x) - 3, int(y) - 34, min(image.width, int(x) + 365), int(y) - 2)
+            )
             with tempfile.TemporaryDirectory() as tmp:
-                file=pathlib.Path(tmp)/'riven.png'
-                strip.resize((strip.width*3,strip.height*3)).getchannel('R').point(lambda v:255 if v>160 else 0).save(file)
-                recovered=' '.join(row['text'] for row in recognize(file)).strip()
-            if recovered and re.search(r'\d',recovered):
-                if explicit and previous_y is not None and y-35<=previous_y<y:
-                    explicit[-1]=recovered
+                file = pathlib.Path(tmp) / "riven.png"
+                strip.resize((strip.width * 3, strip.height * 3)).getchannel("R").point(
+                    lambda v: 255 if v > 160 else 0
+                ).save(file)
+                recovered = " ".join(row["text"] for row in recognize(file)).strip()
+            if recovered and re.search(r"\d", recovered):
+                if explicit and previous_y is not None and y - 35 <= previous_y < y:
+                    explicit[-1] = recovered
                 else:
                     explicit.append(recovered)
         if annotation and explicit:
-            rank=annotation[1].upper().replace('O','0').replace('I','1').replace('L','1')
-            explicit[-1]+=' T'+rank+' '+text[text.find('['):text.find(']')+1]
+            rank = (
+                annotation[1]
+                .upper()
+                .replace("O", "0")
+                .replace("I", "1")
+                .replace("L", "1")
+            )
+            explicit[-1] += (
+                " T" + rank + " " + text[text.find("[") : text.find("]") + 1]
+            )
             continue
-        blue=False
+        blue = False
         if image is not None:
-            region=image.crop((int(x),int(y),int(x)+155,int(y)+16)).convert('RGB')
-            marker=image.crop((max(0,int(x)-28),int(y)-1,int(x),int(y)+15)).convert('RGB')
-            blue=(sum(b>125 and b>r*1.18 and b>g*1.06 for r,g,b in region.getdata())>18 and
-                  (text.lstrip().startswith(('•','♦','◆')) or sum(b>115 and b>r*1.18 and b>g*1.04 for r,g,b in marker.getdata())>=3))
-        if image is not None and re.match(r'^to\s',text,re.I) and x>left+35:
+            region = image.crop((int(x), int(y), int(x) + 155, int(y) + 16)).convert(
+                "RGB"
+            )
+            marker = image.crop(
+                (max(0, int(x) - 28), int(y) - 1, int(x), int(y) + 15)
+            ).convert("RGB")
+            blue = sum(
+                b > 125 and b > r * 1.18 and b > g * 1.06
+                for r, g, b in region.getdata()
+            ) > 18 and (
+                text.lstrip().startswith(("•", "♦", "◆"))
+                or sum(
+                    b > 115 and b > r * 1.18 and b > g * 1.04
+                    for r, g, b in marker.getdata()
+                )
+                >= 3
+            )
+        if image is not None and re.match(r"^to\s", text, re.I) and x > left + 35:
             # Recover a coloured number omitted by Windows OCR.
-            strip=image.crop((int(left)-5,int(y)-11,min(image.width,int(left)+440),int(y)+21)).convert('RGB')
+            strip = image.crop(
+                (
+                    int(left) - 5,
+                    int(y) - 11,
+                    min(image.width, int(left) + 440),
+                    int(y) + 21,
+                )
+            ).convert("RGB")
             with tempfile.TemporaryDirectory() as tmp:
-                file=pathlib.Path(tmp)/'roll.png'
-                strip.resize((strip.width*2,strip.height*2)).getchannel('R').point(lambda v:255 if v>180 else 0).save(file)
-                prefix=' '.join(row['text'] for row in recognize(file)).strip()
-                number=re.match(r'^([+-]?\d+(?:[.,]\d+)?%?)\s+to\b',prefix,re.I)
-                if number:text=number[1]+' '+text
-        canonical=norm(text)
-        if canonical in intrinsic and not any(re.search(r'\bT\d\b',v) for v in explicit):
-            blue=True
-        if blue:intrinsic.discard(canonical)
-        if 'dwarven rune' in norm(anchor['text']) and not explicit and norm(text).endswith('to maximum life'):
-            blue=True
-        if not blue and not re.search(r'\bT\d\b',text):
-            closest=min(tier_marks,key=lambda pair:abs(pair[0]-y),default=None)
-            if closest and abs(closest[0]-y)<=8:text+=' T'+closest[1]
+                file = pathlib.Path(tmp) / "roll.png"
+                strip.resize((strip.width * 2, strip.height * 2)).getchannel("R").point(
+                    lambda v: 255 if v > 180 else 0
+                ).save(file)
+                prefix = " ".join(row["text"] for row in recognize(file)).strip()
+                number = re.match(r"^([+-]?\d+(?:[.,]\d+)?%?)\s+to\b", prefix, re.I)
+                if number:
+                    text = number[1] + " " + text
+        canonical = norm(text)
+        if canonical in intrinsic and not any(
+            re.search(r"\bT\d\b", v) for v in explicit
+        ):
+            blue = True
+        if blue:
+            intrinsic.discard(canonical)
+        if (
+            "dwarven rune" in norm(anchor["text"])
+            and not explicit
+            and norm(text).endswith("to maximum life")
+        ):
+            blue = True
+        if not blue and not re.search(r"\bT\d\b", text):
+            closest = min(tier_marks, key=lambda pair: abs(pair[0] - y), default=None)
+            if closest and abs(closest[0] - y) <= 8:
+                text += " T" + closest[1]
         (implicit if blue else explicit).append(text)
-        if not blue:previous_y=y
-    return explicit,implicit
+        if not blue:
+            previous_y = y
+    return explicit, implicit
 
-def label(uid,mid):
-    if mid.startswith('unique:') and uid in UNIQUE:
-        index=mid.partition(':')[2]
-        if not index.isdecimal():return ''
-        i=int(index)
-        if i<len(UNIQUE[uid][2]): return UNIQUE[uid][2][i]
-    return LABEL.get(mid,LABEL.get(mid.removeprefix('riven95_'),''))
+
+def label(uid, mid):
+    if mid.startswith("unique:") and uid in UNIQUE:
+        index = mid.partition(":")[2]
+        if not index.isdecimal():
+            return ""
+        i = int(index)
+        if i < len(UNIQUE[uid][2]):
+            return UNIQUE[uid][2][i]
+    return LABEL.get(mid, LABEL.get(mid.removeprefix("riven95_"), ""))
+
 
 def detected_rolls(lines, available, tiers=None):
     # Collapse wrapped lines after removing the tier annotation and its ranges.
-    clean=[re.split(r'\bT[0-9]\b|\[',t,1)[0].strip() for t in lines]
-    numbers=r'([+-]?\d+(?:[.,]\d+)?)'
-    results={}
+    clean = [re.split(r"\bT[0-9]\b|\[", t, 1)[0].strip() for t in lines]
+    numbers = r"([+-]?\d+(?:[.,]\d+)?)"
+    results = {}
     for name in available:
-        template=re.sub(r'[^a-z0-9 ]',' ',name.lower())
-        tokens=template.split()
-        if not any(t in ('x','y') for t in tokens):continue
-        pattern=r'\b'+r'\s+'.join(numbers if t in ('x','y') else re.escape(t) for t in tokens)+r'\b'
+        template = re.sub(r"[^a-z0-9 ]", " ", name.lower())
+        tokens = template.split()
+        if not any(t in ("x", "y") for t in tokens):
+            continue
+        pattern = (
+            r"\b"
+            + r"\s+".join(numbers if t in ("x", "y") else re.escape(t) for t in tokens)
+            + r"\b"
+        )
         for i in range(len(clean)):
-            text=' '.join(clean[i:i+2]).lower().replace('+','')
-            text=re.sub(r'[^a-z0-9., -]',' ',text)
-            matched=re.search(pattern,text)
+            text = " ".join(clean[i : i + 2]).lower().replace("+", "")
+            text = re.sub(r"[^a-z0-9., -]", " ", text)
+            matched = re.search(pattern, text)
             if matched:
                 if tiers is not None:
-                    first=re.sub(r'[^a-z0-9., -]',' ',clean[i].lower().replace('+',''))
-                    start=i if matched.start()<len(first) else i+1
-                    end=i if matched.end()<=len(first) else i+1
-                    for raw in lines[start:end+1]:
-                        mark=re.search(r'\bT([0-9])\b',raw,re.I)
+                    first = re.sub(
+                        r"[^a-z0-9., -]", " ", clean[i].lower().replace("+", "")
+                    )
+                    start = i if matched.start() < len(first) else i + 1
+                    end = i if matched.end() <= len(first) else i + 1
+                    for raw in lines[start : end + 1]:
+                        mark = re.search(r"\bT([0-9])\b", raw, re.I)
                         if mark:
-                            observed=re.search(r'\[(\d+(?:[.,]\d+)?)\s*[-–]\s*(\d+(?:[.,]\d+)?)\]',raw[mark.end():])
-                            tiers[name]=('T'+mark[1], '–'.join(observed.groups()) if observed else '')
+                            observed = re.search(
+                                r"\[(\d+(?:[.,]\d+)?)\s*[-–]\s*(\d+(?:[.,]\d+)?)\]",
+                                raw[mark.end() :],
+                            )
+                            tiers[name] = (
+                                "T" + mark[1],
+                                "–".join(observed.groups()) if observed else "",
+                            )
                             break
-                results[name]=[v.replace(',','.') for v in matched.groups()]
+                results[name] = [v.replace(",", ".") for v in matched.groups()]
                 break
     return results
 
-def within(mods,ids,lo,hi,axis):
-    return any(k in mods and lo<=mods[k][axis]<=hi for k in ids)
+
+def within(mods, ids, lo, hi, axis):
+    return any(k in mods and lo <= mods[k][axis] <= hi for k in ids)
+
 
 def foreground_game():
-    hwnd=user.GetForegroundWindow()
-    s=ctypes.create_unicode_buffer(512)
-    user.GetWindowTextW(hwnd,s,len(s))
-    return s.value.strip().casefold()=='broken oath'
+    hwnd = user.GetForegroundWindow()
+    s = ctypes.create_unicode_buffer(512)
+    user.GetWindowTextW(hwnd, s, len(s))
+    return s.value.strip().casefold() == "broken oath"
 
-capture_binding='Ctrl+D'
 
-def hotkeys(events,stop):
-    registered=False
-    msg=wintypes.MSG()
-    failure=False
-    last_key=None
+capture_binding = "Ctrl+D"
+
+
+def hotkeys(events, stop):
+    registered = False
+    msg = wintypes.MSG()
+    failure = False
+    last_key = None
     try:
-        while not stop.wait(.035):
-            key=capture_binding
-            if last_key!=key:
-                if registered:user.UnregisterHotKey(None,71);registered=False
-                last_key=key;failure=False
-            wanted=key and foreground_game()
+        while not stop.wait(0.035):
+            key = capture_binding
+            if last_key != key:
+                if registered:
+                    user.UnregisterHotKey(None, 71)
+                    registered = False
+                last_key = key
+                failure = False
+            wanted = key and foreground_game()
             if wanted and not registered:
-                parts=key.split('+')
-                vk=111+int(parts[-1][1:]) if parts[-1].startswith('F') and len(parts[-1])>1 else ord(parts[-1])
-                flags=sum({'Alt':1,'Ctrl':2,'Shift':4}[m] for m in parts[:-1])
-                registered=bool(user.RegisterHotKey(None,71,0x4000|flags,vk))
-                if not registered and not failure: events.put(('status',f'{key} занят другим приложением.'))
-                failure=not registered
+                parts = key.split("+")
+                vk = (
+                    111 + int(parts[-1][1:])
+                    if parts[-1].startswith("F") and len(parts[-1]) > 1
+                    else ord(parts[-1])
+                )
+                flags = sum({"Alt": 1, "Ctrl": 2, "Shift": 4}[m] for m in parts[:-1])
+                registered = bool(user.RegisterHotKey(None, 71, 0x4000 | flags, vk))
+                if not registered and not failure:
+                    events.put(("status", f"{key} занят другим приложением."))
+                failure = not registered
             if registered and not wanted:
-                user.UnregisterHotKey(None,71);registered=False
-            while user.PeekMessageW(ctypes.byref(msg),None,0x312,0x312,1):
-                if foreground_game(): events.put(('capture',None))
+                user.UnregisterHotKey(None, 71)
+                registered = False
+            while user.PeekMessageW(ctypes.byref(msg), None, 0x312, 0x312, 1):
+                if foreground_game():
+                    events.put(("capture", None))
     finally:
-        if registered:user.UnregisterHotKey(None,71)
+        if registered:
+            user.UnregisterHotKey(None, 71)

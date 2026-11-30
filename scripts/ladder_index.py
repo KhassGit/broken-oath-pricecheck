@@ -1,4 +1,5 @@
 """Build one shared SC Trade equipment index from the public ladder."""
+
 import concurrent.futures
 import json
 import pathlib
@@ -6,7 +7,10 @@ import sys
 import time
 from urllib.request import urlopen
 
-ROOT = 'https://clqwoilqnxutwsvdlrth.supabase.co/storage/v1/object/public/public-api/v1/'
+ROOT = (
+    "https://clqwoilqnxutwsvdlrth.supabase.co/storage/v1/object/public/public-api/v1/"
+)
+
 
 def read(path):
     for attempt in range(3):
@@ -16,38 +20,63 @@ def read(path):
         except OSError:
             if attempt == 2:
                 raise
-            time.sleep(2 ** attempt)
+            time.sleep(2**attempt)
+
 
 def index(folder):
-    file = pathlib.Path(folder) / 'ladder.json'
-    ladder = read('ladder/bt1-sc-trade.json')
+    file = pathlib.Path(folder) / "ladder.json"
+    ladder = read("ladder/bt1-sc-trade.json")
     previous = json.loads(file.read_text()) if file.exists() else {}
-    cached = {h['hero']: h for h in previous.get('heroes', [])}
+    cached = {h["hero"]: h for h in previous.get("heroes", [])}
 
-    keystones={k['id'] for k in read('meta/bt1-sc-trade.json')['keystones']}
+    keystones = {k["id"] for k in read("meta/bt1-sc-trade.json")["keystones"]}
 
     def equipment(hero):
-        if not hero.get('has_build'):
+        if not hero.get("has_build"):
             return hero
-        old = cached.get(hero['hero'], {})
-        if old.get('updated_at') == hero.get('updated_at') and 'gems' in old:
-            return dict(hero, **{k:old[k] for k in ('worn','bases','gems','keys')})
+        old = cached.get(hero["hero"], {})
+        if old.get("updated_at") == hero.get("updated_at") and "gems" in old:
+            return dict(hero, **{k: old[k] for k in ("worn", "bases", "gems", "keys")})
         try:
-            build = read(hero['build'])['build']
+            build = read(hero["build"])["build"]
         except OSError:
             return hero
-        used=set(build.get('hotbar',[]))|{k for k,v in build.get('skill_damage',{}).items() if v>0}
-        gems={gem for skill in build['skills'] if not used or skill['skill'] in used for gem in [skill['skill'],*skill.get('supports',[])]}
-        return dict(hero, gems=sorted(gems), bases=sorted({i['base'] for i in build['items']}),
-                    keys=sorted(set(build.get('passive_nodes',[])) & keystones), worn=sorted({item['unique'].lower() for item in build['items'] if item.get('unique')}))
+        used = set(build.get("hotbar", [])) | {
+            k for k, v in build.get("skill_damage", {}).items() if v > 0
+        }
+        gems = {
+            gem
+            for skill in build["skills"]
+            if not used or skill["skill"] in used
+            for gem in [skill["skill"], *skill.get("supports", [])]
+        }
+        return dict(
+            hero,
+            gems=sorted(gems),
+            bases=sorted({i["base"] for i in build["items"]}),
+            keys=sorted(set(build.get("passive_nodes", [])) & keystones),
+            worn=sorted(
+                {
+                    item["unique"].lower()
+                    for item in build["items"]
+                    if item.get("unique")
+                }
+            ),
+        )
 
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
-        heroes = list(pool.map(equipment, ladder['heroes']))
-    covered = sum('worn' in h for h in heroes)
+        heroes = list(pool.map(equipment, ladder["heroes"]))
+    covered = sum("worn" in h for h in heroes)
     if not covered:
-        raise ValueError('No public equipment profiles available')
-    file.write_text(json.dumps(dict(time=ladder['generated_at'], heroes=heroes, covered=covered), separators=(',', ':')))
-    print(f'{covered}/{len(heroes)} profiles indexed')
+        raise ValueError("No public equipment profiles available")
+    file.write_text(
+        json.dumps(
+            dict(time=ladder["generated_at"], heroes=heroes, covered=covered),
+            separators=(",", ":"),
+        )
+    )
+    print(f"{covered}/{len(heroes)} profiles indexed")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     index(sys.argv[1])

@@ -1,44 +1,46 @@
-const { autoUpdater } = require('electron-updater')
+const { autoUpdater } = require('electron-updater');
 
 exports.setup = (send, version) => {
-  let state
-  let checking = false
-  let installing = false
+  let state;
+  let checking = false;
+  let installing = false;
   const report = (message, action = '') => {
-    state = { kind: 'update', message, action }
-    send(state)
-  }
+    state = { kind: 'update', message, action };
+    send(state);
+  };
 
-  autoUpdater.autoDownload = true
-  autoUpdater.autoInstallOnAppQuit = true
-  autoUpdater.on('checking-for-update', () => report('Проверяю GitHub…'))
-  autoUpdater.on('update-not-available', () => report('v' + version + ' · актуально', 'check'))
-  autoUpdater.on('update-available', info => report('Загрузка v' + info.version))
-  autoUpdater.on('download-progress', progress => report('Обновление · ' + Math.floor(progress.percent) + '%'))
-  autoUpdater.on('error', () => report('Повторить проверку GitHub', 'check'))
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.on('checking-for-update', () => report('Проверяю GitHub…'));
+  autoUpdater.on('update-not-available', () => report('v' + version + ' · актуально', 'check'));
+  autoUpdater.on('update-available', (info) => report('Загрузка v' + info.version));
+  autoUpdater.on('download-progress', (progress) =>
+    report('Обновление · ' + Math.floor(progress.percent) + '%'),
+  );
+  autoUpdater.on('error', () => report('Повторить проверку GitHub', 'check'));
   autoUpdater.on('update-downloaded', () => {
-    if (installing) return
-    installing = true
-    report('Установка и перезапуск…')
-    autoUpdater.quitAndInstall(true, true)
-  })
+    if (installing) return;
+    installing = true;
+    report('Установка и перезапуск…');
+    autoUpdater.quitAndInstall(true, true);
+  });
 
   async function check() {
-    if (checking || installing) return
-    checking = true
+    if (checking || installing) return;
+    checking = true;
     try {
-      const result = await autoUpdater.checkForUpdates()
-      await result?.downloadPromise
+      const result = await autoUpdater.checkForUpdates();
+      await result?.downloadPromise;
     } catch {
-      report('Повторить проверку GitHub', 'check')
+      report('Повторить проверку GitHub', 'check');
     } finally {
-      checking = false
+      checking = false;
     }
   }
-  setInterval(check, 5 * 60 * 1000).unref()
-  check()
-  return action => {
-    if (action === 'state' && state) send(state)
-    if (action === 'check') check()
-  }
-}
+  setInterval(check, 5 * 60 * 1000).unref();
+  check();
+  return (action) => {
+    if (action === 'state' && state) send(state);
+    if (action === 'check') check();
+  };
+};

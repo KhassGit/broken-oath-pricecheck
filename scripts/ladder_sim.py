@@ -1,4 +1,5 @@
 """Compute the shared SC Trade ladder estimates with Broken Oath Builder's live simulator."""
+
 import concurrent.futures
 import json
 import os
@@ -31,25 +32,30 @@ SIMULATE = """heroes => heroes.map(hero => {
 
 
 def simulate(folder):
-    path = pathlib.Path(folder) / 'ladder.json'
+    path = pathlib.Path(folder) / "ladder.json"
     ladder = json.loads(path.read_text())
-    heroes = [h for h in ladder['heroes'] if h.get('has_build')]
+    heroes = [h for h in ladder["heroes"] if h.get("has_build")]
 
     def profile(hero):
         try:
-            data = read(hero['build'])
+            data = read(hero["build"])
         except HTTPError as error:
             if error.code == 404:
                 return None
             raise
-        return dict(hero, build=data['build'])
+        return dict(hero, build=data["build"])
 
     estimates = {}
     with sync_playwright() as pw, concurrent.futures.ThreadPoolExecutor(10) as pool:
-        browser = pw.chromium.launch(executable_path=os.environ.get('LADDER_CHROMIUM') or None)
+        browser = pw.chromium.launch(
+            executable_path=os.environ.get("LADDER_CHROMIUM") or None
+        )
         page = browser.new_page()
-        page.goto('https://builder.lilshrimper.dev/', wait_until='domcontentloaded')
-        page.wait_for_function('() => !!(window.GD?.deep && window.BOSim?.calcSkill && window.BOLadderChar)', timeout=60000)
+        page.goto("https://builder.lilshrimper.dev/", wait_until="domcontentloaded")
+        page.wait_for_function(
+            "() => !!(window.GD?.deep && window.BOSim?.calcSkill && window.BOLadderChar)",
+            timeout=60000,
+        )
         profiles = pool.map(profile, heroes)
         batch = []
         for hero in profiles:
@@ -63,12 +69,14 @@ def simulate(folder):
             for uid, value, skill in page.evaluate(SIMULATE, batch):
                 estimates[uid] = (value, skill)
     if not any(value for value, skill in estimates.values()):
-        raise RuntimeError('Builder returned no valid DPS estimates')
-    for hero in ladder['heroes']:
-        hero['sim_dps'], hero['sim_skill'] = estimates.get(hero['hero'], (None, None))
-    path.write_text(json.dumps(ladder, separators=(',', ':')))
-    print(f"Sim DPS available for {sum(v is not None for v, s in estimates.values())}/{len(heroes)} heroes")
+        raise RuntimeError("Builder returned no valid DPS estimates")
+    for hero in ladder["heroes"]:
+        hero["sim_dps"], hero["sim_skill"] = estimates.get(hero["hero"], (None, None))
+    path.write_text(json.dumps(ladder, separators=(",", ":")))
+    print(
+        f"Sim DPS available for {sum(v is not None for v, s in estimates.values())}/{len(heroes)} heroes"
+    )
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     simulate(sys.argv[1])

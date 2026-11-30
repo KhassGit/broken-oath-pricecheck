@@ -1,11 +1,21 @@
-import {ref,watch} from 'vue'
-export const languages={ru:'Русский',en:'English',zh:'简体中文',ko:'한국어'}
-export const locale=ref(window.oath.language()||localStorage.getItem('ui-language')||'en')
-if(!languages[locale.value])locale.value='en'
-window.addEventListener('storage',e=>{if(e.key==='ui-language'&&languages[e.newValue])locale.value=e.newValue})
-watch(locale,id=>{localStorage.setItem('ui-language',id);document.documentElement.lang=id;window.oath.control('lang-'+id)},{immediate:true})
-const messages={}
-for(const line of `
+import { ref, watch } from 'vue';
+export const languages = { ru: 'Русский', en: 'English', zh: '简体中文', ko: '한국어' };
+export const locale = ref(window.oath.language() || localStorage.getItem('ui-language') || 'en');
+if (!languages[locale.value]) locale.value = 'en';
+window.addEventListener('storage', (e) => {
+  if (e.key === 'ui-language' && languages[e.newValue]) locale.value = e.newValue;
+});
+watch(
+  locale,
+  (id) => {
+    localStorage.setItem('ui-language', id);
+    document.documentElement.lang = id;
+    window.oath.control('lang-' + id);
+  },
+  { immediate: true },
+);
+const messages = {};
+for (const line of `
 Гайды по крафту|Craft guides|制作指南|제작 가이드
 Неуникальные|Non-unique|非独特|고유 제외
 Поиск предметов|Item search|物品搜索|아이템 검색
@@ -217,16 +227,27 @@ API ограничил выдачу. На рынке могут быть дру�
 шт.|unit|件|개
 Предыдущая|Previous|上一页|이전
 Следующая|Next|下一页|다음
-`.trim().split('\n')){
- const [ru,en,zh,ko]=line.split('|')
- messages[ru]={ru,en,zh,ko}
+`
+  .trim()
+  .split('\n')) {
+  const [ru, en, zh, ko] = line.split('|');
+  messages[ru] = { ru, en, zh, ko };
 }
-Object.assign(messages,{Prefix:{ru:'Префикс',en:'Prefix',zh:'前缀',ko:'접두사'},Suffix:{ru:'Суффикс',en:'Suffix',zh:'后缀',ko:'접미사'}})
-export function t(key){return messages[key]?.[locale.value]||key}
-export function message(text){
- if(!text||locale.value==='ru')return text
- if(messages[text])return t(text)
- if(text.includes(': ')){const i=text.indexOf(': ');if(messages[text.slice(0,i)])return t(text.slice(0,i))+': '+message(text.slice(i+2))}
- for(const key of ['актуально','Обновление','Загрузка'])if(text.includes(key))return text.replace(key,t(key))
- return text
+Object.assign(messages, {
+  Prefix: { ru: 'Префикс', en: 'Prefix', zh: '前缀', ko: '접두사' },
+  Suffix: { ru: 'Суффикс', en: 'Suffix', zh: '后缀', ko: '접미사' },
+});
+export function t(key) {
+  return messages[key]?.[locale.value] || key;
+}
+export function message(text) {
+  if (!text || locale.value === 'ru') return text;
+  if (messages[text]) return t(text);
+  if (text.includes(': ')) {
+    const i = text.indexOf(': ');
+    if (messages[text.slice(0, i)]) return t(text.slice(0, i)) + ': ' + message(text.slice(i + 2));
+  }
+  for (const key of ['актуально', 'Обновление', 'Загрузка'])
+    if (text.includes(key)) return text.replace(key, t(key));
+  return text;
 }
