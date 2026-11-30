@@ -170,13 +170,13 @@ const category = ref('Все предметы'),
   page = ref(0);
 const categories = ['Все предметы', 'Валюты', 'Руны', 'Уники', 'Идолы', 'Прочее'];
 const categoryIcons = {
-  'Дроп боссов': 'currency/rivenstone.png',
-  Ядро: 'currency/core_ember.png',
-  'Древние катакомбы': 'currency/deepstone.png',
-  'Миры гномов': 'currency/cog.png',
-  'Пустыня тундры': 'currency/frost_iron.png',
-  Oathborn: 'market-art/p_u_oathborn_heart_of_the_rupture.webp',
-  'Общий пул выпадения': 'currency/gold.png',
+  'Дроп боссов': 'mechanics/boss.webp',
+  Ядро: 'mechanics/core.webp',
+  'Древние катакомбы': 'mechanics/catacombs.webp',
+  'Миры гномов': 'mechanics/gnomes.webp',
+  'Пустыня тундры': 'mechanics/tundra.webp',
+  Oathborn: 'mechanics/oathborn.webp',
+  'Общий пул выпадения': 'mechanics/world.webp',
   'Все предметы': 'currency/gold.png',
   Валюты: 'currency/gloomsilver.png',
   Руны: 'market-art/i_rune_othala_r64.webp',
@@ -186,7 +186,7 @@ const categoryIcons = {
   'Уникальное оружие': 'market-art/i_wpn_u_overclock_coil.webp',
   'Уникальная броня': 'market-art/p_u_aftershock_greaves.webp',
   'Уникальные украшения': 'market-art/i_jwl_rune_ring.webp',
-  'Вторая рука': 'market-art/p_u_aegis_of_the_oath.webp',
+  'Вторая рука': 'market-art/i_wpn_kite_shield.webp',
 };
 const dates = computed(() => Object.keys(data.value).sort());
 const last = computed(() => dates.value.at(-1));

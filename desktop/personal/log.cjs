@@ -42,6 +42,15 @@ async function ingest(file, state) {
     await fh.read(prefix, 0, 512, 0);
     const id = createHash('sha256').update(prefix).digest('hex');
     const session = (state.sessions[id] ||= { offset: 0, date: '', coins: {} });
+    if (session.farmVersion !== 2 && size >= (session.mapOffset || 0)) {
+      session.farmVersion = 2;
+      session.mapOffset = 0;
+      session.farm = newMap();
+      if (session.hudFarm) {
+        const { start } = session.hudFarm;
+        session.hudFarm = { ...newMap(), start, end: start };
+      }
+    }
     // Rebuild time buckets from retained logs without crediting old balances twice.
     const timeline = session.timelineOffset ?? 0,
       map = session.mapOffset ?? 0;
@@ -64,7 +73,21 @@ async function ingest(file, state) {
     }
     if (cursor === map) {
       const farm = (session.farm ??= newMap());
-      for (const line of lines) recordMap(farm, line, logTime);
+      if (
+        session.hudFarm &&
+        cursor <= session.hudStartOffset &&
+        session.hudStartOffset < cursor + end
+      ) {
+        for (const line of buffer.toString('utf8', 0, session.hudStartOffset - cursor).split('\n'))
+          recordMap(farm, line, logTime);
+        session.hudFarm.open = farm.open != null ? session.hudFarm.start : null;
+        for (const line of buffer
+          .toString('utf8', session.hudStartOffset - cursor, end)
+          .split('\n'))
+          recordMap(farm, line, logTime);
+      } else {
+        for (const line of lines) recordMap(farm, line, logTime);
+      }
       if (session.hudFarm && cursor + end > session.hudStartOffset) {
         const afterReset = buffer.toString(
           'utf8',

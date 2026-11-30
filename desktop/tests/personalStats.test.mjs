@@ -96,3 +96,23 @@ test('only evidenced map pickups enter HUD income even when a sale occurs inside
     60,
   );
 });
+
+test('personal map drops require a matching pouch credit and exclude earlier pet pickups', () => {
+  const f = mapFarm.newMap();
+  const run = (line) => mapFarm.recordMap(f, line, () => 1000);
+  run('TelLevel72: zone_enter L_Zone_Rift');
+  run('COOP: my drop 8 gloomsilver:1 from the host');
+  run('COOP: my drop 8 gloomsilver:1 from the host');
+  assert.equal(f.coins.gloomsilver, undefined);
+  run('UXQ r60: Dragonling grabs gloomsilver:1 gold - pickup_gold');
+  run('Pouch79: gloomsilver 9 -> 11 (+2)');
+  run('Pouch79: gloomsilver 11 -> 111 (+100)');
+  assert.equal(f.coins.gloomsilver.gain, 2);
+  run('COOP: my drop 4 500 from the host');
+  run('Pouch79: gold 80 -> 580 (+500)');
+  assert.equal(f.coins.gold.gain, 500);
+  run('COOP: my drop 8 gloomsilver:1 from the host');
+  run('Telemetry: zone_exit Rift reason leave');
+  run('Pouch79: gloomsilver 111 -> 112 (+1)');
+  assert.equal(f.coins.gloomsilver.gain, 2);
+});

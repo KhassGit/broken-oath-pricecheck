@@ -1,3 +1,8 @@
+function credit(farm, at, coin, amount) {
+  (farm.coins[coin] ||= { gain: 0, spent: 0 }).gain += amount;
+  const bucket = (farm.minutes[Math.floor(at / 60000)] ||= {});
+  bucket[coin] = (bucket[coin] || 0) + amount;
+}
 function recordMap(farm, line, time) {
   const enter = /TelLevel\d+: zone_enter (\w+)/.exec(line);
   if (enter || line.includes('Telemetry: zone_exit Rift reason')) {
@@ -11,10 +16,39 @@ function recordMap(farm, line, time) {
       farm.end = at;
       farm.open = null;
       farm.recent = [];
+      farm.coop = {};
     }
     return;
   }
-  if (farm.open == null || !line.includes('pickup_gold')) return;
+  if (farm.open == null) return;
+  const offer = /COOP: my drop (?:4 (\d+)|8 ([a-z0-9_]+):(\d+)) from the host/.exec(line);
+  if (offer) {
+    const coin = offer[2] || 'gold';
+    if (Object.hasOwn(Object.prototype, coin)) return;
+    const round = (farm.coop ||= {});
+    const entry = (round[coin] ||= { offered: 0, picked: 0 });
+    entry.offered += Number(offer[1] || offer[3]);
+    return;
+  }
+  const wallet = /Pouch\d+: ([a-z0-9_]+) (\d+) -> (\d+) \(([+-]\d+)\)/.exec(line);
+  if (wallet) {
+    const [, coin, before, after, change] = wallet;
+    const entry = farm.coop?.[coin];
+    if (!entry || !Object.hasOwn(farm.coop, coin)) return;
+    delete farm.coop[coin];
+    const delta = Number(change);
+    const at = time(line);
+    if (
+      at !== null &&
+      Number(after) - Number(before) === delta &&
+      delta <= entry.offered &&
+      delta > entry.picked
+    ) {
+      credit(farm, at, coin, delta - entry.picked);
+    }
+    return;
+  }
+  if (!line.includes('pickup_gold')) return;
   const grab = /UXQ r\d+: Dragonling grabs (?:(\w+):)?(\d+) gold - pickup_gold/.exec(line);
   const walk = /UXQ r\d+: gold (\d+) walked over at .*pickup_gold/.exec(line);
   if (!grab && !walk) return;
@@ -31,9 +65,10 @@ function recordMap(farm, line, time) {
     }
     farm.recent.push({ at, amount, pet: Boolean(grab) });
   }
-  (farm.coins[coin] ||= { gain: 0, spent: 0 }).gain += amount;
-  const bucket = (farm.minutes[Math.floor(at / 60000)] ||= {});
-  bucket[coin] = (bucket[coin] || 0) + amount;
+  const round = (farm.coop ||= {});
+  const entry = (round[coin] ||= { offered: 0, picked: 0 });
+  entry.picked += amount;
+  credit(farm, at, coin, amount);
 }
 function newMap() {
   return { coins: {}, minutes: {}, duration: 0 };
