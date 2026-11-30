@@ -22,6 +22,21 @@ def main():
     service.market = (None, [], False)
     service.emit = lambda kind, **fields: payload.update(fields)
     service.item("", "", "", "", [], [], "trade")
+    skeleton = pricecheck.label("", "idol_grand_skeleton_plus")
+    service.item(
+        "", "", "Magic", "Idol", ["+1 to maximum Skeleton Warriors T1"], [], "trade"
+    )
+    assert "idol_grand_skeleton_plus" in payload["mods"][skeleton]
+    for lines in (
+        ["+1 to maximum Skeleton Warriors T1"],
+        ["+1 to maximum", "Skeleton Warriors T1", "+13% to Poison Resistance T2"],
+    ):
+        marks = {}
+        assert pricecheck.detected_rolls(lines, [skeleton], marks) == {skeleton: ["1"]}
+        assert marks[skeleton][0] == "T1"
+    assert not pricecheck.detected_rolls(
+        ["+1 to maximum Skeleton Mages T1"], [skeleton]
+    )
     for key in keys:
         label = pricecheck.label("", key)
         assert key in payload["mods"][label], key
@@ -47,6 +62,11 @@ def main():
         for label in pricecheck.local_defence_labels(family):
             assert label in pricecheck.riven_templates(), label
     fixture = Path(__file__).parent / "fixtures" / "wyrm-fang.png"
+    compact = fixture.with_name("skeleton-warriors-compact.png").resolve()
+    with Image.open(compact) as image:
+        service.scan(compact, image, (45, 65))
+    assert payload["rolls"][skeleton] == ["1"], payload["rolls"]
+    assert payload["tiers"][skeleton][0] == "T1"
     with Image.open(fixture) as image:
         service.scan(fixture, image, (image.width - 1, image.height // 2))
     physical = "X% increased Physical Damage"

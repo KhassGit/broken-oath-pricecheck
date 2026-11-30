@@ -6,7 +6,7 @@ Check an item's price, search active SC Trade listings and explore ladder builds
 
 ## Quick start
 
-1. Run the installer and open Broken Oath. Item recognition requires English game tooltips and the English Windows OCR language pack.
+1. Run the installer and open Broken Oath. Item recognition requires English game tooltips and the English Windows OCR language pack. Compact idol tooltips can be matched to the full market modifier, including the [maximum Skeleton Warriors prefix](docs/idol-skeleton-check.png).
 2. Hover an item and press **Ctrl+D** to see asking prices. Select a modifier to narrow the listings immediately.
 3. Press **Ctrl+Shift+F** to start a fresh search or **Ctrl+Shift+D** to reopen the overlay. **Esc** hides the compact price check. Change the shortcuts and interface language in **Settings**.
 

@@ -741,6 +741,9 @@ def detected_rolls(lines, available, tiers=None):
                 pattern += r"(?!\s+to\s+attacks\b)"
         if name.startswith("+X Afterimages on Melee Attacks"):
             pattern = r"\b" + numbers + r"\s+afterimages?\s+on\s+melee\s+attacks\b"
+        # The compact idol tooltip omits the skill explanation and minion cap.
+        if name.startswith("+X to maximum Skeleton Warriors ("):
+            pattern = r"\b" + numbers + r"\s+to\s+maximum\s+skeleton\s+warriors\b"
         matched = re.search(pattern, text)
         if matched:
             if tiers is not None:
