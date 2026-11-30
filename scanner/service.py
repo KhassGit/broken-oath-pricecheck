@@ -15,6 +15,7 @@ from PIL import ImageGrab
 import pricecheck as p
 from currency_quotes import exchange_rates, silver_price
 from comparison_cards import hovered_item_lines
+from zoom_ocr import enlarged_tooltip_lines
 from catalog import (
     render_mod,
     search_template,
@@ -447,8 +448,12 @@ def capture():
 
 
 def scan(path, image, cursor):
-    lines = hovered_item_lines(p.recognize(path))
+    first_rows = p.recognize(path)
+    lines = hovered_item_lines(first_rows)
     choices = p.candidates(lines, cursor)
+    if not choices and image is not None:
+        lines = enlarged_tooltip_lines(image, first_rows, p.recognize)
+        choices = p.candidates(lines, cursor)
     if not choices:
         emit(
             "unreadable",

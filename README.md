@@ -6,7 +6,7 @@ Check an item's price, search active SC Trade listings and explore ladder builds
 
 ## Quick start
 
-1. Run the installer and open Broken Oath. Item recognition requires English game tooltips and the English Windows OCR language pack. Compact idol tooltips can be matched to the full market modifier, including the [maximum Skeleton Warriors prefix](docs/idol-skeleton-check.png). For unique equipment, an exact base can confirm a title with a one-character OCR error, or an exact title can confirm a damaged base. [Packaged example](docs/stormglass-check.png). Price check also reads the centered headers on [unique Dwarven Runes](docs/grave-rot-check.png).
+1. Run the installer and open Broken Oath. Item recognition requires English game tooltips and the English Windows OCR language pack. If the first read cannot identify the item, Ctrl+D automatically retries the same capture at up to 2× magnification. [Reduced-size rune replay](docs/zoom-retry.png). Compact idol tooltips can be matched to the full market modifier, including the [maximum Skeleton Warriors prefix](docs/idol-skeleton-check.png). For unique equipment, an exact base can confirm a title with a one-character OCR error, or an exact title can confirm a damaged base. [Packaged example](docs/stormglass-check.png). Price check also reads the centered headers on [unique Dwarven Runes](docs/grave-rot-check.png).
 2. Hover an item and press **Ctrl+D** to see asking prices. Select a modifier to narrow the listings immediately.
 3. Press **Ctrl+Shift+F** to start a fresh search or **Ctrl+Shift+D** to reopen the overlay. **Esc** hides the compact price check. Change the shortcuts and interface language in **Settings**.
 

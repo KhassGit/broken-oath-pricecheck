@@ -146,6 +146,56 @@ class UniqueOcrReplay(unittest.TestCase):
                 )
             )
 
+    def test_zoom_retry_with_unreadable_name_and_base(self):
+        from PIL import Image
+
+        read = service.p.recognize
+        for filename, base in (
+            ("ash-hold.png", "voidweave"),
+            ("shade-thane.png", "idol_ancestor"),
+            ("grave-rot.png", "dwarven_rune"),
+        ):
+            fixture = Path(__file__).parent / "fixtures" / filename
+            calls = []
+
+            def failed_first(path):
+                calls.append(path.name)
+                if len(calls) == 1:
+                    return [
+                        dict(text="Unreadab1e", x=10, y=16),
+                        dict(text="Maqic Unreadab1e", x=12, y=48),
+                    ]
+                return read(path)
+
+            with (
+                self.subTest(filename=filename),
+                Image.open(fixture) as img,
+                patch.object(service.p, "recognize", side_effect=failed_first),
+                patch.object(service, "emit") as emit,
+            ):
+                service.scan(fixture, img, (45, 65))
+                self.assertEqual(calls[1], "tooltip-zoom.png")
+                self.assertEqual(emit.call_args.args[0], "item")
+                if filename == "ash-hold.png":
+                    self.assertEqual(emit.call_args.kwargs["title"], "Ash Hold")
+                else:
+                    self.assertEqual(emit.call_args.kwargs["base"], base)
+
+    def test_equipped_column_stays_excluded_if_zoom_misses_marker(self):
+        from PIL import Image
+        from zoom_ocr import enlarged_tooltip_lines
+
+        original = [dict(x=50, y=20, text="CURRENTLY EQUIPPED")]
+        enlarged = [
+            dict(x=[100], y=[90], text="Dreadcrown"),
+            dict(x=100, y=140, text="Unique Runed Circlet"),
+            dict(x=900, y=90, text="Ash Hold"),
+        ]
+        rows = enlarged_tooltip_lines(
+            Image.new("RGB", (640, 300)), original, lambda path: enlarged
+        )
+        self.assertEqual(rows, [dict(x=450, y=45, text="Ash Hold")])
+
     def test_title_and_base_recovery(self):
         from PIL import Image
         from pathlib import Path
