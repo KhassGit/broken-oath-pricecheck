@@ -49,7 +49,9 @@ else {
     }
   });
   app.whenReady().then(() => {
-    require('./personal/tracker.cjs').startTracker(windowArea, testMode).catch(console.error);
+    require('./personal/tracker.cjs')
+      .startTracker(windowArea, testMode, () => latestCatalog)
+      .catch(console.error);
     const overlayHeight = (area) => Math.max(360, Math.min(1160, area.height - 16));
     const area = windowArea();
     let monitorHeight = area.height;

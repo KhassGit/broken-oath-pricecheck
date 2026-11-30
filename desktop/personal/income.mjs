@@ -1,0 +1,51 @@
+// Market rates are Gloomsilver per unit. A gold ask is gold per unit instead.
+export function rivenRate(coin, book) {
+  if (coin === 'rivenstone') return 1;
+  const riven = book.rivenstone?.rate;
+  if (coin === 'gold' && book.rivenstone?.goldAsk > 0) return 1 / book.rivenstone.goldAsk;
+  if (!(riven > 0)) return null;
+  let silver = coin === 'gloomsilver' ? 1 : book[coin]?.rate;
+  if (coin === 'gold' && !(silver > 0) && book.gloomsilver?.goldAsk > 0)
+    silver = 1 / book.gloomsilver.goldAsk;
+  return silver > 0 ? silver / riven : null;
+}
+export function income(sessions, book) {
+  let total = 0,
+    priced = false,
+    duration = 0;
+  const missing = new Set(),
+    byTime = new Map();
+  const complete =
+    sessions.length > 0 &&
+    sessions.every((s) => s.complete && Number.isFinite(s.start) && Number.isFinite(s.end));
+  for (const s of sessions) {
+    for (const [id, coin] of Object.entries(s.coins)) {
+      if (!coin.gain) continue;
+      const rate = rivenRate(id, book);
+      if (rate === null) missing.add(id);
+      else {
+        total += coin.gain * rate;
+        priced = true;
+      }
+    }
+    if (!complete) continue;
+    duration += Math.max(0, s.end - s.start);
+    byTime.set(s.start, byTime.get(s.start) || 0);
+    for (const [minute, coins] of Object.entries(s.minutes || {})) {
+      const at = Math.min(s.end, (Number(minute) + 1) * 60000);
+      let value = byTime.get(at) || 0;
+      for (const [id, gain] of Object.entries(coins)) value += gain * (rivenRate(id, book) ?? 0);
+      byTime.set(at, value);
+    }
+    byTime.set(s.end, byTime.get(s.end) || 0);
+  }
+  let cumulative = 0;
+  return {
+    total: priced ? total : null,
+    perHour: priced && duration > 0 ? (total * 3600000) / duration : null,
+    missing: [...missing],
+    points: priced
+      ? [...byTime].sort((a, b) => a[0] - b[0]).map(([t, v]) => [t / 86400000, (cumulative += v)])
+      : [],
+  };
+}

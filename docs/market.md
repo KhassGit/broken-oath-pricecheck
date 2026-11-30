@@ -29,3 +29,5 @@ Choose **Market → Uniques** and enter `Cold` in **Modifier text**. The filter 
 Hover a unique to see its item art, rolls, rarity flags and relative drop weight. Known Guardian and chase sources include their recorded requirements. A weight is relative within a loot pool. The card uses the available window height and scrolls for longer items.
 
 **Gold per unit** shows the lowest direct gold asking price per unit in the snapshot. A dash means no direct gold listing was observed.
+
+Personal stats and the HUD value positive pouch receipts in Rivenstones using the latest available Market quotes. The hourly figure divides priced receipts by elapsed game-log time within the selected sessions. The curve accumulates receipts in one-minute buckets and is repriced at the same rates as the total. Unquoted currencies are listed separately. Older sessions keep their balances; their timeline is reconstructed when the original game log is still available.

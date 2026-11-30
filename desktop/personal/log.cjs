@@ -2,7 +2,13 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 
-function record(session, line) {
+function logTime(line) {
+  const match = /^\[(\d{4})\.(\d{2})\.(\d{2})-(\d{2})\.(\d{2})\.(\d{2}):(\d{3})\]/.exec(line);
+  return match
+    ? Date.UTC(+match[1], +match[2] - 1, +match[3], +match[4], +match[5], +match[6], +match[7])
+    : null;
+}
+function record(session, line, historyOnly = false) {
   const match =
     /^\[([\d.]+)-[\d.:]+\].*?LogBrokenOath: Display: Pouch\d+: ([a-z0-9_]+) (\d+) -> (\d+) \(([+-]\d+)\)/.exec(
       line,
@@ -15,6 +21,12 @@ function record(session, line) {
     ['constructor', 'prototype', '__proto__'].includes(match[2])
   )
     return;
+  const at = logTime(line);
+  if (at !== null && delta > 0) {
+    const bucket = ((session.minutes ||= {})[Math.floor(at / 60000)] ||= {});
+    bucket[match[2]] = (bucket[match[2]] || 0) + delta;
+  }
+  if (historyOnly) return;
   const entry = (session.coins[match[2]] ||= { gain: 0, spent: 0 });
   if (delta > 0) entry.gain += delta;
   else entry.spent -= delta;
@@ -29,13 +41,23 @@ async function ingest(file, state) {
     await fh.read(prefix, 0, 512, 0);
     const id = createHash('sha256').update(prefix).digest('hex');
     const session = (state.sessions[id] ||= { offset: 0, date: '', coins: {} });
-    if (size <= session.offset) return false;
-    const buffer = Buffer.alloc(Math.min(size - session.offset, 1024 * 1024));
-    const { bytesRead } = await fh.read(buffer, 0, buffer.length, session.offset);
+    // Rebuild time buckets from retained logs without crediting old balances twice.
+    const cursor = session.timelineOffset ?? 0;
+    const historyOnly = cursor < session.offset;
+    const limit = historyOnly ? Math.min(size, session.offset) : size;
+    if (limit <= cursor) return false;
+    const buffer = Buffer.alloc(Math.min(limit - cursor, 1024 * 1024));
+    const { bytesRead } = await fh.read(buffer, 0, buffer.length, cursor);
     const end = buffer.subarray(0, bytesRead).lastIndexOf(10) + 1;
     if (!end) return false;
-    for (const line of buffer.toString('utf8', 0, end).split('\n')) record(session, line);
-    session.offset += end;
+    const lines = buffer.toString('utf8', 0, end).split('\n');
+    const first = lines.find((line) => logTime(line) !== null);
+    const last = lines.findLast((line) => logTime(line) !== null);
+    if (first) session.start = Math.min(session.start ?? Infinity, logTime(first));
+    if (last) session.end = Math.max(session.end ?? 0, logTime(last));
+    for (const line of lines) record(session, line, historyOnly);
+    session.timelineOffset = cursor + end;
+    if (!historyOnly) session.offset = session.timelineOffset;
     return true;
   } finally {
     await fh.close();

@@ -25,3 +25,53 @@ test('rotated and partially written game logs count wallet changes once across r
     await rm(dir, { recursive: true, force: true });
   }
 });
+import { income, rivenRate } from '../personal/income.mjs';
+
+test('income uses current cross-rates, positive receipts and actual log duration', () => {
+  const s = {
+    start: 0,
+    end: 1800000,
+    complete: true,
+    coins: { ember: { gain: 100, spent: 80 }, rivenstone: { gain: 1 }, gold: { gain: 900 } },
+    minutes: { 1: { ember: 100 }, 3: { rivenstone: 1, gold: 900 } },
+  };
+  const value = income([s], { ember: { rate: 2 }, rivenstone: { rate: 100 } });
+  assert.equal(value.total, 3);
+  assert.equal(value.perHour, 6);
+  assert.deepEqual(value.missing, ['gold']);
+  assert.equal(value.points.at(-1)[1], 3);
+  assert.equal(rivenRate('gold', { rivenstone: { goldAsk: 5000000 } }), 1 / 5000000);
+  assert.equal(income([{ ...s, complete: false }], { rivenstone: { rate: 100 } }).perHour, null);
+  assert.equal(rivenRate('ember', {}), null);
+});
+
+test('legacy saved totals are retained while reconstructing minute history', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'oath-income-'));
+  try {
+    const f = path.join(dir, 'game.log'),
+      state = { sessions: {} };
+    await writeFile(
+      f,
+      'x'.repeat(512) +
+        '\n[2026.12.01-02.00.00:000]LogBrokenOath: Display: Pouch79: ember 2 -> 5 (+3)\n',
+    );
+    await log.ingest(f, state);
+    const s = Object.values(state.sessions)[0];
+    delete s.minutes;
+    delete s.timelineOffset;
+    await appendFile(
+      f,
+      '[2026.12.01-02.30.00:000]LogBrokenOath: Display: Pouch79: ember 5 -> 10 (+5)\n',
+    );
+    await log.ingest(f, state);
+    await log.ingest(f, state);
+    assert.equal(s.coins.ember.gain, 8);
+    assert.deepEqual(
+      Object.values(s.minutes).map((v) => v.ember),
+      [3, 5],
+    );
+    assert.equal(s.end - s.start, 1800000);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

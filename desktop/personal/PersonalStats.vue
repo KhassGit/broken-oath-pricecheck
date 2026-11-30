@@ -1,11 +1,12 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { coinIcon, coinName, currencyList } from '../marketArt';
+import IncomeChart from './IncomeChart.vue';
 import { locale } from '../locale';
 const tr = (en, ru) => (locale.value === 'ru' ? ru : en);
 const hud = location.search.includes('hud=1'),
   data = ref(),
-  scope = ref('all'),
+  scope = ref('current'),
   error = ref(false);
 let timer;
 async function refresh() {
@@ -27,11 +28,16 @@ async function change(key, value) {
   await window.oath.setHud(JSON.parse(JSON.stringify({ ...settings.value, [key]: value })));
   await refresh();
 }
+const sessions = computed(() =>
+  (data.value?.sessions || []).filter((s) =>
+    hud || scope.value === 'current'
+      ? s.id === data.value.current
+      : scope.value === 'all' || scope.value === s.id,
+  ),
+);
 const totals = computed(() => {
   const out = {};
-  for (const session of data.value?.sessions || []) {
-    if ((hud || scope.value === 'current') && session.id !== data.value.current) continue;
-    if (!hud && !['all', 'current'].includes(scope.value) && session.id !== scope.value) continue;
+  for (const session of sessions.value) {
     for (const [id, c] of Object.entries(session.coins)) {
       const r = (out[id] ||= { gain: 0, spent: 0 });
       r.gain += c.gain;
@@ -49,6 +55,7 @@ const fmt = (n) => n.toLocaleString(locale.value);
     :style="{ fontSize: 13 * settings.scale + 'px' }"
   >
     <b>{{ tr('Session gains', 'Доход за сессию') }}</b>
+    <IncomeChart compact :sessions="sessions" :book="data.exchange || {}" />
     <div v-for="id in settings.coins" :key="id">
       <span><img v-if="coinIcon(id)" :src="coinIcon(id)" />{{ coinName(id) }}</span
       ><strong>{{ fmt(totals[id]?.gain || 0) }}</strong>
@@ -68,6 +75,7 @@ const fmt = (n) => n.toLocaleString(locale.value);
           </option>
         </select></label
       >
+      <IncomeChart :sessions="sessions" :book="data.exchange || {}" :quote-date="data.quoteDate" />
       <table>
         <thead>
           <tr>

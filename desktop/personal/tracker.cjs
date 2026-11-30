@@ -10,7 +10,7 @@ const defaults = {
   display: 0,
   coins: ['gold', 'rivenstone', 'gloomsilver'],
 };
-async function startTracker(area, preview = false) {
+async function startTracker(area, preview = false, market = () => null) {
   const dir = path.join(process.env.LOCALAPPDATA, 'BrokenOath', 'Saved', 'Logs');
   const file = path.join(app.getPath('userData'), 'personal-stats-v1.json');
   let state;
@@ -39,7 +39,17 @@ async function startTracker(area, preview = false) {
     return {
       sessions: Object.entries(state.sessions)
         .filter(([, s]) => s.date)
-        .map(([id, s]) => ({ id, date: s.date, coins: s.coins })),
+        .map(([id, s]) => ({
+          id,
+          date: s.date,
+          coins: s.coins,
+          start: s.start,
+          end: s.end,
+          minutes: s.minutes,
+          complete: s.timelineOffset === s.offset,
+        })),
+      exchange: market()?.exchange || {},
+      quoteDate: market()?.date,
       settings: state.settings,
       status,
       current: state.current,
@@ -79,7 +89,7 @@ async function startTracker(area, preview = false) {
     }
     const rect = screen.getAllDisplays().find((d) => d.id === s.display)?.workArea || area();
     const width = Math.round(218 * s.scale),
-      height = Math.round((32 + 22 * s.coins.length) * s.scale);
+      height = Math.round((108 + 22 * s.coins.length) * s.scale);
     hud.setBounds({
       width,
       height,
