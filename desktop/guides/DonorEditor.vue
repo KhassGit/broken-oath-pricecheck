@@ -1,26 +1,40 @@
 <script setup>
 import { computed, ref } from 'vue';
 import SearchChoice from '../SearchChoice.vue';
-import mods from './helmetDonor.json';
+
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
 const msg = (s) => translate(s, locale.value);
 const rows = defineModel({ type: Array, required: true });
-defineProps({ locked: Boolean });
+const props = defineProps({
+  locked: Boolean,
+  mods: Array,
+  title: String,
+  limit: { type: Number, default: 6 },
+  sideLimit: { type: Number, default: 3 },
+});
 const selection = ref('');
 const options = computed(() =>
-  mods
+  props.mods
     .filter(
       (m) =>
+        rows.value.length < props.limit &&
         !rows.value.some((r) => r.group === m.group) &&
-        rows.value.filter((r) => r.side === m.side).length < 3,
+        rows.value.filter((r) => r.side === m.side).length < props.sideLimit,
     )
     .map((m) => ({ value: m.id, label: m.label, detail: m.side })),
 );
 function add(id) {
-  const m = mods.find((m) => m.id === id);
+  const m = props.mods.find((m) => m.id === id);
   if (!m || !options.value.some((o) => o.value === id)) return;
-  rows.value.push({ ...m, tier: 1, roll: m.tiers[1][1] });
+  rows.value.push({
+    ...m,
+    tier: Number(Object.keys(m.tiers).find((k) => Number(k) > 0) ?? 0),
+    roll:
+      Object.values(m.tiers).find((_, i) => Number(Object.keys(m.tiers)[i]) > 0)?.[1] ??
+      Object.values(m.tiers)[0][1],
+    roll2: Object.values(m.tiers).find((_, i) => Number(Object.keys(m.tiers)[i]) > 0)?.[3] ?? 0,
+  });
 }
 function fill() {
   while (options.value.length && rows.value.length < 6)
@@ -29,7 +43,7 @@ function fill() {
 </script>
 <template>
   <fieldset :disabled="locked" class="donor">
-    <legend>{{ msg('Rare donor|Редкий донор|稀有供体|희귀 재료') }} · Runed Circlet</legend>
+    <legend>{{ title }}</legend>
     <div class="controls">
       <SearchChoice
         :model-value="selection"
@@ -42,14 +56,18 @@ function fill() {
     </div>
     <div v-for="(row, i) in rows" :key="row.id" class="affix">
       <span
-        >{{ row.label.replace('X', row.roll) }} <small>{{ row.side }}</small></span
+        >{{ row.label.replace('X', row.roll).replace('Y', row.roll2) }}
+        <small>{{ row.side }}</small></span
       ><select
         v-model.number="row.tier"
         aria-label="Tier"
-        @change="row.roll = row.tiers[row.tier][1]"
+        @change="
+          row.roll = row.tiers[row.tier][1];
+          row.roll2 = row.tiers[row.tier][3];
+        "
       >
         <option v-for="(range, tier) in row.tiers" :key="tier" :value="Number(tier)">
-          T{{ tier }} [{{ range.join('–') }}]
+          T{{ tier }} [{{ range.slice(0, 2).join('–') }}]
         </option></select
       ><input
         v-model.number="row.roll"
@@ -61,6 +79,19 @@ function fill() {
           row.roll = Math.min(
             row.tiers[row.tier][1],
             Math.max(row.tiers[row.tier][0], Number(row.roll)),
+          )
+        "
+      /><input
+        v-if="row.label.includes('Y')"
+        v-model.number="row.roll2"
+        aria-label="Second roll"
+        type="number"
+        :min="row.tiers[row.tier][2]"
+        :max="row.tiers[row.tier][3]"
+        @change="
+          row.roll2 = Math.max(
+            row.tiers[row.tier][2],
+            Math.min(row.tiers[row.tier][3], Number(row.roll2)),
           )
         "
       /><button aria-label="Remove modifier" @click="rows.splice(i, 1)">×</button>

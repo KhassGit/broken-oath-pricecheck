@@ -251,6 +251,8 @@ def equipment_candidates(lines, cursor, titles, base_names):
                         "currently equipped",
                         "requires level",
                         "forge potential",
+                        "red shards",
+                        "market",
                     )
                 )
             ):
@@ -459,6 +461,8 @@ def item_lines(lines, index, image=None, base="", body_left=None, warnings=None)
                     "if equipped",
                     "requires level",
                     "forge potential",
+                    "red shards",
+                    "market",
                     "alt compare",
                     "right click set it",
                     "hold alt for details",
@@ -486,6 +490,7 @@ def item_lines(lines, index, image=None, base="", body_left=None, warnings=None)
             continue
         text = re.sub(r"\bofyour\b", "of your", s["text"], flags=re.I)
         text = re.sub(r"\bT[IlL](?=\s*\[)", "T1", text)
+        text = re.sub(r"\bi\s+ncreased\b", "increased", text, flags=re.I)
         annotation = re.match(r"^(?:T|1)([0-9OIl])\s*\[", text, re.I)
         if annotation and annotation[1].upper() in ("0", "O") and image is not None:
             # A roll can wrap above its tier. Keep a complete first pass and

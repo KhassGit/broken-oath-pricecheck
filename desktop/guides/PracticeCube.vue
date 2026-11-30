@@ -1,214 +1,387 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
+import SearchChoice from '../SearchChoice.vue';
+import DonorEditor from './DonorEditor.vue';
+import data from './cubeItems.json';
+import { itemIcon } from '../marketArt.js';
+import { practices } from './practice.mjs';
+import { fits, poolsFor, simulateCraft } from './cubeCraft.mjs';
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
-import { labels, practices, evaluatePractice, practiceOutput } from './practice.mjs';
-import DonorEditor from './DonorEditor.vue';
 const props = defineProps({ guide: Object });
+const recipe = props.guide.recipe,
+  groups = practices[recipe];
 const msg = (s) => translate(s, locale.value);
-const slots = practices[props.guide.recipe].flatMap((g) =>
-  Array.from({ length: g.count }, () => g),
+const isIdol = props.guide.category === 'idols',
+  red = props.guide.category === 'uniques',
+  materialOnly = props.guide.category === 'materials';
+const vow = recipe === 'Vowbinding: a Vow',
+  mark = recipe === 'Vowbinding: the Mark',
+  binding = recipe === 'Idol Binding';
+const hasDonor = vow || binding,
+  hasRows = !materialOnly && !red && recipe !== 'Family Imbuing';
+const bases = new Map(data.bases.map((b) => [b.id, b]));
+const options = (a) => a.map((x) => ({ value: x.id ?? x.name, label: x.name }));
+const compatibleMark = (a, b) =>
+  a.tags.includes('CoreTouched') &&
+  a.kind === b.kind &&
+  a.slot === b.slot &&
+  (!['Helm', 'Chest', 'Gloves', 'Boots'].includes(b.slot) ||
+    ['Armour', 'Evasion', 'EnergyShield'].every((t) => a.tags.includes(t) === b.tags.includes(t)));
+const redOptions = red
+  ? data.uniques.filter((u) => {
+      const b = bases.get(u.base);
+      return (
+        b &&
+        (mark
+          ? data.bases.some((a) => compatibleMark(a, b))
+          : recipe === 'Red Reawakening'
+            ? u.lines.some((l) => l.lo !== l.hi)
+            : data.mods.some((m) => fits(m, b)))
+      );
+    })
+  : [];
+const allowed = data.bases.filter((b) =>
+  isIdol
+    ? b.slot === 'Idol'
+    : !['Idol', 'DwarvenRune'].includes(b.slot) &&
+      (recipe !== 'Socket Boring' ||
+        b.tags.some((t) => ['Weapon', 'Chest', 'Helm', 'Shield'].includes(t))),
 );
-const items = ref(slots.map(() => '')),
-  active = ref(0),
-  applied = ref(false),
+const selected = ref(
+  red ? (redOptions.find((u) => u.name === 'Dreadcrown') ?? redOptions[0])?.id : allowed[0]?.id,
+);
+const unique = computed(() => redOptions.find((u) => u.id === selected.value));
+const base = computed(() => bases.get(unique.value?.base ?? selected.value));
+const vowNumber = ref(1);
+const level = ref(84),
   rows = ref([]),
-  history = ref([]);
-const count = computed(() => items.value.filter(Boolean).length);
-const vow = props.guide.recipe === 'Vowbinding: a Vow';
-const candidates = computed(() => {
-  const eligible = rows.value.filter((r) => r.eligible);
-  return eligible.filter((r) => r.tier === Math.min(...eligible.map((m) => m.tier)));
-});
-const state = computed(() =>
-  evaluatePractice(
-    props.guide.recipe,
-    items.value
-      .map((x) => x || null)
-      .filter((_, i) => i < (items.value.indexOf('') < 0 ? slots.length : items.value.indexOf(''))),
+  donors = ref([]),
+  values = ref([]),
+  result = ref(null),
+  odds = ref(''),
+  target = ref(''),
+  donorId = ref(''),
+  markId = ref('');
+const donorBases = computed(() =>
+  data.bases.filter(
+    (b) => b.slot === base.value.slot && (!isIdol || b.tags.join() === base.value.tags.join()),
   ),
 );
-const product = computed(() => practiceOutput(props.guide.recipe, items.value));
-const ready = computed(() => state.value === 'ready' && (!vow || candidates.value.length > 0));
-function choose(id) {
-  history.value.push([...items.value]);
-  items.value[active.value] = id;
-  const empty = items.value.indexOf('');
-  if (empty >= 0) active.value = empty;
+const marks = computed(() => data.bases.filter((b) => compatibleMark(b, base.value)));
+function catalogue(b) {
+  if (!b) return [];
+  return data.mods
+    .filter((m) => fits(m, b))
+    .map((m) => ({
+      ...m,
+      tiers: Object.fromEntries(Object.entries(m.tiers).filter(([, t]) => t[4] <= level.value)),
+    }))
+    .filter((m) => Object.keys(m.tiers).length);
 }
-function undo() {
-  if (applied.value) applied.value = false;
-  else if (history.value.length) items.value = history.value.pop();
+const mods = computed(() => catalogue(base.value)),
+  donorMods = computed(() => catalogue(bases.get(donorId.value))),
+  pools = computed(() => poolsFor(mods.value));
+watch(
+  [selected, level],
+  () => {
+    rows.value = [];
+    donors.value = [];
+    values.value = unique.value?.lines.map((l) => l.hi) ?? [];
+    donorId.value = base.value?.id;
+    markId.value = mark ? marks.value[0]?.id : '';
+    target.value = '';
+  },
+  { immediate: true },
+);
+watch(donorId, () => (donors.value = []));
+const grades = ['rough', 'cut', 'faceted', 'radiant'],
+  ranks = ['rI', 'rII', 'rIII', 'rIV', 'rV'];
+const materials = groups
+  .filter((g) => g.choices.some((c) => grades.includes(c) || ranks.includes(c) || c === 'embers'))
+  .map((g) => {
+    const jewels = g.choices.some((c) => grades.includes(c)),
+      runes = g.choices.some((c) => ranks.includes(c));
+    const list = jewels
+      ? data.jewels.filter((j) => g.choices.includes(grades[j.tier - 1]))
+      : runes
+        ? data.runes.filter(
+            (r) => g.choices.includes(ranks[r.tier - 1]) || ((vow || mark) && r.tier > 5),
+          )
+        : [{ name: 'Core Ember' }];
+    return { list, count: g.count, jewels, runes };
+  });
+const ingredients = ref(materials.map((g) => g.list[0].name));
+watch(vowNumber, (n) => {
+  const i = materials.findIndex((g) => g.runes);
+  if (i >= 0)
+    ingredients.value[i] = materials[i].list.find((x) => x.tier >= (n === 2 ? 6 : 5)).name;
+});
+const inputs = computed(() =>
+  materials.map((g, i) => g.list.find((x) => x.name === ingredients.value[i])),
+);
+const jewel = computed(() => inputs.value.find((x) => x.family));
+const material = computed(() => inputs.value[0]);
+const product = computed(
+  () =>
+    data.jewels.find((j) => j.family === jewel.value?.family && j.tier === jewel.value.tier + 1)
+      ?.name,
+);
+const magic = ref(true);
+const magicInput = computed(
+  () =>
+    ['Restring', 'Family Infusing', 'Awakening'].includes(recipe) ||
+    (['Idol Binding', 'Idol Tempering', 'Socket Boring'].includes(recipe) && magic.value),
+);
+const limit = computed(() =>
+  recipe === 'Family Infusing' ? 1 : magicInput.value ? 2 : recipe === 'Idol Filling' ? 5 : 6,
+);
+const ctx = computed(() => ({
+  recipe,
+  vowNumber: vowNumber.value,
+  mods: mods.value,
+  pools: pools.value,
+  rows: rows.value,
+  donors: donors.value,
+  level: level.value,
+  family: jewel.value?.family,
+  unique: unique.value,
+  uniqueLines: unique.value?.lines.map((l, i) => ({
+    id: String(i),
+    text: l.label.replace(/\bX\b/g, values.value[i]),
+  })),
+  marked: bases.get(markId.value),
+  material: material.value,
+  product: product.value,
+  jewels: data.jewels,
+}));
+const ready = computed(
+  () =>
+    (!hasDonor || donors.value.length) &&
+    (!hasRows || rows.value.length) &&
+    (!mark || markId.value),
+);
+const targetOptions = computed(() =>
+  mark
+    ? [{ value: 'mark', label: bases.get(markId.value)?.name || 'Mark' }]
+    : recipe === 'Socket Boring'
+      ? [
+          { value: 'socket', label: '+1 socket' },
+          ...mods.value.map((m) => ({ value: m.id, label: m.label })),
+        ]
+      : recipe === 'Rune Pressing'
+        ? options(data.jewels.filter((j) => j.tier === material.value.tier + 1))
+        : recipe === 'Jewel Polishing'
+          ? [{ value: product.value, label: product.value }]
+          : recipe === 'Red Reawakening'
+            ? unique.value.lines.map((l, i) => ({ value: String(i), label: l.label }))
+            : mods.value.map((m) => ({ value: m.id, label: m.label })),
+);
+const targetRoll = ref(null);
+watch(
+  [ctx, target, targetRoll, magic],
+  () => {
+    odds.value = '';
+    result.value = null;
+  },
+  { deep: true },
+);
+function trial() {
+  result.value = simulateCraft(ctx.value);
 }
-function reset() {
-  applied.value = false;
-  items.value = slots.map(() => '');
-  rows.value = [];
-  history.value = [];
-  active.value = 0;
-}
-function icon(id) {
-  if (['rough', 'cut', 'faceted', 'radiant'].includes(id)) return './ladder-art/gem.webp';
-  if (id === 'embers') return './currency/core_ember.png';
-  const art = {
-    unique: 'p_u_dreadcrown',
-    marked: 'i_arm_brigandine_e5_helm',
-    magicIdol: 'i_idol_pebble',
-    oneLine: 'i_idol_pebble',
-    rareIdol: 'i_idol_pebble',
-    donorIdol: 'i_idol_pebble',
-    rI: 'i_rune_as_r64',
-    rII: 'i_rune_nyd_r64',
-    rIII: 'i_rune_madr_r64',
-    rIV: 'i_rune_othala_r64',
-    rV: 'i_rune_gebo_r64',
-  };
-  return './market-art/' + (art[id] || 'i_arm_brigandine_3_helm') + '.webp';
+function measure() {
+  let successes = 0;
+  const n = 1000;
+  for (let i = 0; i < n; i++) {
+    const r = simulateCraft(ctx.value);
+    if (r.error === 'tie') {
+      odds.value = msg('Tie-break unknown|Правило выбора при равном тире неизвестно');
+      return;
+    }
+    if (
+      !r.error &&
+      ((mark && target.value === 'mark') ||
+        (recipe === 'Socket Boring' && target.value === 'socket'))
+    ) {
+      successes++;
+      continue;
+    }
+    if (
+      !r.error &&
+      r.lines.some(
+        (l) =>
+          l.id === target.value &&
+          (targetRoll.value == null ||
+            targetRoll.value === '' ||
+            Number(l.text.match(/[-+]?\d+(?:\.\d+)?/)?.[0]) >= targetRoll.value),
+      )
+    )
+      successes++;
+  }
+  odds.value = successes + ' / ' + n + ' · ≈ ' + ((successes / n) * 100).toFixed(1) + '%';
 }
 </script>
 <template>
   <section class="practice">
     <header>
-      <strong>{{ msg('Practice Cube|Тренировочный куб|练习魔方|연습 큐브') }}</strong><span
-        >{{ count }} / {{ slots.length }}</span
-      >
+      <img
+        :src="
+          (materialOnly ? '' : itemIcon(base.id, unique?.id)) ||
+          './market-art/' + guide.icon + '.webp'
+        "
+        alt=""
+        width="44"
+        height="44"
+      />
+      <strong>{{ guide.recipe }}</strong>
     </header>
-    <div class="sockets">
-      <button
-        v-for="(s, i) in slots"
-        :key="i"
-        :disabled="applied"
-        :aria-pressed="active === i"
-        @click="active = i"
+    <div class="setup">
+      <label v-if="!materialOnly"
+        >{{ msg('Item|Предмет')
+        }}<SearchChoice v-model="selected" :options="options(red ? redOptions : allowed)"
+      /></label>
+      <label v-if="!materialOnly"
+        >ilvl<input type="number" v-model.number="level" min="1" max="100"
+      /></label>
+      <label v-if="['Idol Tempering', 'Idol Binding', 'Socket Boring'].includes(recipe)"
+        >{{ msg('Rarity|Редкость')
+        }}<select v-model="magic" @change="rows = []">
+          <option :value="true">Magic</option>
+          <option :value="false">Rare</option>
+        </select></label
       >
-        <img :src="icon(items[i] || s.choices[0])" :class="{ ghost: !items[i] }" alt="" /><span>{{
-          msg(labels[items[i] || s.choices[0]])
-        }}</span
-        ><b>{{ items[i] ? '✓' : '+' }}</b>
-      </button>
+      <label v-if="vow"
+        >Vow<select v-model.number="vowNumber">
+          <option :value="1">1 · 100%</option>
+          <option :value="2">2 · 85%</option>
+        </select></label
+      >
+      <label v-if="hasDonor"
+        >{{ msg('Donor|Донор') }}<SearchChoice v-model="donorId" :options="options(donorBases)"
+      /></label>
+      <label v-if="mark"
+        >Core Touched<SearchChoice v-model="markId" :options="options(marks)"
+      /></label>
+      <label v-for="(g, i) in materials" :key="i"
+        >{{ vow && vowNumber === 2 && g.runes ? 3 : g.count }} ×
+        {{ g.jewels ? msg('Jewel|Самоцвет') : g.runes ? msg('Rune|Руна') : 'Core Ember'
+        }}<SearchChoice
+          v-model="ingredients[i]"
+          :options="
+            options(vow && vowNumber === 2 && g.runes ? g.list.filter((x) => x.tier >= 6) : g.list)
+          "
+      /></label>
     </div>
-    <div v-if="!applied" class="palette">
-      <button v-for="id in slots[active].choices" :key="id" @click="choose(id)">
-        <img :src="icon(id)" alt="" /> + {{ msg(labels[id]) }}
-      </button>
+    <div v-if="unique" class="unique">
+      <strong>{{ unique.name }}</strong><label v-for="(l, i) in unique.lines" :key="i"
+        >{{ l.label.replace('X', values[i]) }}
+        <input
+          v-if="l.lo !== l.hi"
+          type="number"
+          :min="l.lo"
+          :max="l.hi"
+          v-model.number="values[i]"
+          @change="values[i] = Math.min(l.hi, Math.max(l.lo, values[i]))"
+      /></label>
     </div>
-    <DonorEditor v-if="vow" v-model="rows" :locked="applied" />
-    <div class="preview" aria-live="polite">
-      <strong>{{
-        applied ? msg('Result|Результат|结果|결과') : msg('Preview|Предпросмотр|预览|미리보기')
-      }}</strong>
-      <template v-if="vow"
-        >Dreadcrown · {{ msg('First Vow|Первый Vow|首次誓约|첫 서약') }}
-        <div v-if="candidates.length > 1">
-          {{
-            msg(
-              'Equal-tier candidates. Check the chosen line in the game Cube.|Несколько модов одного тира. Проверь выбранную строку в игровом кубе.|同阶候选，请在游戏中核对。|동급 후보입니다. 게임에서 확인하세요.',
-            )
-          }}
-        </div>
-        <div v-for="r in candidates" :key="r.id">
-          T{{ r.tier }} · {{ r.label.replace('X', r.roll) }}
-        </div>
-        <div v-if="!candidates.length">
-          {{
-            msg(
-              'Add an eligible donor modifier.|Добавь подходящий мод донора.|添加可用供体词缀。|적합한 재료 옵션을 추가하세요.',
-            )
-          }}
-        </div></template
-      >
-      <template v-else-if="ready"
-        ><b v-if="product">{{ msg(labels[product]) }} · </b>{{ msg(guide.outcome) }}</template
-      >
-      <template v-else>{{
-        state === 'incompatible'
-          ? msg(
-              'Use identical ingredients in matching slots.|Положи одинаковые материалы в парные ячейки.|请使用相同材料。|같은 재료를 사용하세요.',
-            )
-          : msg(guide.ingredients)
-      }}</template>
+    <DonorEditor
+      v-if="hasRows"
+      v-model="rows"
+      :title="base.name"
+      :mods="mods"
+      :limit="limit"
+      :side-limit="magicInput ? 1 : 3"
+    />
+    <DonorEditor
+      v-if="hasDonor"
+      v-model="donors"
+      :title="msg('Donor|Донор') + ' · ' + bases.get(donorId)?.name"
+      :mods="donorMods"
+    />
+    <p>{{ msg(guide.outcome) }}</p>
+    <button :disabled="!ready" @click="trial">
+      {{ msg('Simulate craft|Симулировать крафт') }}
+    </button>
+    <div v-if="result" class="preview" aria-live="polite">
+      <strong>{{ unique?.name ?? (materialOnly ? guide.recipe : base.name) }}</strong>
+      <p v-if="result.error">
+        {{
+          result.error === 'tie'
+            ? msg('Equal-tier candidates|Кандидаты равного тира')
+            : msg('No eligible modifier|Нет подходящего мода')
+        }}
+        {{ result.candidates?.join(' / ') }}
+      </p>
+      <div v-for="(l, i) in result.lines" :key="i">
+        {{ l.rank != null ? 'T' + l.rank + ' · ' : '' }}{{ l.text }}
+      </div>
+      <b>{{ result.extra }}</b>
     </div>
-    <footer>
-      <button :disabled="!ready || applied" @click="applied = true">
-        {{ msg('Practice transmute|Пробная трансмутация|模拟转化|모의 변환') }}</button><button
-        :disabled="!history.length && !applied"
-        @click="undo"
-      >
-        {{ msg('Undo|Отменить шаг|撤销|실행 취소') }}</button
-      ><button @click="reset">{{ msg('Reset|Сбросить|重置|초기화') }}</button>
-    </footer>
+    <div class="setup">
+      <label
+        >{{ msg('Target for probability estimate|Цель для оценки шанса')
+        }}<SearchChoice
+          v-model="target"
+          :options="targetOptions"
+          :placeholder="msg('Choose result|Выбери результат')"
+      /></label>
+      <label v-if="!materialOnly">Min<input type="number" v-model.number="targetRoll" /></label
+      ><button :disabled="!ready || !target" @click="measure">
+        {{ msg('Estimate · 1,000 trials|Оценить · 1 000 попыток') }}</button
+      ><output>{{ odds }}</output>
+    </div>
   </section>
 </template>
 <style scoped>
 .practice {
-  margin: 16px 0;
   padding: 16px;
   background: #1a2934;
   border: 1px solid #495d6a;
   border-radius: 8px;
 }
-.practice header,
-.practice footer,
-.sockets,
-.palette {
+.setup {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.setup label,
+.unique label {
+  display: grid;
+  gap: 3px;
+}
+.setup label {
+  color: #bdcbd3;
+}
+.unique,
+.preview {
+  background: #121d27;
+  padding: 12px;
+  margin: 12px 0;
+}
+.unique label {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
 }
-.practice header {
-  justify-content: space-between;
-  margin-bottom: 12px;
-  color: #eddaae;
+.unique strong,
+.preview strong {
+  color: #ebc480;
 }
+.practice input {
+  width: 70px;
+}
+.practice input,
+.practice select,
 .practice button {
   background: #243441;
   color: inherit;
   border: 1px solid #526475;
   border-radius: 5px;
-  padding: 6px 10px;
+  padding: 5px 8px;
 }
 .practice button:disabled {
-  opacity: 0.55;
-}
-.sockets button {
-  display: grid;
-  grid-template-columns: 40px 1fr auto;
-  align-items: center;
-  text-align: left;
-  gap: 7px;
-  max-width: 230px;
-}
-.sockets button[aria-pressed='true'] {
-  border-color: #e6bc69;
-}
-.sockets img {
-  width: 40px;
-  height: 40px;
-  object-fit: contain;
-}
-.ghost {
-  opacity: 0.45;
-}
-.palette {
-  margin: 12px 0;
-}
-.palette img {
-  width: 22px;
-  height: 22px;
-  vertical-align: middle;
-}
-.preview {
-  background: #131e27;
-  padding: 12px;
-  margin: 12px 0;
-}
-.preview strong {
-  display: block;
-  color: #a6d9c6;
-}
-.practice footer button:first-child {
-  background: #a6d9c6;
-  color: #122821;
+  opacity: 0.5;
 }
 </style>

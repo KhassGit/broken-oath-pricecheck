@@ -111,6 +111,9 @@ def load():
         )
         for i, word in enumerate(m.get("Tags", [])):
             text = text.replace("{tag" + str(i) + "}", word)
+        text = text.replace("Holy Holy Damage", "Holy Damage").removesuffix(
+            " (not Heralds)"
+        )
         return " ".join(
             re.sub(
                 r"(?<![\w.])-?\d+\.\d{4,}", lambda n: display_number(float(n[0])), text
