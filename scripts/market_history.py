@@ -86,6 +86,9 @@ def record(folder):
     snapshot = {
         "time": stamp,
         "directQuotes": True,
+        "exchange": {
+            coin: quote["rate"] for coin, quote in book.items() if quote.get("rate")
+        },
         "capped": index["capped"],
         "rows": [summarize(key, values) for key, values in sorted(groups.items())],
     }
