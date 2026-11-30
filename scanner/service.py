@@ -29,6 +29,18 @@ def mod_text(uid, mid, values):
     text=render_mod(template,*values)
     return text if text!=mid else f'{mid} · {values[0]}'
 
+def affix_rank(mid, tier):
+    if mid.startswith('riven95_'):
+        return 0
+    if not mid.startswith('unique:') and isinstance(tier,int) and tier>=0:
+        return tier+1
+    return None
+
+def listing_ranks(row):
+    if len(row)<10:
+        return {}
+    return {mid:rank for mid,_,_,tier in row[9][2] if (rank:=affix_rank(mid,tier)) is not None}
+
 def listing_details(selection):
     identity=[selection[k] for k in ('base','uid','rarity')]
     listings=[]
@@ -37,9 +49,8 @@ def listing_details(selection):
         listing_id,title,affixes=row[9]
         mods=[]
         for mid,v,v2,tier in affixes:
-            rank=''
-            if mid.startswith('riven95_'):rank='T0'
-            elif not mid.startswith('unique:') and isinstance(tier,int) and tier>=0:rank=f'T{tier+1}'
+            number=affix_rank(mid,tier)
+            rank=f'T{number}' if number is not None else ''
             mods.append({'text':mod_text(identity[1],mid,[v,v2]),'rank':rank})
         listings.append(dict(id=listing_id,title=title,mods=mods,prices=row[4],seller=row[5],level=row[6],count=row[7]))
     emit('market-lots',identity=identity,listings=listings,date=market[0],
@@ -221,13 +232,13 @@ def item(base, uid, rarity, title, lines, implicits, source, ilvl=None, backgrou
             name=search_template(p.label(row[1],mid))
             if name:groups[name].add(key)
             affixes[key]=values
-        scoped_rows.append([*row[:3],affixes,*row[4:]])
+        scoped_rows.append([*row[:3],affixes,*row[4:9],row[9] if len(row)>9 else None,listing_ranks(row)])
     for name in rolls:groups[name].update(catalog[name])
     def side(ids):
         sides={AFFIX_DEFS.get(mid,{}).get('Type') for mid in ids}
         return sides.pop() if len(sides)==1 else None
     tags=BASE_TAGS.get(base,set())
-    emit('item',modTypes={mid:a.get('Type') for mid,a in AFFIX_DEFS.items()},sides={k:side(ids) for k,ids in groups.items()},family=next((label for tag,label in [('CoreTouched','Core Touched'),('GnomeMade','Gnome Made')] if tag in tags),''),base=base,uid=uid,rarity=rarity,title=title,ilvl=ilvl,rows=scoped_rows,mods={k:sorted(v) for k,v in groups.items()},
+    emit('item',rankCounts={mid:len(a.get('Tiers',[])) for mid,a in AFFIX_DEFS.items()},modTypes={mid:a.get('Type') for mid,a in AFFIX_DEFS.items()},sides={k:side(ids) for k,ids in groups.items()},family=next((label for tag,label in [('CoreTouched','Core Touched'),('GnomeMade','Gnome Made')] if tag in tags),''),base=base,uid=uid,rarity=rarity,title=title,ilvl=ilvl,rows=scoped_rows,mods={k:sorted(v) for k,v in groups.items()},
          tiers={k:info for k,v in rolls.items() if (info:=tier_ranges(base,catalog[k],v,ilvl,marks.get(k))) and (not uid or k in marks)},rolls=rolls,implicit=implicits,lines=lines,source=source,background=background)
 
 def capture():
@@ -324,7 +335,7 @@ def main():
                 rows=[]
                 for row in market[1]:
                     mods={(f'{row[1]}/{key}' if key.startswith('unique:') else key):value for key,value in row[3].items()}
-                    rows.append([*row[:3],mods,*row[4:9]])
+                    rows.append([*row[:3],mods,*row[4:9],None,listing_ranks(row)])
                 emit('search-rows',rows=rows,date=market[0])
             if k=='command' and v.get('type')=='appraise':appraise(v)
             if k=='command' and v.get('type')=='market-lots':listing_details(v)

@@ -55,3 +55,7 @@ Dropdowns in Price Check, Favorites, Market, Ladder and Settings filter as you t
 Search across equipment bases by item type, innate defences and item level. Leave the base unrestricted to compare all matching items. Energy Shield includes hybrid bases; choose Exact defences for a pure or specific hybrid profile.
 
 ![Searching body armour bases with energy shield and an item level floor](docs/equipment-search.png)
+
+Each tiered modifier in a stat group has its own exact tier and roll filters. Any tier includes listings with an unknown rank.
+
+![Stat group with a tier filter and roll bounds](docs/stat-tiers.png)

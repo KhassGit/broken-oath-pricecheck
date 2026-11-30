@@ -2,13 +2,14 @@ function inRange(value, rule) {
   return (rule.min === '' || value >= rule.min) && (rule.max === '' || value <= rule.max)
 }
 
-export function matchesStatGroups(affixes, groups) {
+export function matchesStatGroups(affixes, groups, ranks = {}) {
   return groups.every(group => {
     if (!group.rules.length) return true
     let count = 0
     let sum = 0
     for (const rule of group.rules) {
-      const rolls = rule.ids.filter(id => Object.hasOwn(affixes, id)).map(id => affixes[id][0])
+      const present = rule.ids.filter(id => Object.hasOwn(affixes, id))
+      const rolls = present.filter(id => rule.tier == null || rule.tier === '' || ranks[id] === rule.tier).map(id => affixes[id][0])
       if (group.type === 'WEIGHTED SUM') {
         const scores = rolls.filter(Number.isFinite).map(value => value * rule.weight)
         if (scores.length) sum += Math.max(...scores)
@@ -17,7 +18,7 @@ export function matchesStatGroups(affixes, groups) {
       const matches = rolls.some(value => inRange(value, rule))
       if (group.type === 'AND' && !matches) return false
       if (group.type === 'NOT' && matches) return false
-      if (group.type === 'IF' && rolls.length && !matches) return false
+      if (group.type === 'IF' && present.length && !matches) return false
       if (matches) count++
     }
     if (group.type === 'COUNT') return inRange(count, group)

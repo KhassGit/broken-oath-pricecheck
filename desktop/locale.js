@@ -144,6 +144,8 @@ Ctrl+D занят другим приложением.|Ctrl+D is in use by anoth
 Любая защита|Any defence|任意防御|모든 방어
 Включая гибриды|Includes hybrids|包括混合|혼합 포함
 Точный профиль|Exact defences|精确防御|정확한 방어
+Любой тир|Any tier|任意阶级|모든 등급
+Тир|Tier|阶级|등급
 Поиск по названию|Search by name|按名称搜索|이름 검색
 Слот|Slot|部位|슬롯
 Все слоты|All slots|全部部位|모든 슬롯

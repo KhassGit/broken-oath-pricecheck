@@ -34,7 +34,16 @@ const finderOptions=computed(()=>mods.value.flatMap(m=>{
  }
  return [...sides].map(([side,ids])=>({key:side+'|'+m.label,label:m.label,side,ids}))
 }).sort((a,b)=>a.label.localeCompare(b.label)))
-function addRule(group,option){group.rules.push({...option,min:'',max:'',weight:1})}
+function tierOptions(rule){
+ const ranks=new Set()
+ for(const id of rule.ids){
+  if(id.startsWith('riven95_'))ranks.add(0)
+  else for(let n=1;n<=(item.value?.rankCounts?.[id]||0);n++)ranks.add(n)
+ }
+ if(typeof rule.tier==='number')ranks.add(rule.tier)
+ return [{value:'',label:t('Любой тир')},...[...ranks].sort((a,b)=>a-b).map(n=>({value:n,label:'T'+n}))]
+}
+function addRule(group,option){group.rules.push({...option,min:'',max:'',weight:1,tier:''})}
 const groupHelp={AND:'Все выбранные моды',NOT:'Исключить лоты с любым совпадением',IF:'Если мод есть, он должен попасть в диапазон',COUNT:'Количество совпавших модов', 'WEIGHTED SUM':'Сумма первых значений модов с учётом веса'}
 const startTrade=()=>window.oath.control('trade-search')
 const gamePreview=ref(false),gameName=ref(''),gameMods=ref(''),localConditions=ref(false)
@@ -236,7 +245,7 @@ const visibleMods=computed(()=>mods.value.filter(m=>
  (modQuery.value?m.label.toLowerCase().includes(modQuery.value.toLowerCase()):!more.disabled||m.vals.length||m.axes.some(a=>!a.disabled)))
  .sort((a,b)=>Number(!!b.vals.length)-Number(!!a.vals.length)||Number(stars.value.has(b.label))-Number(stars.value.has(a.label))||a.label.localeCompare(b.label)))
 const selected=computed(()=>mods.value.filter(m=>m.axes.some(a=>!a.disabled)))
-const hits=computed(()=>(searchBase.value===item.value?.base?item.value?.rows||[]:wideRows.value||[]).filter(r=>eligibleBase(r[0])&&(!searchBase.value||r[0]===searchBase.value)&&emptyNeeds.every((n,i)=>!n||(r[8]&&r[8][i]>=n))&&(levelMin.value===''||r[6]>=levelMin.value)&&(levelMax.value===''||r[6]<=levelMax.value)&&(exactUnique.value?r[1]===item.value.uid:!searchRarity.value||r[2]===searchRarity.value)&&matchesStatGroups(r[3],statGroups.value)&&selected.value.every(m=>
+const hits=computed(()=>(searchBase.value===item.value?.base?item.value?.rows||[]:wideRows.value||[]).filter(r=>eligibleBase(r[0])&&(!searchBase.value||r[0]===searchBase.value)&&emptyNeeds.every((n,i)=>!n||(r[8]&&r[8][i]>=n))&&(levelMin.value===''||r[6]>=levelMin.value)&&(levelMax.value===''||r[6]<=levelMax.value)&&(exactUnique.value?r[1]===item.value.uid:!searchRarity.value||r[2]===searchRarity.value)&&matchesStatGroups(r[3],statGroups.value,r[10])&&selected.value.every(m=>
  m.ids.some(id=>r[3][id]&&m.axes.every((axis,i)=>axis.disabled||((axis.value==null||r[3][id][i]>=axis.value)&&(axis.max==null||r[3][id][i]<=axis.max)))))))
 const coins=computed(()=>currencyList(hits.value.flatMap(r=>Object.keys(r[4]))))
 const priceGroup=r=>Object.keys(r[4]).sort().join('+')
@@ -298,7 +307,7 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
    <header><button class="foldgroup" :aria-expanded="expandedGroup===g.id" @click="expandedGroup=expandedGroup===g.id?0:g.id">{{expandedGroup===g.id?'▾':'▸'}} {{t('Группа модов')}} {{index+1}} · {{g.rules.length}}</button><SearchChoice v-model="g.type" :label="t('Условие')" :options="[...['AND','NOT','IF','COUNT','WEIGHTED SUM'].map((type)=>({value:type,label:type}))]"/><button :aria-label="t('Удалить')" :title="t('Удалить')" @click="statGroups.splice(index,1)">×</button></header>
    <template v-if="expandedGroup===g.id"><small>{{t(groupHelp[g.type])}}</small>
    <div v-if="['COUNT','WEIGHTED SUM'].includes(g.type)" class="statbounds"><label>{{t('От')}} <input type="number" v-model.number="g.min"></label><label>{{t('До')}} <input type="number" v-model.number="g.max"></label></div>
-   <div class="statrule" v-for="(r,i) in g.rules" :key="r.key"><span><small>{{t(r.side)}}</small> {{r.label}}</span><div class="statbounds"><template v-if="g.type==='WEIGHTED SUM'"><label>{{t('Вес')}} <input type="number" step="any" v-model.number="r.weight"></label></template><template v-else><input type="number" v-model.number="r.min" :placeholder="t('От')" :aria-label="t('От')"><input type="number" v-model.number="r.max" :placeholder="t('До')" :aria-label="t('До')"></template><button :aria-label="t('Удалить')" @click="g.rules.splice(i,1)">×</button></div></div>
+   <div class="statrule" v-for="(r,i) in g.rules" :key="r.key"><div class="rule-name"><small>{{t(r.side)}}</small><strong>{{r.label}}</strong><button :aria-label="t('Удалить')" @click="g.rules.splice(i,1)">×</button></div><div class="rule-fields"><label v-if="tierOptions(r).length>1">{{t('Тир')}}<SearchChoice :model-value="r.tier??''" @update:model-value="v=>r.tier=v" :label="t('Тир')" :options="tierOptions(r)"/></label><label v-if="g.type==='WEIGHTED SUM'">{{t('Вес')}}<input type="number" step="any" v-model.number="r.weight"></label><template v-else><label>{{t('От')}}<input type="number" step="any" v-model.number="r.min" placeholder="—"></label><label>{{t('До')}}<input type="number" step="any" v-model.number="r.max" placeholder="—"></label></template></div></div>
    <ModFinder :options="finderOptions" :rules="g.rules" @pick="addRule(g,$event)"/>
   </template></section></div>
 
@@ -408,4 +417,7 @@ export default {methods:{windowHide(){window.oath.control('hide')},windowClose()
 .shell .advanced-search>summary::-webkit-details-marker,.shell .priceband>summary::-webkit-details-marker{display:none}
 .shell .advanced-search>summary:focus-visible,.shell .priceband>summary:focus-visible{outline:2px solid #99d4c3;outline-offset:2px}
 .mod-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0}.mod-heading h2{margin:0}.mod-heading label{display:flex;align-items:center;gap:5px;font-size:11px}.base-scope{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.base-scope label{display:grid;min-width:0;gap:3px;font-size:11px;color:#b7c4d1}.shell .scrollbody{overflow-anchor:none;scrollbar-gutter:stable}
+.statgroup .statrule{display:grid;gap:7px;padding:8px;border:1px solid #394756;background:#19222d;border-radius:5px}
+.rule-name{display:flex;align-items:center;gap:6px}.rule-name strong{flex:1;font-size:12px;overflow-wrap:anywhere}.rule-name small{font-size:10px;background:#2b3d4c;border-radius:3px;padding:2px 5px}.rule-name button{color:#aebbc8;padding:2px 6px}
+.rule-fields{display:flex;gap:7px;align-items:end}.rule-fields label{display:grid;gap:3px;min-width:0;flex:1;color:#acbac7;font-size:10px}.rule-fields input,.rule-fields .choice-trigger{width:100%;box-sizing:border-box;height:26px;background:#121b25;border:1px solid #425365;border-radius:4px;color:#e3eaf0;padding:3px 6px}
 </style>
