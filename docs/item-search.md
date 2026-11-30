@@ -109,3 +109,7 @@ Hover the stash item and press **Ctrl+D**. The overlay ignores the equipped comp
 Primal listings carry a **Primal** badge beside the asking price and in the item tooltip. Each badge uses the listed item's variant, including in searches across bases.
 
 ![Gloom March with its T1 cold attack damage filter selected](gloom-march.png)
+
+Compact tooltips can show multiple red Riven rolls. Select either T0 row to filter by that modifier.
+
+![Dusk Coat with two recognized T0 rolls](dusk-coat.png)

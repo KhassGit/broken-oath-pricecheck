@@ -339,6 +339,11 @@ def item(
     for defence in defences:
         text = "X% increased " + defence_names[defence]
         local_labels[text] = {"defence_inc", "riven95_defence_inc"}
+    if {"Armour", "Evasion"} <= set(defences):
+        local_labels["X% increased Armour and Evasion"] = {
+            "defence_inc",
+            "riven95_defence_inc",
+        }
     # Local defence rolls use the base's stat name on the tooltip and a shared ID in listings.
     rolls = p.detected_rolls(lines, catalog.keys() | local_labels.keys(), marks)
     for name in rolls.keys() & local_labels.keys():
@@ -484,7 +489,9 @@ def scan(path, image, cursor):
         if bottom - y > 55 or p.norm(line["text"]) == "currently equipped":
             break
         if re.search(
-            r"[+%•]|\b(?:monsters|item rarity|pack size|rupture)\b", line["text"], re.I
+            r"[+%•]|\b(?:guardian drops|monsters|item rarity|pack size|rupture)\b",
+            line["text"],
+            re.I,
         ):
             break
         name_part = re.sub(r"^(?:Buy\s+)+", "", line["text"].strip(), flags=re.I)

@@ -299,6 +299,43 @@ def reading_order(lines):
     yield from sorted(row, key=lambda entry: pos(entry["x"]))
 
 
+def compact_riven_lines(image, left, top, stop):
+    """Recover red affixes even when the OCR engine drops the whole line and tier badge."""
+    left = max(0, int(left))
+    top = max(0, int(top))
+    width = min(385, image.width - left)
+    bottom = min(int(stop), image.height)
+    if width < 30 or bottom <= top:
+        return []
+    strip = image.crop((left, top, left + width, bottom)).convert("RGB")
+    bands = []
+    for y in range(strip.height):
+        pixels = strip.crop((0, y, min(width, 215), y + 1)).getdata()
+        if sum(r > 165 and r > 1.6 * max(g, b) for r, g, b in pixels) < 4:
+            continue
+        if bands and y - bands[-1][1] <= 4:
+            bands[-1][1] = y
+        else:
+            bands.append([y, y])
+    recovered = []
+    for start, end in bands:
+        if not 5 <= end - start <= 29:
+            continue
+        row = strip.crop((0, max(0, start - 5), width, min(strip.height, end + 6)))
+        with tempfile.TemporaryDirectory() as tmp:
+            file = pathlib.Path(tmp) / "red-roll.png"
+            row.resize((row.width * 3, row.height * 3)).getchannel("R").point(
+                lambda v: 255 if v > 160 else 0
+            ).save(file)
+            words = [
+                s["text"] for s in reading_order(recognize(file)) if pos(s["x"]) < 180
+            ]
+        text = " ".join(words)
+        if detected_rolls([text], riven_templates()):
+            recovered.append(text + " T0")
+    return recovered
+
+
 def item_lines(lines, index, image=None, base="", body_left=None):
     anchor = lines[index]
     left, top = pos(anchor["x"]), pos(anchor["y"])
@@ -433,6 +470,13 @@ def item_lines(lines, index, image=None, base="", body_left=None):
             if closest and abs(closest[0] - y) <= 8:
                 text += " T" + closest[1]
         (implicit if blue else explicit).append(text)
+    if image is not None:
+        marks = {}
+        detected_rolls(explicit, riven_templates(), marks)
+        for text in compact_riven_lines(image, left, top, stop):
+            labels = detected_rolls([text], riven_templates())
+            if any(marks.get(label, [""])[0] != "T0" for label in labels):
+                explicit.insert(0, text)
     return explicit, implicit
 
 

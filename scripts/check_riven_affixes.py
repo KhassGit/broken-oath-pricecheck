@@ -50,6 +50,17 @@ def main():
     assert payload["tiers"][cold] == ["T1", "9\u201310 / 47\u201358"]
     assert "attack_added_cold" in payload["mods"][cold]
     assert "Adds X to Y Cold Damage" not in payload["rolls"]
+    fixture = fixture.with_name("dusk-coat.png")
+    with Image.open(fixture) as image:
+        service.scan(fixture, image, (image.width - 1, image.height // 2))
+    assert payload["title"] == "Dusk Coat", payload["title"]
+    for label, value in (
+        ("+X to Evasion Rating", "322"),
+        ("Regenerate X Life per second", "41"),
+    ):
+        assert payload["rolls"].get(label) == [value], payload["rolls"]
+        assert payload["tiers"][label][0] == "T0", payload["tiers"]
+    assert payload["rolls"]["X% increased Armour and Evasion"] == ["78"]
     for element in ("Cold", "Lightning", "Fire", "Physical"):
         attack = f"Adds X to Y {element} Attack Damage"
         local = f"Adds X to Y {element} Damage"
