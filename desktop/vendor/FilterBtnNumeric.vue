@@ -8,7 +8,6 @@
       @mousewheel.stop
       :style="{ width: `${1.2 + Math.max(String(inputMin).length, 2)}ch` }"
     >
-    <template v-if="'max' in filter">
       <span>–</span>
       <input :class="$style.input" step="any" type="number"
         v-model.number="inputMax"
@@ -17,7 +16,6 @@
         :style="{ width: `${1.2 + Math.max(String(inputMax).length, 2)}ch` }"
         placeholder="…"
       >
-    </template>
   </div>
 </template>
 

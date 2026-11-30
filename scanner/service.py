@@ -217,7 +217,7 @@ def tier_ranges(base, ids, values, ilvl, mark):
 def item(base, uid, rarity, title, lines, implicits, source, ilvl=None, background=False):
     global current
     current=(base,uid,rarity,title,lines,implicits,source,ilvl)
-    rows=[r for r in market[1] if (not base or base==r[0])]
+    rows=[r for r in market[1] if not base or base==r[0] or (uid and uid==r[1])]
     catalog=collections.defaultdict(set)
     def add(mid,name):
         if name:catalog[search_template(name)].add(mid)

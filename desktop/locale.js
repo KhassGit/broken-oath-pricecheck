@@ -151,6 +151,7 @@ Ctrl+D занят другим приложением.|Ctrl+D is in use by anoth
 Компактный вид|Compact view|紧凑视图|간략히 보기
 Текст мода|Modifier text|词缀文本|속성 텍스트
 Модификаторы из каталога|Catalog modifiers|目录词缀|카탈로그 속성
+Значение|Roll|数值|수치
 Поиск по названию|Search by name|按名称搜索|이름 검색
 Слот|Slot|部位|슬롯
 Все слоты|All slots|全部部位|모든 슬롯

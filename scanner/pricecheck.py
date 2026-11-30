@@ -119,13 +119,25 @@ def item_lines(lines,index,image=None,base=''):
         if not left+120<pos(line['x'])<left+475:continue
         match=re.match(r'^(?:T|1)([0-9IlL])\s*(?:\[|$)',line['text'],re.I)
         if match:tier_marks.append((pos(line['y']),match[1] if match[1].isdigit() else '1'))
-    explicit=[];implicit=[]
+    explicit=[];implicit=[];previous_y=None
     intrinsic={norm(v) for v in BASE_IMPLICITS.get(base,[])}
     for s in sorted(lines,key=lambda l:pos(l['y'])):
         x,y=pos(s['x']),pos(s['y'])
         if not (top<y<stop and -35<=x-left<=110):continue
         text=re.sub(r'\bofyour\b','of your',s['text'],flags=re.I)
         annotation=re.match(r'^(?:T|1)([0-9OIl])\s*\[',text,re.I)
+        if annotation and annotation[1].upper() in ('0','O') and image is not None:
+            # Riven text fades into red. Read the preceding row through its red channel.
+            strip=image.crop((int(x)-3,int(y)-34,min(image.width,int(x)+365),int(y)-2))
+            with tempfile.TemporaryDirectory() as tmp:
+                file=pathlib.Path(tmp)/'riven.png'
+                strip.resize((strip.width*3,strip.height*3)).getchannel('R').point(lambda v:255 if v>160 else 0).save(file)
+                recovered=' '.join(row['text'] for row in recognize(file)).strip()
+            if recovered and re.search(r'\d',recovered):
+                if explicit and previous_y is not None and y-35<=previous_y<y:
+                    explicit[-1]=recovered
+                else:
+                    explicit.append(recovered)
         if annotation and explicit:
             rank=annotation[1].upper().replace('O','0').replace('I','1').replace('L','1')
             explicit[-1]+=' T'+rank+' '+text[text.find('['):text.find(']')+1]
@@ -155,6 +167,7 @@ def item_lines(lines,index,image=None,base=''):
             closest=min(tier_marks,key=lambda pair:abs(pair[0]-y),default=None)
             if closest and abs(closest[0]-y)<=8:text+=' T'+closest[1]
         (implicit if blue else explicit).append(text)
+        if not blue:previous_y=y
     return explicit,implicit
 
 def label(uid,mid):

@@ -4,7 +4,7 @@
 
 ## Check a price
 
-Hover an item in Broken Oath and press **Ctrl+D**. Magic and rare items start on the same base across rarities. Uniques start on the exact variant, including Primal. Select rolled modifiers to narrow the offers. Base implicits appear separately.
+Hover an item in Broken Oath and press **Ctrl+D**. Magic and rare items start on the same base across rarities. Exact unique matches the unique ID across bases. Primal variants retain their own IDs. Listing counts reflect the available API snapshot. Select rolled modifiers to narrow the offers. Base implicits appear first in the modifier list with an Implicit label. Select an implicit to require that line on the listing base. Clear it to remove this condition.
 
 The price card shows the first sorted offer, currency and seller. Expand **Price ranges by currency** for listing counts, the median and history. Hover the median for its observation date. Use **Conversions** above the offers to see equivalent prices. Stack prices are per unit.
 
@@ -47,6 +47,12 @@ Tiers are inclusive. **T2+** accepts T2, T1 and T0. The bracketed range belongs 
 Add **Empty Prefix**, **Empty Suffix** or **Empty Affix** to a group alongside rolled stats. The default minimum is one free slot. Set both bounds to zero to require no free slots of that kind.
 
 ![Empty Prefix as a stat group rule](empty-prefix.png)
+
+### Two-roll modifiers
+
+Min and Max filter average added damage. **Adds 8 to 14 Physical Damage** has an average of **11**. Both original values appear in the modifier name.
+
+![Quick price check with base implicit and added damage](paired-rolls.png)
 
 ## Save and reopen a search
 
