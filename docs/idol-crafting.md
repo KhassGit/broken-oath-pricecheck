@@ -38,3 +38,7 @@ Family Infusing matches the primary jewel weapon stat and compatible tags, then 
 Awakening generates a rare, then places the original lines into compatible slots. At item level 25 and above the target is four total lines (45%), five (40%) or six (15%), before pool limits. Below 25 the early-level cap applies. Rolls use the ordinary affix and tier tables. Special drop bonuses and the game's exact random sequence are outside this model.
 
 Verified against the shipped Windows game executable (SHA-256 `92f192ff311f7bfe5beb4dc3ffeb23ecb4c3f7e9bdeecb471879c129e58c91e7`). Family matching starts at RVA `55256a0`, Family Infusing at `554da4e`, Awakening at `554dd2f`, line preservation at `55201f0` and magic/rare line counts at `624f84f`.
+
+Open **Currencies** to find uses for each market currency. Follow a recipe into **Forge** for the material cost, Forge Potential and unlock condition. Search **T1 T0** for the Rivenstone upgrade.
+
+![Rivenstone Forge recipe](forge-recipe.png)

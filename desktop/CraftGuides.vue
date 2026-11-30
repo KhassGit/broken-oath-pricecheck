@@ -7,7 +7,16 @@ import GuideArticle from './guides/GuideArticle.vue';
 import { categories, groups, findGuides, translate } from './guides/catalog.mjs';
 import uniques from './guides/uniques.json';
 import materials from './guides/materials.json';
-const guides = [...idols, ...equipment, ...uniques, ...materials];
+import { forgeGuides, currencyGuides } from './guides/forgeGuides.js';
+import ForgeReference from './guides/ForgeReference.vue';
+const guides = [
+  ...idols,
+  ...equipment,
+  ...uniques,
+  ...materials,
+  ...currencyGuides,
+  ...forgeGuides,
+];
 const category = ref(''),
   group = ref(''),
   query = ref(''),
@@ -88,7 +97,9 @@ watch([article, category, group, query], () => {
       <template v-if="article"
         ><button class="back" @click="article = null">
           ← {{ msg('Results|К списку|返回列表|목록으로') }}</button
-        ><GuideArticle :guide="article"
+        ><ForgeReference v-if="article.imageSrc" :guide="article" @read="read" /><GuideArticle
+          v-else
+          :guide="article"
       /></template>
       <template v-else
         ><h1>
@@ -96,8 +107,13 @@ watch([article, category, group, query], () => {
           <small>{{ results.length }}</small>
         </h1>
         <div class="cards">
-          <button class="guide-card" v-for="g in results" :key="g.recipe" @click="read(g)">
-            <img :src="'./market-art/' + g.icon + '.webp'" alt="" /><span
+          <button
+            class="guide-card"
+            v-for="g in results"
+            :key="g.category + g.recipe"
+            @click="read(g)"
+          >
+            <img :src="g.imageSrc || './market-art/' + g.icon + '.webp'" alt="" /><span
               ><small>{{ msg(categories[g.category]) }} · {{ msg(groups[g.group]) }}</small
               ><strong>{{ msg(g.title) }}</strong
               ><span>{{ g.recipe }}</span></span

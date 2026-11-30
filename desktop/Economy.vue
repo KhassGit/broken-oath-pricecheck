@@ -3,6 +3,7 @@ import UpdateBanner from './UpdateBanner.vue';
 import uniqueDrops from './uniqueDrops.json';
 import SearchChoice from './SearchChoice.vue';
 import { inSilver } from './exchange';
+import MarketDropInfo from './MarketDropInfo.vue';
 import MarketItemCard from './MarketItemCard.vue';
 import MarketSparkline from './MarketSparkline.vue';
 import PriceEquivalent from './PriceEquivalent.vue';
@@ -520,6 +521,7 @@ onMounted(() => {
           :points="history.get(key(detail)) || []"
           v-model:days="days"
         >
+          <MarketDropInfo :drop-info="uniqueDrops[detail[1]]" />
           <button class="wearers" v-if="detail[1]" @click="goLadder(detail[1])">
             {{ t('Кто носит') }} →
           </button>
@@ -788,24 +790,7 @@ onMounted(() => {
           >· ilvl {{ hover.lot?.level ?? sample.level }}</template
         ></small
       >
-      <div v-if="dropInfo" class="drop-info">
-        <small
-          >{{ dropInfo.flags.join(' · ') }}
-          <template v-if="dropInfo.weight > 0"
-            >{{ t('Вес выпадения') }} {{ dropInfo.weight }}</template
-          ></small
-        ><small v-for="source in dropInfo.sources" :key="source"
-          >{{ t('Источник') }} · {{ source }}</small
-        >
-        <small v-if="dropInfo.pool === 'World'">{{ t('Общий пул выпадения') }}</small>
-        <small v-if="dropInfo.favoured">
-          {{ dropInfo.favoured.zone }} · ×{{ dropInfo.favoured.weightMultiplier }}
-          {{ t('к весу в этой зоне') }}
-        </small>
-        <small v-if="!dropInfo.sources.length && !dropInfo.pool">{{
-          t('Источник не подтверждён')
-        }}</small>
-      </div>
+      <MarketDropInfo :drop-info="dropInfo" />
       <div v-if="catalog.implicits?.[hover.row[0]]?.length" class="tipbase">
         <p v-for="line in catalog.implicits[hover.row[0]]">
           <template v-for="[part, hit] in fragments(line)"

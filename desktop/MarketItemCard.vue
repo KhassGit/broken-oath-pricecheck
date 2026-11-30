@@ -29,7 +29,7 @@ const art = computed(() => itemIcon(props.row[0], props.row[1]));
     <div class="plot">
       <header>
         <div>
-          <span class="median">{{ t('Медиана') }}</span>
+          <span v-if="points.length" class="median">{{ t('Медиана') }}</span>
           <b v-if="points.length"
             >{{ points.at(-1)[1].toLocaleString(locale) }}
             <img v-if="coinIcon(row[4])" :src="coinIcon(row[4])" alt="" /> {{ coinName(row[4]) }}</b
@@ -56,6 +56,13 @@ const art = computed(() => itemIcon(props.row[0], props.row[1]));
   </article>
 </template>
 <style scoped>
+.plot header > div:first-child {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 0.45em;
+  row-gap: 4px;
+}
 .median {
   color: #80d8ba;
 }

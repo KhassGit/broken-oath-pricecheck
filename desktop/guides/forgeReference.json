@@ -1,0 +1,965 @@
+{
+  "materials": [
+    {
+      "id": "ember",
+      "name": "Ember",
+      "text": "A coal that never cools. Tier I crafts."
+    },
+    {
+      "id": "rune",
+      "name": "Glyph Shard",
+      "text": "A shard of a dwarven glyph. Tier II crafts, and unmaking a crafted mod."
+    },
+    {
+      "id": "oathsteel",
+      "name": "Oathsteel",
+      "text": "Steel from a broken vow. Tier III crafts."
+    },
+    {
+      "id": "whetstone",
+      "name": "Ember Whetstone",
+      "text": "Sharpens a weapon: +5% Quality on a white, +2% on magic, +1% on rare or unique, up to 20%."
+    },
+    {
+      "id": "rivet",
+      "name": "Ember Rivet",
+      "text": "Mends an armour piece: +5% Quality on a white, +2% on magic, +1% on rare or unique, up to 20%."
+    },
+    {
+      "id": "heartwood",
+      "name": "Heartwood",
+      "text": "Living wood from Myrh Forest. Pays for the forest's recipes."
+    },
+    {
+      "id": "sunstone",
+      "name": "Sunstone",
+      "text": "A stone that holds the desert's noon. Pays for the Desolated Plains' recipes."
+    },
+    {
+      "id": "frost_iron",
+      "name": "Frost-Iron",
+      "text": "Iron that never thaws. Pays for the snow lands' recipes."
+    },
+    {
+      "id": "deepstone",
+      "name": "Massadian Essence",
+      "text": "Ember-light bottled in the Massadian Fire Lands. Pays for the Fire Lands' recipes."
+    },
+    {
+      "id": "bog_amber",
+      "name": "Bog Amber",
+      "text": "Sap the swamp turned to stone. Pays for the Kabarian Swamp's recipes."
+    },
+    {
+      "id": "gloomsilver",
+      "name": "Gloomsilver",
+      "text": "From the Catacombs. Spent at the Forge (Lightless Anneal, Red Forge, Temper, Tier III mods) and on Idol Binding in the Cube."
+    },
+    {
+      "id": "oathcinder",
+      "name": "Oathcinder",
+      "text": "What is left when an oath burns. Spent to Unswear a rare, red or Oathword."
+    },
+    {
+      "id": "forgeheart",
+      "name": "Forgeheart",
+      "text": "A Rupture Lord's forge heart. Set into one item: its Forge Potential grows by a quarter. Mods stay."
+    },
+    {
+      "id": "oathshard",
+      "name": "Oathmark Shard",
+      "text": "A splinter of an Oathmark. Three cut one jewel socket past the normal limit of a magic or rare item."
+    },
+    {
+      "id": "rivenstone",
+      "name": "Rivenstone",
+      "text": "A stone the Rupture swore on. At the Forge it turns one chosen T1 line into its Riven 0 (T0)."
+    },
+    {
+      "id": "core_ember",
+      "name": "Core Ember",
+      "text": "A coal from a Core Rupture. Tier IV crafts at the Skyforge."
+    }
+  ],
+  "recipes": [
+    {
+      "id": "forge_life",
+      "name": "Hearthblood",
+      "group": "Add",
+      "text": "Adds a crafted maximum Life prefix",
+      "costs": [["ember", 2]],
+      "potential": [3, 6],
+      "unlock": "Known when the Forge opens",
+      "v2cost": null,
+      "v2rl": 1,
+      "secret": false
+    },
+    {
+      "id": "forge_unmake",
+      "name": "Unmake",
+      "group": "Mastery",
+      "text": "Takes the crafted modifier off (the slot opens again)",
+      "costs": [["rune", 1]],
+      "potential": [1, 3],
+      "unlock": "Known when the Forge opens",
+      "v2cost": null,
+      "v2rl": 1,
+      "secret": false
+    },
+    {
+      "id": "forge_str",
+      "name": "Ox Brand",
+      "group": "Add",
+      "text": "Adds a crafted Strength suffix",
+      "costs": [
+        ["ember", 1],
+        ["heartwood", 1]
+      ],
+      "potential": [3, 6],
+      "unlock": "Forge Tablet, found in Myrh Forest",
+      "v2cost": ["ember", 2, "", 0],
+      "v2rl": 1,
+      "secret": false
+    },
+    {
+      "id": "forge_dex",
+      "name": "Hart Brand",
+      "group": "Add",
+      "text": "Adds a crafted Dexterity suffix",
+      "costs": [
+        ["ember", 1],
+        ["heartwood", 1]
+      ],
+      "potential": [3, 6],
+      "unlock": "Forge Tablet, found in Myrh Forest",
+      "v2cost": ["ember", 2, "", 0],
+      "v2rl": 1,
+      "secret": false
+    },
+    {
+      "id": "forge_int",
+      "name": "Owl Brand",
+      "group": "Add",
+      "text": "Adds a crafted Intelligence suffix",
+      "costs": [
+        ["ember", 1],
+        ["heartwood", 1]
+      ],
+      "potential": [3, 6],
+      "unlock": "Forge Tablet, found in Myrh Forest",
+      "v2cost": ["ember", 2, "", 0],
+      "v2rl": 1,
+      "secret": false
+    },
+    {
+      "id": "forge_regen",
+      "name": "Mossmend",
+      "group": "Add",
+      "text": "Adds crafted Life Regeneration (a suffix)",
+      "costs": [
+        ["ember", 2],
+        ["heartwood", 2]
+      ],
+      "potential": [3, 6],
+      "unlock": "Forge Tablet, found in Myrh Forest",
+      "v2cost": ["ember", 3, "", 0],
+      "v2rl": 1,
+      "secret": false
+    },
+    {
+      "id": "forge_phys",
+      "name": "Keen Edge",
+      "group": "Add",
+      "text": "Adds crafted physical damage (melee weapons and bows; attacks on rings, gloves, amulets, quivers, chests)",
+      "costs": [
+        ["rune", 1],
+        ["heartwood", 2]
+      ],
+      "potential": [3, 6],
+      "unlock": "Forge Tablet, found in Myrh Forest",
+      "v2cost": null,
+      "v2rl": 20,
+      "secret": false
+    },
+    {
+      "id": "forge_speed",
+      "name": "Quickened Steel",
+      "group": "Add",
+      "text": "Adds crafted Attack or Cast Speed (melee weapons, bows, wands, staves, tomes, gloves, quivers, amulets)",
+      "costs": [
+        ["rune", 2],
+        ["heartwood", 2]
+      ],
+      "potential": [3, 6],
+      "unlock": "Forge Tablet, found in Myrh Forest",
+      "v2cost": null,
+      "v2rl": 20,
+      "secret": false
+    },
+    {
+      "id": "forge_fire_res",
+      "name": "Emberward",
+      "group": "Add",
+      "text": "Adds a crafted Fire Resistance suffix",
+      "costs": [
+        ["ember", 1],
+        ["sunstone", 1]
+      ],
+      "potential": [3, 6],
+      "unlock": "Forge Tablet, found in the Desolated Plains",
+      "v2cost": ["ember", 2, "", 0],
+      "v2rl": 1,
+      "secret": false
+    },
+    {
+      "id": "forge_fire_damage",
+      "name": "Forgefire",
+      "group": "Add",
+      "text": "Adds crafted fire damage (added on any weapon or tome, increased on an amulet)",
+      "costs": [
+        ["rune", 1],
+        ["sunstone", 2]
+      ],
+      "potential": [3, 6],
+      "unlock": "Forge Tablet, found in the Desolated Plains",
+      "v2cost": null,
+      "v2rl": 20,
+      "secret": false
+    },
+    {
+      "id": "forge_crit",
+      "name": "Hawk's Eye",
+      "group": "Add",
+      "text": "Adds a crafted Critical Strike Chance suffix",
+      "costs": [
+        ["rune", 1],
+        ["sunstone", 2]
+      ],
+      "potential": [3, 6],
+      "unlock": "Forge Tablet, found in the Desolated Plains",
+      "v2cost": null,
+      "v2rl": 40,
+      "secret": false
+    },
+    {
+      "id": "forge_move",
+      "name": "Wayfarer's Stride",
+      "group": "Add",
+      "text": "Adds crafted Movement Speed to boots (a suffix)",
+      "costs": [
+        ["rune", 2],
+        ["sunstone", 3]
+      ],
+      "potential": [3, 6],
+      "unlock": "Forge Tablet, found in the Desolated Plains",
+      "v2cost": ["ember", 6, "", 0],
+      "v2rl": 1,
+      "secret": false
+    },
+    {
+      "id": "forge_cold_res",
+      "name": "Rimeward",
+      "group": "Add",
+      "text": "Adds a crafted Cold Resistance suffix",
+      "costs": [
+        ["ember", 1],
+        ["frost_iron", 1]
+      ],
+      "potential": [3, 6],
+      "unlock": "Forge Tablet, found in the Harmoniyan Lands",
+      "v2cost": ["ember", 2, "", 0],
+      "v2rl": 1,
+      "secret": false
+    },
+    {
+      "id": "forge_defence",
+      "name": "Frostplate",
+      "group": "Add",
+      "text": "Adds crafted defence to armour, a shield or a tome; energy shield to rings, amulets, belts",
+      "costs": [
+        ["ember", 2],
+        ["frost_iron", 1]
+      ],
+      "potential": [3, 6],
+      "unlock": "Forge Tablet, found in the Harmoniyan Lands",
+      "v2cost": ["ember", 3, "", 0],
+      "v2rl": 1,
+      "secret": false
+    },
+    {
+      "id": "forge_es",
+      "name": "Rimeweave",
+      "group": "Add",
+      "text": "Adds crafted flat energy shield to chests, gloves, boots, shields, tomes, rings, amulets, belts and energy shield helms (a prefix)",
+      "costs": [
+        ["ember", 2],
+        ["frost_iron", 1]
+      ],
+      "potential": [3, 6],
+      "unlock": "Forge Tablet, found in the Harmoniyan Lands",
+      "v2cost": ["ember", 3, "", 0],
+      "v2rl": 1,
+      "secret": false
+    },
+    {
+      "id": "forge_cold_damage",
+      "name": "Rimebite",
+      "group": "Add",
+      "text": "Adds crafted cold damage (added on any weapon or tome, increased on an amulet)",
+      "costs": [
+        ["rune", 1],
+        ["frost_iron", 2]
+      ],
+      "potential": [3, 6],
+      "unlock": "Forge Tablet, found in the Harmoniyan Lands",
+      "v2cost": null,
+      "v2rl": 20,
+      "secret": false
+    },
+    {
+      "id": "forge_reroll",
+      "name": "Second Strike",
+      "group": "Reforge",
+      "text": "Re-rolls the values of every modifier, each inside its own tier",
+      "costs": [
+        ["rune", 2],
+        ["frost_iron", 2]
+      ],
+      "potential": [0, 0],
+      "unlock": "Forge Tablet, found in the Harmoniyan Lands",
+      "v2cost": null,
+      "v2rl": 40,
+      "secret": false
+    },
+    {
+      "id": "forge_poison_res",
+      "name": "Graveward",
+      "group": "Add",
+      "text": "Adds a crafted Poison Resistance suffix",
+      "costs": [
+        ["ember", 1],
+        ["deepstone", 1]
+      ],
+      "potential": [3, 6],
+      "unlock": "Forge Tablet, found in the Massadian Fire Lands",
+      "v2cost": ["ember", 2, "", 0],
+      "v2rl": 1,
+      "secret": false
+    },
+    {
+      "id": "forge_spell",
+      "name": "Spellcraft",
+      "group": "Add",
+      "text": "Adds crafted increased spell damage to a wand, a staff, a rune dagger or a tome (a prefix)",
+      "costs": [
+        ["rune", 1],
+        ["deepstone", 2]
+      ],
+      "potential": [3, 6],
+      "unlock": "Forge Tablet, found in the Massadian Fire Lands",
+      "v2cost": null,
+      "v2rl": 20,
+      "secret": false
+    },
+    {
+      "id": "forge_leech",
+      "name": "Bloodbound",
+      "group": "Add",
+      "text": "Adds crafted life leech or life on kill to a weapon, gloves or a ring (a suffix, a prefix on rings)",
+      "costs": [
+        ["rune", 1],
+        ["deepstone", 2]
+      ],
+      "potential": [3, 6],
+      "unlock": "Forge Tablet, found in the Massadian Fire Lands",
+      "v2cost": null,
+      "v2rl": 20,
+      "secret": false
+    },
+    {
+      "id": "forge_defence_inc",
+      "name": "Deep Temper",
+      "group": "Add",
+      "text": "Adds crafted increased defences to armour, a shield or a tome (a prefix)",
+      "costs": [
+        ["rune", 1],
+        ["deepstone", 2]
+      ],
+      "potential": [3, 6],
+      "unlock": "Forge Tablet, found in the Massadian Fire Lands",
+      "v2cost": null,
+      "v2rl": 20,
+      "secret": false
+    },
+    {
+      "id": "forge_minion",
+      "name": "Grave Brand",
+      "group": "Add",
+      "text": "Adds a crafted minion mod: damage (wands, staves, tomes, scythes), life (helms, chests, belts, shields, tomes), speed (gloves, boots, amulets)",
+      "costs": [
+        ["rune", 1],
+        ["deepstone", 2]
+      ],
+      "potential": [3, 6],
+      "unlock": "Forge Tablet, found in the Massadian Fire Lands",
+      "v2cost": null,
+      "v2rl": 20,
+      "secret": false
+    },
+    {
+      "id": "forge_lightning_res",
+      "name": "Stormward",
+      "group": "Add",
+      "text": "Adds a crafted Lightning Resistance suffix",
+      "costs": [
+        ["ember", 1],
+        ["bog_amber", 1]
+      ],
+      "potential": [3, 6],
+      "unlock": "Forge Tablet, found in the Kabarian Swamp",
+      "v2cost": ["ember", 2, "", 0],
+      "v2rl": 1,
+      "secret": false
+    },
+    {
+      "id": "forge_mana_regen",
+      "name": "Fen Spring",
+      "group": "Add",
+      "text": "Adds crafted mana regeneration or mana on kill (a suffix)",
+      "costs": [
+        ["ember", 1],
+        ["bog_amber", 1]
+      ],
+      "potential": [3, 6],
+      "unlock": "Forge Tablet, found in the Kabarian Swamp",
+      "v2cost": null,
+      "v2rl": 20,
+      "secret": false
+    },
+    {
+      "id": "forge_lightning_damage",
+      "name": "Stormcall",
+      "group": "Add",
+      "text": "Adds crafted lightning damage (added on any weapon or tome, increased on an amulet)",
+      "costs": [
+        ["rune", 1],
+        ["bog_amber", 2]
+      ],
+      "potential": [3, 6],
+      "unlock": "Forge Tablet, found in the Kabarian Swamp",
+      "v2cost": null,
+      "v2rl": 20,
+      "secret": false
+    },
+    {
+      "id": "forge_mana",
+      "name": "Wellspring",
+      "group": "Add",
+      "text": "Adds a crafted maximum Mana prefix",
+      "costs": [["ember", 2]],
+      "potential": [3, 6],
+      "unlock": "Edda teaches it at Forge level 2",
+      "v2cost": null,
+      "v2rl": 1,
+      "secret": false
+    },
+    {
+      "id": "forge_imbue",
+      "name": "Kindle",
+      "group": "Reforge",
+      "text": "A plain item becomes magic, with one or two new mods",
+      "costs": [["ember", 3]],
+      "potential": [2, 4],
+      "unlock": "Edda teaches it at Forge level 2",
+      "v2cost": null,
+      "v2rl": 10,
+      "secret": false
+    },
+    {
+      "id": "forge_reforge",
+      "name": "Reforge",
+      "group": "Reforge",
+      "text": "Every modifier rolls anew; the rarity stays (a crafted mod is lost)",
+      "costs": [["rune", 2]],
+      "potential": [6, 10],
+      "unlock": "Edda teaches it at Forge level 3",
+      "v2cost": null,
+      "v2rl": 20,
+      "secret": false
+    },
+    {
+      "id": "forge_ascend",
+      "name": "Crown of Steel",
+      "group": "Reforge",
+      "text": "A magic item becomes rare: its mods stay and one more joins",
+      "costs": [["rune", 3]],
+      "potential": [3, 6],
+      "unlock": "Edda teaches it at Forge level 3",
+      "v2cost": null,
+      "v2rl": 20,
+      "secret": false
+    },
+    {
+      "id": "forge_keep_prefixes",
+      "name": "Prefix Ward",
+      "group": "Reforge",
+      "text": "The prefixes stay; every suffix rolls anew",
+      "costs": [["rune", 3]],
+      "potential": [5, 8],
+      "unlock": "Edda teaches it at Forge level 4",
+      "v2cost": null,
+      "v2rl": 40,
+      "secret": false
+    },
+    {
+      "id": "forge_keep_suffixes",
+      "name": "Suffix Ward",
+      "group": "Reforge",
+      "text": "The suffixes stay; every prefix rolls anew",
+      "costs": [["rune", 3]],
+      "potential": [5, 8],
+      "unlock": "Edda teaches it at Forge level 4",
+      "v2cost": null,
+      "v2rl": 40,
+      "secret": false
+    },
+    {
+      "id": "forge_temper",
+      "name": "Oathsteel Temper",
+      "group": "Mastery",
+      "text": "The crafted modifier rises one tier (never to the best tier)",
+      "costs": [["oathsteel", 1]],
+      "potential": [2, 4],
+      "unlock": "Forge Tablet, from a Guardian",
+      "v2cost": null,
+      "v2rl": 80,
+      "secret": false
+    },
+    {
+      "id": "forge_all_res",
+      "name": "Oathward",
+      "group": "Add",
+      "text": "Adds crafted resistance to all elements to a ring or amulet (a suffix)",
+      "costs": [["oathsteel", 1]],
+      "potential": [3, 6],
+      "unlock": "Forge Tablet, from a Guardian",
+      "v2cost": null,
+      "v2rl": 80,
+      "secret": false
+    },
+    {
+      "id": "forge_crit_multi",
+      "name": "Deathblow",
+      "group": "Add",
+      "text": "Adds a crafted Critical Strike damage line to a weapon or amulet (a suffix)",
+      "costs": [["oathsteel", 1]],
+      "potential": [3, 6],
+      "unlock": "Forge Tablet, from a Guardian",
+      "v2cost": null,
+      "v2rl": 80,
+      "secret": false
+    },
+    {
+      "id": "forge_area",
+      "name": "Widening Glyph",
+      "group": "Add",
+      "text": "Adds crafted Area of Effect to a helm or amulet (a suffix)",
+      "costs": [["oathsteel", 1]],
+      "potential": [3, 6],
+      "unlock": "Forge Tablet, from a Guardian",
+      "v2cost": null,
+      "v2rl": 80,
+      "secret": false
+    },
+    {
+      "id": "forge_bow_gems",
+      "name": "Fletcher's Oath",
+      "group": "Add",
+      "text": "Adds a crafted +1 to Level of all Skill Gems to a bow (a prefix)",
+      "costs": [["oathsteel", 2]],
+      "potential": [3, 6],
+      "unlock": "Forge Tablet, from a Guardian",
+      "v2cost": null,
+      "v2rl": null,
+      "secret": true
+    },
+    {
+      "id": "forge_unique",
+      "name": "Vowkeeper's Blessing",
+      "group": "Mastery",
+      "text": "A unique's values re-roll inside their ranges",
+      "costs": [["oathsteel", 2]],
+      "potential": [0, 0],
+      "unlock": "Forge Tablet, from a Guardian",
+      "v2cost": null,
+      "v2rl": 80,
+      "secret": false
+    },
+    {
+      "id": "forge_hone",
+      "name": "Whetstone",
+      "group": "Reforge",
+      "text": "Re-rolls the value of one chosen mod, inside its own tier",
+      "costs": [["ember", 10]],
+      "potential": [0, 0],
+      "unlock": "Known when the Forge opens",
+      "v2cost": null,
+      "v2rl": 1,
+      "secret": false
+    },
+    {
+      "id": "forge_recast",
+      "name": "Recast",
+      "group": "Reforge",
+      "text": "Replaces one chosen mod with a new one of the same kind (prefix or suffix)",
+      "costs": [["rune", 1]],
+      "potential": [3, 6],
+      "unlock": "Edda teaches it at Forge level 2",
+      "v2cost": null,
+      "v2rl": 5,
+      "secret": false
+    },
+    {
+      "id": "forge_quench",
+      "name": "Deep Quench",
+      "group": "Mastery",
+      "text": "Every mod rolls a new tier and value the item level allows (a crafted mod stays)",
+      "costs": [["oathsteel", 1]],
+      "potential": [6, 10],
+      "unlock": "Edda teaches it at Forge level 3",
+      "v2cost": null,
+      "v2rl": 60,
+      "secret": false
+    },
+    {
+      "id": "forge_chisel",
+      "name": "Chisel",
+      "group": "Reforge",
+      "text": "Removes one chosen mod; its slot opens for a crafted one",
+      "costs": [["rune", 1]],
+      "potential": [1, 4],
+      "unlock": "Known when the Forge opens",
+      "v2cost": null,
+      "v2rl": 1,
+      "secret": false
+    },
+    {
+      "id": "forge_anneal",
+      "name": "Anneal",
+      "group": "Mastery",
+      "text": "One chosen mod goes up a tier (never to the best tier)",
+      "costs": [["oathsteel", 1]],
+      "potential": [2, 4],
+      "unlock": "Edda teaches it at Forge level 2",
+      "v2cost": null,
+      "v2rl": 40,
+      "secret": false
+    },
+    {
+      "id": "forge_echo_add",
+      "name": "Add",
+      "group": "Slots",
+      "text": "A chosen mod joins an open slot at the lowest tier, paid with one of its Echoes",
+      "costs": [["ember", 0]],
+      "potential": [3, 6],
+      "unlock": "Known when the Forge opens",
+      "v2cost": null,
+      "v2rl": null,
+      "secret": false
+    },
+    {
+      "id": "forge_echo_temper",
+      "name": "Temper up",
+      "group": "Slots",
+      "text": "One chosen mod goes up a tier for one of its Echoes (never to the best tier). T3 and T2 also cost 1 land material",
+      "costs": [["ember", 0]],
+      "potential": [2, 4],
+      "unlock": "Known when the Forge opens",
+      "v2cost": null,
+      "v2rl": null,
+      "secret": false
+    },
+    {
+      "id": "forge_echo_reroll",
+      "name": "Reroll value",
+      "group": "Slots",
+      "text": "Re-rolls one chosen mod's value inside its tier",
+      "costs": [["ember", 8]],
+      "potential": [0, 0],
+      "unlock": "Known when the Forge opens",
+      "v2cost": null,
+      "v2rl": null,
+      "secret": false
+    },
+    {
+      "id": "forge_echo_remove",
+      "name": "Remove",
+      "group": "Slots",
+      "text": "Removes one chosen mod; its slot opens",
+      "costs": [["rune", 1]],
+      "potential": [1, 4],
+      "unlock": "Known when the Forge opens",
+      "v2cost": null,
+      "v2rl": null,
+      "secret": false
+    },
+    {
+      "id": "forge_socket",
+      "name": "Socket",
+      "group": "Reforge",
+      "text": "Bores a jewel socket into a magic or rare weapon, body armour, helmet or shield (up to 2 on magic, 1 on rare)",
+      "costs": [["rune", 2]],
+      "potential": [2, 4],
+      "unlock": "Known when the Forge opens",
+      "v2cost": null,
+      "v2rl": 1,
+      "secret": false
+    },
+    {
+      "id": "forge_sky_temper",
+      "name": "Skyforged Temper",
+      "group": "Mastery",
+      "text": "The crafted modifier rises one tier, even to the best tier",
+      "costs": [["core_ember", 1]],
+      "potential": [2, 4],
+      "unlock": "Learnt with your first Core Ember (a Core Rupture's Lord)",
+      "v2cost": null,
+      "v2rl": 100,
+      "secret": false
+    },
+    {
+      "id": "forge_sky_anneal",
+      "name": "Skyforged Anneal",
+      "group": "Mastery",
+      "text": "One chosen mod goes up a tier, even to the best tier",
+      "costs": [["core_ember", 1]],
+      "potential": [2, 4],
+      "unlock": "Learnt with your first Core Ember (a Core Rupture's Lord)",
+      "v2cost": null,
+      "v2rl": 100,
+      "secret": false
+    },
+    {
+      "id": "forge_hone_glyph",
+      "name": "Hone",
+      "group": "Slots",
+      "text": "Quality +1% (to 10%): more of the item's own defences or physical damage",
+      "costs": [["rune", 2]],
+      "potential": [0, 0],
+      "unlock": "Known when the Forge opens",
+      "v2cost": null,
+      "v2rl": 40,
+      "secret": false
+    },
+    {
+      "id": "forge_hone_steel",
+      "name": "Oathsteel Hone",
+      "group": "Slots",
+      "text": "Quality +1% (from 10% to 20%)",
+      "costs": [["oathsteel", 2]],
+      "potential": [0, 0],
+      "unlock": "Known when the Forge opens",
+      "v2cost": null,
+      "v2rl": 60,
+      "secret": false
+    },
+    {
+      "id": "forge_hone_ember",
+      "name": "Skyforged Hone",
+      "group": "Slots",
+      "text": "Quality +1% past 20%: 3 Core Embers, 3 more for each point after",
+      "costs": [["core_ember", 3]],
+      "potential": [0, 0],
+      "unlock": "Learnt with your first Core Ember (a Core Rupture's Lord)",
+      "v2cost": null,
+      "v2rl": 100,
+      "secret": false
+    },
+    {
+      "id": "forge_quality81_whet",
+      "name": "Ember Whetstone",
+      "group": "Slots",
+      "text": "Weapon Quality: +5% on a white, +2% magic, +1% rare or unique, up to 20%",
+      "costs": [["whetstone", 1]],
+      "potential": [0, 0],
+      "unlock": "Known when the Forge opens",
+      "v2cost": null,
+      "v2rl": 1,
+      "secret": false
+    },
+    {
+      "id": "forge_quality81_rivet",
+      "name": "Ember Rivet",
+      "group": "Slots",
+      "text": "Armour Quality: +5% on a white, +2% magic, +1% rare or unique, up to 20%",
+      "costs": [["rivet", 1]],
+      "potential": [0, 0],
+      "unlock": "Known when the Forge opens",
+      "v2cost": null,
+      "v2rl": 1,
+      "secret": false
+    },
+    {
+      "id": "forge_gloom_anneal",
+      "name": "Lightless Anneal",
+      "group": "Mastery",
+      "text": "One chosen mod goes up a tier (to the best tier from Rupture Level 160)",
+      "costs": [["gloomsilver", 3]],
+      "potential": [0, 0],
+      "unlock": "Known when the Forge opens",
+      "v2cost": null,
+      "v2rl": 100,
+      "secret": false
+    },
+    {
+      "id": "forge_unswear",
+      "name": "Unswear",
+      "group": "Mastery",
+      "text": "Unswear a rare, red or Oathword: 5% destroys it; Forge and Cube then cannot change it",
+      "costs": [["oathcinder", 1]],
+      "potential": [0, 0],
+      "unlock": "Known when the Forge opens",
+      "v2cost": null,
+      "v2rl": 40,
+      "secret": false
+    },
+    {
+      "id": "forge_heart",
+      "name": "Forgeheart",
+      "group": "Mastery",
+      "text": "Sets a Forgeheart into a magic or rare item: its Forge Potential grows by a quarter, for good",
+      "costs": [["forgeheart", 1]],
+      "potential": [0, 0],
+      "unlock": "Known when the Forge opens",
+      "v2cost": null,
+      "v2rl": 40,
+      "secret": false
+    },
+    {
+      "id": "forge_oathshard",
+      "name": "Oathmark Shard",
+      "group": "Mastery",
+      "text": "Cut one jewel socket past the normal limit of a magic or rare item",
+      "costs": [["oathshard", 3]],
+      "potential": [0, 0],
+      "unlock": "Known when the Forge opens",
+      "v2cost": null,
+      "v2rl": null,
+      "secret": false
+    },
+    {
+      "id": "forge_rivenstone",
+      "name": "Rivenstone",
+      "group": "Mastery",
+      "text": "One chosen T1 mod becomes its Riven 0 (T0), one step above T1",
+      "costs": [["rivenstone", 1]],
+      "potential": [0, 0],
+      "unlock": "Known when the Forge opens",
+      "v2cost": null,
+      "v2rl": null,
+      "secret": false
+    },
+    {
+      "id": "forge_runehold",
+      "name": "Rivenhold",
+      "group": "Mastery",
+      "text": "Cut one Dwarven Rune Socket into a rare ring, belt or boots (24 Rivenstones)",
+      "costs": [["rivenstone", 24]],
+      "potential": [0, 0],
+      "unlock": "Known when the Forge opens",
+      "v2cost": null,
+      "v2rl": null,
+      "secret": false
+    },
+    {
+      "id": "forge_oathbind",
+      "name": "Oathbind",
+      "group": "Mastery",
+      "text": "Binds 6 Red Shards into their red on a plain (white) item of that red's base (3 Oathsteel)",
+      "costs": [["oathsteel", 3]],
+      "potential": [0, 0],
+      "unlock": "Known when the Forge opens",
+      "v2cost": null,
+      "v2rl": null,
+      "secret": false
+    },
+    {
+      "id": "forge_rivenbind",
+      "name": "Riven Bind",
+      "group": "Mastery",
+      "text": "Binds 6 Red Shards into their red, every line at its best roll, on a plain (white) item of that red's base (6 Rivenstones, 3 Oathsteel)",
+      "costs": [
+        ["rivenstone", 6],
+        ["oathsteel", 3]
+      ],
+      "potential": [0, 0],
+      "unlock": "Known when the Forge opens",
+      "v2cost": null,
+      "v2rl": null,
+      "secret": false
+    },
+    {
+      "id": "forge_redforge",
+      "name": "Red Forge",
+      "group": "Mastery",
+      "text": "Forges a red from a plain (white) item of that red's base, item level at least the red's. Each Red Forge this league costs more",
+      "costs": [
+        ["forgeheart", 1],
+        ["gloomsilver", 20]
+      ],
+      "potential": [0, 0],
+      "unlock": "Known when the Forge opens",
+      "v2cost": null,
+      "v2rl": null,
+      "secret": false
+    },
+    {
+      "id": "forge_gloom_gems",
+      "name": "Gloomsight",
+      "group": "Add",
+      "text": "Adds +1 Level to all Skill Gems on an amulet, helm, tome, wand, staff or melee weapon (a prefix)",
+      "costs": [["gloomsilver", 6]],
+      "potential": [3, 6],
+      "unlock": "Known when the Forge opens",
+      "v2cost": null,
+      "v2rl": null,
+      "secret": true
+    },
+    {
+      "id": "forge_gloom_rot",
+      "name": "Black Below Rot",
+      "group": "Add",
+      "text": "Adds a damage over time multiplier to a weapon, amulet, quiver or tome (a prefix)",
+      "costs": [["gloomsilver", 4]],
+      "potential": [3, 6],
+      "unlock": "Known when the Forge opens",
+      "v2cost": null,
+      "v2rl": null,
+      "secret": true
+    },
+    {
+      "id": "forge_gloom_ward",
+      "name": "Abyssal Ward",
+      "group": "Add",
+      "text": "Adds physical damage taken as elemental to a chest, shield or helm (a suffix)",
+      "costs": [["gloomsilver", 3]],
+      "potential": [3, 6],
+      "unlock": "Known when the Forge opens",
+      "v2cost": null,
+      "v2rl": null,
+      "secret": true
+    },
+    {
+      "id": "forge_gloom_wick",
+      "name": "Lampwick",
+      "group": "Add",
+      "text": "Adds crafted cooldown recovery to an amulet or a weapon (a suffix)",
+      "costs": [["gloomsilver", 3]],
+      "potential": [3, 6],
+      "unlock": "Known when the Forge opens",
+      "v2cost": null,
+      "v2rl": null,
+      "secret": true
+    }
+  ]
+}
