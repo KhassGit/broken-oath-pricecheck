@@ -1,4 +1,4 @@
-"""Public SC Trade aggregates only. Keep one observation per UTC date."""
+"""Public SC Trade aggregates only. Archive UTC hourly observations and maintain compact feeds for the overlay."""
 
 import collections
 import concurrent.futures
@@ -83,14 +83,47 @@ def record(folder):
         for k, v in days.items()
         if day - dt.timedelta(days=29) <= dt.date.fromisoformat(k) <= day
     }
-    days[str(day)] = {
+    snapshot = {
         "time": stamp,
         "directQuotes": True,
         "capped": index["capped"],
         "rows": [summarize(key, values) for key, values in sorted(groups.items())],
     }
+    archive_hour(folder, snapshot, days.values())
+    days[str(day)] = snapshot
     file.write_text(json.dumps(days, separators=(",", ":")), encoding="utf8")
     print(stamp, len(groups), "series", len(days), "days")
+
+
+def archive_hour(folder, snapshot, daily_history):
+    root = pathlib.Path(folder)
+    recent_file = root / "recent-hours.json"
+    recent = json.loads(recent_file.read_bytes()) if recent_file.exists() else {}
+    for entry in [*daily_history, snapshot]:
+        if not entry.get("directQuotes"):
+            continue
+        time = dt.datetime.fromisoformat(entry["time"]).astimezone(dt.timezone.utc)
+        hour = time.replace(minute=0, second=0, microsecond=0)
+        key = hour.isoformat(timespec="seconds")
+        if key in recent and recent[key]["time"] >= entry["time"]:
+            continue
+        archive = root / "hours" / str(hour.date()) / f"{hour:%H}.json"
+        archive.parent.mkdir(parents=True, exist_ok=True)
+        if (
+            not archive.exists()
+            or json.loads(archive.read_bytes())["time"] < entry["time"]
+        ):
+            archive.write_text(
+                json.dumps(entry, separators=(",", ":")), encoding="utf8"
+            )
+        recent[key] = entry
+    cutoff = dt.datetime.fromisoformat(snapshot["time"]) - dt.timedelta(hours=48)
+    recent = {
+        k: v
+        for k, v in recent.items()
+        if dt.datetime.fromisoformat(v["time"]) >= cutoff
+    }
+    recent_file.write_text(json.dumps(recent, separators=(",", ":")), encoding="utf8")
 
 
 if __name__ == "__main__":
