@@ -469,7 +469,7 @@ def scan(path, image, cursor):
         i,
     )
     centered_rune = base == "dwarven_rune" and re.fullmatch(
-        r"dwarven rune (normal|magic|rare)", p.norm(anchor["text"])
+        r"dwarven rune (normal|magic|rare|unique)", p.norm(anchor["text"])
     )
     body_left = None
     if centered_rune:

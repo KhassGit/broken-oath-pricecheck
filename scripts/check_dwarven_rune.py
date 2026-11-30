@@ -44,6 +44,22 @@ def main():
         label = service.p.LABEL[key]
         assert card["rolls"][label] == [roll] and key in card["mods"][label]
         assert card["tiers"][label][0] == "T1"
+    from PIL import Image
+
+    fixture = Path(__file__).parent / "fixtures" / "grave-rot.png"
+    with Image.open(fixture) as img, patch.object(service, "emit") as emitted:
+        service.scan(fixture, img, (45, 65))
+    unique = emitted.call_args.kwargs
+    assert (unique["base"], unique["uid"], unique["rarity"]) == (
+        "dwarven_rune",
+        "drune_grave_rot",
+        "Unique",
+    ), unique
+    assert unique["title"] == "Dwarven Rune of the Grave-Rot"
+    assert unique["implicit"] == ["+12 to maximum Life"]
+    for label, roll in zip(service.p.UNIQUE["drune_grave_rot"][2], ("1", "2", "-5")):
+        assert unique["rolls"].get(label) == [roll], unique["rolls"]
+    print("Verified Grave-Rot from an in-game tooltip capture.")
     print("Verified Stonevow title, base, implicit and all four T1 market modifiers.")
 
 

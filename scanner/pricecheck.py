@@ -284,6 +284,22 @@ def candidates(lines, cursor):
             if abs(pos(s["x"]) - x) < 100 and y - 4 <= pos(s["y"]) <= y + 145
         ]
         distance = abs(x - cursor[0]) + abs(y - cursor[1])
+        if text == "dwarven rune unique":
+            # Rune cards center each line separately and put rarity after the base.
+            above = sorted(
+                (pos(row["y"]), norm(row["text"]))
+                for row in lines
+                if 4 < y - pos(row["y"]) <= 90 and abs(pos(row["x"]) - x) <= 210
+            )
+            for count in (1, 2):
+                name = " ".join(part for _, part in above[-count:])
+                matches = [
+                    (b, uid) for b, uid in titles.get(name, ()) if b == "dwarven_rune"
+                ]
+                if len(matches) == 1:
+                    b, uid = matches[0]
+                    found.append((distance - 250, b, uid, "Unique", i))
+                    break
         rune_header = re.fullmatch(r"dwarven rune (normal|magic|rare)", text)
         if rune_header:
             found.append(
@@ -462,7 +478,7 @@ def item_lines(lines, index, image=None, base="", body_left=None, warnings=None)
                     "requires level",
                     "forge potential",
                     "red shards",
-                    "market",
+                    *(("market",) if base != "dwarven_rune" else ()),
                     "alt compare",
                     "right click set it",
                     "hold alt for details",
@@ -487,6 +503,8 @@ def item_lines(lines, index, image=None, base="", body_left=None, warnings=None)
     for s in reading_order(lines):
         x, y = pos(s["x"]), pos(s["y"])
         if not (top < y < stop and -35 <= x - left <= 110):
+            continue
+        if base == "dwarven_rune" and norm(s["text"]).startswith("market "):
             continue
         text = re.sub(r"\bofyour\b", "of your", s["text"], flags=re.I)
         text = re.sub(r"\bT[IlL](?=\s*\[)", "T1", text)
@@ -708,6 +726,13 @@ def detected_rolls(lines, available, tiers=None):
     length = 0
     for raw in lines:
         line = re.split(r"\bT[0-9]\b|\[", raw, 1)[0]
+        line = re.sub(r"(\d)0/0(?=\s)", r"\1%", line)
+        line = re.sub(
+            r"\b(\d+)% reduced maximum Life\b",
+            r"-\1% increased maximum Life",
+            line,
+            flags=re.I,
+        )
         line = fold_ocr(line).lower().replace("+", " ")
         line = re.sub(r"\bi\s+ncreased\b", "increased", line)
         line = re.sub(r"\bdarnage\b", "damage", line)
@@ -728,7 +753,7 @@ def detected_rolls(lines, available, tiers=None):
         if not any(t in ("x", "y") for t in tokens):
             continue
         pattern = (
-            r"\b"
+            r"(?<!\w)"
             + r"\s+".join(numbers if t in ("x", "y") else re.escape(t) for t in tokens)
             + r"\b"
         )
