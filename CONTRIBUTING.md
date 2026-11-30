@@ -2,6 +2,42 @@
 
 Bug reports, translations, documentation and code contributions are welcome. [Open an issue](https://github.com/KhassGit/broken-oath-pricecheck/issues) for a bug or suggestion. For code changes, fork the repository, create a branch, test the change and [open a pull request](https://github.com/KhassGit/broken-oath-pricecheck/pulls). For a UI change, include a screenshot in English and describe how you tested it.
 
+## Where to make a change
+
+| If you want to change | Start here |
+| --- | --- |
+| Ctrl+D filters and listing rows | [App.vue](desktop/App.vue) and [statGroups.mjs](desktop/statGroups.mjs) |
+| Market, Ladder or crafting guides | [Economy.vue](desktop/Economy.vue), [Ladder.vue](desktop/Ladder.vue), [CraftGuides.vue](desktop/CraftGuides.vue) |
+| Interface translations | [locale.js](desktop/locale.js). Craft guide translations live alongside their recipe steps. |
+| OCR, game data or in-game search | [scanner](scanner/). The scanner emits item and market updates through [service.py](scanner/service.py). |
+| Windows shortcuts, tray or window behavior | [main.cjs](desktop/main.cjs). The renderer calls it through [preload.cjs](desktop/preload.cjs). |
+| Player instructions | [docs](docs/) and the player guide links in the README |
+
+## First pull request
+
+1. Fork the project on GitHub, clone your fork, and create a branch with `git switch -c my-change`.
+2. Make one focused change. For example, a translation correction can be made in the GitHub file editor or locally. Describe how to see the correction in the application.
+3. For code changes, run the checks below from the repository root. The renderer build and Python checks can run without installing Broken Oath.
+4. Commit and push your branch with `git push -u origin my-change`. Open a pull request against `KhassGit/broken-oath-pricecheck:main`. A maintainer reviews the change and handles merging and releases.
+
+## Local checks
+
+With Node.js 22.12+ and Python 3.14 available:
+
+```powershell
+cd desktop
+npm ci --ignore-scripts
+npm run format:check
+npm run build
+cd ..
+python -m venv build-env
+.\build-env\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\build-env\Scripts\python.exe -m ruff format --check scanner scripts
+.\build-env\Scripts\python.exe -m compileall -q scanner scripts
+```
+
+Use `npm run format` in `desktop/` to apply frontend formatting. Use `python -m ruff format scanner scripts` with the development environment active to format Python. GitHub runs the checks for pull requests. To exercise OCR and Windows hotkeys, build and launch the Windows application and test against an English item tooltip.
+
 ## Build from source
 
 Windows x64, PowerShell, Node.js 22.12+ and Python 3.14 x64:

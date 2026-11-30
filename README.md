@@ -25,6 +25,10 @@ Check an item's price, search active SC Trade listings and explore ladder builds
 - The market feed is checked about every five minutes. The API may cap its snapshot. All prices refer to active asking prices. Ladder equipment is indexed hourly and individual builds are fetched when opened. [Broken Oath public API](https://playbrokenoath.com/api)
 - Market cache is stored in `%LOCALAPPDATA%/BrokenOathPricecheck`. The installer bundles common game artwork. Additional catalogue images may be fetched from Broken Oath Builder.
 
+## Contribute
+
+Players and developers are welcome to contribute fixes, translations, recipes and documentation. Start with the [contributor guide](CONTRIBUTING.md) to find the relevant files, run checks locally and submit a pull request from your fork.
+
 ## Development and credits
 
 [Contributing and building from source](CONTRIBUTING.md) · [Sources and licenses](SOURCES.md) · [MIT license](LICENSE)
