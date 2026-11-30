@@ -1,4 +1,5 @@
 <script setup>
+import CraftKeywords from './CraftKeywords.vue';
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
 import { coinIcon, coinName } from '../marketArt.js';
@@ -12,7 +13,9 @@ const msg = (s) => translate(s, locale.value);
       <img :src="guide.imageSrc" alt="" />
       <h1>{{ guide.title }}</h1>
     </header>
-    <p>{{ msg(guide.outcome) }}</p>
+    <p>
+      <CraftKeywords :text="msg(guide.outcome)" :current="guide" @read="$emit('read', $event)" />
+    </p>
     <template v-if="guide.category === 'forge'"
       ><h3>Forge · {{ guide.forgeGroup }}</h3>
       <div class="cost">

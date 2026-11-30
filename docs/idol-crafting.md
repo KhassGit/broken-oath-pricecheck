@@ -44,3 +44,7 @@ Open **Currencies** to find uses for each market currency. Follow a recipe into 
 ![Rivenstone Forge recipe](forge-recipe.png)
 
 In **Market → Currencies**, hover over a currency name or focus it with the keyboard. Select a recipe in the popup to open its guide directly.
+
+Use **Database** to search the 54 Cube recipes, 67 Forge recipes and 20 currencies. Underlined names open their reference entry. **Cube simulator** contains 14 interactive recipes. **Forge simulator** covers a Rivenstone upgrade, Socket, Ember Whetstone and Ember Rivet. Use **Database entry** to check ingredients and unlock requirements.
+
+![Forge simulator in the packaged overlay](forge-simulator.png)

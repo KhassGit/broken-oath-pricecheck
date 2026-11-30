@@ -1,32 +1,43 @@
 <script setup>
 import { computed, ref, watch, nextTick } from 'vue';
 import { locale, t } from './locale';
-import idols from './guides/idols.json';
-import equipment from './guides/equipment.json';
-import GuideArticle from './guides/GuideArticle.vue';
 import { categories, groups, findGuides, translate } from './guides/catalog.mjs';
-import uniques from './guides/uniques.json';
-import materials from './guides/materials.json';
-import { forgeGuides, currencyGuides } from './guides/forgeGuides.js';
+import {
+  database,
+  forgeLabs,
+  cubeLabs,
+  currenciesFor,
+  recordFor,
+  cubeRecords,
+} from './guides/craftingDatabase.js';
 import ForgeReference from './guides/ForgeReference.vue';
-const guides = [
-  ...idols,
-  ...equipment,
-  ...uniques,
-  ...materials,
-  ...currencyGuides,
-  ...forgeGuides,
-];
+import GuideArticle from './guides/GuideArticle.vue';
+import CraftKeywords from './guides/CraftKeywords.vue';
+import ForgeLab from './guides/ForgeLab.vue';
+import IdolSimulator from './guides/IdolSimulator.vue';
+import PracticeCube from './guides/PracticeCube.vue';
 const props = defineProps({ initialGuide: Object });
+const mode = ref('database');
+const modes = {
+  database: 'Database|База знаний|资料库|데이터베이스',
+  forge: 'Forge simulator|Симулятор кузницы|熔炉模拟器|대장간 시뮬레이터',
+  cube: 'Cube simulator|Симулятор куба|魔方模拟器|큐브 시뮬레이터',
+};
+const guides = computed(() =>
+  mode.value === 'database' ? database : mode.value === 'forge' ? forgeLabs : cubeLabs,
+);
+const sections = computed(() =>
+  Object.entries(categories).filter(([id]) => guides.value.some((g) => g.category === id)),
+);
 const category = ref(''),
   group = ref(''),
   query = ref(''),
-  article = ref(props.initialGuide ?? null);
+  article = ref(props.initialGuide ? recordFor(props.initialGuide) : null);
 const searchInput = ref(null),
   content = ref(null);
 const msg = (text) => translate(text, locale.value);
-const results = computed(() => findGuides(guides, category.value, group.value, query.value));
-const all = 'All guides|Все гайды|全部指南|전체 가이드';
+const results = computed(() => findGuides(guides.value, category.value, group.value, query.value));
+const all = computed(() => modes[mode.value]);
 const search =
   'Search by task, recipe or material|Поиск по задаче, рецепту или материалу|搜索任务、配方或材料|목표, 레시피 또는 재료 검색';
 function browse(cat = '', sub = '') {
@@ -38,6 +49,20 @@ function read(guide) {
   article.value = guide;
   nextTick(() => content.value?.focus());
 }
+function switchMode(next, entry = null) {
+  mode.value = next;
+  query.value = '';
+  browse();
+  if (entry) read(entry);
+}
+const labEntry = computed(() =>
+  article.value?.category === 'forge'
+    ? forgeLabs.find((g) => g.id === article.value.id)
+    : article.value?.lab,
+);
+function openRecord(g) {
+  switchMode('database', recordFor(g));
+}
 watch([article, category, group, query], () => {
   if (content.value) content.value.scrollTop = 0;
 });
@@ -46,10 +71,19 @@ watch([article, category, group, query], () => {
   <div class="guide-library">
     <aside class="guide-nav" :aria-label="t('Гайды по крафту')">
       <h2>{{ t('Гайды по крафту') }}</h2>
-      <button :aria-pressed="!category" @click="browse()">
-        {{ msg(all) }} <small>{{ guides.length }}</small>
+      <button
+        v-for="(label, id) in modes"
+        :key="id"
+        :aria-pressed="mode === id"
+        @click="switchMode(id)"
+      >
+        {{ msg(label) }}
       </button>
-      <div v-for="(label, key) in categories" :key="key" class="branch">
+      <hr />
+      <button :aria-pressed="!category" @click="browse()">
+        {{ msg('All entries|Все записи|全部|모두') }} <small>{{ guides.length }}</small>
+      </button>
+      <div v-for="[key, label] in sections" :key="key" class="branch">
         <button
           :aria-expanded="category === key"
           :aria-pressed="category === key && !group"
@@ -98,10 +132,61 @@ watch([article, category, group, query], () => {
       <template v-if="article"
         ><button class="back" @click="article = null">
           ← {{ msg('Results|К списку|返回列表|목록으로') }}</button
-        ><ForgeReference v-if="article.imageSrc" :guide="article" @read="read" /><GuideArticle
-          v-else
-          :guide="article"
-      /></template>
+        ><button v-if="mode !== 'database'" class="back" @click="openRecord(article)">
+          {{ msg('Database entry|Карточка в базе|资料|데이터베이스 항목') }} ›
+        </button>
+        <ForgeLab v-if="mode === 'forge'" :guide="article" :key="article.id" />
+        <template v-else-if="mode === 'cube'"
+          ><IdolSimulator v-if="article.recipe === 'Restring'" /><PracticeCube
+            :key="article.recipe"
+            :guide="article"
+        /></template>
+        <template v-else>
+          <button
+            v-if="labEntry"
+            class="back"
+            @click="switchMode(article.category === 'forge' ? 'forge' : 'cube', labEntry)"
+          >
+            {{ msg(modes[article.category === 'forge' ? 'forge' : 'cube']) }} ›
+          </button>
+          <ForgeReference v-if="article.imageSrc" :guide="article" @read="openRecord" />
+          <article v-else class="record">
+            <h1>{{ msg(article.title) }}</h1>
+            <p>{{ article.family }} · {{ article.recipe }}</p>
+            <h3>{{ msg('Ingredients|Ингредиенты|材料|재료') }}</h3>
+            <p>
+              <CraftKeywords :text="article.ingredients" :current="article" @read="openRecord" />
+            </p>
+            <h3>{{ msg('Result|Результат|结果|결과') }}</h3>
+            <p><CraftKeywords :text="article.outcome" :current="article" @read="openRecord" /></p>
+            <p v-if="article.keeps">
+              {{ msg('Keeps|Сохраняется|保留|유지') }} ·
+              <CraftKeywords :text="article.keeps" :current="article" @read="openRecord" />
+            </p>
+            <p v-if="article.uses">
+              {{ msg('Consumes|Расходуется|消耗|소모') }} ·
+              <CraftKeywords :text="article.uses" :current="article" @read="openRecord" />
+            </p>
+            <GuideArticle v-if="article.lab" :guide="article.lab" reference-only />
+          </article>
+          <nav class="crumbs" v-if="article.category !== 'currency'">
+            <button v-for="c in currenciesFor(article)" :key="c.id" @click="openRecord(c)">
+              {{ c.title }} ›
+            </button>
+          </nav>
+          <nav class="crumbs" v-else>
+            <button
+              v-for="r in cubeRecords.filter((r) =>
+                currenciesFor(r).some((c) => c.id === article.id),
+              )"
+              :key="r.id"
+              @click="openRecord(r)"
+            >
+              {{ r.recipe }} ›
+            </button>
+          </nav>
+        </template></template
+      >
       <template v-else
         ><h1>
           {{ msg(groups[group] || categories[category] || all) }}

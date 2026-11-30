@@ -1,0 +1,488 @@
+[
+  {
+    "id": "rune_ascent",
+    "recipe": "Fuse Runes",
+    "family": "Runes",
+    "ingredients": "3 identical Tier I-II runes",
+    "outcome": "1 rune, the next one up the ladder (the 3 runes are used up)",
+    "keeps": "nothing, only the new rune comes out",
+    "uses": "all 3 runes"
+  },
+  {
+    "id": "rune_kindled",
+    "recipe": "Kindled Ascent",
+    "family": "Runes",
+    "ingredients": "2 identical Tier I-II runes + any jewel",
+    "outcome": "1 rune, the next one up the ladder (the 2 runes and the jewel are used up)",
+    "keeps": "nothing, only the new rune comes out",
+    "uses": "both runes and the jewel"
+  },
+  {
+    "id": "rune_tempered",
+    "recipe": "Tempered Ascent",
+    "family": "Runes",
+    "ingredients": "3 identical Tier III runes + a Faceted or Radiant jewel",
+    "outcome": "1 rune, the next one up the ladder (the runes and the jewel are used up)",
+    "keeps": "nothing, only the new rune comes out",
+    "uses": "the 3 runes and the jewel"
+  },
+  {
+    "id": "rune_dawnbinding",
+    "recipe": "Dawnbinding",
+    "family": "Runes",
+    "ingredients": "3 identical Tier IV runes + a Faceted or Radiant jewel",
+    "outcome": "1 Tier V rune, the next one up the ladder (the runes and the jewel are used up)",
+    "keeps": "nothing, only the new rune comes out",
+    "uses": "the 3 runes and the jewel"
+  },
+  {
+    "id": "rune_oathfire",
+    "recipe": "Oathfire",
+    "family": "Runes",
+    "ingredients": "3 identical Tier V runes + 2 Radiant jewels",
+    "outcome": "the next Tier V rune up the ladder (the runes and jewels are used up)",
+    "keeps": "nothing, only the new rune comes out",
+    "uses": "the 3 runes and both jewels"
+  },
+  {
+    "id": "rune_turning",
+    "recipe": "Rune Turning",
+    "family": "Runes",
+    "ingredients": "2 runes of one tier (I-IV)",
+    "outcome": "1 random other rune of the same tier, never a higher one (both runes are used up)",
+    "keeps": "the tier (never higher)",
+    "uses": "both runes"
+  },
+  {
+    "id": "rune_kindlings",
+    "recipe": "The Six Kindlings",
+    "family": "Runes",
+    "ingredients": "one of each of the six Tier I runes",
+    "outcome": "1 random Tier III rune (the six runes are used up)",
+    "keeps": "nothing, only the new rune comes out",
+    "uses": "all six runes"
+  },
+  {
+    "id": "rune_breaking",
+    "recipe": "Rune Breaking",
+    "family": "Runes",
+    "ingredients": "1 rune of Tier II to V + a Rough jewel",
+    "outcome": "2 of the top rune of the tier below it (the rune and the jewel are used up; red runes do not break)",
+    "keeps": "nothing, only the 2 runes come out",
+    "uses": "the rune and the jewel"
+  },
+  {
+    "id": "rune_red_turning",
+    "recipe": "Red Rune Turning",
+    "family": "Runes",
+    "ingredients": "3 red runes of any kind + a Radiant jewel",
+    "outcome": "1 red rune of your choice",
+    "keeps": "nothing, only the chosen red comes out",
+    "uses": "the 3 red runes and the jewel"
+  },
+  {
+    "id": "jewel_polish",
+    "recipe": "Jewel Polishing",
+    "family": "Jewels",
+    "ingredients": "3 identical jewels (Rough to Faceted)",
+    "outcome": "1 jewel of the same family, one cut finer (the 3 jewels are used up)",
+    "keeps": "the family",
+    "uses": "all 3 jewels"
+  },
+  {
+    "id": "jewel_prism",
+    "recipe": "The Prism",
+    "family": "Jewels",
+    "ingredients": "an Ember, a Frost and a Storm jewel of one cut",
+    "outcome": "1 Prism jewel of that cut (the 3 jewels are used up)",
+    "keeps": "the cut",
+    "uses": "all 3 jewels"
+  },
+  {
+    "id": "jewel_kindle",
+    "recipe": "Jewel Kindling",
+    "family": "Jewels",
+    "ingredients": "2 identical jewels (Rough to Faceted) + a Tier III+ rune",
+    "outcome": "1 jewel of the same family, one cut finer (the jewels and the rune are used up)",
+    "keeps": "the family",
+    "uses": "both jewels and the rune"
+  },
+  {
+    "id": "jewel_cleave",
+    "recipe": "Jewel Cleaving",
+    "family": "Jewels",
+    "ingredients": "one jewel alone (Cut or finer)",
+    "outcome": "2 jewels of the same family, one cut rougher",
+    "keeps": "the family",
+    "uses": "the jewel"
+  },
+  {
+    "id": "jewel_turning",
+    "recipe": "Jewel Turning",
+    "family": "Jewels",
+    "ingredients": "3 jewels of one cut",
+    "outcome": "1 random jewel of the same cut, never finer; 3 alike turn into another family (the 3 jewels are used up)",
+    "keeps": "the cut (never finer)",
+    "uses": "all 3 jewels"
+  },
+  {
+    "id": "jewel_pressing",
+    "recipe": "Rune Pressing",
+    "family": "Jewels",
+    "ingredients": "3 runes of one tier (I-III)",
+    "outcome": "1 random jewel, one cut finer than the runes' tier (the 3 runes are used up)",
+    "keeps": "nothing, only the jewel comes out",
+    "uses": "all 3 runes"
+  },
+  {
+    "id": "jewel_binding",
+    "recipe": "Jewel Binding",
+    "family": "Jewels",
+    "ingredients": "4 jewels of one cut (Cut or finer)",
+    "outcome": "1 random rune of the jewels' tier (the 4 jewels are used up)",
+    "keeps": "nothing, only the rune comes out",
+    "uses": "all 4 jewels"
+  },
+  {
+    "id": "item_oathmark",
+    "recipe": "Oathmark",
+    "family": "Items",
+    "ingredients": "a rare + a Tier V+ rune + a Radiant jewel",
+    "outcome": "the same rare with one more socket past its limit (up to 2); its mods stay",
+    "keeps": "every mod, base, level, socketed rune",
+    "uses": "the rune and the jewel"
+  },
+  {
+    "id": "item_socket",
+    "recipe": "Socket Boring",
+    "family": "Items",
+    "ingredients": "a magic or rare weapon, body armour, helmet or shield + any rune + any jewel",
+    "outcome": "the same item with one more socket (magic up to 2, rare up to 1); its mods stay",
+    "keeps": "every mod, base, level, socketed rune",
+    "uses": "the rune and the jewel"
+  },
+  {
+    "id": "item_reforge",
+    "recipe": "Family Reforge",
+    "family": "Items",
+    "ingredients": "a rare item or rare idol + 3 jewels of one family",
+    "outcome": "the same rare with all mods rerolled, at least one from the jewels' family. Base, sockets and level stay",
+    "keeps": "base, item level, sockets, runes",
+    "uses": "the 3 jewels + every old mod"
+  },
+  {
+    "id": "item_imbue",
+    "recipe": "Family Imbuing",
+    "family": "Items",
+    "ingredients": "a plain white item with nothing socketed + 1 jewel",
+    "outcome": "a magic item of the same base, one mod sure to be of the jewel's family",
+    "keeps": "base and item level",
+    "uses": "the jewel"
+  },
+  {
+    "id": "item_infuse",
+    "recipe": "Family Infusing",
+    "family": "Items",
+    "ingredients": "a magic item with one line + 2 Rough jewels of one family",
+    "outcome": "the same magic item plus one new line of the jewels' family (Ember adds fire, Vigor adds life, and so on)",
+    "keeps": "its line, base, item level, sockets, runes",
+    "uses": "the 2 jewels"
+  },
+  {
+    "id": "item_gearfuse",
+    "recipe": "Gear Fusing",
+    "family": "Items",
+    "ingredients": "3 magic items of one slot, nothing socketed",
+    "outcome": "a rare on the lowest item level base of the three, rolled at that level with all new mods",
+    "keeps": "the base and item level of the lowest of the three",
+    "uses": "the 3 items"
+  },
+  {
+    "id": "item_awaken",
+    "recipe": "Awakening",
+    "family": "Items",
+    "ingredients": "a magic item + 2 jewels of Cut or finer",
+    "outcome": "a rare of the same base and item level with all new mods (a magic idol keeps its lines and gains more)",
+    "keeps": "base, item level, sockets, runes",
+    "uses": "the 2 jewels + the old mods"
+  },
+  {
+    "id": "item_reroll",
+    "recipe": "Restring",
+    "family": "Items",
+    "ingredients": "a magic item + any jewel",
+    "outcome": "the magic item with all its mods rerolled; base and level stay",
+    "keeps": "base, item level, sockets, runes",
+    "uses": "the jewel + every old mod"
+  },
+  {
+    "id": "item_ascend",
+    "recipe": "Base Ascension",
+    "family": "Items",
+    "ingredients": "any gear but a red + 1 rune of Tier III or higher + 2 jewels of any colour, each Cut, Faceted or Radiant",
+    "outcome": "the same item on the next base of its kind (same defence type, never lower); mods and sockets stay",
+    "keeps": "every mod, item level, sockets, runes, the defence type",
+    "uses": "the rune and the 2 jewels"
+  },
+  {
+    "id": "item_retemper",
+    "recipe": "Retempering",
+    "family": "Items",
+    "ingredients": "a rare + 2 Tier II+ runes + a jewel of Cut or finer",
+    "outcome": "the rare with all mods rerolled, its item level raised to this Rupture's monster level (84 at most). Only when that level is above the item's",
+    "keeps": "base, sockets, runes",
+    "uses": "2 runes, the jewel + every old mod"
+  },
+  {
+    "id": "item_runebase",
+    "recipe": "Runesmith's Base",
+    "family": "Items",
+    "ingredients": "a plain white weapon or armour (ML 30+) + 2 identical Tier I runes",
+    "outcome": "the same white base with its most sockets",
+    "keeps": "the base and its item level",
+    "uses": "the 2 runes"
+  },
+  {
+    "id": "item_runecount",
+    "recipe": "Runesmith's Count",
+    "family": "Items",
+    "ingredients": "a plain white weapon or armour (ML 30+) + 3 identical Tier I runes",
+    "outcome": "the same white base with exactly 3 sockets",
+    "keeps": "the base and its item level",
+    "uses": "the 3 runes"
+  },
+  {
+    "id": "red_ascent",
+    "recipe": "Red Ascent",
+    "family": "Reds",
+    "ingredients": "3 reds of one tier (I-III)",
+    "outcome": "1 random red of the next tier (the 3 reds are used up)",
+    "keeps": "nothing, only the new red comes out",
+    "uses": "all 3 reds"
+  },
+  {
+    "id": "red_turning",
+    "recipe": "Red Turning",
+    "family": "Reds",
+    "ingredients": "2 reds of one tier + any rune",
+    "outcome": "1 random other red of the same tier (a red rune or idol stays a rune or idol). The reds and the rune are used up",
+    "keeps": "the tier",
+    "uses": "both reds and the rune"
+  },
+  {
+    "id": "red_descent",
+    "recipe": "Red Descent",
+    "family": "Reds",
+    "ingredients": "a red of Tier II to IV + any rune",
+    "outcome": "1 random red of the tier below it (the red and the rune are used up)",
+    "keeps": "nothing, only the new red comes out",
+    "uses": "the red and the rune"
+  },
+  {
+    "id": "red_reroll",
+    "recipe": "Red Reawakening",
+    "family": "Reds",
+    "ingredients": "a red + 2 jewels of Cut or finer",
+    "outcome": "the same red, same tier, values rerolled in their ranges (can roll lower). Not for reds with fixed values",
+    "keeps": "the red, its tier, item level, fixed lines (values that never reroll)",
+    "uses": "the 2 jewels"
+  },
+  {
+    "id": "red_retemper",
+    "recipe": "Red Retempering",
+    "family": "Reds",
+    "ingredients": "a red + a Tier IV+ rune + a Faceted or Radiant jewel",
+    "outcome": "the same red, values rerolled and item level raised (values do not grow with level). Not for reds with fixed values",
+    "keeps": "the red, its tier, fixed lines (values that never reroll)",
+    "uses": "the rune and the jewel"
+  },
+  {
+    "id": "red_unmake",
+    "recipe": "Red Unmaking",
+    "family": "Reds",
+    "ingredients": "a red alone",
+    "outcome": "2 random jewels, finer for a higher tier (the red is destroyed)",
+    "keeps": "nothing, the red is destroyed",
+    "uses": "the red"
+  },
+  {
+    "id": "red_echo",
+    "recipe": "The Perfect Echo",
+    "family": "Reds",
+    "ingredients": "two copies of the same red",
+    "outcome": "one red with every value at its best (the other copy is used up)",
+    "keeps": "the red itself",
+    "uses": "the other copy"
+  },
+  {
+    "id": "red_vow_mark",
+    "recipe": "Vowbinding: the Mark",
+    "family": "Reds",
+    "ingredients": "a red + a Marked base of the same kind + a Tier V+ rune",
+    "outcome": "the same red on the Marked base with its values kept, the Mark as its implicit and the higher item level",
+    "keeps": "every red value, sockets (as many as the new base holds), runes, the higher item level",
+    "uses": "the red's old base, the Marked item's own mods, the rune"
+  },
+  {
+    "id": "red_vow_take",
+    "recipe": "Vowbinding: a Vow",
+    "family": "Reds",
+    "ingredients": "a red + a rare of the same slot + a Tier V+ rune (the first Vow; then 3, 6, 9, 12, 15 red runes)",
+    "outcome": "the red gains, as a Vow, the rare's best line it can take (one its base can roll and it does not already have; never an Oathsworn or +1 count line), replacing a Vow of the same kind. Each Vow counts less (100, 85, 70, 60, 50, 40%)",
+    "keeps": "every red value, base, Mark, the other Vows",
+    "uses": "the rare and the runes (Tier V+, then 3, 6, 9, 12, 15 red runes)"
+  },
+  {
+    "id": "sigil_binding",
+    "recipe": "Sigil Binding",
+    "family": "Reds",
+    "ingredients": "3 Tier III or IV sigils + 1 red rune",
+    "outcome": "1 Unique Sigil in your pouch: a reward past the cap and a crimson penalty (the sigils are used up)",
+    "keeps": "nothing (the Unique Sigil goes to your pouch)",
+    "uses": "the 3 sigils and the red rune"
+  },
+  {
+    "id": "oath_binding",
+    "recipe": "Oath Binding",
+    "family": "Reds",
+    "ingredients": "1 Unique Sigil + 2 red runes (or 1 red Oath Sigil + 2 red runes)",
+    "outcome": "1 red Oath Sigil in your pouch, its tier rolled up to what your best Rupture Level allows (tier 1 from Rupture Level 100, 2 from 140, 3 from 180). A red Oath Sigil put in comes out one tier up. The Unique Sigil is used up",
+    "keeps": "nothing (the red Oath Sigil goes to your pouch)",
+    "uses": "the Unique or red Oath Sigil and the 2 red runes"
+  },
+  {
+    "id": "idol_merge",
+    "recipe": "Idol Merging",
+    "family": "Items",
+    "ingredients": "3 magic 1-cell idols + any jewel",
+    "outcome": "1 idol of 3 cells (1x3 or 3x1) with the first idol's first line rerolled in its tier, plus one new line. Uses up the 3 idols and the jewel",
+    "keeps": "the first idol's first line (value rerolled in its tier)",
+    "uses": "the 3 idols and the jewel"
+  },
+  {
+    "id": "idol_fuse",
+    "recipe": "Idol Fusing",
+    "family": "Items",
+    "ingredients": "3 magic 2-cell idols + a jewel of Cut or finer",
+    "outcome": "1 idol of 4 cells (1x4 or 4x1) with the first idol's first line rerolled in its tier, plus one new line. Uses up the 3 idols and the jewel",
+    "keeps": "the first idol's first line (value rerolled in its tier)",
+    "uses": "the 3 idols and the jewel"
+  },
+  {
+    "id": "item_blank_slate",
+    "recipe": "Blank Slate",
+    "family": "Items",
+    "ingredients": "a magic or rare weapon, body armour, helmet or shield with empty sockets + 2 Tier II+ runes",
+    "outcome": "a plain white of the same base with its item level, Mark, Quality and sockets kept (all mods removed)",
+    "keeps": "base and Mark, item level, Quality, sockets",
+    "uses": "the 2 runes + every mod"
+  },
+  {
+    "id": "rare_oathsworn",
+    "recipe": "Oathsworn",
+    "family": "Items",
+    "ingredients": "a rare + a Tier V+ rune + 3 Core Embers (from your Forge store)",
+    "outcome": "the same rare plus an Oathsworn line at the best tier its item level allows (a full rare holds 7 lines). Vows never copy it",
+    "keeps": "every line, its base, its sockets",
+    "uses": "the rune and 3 Core Embers (a held Oathsworn line rolls again)"
+  },
+  {
+    "id": "idol_temper",
+    "recipe": "Idol Tempering",
+    "family": "Items",
+    "ingredients": "a magic or rare idol + 1 Tier III or IV rune",
+    "outcome": "the same idol: every line keeps its kind and rerolls its tier and value for the idol's item level (can be worse)",
+    "keeps": "every line's kind, its size, its item level",
+    "uses": "the rune"
+  },
+  {
+    "id": "item_resist_turn",
+    "recipe": "Resist Turning",
+    "family": "Items",
+    "ingredients": "a magic or rare item with a resistance line + 1 Tier I to IV rune + 1 Core Ember (from your Forge store)",
+    "outcome": "your spare resistance line turns into the one you lack most (Fire, Cold, Lightning; Poison from Rupture Level 100), same tier, same roll",
+    "keeps": "that line's tier and roll, every other line",
+    "uses": "the rune and 1 Core Ember"
+  },
+  {
+    "id": "idol_mend",
+    "recipe": "Idol Mending",
+    "family": "Items",
+    "ingredients": "a rare idol + 1 Tier III or IV rune + 1 jewel of Cut or finer + 2 Core Embers (from your Forge store)",
+    "outcome": "the same idol with its weakest line replaced by a new line of the same kind; every other line stays",
+    "keeps": "every other line, its size, its item level",
+    "uses": "the rune, the jewel and 2 Core Embers"
+  },
+  {
+    "id": "idol_fill",
+    "recipe": "Idol Filling",
+    "family": "Items",
+    "ingredients": "a rare idol with a free line + 1 Tier III or IV rune + 2 jewels of Cut or finer + 4 Core Embers (from your Forge store)",
+    "outcome": "the same idol plus 1 new random line where it has room (at most 3 prefixes and 3 suffixes); every other line stays",
+    "keeps": "every line, its size, its item level",
+    "uses": "the rune, 2 jewels and 4 Core Embers"
+  },
+  {
+    "id": "dwarven_carve",
+    "recipe": "Dwarven Carving",
+    "family": "Items",
+    "ingredients": "a Normal or Magic Dwarven Rune + 1 Tier III or IV rune + 2 jewels of Cut or finer + Core Embers from your Forge store (4 for Magic, 10 for Rare)",
+    "outcome": "the Dwarven Rune one rarity up (Normal to Magic, Magic to Rare) with new lines. The rune, 2 jewels and the Embers are used up",
+    "keeps": "nothing but its place in your bag",
+    "uses": "the rune, 2 jewels and the Core Embers"
+  },
+  {
+    "id": "dwarven_mend",
+    "recipe": "Dwarven Mending",
+    "family": "Items",
+    "ingredients": "a Rare Dwarven Rune + 1 Tier III or IV rune + 1 jewel of Cut or finer + 3 Core Embers (from your Forge store)",
+    "outcome": "the Dwarven Rune with its weakest line replaced by a new line of the same kind; every other line stays",
+    "keeps": "its other lines and its place in your bag",
+    "uses": "the rune, the jewel and 3 Core Embers"
+  },
+  {
+    "id": "idol_turn",
+    "recipe": "Idol Turning",
+    "family": "Items",
+    "ingredients": "a magic or rare idol of 2 to 4 cells + 1 Tier I or II rune",
+    "outcome": "the same idol turned on its side (1x3 becomes 3x1, and back): every line, its tier and its roll kept",
+    "keeps": "every line, its tier and roll, item level",
+    "uses": "the rune"
+  },
+  {
+    "id": "idol_resist_turn",
+    "recipe": "Idol Resist Turning",
+    "family": "Items",
+    "ingredients": "a magic or rare idol with a resistance line + 2 runes of Tier I to IV + 1 Core Ember (from your Forge store)",
+    "outcome": "its resistance line turns to the next element it lacks (Fire, Cold, Lightning, Poison, Fire), same tier and roll. Repeat for the one you want",
+    "keeps": "that line's tier and roll, every other line",
+    "uses": "the 2 runes and 1 Core Ember"
+  },
+  {
+    "id": "idol_bind",
+    "recipe": "Idol Binding",
+    "family": "Items",
+    "ingredients": "2 magic or rare idols of the same size (put the one you keep in first)",
+    "outcome": "the first idol takes the second's best line that fits, tier and roll kept; the second is used up. Costs 1 Gloomsilver and 5,000 gold per item level per line",
+    "keeps": "every line of the first idol; a +1 line never moves",
+    "uses": "the second idol + per line of the result: 1 Gloomsilver (Forge store), 5,000 gold per item level"
+  },
+  {
+    "id": "item_regrade",
+    "recipe": "Regrading",
+    "family": "Items",
+    "ingredients": "any gear but a red with a Base Grade under 90 + 1 rune of Tier II or higher + 1 jewel, Cut, Faceted or Radiant",
+    "outcome": "the same item with its Base Grade rolled again on the drop odds (it can be lower)",
+    "keeps": "every mod, item level, base, sockets, runes, quality",
+    "uses": "the rune and the jewel"
+  },
+  {
+    "id": "item_regrade_elite",
+    "recipe": "Regrading, Grade 90+",
+    "family": "Items",
+    "ingredients": "any gear but a red with Base Grade 90 or more + 1 rune of Tier III or higher + 2 jewels, Cut, Faceted or Radiant",
+    "outcome": "the same item with its Base Grade rolled again on the drop odds (it can be lower)",
+    "keeps": "every mod, item level, base, sockets, runes, quality",
+    "uses": "the rune and both jewels"
+  }
+]

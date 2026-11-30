@@ -1,4 +1,5 @@
 export const categories = {
+  cube: 'Cube|Куб|魔方|큐브',
   currency: 'Currencies|Валюты|货币|화폐',
   forge: 'Forge|Кузница|熔炉|대장간',
   uniques: 'Uniques & Vows|Уники и Vow|暗金与誓约|고유 장비와 서약',

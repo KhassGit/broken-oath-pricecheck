@@ -3,19 +3,19 @@ import IdolSimulator from './IdolSimulator.vue';
 import PracticeCube from './PracticeCube.vue';
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
-defineProps({ guide: Object });
+defineProps({ guide: Object, referenceOnly: Boolean });
 const msg = (text) => translate(text, locale.value);
 </script>
 <template>
   <article class="guide-page">
-    <header>
+    <header v-if="!referenceOnly">
       <img :src="'./market-art/' + guide.icon + '.webp'" alt="" />
       <div>
         <small>{{ guide.recipe }}</small>
         <h1>{{ msg(guide.title) }}</h1>
       </div>
     </header>
-    <IdolSimulator v-if="guide.recipe === 'Restring'" />
+    <IdolSimulator v-if="!referenceOnly && guide.recipe === 'Restring'" />
     <ol>
       <li>{{ msg(guide.ingredients) }}</li>
       <li>
@@ -34,7 +34,7 @@ const msg = (text) => translate(text, locale.value);
         }}
       </li>
     </ol>
-    <PracticeCube :key="guide.recipe" :guide="guide" />
+    <PracticeCube v-if="!referenceOnly" :key="guide.recipe" :guide="guide" />
     <figure v-if="guide.image">
       <img :src="guide.image" alt="Family Infusing" />
       <figcaption>
