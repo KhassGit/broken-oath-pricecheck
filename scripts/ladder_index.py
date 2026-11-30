@@ -35,8 +35,11 @@ def index(folder):
         if not hero.get("has_build"):
             return hero
         old = cached.get(hero["hero"], {})
-        if old.get("updated_at") == hero.get("updated_at") and "gems" in old:
-            return dict(hero, **{k: old[k] for k in ("worn", "bases", "gems", "keys")})
+        if old.get("updated_at") == hero.get("updated_at") and "gear_keys" in old:
+            return dict(
+                hero,
+                **{k: old[k] for k in ("worn", "bases", "gems", "keys", "gear_keys")},
+            )
         try:
             build = read(hero["build"])["build"]
         except OSError:
@@ -52,6 +55,10 @@ def index(folder):
         }
         return dict(
             hero,
+            gear_keys=[
+                [i["base"].lower(), (i.get("unique") or "").lower(), i["rarity"]]
+                for i in build["items"]
+            ],
             gems=sorted(gems),
             bases=sorted({i["base"] for i in build["items"]}),
             keys=sorted(set(build.get("passive_nodes", [])) & keystones),

@@ -127,3 +127,7 @@ The tier next to each roll is red for T0, gold for T1 and steel for T2 and below
 For each detected tier badge, price check rereads the corresponding modifier and its numeric rolls. A warning identifies an unresolved row by its order, tier and any readable text.
 
 ![Unresolved fourth modifier with its T4 badge](scan-missing-row.png)
+
+Ctrl+D fills **Item type** from the scanned base. To compare all idols, keep **Idol** and choose **Any base**. You can still change either filter.
+
+![Item type prefilled for a scanned idol](idol-slot.png)

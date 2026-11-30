@@ -45,3 +45,4 @@ Downloaded updates appear above the item or Market view. Select **Restart now** 
 Price check highlights T0 in red, T1 in gold and lower tiers in steel. Wrapped magic idol names and coloured numeric rolls are recognized.
 
 Price check flags unresolved tier rows. The Ladder table now shows approximate equipment values in Rivenstones with pricing coverage.
+Click Gear value in Ladder to rank the full filtered roster by Rivenstone estimate. Ctrl+D selects the scanned item's equipment type.

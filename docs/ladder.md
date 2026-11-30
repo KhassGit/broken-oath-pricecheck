@@ -27,3 +27,7 @@ Click **Sim DPS** to sort the full filtered ladder before pagination. This hourl
 The character table estimates gear in Rivenstones using the latest available snapshot median for the same base, rarity and unique variant. The fraction counts priced items out of all equipped items, including repeated slots. Unpriced items are omitted. Open a character to compare individual rolls.
 
 ![Gear estimates and coverage in the Ladder table](ladder-values.png)
+
+Click **Gear value** for the most expensive builds across every page of the filtered ladder. Click again for ascending order. Characters without a priced item stay at the end. The shared ladder index includes equipment keys for immediate ranking.
+
+![Full ladder sorted by gear value](ladder-value-sort.png)

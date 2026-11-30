@@ -1,5 +1,5 @@
 <script setup>
-import { useLadderValues } from './pricecheck/useLadderValues.mjs';
+import { useLadderValues, compareGearValues } from './pricecheck/useLadderValues.mjs';
 import SearchChoice from './SearchChoice.vue';
 import PriceEquivalent from './PriceEquivalent.vue';
 import { computed, onMounted, ref, watch } from 'vue';
@@ -145,6 +145,12 @@ function reset() {
   if (props.worn) emit('clear');
 }
 const ascendingSim = ref(false);
+const ascendingGear = ref(false);
+function sortGear() {
+  ascendingGear.value = order.value === 'gear_value' ? !ascendingGear.value : false;
+  order.value = 'gear_value';
+  page.value = 0;
+}
 function sortSim() {
   ascendingSim.value = order.value === 'sim_dps' ? !ascendingSim.value : false;
   order.value = 'sim_dps';
@@ -152,6 +158,7 @@ function sortSim() {
 }
 function compareHeroes(a, b) {
   const field = order.value;
+  if (field === 'gear_value') return compareGearValues(a, b, gearValues.value, ascendingGear.value);
   if (field === 'rank') return a.rank - b.rank;
   if (field === 'sim_dps' && (a[field] == null || b[field] == null))
     return Number(a[field] == null) - Number(b[field] == null) || a.rank - b.rank;
@@ -163,30 +170,29 @@ const skillRows = computed(() =>
 );
 const shortDps = (n) =>
   new Intl.NumberFormat(locale.value, { notation: 'compact', maximumFractionDigits: 2 }).format(n);
-const list = computed(() =>
-  heroes.value
-    .filter(
-      (h) =>
-        (!cls.value || h.class === cls.value) &&
-        (!skill.value || h.main_skill === skill.value) &&
-        (!gem.value ||
-          (h.gems || [h.main_skill, ...(h.main_supports || [])]).includes(gem.value)) &&
-        (!keyFilter.value || h.keys?.includes(keyFilter.value)) &&
-        (!props.worn || h.worn?.includes(props.worn)) &&
-        (!gear.value ||
-          [...(h.worn || []), ...(h.bases || [])].some((id) =>
-            wornName(id).toLowerCase().includes(gear.value.trim().toLowerCase()),
-          )) &&
-        [h.hero, h.class, h.ascendancy, label(h.main_skill), h.rank]
-          .join(' ')
-          .toLowerCase()
-          .includes(query.value.trim().toLowerCase()),
-    )
-    .sort(compareHeroes),
+const filteredHeroes = computed(() =>
+  heroes.value.filter(
+    (h) =>
+      (!cls.value || h.class === cls.value) &&
+      (!skill.value || h.main_skill === skill.value) &&
+      (!gem.value || (h.gems || [h.main_skill, ...(h.main_supports || [])]).includes(gem.value)) &&
+      (!keyFilter.value || h.keys?.includes(keyFilter.value)) &&
+      (!props.worn || h.worn?.includes(props.worn)) &&
+      (!gear.value ||
+        [...(h.worn || []), ...(h.bases || [])].some((id) =>
+          wornName(id).toLowerCase().includes(gear.value.trim().toLowerCase()),
+        )) &&
+      [h.hero, h.class, h.ascendancy, label(h.main_skill), h.rank]
+        .join(' ')
+        .toLowerCase()
+        .includes(query.value.trim().toLowerCase()),
+  ),
 );
+const list = computed(() => [...filteredHeroes.value].sort(compareHeroes));
 const visibleHeroes = computed(() => list.value.slice(page.value * 50, (page.value + 1) * 50));
 const gearValues = useLadderValues(
-  visibleHeroes,
+  heroes,
+  computed(() => (order.value === 'gear_value' ? filteredHeroes.value : visibleHeroes.value)),
   () => props.historyData,
   () => props.catalog.exchange,
   loadBuild,
@@ -340,11 +346,15 @@ onMounted(() => {
           <option v-for="n in gearNames" :value="n" /></datalist
         ><SearchChoice
           v-model="order"
-          @update:model-value="ascendingSim = false"
+          @update:model-value="
+            ascendingSim = false;
+            ascendingGear = false;
+          "
           :options="[
             { value: 'rank', label: t('Ранг') },
             { value: 'rupture_level', label: 'Rupture' },
             { value: 'sim_dps', label: 'Sim DPS' },
+            { value: 'gear_value', label: t('Стоимость снаряжения') },
             { value: 'guardian_dps_median', label: 'Guardian DPS' },
             { value: 'level', label: t('Уровень') },
           ]"
@@ -373,14 +383,21 @@ onMounted(() => {
                 Sim DPS {{ order === 'sim_dps' ? (ascendingSim ? '↑' : '↓') : '↕' }}
               </button>
             </th>
-            <th>
-              {{ t('Стоимость снаряжения') }}
-              <img
-                class="value-coin"
-                :src="coinIcon('rivenstone')"
-                alt="Rivenstone"
-                title="Rivenstone"
-              />
+            <th
+              :aria-sort="
+                order === 'gear_value' ? (ascendingGear ? 'ascending' : 'descending') : 'none'
+              "
+            >
+              <button class="sim-sort" @click="sortGear">
+                {{ t('Стоимость снаряжения') }}
+                {{ order === 'gear_value' ? (ascendingGear ? '↑' : '↓') : '↕' }}
+                <img
+                  class="value-coin"
+                  :src="coinIcon('rivenstone')"
+                  alt="Rivenstone"
+                  title="Rivenstone"
+                />
+              </button>
             </th>
           </tr>
         </thead>

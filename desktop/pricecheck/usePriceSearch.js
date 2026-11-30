@@ -184,7 +184,8 @@ export function usePriceSearch() {
     statGroups.value = [];
     gamePreview.value = false;
     enabledImplicits.value = [];
-    slotFilter.value = '';
+    slotFilter.value =
+      data.source === 'ocr' ? data.slot || catalog.value.baseFilters?.[data.base]?.[0] || '' : '';
     defenceFilter.value = '';
     searchBase.value = data.base;
     levelMin.value = '';

@@ -16,17 +16,17 @@ export function gearMedians(history, book) {
   return prices;
 }
 
-export function useLadderValues(visible, history, book, loadBuild) {
+export function useLadderValues(heroes, requested, history, book, loadBuild) {
   const gear = ref(new Map());
   const prices = computed(() => gearMedians(history(), book()));
   watch(
-    visible,
+    requested,
     async (rows, _, onCleanup) => {
       let cancelled = false;
       onCleanup(() => {
         cancelled = true;
       });
-      const pending = rows.filter((h) => h.has_build && !gear.value.has(h.build));
+      const pending = rows.filter((h) => h.has_build && !h.gear_keys && !gear.value.has(h.build));
       async function worker() {
         while (!cancelled && pending.length) {
           const h = pending.shift();
@@ -49,8 +49,9 @@ export function useLadderValues(visible, history, book, loadBuild) {
   );
   return computed(() =>
     Object.fromEntries(
-      visible.value.map((h) => {
-        const items = gear.value.get(h.build) || [];
+      heroes.value.map((h) => {
+        const items =
+          h.gear_keys?.map((parts) => JSON.stringify(parts)) ?? gear.value.get(h.build) ?? [];
         const quoted = items.map((k) => prices.value.get(k)).filter(Boolean);
         return [
           h.hero,
@@ -63,4 +64,12 @@ export function useLadderValues(visible, history, book, loadBuild) {
       }),
     ),
   );
+}
+
+export function compareGearValues(a, b, values, ascending) {
+  const first = values[a.hero],
+    second = values[b.hero];
+  if (!first?.count || !second?.count)
+    return Number(!first?.count) - Number(!second?.count) || a.rank - b.rank;
+  return (ascending ? first.value - second.value : second.value - first.value) || a.rank - b.rank;
 }

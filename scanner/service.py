@@ -399,6 +399,7 @@ def item(
             "",
         ),
         base=base,
+        slot=BASE_FILTERS.get(base, [""])[0],
         uid=uid,
         primal=uid in p.PRIMAL_UNIQUES,
         rarity=rarity,
