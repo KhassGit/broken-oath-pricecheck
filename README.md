@@ -47,3 +47,4 @@ Price check highlights T0 in red, T1 in gold and lower tiers in steel. Wrapped m
 Price check flags unresolved tier rows. The Ladder table now shows approximate equipment values in Rivenstones with pricing coverage.
 Click Gear value in Ladder to rank the full filtered roster by Rivenstone estimate. Ctrl+D selects the scanned item's equipment type.
 Ctrl+D also recognizes a unique when the left edge covers the initial letter of its name and rarity, provided its base confirms the match.
+Ctrl+D hides the price-check overlay before capturing the next tooltip.

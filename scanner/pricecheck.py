@@ -769,6 +769,13 @@ def foreground_game():
 
 
 capture_binding = "Ctrl+D"
+capture_overlay = 0
+
+
+def capture_foreground():
+    return foreground_game() or (
+        capture_overlay and user.GetForegroundWindow() == capture_overlay
+    )
 
 
 def hotkeys(events, stop):
@@ -785,7 +792,7 @@ def hotkeys(events, stop):
                     registered = False
                 last_key = key
                 failure = False
-            wanted = key and foreground_game()
+            wanted = key and capture_foreground()
             if wanted and not registered:
                 parts = key.split("+")
                 vk = (
@@ -807,7 +814,7 @@ def hotkeys(events, stop):
                 user.UnregisterHotKey(None, 71)
                 registered = False
             while user.PeekMessageW(ctypes.byref(msg), None, 0x312, 0x312, 1):
-                if foreground_game():
+                if capture_foreground():
                     events.put(("capture", None))
     finally:
         if registered:

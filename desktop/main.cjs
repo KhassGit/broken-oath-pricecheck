@@ -101,7 +101,11 @@ else {
     function captureKey() {
       if (worker?.stdin.writable)
         worker.stdin.write(
-          JSON.stringify({ type: 'capture-key', key: testMode ? '' : bindings.capture }) + '\n',
+          JSON.stringify({
+            type: 'capture-key',
+            key: testMode ? '' : bindings.capture,
+            overlay: compactBounds ? 0 : win.getNativeWindowHandle().readUInt32LE(0),
+          }) + '\n',
         );
     }
     const active = new Map();
@@ -258,6 +262,7 @@ else {
         compactBounds = null;
       }
       win.setSkipTaskbar(!wide);
+      captureKey();
       send({ kind: 'search-layout', wide });
     }
     function startTrade() {
@@ -401,6 +406,20 @@ else {
       try {
         data = JSON.parse(line);
       } catch {
+        return;
+      }
+      if (data.kind === 'prepare-capture') {
+        if (app.isQuitting || win.isDestroyed()) return;
+        const wasVisible = win.isVisible();
+        if (wasVisible) win.hide();
+        // Let the game redraw hover details after the overlay leaves the desktop.
+        setTimeout(
+          () => {
+            if (!app.isQuitting && worker?.stdin.writable)
+              worker.stdin.write(JSON.stringify({ type: 'capture-ready', id: data.id }) + '\n');
+          },
+          wasVisible ? 250 : 0,
+        );
         return;
       }
       if (data.kind === 'market-lots' || data.kind === 'appraisal') {

@@ -226,6 +226,7 @@ API ограничил выдачу. На рынке могут быть дру�
 Проверить GitHub|Check GitHub|检查 GitHub|GitHub 확인
 Обновление готово|Update ready|更新已就绪|업데이트 준비 완료
 Перезапустить сейчас|Restart now|立即重启|지금 재시작
+Наведи курсор на предмет в Broken Oath.|Hover an item in Broken Oath.|请将光标移到 Broken Oath 中的物品上。|Broken Oath에서 아이템에 커서를 올리세요.
 Проверяю GitHub…|Checking GitHub…|正在检查 GitHub…|GitHub 확인 중…
 актуально|up to date|最新|최신
 Обновление|Updating|正在更新|업데이트

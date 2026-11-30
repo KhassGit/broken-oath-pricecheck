@@ -133,3 +133,5 @@ Ctrl+D fills **Item type** from the scanned base. To compare all idols, keep **I
 ![Item type prefilled for a scanned idol](idol-slot.png)
 
 ![Exact unique search for Shadowsilk Wraps after a clipped tooltip scan](shadowsilk-scan.png)
+
+For consecutive checks, hover the next item and press your capture shortcut. The price-check window hides while the game redraws its tooltip and returns after the screenshot is taken.

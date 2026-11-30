@@ -425,6 +425,11 @@ def item(
 def capture():
     point = wintypes.POINT()
     p.user.GetCursorPos(ctypes.byref(point))
+    if not p.foreground_game():
+        emit("scanning", x=point.x, y=point.y)
+        emit("unreadable", message="Наведи курсор на предмет в Broken Oath.")
+        return
+    ctypes.windll.dwmapi.DwmFlush()
     rect = wintypes.RECT()
     p.user.GetWindowRect(p.user.GetForegroundWindow(), ctypes.byref(rect))
     left = max(rect.left, point.x - 980)
@@ -433,8 +438,10 @@ def capture():
     bottom = min(rect.bottom, point.y + 1050)
     with tempfile.TemporaryDirectory() as tmp:
         path = pathlib.Path(tmp) / "tooltip.png"
-        image = ImageGrab.grab((left, top, right, bottom), all_screens=True)
-        emit("scanning", x=point.x, y=point.y)
+        try:
+            image = ImageGrab.grab((left, top, right, bottom), all_screens=True)
+        finally:
+            emit("scanning", x=point.x, y=point.y)
         image.save(path)
         scan(path, image, (point.x - left, point.y - top))
 
@@ -577,6 +584,7 @@ def main():
         path = pathlib.Path(sys.argv[2]).resolve()
         with Image.open(path) as img:
             scan(path, img, (45, 65))
+    pending_capture = None
     refreshing = False
     while True:
         try:
@@ -594,7 +602,17 @@ def main():
                 break
             if k == "command" and v.get("type") == "capture-key":
                 p.capture_binding = v.get("key", "")
-            if k == "capture":
+                p.capture_overlay = v.get("overlay", 0)
+            if k == "capture" and pending_capture is None:
+                pending_capture = time.monotonic_ns() // 1000
+                emit("prepare-capture", id=pending_capture)
+            if (
+                k == "command"
+                and v.get("type") == "capture-ready"
+                and pending_capture is not None
+                and v.get("id") == pending_capture
+            ):
+                pending_capture = None
                 capture()
             if k == "market":
                 refreshing = False
