@@ -14,7 +14,7 @@ Check an item's price, search active SC Trade listings and explore ladder builds
 
 | Guide | What you can do |
 | --- | --- |
-| [Price check and item search](docs/item-search.md) | Price the hovered unique by its Primal variant, compare equipment and rune rolls, filter by tier or open affixes, and save a search. |
+| [Price check and item search](docs/item-search.md) | Price the hovered unique by its Primal variant, compare Riven T0, ordinary affix and rune rolls, filter by tier or open affixes, and save a search. |
 | [Crafting library](docs/idol-crafting.md) | Browse idol and equipment recipes by goal, or search by recipe name and material. |
 | [Market and currencies](docs/market.md) | Find uniques by modifier, inspect listings and compare currency prices and trends. |
 | [Ladder and build valuations](docs/ladder.md) | Find builds by skill or gear, sort by Sim DPS and compare equipment with priced listings. |

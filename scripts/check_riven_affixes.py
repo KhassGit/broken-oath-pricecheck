@@ -5,6 +5,8 @@ import sys
 from textwrap import wrap
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scanner"))
+from PIL import Image
+
 import pricecheck
 import service
 from catalog import AFFIX_DEFS, render_mod
@@ -32,6 +34,14 @@ def main():
         assert float(rolls[label][0]) == tier["Min"], key
         assert marks[label][0] == "T0", key
         assert service.affix_rank(key, None) == 0, key
+    fixture = Path(__file__).parent / "fixtures" / "wyrm-fang.png"
+    with Image.open(fixture) as image:
+        service.scan(fixture, image, (image.width - 1, image.height // 2))
+    physical = "X% increased Physical Damage"
+    assert payload["title"] == "Wyrm Fang", payload["title"]
+    assert payload["rolls"].get(physical) == ["202"], payload["rolls"]
+    assert payload["tiers"][physical] == ["T0", "188\u2013204"], payload["tiers"]
+    assert payload["rolls"]["Adds X to Y Lightning Damage"] == ["33", "62"]
     print(
         f"Verified {len(keys)} Riven affixes, including search with an empty market snapshot."
     )

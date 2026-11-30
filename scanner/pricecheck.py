@@ -241,6 +241,17 @@ def candidates(lines, cursor):
     return sorted(set(found))
 
 
+def reading_order(lines):
+    """Windows OCR can split a coloured roll into horizontally adjacent fragments."""
+    row = []
+    for line in sorted(lines, key=lambda entry: pos(entry["y"])):
+        if row and pos(line["y"]) - pos(row[0]["y"]) > 5:
+            yield from sorted(row, key=lambda entry: pos(entry["x"]))
+            row = []
+        row.append(line)
+    yield from sorted(row, key=lambda entry: pos(entry["x"]))
+
+
 def item_lines(lines, index, image=None, base="", body_left=None):
     anchor = lines[index]
     left, top = pos(anchor["x"]), pos(anchor["y"])
@@ -274,9 +285,8 @@ def item_lines(lines, index, image=None, base="", body_left=None):
             tier_marks.append((pos(line["y"]), match[1] if match[1].isdigit() else "1"))
     explicit = []
     implicit = []
-    previous_y = None
     intrinsic = {norm(v) for v in BASE_IMPLICITS.get(base, [])}
-    for s in sorted(lines, key=lambda l: pos(l["y"])):
+    for s in reading_order(lines):
         x, y = pos(s["x"]), pos(s["y"])
         if not (top < y < stop and -35 <= x - left <= 110):
             continue
@@ -284,26 +294,29 @@ def item_lines(lines, index, image=None, base="", body_left=None):
         text = re.sub(r"\bT[IlL](?=\s*\[)", "T1", text)
         annotation = re.match(r"^(?:T|1)([0-9OIl])\s*\[", text, re.I)
         if annotation and annotation[1].upper() in ("0", "O") and image is not None:
-            # Riven text fades into red. Read the preceding row through its red channel.
-            strip = image.crop(
-                (int(x) - 3, int(y) - 34, min(image.width, int(x) + 365), int(y) - 2)
-            )
-            with tempfile.TemporaryDirectory() as tmp:
-                file = pathlib.Path(tmp) / "riven.png"
-                strip.resize((strip.width * 3, strip.height * 3)).getchannel("R").point(
-                    lambda v: 255 if v > 160 else 0
-                ).save(file)
-                recovered = " ".join(row["text"] for row in recognize(file)).strip()
-            # Prefer a complete first pass when the red-channel pass drops letters.
-            if explicit and previous_y is not None and y - 35 <= previous_y < y:
-                original = fold_ocr(explicit[-1])
-                if detected_rolls([original], riven_templates()):
-                    recovered = original
-            if recovered and re.search(r"\d", recovered):
-                if explicit and previous_y is not None and y - 35 <= previous_y < y:
-                    explicit[-1] = recovered
-                else:
-                    explicit.append(recovered)
+            # A roll can wrap above its tier. Keep a complete first pass and
+            # stop the recovery crop at the preceding tier to isolate this affix.
+            start = len(explicit)
+            while start and not re.search(r"\bT\d\b", explicit[start - 1]):
+                start -= 1
+            templates = riven_templates()
+            if not detected_rolls(explicit[start:], templates):
+                crop_top = max(int(top), int(y) - 90)
+                for earlier in lines:
+                    ey = pos(earlier["y"])
+                    if (crop_top < ey < y - 19 and -35 <= pos(earlier["x"]) - left < 475
+                            and re.match(r"^(?:T|1)[0-9OIl]\s*\[", earlier["text"], re.I)):
+                        crop_top = int(ey) + 16
+                strip = image.crop((int(x) - 3, crop_top,
+                                    min(image.width, int(x) + 385), int(y) - 2))
+                with tempfile.TemporaryDirectory() as tmp:
+                    file = pathlib.Path(tmp) / "riven.png"
+                    strip.resize((strip.width * 3, strip.height * 3)).getchannel("R").point(
+                        lambda v: 255 if v > 160 else 0
+                    ).save(file)
+                    recovered = [row["text"] for row in reading_order(recognize(file))]
+                if detected_rolls(recovered, templates):
+                    explicit.extend(recovered)
         if annotation and explicit:
             rank = (
                 annotation[1]
@@ -369,8 +382,6 @@ def item_lines(lines, index, image=None, base="", body_left=None):
             if closest and abs(closest[0] - y) <= 8:
                 text += " T" + closest[1]
         (implicit if blue else explicit).append(text)
-        if not blue:
-            previous_y = y
     return explicit, implicit
 
 
