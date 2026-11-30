@@ -23,3 +23,7 @@ Click **Sim DPS** to sort the full filtered ladder before pagination. This hourl
 ![Character skills and linked supports](ladder-skills.png)
 
 ![Ladder meta and filters](ladder-meta.png)
+
+The character table estimates gear in Rivenstones using the latest available snapshot median for the same base, rarity and unique variant. The fraction counts priced items out of all equipped items, including repeated slots. Unpriced items are omitted. Open a character to compare individual rolls.
+
+![Gear estimates and coverage in the Ladder table](ladder-values.png)

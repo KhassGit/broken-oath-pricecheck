@@ -19,6 +19,7 @@ import unicodedata
 from urllib.request import urlopen
 from PIL import ImageGrab
 from tier_badges import read_badges
+from verify_badges import verify_badges
 
 HERE = pathlib.Path(__file__).resolve().parent
 CACHE = pathlib.Path(os.environ["LOCALAPPDATA"]) / "BrokenOathPricecheck"
@@ -434,7 +435,7 @@ def recover_badged_rolls(image, left, stop, tier_marks, explicit):
             explicit.insert(0, phrase + " T0")
 
 
-def item_lines(lines, index, image=None, base="", body_left=None):
+def item_lines(lines, index, image=None, base="", body_left=None, warnings=None):
     anchor = lines[index]
     left, top = pos(anchor["x"]), pos(anchor["y"])
     if body_left is not None:
@@ -469,6 +470,7 @@ def item_lines(lines, index, image=None, base="", body_left=None):
         tier_marks.extend(read_badges(image, left, top, stop, recognize, pos))
     explicit = []
     implicit = []
+    body = []
     intrinsic = {norm(v) for v in BASE_IMPLICITS.get(base, [])}
     for s in reading_order(lines):
         x, y = pos(s["x"]), pos(s["y"])
@@ -573,6 +575,8 @@ def item_lines(lines, index, image=None, base="", body_left=None):
             closest = min(tier_marks, key=lambda pair: abs(pair[0] - y), default=None)
             if closest and abs(closest[0] - y) <= 8:
                 text += " T" + closest[1]
+        if not blue:
+            body.append((y, text))
         (implicit if blue else explicit).append(text)
     if image is not None:
         marks = {}
@@ -589,6 +593,52 @@ def item_lines(lines, index, image=None, base="", body_left=None):
             ):
                 explicit.insert(0, text)
         recover_badged_rolls(image, left, stop, tier_marks, explicit)
+        if warnings is not None:
+            from catalog import BASE_FILTERS, search_template
+
+            labels = {search_template(v) for v in LABEL.values() if v}
+            local = local_defence_labels(BASE_FILTERS.get(base, ["", []])[1])
+            labels.update(local)
+
+            def parse(text):
+                return detected_rolls([text], labels) if text else {}
+
+            def valid(name, values, tier):
+                for mid, entry in AFFIX_DEFS.items():
+                    riven = mid.startswith("riven95_")
+                    if riven != (tier == "0"):
+                        continue
+                    if search_template(label("", mid)) != name and not (
+                        name in local and mid.removeprefix("riven95_") == "defence_inc"
+                    ):
+                        continue
+                    ranks = entry.get("Tiers", [])
+                    idx = 0 if riven else int(tier) - 1
+                    if 0 <= idx < len(ranks):
+                        r = ranks[idx]
+                        bounds = [(r.get("Min"), r.get("Max"))]
+                        if "Min2" in r:
+                            bounds.append((r["Min2"], r.get("Max2")))
+                        if len(values) == len(bounds) and all(
+                            lo is not None and hi is not None and lo <= float(v) <= hi
+                            for v, (lo, hi) in zip(values, bounds)
+                        ):
+                            return True
+                return False
+
+            verified, missing = verify_badges(
+                image,
+                left,
+                stop,
+                [(y, t) for y, t in tier_marks if top < y < stop],
+                body,
+                recognize,
+                parse,
+                pos,
+                valid,
+            )
+            explicit[:0] = verified
+            warnings.extend(missing)
     return explicit, implicit
 
 

@@ -137,6 +137,15 @@ def main():
     assert payload["tiers"]["X% increased Fire Damage"][0] == "T0"
     from tempfile import TemporaryDirectory
 
+    with TemporaryDirectory() as tmp, Image.open(amulet) as image:
+        hidden = Path(tmp) / "missing-row.png"
+        image.paste((43, 37, 29), (42, 220, 283, 244))
+        image.save(hidden)
+        service.scan(hidden, image, (image.width - 1, image.height // 2))
+        assert {"row": 4, "tier": "T4", "text": ""} in payload["scanWarnings"], payload[
+            "scanWarnings"
+        ]
+        assert "+X to Dexterity" not in payload["rolls"]
     with TemporaryDirectory() as tmp, Image.open(fixture) as image:
         hidden = Path(tmp) / "hidden-tier.png"
         image.paste((44, 38, 30), (309, 224, 339, 250))

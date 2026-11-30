@@ -1,4 +1,5 @@
 <script setup>
+import { useLadderValues } from './pricecheck/useLadderValues.mjs';
 import SearchChoice from './SearchChoice.vue';
 import PriceEquivalent from './PriceEquivalent.vue';
 import { computed, onMounted, ref, watch } from 'vue';
@@ -42,15 +43,25 @@ function price() {
       items: JSON.parse(JSON.stringify(build.value.items)),
     });
 }
+async function loadBuild(h) {
+  if (!/^builds\/bt1-sc-trade\/[\w-]+\/[a-f0-9]+\.json$/i.test(h.build))
+    throw Error('profile path');
+  if (!cache.has(h.build))
+    cache.set(
+      h.build,
+      json(root + h.build).catch((error) => {
+        cache.delete(h.build);
+        throw error;
+      }),
+    );
+  return cache.get(h.build);
+}
 async function open(h) {
   hero.value = h;
   build.value = null;
   error.value = false;
   try {
-    if (!/^builds\/bt1-sc-trade\/[\w-]+\/[a-f0-9]+\.json$/i.test(h.build))
-      throw Error('profile path');
-    const result = cache.get(h.build) || (await json(root + h.build));
-    cache.set(h.build, result);
+    const result = await loadBuild(h);
     if (hero.value?.hero !== h.hero) return;
     build.value = result.build;
     price();
@@ -172,6 +183,13 @@ const list = computed(() =>
           .includes(query.value.trim().toLowerCase()),
     )
     .sort(compareHeroes),
+);
+const visibleHeroes = computed(() => list.value.slice(page.value * 50, (page.value + 1) * 50));
+const gearValues = useLadderValues(
+  visibleHeroes,
+  () => props.historyData,
+  () => props.catalog.exchange,
+  loadBuild,
 );
 watch([cls, skill, gem, gear, keyFilter, order], () => (page.value = 0));
 function icon(kind, id) {
@@ -355,10 +373,19 @@ onMounted(() => {
                 Sim DPS {{ order === 'sim_dps' ? (ascendingSim ? '↑' : '↓') : '↕' }}
               </button>
             </th>
+            <th>
+              {{ t('Стоимость снаряжения') }}
+              <img
+                class="value-coin"
+                :src="coinIcon('rivenstone')"
+                alt="Rivenstone"
+                title="Rivenstone"
+              />
+            </th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="h in list.slice(page * 50, (page + 1) * 50)" :key="h.hero">
+          <tr v-for="h in visibleHeroes" :key="h.hero">
             <td>{{ h.rank }}</td>
             <td>
               <button :disabled="!h.has_build" @click="open(h)">
@@ -384,6 +411,14 @@ onMounted(() => {
               }}<small v-if="h.sim_skill && h.sim_skill !== h.main_skill">{{
                 label(h.sim_skill)
               }}</small>
+            </td>
+            <td class="gear-estimate">
+              <template v-if="gearValues[h.hero]?.count"
+                >≈ {{ fmt(gearValues[h.hero].value)
+                }}<small :title="t('Оценено предметов')"
+                  >{{ gearValues[h.hero].count }} / {{ gearValues[h.hero].total }}</small
+                ></template
+              ><template v-else>—</template>
             </td>
           </tr>
         </tbody>
@@ -571,6 +606,16 @@ onMounted(() => {
   </article>
 </template>
 <style scoped>
+.value-coin {
+  width: 15px;
+  height: 15px;
+  vertical-align: middle;
+}
+.gear-estimate small {
+  display: block;
+  color: #9daab9;
+  font-size: 11px;
+}
 .ladder {
   grid-column: 1/-1;
   overflow: auto;

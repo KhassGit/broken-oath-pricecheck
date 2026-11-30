@@ -340,6 +340,12 @@ onMounted(() => {
               @expand="expandSearch"
             />
 
+            <aside v-if="item?.scanWarnings?.length" class="scan-warnings" role="status">
+              <strong>{{ t('Проверь строки тултипа') }}</strong>
+              <div v-for="w in item.scanWarnings" :key="w.row">
+                #{{ w.row }} · {{ w.tier }} · {{ w.text || t('Текст не прочитан') }}
+              </div>
+            </aside>
             <ItemModifiers
               :more="more"
               :visible-mods="visibleMods"

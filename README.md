@@ -43,3 +43,5 @@ Currencies also show the lowest direct gold price per unit when a gold listing i
 
 Downloaded updates appear above the item or Market view. Select **Restart now** to install immediately, or exit the app to install later.
 Price check highlights T0 in red, T1 in gold and lower tiers in steel. Wrapped magic idol names and coloured numeric rolls are recognized.
+
+Price check flags unresolved tier rows. The Ladder table now shows approximate equipment values in Rivenstones with pricing coverage.

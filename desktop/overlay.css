@@ -593,3 +593,10 @@ footer button {
   pointer-events: none;
   -webkit-user-drag: none;
 }
+
+.scan-warnings {
+  padding: 8px;
+  border-left: 2px solid #d5ab64;
+  color: #e7cca0;
+  background: #28252a;
+}

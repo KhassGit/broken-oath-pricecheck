@@ -311,10 +311,19 @@ def tier_ranges(base, ids, values, ilvl, mark):
 
 
 def item(
-    base, uid, rarity, title, lines, implicits, source, ilvl=None, background=False
+    base,
+    uid,
+    rarity,
+    title,
+    lines,
+    implicits,
+    source,
+    ilvl=None,
+    warnings=None,
+    background=False,
 ):
     global current
-    current = (base, uid, rarity, title, lines, implicits, source, ilvl)
+    current = (base, uid, rarity, title, lines, implicits, source, ilvl, warnings)
     rows = [r for r in market[1] if not base or base == r[0] or (uid and uid == r[1])]
     catalog = collections.defaultdict(set)
 
@@ -405,6 +414,7 @@ def item(
         },
         rolls=rolls,
         implicit=implicits,
+        scanWarnings=warnings or [],
         lines=lines,
         source=source,
         background=background,
@@ -468,7 +478,10 @@ def scan(path, image, cursor):
             ),
             None,
         )
-    explicit, implicit = p.item_lines(lines, header_index, image, base, body_left)
+    warnings = []
+    explicit, implicit = p.item_lines(
+        lines, header_index, image, base, body_left, warnings
+    )
     bottom = p.pos(lines[header_index]["y"])
     parts = []
     for line in reversed(lines[:header_index]):
@@ -530,6 +543,7 @@ def scan(path, image, cursor):
         implicit,
         "ocr",
         int(level[1]) if level else None,
+        warnings,
     )
 
 

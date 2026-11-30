@@ -93,6 +93,10 @@ for (const line of `
 Префиксы|Prefixes|前缀|접두사
 Суффиксы|Suffixes|后缀|접미사
 Золото за единицу|Gold per unit|每单位金币|개당 골드
+Проверь строки тултипа|Check tooltip rows|检查提示行|툴팁 행 확인
+Текст не прочитан|Unreadable text|无法读取文字|텍스트 판독 실패
+Стоимость снаряжения|Gear value|装备估值|장비 추정가
+Оценено предметов|Items priced|已估价物品|가격 확인 장비
 Вес выпадения|Drop weight|掉落权重|드롭 가중치
 Источник|Source|来源|출처
 Пример лота|Example listing|示例挂单|매물 예시
