@@ -12,6 +12,8 @@ Check an item's price, search active SC Trade listings and explore ladder builds
 
 Price check and ladder valuations use posted currency exchange offers from the current market snapshot.
 
+Market → Personal stats tracks the pouch changes recorded in local game logs. Switch between sessions or enable a click-through HUD with per-currency visibility, monitor, corner, opacity and scale controls. History and HUD settings stay in your application profile across updates. [Personal stats](docs/personal-stats.png). Ctrl+D shows a history sparkline beneath the first offer. [Price history](docs/compact-history.png).
+
 ## Player guides
 
 | Guide | What you can do |

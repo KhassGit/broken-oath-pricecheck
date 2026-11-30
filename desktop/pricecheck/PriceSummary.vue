@@ -38,15 +38,15 @@ const fmt = (n) => Number(n.toFixed(2)).toLocaleString(locale.value);
         {{ t('Продавец') }} <strong>{{ offer[5] }}</strong>
       </div>
     </div>
+    <ItemTrend
+      v-if="item?.base && (exactUnique || searchBase === item.base)"
+      :item="item"
+      :coin="currency || Object.keys(offer?.[4] || {})[0]"
+      :rarity="searchRarity === 'Non-unique' ? item.rarity : searchRarity"
+      :exact="exactUnique"
+    />
     <details v-if="groups.length" :key="item" class="priceband">
       <summary>{{ t('Диапазоны цен по валютам') }}</summary>
-      <ItemTrend
-        v-if="item && searchBase === item.base && searchRarity !== 'Non-unique'"
-        :item="item"
-        :coin="currency || Object.keys(offer?.[4] || {})[0]"
-        :rarity="searchRarity"
-        :exact="exactUnique"
-      />
       <div class="stats">
         <div class="sthead">
           <span>{{ t('Валюта') }}</span><span>{{ t('Лотов') }}</span

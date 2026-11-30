@@ -1,0 +1,162 @@
+const { app, BrowserWindow, ipcMain, screen } = require('electron');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const { ingest } = require('./log.cjs');
+const defaults = {
+  enabled: false,
+  scale: 1,
+  opacity: 0.88,
+  corner: 'top-right',
+  display: 0,
+  coins: ['gold', 'rivenstone', 'gloomsilver'],
+};
+async function startTracker(area, preview = false) {
+  const dir = path.join(process.env.LOCALAPPDATA, 'BrokenOath', 'Saved', 'Logs');
+  const file = path.join(app.getPath('userData'), 'personal-stats-v1.json');
+  let state;
+  try {
+    state = JSON.parse(await fs.readFile(file, 'utf8'));
+  } catch (e) {
+    if (e.code !== 'ENOENT') throw e;
+    state = { sessions: {}, settings: { ...defaults } };
+  }
+  let hud,
+    status = 'Waiting for game log',
+    timer,
+    closed = false,
+    write = Promise.resolve();
+  function save() {
+    const body = JSON.stringify(state);
+    write = write
+      .catch(() => {})
+      .then(async () => {
+        await fs.writeFile(file + '.tmp', body);
+        await fs.rename(file + '.tmp', file);
+      });
+    return write;
+  }
+  function snapshot() {
+    return {
+      sessions: Object.entries(state.sessions)
+        .filter(([, s]) => s.date)
+        .map(([id, s]) => ({ id, date: s.date, coins: s.coins })),
+      settings: state.settings,
+      status,
+      current: state.current,
+    };
+  }
+  let gameActive = preview;
+  app.on('game-foreground', (active) => {
+    if (!preview && gameActive !== active) {
+      gameActive = active;
+      configure();
+    }
+  });
+  function configure() {
+    const s = state.settings;
+    if (!s.enabled || !gameActive) {
+      hud?.hide();
+      return;
+    }
+    if (!hud) {
+      hud = new BrowserWindow({
+        transparent: true,
+        frame: false,
+        focusable: false,
+        skipTaskbar: true,
+        resizable: false,
+        show: false,
+        alwaysOnTop: true,
+        hasShadow: false,
+        webPreferences: {
+          preload: path.join(__dirname, '../preload.cjs'),
+          contextIsolation: true,
+          sandbox: true,
+        },
+      });
+      hud.setIgnoreMouseEvents(true);
+      hud.loadFile(path.join(__dirname, '../dist/index.html'), { query: { hud: '1' } });
+    }
+    const rect = screen.getAllDisplays().find((d) => d.id === s.display)?.workArea || area();
+    const width = Math.round(218 * s.scale),
+      height = Math.round((32 + 22 * s.coins.length) * s.scale);
+    hud.setBounds({
+      width,
+      height,
+      x: rect.x + (s.corner.endsWith('right') ? rect.width - width - 10 : 10),
+      y: rect.y + (s.corner.startsWith('bottom') ? rect.height - height - 10 : 10),
+    });
+    hud.setOpacity(s.opacity);
+    hud.showInactive();
+  }
+  ipcMain.handle('personal-stats', () => ({
+    ...snapshot(),
+    displays: screen.getAllDisplays().map((d) => ({ id: d.id, name: d.label || String(d.id) })),
+  }));
+  ipcMain.handle('personal-hud', async (_, value) => {
+    if (!value || typeof value !== 'object') return;
+    state.settings = {
+      enabled: value.enabled === true,
+      scale: Math.max(0.7, Math.min(2, Number(value.scale) || 1)),
+      opacity: Math.max(0.3, Math.min(1, Number(value.opacity) || 0.88)),
+      corner: ['top-left', 'top-right', 'bottom-left', 'bottom-right'].includes(value.corner)
+        ? value.corner
+        : defaults.corner,
+      display: Number(value.display) || 0,
+      coins: [
+        ...new Set(
+          (Array.isArray(value.coins) ? value.coins : defaults.coins).filter(
+            (x) => typeof x === 'string' && /^[a-z0-9_]{1,48}$/.test(x),
+          ),
+        ),
+      ].slice(0, 8),
+    };
+    await save();
+    configure();
+  });
+  async function tick() {
+    let changed = false,
+      catchup = false;
+    try {
+      const files = (await fs.readdir(dir))
+        .filter((n) => /^BrokenOath(?:-backup-[\d.-]+)?\.log$/.test(n))
+        .sort();
+      for (const name of files) {
+        const full = path.join(dir, name);
+        changed = (await ingest(full, state)) || changed;
+        if (name === 'BrokenOath.log') {
+          const fh = await fs.open(full, 'r');
+          try {
+            const buf = Buffer.alloc(512);
+            if ((await fh.read(buf, 0, 512, 0)).bytesRead === 512) {
+              const id = require('node:crypto').createHash('sha256').update(buf).digest('hex');
+              if (state.current !== id) {
+                state.current = id;
+                changed = true;
+              }
+            }
+          } finally {
+            await fh.close();
+          }
+        }
+      }
+      status = files.length ? 'Reading local game logs' : 'Waiting for game log';
+      catchup = changed;
+    } catch (e) {
+      status = e.code === 'ENOENT' ? 'Waiting for game log' : 'Game log unavailable';
+    }
+    try {
+      if (changed) await save();
+    } catch {
+      status = 'Could not save statistics';
+    }
+    if (!closed) timer = setTimeout(tick, catchup ? 600 : 4000);
+  }
+  app.once('before-quit', () => {
+    closed = true;
+    clearTimeout(timer);
+  });
+  configure();
+  tick();
+}
+module.exports = { startTracker };

@@ -1,5 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('oath', {
+  stats: () => ipcRenderer.invoke('personal-stats'),
+  setHud: (settings) => ipcRenderer.invoke('personal-hud', settings),
   listen: (callback) => {
     ipcRenderer.on('overlay-data', (_, data) => callback(data));
     ipcRenderer.send('overlay-ready');

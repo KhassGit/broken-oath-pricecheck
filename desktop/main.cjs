@@ -49,6 +49,7 @@ else {
     }
   });
   app.whenReady().then(() => {
+    require('./personal/tracker.cjs').startTracker(windowArea, testMode).catch(console.error);
     const overlayHeight = (area) => Math.max(360, Math.min(1160, area.height - 16));
     const area = windowArea();
     let monitorHeight = area.height;
@@ -406,6 +407,10 @@ else {
       try {
         data = JSON.parse(line);
       } catch {
+        return;
+      }
+      if (data.kind === 'game-foreground') {
+        app.emit('game-foreground', data.active);
         return;
       }
       if (data.kind === 'prepare-capture') {

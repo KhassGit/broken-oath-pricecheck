@@ -25,7 +25,7 @@ Push-Location "$root/desktop"
 try { & ./node_modules/.bin/esbuild.cmd updater-source.cjs --bundle --platform=node --external:electron --outfile=dist/updater.cjs;Check }finally{Pop-Location}
 $ui=Join-Path $app 'resources/app'
 New-Item -ItemType Directory $ui|Out-Null
-foreach($f in @('main.cjs','preload.cjs','package.json','dist')){Copy-Item "$root/desktop/$f" $ui -Recurse}
+foreach($f in @('main.cjs','preload.cjs','package.json','dist','personal')){Copy-Item "$root/desktop/$f" $ui -Recurse}
 Move-Item "$ui/dist/updater.cjs" "$ui/updater.cjs"
 Copy-Item "$root/scripts/app-update.yml" "$app/resources/app-update.yml"
 & $Python -m PyInstaller --onedir --console --noconfirm --name scanner --workpath "$build/py" --specpath $build --distpath "$app/resources" --add-data "$root/scanner/ocr.ps1;." "$root/scanner/service.py";Check

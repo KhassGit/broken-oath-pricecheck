@@ -1,6 +1,6 @@
 <script setup>
 import { t } from './locale';
-import { computed, ref } from 'vue';
+import { computed, ref, useId } from 'vue';
 const props = defineProps({ points: Array, currency: String, locale: String, large: Boolean });
 const selected = ref(null);
 const width = computed(() => (props.large ? 720 : 100));
@@ -28,10 +28,58 @@ const chart = computed(() => {
     y: y(price),
   }));
 });
-const path = (axis) =>
-  chart.value
-    .map((p, i, all) => (i && p.day - all[i - 1].day < 2 ? 'L' : 'M') + p.x + ' ' + p[axis])
+const fillId = 'market-fill-' + useId();
+const segments = computed(() => {
+  const groups = [];
+  for (const p of chart.value) {
+    const previous = groups.at(-1)?.at(-1);
+    if (!previous || p.day - previous.day >= 2) groups.push([]);
+    groups.at(-1).push(p);
+  }
+  return groups;
+});
+function curve(points, axis) {
+  return points
+    .map((p, i) => {
+      if (!i) return 'M' + p.x + ' ' + p[axis];
+      const prev = points[i - 1],
+        dx = (p.x - prev.x) * 0.35;
+      return (
+        'C' +
+        (prev.x + dx) +
+        ' ' +
+        prev[axis] +
+        ' ' +
+        (p.x - dx) +
+        ' ' +
+        p[axis] +
+        ' ' +
+        p.x +
+        ' ' +
+        p[axis]
+      );
+    })
     .join(' ');
+}
+const path = (axis) => segments.value.map((group) => curve(group, axis)).join(' ');
+const area = computed(() =>
+  segments.value
+    .filter((g) => g.length > 1)
+    .map(
+      (g) =>
+        curve(g, 'y') +
+        ' L' +
+        g.at(-1).x +
+        ' ' +
+        height.value +
+        ' L' +
+        g[0].x +
+        ' ' +
+        height.value +
+        ' Z',
+    )
+    .join(' '),
+);
 const active = computed(() => chart.value[selected.value]);
 const stroke = computed(() =>
   prices.value.at(-1) < prices.value[0]
@@ -66,14 +114,22 @@ function move(event) {
       @pointermove="move"
       @pointerenter="move"
     >
-      <g v-if="large" stroke="#394857" stroke-dasharray="3 5">
+      <defs>
+        <linearGradient :id="fillId" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop offset="0%" :stop-color="large ? '#80d8ba' : stroke" stop-opacity=".28" />
+          <stop offset="100%" :stop-color="large ? '#80d8ba' : stroke" stop-opacity=".015" />
+        </linearGradient>
+      </defs>
+      <path :d="area" :fill="'url(#' + fillId + ')'" />
+      <g v-if="large" stroke="#344352" stroke-dasharray="3 5">
         <line v-for="y in [10, height / 2, height - 10]" x1="0" :x2="width" :y1="y" :y2="y" />
       </g>
       <path
         :d="path('y')"
         fill="none"
         :stroke="large ? '#80d8ba' : stroke"
-        stroke-width="1.8"
+        stroke-width="2"
+        stroke-linecap="round"
         vector-effect="non-scaling-stroke"
         stroke-linejoin="round"
       />
@@ -82,7 +138,7 @@ function move(event) {
         :key="p.day"
         :cx="p.x"
         :cy="p.y"
-        :r="large ? 2.8 : i === chart.length - 1 || chart.length < 4 ? 2 : 0"
+        :r="i === chart.length - 1 ? 2.8 : chart.length < 12 || large ? 1.5 : 0"
         :fill="large ? '#80d8ba' : stroke"
       />
       <template v-if="large">
@@ -97,7 +153,7 @@ function move(event) {
         <circle v-for="p in chart" :key="p.day" :cx="p.x" :cy="p.minY" r="2" fill="#f4bd75" />
       </template>
       <line
-        v-if="large && active"
+        v-if="active"
         :x1="active.x"
         :x2="active.x"
         y1="0"
@@ -105,7 +161,10 @@ function move(event) {
         stroke="#adc2d1"
         stroke-dasharray="2 4"
       />
-      <circle v-if="active" :cx="active.x" :cy="active.y" r="3" fill="white" />
+      <g v-if="active">
+        <circle :cx="active.x" :cy="active.y" r="5.5" fill="#c6ffeb" opacity=".22" />
+        <circle :cx="active.x" :cy="active.y" r="2.8" fill="#ecfff9" stroke="#233f39" />
+      </g>
     </svg>
     <div v-if="large" class="dates">
       <span>{{ timestamp(chart[0].day) }} UTC</span
@@ -170,7 +229,9 @@ svg {
   z-index: 5;
   pointer-events: none;
   white-space: nowrap;
-  padding: 5px 8px;
+  padding: 6px 9px;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 3px 12px #080f1855;
   border: 1px solid #53677a;
   border-radius: 4px;
   background: #172130;

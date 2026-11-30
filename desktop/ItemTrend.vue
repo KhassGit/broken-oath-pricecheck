@@ -2,10 +2,15 @@
 import { computed, ref, shallowRef, watch } from 'vue';
 import { locale, t } from './locale';
 import { coinIcon, coinName } from './marketArt';
+import MarketSparkline from './MarketSparkline.vue';
 import { loadHistory } from './history';
 const p = defineProps({ item: Object, coin: String, rarity: String, exact: Boolean });
 const data = shallowRef({}),
-  days = ref(Number(localStorage.getItem('trend-days')) === 30 ? 30 : 7),
+  days = ref(
+    [1, 7, 30].includes(Number(localStorage.getItem('trend-days')))
+      ? Number(localStorage.getItem('trend-days'))
+      : 1,
+  ),
   status = ref('');
 watch(days, (n) => localStorage.setItem('trend-days', String(n)));
 async function load() {
@@ -36,20 +41,8 @@ const points = computed(() => {
     );
     if (row) pts.push({ date, age, price: row[5], rarity: row[2] });
   }
-  const values = pts.map((v) => v.price),
-    lo = Math.min(...values),
-    hi = Math.max(...values);
-  return pts.map((v) => ({
-    ...v,
-    x: 3 + 134 * (1 - v.age / days.value),
-    y: hi === lo ? 15 : 27 - ((v.price - lo) * 24) / (hi - lo),
-  }));
+  return pts;
 });
-const path = computed(() =>
-  points.value
-    .map((v, i) => (i && points.value[i - 1].age - v.age < 2 ? 'L' : 'M') + v.x + ' ' + v.y)
-    .join(' '),
-);
 function open() {
   window.oath.trend({
     base: p.item.base,
@@ -75,7 +68,7 @@ function open() {
       "
     >
       <span
-        >{{ t('Медиана') }}
+        >{{ t('Медиана') }} · {{ tier }}
         <b v-if="points.length"
           >{{ points.at(-1).price.toLocaleString(locale) }}
           <img
@@ -85,16 +78,17 @@ function open() {
             :alt="coinName(unit)"
         /></b>
         ↗</span
-      ><svg v-if="points.length > 1" viewBox="0 0 140 30">
-        <path :d="path" fill="none" stroke="currentColor" stroke-width="1.6" />
-        <circle v-for="v in points" :key="v.date" :cx="v.x" :cy="v.y" r="2">
-          <title>{{ v.date }} · {{ v.price }}</title>
-        </circle></svg
-      ><small v-if="!points.length">{{ t(status || 'Нет наблюдений') }}</small>
+      ><MarketSparkline
+        v-if="points.length"
+        :points="points.map((v) => [Date.parse(v.date) / 86400000, v.price])"
+        :currency="coinName(unit)"
+        :locale="locale"
+      />
+      <small v-if="!points.length">{{ t(status || 'Нет наблюдений') }}</small>
     </button>
     <div>
-      <button v-for="n in [7, 30]" :aria-pressed="days === n" @click="days = n">
-        {{ n }} {{ t('дн.') }}
+      <button v-for="n in [1, 7, 30]" :aria-pressed="days === n" @click="days = n">
+        {{ n === 1 ? '24 h' : n + ' ' + t('дн.') }}
       </button>
     </div>
   </div>
@@ -103,79 +97,48 @@ function open() {
 .trend {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 4px 16px;
+  gap: 8px;
+  padding: 3px 6px;
+  flex-wrap: wrap;
 }
 .series {
-  min-width: 0;
-  display: grid;
-  grid-template-columns: 1fr 90px;
-  align-items: center;
-  gap: 0 6px;
-  text-align: left;
-  font-size: 11px;
-  color: #bfd5cc;
-}
-.series small {
-  font-size: 10px;
-}
-.series svg {
-  width: 90px;
-  height: 22px;
-  grid-row: span 2;
-  color: #7ed4ad;
-  fill: currentColor;
-}
-.trend > div {
   display: flex;
-  gap: 2px;
-  white-space: nowrap;
-}
-.trend > div button {
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  min-width: 0;
+  gap: 8px;
+  text-align: left;
+  color: #b8c6cf;
   font-size: 11px;
-  padding: 3px 5px;
-  border-radius: 4px;
-  color: #aeb8c8;
-}
-.trend [aria-pressed='true'] {
-  background: #364150;
-  color: white;
-}
-.series {
-  grid-template-columns: auto auto;
-}
-.series small {
-  grid-column: 1;
 }
 .series b {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  color: #f1e4bc;
-}
-.series img {
-  width: 16px;
-  height: 16px;
-}
-.series span {
-  white-space: nowrap;
-}
-.trend {
-  flex-wrap: wrap;
-  padding: 0;
-}
-.series {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.series svg {
-  width: 56px;
-  height: 17px;
+  gap: 3px;
+  color: #eddfbd;
+  font-variant-numeric: tabular-nums;
 }
 .series img {
   width: 14px;
   height: 14px;
+}
+.series :deep(svg) {
+  height: 31px;
+  width: clamp(72px, 23vw, 126px);
+}
+.trend > div {
+  display: flex;
+  gap: 2px;
+}
+.trend > div button {
+  font-size: 10px;
+  padding: 3px 5px;
+  border-radius: 4px;
+  color: #aabac7;
+}
+.trend [aria-pressed='true'] {
+  background: #293e46;
+  color: #b3e8d5;
 }
 </style>

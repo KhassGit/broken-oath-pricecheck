@@ -591,8 +591,13 @@ def main():
             scan(path, img, (45, 65))
     pending_capture = None
     refreshing = False
+    previous_foreground = None
     while True:
         try:
+            foreground = p.foreground_game()
+            if foreground != previous_foreground:
+                emit("game-foreground", active=foreground)
+                previous_foreground = foreground
             if not refreshing and (
                 not last_check or time.monotonic() - last_check > 310
             ):

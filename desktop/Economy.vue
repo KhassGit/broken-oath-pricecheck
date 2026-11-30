@@ -1,4 +1,5 @@
 <script setup>
+import PersonalStats from './personal/PersonalStats.vue';
 import UpdateBanner from './UpdateBanner.vue';
 import uniqueDrops from './uniqueDrops.json';
 import SearchChoice from './SearchChoice.vue';
@@ -409,6 +410,16 @@ onMounted(() => {
       @clear="worn = ''"
     />
     <aside v-show="tab === 'market'">
+      <button
+        :class="{ active: category === 'personal' }"
+        @click="
+          back();
+          focus = null;
+          category = 'personal';
+        "
+      >
+        {{ locale === 'ru' ? 'Личная статистика' : 'Personal stats' }}
+      </button>
       <h2>{{ t('Категории') }}</h2>
       <button
         v-for="c in categories"
@@ -435,7 +446,8 @@ onMounted(() => {
       </button>
     </aside>
     <section v-show="tab === 'market'" @scroll="hover = null">
-      <template v-if="category === 'Валюты' && !detail"
+      <PersonalStats v-if="category === 'personal'" /><template
+        v-else-if="category === 'Валюты' && !detail"
         ><h1>{{ t('Валюты') }}</h1>
         <p>
           {{ t('Цена за единицу в Gloomsilver') }} ·
