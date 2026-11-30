@@ -1,15 +1,16 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
+import { rollMagic } from './idolRoute.mjs';
+import IdolRoute from './IdolRoute.vue';
 import IdolContinuation from './IdolContinuation.vue';
 import data from './idolRolls.json';
-import { eligiblePool, tierChances, rollLine } from './idolSimulator.mjs';
+import { eligiblePool, tierChances } from './idolSimulator.mjs';
 import { translate } from './catalog.mjs';
 import { locale } from '../locale';
 const msg = (s) => translate(s, locale.value);
 const base = ref(data.bases[0]),
   ilvl = ref(84),
   side = ref('Prefix'),
-  both = ref(false),
   targetId = ref(''),
   rank = ref(0);
 const pools = computed(() =>
@@ -22,7 +23,12 @@ const pools = computed(() =>
 );
 const pool = computed(() => pools.value[side.value]);
 const target = computed(() => pool.value.find((m) => m.id === targetId.value) || pool.value[0]);
-const chances = computed(() => tierChances(pool.value, target.value));
+const chances = computed(() =>
+  tierChances([...pools.value.Prefix, ...pools.value.Suffix], target.value).map((t) => ({
+    ...t,
+    chance: t.chance * 0.5,
+  })),
+);
 const chance = computed(() =>
   chances.value
     .filter((t) => !rank.value || t.rank <= rank.value)
@@ -49,7 +55,7 @@ function reset() {
 }
 watch([base, ilvl], reset, { flush: 'sync' });
 watch(
-  [side, targetId, both, rank],
+  [side, targetId, rank],
   () => {
     hits.value = 0;
     runs.value = 0;
@@ -59,22 +65,19 @@ watch(
 watch(chances, (rows) => {
   if (!rows.some((t) => t.rank === rank.value)) rank.value = 0;
 });
-const canRoll = computed(() =>
-  Boolean(
-    target.value && (!both.value || (pools.value.Prefix.length && pools.value.Suffix.length)),
-  ),
-);
+const canRoll = computed(() => Boolean(target.value));
 function simulate(n, stopOnHit = false) {
   if (!canRoll.value || history.value.length) return;
   for (let i = 0; i < n; i++) {
-    const line = rollLine(pool.value);
-    if (line.id === target.value.id && (!rank.value || line.rank <= rank.value)) hits.value++;
-    const other = both.value
-      ? rollLine(pools.value[side.value === 'Prefix' ? 'Suffix' : 'Prefix'])
-      : null;
-    result.value = [line, other].filter(Boolean);
+    const lines = rollMagic(pools.value);
+    result.value = lines;
     runs.value++;
-    if (stopOnHit && line.id === target.value.id && (!rank.value || line.rank <= rank.value)) break;
+    const hit =
+      lines.length === 1 &&
+      lines[0].id === target.value.id &&
+      (!rank.value || lines[0].rank <= rank.value);
+    if (hit) hits.value++;
+    if (hit && stopOnHit) break;
   }
 }
 const pct = (v) =>
@@ -129,13 +132,6 @@ const sideName = (s) =>
             </option>
           </select></label
         >
-        <label class="pair"
-          ><input type="checkbox" v-model="both" />{{
-            msg(
-              'Roll prefix and suffix|Бросать префикс и суффикс|生成前缀和后缀|접두와 접미 함께 생성',
-            )
-          }}</label
-        >
       </div>
       <div class="output">
         <p v-if="!canRoll">
@@ -164,11 +160,7 @@ const sideName = (s) =>
         </div>
         <p>
           <strong>{{ pct(chance) }}</strong>
-          {{
-            msg(
-              'per simulated target slot|на выбранный слот в модели|每个模拟目标栏位|모의 목표 슬롯당',
-            )
-          }}
+          {{ msg('for a single target line|на одинокий целевой мод|单条目标词缀|목표 옵션 한 줄') }}
         </p>
         <button :disabled="!canRoll || history.length > 0" @click="simulate(1)">
           {{ msg('Roll once|Крутить|模拟一次|한 번 굴리기') }}
@@ -187,7 +179,15 @@ const sideName = (s) =>
         </p>
       </div>
     </div>
+    <IdolRoute
+      :pools="pools"
+      :level="Number(ilvl)"
+      :first="target"
+      :rank="rank"
+      :families="data.families"
+    />
     <IdolContinuation
+      :level="Number(ilvl)"
       :pools="pools"
       :lines="result"
       :families="data.families"
@@ -198,7 +198,8 @@ const sideName = (s) =>
       <div v-for="(step, i) in history" :key="i">
         <strong>{{ step.recipe }}</strong>
         <div v-for="draw in step.draws" :key="draw.line.id">
-          + {{ draw.line.text }} · T{{ draw.line.rank }} · {{ pct(draw.probability) }}
+          + {{ draw.line.text }} · T{{ draw.line.rank }}
+          <template v-if="draw.probability">· {{ pct(draw.probability) }}</template>
         </div>
       </div>
       <button @click="undoStep">{{ msg('Undo craft|Отменить крафт|撤销制作|제작 취소') }}</button>

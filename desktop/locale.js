@@ -92,6 +92,8 @@ for (const line of `
 Всего|Total|总数|전체
 Префиксы|Prefixes|前缀|접두사
 Суффиксы|Suffixes|后缀|접미사
+Вес выпадения|Drop weight|掉落权重|드롭 가중치
+Источник|Source|来源|출처
 Пример лота|Example listing|示例挂单|매물 예시
 Ладдер|Ladder|排行榜|순위표
 Кто носит|Who wears it|使用者|착용자

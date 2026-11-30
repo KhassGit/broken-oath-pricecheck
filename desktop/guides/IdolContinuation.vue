@@ -2,13 +2,20 @@
 import { computed, ref } from 'vue';
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
-import { nextPool, nextOdds, advanceIdol } from './idolProgression.mjs';
-const props = defineProps({ pools: Object, lines: Array, families: Array, rare: Boolean });
+import { awaken, infuseIdol } from './idolRoute.mjs';
+import { nextPool, nextOdds } from './idolProgression.mjs';
+const props = defineProps({
+  pools: Object,
+  lines: Array,
+  families: Array,
+  rare: Boolean,
+  level: Number,
+});
 const emit = defineEmits(['advance', 'undo']);
 const msg = (s) => translate(s, locale.value);
+const failed = ref(false);
 const op = ref('infuse'),
-  selected = ref(''),
-  extra = ref(1);
+  selected = ref('');
 const infuse = computed(() => props.lines.length === 1 && op.value === 'infuse');
 const available = computed(() =>
   props.families.filter((f) => nextPool(props.pools, props.lines, f).length),
@@ -24,30 +31,12 @@ const pool = computed(() =>
 const odds = computed(() => nextOdds(pool.value));
 const pct = (v) =>
   new Intl.NumberFormat(locale.value, { style: 'percent', maximumFractionDigits: 2 }).format(v);
-const maxExtra = computed(() =>
-  ['Prefix', 'Suffix'].reduce((sum, side) => {
-    const used = props.lines.filter((line) =>
-      props.pools[side].some((m) => m.id === line.id),
-    ).length;
-    return (
-      sum +
-      Math.min(
-        3 - used,
-        new Set(
-          nextPool(props.pools, props.lines)
-            .filter((m) => m.side === side)
-            .map((m) => m.group),
-        ).size,
-      )
-    );
-  }, 0),
-);
 function apply() {
   if (props.rare || !pool.value.length) return;
-  const res = advanceIdol(props.pools, props.lines, {
-    family: infuse.value ? family.value : null,
-    extra: Math.min(extra.value, maxExtra.value),
-  });
+  const res = infuse.value
+    ? infuseIdol(props.pools, props.lines, family.value)
+    : awaken(props.pools, props.lines, props.level);
+  failed.value = !res;
   if (res)
     emit('advance', {
       ...res,
@@ -73,31 +62,18 @@ function apply() {
       </select>
       Jewel</label
     >
-    <label v-else
-      >2 × Cut+ ·
-      {{ msg('Extra lines to model|Новых модов в модели|模拟新增词缀数|모의 추가 옵션 수') }}
-      <select v-model.number="extra">
-        <option v-for="n in maxExtra" :value="n" :key="n">{{ n }}</option>
-      </select></label
-    >
-    <p>
+    <p v-else>
+      2 × Cut+ · {{ level < 25 ? '3' : '4 (45%) / 5 (40%) / 6 (15%)' }}
       {{
         msg(
-          'Existing rolls are kept (100%).|Текущие моды и их значения сохраняются (100%).|保留现有词缀及数值（100%）。|기존 옵션과 수치 유지 (100%).',
+          'total lines before pool limits|строк всего до ограничений пула|词缀池限制前的总条数|풀 제한 전 총 옵션 수',
         )
       }}
     </p>
-    <details>
+    <details v-if="infuse">
       <summary>
         {{ msg('Odds for the next line|Шансы следующего мода|下一条词缀概率|다음 옵션 확률') }}
       </summary>
-      <p>
-        {{
-          msg(
-            'Model weights are recalculated after every draw. Families are matched by jewel stats and tags. Awakening line count is a scenario setting.|После каждого броска модель пересчитывает веса. Семейства сопоставлены по статам и тегам самоцветов. Число новых модов при Awakening задаётся для сценария.|每次抽取后重新计算权重。按珠宝属性和标签匹配系列，觉醒新增条数由用户设置。|추첨마다 가중치를 다시 계산합니다. 주얼 능력치와 태그로 계열을 연결하며 각성의 추가 줄 수는 시나리오 설정입니다.',
-          )
-        }}
-      </p>
       <div v-for="m in odds" :key="m.id">
         <details>
           <summary>{{ m.name }} · {{ pct(m.tiers.reduce((a, t) => a + t.chance, 0)) }}</summary>
@@ -107,6 +83,13 @@ function apply() {
         </details>
       </div>
     </details>
+    <p v-if="failed" role="status">
+      {{
+        msg(
+          'No compatible roll in 200 tries.|За 200 попыток подходящий мод не выпал.|200 次尝试未命中。|200회 시도에서 실패했습니다.',
+        )
+      }}
+    </p>
     <button :disabled="!pool.length" @click="apply">
       {{ infuse ? 'Family Infusing → Magic' : 'Awakening → Rare' }}
     </button>

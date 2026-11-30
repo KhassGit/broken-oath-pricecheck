@@ -27,8 +27,14 @@ Each article includes an offline Practice Cube. Choose example ingredients in or
 
 ![Practice Cube in the crafting library](practice-cube.png)
 
-Open **Idols → Reroll mods → Restring** to simulate ordinary idol affixes. Select the base, level, target modifier and tier. Roll once to inspect the item or run 1,000 trials. Odds are conditional on the selected affix slots.
+Open **Idols → Reroll mods → Restring** to simulate ordinary idol affixes. Select the base, level, target modifier and tier. Roll once to inspect the item or run 1,000 trials. The target is a single line ready for Family Infusing.
 
 ![Idol roll simulator](idol-simulator.png)
 
-Roll a single line until the target, then continue on the same idol. Family Infusing adds a compatible opposite-side line. Awakening keeps the rolls and upgrades the idol to rare. Inspect conditional odds before crafting, or undo the last craft. Jewel-family matches use a stat/tag model; the number of additional Awakening lines is selectable because its distribution is unknown.
+Choose **Whole-chain odds** to estimate the chance per starting Restring, including failures at every stage. Select the first modifier and minimum tier, the family and second modifier, and optionally a third modifier on the final rare. The counters show how many of 10,000 simulated attempts reached each stage. Zero observed successes can occur for a possible but rare outcome.
+
+Family Infusing matches the primary jewel weapon stat and compatible tags, then looks for a compatible opposite-side modifier in up to 200 magic rolls. Ward can give cold resistance. Frost cannot. Expand the family catalogue to inspect every family for the selected base and item level.
+
+Awakening generates a rare, then places the original lines into compatible slots. At item level 25 and above the target is four total lines (45%), five (40%) or six (15%), before pool limits. Below 25 the early-level cap applies. Rolls use the ordinary affix and tier tables. Special drop bonuses and the game's exact random sequence are outside this model.
+
+Verified against the shipped Windows game executable (SHA-256 `92f192ff311f7bfe5beb4dc3ffeb23ecb4c3f7e9bdeecb471879c129e58c91e7`). Family matching starts at RVA `55256a0`, Family Infusing at `554da4e`, Awakening at `554dd2f`, line preservation at `55201f0` and magic/rare line counts at `624f84f`.

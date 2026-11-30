@@ -1,8 +1,9 @@
 <script setup>
+import uniqueDrops from './uniqueDrops.json';
 import SearchChoice from './SearchChoice.vue';
 import { inSilver } from './exchange';
 import PriceEquivalent from './PriceEquivalent.vue';
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, watch, watchEffect } from 'vue';
 import { locale, t } from './locale';
 import { loadHistory } from './history';
 import CraftGuides from './CraftGuides.vue';
@@ -40,10 +41,33 @@ function preview(row, e, lot = null) {
   hover.value = {
     row,
     lot,
-    x: Math.max(8, Math.min(rect.right + 8, window.innerWidth - 338)),
-    y: Math.max(8, Math.min(rect.top, window.innerHeight - 350)),
+    x: rect.right + 8,
+    y: rect.top,
   };
 }
+const tipElement = ref(null);
+const dropInfo = computed(() => uniqueDrops[hover.value?.row[1]]);
+watchEffect(
+  (onCleanup) => {
+    const el = tipElement.value,
+      anchor = hover.value;
+    if (!el || !anchor) return;
+    function place() {
+      const clamp = (v, size, limit) => Math.max(8, Math.min(v, limit - size - 8));
+      el.style.left = clamp(anchor.x, el.offsetWidth, window.innerWidth) + 'px';
+      el.style.top = clamp(anchor.y, el.offsetHeight, window.innerHeight) + 'px';
+    }
+    const observer = new ResizeObserver(place);
+    observer.observe(el);
+    window.addEventListener('resize', place);
+    place();
+    onCleanup(() => {
+      observer.disconnect();
+      window.removeEventListener('resize', place);
+    });
+  },
+  { flush: 'post' },
+);
 const sample = computed(() => {
   const r = hover.value?.row;
   return r && catalog.value.samples?.[[r[0], r[1], r[2], r[4]].join('|')];
@@ -704,8 +728,14 @@ onMounted(() => {
       @wheel.stop
       @keydown.esc="hover = null"
       class="itemtip"
-      :style="{ left: hover.x + 'px', top: hover.y + 'px' }"
+      ref="tipElement"
     >
+      <img
+        v-if="itemIcon(hover.row[0], hover.row[1])"
+        class="tip-icon"
+        :src="itemIcon(hover.row[0], hover.row[1])"
+        alt=""
+      />
       <h3>{{ hover.lot?.title || name(hover.row) }}</h3>
       <small
         >{{ t(hover.row[2]) }} · {{ catalog.bases[hover.row[0]] || hover.row[0] }}
@@ -713,6 +743,16 @@ onMounted(() => {
           >· ilvl {{ hover.lot?.level ?? sample.level }}</template
         ></small
       >
+      <div v-if="dropInfo" class="drop-info">
+        <small
+          >{{ dropInfo.flags.join(' · ') }}
+          <template v-if="dropInfo.weight > 0"
+            >{{ t('Вес выпадения') }} {{ dropInfo.weight }}</template
+          ></small
+        ><small v-for="source in dropInfo.sources" :key="source"
+          >{{ t('Источник') }} · {{ source }}</small
+        >
+      </div>
       <div v-if="catalog.implicits?.[hover.row[0]]?.length" class="tipbase">
         <p v-for="line in catalog.implicits[hover.row[0]]">
           <template v-for="[part, hit] in fragments(line)"
@@ -1102,8 +1142,9 @@ aside button {
 .itemtip {
   position: fixed;
   z-index: 10;
-  width: min(322px, 90vw);
-  max-height: 340px;
+  box-sizing: border-box;
+  width: min(410px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
   overflow: auto;
   pointer-events: auto;
   overscroll-behavior: contain;
@@ -1112,6 +1153,16 @@ aside button {
   border-radius: 6px;
   box-shadow: 0 8px 32px #0009;
   padding: 13px 15px;
+}
+.tip-icon {
+  float: right;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  margin-left: 8px;
+}
+.drop-info small {
+  display: block;
 }
 .itemtip h3 {
   font:

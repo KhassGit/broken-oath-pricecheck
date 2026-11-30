@@ -29,6 +29,15 @@ class ComparisonTests(unittest.TestCase):
             service.scan(None, None, cursor)
         return emit.call_args
 
+    def test_wrapped_iaido_title_from_screenshot(self):
+        from PIL import Image
+
+        fixture = Path(__file__).parent / "fixtures" / "seal-iaido.png"
+        with Image.open(fixture) as image, patch.object(service, "emit") as emit:
+            service.scan(fixture, image, (320, 80))
+        self.assertEqual(emit.call_args.kwargs["uid"], "u200_seal_of_the_iaido_master")
+        self.assertEqual(emit.call_args.kwargs["base"], "idol_ancestor")
+
     def test_hovered_ring_wins_on_either_side(self):
         for x in (60, 950):
             lines = (

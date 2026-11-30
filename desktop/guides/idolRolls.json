@@ -383,7 +383,7 @@
         [20, 60, 2, 2]
       ],
       "group": "IdolElemental",
-      "families": ["Ward", "Prism"]
+      "families": ["Prism"]
     },
     {
       "id": "idol_elemental_m",
@@ -398,7 +398,7 @@
         [20, 60, 4, 4]
       ],
       "group": "IdolElemental",
-      "families": ["Ward", "Prism"]
+      "families": ["Prism"]
     },
     {
       "id": "idol_elemental_l",
@@ -413,7 +413,7 @@
         [20, 60, 6, 7]
       ],
       "group": "IdolElemental",
-      "families": ["Ward", "Prism"]
+      "families": ["Prism"]
     },
     {
       "id": "idol_elemental_x",
@@ -428,7 +428,7 @@
         [20, 60, 8, 9]
       ],
       "group": "IdolElemental",
-      "families": ["Ward", "Prism"]
+      "families": ["Prism"]
     },
     {
       "id": "idol_spell_s",
@@ -623,7 +623,7 @@
         [20, 60, 2, 2]
       ],
       "group": "IdolFireRes",
-      "families": ["Ember", "Ward"]
+      "families": ["Ward"]
     },
     {
       "id": "idol_fire_res_m",
@@ -638,7 +638,7 @@
         [20, 60, 4, 4]
       ],
       "group": "IdolFireRes",
-      "families": ["Ember", "Ward"]
+      "families": ["Ward"]
     },
     {
       "id": "idol_fire_res_l",
@@ -653,7 +653,7 @@
         [20, 60, 6, 7]
       ],
       "group": "IdolFireRes",
-      "families": ["Ember", "Ward"]
+      "families": ["Ward"]
     },
     {
       "id": "idol_fire_res_x",
@@ -668,7 +668,7 @@
         [20, 60, 8, 9]
       ],
       "group": "IdolFireRes",
-      "families": ["Ember", "Ward"]
+      "families": ["Ward"]
     },
     {
       "id": "idol_cold_res_s",
@@ -683,7 +683,7 @@
         [20, 60, 2, 2]
       ],
       "group": "IdolColdRes",
-      "families": ["Frost", "Ward"]
+      "families": ["Ward"]
     },
     {
       "id": "idol_cold_res_m",
@@ -698,7 +698,7 @@
         [20, 60, 4, 4]
       ],
       "group": "IdolColdRes",
-      "families": ["Frost", "Ward"]
+      "families": ["Ward"]
     },
     {
       "id": "idol_cold_res_l",
@@ -713,7 +713,7 @@
         [20, 60, 6, 7]
       ],
       "group": "IdolColdRes",
-      "families": ["Frost", "Ward"]
+      "families": ["Ward"]
     },
     {
       "id": "idol_cold_res_x",
@@ -728,7 +728,7 @@
         [20, 60, 8, 9]
       ],
       "group": "IdolColdRes",
-      "families": ["Frost", "Ward"]
+      "families": ["Ward"]
     },
     {
       "id": "idol_lightning_res_s",
@@ -743,7 +743,7 @@
         [20, 60, 2, 2]
       ],
       "group": "IdolLightningRes",
-      "families": ["Storm", "Ward"]
+      "families": ["Ward"]
     },
     {
       "id": "idol_lightning_res_m",
@@ -758,7 +758,7 @@
         [20, 60, 4, 4]
       ],
       "group": "IdolLightningRes",
-      "families": ["Storm", "Ward"]
+      "families": ["Ward"]
     },
     {
       "id": "idol_lightning_res_l",
@@ -773,7 +773,7 @@
         [20, 60, 6, 7]
       ],
       "group": "IdolLightningRes",
-      "families": ["Storm", "Ward"]
+      "families": ["Ward"]
     },
     {
       "id": "idol_lightning_res_x",
@@ -788,7 +788,7 @@
         [20, 60, 8, 9]
       ],
       "group": "IdolLightningRes",
-      "families": ["Storm", "Ward"]
+      "families": ["Ward"]
     },
     {
       "id": "idol_poison_res_s",
@@ -803,7 +803,7 @@
         [20, 60, 2, 2]
       ],
       "group": "IdolPoisonRes",
-      "families": ["Ward"]
+      "families": []
     },
     {
       "id": "idol_poison_res_m",
@@ -818,7 +818,7 @@
         [20, 60, 4, 4]
       ],
       "group": "IdolPoisonRes",
-      "families": ["Ward"]
+      "families": []
     },
     {
       "id": "idol_poison_res_l",
@@ -833,7 +833,7 @@
         [20, 60, 6, 7]
       ],
       "group": "IdolPoisonRes",
-      "families": ["Ward"]
+      "families": []
     },
     {
       "id": "idol_poison_res_x",
@@ -848,7 +848,7 @@
         [20, 60, 8, 9]
       ],
       "group": "IdolPoisonRes",
-      "families": ["Ward"]
+      "families": []
     },
     {
       "id": "idol_move_s",
@@ -2207,7 +2207,7 @@
         [20, 60, 3, 3]
       ],
       "group": "IdolFire",
-      "families": ["Ember"]
+      "families": ["Ember", "Prism"]
     },
     {
       "id": "idol_fire_damage_l",
@@ -2222,7 +2222,7 @@
         [20, 60, 4, 5]
       ],
       "group": "IdolFire",
-      "families": ["Ember"]
+      "families": ["Ember", "Prism"]
     },
     {
       "id": "idol_fire_damage_x",
@@ -2237,7 +2237,7 @@
         [20, 60, 6, 7]
       ],
       "group": "IdolFire",
-      "families": ["Ember"]
+      "families": ["Ember", "Prism"]
     },
     {
       "id": "idol_cold_damage_m",
@@ -2252,7 +2252,7 @@
         [20, 60, 3, 3]
       ],
       "group": "IdolCold",
-      "families": ["Frost"]
+      "families": ["Frost", "Prism"]
     },
     {
       "id": "idol_cold_damage_l",
@@ -2267,7 +2267,7 @@
         [20, 60, 4, 5]
       ],
       "group": "IdolCold",
-      "families": ["Frost"]
+      "families": ["Frost", "Prism"]
     },
     {
       "id": "idol_cold_damage_x",
@@ -2282,7 +2282,7 @@
         [20, 60, 6, 7]
       ],
       "group": "IdolCold",
-      "families": ["Frost"]
+      "families": ["Frost", "Prism"]
     },
     {
       "id": "idol_lightning_damage_m",
@@ -2297,7 +2297,7 @@
         [20, 60, 3, 3]
       ],
       "group": "IdolLightning",
-      "families": ["Storm"]
+      "families": ["Storm", "Prism"]
     },
     {
       "id": "idol_lightning_damage_l",
@@ -2312,7 +2312,7 @@
         [20, 60, 4, 5]
       ],
       "group": "IdolLightning",
-      "families": ["Storm"]
+      "families": ["Storm", "Prism"]
     },
     {
       "id": "idol_lightning_damage_x",
@@ -2327,7 +2327,7 @@
         [20, 60, 6, 7]
       ],
       "group": "IdolLightning",
-      "families": ["Storm"]
+      "families": ["Storm", "Prism"]
     },
     {
       "id": "idol_movement_damage_m",
@@ -2623,7 +2623,7 @@
         [56, 450, 4, 5]
       ],
       "group": "IdolGrand",
-      "families": ["Ember", "Might"]
+      "families": ["Ember", "Might", "Prism"]
     },
     {
       "id": "idol_grand_phys_as_cold",
@@ -2636,7 +2636,7 @@
         [56, 450, 4, 5]
       ],
       "group": "IdolGrand",
-      "families": ["Frost", "Might"]
+      "families": ["Frost", "Might", "Prism"]
     },
     {
       "id": "idol_grand_phys_as_lightning",
@@ -2649,7 +2649,7 @@
         [56, 450, 4, 5]
       ],
       "group": "IdolGrand",
-      "families": ["Storm", "Might"]
+      "families": ["Storm", "Might", "Prism"]
     },
     {
       "id": "idol_grand_elemental_pen",
@@ -2662,7 +2662,7 @@
         [56, 450, 3, 3]
       ],
       "group": "IdolGrand",
-      "families": ["Ward", "Prism"]
+      "families": []
     },
     {
       "id": "idol_grand_life_inc",
@@ -2685,7 +2685,7 @@
       "weight": 40,
       "tiers": [[56, 250, 1, 1]],
       "group": "IdolGrand",
-      "families": ["Ward", "Prism"]
+      "families": []
     },
     {
       "id": "idol_grand_max_poison_res",

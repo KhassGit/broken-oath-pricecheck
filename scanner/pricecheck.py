@@ -185,6 +185,7 @@ def equipment_candidates(lines, cursor, titles, base_names):
             found.append((distance, base, "", rarity, i))
             continue
         title = ""
+        alternatives = set()
         previous = y
         matches = []
         for h, text in reversed(above):
@@ -194,7 +195,17 @@ def equipment_candidates(lines, cursor, titles, base_names):
             if title in titles:
                 matches = titles[title]
                 break
+            folded = title.replace("l", "i")
+            for candidate, variants in titles.items():
+                if candidate.replace("l", "i") == folded and any(
+                    b == base for b, _ in variants
+                ):
+                    alternatives.add(candidate)
             previous = h
+        if not matches and len(alternatives) == 1:
+            matches = [
+                entry for entry in titles[alternatives.pop()] if entry[0] == base
+            ]
         if not matches:
             continue
         primal = all(uid in PRIMAL_UNIQUES for _, uid in matches)

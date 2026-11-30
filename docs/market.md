@@ -23,3 +23,5 @@ Choose **Market → Uniques** and enter `Cold` in **Modifier text**. The filter 
 **Market → Currencies** shows the best buy and sell offers in Gloomsilver, with listing and seller counts. Conversions use the lowest direct Gloomsilver ask, or the highest reverse bid when no ask is available. With no direct quote the native amount stays visible. History uses the quotes from each observation.
 
 ![Direct currency exchange offers](currencies.png)
+
+Hover a unique to see its item art, rolls, rarity flags and relative drop weight. Known Guardian and chase sources include their recorded requirements. A weight is relative within a loot pool. The card uses the available window height and scrolls for longer items.
