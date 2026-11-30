@@ -291,9 +291,8 @@ def tier_ranges(base, ids, values, ilvl, mark):
             ranges = [(tier["Min"], tier["Max"])]
             if "Min2" in tier:
                 ranges.append((tier["Min2"], tier["Max2"]))
-            if not mark and (
-                len(ranges) != len(values)
-                or not all(lo <= float(v) <= hi for v, (lo, hi) in zip(values, ranges))
+            if len(ranges) != len(values) or not all(
+                lo <= float(v) <= hi for v, (lo, hi) in zip(values, ranges)
             ):
                 continue
             possible.add(

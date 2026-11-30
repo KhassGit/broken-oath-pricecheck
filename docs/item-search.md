@@ -117,3 +117,5 @@ Compact tooltips can show multiple red Riven rolls. Select either T0 row to filt
 On hybrid equipment, a local Riven modifier can name both defences across two lines. Ash Hold shows **127% increased Evasion and Energy Shield** as one T0 filter.
 
 ![Ash Hold hybrid Riven modifier](ash-hold.png)
+
+Compact tier badges take priority over estimates. On Ash Hold the game labels **Adds 9 to 15 Physical Damage to Attacks** as **T3**. When a badge cannot be read, the overlay prefixes a roll-based estimate with **≈**.

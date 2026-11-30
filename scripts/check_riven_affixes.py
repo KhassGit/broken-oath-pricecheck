@@ -83,6 +83,23 @@ def main():
     assert any("Poison Damage" in line for line in payload["implicit"]), payload[
         "implicit"
     ]
+    physical_attack = "Adds X to Y Physical Attack Damage"
+    for name, rank in {
+        physical_attack: "T3",
+        "Adds X to Y Lightning Attack Damage": "T1",
+        "+X to Dexterity": "T1",
+        "Regenerate X Life per second": "T3",
+        "X% increased Cast Speed": "T1",
+    }.items():
+        assert payload["tiers"][name][0] == rank, payload["tiers"]
+    from tempfile import TemporaryDirectory
+
+    with TemporaryDirectory() as tmp, Image.open(fixture) as image:
+        hidden = Path(tmp) / "hidden-tier.png"
+        image.paste((44, 38, 30), (309, 224, 339, 250))
+        image.save(hidden)
+        service.scan(hidden, image, (image.width - 1, image.height // 2))
+        assert payload["tiers"][physical_attack][0] == "≈T2", payload["tiers"]
     for element in ("Cold", "Lightning", "Fire", "Physical"):
         attack = f"Adds X to Y {element} Attack Damage"
         local = f"Adds X to Y {element} Damage"

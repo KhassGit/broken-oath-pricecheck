@@ -18,6 +18,7 @@ import time
 import unicodedata
 from urllib.request import urlopen
 from PIL import ImageGrab
+from tier_badges import read_badges
 
 HERE = pathlib.Path(__file__).resolve().parent
 CACHE = pathlib.Path(os.environ["LOCALAPPDATA"]) / "BrokenOathPricecheck"
@@ -378,6 +379,8 @@ def item_lines(lines, index, image=None, base="", body_left=None):
         match = re.match(r"^(?:T|1)([0-9IlL])\s*(?:\[|$)", line["text"], re.I)
         if match:
             tier_marks.append((pos(line["y"]), match[1] if match[1].isdigit() else "1"))
+    if image is not None:
+        tier_marks.extend(read_badges(image, left, top, stop, recognize, pos))
     explicit = []
     implicit = []
     intrinsic = {norm(v) for v in BASE_IMPLICITS.get(base, [])}
