@@ -1,6 +1,8 @@
 # Price check and item search
 
-Ctrl+D recognizes unique names wrapped across two tooltip lines, including Wyrmblade of the Black Oath.
+Ctrl+D reads the tooltip header, including wrapped unique names and base types. A matching name in the Sales Board list does not override the tooltip’s Primal variant.
+
+![Primal tooltip matched beside a duplicate listing name](tooltip-primal-match.png)
 
 ![Wrapped unique identified in the price checker](wrapped-unique.png)
 

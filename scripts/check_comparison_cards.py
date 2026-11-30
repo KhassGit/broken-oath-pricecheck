@@ -72,6 +72,32 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(item["uid"], "wyrmblade_of_the_black_oath")
         self.assertEqual(item["base"], "greatsword_6")
 
+    def test_three_line_title(self):
+        rows = ["Wyrmblade", "of the Black", "Oath", "Unique Oathkeeper Blade"]
+        lines = [dict(x=[60], y=[25 + 33 * i], text=t) for i, t in enumerate(rows)]
+        self.assertEqual(
+            self.scan(lines, (52, 85)).kwargs["uid"], "wyrmblade_of_the_black_oath"
+        )
+
+    def test_wrapped_rare_base(self):
+        rows = ["Gloom Halo", "Rare Core Touched", "Phantom Circlet"]
+        lines = [dict(x=[60], y=[40 + 32 * i], text=t) for i, t in enumerate(rows)]
+        self.assertEqual(
+            self.scan(lines, (52, 85)).kwargs["base"], "ct_linger_leather_helm_7"
+        )
+
+    def test_tooltip_beats_market_row_and_finds_late_primal(self):
+        for marker_x, expected in [(430, "dreadcrown_primal"), (50, "dreadcrown")]:
+            rows = [
+                (50, 84, "Dreadcrown"),
+                (430, 80, "Dreadcrown"),
+                (430, 112, "Unique Runed Circlet"),
+                (430, 170, "Item Level 84"),
+                (marker_x, 231, "PRIMAL"),
+            ]
+            lines = [dict(x=[x], y=[y], text=t) for x, y, t in rows]
+            self.assertEqual(self.scan(lines, (50, 84)).kwargs["uid"], expected)
+
     def test_only_comparison_visible(self):
         result = self.scan(
             card(510, 100, "Worn Band", 42, "CURRENTLY EQUIPPED"), (510, 160)

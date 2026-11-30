@@ -145,12 +145,89 @@ def pos(v):
     return v[0] if isinstance(v, list) else v
 
 
+RARITY_HEADER = re.compile(r"^(normal|magic|rare|unique)(?: |$)")
+
+
+def equipment_candidates(lines, cursor, titles, base_names):
+    """Anchor identity and variant to the rarity line in the hovered tooltip."""
+    found = []
+    for i, row in enumerate(lines):
+        header = norm(row["text"])
+        match = RARITY_HEADER.match(header)
+        if not match:
+            continue
+        x, y = pos(row["x"]), pos(row["y"])
+        rarity = match[1].title()
+        column = sorted(
+            (pos(part["y"]), norm(part["text"]))
+            for part in lines
+            if abs(pos(part["x"]) - x) <= 24
+        )
+        above = [(h, t) for h, t in column if h < y]
+        below = [(h, t) for h, t in column if h > y]
+        base_text = header[len(match[1]) :].strip()
+        for h, text in below[:2]:
+            if h - y > 110 or RARITY_HEADER.match(text):
+                break
+            base_text += " " + text
+        fits = [
+            (len(name), base)
+            for name, base in base_names
+            if name and (base_text.strip() + " ").startswith(name + " ")
+        ]
+        if not fits:
+            continue
+        base = max(fits)[1]
+        distance = abs(cursor[0] - x) + abs(cursor[1] - y)
+        if rarity != "Unique":
+            found.append((distance, base, "", rarity, i))
+            continue
+        title = ""
+        previous = y
+        matches = []
+        for h, text in reversed(above):
+            if previous - h > 64 or RARITY_HEADER.match(text):
+                break
+            title = (text + " " + title).strip()
+            if title in titles:
+                matches = titles[title]
+                break
+            previous = h
+        if not matches:
+            continue
+        primal = all(uid in PRIMAL_UNIQUES for _, uid in matches)
+        for h, text in below:
+            if (
+                h - y > 300
+                or RARITY_HEADER.match(text)
+                or text.startswith(
+                    (
+                        "if equipped",
+                        "currently equipped",
+                        "requires level",
+                        "forge potential",
+                    )
+                )
+            ):
+                break
+            if re.match(r"^pr[i1l]ma[l1i](?:$| vowbound\b)", text):
+                primal = True
+                break
+        for _, uid in matches:
+            if (uid in PRIMAL_UNIQUES) == primal:
+                found.append((distance, base, uid, rarity, i))
+    return found
+
+
 def candidates(lines, cursor):
     found = []
     titles = collections.defaultdict(list)
     for uid, (name, base, _) in UNIQUE.items():
         titles[norm(name)].append((base, uid))
     base_names = [(norm(n), b) for b, n in BASE.items()]
+    confirmed = equipment_candidates(lines, cursor, titles, base_names)
+    if confirmed:
+        return sorted(set(confirmed))
     for i, line in enumerate(lines):
         text = norm(line["text"])
         x, y = pos(line["x"]), pos(line["y"])
@@ -160,23 +237,6 @@ def candidates(lines, cursor):
             if abs(pos(s["x"]) - x) < 100 and y - 4 <= pos(s["y"]) <= y + 145
         ]
         distance = abs(x - cursor[0]) + abs(y - cursor[1])
-        # A unique title can be split over two lines in a narrow tooltip.
-        matches = list(titles.get(text, []))
-        for part in lines:
-            dy = pos(part["y"]) - y
-            if 6 < dy <= 64 and abs(pos(part["x"]) - x) < 20:
-                matches.extend(titles.get(text + " " + norm(part["text"]), []))
-        if matches:
-            marked_primal = any(
-                re.match(r"^pr[i1l]ma[l1i](?:$| vowbound\b)", v) for v in nearby
-            )
-            # A few intrinsically Primal uniques have no ordinary counterpart.
-            # Their canonical catalog ID has no _primal suffix.
-            primal = marked_primal or all(uid in PRIMAL_UNIQUES for _, uid in matches)
-        for base, uid in matches:
-            if (uid in PRIMAL_UNIQUES) != primal:
-                continue
-            found.append((distance, base, uid, "Unique", i))
         rune_header = re.fullmatch(r"dwarven rune (normal|magic|rare)", text)
         if rune_header:
             found.append(
@@ -190,14 +250,6 @@ def candidates(lines, cursor):
             ),
             "",
         )
-        if rarity and rarity != "Unique":
-            fits = [
-                (len(n), b)
-                for n, b in base_names
-                if (" " + text[len(rarity) + 1 :] + " ").startswith(" " + n + " ")
-            ]
-            if fits:
-                found.append((distance, max(fits)[1], "", rarity, i))
         # Magic items often put the base between a prefix and a suffix; idols give
         # only their shape on the rarity line. Stackable currency has no rarity line.
         hint = next(
@@ -505,7 +557,12 @@ def hotkeys(events, stop):
                 flags = sum({"Alt": 1, "Ctrl": 2, "Shift": 4}[m] for m in parts[:-1])
                 registered = bool(user.RegisterHotKey(None, 71, 0x4000 | flags, vk))
                 if not registered and not failure:
-                    events.put(("status", f"{key} занят другим приложением."))
+                    events.put(
+                        (
+                            "status",
+                            f"{key} занят другим приложением.",
+                        )
+                    )
                 failure = not registered
             if registered and not wanted:
                 user.UnregisterHotKey(None, 71)
