@@ -73,3 +73,9 @@ Item Search opens in a wide window with filters and live listings side by side. 
 ![Wide search with a modifier group beside the matching listings](docs/wide-search.png)
 
 Only compact Price Check automatically hides when focus returns to the game. Wide Item Search, Market and Ladder stay open until you close them with the title-bar ×.
+
+Choose the group operator when adding a stat group. In the modifier picker, prefix the query with `*` for abbreviated matching. For example, `*crt mult` finds Critical Strike Multiplier. Use the arrow keys and Enter to choose a result.
+
+Search for `% ES` to match the local increased Defences prefix on bases with Energy Shield, including hybrid bases.
+
+![Choosing modifier groups and matching local Energy Shield by tier](docs/modifier-search.png)

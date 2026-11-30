@@ -3,6 +3,7 @@ import SearchChoice from "./SearchChoice.vue"
 import {inSilver} from './exchange'
 import {boardPhrase} from './boardPhrase.mjs'
 import {matchesStatGroups} from './statGroups.mjs'
+import {modifierScore} from './modifierSearch.mjs'
 import ModFinder from './ModFinder.vue'
 import PriceEquivalent from './PriceEquivalent.vue'
 import {ref,shallowRef,computed,onMounted,reactive} from 'vue'
@@ -27,7 +28,7 @@ const expandedGroup=ref(0)
 const wideSearch=ref(false)
 const windowLayout=()=>window.oath.control(wideSearch.value?'compact-search':'wide-search')
 const expandSearch=()=>window.oath.control('wide-search')
-function addGroup(){expandSearch();expandedGroup.value=nextGroup+1;statGroups.value.push({id:++nextGroup,type:'AND',min:1,max:'',query:'',rules:[]})}
+function addGroup(type='AND'){expandSearch();expandedGroup.value=nextGroup+1;statGroups.value.push({id:++nextGroup,type,min:1,max:'',query:'',rules:[]})}
 const finderOptions=computed(()=>mods.value.flatMap(m=>{
  const sides=new Map()
  for(const id of m.ids){
@@ -36,7 +37,8 @@ const finderOptions=computed(()=>mods.value.flatMap(m=>{
   sides.get(side).push(id)
  }
  return [...sides].map(([side,ids])=>({key:side+'|'+m.label,label:m.label,side,ids}))
-}).sort((a,b)=>a.label.localeCompare(b.label)))
+}).concat([{key:'local-es-percent',label:'X% increased Energy Shield (local defences)',side:'Prefix',
+ ids:['defence_inc','riven95_defence_inc'],requiresDefence:'EnergyShield',aliases:['% ES','ES %','percent ES','процент ЕС','% энерг щит']}]).sort((a,b)=>a.label.localeCompare(b.label)))
 function tierOptions(rule){
  const ranks=new Set()
  for(const id of rule.ids){
@@ -77,7 +79,7 @@ function previewGame(direct=false){
   if(m.axes.slice(1).some(a=>!a.disabled))partial=true
  }
  for(const g of statGroups.value){
-   if(g.type==='AND')for(const r of g.rules){term(r.label,r.min,r.max);partial=true}
+   if(g.type==='AND')for(const r of g.rules){if(!r.requiresDefence)term(r.label,r.min,r.max);partial=true}
    else if(g.rules.length)partial=true
  }
  gameMods.value=terms.join(', ');localConditions.value=partial;gamePreview.value=true;status.value=''
@@ -266,10 +268,10 @@ function receive(data){
  }
 }
 const visibleMods=computed(()=>mods.value.filter(m=>
- (modQuery.value?m.label.toLowerCase().includes(modQuery.value.toLowerCase()):!more.disabled||m.vals.length||m.axes.some(a=>!a.disabled)))
+ (modQuery.value?modifierScore(m.label,modQuery.value)>=0:!more.disabled||m.vals.length||m.axes.some(a=>!a.disabled)))
  .sort((a,b)=>Number(!!b.vals.length)-Number(!!a.vals.length)||Number(stars.value.has(b.label))-Number(stars.value.has(a.label))||a.label.localeCompare(b.label)))
 const selected=computed(()=>mods.value.filter(m=>m.axes.some(a=>!a.disabled)))
-const hits=computed(()=>(searchBase.value===item.value?.base?item.value?.rows||[]:wideRows.value||[]).filter(r=>eligibleBase(r[0])&&(!searchBase.value||r[0]===searchBase.value)&&emptyNeeds.every((n,i)=>!n||(r[8]&&r[8][i]>=n))&&(levelMin.value===''||r[6]>=levelMin.value)&&(levelMax.value===''||r[6]<=levelMax.value)&&(exactUnique.value?r[1]===item.value.uid:!searchRarity.value||r[2]===searchRarity.value)&&matchesStatGroups(r[3],statGroups.value,r[10])&&selected.value.every(m=>
+const hits=computed(()=>(searchBase.value===item.value?.base?item.value?.rows||[]:wideRows.value||[]).filter(r=>eligibleBase(r[0])&&(!searchBase.value||r[0]===searchBase.value)&&emptyNeeds.every((n,i)=>!n||(r[8]&&r[8][i]>=n))&&(levelMin.value===''||r[6]>=levelMin.value)&&(levelMax.value===''||r[6]<=levelMax.value)&&(exactUnique.value?r[1]===item.value.uid:!searchRarity.value||r[2]===searchRarity.value)&&matchesStatGroups(r[3],statGroups.value,r[10],catalog.value.baseFilters?.[r[0]]?.[1])&&selected.value.every(m=>
  m.ids.some(id=>r[3][id]&&m.axes.every((axis,i)=>axis.disabled||((axis.value==null||r[3][id][i]>=axis.value)&&(axis.max==null||r[3][id][i]<=axis.max)))))))
 const coins=computed(()=>currencyList(hits.value.flatMap(r=>Object.keys(r[4]))))
 const priceGroup=r=>Object.keys(r[4]).sort().join('+')
@@ -326,9 +328,9 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
  </details></details>
  <div v-if="item?.implicit.length"  class="implicit"><b>{{t('IMPLICIT')}}</b> {{item.implicit.join(' · ')}}</div>
  <div class="stat-builder">
-  <div class="mod-actions"><Logical :filter="more" text="more"/><button class="addgroup" @click="addGroup"><span aria-hidden="true">＋</span> {{t('Группа модов')}}</button></div>
+  <div class="mod-actions"><Logical :filter="more" text="more"/><SearchChoice class="addgroup" :label="t('Группа модов')" :placeholder="'＋ '+t('Группа модов')" :options="Object.keys(groupHelp).map(value=>({value,label:value,detail:t(groupHelp[value])}))" @update:model-value="addGroup"/></div>
   <section class="statgroup" v-for="(g,index) in statGroups" :key="g.id">
-   <header><button class="foldgroup" :aria-expanded="expandedGroup===g.id" @click="expandedGroup=expandedGroup===g.id?0:g.id">{{expandedGroup===g.id?'▾':'▸'}} {{t('Группа модов')}} {{index+1}} · {{g.rules.length}}</button><SearchChoice v-model="g.type" :label="t('Условие')" :options="[...['AND','NOT','IF','COUNT','WEIGHTED SUM'].map((type)=>({value:type,label:type}))]"/><button :aria-label="t('Удалить')" :title="t('Удалить')" @click="statGroups.splice(index,1)">×</button></header>
+   <header><button class="foldgroup" :aria-expanded="expandedGroup===g.id" @click="expandedGroup=expandedGroup===g.id?0:g.id">{{expandedGroup===g.id?'▾':'▸'}} {{t('Группа модов')}} {{index+1}} · {{g.rules.length}}</button><SearchChoice v-model="g.type" :label="t('Условие')" :options="[...Object.keys(groupHelp).map(value=>({value,label:value}))]"/><button :aria-label="t('Удалить')" :title="t('Удалить')" @click="statGroups.splice(index,1)">×</button></header>
    <template v-if="expandedGroup===g.id"><small>{{t(groupHelp[g.type])}}</small>
    <div v-if="['COUNT','WEIGHTED SUM'].includes(g.type)" class="rule-fields group-range"><label>{{t('От')}}<input type="number" :min="g.type==='COUNT'?0:undefined" :step="g.type==='COUNT'?1:'any'" v-model.number="g.min" placeholder="—"></label><label>{{t('До')}}<input type="number" :min="g.type==='COUNT'?0:undefined" :step="g.type==='COUNT'?1:'any'" v-model.number="g.max" placeholder="—"></label></div>
    <div class="statrule" v-for="(r,i) in g.rules" :key="r.key"><div class="rule-name"><small>{{t(r.side)}}</small><strong>{{r.label}}</strong><button :aria-label="t('Удалить')" @click="g.rules.splice(i,1)">×</button></div><div class="rule-fields"><label v-if="tierOptions(r).length>1">{{t('Тир')}}<SearchChoice :model-value="r.tier??''" @update:model-value="v=>r.tier=v" :label="t('Тир')" :options="tierOptions(r)"/></label><label v-if="g.type==='WEIGHTED SUM'">{{t('Вес')}}<input type="number" step="any" v-model.number="r.weight"></label><template v-else><label>{{t('От')}}<input type="number" step="any" v-model.number="r.min" placeholder="—"></label><label>{{t('До')}}<input type="number" step="any" v-model.number="r.max" placeholder="—"></label></template></div></div>
@@ -462,5 +464,13 @@ export default {methods:{windowHide(){window.oath.control('hide')},windowClose()
  .wide .search-workspace{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
  .wide .search-workspace>.listings{min-height:0;border-top:0;border-left:1px solid #435467;padding-top:10px}
  .wide .search-workspace>.scrollbody{min-width:0}
+}
+@media(min-width:740px){
+ .wide .stat-builder .mod-actions{justify-content:space-between;margin:10px 0}
+ .wide .statgroup{padding:0 10px 10px;border-color:#435362;background:#18222d}
+ .wide .statgroup header{margin:0 -10px;padding:6px 10px;background:#2a3846;border-radius:5px 5px 0 0}
+ .wide .statgroup .statrule{grid-template-columns:minmax(0,1fr) minmax(158px,42%);align-items:center;padding:7px;background:#202c37}
+ .wide .rule-fields{gap:4px}.wide .rule-fields input{font-variant-numeric:tabular-nums}
+ .wide .statgroup .finder{margin-top:3px}.wide .statgroup .rule-name{flex-wrap:wrap}.wide .rule-name strong{min-width:7em}
 }
 </style>
