@@ -120,7 +120,9 @@ else {
       active.set(action, key);
       return true;
     }
-    for (const action of Object.keys(actions)) bind(action, bindings[action]);
+    for (const action of Object.keys(actions)) {
+      if (!bind(action, bindings[action])) bindings[action] = '';
+    }
     ipcMain.handle('key-bindings', (_, change) => {
       if (!change || testMode) return { ...bindings };
       const { action, key } = change;

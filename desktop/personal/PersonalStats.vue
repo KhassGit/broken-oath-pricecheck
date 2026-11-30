@@ -21,7 +21,7 @@ async function refresh() {
   }
 }
 onMounted(() => {
-  window.oath.bindings().then((v) => (shortcut.value = v.hud || '—'));
+  window.oath.bindings().then((v) => (shortcut.value = v.hud || ''));
   refresh();
   timer = setInterval(refresh, 2000);
   if (hud) document.body.classList.add('hud-body');
@@ -29,7 +29,7 @@ onMounted(() => {
 onUnmounted(() => clearInterval(timer));
 const settings = computed(() => data.value?.settings);
 async function change(key, value) {
-  await window.oath.setHud(JSON.parse(JSON.stringify({ ...settings.value, [key]: value })));
+  await window.oath.setHud({ [key]: value });
   await refresh();
 }
 const sessions = computed(() =>
@@ -55,6 +55,12 @@ const totals = computed(() => {
   }
   return out;
 });
+const corners = computed(() => ({
+  'top-left': tr('Top left', 'Сверху слева'),
+  'top-right': tr('Top right', 'Сверху справа'),
+  'bottom-left': tr('Bottom left', 'Снизу слева'),
+  'bottom-right': tr('Bottom right', 'Снизу справа'),
+}));
 const fmt = (n) => n.toLocaleString(locale.value);
 </script>
 <template>
@@ -75,7 +81,9 @@ const fmt = (n) => n.toLocaleString(locale.value);
     <p v-if="error">{{ tr('Tracker unavailable', 'Трекер недоступен') }}</p>
     <template v-if="settings"
       ><p v-if="setupHud">
-        {{ tr('Toggle in game', 'Переключить в игре') }} · <kbd>{{ shortcut }}</kbd>
+        {{ tr('Toggle in game', 'Переключить в игре') }} ·
+        <kbd>{{ shortcut || tr('Unassigned', 'Не назначено') }}</kbd> ·
+        {{ tr('Change in Settings', 'Изменить в настройках') }}
       </p>
       <label v-else
         >{{ tr('Source', 'Источник') }}
@@ -96,22 +104,30 @@ const fmt = (n) => n.toLocaleString(locale.value);
           </option>
         </select></label
       >
+      <p v-if="setupHud || source === 'map'">
+        {{
+          tr(
+            'Confirmed currency pickups per hour spent in Rifts. Sales are excluded.',
+            'Учтена подобранная валюта за время в Разломах. Продажи исключены.',
+          )
+        }}
+      </p>
       <IncomeChart :sessions="selected" :book="data.exchange || {}" :quote-date="data.quoteDate" />
       <table v-if="!setupHud">
         <thead>
           <tr>
             <th>{{ tr('Currency', 'Валюта') }}</th>
             <th>{{ tr('Received', 'Получено') }}</th>
-            <th>{{ tr('Spent', 'Потрачено') }}</th>
-            <th>{{ tr('Net', 'Изменение') }}</th>
+            <th v-if="source === 'wallet'">{{ tr('Spent', 'Потрачено') }}</th>
+            <th v-if="source === 'wallet'">{{ tr('Net', 'Изменение') }}</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="(c, id) in totals" :key="id">
             <td><img v-if="coinIcon(id)" :src="coinIcon(id)" />{{ coinName(id) }}</td>
             <td>{{ fmt(c.gain) }}</td>
-            <td>{{ fmt(c.spent) }}</td>
-            <td>{{ fmt(c.gain - c.spent) }}</td>
+            <td v-if="source === 'wallet'">{{ fmt(c.spent) }}</td>
+            <td v-if="source === 'wallet'">{{ fmt(c.gain - c.spent) }}</td>
           </tr>
         </tbody>
       </table>
@@ -154,8 +170,8 @@ const fmt = (n) => n.toLocaleString(locale.value);
           ><label
             >{{ tr('Position', 'Положение') }}
             <select :value="settings.corner" @change="change('corner', $event.target.value)">
-              <option v-for="s in ['top-left', 'top-right', 'bottom-left', 'bottom-right']">
-                {{ s }}
+              <option v-for="(label, s) in corners" :key="s" :value="s">
+                {{ label }}
               </option>
             </select></label
           >

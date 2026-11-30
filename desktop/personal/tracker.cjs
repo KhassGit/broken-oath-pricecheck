@@ -120,6 +120,7 @@ async function startTracker(area, preview = false, market = () => null) {
   }));
   ipcMain.handle('personal-hud', async (_, value) => {
     if (!value || typeof value !== 'object') return;
+    value = { ...state.settings, ...value };
     state.settings = {
       enabled: value.enabled === true,
       scale: Math.max(0.7, Math.min(2, Number(value.scale) || 1)),
