@@ -1,16 +1,24 @@
 <script setup>
 import { computed, ref } from 'vue';
-const props = defineProps(['points', 'end', 'days', 'currency', 'locale']);
+const props = defineProps({ points: Array, currency: String, locale: String, large: Boolean });
 const selected = ref(null);
+const width = computed(() => (props.large ? 720 : 100));
+const height = computed(() => (props.large ? 128 : 26));
+const prices = computed(() => props.points.map(([, price]) => price));
+const low = computed(() => Math.min(...prices.value));
+const high = computed(() => Math.max(...prices.value));
 const chart = computed(() => {
-  const values = props.points.map(([, price]) => price);
-  const low = Math.min(...values),
-    high = Math.max(...values);
+  const start = props.points[0]?.[0],
+    span = props.points.at(-1)?.[0] - start;
+  const pad = props.large ? 10 : 4;
   return props.points.map(([day, price]) => ({
     day,
     price,
-    x: 2 + 96 * (1 - (props.end - day) / props.days),
-    y: high === low ? 12 : 22 - (20 * (price - low)) / (high - low),
+    x: span ? pad + ((width.value - 2 * pad) * (day - start)) / span : width.value / 2,
+    y:
+      high.value === low.value
+        ? height.value / 2
+        : pad + ((height.value - 2 * pad) * (high.value - price)) / (high.value - low.value),
   }));
 });
 const path = computed(() =>
@@ -19,9 +27,22 @@ const path = computed(() =>
     .join(' '),
 );
 const active = computed(() => chart.value[selected.value]);
+const stroke = computed(() =>
+  prices.value.at(-1) < prices.value[0]
+    ? '#e5aa84'
+    : prices.value.at(-1) > prices.value[0]
+      ? '#80d8ba'
+      : '#9aafbf',
+);
+function timestamp(day) {
+  return new Date(Math.round(day * 86400000)).toISOString().slice(5, 16).replace('T', ' ');
+}
+function price(value) {
+  return value.toLocaleString(props.locale, { maximumFractionDigits: 4 });
+}
 function move(event) {
   const box = event.currentTarget.getBoundingClientRect();
-  const x = (100 * (event.clientX - box.left)) / box.width;
+  const x = (width.value * (event.clientX - box.left)) / box.width;
   selected.value = chart.value.reduce(
     (best, p, i, a) => (Math.abs(p.x - x) < Math.abs(a[best].x - x) ? i : best),
     0,
@@ -29,44 +50,111 @@ function move(event) {
 }
 </script>
 <template>
-  <span class="spark" @pointerleave="selected = null">
-    <svg viewBox="0 0 100 24" preserveAspectRatio="none" @pointermove="move" @pointerenter="move">
-      <path :d="path" fill="none" stroke="#77cfac" stroke-width="2" />
-      <circle v-for="p in chart" :key="p.day" :cx="p.x" :cy="p.y" r="1.5" fill="#77cfac" />
+  <div class="spark" :class="{ large }" @pointerleave="selected = null">
+    <div v-if="large" class="scale" :class="{ flat: high === low }">
+      <span>{{ price(high) }}</span><span v-if="high !== low">{{ price(low) }}</span>
+    </div>
+    <svg
+      :viewBox="'0 0 ' + width + ' ' + height"
+      preserveAspectRatio="none"
+      @pointermove="move"
+      @pointerenter="move"
+    >
+      <g v-if="large" stroke="#394857" stroke-dasharray="3 5">
+        <line v-for="y in [10, height / 2, height - 10]" x1="0" :x2="width" :y1="y" :y2="y" />
+      </g>
+      <path
+        :d="path"
+        fill="none"
+        :stroke="stroke"
+        stroke-width="1.8"
+        vector-effect="non-scaling-stroke"
+        stroke-linejoin="round"
+      />
+      <circle
+        v-for="(p, i) in chart"
+        :key="p.day"
+        :cx="p.x"
+        :cy="p.y"
+        :r="large ? 2.8 : i === chart.length - 1 || chart.length < 4 ? 2 : 0"
+        :fill="stroke"
+      />
+      <line
+        v-if="large && active"
+        :x1="active.x"
+        :x2="active.x"
+        y1="0"
+        :y2="height"
+        stroke="#adc2d1"
+        stroke-dasharray="2 4"
+      />
       <circle v-if="active" :cx="active.x" :cy="active.y" r="3" fill="white" />
     </svg>
+    <div v-if="large" class="dates">
+      <span>{{ timestamp(chart[0].day) }} UTC</span
+      ><span v-if="chart.length > 1">{{ timestamp(chart.at(-1).day) }} UTC</span>
+    </div>
     <span v-if="active" class="readout" role="tooltip"
-      >{{
-        new Date(Math.round(active.day * 86400000)).toISOString().slice(0, 16).replace('T', ' ')
-      }}
-      UTC · {{ active.price.toLocaleString(locale, { maximumFractionDigits: 4 }) }}
-      {{ currency }}</span
+      >{{ timestamp(active.day) }} UTC · {{ price(active.price) }} {{ currency }}</span
     >
-  </span>
+  </div>
 </template>
 <style scoped>
 .spark {
-  display: inline-block;
   position: relative;
+  display: inline-block;
   vertical-align: middle;
 }
 svg {
   display: block;
-  width: 78px;
-  height: 24px;
+  width: 94px;
+  height: 26px;
   cursor: crosshair;
+}
+.large {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  width: 100%;
+}
+.large svg {
+  width: 100%;
+  height: 128px;
+}
+.scale,
+.dates {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #aab8c7;
+  font-variant-numeric: tabular-nums;
+}
+.scale {
+  flex-direction: column;
+  padding: 4px 0;
+}
+.scale.flat {
+  justify-content: center;
+}
+.dates {
+  grid-column: 2;
+  padding-top: 4px;
 }
 .readout {
   position: absolute;
   right: 0;
   bottom: 100%;
-  pointer-events: none;
   z-index: 5;
+  pointer-events: none;
   white-space: nowrap;
   padding: 5px 8px;
   border: 1px solid #53677a;
   border-radius: 4px;
   background: #172130;
   color: #f0f3f5;
+}
+.large .readout {
+  bottom: auto;
+  top: 0;
 }
 </style>

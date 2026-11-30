@@ -24,7 +24,7 @@ Price check and ladder valuations use posted currency exchange offers from the c
 ## Data and compatibility
 
 - Windows 10/11 x64 with English Windows OCR. Screenshots are processed locally. The app discovers game data in Steam libraries. Set `BROKEN_OATH_ITEMS` to your `BrokenOath/Data/Items` directory for a custom installation.
-- The market feed is checked about every five minutes. Market opens on a 24-hour view with hourly price observations. The API may cap its snapshot. All prices refer to active asking prices. Ladder equipment is indexed hourly and individual builds are fetched when opened. [Broken Oath public API](https://playbrokenoath.com/api)
+- The market feed is checked about every five minutes. Market opens on a 24-hour view. Open an item for its artwork, price chart and listings. The API may cap its snapshot. All prices refer to active asking prices. Ladder equipment is indexed hourly and individual builds are fetched when opened. [Broken Oath public API](https://playbrokenoath.com/api)
 - Market cache is stored in `%LOCALAPPDATA%/BrokenOathPricecheck`. The installer bundles common game artwork. Additional catalogue images may be fetched from Broken Oath Builder.
 
 ## Contribute

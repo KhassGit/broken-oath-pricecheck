@@ -1,0 +1,126 @@
+<script setup>
+import { computed } from 'vue';
+import { coinIcon, coinName, itemIcon } from './marketArt';
+import { locale, t } from './locale';
+import MarketSparkline from './MarketSparkline.vue';
+const props = defineProps(['row', 'name', 'base', 'points']);
+const days = defineModel('days');
+const art = computed(() => itemIcon(props.row[0], props.row[1]));
+</script>
+<template>
+  <article class="card">
+    <div class="item">
+      <img
+        v-if="art"
+        :key="art"
+        :src="art"
+        alt=""
+        class="art"
+        @error="$event.target.hidden = true"
+      />
+      <div>
+        <small
+          >{{ t(row[2]) }}<template v-if="base && base !== name"> · {{ base }}</template></small
+        >
+        <h1>{{ name }}</h1>
+        <slot />
+      </div>
+    </div>
+    <div class="plot">
+      <header>
+        <div>
+          {{ t('Медиана') }}
+          <b v-if="points.length"
+            >{{ points.at(-1)[1].toLocaleString(locale) }}
+            <img v-if="coinIcon(row[4])" :src="coinIcon(row[4])" alt="" /> {{ coinName(row[4]) }}</b
+          >
+        </div>
+        <div class="period">
+          <button v-for="n in [1, 7, 30]" :key="n" :aria-pressed="days === n" @click="days = n">
+            {{ n === 1 ? '24 h' : n + ' ' + t('дн.') }}
+          </button>
+        </div>
+      </header>
+      <MarketSparkline
+        v-if="points.length"
+        large
+        :points="points"
+        :currency="coinName(row[4])"
+        :locale="locale"
+      />
+      <p v-else>{{ t('Нет наблюдений') }}</p>
+    </div>
+  </article>
+</template>
+<style scoped>
+.card {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 24px;
+  padding: 22px;
+  border: 1px solid #394957;
+  background: #1c2935;
+  border-radius: 8px;
+  margin: 12px 0;
+}
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.art {
+  width: 86px;
+  height: 86px;
+  object-fit: contain;
+  background: #17212b;
+  border: 1px solid #41505a;
+  border-radius: 6px;
+  padding: 8px;
+}
+small,
+.plot header {
+  color: #b4c3d1;
+}
+h1 {
+  margin: 4px 0 10px;
+  line-height: 1.15;
+}
+.plot header,
+.period {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+.plot header {
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+b {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #f0d7a1;
+}
+b img {
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+  object-fit: contain;
+}
+button {
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+button[aria-pressed='true'] {
+  background: #344f58;
+  color: white;
+}
+@media (max-width: 750px) {
+  .card {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

@@ -3,6 +3,7 @@ import UpdateBanner from './UpdateBanner.vue';
 import uniqueDrops from './uniqueDrops.json';
 import SearchChoice from './SearchChoice.vue';
 import { inSilver } from './exchange';
+import MarketItemCard from './MarketItemCard.vue';
 import MarketSparkline from './MarketSparkline.vue';
 import PriceEquivalent from './PriceEquivalent.vue';
 import { ref, computed, onMounted, onUnmounted, shallowRef, watch, watchEffect } from 'vue';
@@ -479,10 +480,17 @@ onMounted(() => {
         </table></template
       ><template v-else-if="detail"
         ><button class="return" @click="back">‹ {{ t('Рынок') }}</button>
-        <h1>{{ name(detail) }}</h1>
-        <button class="wearers" v-if="detail[1]" @click="goLadder(detail[1])">
-          {{ t('Кто носит') }} →
-        </button>
+        <MarketItemCard
+          :row="detail"
+          :name="name(detail)"
+          :base="catalog.bases[detail[0]]"
+          :points="history.get(key(detail)) || []"
+          v-model:days="days"
+        >
+          <button class="wearers" v-if="detail[1]" @click="goLadder(detail[1])">
+            {{ t('Кто носит') }} →
+          </button>
+        </MarketItemCard>
         <p>
           {{ t('Предложения') }} · {{ ordered.length }} · {{ t('Все валюты') }}
           <span v-if="lots?.date">· {{ lots.date.slice(0, 16).replace('T', ' ') }} UTC</span>
@@ -704,8 +712,6 @@ onMounted(() => {
               <td>
                 <MarketSparkline
                   :points="history.get(key(r))"
-                  :end="dayNumber(last)"
-                  :days="days"
                   :currency="coinName(r[4])"
                   :locale="locale"
                 />
