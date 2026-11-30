@@ -42,3 +42,5 @@ Verified against the shipped Windows game executable (SHA-256 `92f192ff311f7bfe5
 Open **Currencies** to find uses for each market currency. Follow a recipe into **Forge** for the material cost, Forge Potential and unlock condition. Search **T1 T0** for the Rivenstone upgrade.
 
 ![Rivenstone Forge recipe](forge-recipe.png)
+
+In **Market → Currencies**, hover over a currency name or focus it with the keyboard. Select a recipe in the popup to open its guide directly.

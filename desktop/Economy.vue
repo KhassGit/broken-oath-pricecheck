@@ -10,6 +10,13 @@ import PriceEquivalent from './PriceEquivalent.vue';
 import { ref, computed, onMounted, onUnmounted, shallowRef, watch, watchEffect } from 'vue';
 import { locale, t } from './locale';
 import { loadHistory } from './history';
+import CurrencyHelp from './CurrencyHelp.vue';
+const guideEntry = ref(null);
+function openCurrencyRecipe(guide) {
+  guideEntry.value = guide;
+  hover.value = null;
+  tab.value = 'guides';
+}
 import CraftGuides from './CraftGuides.vue';
 import Ladder from './Ladder.vue';
 import Settings from './Settings.vue';
@@ -385,6 +392,7 @@ onMounted(() => {
         :aria-pressed="tab === 'guides'"
         @click="
           hover = null;
+          guideEntry = null;
           tab = 'guides';
         "
       >
@@ -392,7 +400,7 @@ onMounted(() => {
       ><Settings /><button @click="closeMarket" :title="t('Закрыть')">×</button>
     </header>
     <UpdateBanner v-if="readyVersion" :version="readyVersion" class="market-update" />
-    <CraftGuides v-if="tab === 'guides'" /><Ladder
+    <CraftGuides :initial-guide="guideEntry" v-if="tab === 'guides'" /><Ladder
       v-if="tab === 'ladder'"
       :catalog="catalog"
       :worn="worn"
@@ -456,9 +464,7 @@ onMounted(() => {
           <tbody>
             <tr v-for="c in exchangeCoins.filter((c) => showUnquoted || hasQuote(c))" :key="c">
               <td>
-                <img :title="coinName(c)" :src="coinIcon(c)" v-if="coinIcon(c)" alt="" />{{
-                  coinName(c)
-                }}<small
+                <CurrencyHelp :coin="c" @read="openCurrencyRecipe" /><small
                   >{{ t('Лотов с ценой в валюте') }} ·
                   {{ catalog.exchange?.[c]?.usage || 0 }}</small
                 >

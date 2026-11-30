@@ -17,10 +17,11 @@ const guides = [
   ...currencyGuides,
   ...forgeGuides,
 ];
+const props = defineProps({ initialGuide: Object });
 const category = ref(''),
   group = ref(''),
   query = ref(''),
-  article = ref(null);
+  article = ref(props.initialGuide ?? null);
 const searchInput = ref(null),
   content = ref(null);
 const msg = (text) => translate(text, locale.value);
