@@ -3,119 +3,154 @@ import { computed, ref } from 'vue';
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
 import { labels, practices, evaluatePractice, practiceOutput } from './practice.mjs';
+import DonorEditor from './DonorEditor.vue';
 const props = defineProps({ guide: Object });
-const items = ref([]),
-  applied = ref(false);
 const msg = (s) => translate(s, locale.value);
-const slots = computed(() => practices[props.guide.recipe]);
-const capacity = computed(() => slots.value.reduce((sum, s) => sum + s.count, 0));
-const palette = computed(() => [
-  ...new Set([
-    ...slots.value.flatMap((s) => s.choices),
-    ...(slots.value.some((s) => s.choices.includes('rV')) ? ['rI'] : ['rV']),
-  ]),
-]);
-const state = computed(() => evaluatePractice(props.guide.recipe, items.value));
-const product = computed(() => practiceOutput(props.guide.recipe, items.value));
-const nextChoices = computed(() => {
-  let start = 0;
-  for (const slot of slots.value) {
-    if (items.value.length < start + slot.count) {
-      return slot.same && items.value.length > start ? [items.value[start]] : slot.choices;
-    }
-    start += slot.count;
-  }
-  return [];
+const slots = practices[props.guide.recipe].flatMap((g) =>
+  Array.from({ length: g.count }, () => g),
+);
+const items = ref(slots.map(() => '')),
+  active = ref(0),
+  applied = ref(false),
+  rows = ref([]),
+  history = ref([]);
+const count = computed(() => items.value.filter(Boolean).length);
+const vow = props.guide.recipe === 'Vowbinding: a Vow';
+const candidates = computed(() => {
+  const eligible = rows.value.filter((r) => r.eligible);
+  return eligible.filter((r) => r.tier === Math.min(...eligible.map((m) => m.tier)));
 });
+const state = computed(() =>
+  evaluatePractice(
+    props.guide.recipe,
+    items.value
+      .map((x) => x || null)
+      .filter((_, i) => i < (items.value.indexOf('') < 0 ? slots.length : items.value.indexOf(''))),
+  ),
+);
+const product = computed(() => practiceOutput(props.guide.recipe, items.value));
+const ready = computed(() => state.value === 'ready' && (!vow || candidates.value.length > 0));
+function choose(id) {
+  history.value.push([...items.value]);
+  items.value[active.value] = id;
+  const empty = items.value.indexOf('');
+  if (empty >= 0) active.value = empty;
+}
 function undo() {
   if (applied.value) applied.value = false;
-  else items.value.pop();
+  else if (history.value.length) items.value = history.value.pop();
+}
+function reset() {
+  applied.value = false;
+  items.value = slots.map(() => '');
+  rows.value = [];
+  history.value = [];
+  active.value = 0;
+}
+function icon(id) {
+  if (['rough', 'cut', 'faceted', 'radiant'].includes(id)) return './ladder-art/gem.webp';
+  if (id === 'embers') return './currency/core_ember.png';
+  const art = {
+    unique: 'p_u_dreadcrown',
+    marked: 'i_arm_brigandine_e5_helm',
+    magicIdol: 'i_idol_pebble',
+    oneLine: 'i_idol_pebble',
+    rareIdol: 'i_idol_pebble',
+    donorIdol: 'i_idol_pebble',
+    rI: 'i_rune_as_r64',
+    rII: 'i_rune_nyd_r64',
+    rIII: 'i_rune_madr_r64',
+    rIV: 'i_rune_othala_r64',
+    rV: 'i_rune_gebo_r64',
+  };
+  return './market-art/' + (art[id] || 'i_arm_brigandine_3_helm') + '.webp';
 }
 </script>
 <template>
   <section class="practice">
     <header>
       <strong>{{ msg('Practice Cube|Тренировочный куб|练习魔方|연습 큐브') }}</strong><span
-        v-if="!applied"
-        >{{ items.length }} / {{ capacity }}</span
+        >{{ count }} / {{ slots.length }}</span
       >
     </header>
-    <p>
-      {{
-        msg(
-          'Build the example in ingredient order. Jewels in this tray share one family.|Собери пример в порядке рецепта. Все самоцветы в лотке одного семейства.|按配方顺序放入材料。托盘中的珠宝属于同一系列。|레시피 순서대로 넣으세요. 이 트레이의 주얼은 같은 계열입니다.',
-        )
-      }}
-    </p>
-    <div v-if="!applied" class="tray">
+    <div class="sockets">
       <button
-        v-for="id in palette"
-        :key="id"
-        :disabled="applied || items.length >= capacity"
-        @click="items.push(id)"
+        v-for="(s, i) in slots"
+        :key="i"
+        :disabled="applied"
+        :aria-pressed="active === i"
+        @click="active = i"
       >
-        + {{ msg(labels[id]) }}
+        <img :src="icon(items[i] || s.choices[0])" :class="{ ghost: !items[i] }" alt="" /><span>{{
+          msg(labels[items[i] || s.choices[0]])
+        }}</span
+        ><b>{{ items[i] ? '✓' : '+' }}</b>
       </button>
     </div>
-    <ol v-if="!applied" class="contents">
-      <li v-for="(id, i) in items" :key="i">
-        <button
-          :disabled="applied"
-          @click="items.splice(i, 1)"
-          :title="msg('Remove|Убрать|移除|제거')"
-        >
-          {{ msg(labels[id]) }} ×
-        </button>
-      </li>
-    </ol>
+    <div v-if="!applied" class="palette">
+      <button v-for="id in slots[active].choices" :key="id" @click="choose(id)">
+        <img :src="icon(id)" alt="" /> + {{ msg(labels[id]) }}
+      </button>
+    </div>
+    <DonorEditor v-if="vow" v-model="rows" :locked="applied" />
     <div class="preview" aria-live="polite">
-      <strong v-if="applied">{{ msg('Result|Результат|结果|결과') }}</strong>
-      <strong v-else-if="state === 'ready'">{{ msg('Preview|Предпросмотр|预览|미리보기') }}</strong>
-      <template v-if="state === 'ready'"
-        ><b v-if="product">1 × {{ msg(labels[product]) }}</b> {{ msg(guide.outcome) }}</template
+      <strong>{{
+        applied ? msg('Result|Результат|结果|결과') : msg('Preview|Предпросмотр|预览|미리보기')
+      }}</strong>
+      <template v-if="vow"
+        >Dreadcrown · {{ msg('First Vow|Первый Vow|首次誓约|첫 서약') }}
+        <div v-if="candidates.length > 1">
+          {{
+            msg(
+              'Equal-tier candidates. Check the chosen line in the game Cube.|Несколько модов одного тира. Проверь выбранную строку в игровом кубе.|同阶候选，请在游戏中核对。|동급 후보입니다. 게임에서 확인하세요.',
+            )
+          }}
+        </div>
+        <div v-for="r in candidates" :key="r.id">
+          T{{ r.tier }} · {{ r.label.replace('X', r.roll) }}
+        </div>
+        <div v-if="!candidates.length">
+          {{
+            msg(
+              'Add an eligible donor modifier.|Добавь подходящий мод донора.|添加可用供体词缀。|적합한 재료 옵션을 추가하세요.',
+            )
+          }}
+        </div></template
       >
-      <template v-else-if="state === 'incompatible'">{{
-        msg(
-          'This combination does not match. Remove a material or undo the last step.|Сочетание не подходит. Убери материал или отмени последний шаг.|组合不匹配。移除材料或撤销上一步。|조합이 맞지 않습니다. 재료를 제거하거나 실행 취소하세요.',
-        )
+      <template v-else-if="ready"
+        ><b v-if="product">{{ msg(labels[product]) }} · </b>{{ msg(guide.outcome) }}</template
+      >
+      <template v-else>{{
+        state === 'incompatible'
+          ? msg(
+              'Use identical ingredients in matching slots.|Положи одинаковые материалы в парные ячейки.|请使用相同材料。|같은 재료를 사용하세요.',
+            )
+          : msg(guide.ingredients)
       }}</template>
-      <template v-else
-        >{{ msg('Next ingredient|Следующий ингредиент|下一种材料|다음 재료') }} ·
-        {{ nextChoices.map((id) => msg(labels[id])).join(' / ') }}</template
-      >
     </div>
     <footer>
-      <button :disabled="state !== 'ready' || applied" @click="applied = true">
-        {{ msg('Practice transmute|Пробная трансмутация|模拟转化|모의 변환') }}
-      </button>
-      <button :disabled="!items.length" @click="undo">
-        {{ msg('Undo|Отменить шаг|撤销|실행 취소') }}
-      </button>
-      <button
-        :disabled="!items.length"
-        @click="
-          items = [];
-          applied = false;
-        "
+      <button :disabled="!ready || applied" @click="applied = true">
+        {{ msg('Practice transmute|Пробная трансмутация|模拟转化|모의 변환') }}</button><button
+        :disabled="!history.length && !applied"
+        @click="undo"
       >
-        {{ msg('Reset|Сбросить|重置|초기화') }}
-      </button>
+        {{ msg('Undo|Отменить шаг|撤销|실행 취소') }}</button
+      ><button @click="reset">{{ msg('Reset|Сбросить|重置|초기화') }}</button>
     </footer>
   </section>
 </template>
 <style scoped>
 .practice {
-  margin: 20px 0;
+  margin: 16px 0;
   padding: 16px;
-  border: 1px solid #425461;
+  background: #1a2934;
+  border: 1px solid #495d6a;
   border-radius: 8px;
-  background: #1b2833;
-  color: #e0e8eb;
 }
 .practice header,
 .practice footer,
-.tray,
-.contents {
+.sockets,
+.palette {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -123,48 +158,57 @@ function undo() {
 }
 .practice header {
   justify-content: space-between;
-}
-.practice header strong {
-  color: #efdbac;
-}
-.practice p,
-.practice header span {
-  font-size: 12px;
-  color: #b5c4ce;
+  margin-bottom: 12px;
+  color: #eddaae;
 }
 .practice button {
-  border: 1px solid #485c6b;
-  border-radius: 4px;
-  padding: 5px 9px;
-  background: #253545;
+  background: #243441;
   color: inherit;
+  border: 1px solid #526475;
+  border-radius: 5px;
+  padding: 6px 10px;
 }
 .practice button:disabled {
+  opacity: 0.55;
+}
+.sockets button {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  text-align: left;
+  gap: 7px;
+  max-width: 230px;
+}
+.sockets button[aria-pressed='true'] {
+  border-color: #e6bc69;
+}
+.sockets img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+.ghost {
   opacity: 0.45;
 }
-.practice .contents {
-  list-style: none;
-  padding: 0;
+.palette {
+  margin: 12px 0;
 }
-.contents li {
-  margin: 0;
-  padding: 0;
-}
-.contents button {
-  border-color: #709184;
+.palette img {
+  width: 22px;
+  height: 22px;
+  vertical-align: middle;
 }
 .preview {
+  background: #131e27;
+  padding: 12px;
   margin: 12px 0;
-  padding: 10px;
-  background: #141f29;
-  border-radius: 4px;
 }
 .preview strong {
   display: block;
-  color: #a8d8c4;
+  color: #a6d9c6;
 }
 .practice footer button:first-child {
-  background: #a9d8c3;
-  color: #162822;
+  background: #a6d9c6;
+  color: #122821;
 }
 </style>

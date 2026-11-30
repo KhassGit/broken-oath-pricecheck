@@ -23,7 +23,7 @@ Recipe source: the game's shipped BrokenOath/Data/Items/cube_recipes.json, inclu
 
 Under **Uniques & Vows**, compare copying a rare modifier, transferring a Core Touched implicit and rerolling unique values. For sockets, open **Equipment → Target crafting**. Under **Runes & jewels**, choose whether to preserve a jewel family or convert spare runes into a random jewel.
 
-Each article includes an offline Practice Cube. Choose example ingredients in order, check the preview, then practice the transmute. Undo restores the inputs. The exercise shows recipe outcomes and material grades. Random modifier rolls are described qualitatively.
+Each article includes an offline Practice Cube. Select any illustrated slot, choose its ingredient, then check the preview and transmute. For the first Vow on Dreadcrown, search for a modifier on the Runed Circlet donor or fill its empty affixes. Edit each tier and roll to compare eligible lines. Undo restores the inputs. The exercise shows recipe outcomes and material grades. Random modifier rolls are described qualitatively.
 
 ![Practice Cube in the crafting library](practice-cube.png)
 
