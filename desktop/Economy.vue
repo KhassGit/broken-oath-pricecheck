@@ -704,7 +704,12 @@ onMounted(() => {
                   >{{ t('Лотов до +10%') }} · {{ r[8] }}</small
                 >
               </td>
-              <td :class="change(r) > 0 ? 'up' : change(r) < 0 ? 'down' : ''">
+              <td
+                :title="
+                  change(r) == null ? t('Нужны две дневные медианы за выбранный период') : undefined
+                "
+                :class="change(r) > 0 ? 'up' : change(r) < 0 ? 'down' : ''"
+              >
                 {{ change(r) == null ? '—' : (change(r) > 0 ? '+' : '') + fmt(change(r)) + '%' }}
               </td>
               <td>{{ r[7] }}</td>
@@ -761,6 +766,14 @@ onMounted(() => {
         ><small v-for="source in dropInfo.sources" :key="source"
           >{{ t('Источник') }} · {{ source }}</small
         >
+        <small v-if="dropInfo.pool === 'World'">{{ t('Общий пул выпадения') }}</small>
+        <small v-if="dropInfo.favoured">
+          {{ dropInfo.favoured.zone }} · ×{{ dropInfo.favoured.weightMultiplier }}
+          {{ t('к весу в этой зоне') }}
+        </small>
+        <small v-if="!dropInfo.sources.length && !dropInfo.pool">{{
+          t('Источник не подтверждён')
+        }}</small>
       </div>
       <div v-if="catalog.implicits?.[hover.row[0]]?.length" class="tipbase">
         <p v-for="line in catalog.implicits[hover.row[0]]">

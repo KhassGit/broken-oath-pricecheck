@@ -6,7 +6,9 @@ Open **Market** from the title bar. Browse by category, search by name and compa
 
 ![Market categories and prices](market.png)
 
-Hover an item for a sample listing, then move onto the tooltip to scroll. Click the item to browse all matching listings in the current snapshot. Each listing has its own price, seller, stack size and item level. Hover a listing to inspect its exact rolls and affix tiers. A daily median series supports 7- and 30-day trends as observations accumulate. [Shared market history](https://github.com/KhassGit/broken-oath-pricecheck/tree/market-history)
+Hover an item for a sample listing, then move onto the tooltip to scroll. Click the item to browse all matching listings in the current snapshot. Each listing has its own price, seller, stack size and item level. Hover a listing to inspect its exact rolls and affix tiers. Change compares the current median asking price with the earliest comparable daily median in the selected period. A dash means fewer than two comparable daily prices, while 0% means the medians are equal. [Shared market history](https://github.com/KhassGit/broken-oath-pricecheck/tree/market-history)
+
+Hover a unique to see its known drop sources. A global drop can have a favoured zone. The multiplier applies to its selection weight within a unique roll. Special sources appear by name. An unconfirmed source means the game tables did not identify a location.
 
 ![A unique item preview](market-item.png)
 
