@@ -34,6 +34,7 @@ test('Exact unique accepts alternate bases and keeps Primal separate', () => {
     unique,
     otherBase,
   ]);
+  assert.deepEqual(filterListings(rows, { ...defaults, uniqueId: primal[1] }), [primal]);
 });
 test('implicit, equipment scope, level and average damage bounds apply together', () => {
   const decoyBase = listing('chest', 'Rare');

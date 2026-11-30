@@ -16,6 +16,7 @@ watch(
 );
 const messages = {};
 for (const line of `
+Обычный уник|Non-Primal|非原初|일반 고유
 Гайды по крафту|Craft guides|制作指南|제작 가이드
 Неуникальные|Non-unique|非独特|고유 제외
 Поиск предметов|Item search|物品搜索|아이템 검색

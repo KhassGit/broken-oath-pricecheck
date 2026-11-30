@@ -13,6 +13,7 @@ import ctypes
 from ctypes import wintypes
 from PIL import ImageGrab
 import pricecheck as p
+from comparison_cards import hovered_item_lines
 from catalog import (
     render_mod,
     search_template,
@@ -323,6 +324,7 @@ def load_catalog():
         implicits=BASE_IMPLICITS,
         bases=p.BASE,
         uniques={k: v[:2] for k, v in p.UNIQUE.items()},
+        primalUniques=sorted(p.PRIMAL_UNIQUES),
         date=market[0],
         count=len(market[1]),
         capped=market[2],
@@ -461,6 +463,7 @@ def item(
         ),
         base=base,
         uid=uid,
+        primal=uid in p.PRIMAL_UNIQUES,
         rarity=rarity,
         title=title,
         ilvl=ilvl,
@@ -498,7 +501,7 @@ def capture():
 
 
 def scan(path, image, cursor):
-    lines = p.recognize(path)
+    lines = hovered_item_lines(p.recognize(path))
     choices = p.candidates(lines, cursor)
     if not choices:
         emit(

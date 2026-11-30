@@ -38,6 +38,7 @@ def item_dir():
     return next((p for p in paths if (p / "item_bases.json").exists()), None)
 
 
+PRIMAL_UNIQUES = set()
 BASE_TAGS = {}
 BASE_HINTS = {}
 BASE_FILTERS = {}
@@ -137,6 +138,8 @@ def load():
         ]
         BASE_TAGS[b["Id"].lower()] = set(b.get("Tags", []))
     for u in read("uniques").get("uniques", []):
+        if u.get("Primal"):
+            PRIMAL_UNIQUES.add(u["Id"].lower())
         uniques[u["Id"].lower()] = [
             u["Name"],
             u["BaseId"].lower(),

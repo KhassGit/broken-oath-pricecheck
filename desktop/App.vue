@@ -237,7 +237,11 @@ onMounted(() => {
           <ul v-if="lookup">
             <li v-for="c in choices" :key="c.uid + '|' + c.base">
               <button @click="pick(c)">
-                {{ c.name }} <small>{{ catalog.baseHints?.[c.base] || c.uid || c.base }}</small>
+                {{ c.name }}
+                <small v-if="c.uid">{{
+                  catalog.primalUniques?.includes(c.uid) ? 'Primal' : t('Обычный уник')
+                }}</small>
+                <small>{{ catalog.baseHints?.[c.base] || c.uid || c.base }}</small>
               </button>
             </li>
             <li v-if="!choices.length">{{ t('Совпадений нет') }}</li>

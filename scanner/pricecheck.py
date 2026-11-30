@@ -21,7 +21,7 @@ from PIL import ImageGrab
 HERE = pathlib.Path(__file__).resolve().parent
 CACHE = pathlib.Path(os.environ["LOCALAPPDATA"]) / "BrokenOathPricecheck"
 API = "https://clqwoilqnxutwsvdlrth.supabase.co/storage/v1/object/public/public-api/v1/market/bt1-sc-trade/"
-from catalog import load, BASE_IMPLICITS, AFFIX_DEFS
+from catalog import load, BASE_IMPLICITS, AFFIX_DEFS, PRIMAL_UNIQUES
 
 BASE, UNIQUE, LABEL = load()
 user = ctypes.windll.user32
@@ -170,8 +170,16 @@ def candidates(lines, cursor):
             None,
         )
         combined = text + " " + norm(nextline["text"]) if nextline else text
-        for base, uid in titles.get(text, []) + titles.get(combined, []):
-            if uid.endswith("_primal") != ("primal" in nearby):
+        matches = titles.get(text, []) + titles.get(combined, [])
+        if matches:
+            marked_primal = any(
+                re.match(r"^pr[i1l]ma[l1i](?:$| vowbound\b)", v) for v in nearby
+            )
+            # A few intrinsically Primal uniques have no ordinary counterpart.
+            # Their canonical catalog ID has no _primal suffix.
+            primal = marked_primal or all(uid in PRIMAL_UNIQUES for _, uid in matches)
+        for base, uid in matches:
+            if (uid in PRIMAL_UNIQUES) != primal:
                 continue
             found.append((distance, base, uid, "Unique", i))
         rune_header = re.fullmatch(r"dwarven rune (normal|magic|rare)", text)

@@ -36,7 +36,11 @@ watch(
               currentBase,
               item.family && !currentBase.includes(item.family) ? item.family : '',
               item.ilvl ? 'ilvl ' + item.ilvl : '',
-              item.uid?.endsWith('_primal') ? 'Primal' : '',
+              item.uid
+                ? (item.primal ?? item.uid.endsWith('_primal'))
+                  ? 'Primal'
+                  : t('Обычный уник')
+                : '',
             ]
               .filter(Boolean)
               .join(' · ')

@@ -93,3 +93,9 @@ A red Riven affix appears with its roll and T0 badge in the scanned modifier lis
 Hover the rune and press **Ctrl+D**. The title shows its rolled name. Select the implicit or individual affixes to narrow the listings. Selecting several requires the same listing to meet every selected minimum.
 
 ![Dwarven Rune with four recognized affixes](dwarven-rune.png)
+
+### Comparing uniques in the stash
+
+Hover the stash item and press **Ctrl+D**. The overlay ignores the equipped comparison cards. **Exact unique** prices the displayed **Primal** or **Non-Primal** variant separately. The item picker also labels the variants for manual searches.
+
+![Exact Primal unique price check](primal-price-check.png)
