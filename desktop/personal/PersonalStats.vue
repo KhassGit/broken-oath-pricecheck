@@ -54,6 +54,13 @@ const selected = computed(() =>
     ? sessions.value.map((s) => ((hud || props.setupHud) && s.hudFarm) || s.farm).filter(Boolean)
     : sessions.value,
 );
+const lastItem = computed(
+  () =>
+    selected.value
+      .map((s) => s.lastItem)
+      .filter(Boolean)
+      .sort((a, b) => b.at - a.at)[0],
+);
 const totals = computed(() => {
   const out = {};
   for (const session of selected.value) {
@@ -92,6 +99,12 @@ const fmt = (n) => n.toLocaleString(locale.value);
     :style="{ fontSize: 13 * settings.scale + 'px' }"
   >
     <b>{{ tr('Map pickups', 'Фарм на картах') }}</b>
+    <div v-if="lastItem" class="last-item">
+      <small>{{ tr('Last item', 'Последний предмет') }}</small>
+      {{ data.pickupNames?.[lastItem.id] || lastItem.id
+      }}{{ lastItem.shard ? tr(' shard', ' · осколок') : ''
+      }}<span v-if="lastItem.roll != null"> · {{ lastItem.roll }}%</span>
+    </div>
     <FarmCharts compact :sessions="selected" :book="data.exchange || {}" />
     <div class="coin-line" v-for="id in settings.coins" :key="id">
       <span><img v-if="coinIcon(id)" :src="coinIcon(id)" />{{ coinName(id) }}</span
@@ -305,6 +318,16 @@ select {
 .personal-hud .coin-line {
   display: flex;
   justify-content: space-between;
+}
+.last-item {
+  color: #ebc58b;
+  line-height: 1.3;
+  margin: 0.3em 0;
+  overflow-wrap: anywhere;
+}
+.last-item small {
+  color: #acbdc7;
+  margin-right: 0.45em;
 }
 .coin-line span {
   display: inline-flex;

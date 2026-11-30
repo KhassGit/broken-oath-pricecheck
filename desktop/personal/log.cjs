@@ -42,8 +42,8 @@ async function ingest(file, state) {
     await fh.read(prefix, 0, 512, 0);
     const id = createHash('sha256').update(prefix).digest('hex');
     const session = (state.sessions[id] ||= { offset: 0, date: '', coins: {} });
-    if (session.farmVersion !== 2 && size >= (session.mapOffset || 0)) {
-      session.farmVersion = 2;
+    if (session.farmVersion !== 3 && size >= (session.mapOffset || 0)) {
+      session.farmVersion = 3;
       session.mapOffset = 0;
       session.farm = newMap();
       if (session.hudFarm) {

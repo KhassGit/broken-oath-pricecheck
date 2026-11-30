@@ -116,3 +116,18 @@ test('personal map drops require a matching pouch credit and exclude earlier pet
   run('Pouch79: gloomsilver 111 -> 112 (+1)');
   assert.equal(f.coins.gloomsilver.gain, 2);
 });
+
+test('named map pickups appear only on collection and leave currency income intact', () => {
+  const f = mapFarm.newMap();
+  const run = (text) => mapFarm.recordMap(f, text, () => 2000);
+  run('TelLevel72: zone_enter L_Zone_Rift');
+  run('COOP: my drop (gear) from the host');
+  assert.equal(f.lastItem, undefined);
+  run('Reveal93: picked up idol_brokkrs_whetstone Roll 69% (3 ranged line(s))');
+  assert.equal(f.lastItem.roll, '69');
+  run('UXQ r60: Dragonling grabs rune_thurs gold - pickup_gold');
+  assert.equal(f.lastItem.id, 'rune_thurs');
+  run('RedShards251: thornwake picked up, 2 held');
+  assert.equal(f.lastItem.shard, true);
+  assert.deepEqual(f.coins, {});
+});

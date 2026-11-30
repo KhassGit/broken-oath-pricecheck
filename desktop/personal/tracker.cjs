@@ -58,6 +58,7 @@ async function startTracker(area, preview = false, market = () => null) {
           minutes: s.minutes,
           farm: s.farm && {
             coins: s.farm.coins,
+            lastItem: s.farm.lastItem,
             minutes: s.farm.minutes,
             start: s.farm.start,
             end: s.farm.open != null ? s.end : s.farm.end,
@@ -68,6 +69,16 @@ async function startTracker(area, preview = false, market = () => null) {
           },
           complete: s.timelineOffset === s.offset,
         })),
+      pickupNames: Object.fromEntries(
+        Object.values(state.sessions).flatMap((s) =>
+          [s.farm?.lastItem, s.hudFarm?.lastItem]
+            .filter(Boolean)
+            .map(({ id }) => [
+              id,
+              market()?.uniques?.[id]?.[0] || market()?.bases?.[id] || id.replaceAll('_', ' '),
+            ]),
+        ),
+      ),
       exchange: market()?.exchange || {},
       quoteDate: market()?.date,
       settings: state.settings,

@@ -21,6 +21,17 @@ function recordMap(farm, line, time) {
     return;
   }
   if (farm.open == null) return;
+  // Equipment reveals and inventory tokens have no currency quantity or market quote.
+  const item =
+    /Reveal\d+: picked up ([a-z0-9_]+) Roll (\d+)%/.exec(line) ||
+    /Dragonling grabs ([a-z][a-z0-9_.]+) gold - pickup_gold/.exec(line) ||
+    /RedShards\d+: ([a-z0-9_]+) picked up, \d+ held/.exec(line);
+  if (item) {
+    const at = time(line);
+    if (at !== null)
+      farm.lastItem = { id: item[1], at, roll: item[2] ?? null, shard: line.includes('RedShards') };
+    return;
+  }
   const offer = /COOP: my drop (?:4 (\d+)|8 ([a-z0-9_]+):(\d+)) from the host/.exec(line);
   if (offer) {
     const coin = offer[2] || 'gold';
