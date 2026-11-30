@@ -3,3 +3,12 @@
 For each published patch, update the English README and release notes to reflect changes visible to users. Capture changed screens from the packaged application with its interface set to English. Keep repository descriptions and public screenshots in English. Use game icons alongside item names and currency amounts, and verify that each amount stays aligned with its icon.
 
 After each patch, push the tested commit to GitHub and publish the matching tagged release with its installer, portable archive, checksums and update metadata. Verify the published assets and the README image links. Refresh the market overview screenshot whenever its navigation, filters or layout changes.
+
+## Contributor workflow
+
+- Keep public contributor instructions in CONTRIBUTING.md. Document a command that works from a fresh checkout and identify the relevant module when moving a feature.
+- Keep source readable using the repository formatters. Keep price-check matching in desktop/pricecheck/listingFilters.mjs and stat group evaluation in desktop/statGroups.mjs. Put a regression case for changed matching behavior in desktop/tests.
+- Run npm run check from desktop for renderer changes. For Python changes, run the formatting and compilation checks in CONTRIBUTING.md. State which checks actually ran in the pull request.
+- For changes to OCR or desktop window behavior, exercise the affected workflow in a packaged Windows build. Distinguish screenshot replay from live gameplay in the verification notes.
+- Keep each pull request focused. Include reproduction steps for bugs and explain user-visible changes. For reviews, address or discuss actionable comments before marking them resolved.
+- Contributors may use the optional tools listed in CONTRIBUTING.md. Keep every required check runnable from the command line by a contributor without an AI assistant.

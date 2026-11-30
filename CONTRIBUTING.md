@@ -56,3 +56,15 @@ Builds produce a Windows installer and portable ZIP under `release`. The build s
 ## Player documentation
 
 Document new controls, examples and English screenshots in the corresponding player guide under `docs/`. Keep the main README focused on installation, quick start and guide navigation.
+
+## Optional Codex skills
+
+The standard Git and npm workflow above works for everyone. If you use Codex, these skills from the OpenAI catalog cover common contributor tasks:
+
+| Task | Skill |
+| --- | --- |
+| Review feedback on the current pull request and work through selected comments | [gh-address-comments](https://github.com/openai/skills/tree/main/skills/.curated/gh-address-comments) |
+| Diagnose a failing GitHub Actions check from its logs | [gh-fix-ci](https://github.com/openai/skills/tree/main/skills/.curated/gh-fix-ci) |
+| Inspect and exercise the Electron UI interactively during a layout or interaction change | [playwright-interactive](https://github.com/openai/skills/tree/main/skills/.curated/playwright-interactive) |
+
+In Codex, ask the skill installer for the named skill. The repository's pull-request checks use the same commands that contributors run locally.
