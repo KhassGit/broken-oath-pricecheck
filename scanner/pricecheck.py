@@ -174,6 +174,11 @@ def candidates(lines, cursor):
             if uid.endswith("_primal") != ("primal" in nearby):
                 continue
             found.append((distance, base, uid, "Unique", i))
+        rune_header = re.fullmatch(r"dwarven rune (normal|magic|rare)", text)
+        if rune_header:
+            found.append(
+                (distance - 250, "dwarven_rune", "", rune_header[1].title(), i)
+            )
         rarity = next(
             (
                 r
@@ -228,9 +233,11 @@ def candidates(lines, cursor):
     return sorted(set(found))
 
 
-def item_lines(lines, index, image=None, base=""):
+def item_lines(lines, index, image=None, base="", body_left=None):
     anchor = lines[index]
     left, top = pos(anchor["x"]), pos(anchor["y"])
+    if body_left is not None:
+        left = body_left
     stop = min(
         (
             pos(s["y"])
@@ -238,7 +245,14 @@ def item_lines(lines, index, image=None, base=""):
             if -30 <= pos(s["x"]) - left < 65
             and pos(s["y"]) > top
             and norm(s["text"]).startswith(
-                ("if equipped", "requires level", "forge potential", "alt compare")
+                (
+                    "if equipped",
+                    "requires level",
+                    "forge potential",
+                    "alt compare",
+                    "right click set it",
+                    "hold alt for details",
+                )
             )
         ),
         default=top + 1600,
@@ -259,6 +273,7 @@ def item_lines(lines, index, image=None, base=""):
         if not (top < y < stop and -35 <= x - left <= 110):
             continue
         text = re.sub(r"\bofyour\b", "of your", s["text"], flags=re.I)
+        text = re.sub(r"\bT[IlL](?=\s*\[)", "T1", text)
         annotation = re.match(r"^(?:T|1)([0-9OIl])\s*\[", text, re.I)
         if annotation and annotation[1].upper() in ("0", "O") and image is not None:
             # Riven text fades into red. Read the preceding row through its red channel.
@@ -336,14 +351,11 @@ def item_lines(lines, index, image=None, base=""):
             re.search(r"\bT\d\b", v) for v in explicit
         ):
             blue = True
+        if base == "dwarven_rune":
+            # Rune affixes and the implicit share the same blue lettering.
+            blue = canonical in intrinsic
         if blue:
             intrinsic.discard(canonical)
-        if (
-            "dwarven rune" in norm(anchor["text"])
-            and not explicit
-            and norm(text).endswith("to maximum life")
-        ):
-            blue = True
         if not blue and not re.search(r"\bT\d\b", text):
             closest = min(tier_marks, key=lambda pair: abs(pair[0] - y), default=None)
             if closest and abs(closest[0] - y) <= 8:

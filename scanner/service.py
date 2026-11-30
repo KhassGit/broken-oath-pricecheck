@@ -519,7 +519,25 @@ def scan(path, image, cursor):
         ),
         i,
     )
-    explicit, implicit = p.item_lines(lines, header_index, image, base)
+    centered_rune = base == "dwarven_rune" and re.fullmatch(
+        r"dwarven rune (normal|magic|rare)", p.norm(anchor["text"])
+    )
+    body_left = None
+    if centered_rune:
+        body_left = next(
+            (
+                p.pos(row["x"])
+                for row in lines
+                if 0 < p.pos(row["y"]) - top < 300
+                and left - 210 <= p.pos(row["x"]) <= left
+                and (
+                    row["text"].lower().startswith("market:")
+                    or p.norm(row["text"]).endswith("to maximum life")
+                )
+            ),
+            None,
+        )
+    explicit, implicit = p.item_lines(lines, header_index, image, base, body_left)
     bottom = p.pos(lines[header_index]["y"])
     parts = []
     for line in reversed(lines[:header_index]):
@@ -540,6 +558,17 @@ def scan(path, image, cursor):
         if header_index != i and line is anchor:
             break
     title = " ".join(reversed(parts)) or None
+    if centered_rune:
+        title = next(
+            (
+                row["text"].strip()
+                for row in sorted(lines, key=lambda row: p.pos(row["y"]), reverse=True)
+                if 6 < top - p.pos(row["y"]) < 48
+                and abs(p.pos(row["x"]) - left) < 150
+                and re.search(r"\bdwarven rune\b", row["text"], re.I)
+            ),
+            title,
+        )
     if base.startswith("rune_"):
         rarity = ""
         title = p.BASE.get(base, base)
