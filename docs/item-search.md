@@ -2,29 +2,59 @@
 
 [Project overview](../README.md)
 
-## Price check
+## Check a price
 
-Rare and magic items initially match the same base across rarities. Unique items match the specific variant, including Primal. Use the base toggle, rarity, item level and affix ranges to refine a search. Expand **Open affixes** to find crafting candidates with spare prefixes or suffixes. Base implicits appear separately from rolled modifiers. Stack prices are shown per unit. Use the fixed Modifiers and Listings shortcuts to jump between filters and offers. Reset filters clears the active search constraints. The median is labelled with its currency and the number of available observations; a trend line appears once there are multiple points.
+Hover an item in Broken Oath and press **Ctrl+D**. Magic and rare items start on the same base across rarities. Uniques start on the exact variant, including Primal. Select rolled modifiers to narrow the offers. Base implicits appear separately.
 
-## Find an item from scratch
+The price card shows the first sorted offer, currency and seller. Expand **Price ranges by currency** for listing counts, the median and history. Hover the median for its observation date. Use **Conversions** above the offers to see equivalent prices. Stack prices are per unit.
 
-Open **Item search** from the market or tray to browse active listings without scanning an item. Combine stat groups using AND, NOT, IF, COUNT or WEIGHTED SUM. Type into a group to see matches immediately, separated by prefix, suffix, unique and mythic. Select a match to update listings. **Search in-game market** checks for the English Sales Board Buy form, clears the previous search, fills the name or base, supported rarity and comma-separated modifier terms, then clicks Search. When a condition cannot be expressed exactly, review the translated query first. Advanced groups and affix types remain overlay conditions. The modifier picker uses in-game effect descriptions, including item-specific Oaths. Roll values in item descriptions use compact decimals.
+Hover a seller's row to inspect its item, base, implicits, rolls and available tiers. Move onto the tooltip to scroll.
 
-![Live modifier search grouped by source](stat-groups.png)
+![Inspecting a player's item and rolled modifiers](listing-tooltip.png)
 
-![Reviewing conditions that remain local before searching the in-game board](game-search.png)
+## Search from scratch
 
-**Search options** contains the base, item level and open affix filters. Use the **Conversions** arrow icon above the offers to show equivalent prices alongside the original amounts.
+Press **Ctrl+Shift+F** or open **Item search** from Market or the tray. Filters and live listings appear side by side. Adding a stat group expands a compact price check in place. **Compact view** keeps the current filters. Compact Price Check hides when the game regains focus. Wide Search, Market and Ladder stay open until you close them.
 
-## Reading the overlay
+![Modifier filters and live listings in wide search](wide-search.png)
 
-Hover over currency icons to see their names. Drag the overlay by its title or league label. Open Ladder directly from the price-check title bar. Gloomsilver and Rivenstone offers show a per-unit equivalent at 60:1 in price checks, listings and equipment comparisons. The compact price summary highlights the lowest offer. The price check uses the available monitor height to show more modifiers. Listings scroll independently below the filters, keeping the first offers visible. In the price check, **Search base** can target a different base or **Any base** while retaining the selected modifiers, ranges and crafting filters.
+### Choose bases and equipment
 
-## Settings and shortcuts
+Open **Search options** using the sliders button. Choose an item type, innate defence and item level. Leave **Any base** selected to compare every eligible base. **Energy Shield** includes hybrids, while **Exact defences** selects a pure or specific hybrid profile.
 
-Assign shortcuts for item capture, opening the overlay, item search, Market and Ladder under **Settings → Shortcuts**. Click an action, then press Ctrl, Alt or Shift together with a letter, digit or function key.
+![Body armour with Energy Shield and a minimum item level](equipment-search.png)
 
-![Shortcut and language settings](shortcuts.png)
+Type in a dropdown to filter its choices. Base names include class and required attributes. For example, `helmet int/str` narrows the list to applicable helmets.
+
+![Searching for helmets by class and attributes](base-search.png)
+
+### Combine modifiers
+
+Choose **Stat group** and an operator. AND requires every rule, NOT excludes matches and IF checks the range when a modifier is present. COUNT limits how many rules match. WEIGHTED SUM compares the combined weighted values against the group bounds. Leave either bound empty for an open-ended range.
+
+![Count group with minimum and maximum bounds](count-group.png)
+
+Search by modifier name or use a leading star for abbreviations, such as `*crt mult` for Critical Strike Multiplier. Use the arrow keys and Enter to select a result. Search for `% ES` to match the local increased Defences prefix on Energy Shield bases, including hybrids.
+
+![Editing a group with a local Energy Shield modifier](modifier-search.png)
+
+### Tiers and crafting space
+
+Tiers are inclusive. **T2+** accepts T2, T1 and T0. The bracketed range belongs to the selected tier. Choosing a tier fills **Min** with its lower bound. You can edit it. Across eligible affix variants, the range spans their lowest and highest rolls. Tier and value must match the same affix.
+
+![Selecting a tier with its roll range](tier-ranges.png)
+
+Add **Empty Prefix**, **Empty Suffix** or **Empty Affix** to a group alongside rolled stats. The default minimum is one free slot. Set both bounds to zero to require no free slots of that kind.
+
+![Empty Prefix as a stat group rule](empty-prefix.png)
+
+## Save and reopen a search
+
+Click the star beside the item or manual search to save its filters. The title-bar star opens Favorites. Search by item name, base or modifier, or select a category. Opening an entry restores its filters and shows current listings.
+
+![Finding a saved search by modifier and category](favorites.png)
+
+## Search the in-game Sales Board
 
 Select modifiers, then click **Search in-game market (Beta)** directly below the last modifier. The inline preview uses short English terms for Fire Resistance, Mana Regeneration Rate, Intelligence and all skill levels. For other modifiers it suggests a short phrase with fewer matches among the available modifier names. Review the phrase and bounds before sending. The board can return related modifiers and base variants. The overlay keeps the exact filters.
 
@@ -36,4 +66,10 @@ For increased effect of your Curses, use the observed abbreviation Curs. The que
 
 ![Sales Board results for Curs 30+ showing a 35% Dreadcrown](curse-search.png)
 
-In price check, the sliders button opens search options. The smaller link under the price opens currency statistics.
+![Reviewing the in-game query](game-search.png)
+
+## Settings and shortcuts
+
+Assign shortcuts for item capture, opening the overlay, item search, Market and Ladder under **Settings → Shortcuts**. Click an action, then press Ctrl, Alt or Shift together with a letter, digit or function key.
+
+![Shortcut and language settings](shortcuts.png)

@@ -5,7 +5,7 @@ import {t} from './locale'
 const props=defineProps({options:Array,rules:Array})
 const emit=defineEmits(['pick'])
 const query=ref(''),active=ref(false),kind=ref('')
-const types=['Prefix','Suffix','Unique','Mythic','Other']
+const types=['Prefix','Suffix','Unique','Mythic','Pseudo','Other']
 const cursor=ref(0),list=ref(null)
 const results=computed(()=>props.options.filter(o=>(!kind.value||kind.value===o.side)&&!props.rules.some(r=>r.key===o.key))
  .map(option=>({option,score:Math.max(modifierScore(option.label,query.value),...(option.aliases||[]).map(a=>modifierScore(a,query.value)))})).filter(r=>r.score>=0)
