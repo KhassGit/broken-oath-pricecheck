@@ -90,8 +90,10 @@ else {
       trade: 'Ctrl+Shift+F',
       market: '',
       ladder: '',
+      hud: 'Ctrl+Shift+H',
     };
     const actions = {
+      hud: () => app.emit('toggle-farm-hud'),
       overlay: showOverlay,
       trade: startTrade,
       market: () => openSection('market'),

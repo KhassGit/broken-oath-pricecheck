@@ -398,9 +398,19 @@ onMounted(() => {
         "
       >
         {{ t('Гайды по крафту') }}</button
+      ><button
+        class="tab"
+        :aria-pressed="tab === 'hud'"
+        @click="
+          hover = null;
+          tab = 'hud';
+        "
+      >
+        HUD</button
       ><Settings /><button @click="closeMarket" :title="t('Закрыть')">×</button>
     </header>
     <UpdateBanner v-if="readyVersion" :version="readyVersion" class="market-update" />
+    <section v-if="tab === 'hud'" style="grid-column: 1/-1"><PersonalStats setup-hud /></section>
     <CraftGuides :initial-guide="guideEntry" v-if="tab === 'guides'" /><Ladder
       v-if="tab === 'ladder'"
       :catalog="catalog"

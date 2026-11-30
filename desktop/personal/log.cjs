@@ -2,6 +2,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 
+const { newMap, recordMap } = require('./mapFarm.cjs');
 function logTime(line) {
   const match = /^\[(\d{4})\.(\d{2})\.(\d{2})-(\d{2})\.(\d{2})\.(\d{2}):(\d{3})\]/.exec(line);
   return match
@@ -42,9 +43,11 @@ async function ingest(file, state) {
     const id = createHash('sha256').update(prefix).digest('hex');
     const session = (state.sessions[id] ||= { offset: 0, date: '', coins: {} });
     // Rebuild time buckets from retained logs without crediting old balances twice.
-    const cursor = session.timelineOffset ?? 0;
+    const timeline = session.timelineOffset ?? 0,
+      map = session.mapOffset ?? 0;
+    const cursor = Math.min(timeline, map, session.offset);
+    const limit = Math.min(size, ...[timeline, map, session.offset].filter((x) => x > cursor));
     const historyOnly = cursor < session.offset;
-    const limit = historyOnly ? Math.min(size, session.offset) : size;
     if (limit <= cursor) return false;
     const buffer = Buffer.alloc(Math.min(limit - cursor, 1024 * 1024));
     const { bytesRead } = await fh.read(buffer, 0, buffer.length, cursor);
@@ -55,8 +58,15 @@ async function ingest(file, state) {
     const last = lines.findLast((line) => logTime(line) !== null);
     if (first) session.start = Math.min(session.start ?? Infinity, logTime(first));
     if (last) session.end = Math.max(session.end ?? 0, logTime(last));
-    for (const line of lines) record(session, line, historyOnly);
-    session.timelineOffset = cursor + end;
+    if (cursor === timeline) {
+      for (const line of lines) record(session, line, historyOnly);
+      session.timelineOffset = cursor + end;
+    }
+    if (cursor === map) {
+      const farm = (session.farm ??= newMap());
+      for (const line of lines) recordMap(farm, line, logTime);
+      session.mapOffset = cursor + end;
+    }
     if (!historyOnly) session.offset = session.timelineOffset;
     return true;
   } finally {

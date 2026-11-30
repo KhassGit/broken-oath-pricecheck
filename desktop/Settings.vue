@@ -13,6 +13,7 @@ const labels = {
   trade: 'Поиск предметов',
   market: 'Рынок',
   ladder: 'Ладдер',
+  hud: 'HUD',
 };
 async function toggle() {
   open.value = !open.value;

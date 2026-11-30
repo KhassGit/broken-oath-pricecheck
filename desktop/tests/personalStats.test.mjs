@@ -75,3 +75,24 @@ test('legacy saved totals are retained while reconstructing minute history', asy
     await rm(dir, { recursive: true, force: true });
   }
 });
+import mapFarm from '../personal/mapFarm.cjs';
+test('only evidenced map pickups enter HUD income even when a sale occurs inside the map', () => {
+  const f = mapFarm.newMap(),
+    run = (at, line) => mapFarm.recordMap(f, line, () => at);
+  run(0, 'TelLevel72: zone_enter L_Riftmap level 1');
+  run(100, 'UXQ r60: Dragonling grabs oathsteel:5 gold - pickup_gold');
+  run(1000, 'TelLevel72: zone_enter L_Zone_Rift level 90');
+  run(2000, 'UXQ r60: Dragonling grabs gold:40 gold - pickup_gold');
+  run(2100, 'UXQ r60: gold 40 walked over at 68 cm (no slide), pickup_gold');
+  run(2200, 'UXQ r60: Dragonling grabs oathsteel:2 gold - pickup_gold');
+  run(2300, 'Pouch79: rivenstone 5 -> 105 (+100)');
+  run(61000, 'Telemetry: zone_exit Rift reason leave deaths 0');
+  run(62000, 'UXQ r60: Dragonling grabs oathsteel:500 gold - pickup_gold');
+  assert.equal(f.duration, 60000);
+  assert.deepEqual(f.coins, { gold: { gain: 40, spent: 0 }, oathsteel: { gain: 2, spent: 0 } });
+  assert.equal(
+    income([{ ...f, complete: true }], { rivenstone: { rate: 100 }, oathsteel: { rate: 50 } })
+      .perHour,
+    60,
+  );
+});

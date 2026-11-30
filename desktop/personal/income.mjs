@@ -29,7 +29,7 @@ export function income(sessions, book) {
       }
     }
     if (!complete) continue;
-    duration += Math.max(0, s.end - s.start);
+    duration += s.duration ?? Math.max(0, s.end - s.start);
     byTime.set(s.start, byTime.get(s.start) || 0);
     for (const [minute, coins] of Object.entries(s.minutes || {})) {
       const at = Math.min(s.end, (Number(minute) + 1) * 60000);

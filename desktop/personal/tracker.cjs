@@ -5,7 +5,7 @@ const { ingest } = require('./log.cjs');
 const defaults = {
   enabled: false,
   scale: 1,
-  opacity: 0.88,
+  opacity: 0.72,
   corner: 'top-right',
   display: 0,
   coins: ['gold', 'rivenstone', 'gloomsilver'],
@@ -46,6 +46,16 @@ async function startTracker(area, preview = false, market = () => null) {
           start: s.start,
           end: s.end,
           minutes: s.minutes,
+          farm: s.farm && {
+            coins: s.farm.coins,
+            minutes: s.farm.minutes,
+            start: s.farm.start,
+            end: s.farm.open != null ? s.end : s.farm.end,
+            duration:
+              s.farm.duration +
+              (s.farm.open != null ? Math.max(0, (s.end || s.farm.open) - s.farm.open) : 0),
+            complete: s.mapOffset === s.offset,
+          },
           complete: s.timelineOffset === s.offset,
         })),
       exchange: market()?.exchange || {},
@@ -99,6 +109,11 @@ async function startTracker(area, preview = false, market = () => null) {
     hud.setOpacity(s.opacity);
     hud.showInactive();
   }
+  app.on('toggle-farm-hud', () => {
+    state.settings.enabled = !state.settings.enabled;
+    configure();
+    save().catch(console.error);
+  });
   ipcMain.handle('personal-stats', () => ({
     ...snapshot(),
     displays: screen.getAllDisplays().map((d) => ({ id: d.id, name: d.label || String(d.id) })),
