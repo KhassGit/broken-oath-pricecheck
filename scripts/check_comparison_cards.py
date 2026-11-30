@@ -62,6 +62,16 @@ class ComparisonTests(unittest.TestCase):
                 "dreadcrown_primal" if hovered_primal else "dreadcrown",
             )
 
+    def test_wrapped_unique_title(self):
+        lines = [
+            dict(x=[541], y=[437], text="Wyrmblade"),
+            dict(x=[542], y=[470], text="of the Black Oath"),
+            dict(x=[542], y=[502], text="Unique Oathkeeper Blade · Tier 2"),
+        ]
+        item = self.scan(lines, (915, 573)).kwargs
+        self.assertEqual(item["uid"], "wyrmblade_of_the_black_oath")
+        self.assertEqual(item["base"], "greatsword_6")
+
     def test_only_comparison_visible(self):
         result = self.scan(
             card(510, 100, "Worn Band", 42, "CURRENTLY EQUIPPED"), (510, 160)

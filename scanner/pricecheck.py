@@ -161,16 +161,11 @@ def candidates(lines, cursor):
         ]
         distance = abs(x - cursor[0]) + abs(y - cursor[1])
         # A unique title can be split over two lines in a narrow tooltip.
-        nextline = next(
-            (
-                s
-                for s in lines
-                if 6 < pos(s["y"]) - y < 32 and abs(pos(s["x"]) - x) < 12
-            ),
-            None,
-        )
-        combined = text + " " + norm(nextline["text"]) if nextline else text
-        matches = titles.get(text, []) + titles.get(combined, [])
+        matches = list(titles.get(text, []))
+        for part in lines:
+            dy = pos(part["y"]) - y
+            if 6 < dy <= 64 and abs(pos(part["x"]) - x) < 20:
+                matches.extend(titles.get(text + " " + norm(part["text"]), []))
         if matches:
             marked_primal = any(
                 re.match(r"^pr[i1l]ma[l1i](?:$| vowbound\b)", v) for v in nearby

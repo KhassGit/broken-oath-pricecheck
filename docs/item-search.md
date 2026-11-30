@@ -1,5 +1,9 @@
 # Price check and item search
 
+Ctrl+D recognizes unique names wrapped across two tooltip lines, including Wyrmblade of the Black Oath.
+
+![Wrapped unique identified in the price checker](wrapped-unique.png)
+
 [Project overview](../README.md)
 
 ## Check a price

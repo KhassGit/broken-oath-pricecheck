@@ -16,7 +16,7 @@ Price check and ladder valuations use posted currency exchange offers from the c
 
 | Guide | What you can do |
 | --- | --- |
-| [Price check and item search](docs/item-search.md) | Identify Primal variants in price checks and individual listings, compare Riven T0, attack-damage ranges and rune rolls, filter by tier or open affixes, and save a search. |
+| [Price check and item search](docs/item-search.md) | Recognize wrapped unique names, identify Primal variants in price checks and individual listings, compare Riven T0, attack-damage ranges and rune rolls, filter by tier or open affixes, and save a search. |
 | [Crafting library](docs/idol-crafting.md) | Browse idol and equipment recipes by goal, or search by recipe name and material. |
 | [Market and currencies](docs/market.md) | Find uniques by modifier, inspect listings and compare currency prices and trends. |
 | [Ladder and build valuations](docs/ladder.md) | Find builds by skill or gear, sort by Sim DPS and compare equipment with priced listings. |
