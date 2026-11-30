@@ -9,6 +9,7 @@ import Ladder from './Ladder.vue'
 import Settings from './Settings.vue'
 import {itemIcon,coinIcon,coinName,currencyList} from './marketArt'
 const hover=ref(null),tab=ref('market'),worn=ref(''),appraisal=ref(null)
+watch([tab,locale],()=>{document.title=t(tab.value==='ladder'?'Ладдер':'Рынок')+' · Oath Pricecheck'},{immediate:true})
 let closeTimer
 function hold(){clearTimeout(closeTimer)}
 function leave(){hold();closeTimer=setTimeout(()=>hover.value=null,260)}

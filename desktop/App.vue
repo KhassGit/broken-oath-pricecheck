@@ -263,7 +263,7 @@ function inspectLot(row,event){
  window.oath.listingCard(id)
 }
 function receive(data){
- if(data.kind==='search-layout'){wideSearch.value=data.wide;lotTip.value=null;return}
+ if(data.kind==='search-layout'){wideSearch.value=data.wide;document.title=data.wide?t('Поиск предметов')+' · Oath Pricecheck':'Oath Pricecheck';lotTip.value=null;return}
  if(data.kind==='listing-card'){
   if(lotTip.value?.id===data.id)lotTip.value=data.card?{...lotTip.value,card:data.card}:null
   return

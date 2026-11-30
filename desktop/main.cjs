@@ -2,6 +2,7 @@ const { app, BrowserWindow, ipcMain, screen, Tray, Menu, shell, globalShortcut }
 const { spawn } = require('node:child_process')
 const readline = require('node:readline')
 const path = require('node:path')
+const windowIcon=path.join(__dirname,'dist/oath.ico')
 let marketWindow,tray, win, worker, latestCatalog, latestItem
 if (!app.requestSingleInstanceLock()) app.quit()
 else {
@@ -12,7 +13,7 @@ else {
     let monitorHeight=area.height
     win=new BrowserWindow({width:Math.min(area.width,470),height:overlayHeight(area),
       minWidth:345,minHeight:360,frame:false,transparent:true,hasShadow:false,
-      icon:path.join(__dirname,"dist/oath.ico"),skipTaskbar:true,alwaysOnTop:true,show:false,autoHideMenuBar:true,
+      icon:windowIcon,skipTaskbar:true,alwaysOnTop:true,show:false,autoHideMenuBar:true,
       webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}})
     win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
     win.webContents.on('will-navigate',event=>event.preventDefault())
@@ -55,7 +56,7 @@ else {
       if(marketWindow&&!marketWindow.isDestroyed()){marketWindow.show();marketWindow.focus();return}
       const area=screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea
       const width=Math.min(1120,Math.floor(area.width*.88)),height=Math.min(760,Math.floor(area.height*.85))
-      marketWindow=new BrowserWindow({x:Math.round(area.x+(area.width-width)/2),y:Math.round(area.y+(area.height-height)/2),width,height,minWidth:550,minHeight:400,frame:false,fullscreenable:false,alwaysOnTop:true,backgroundColor:'#141923',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}})
+      marketWindow=new BrowserWindow({x:Math.round(area.x+(area.width-width)/2),y:Math.round(area.y+(area.height-height)/2),width,height,minWidth:550,minHeight:400,icon:windowIcon,skipTaskbar:false,frame:false,fullscreenable:false,alwaysOnTop:true,backgroundColor:'#141923',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}})
       marketWindow.webContents.setWindowOpenHandler(()=>({action:'deny'}))
       marketWindow.webContents.on('will-navigate',event=>event.preventDefault())
       marketWindow.on('closed',()=>marketWindow=null)
@@ -104,6 +105,7 @@ else {
         win.setBounds({x,y,width,height})
         compactBounds=null
       }
+      win.setSkipTaskbar(!wide)
       send({kind:'search-layout',wide})
     }
     function startTrade(){searchWindow(true);showOverlay();if(worker?.stdin.writable)worker.stdin.write(JSON.stringify({type:'trade-search'})+'\n')}
