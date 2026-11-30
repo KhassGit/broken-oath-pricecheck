@@ -4,7 +4,7 @@ import uniqueDrops from './uniqueDrops.json';
 import SearchChoice from './SearchChoice.vue';
 import { inSilver } from './exchange';
 import PriceEquivalent from './PriceEquivalent.vue';
-import { ref, computed, onMounted, watch, watchEffect } from 'vue';
+import { ref, computed, onMounted, onUnmounted, shallowRef, watch, watchEffect } from 'vue';
 import { locale, t } from './locale';
 import { loadHistory } from './history';
 import CraftGuides from './CraftGuides.vue';
@@ -113,7 +113,7 @@ const hasQuote = (c) => {
 };
 const startTrade = () => window.oath.control('trade-search');
 const closeMarket = () => window.close();
-const data = ref({}),
+const data = shallowRef({}),
   catalog = ref({ bases: {}, uniques: {} }),
   error = ref(false),
   loading = ref(false);
@@ -297,16 +297,18 @@ function line(r) {
   return pts
     .map(
       ([d, v], i) =>
-        (i && d - pts[i - 1][0] === 1 ? 'L' : 'M') +
-        (2 + 96 * (1 - (dayNumber(last.value) - d) / (days.value - 1))) +
+        (i && d - pts[i - 1][0] < 2 ? 'L' : 'M') +
+        (2 + 96 * (1 - (dayNumber(last.value) - d) / days.value)) +
         ' ' +
         (hi === lo ? 12 : 22 - (20 * (v - lo)) / (hi - lo)),
     )
     .join(' ');
 }
 const fmt = (n) => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(n);
-async function load() {
-  loading.value = true;
+let refreshTimer;
+onUnmounted(() => clearInterval(refreshTimer));
+async function load(background = false) {
+  if (!background) loading.value = true;
   error.value = false;
   try {
     data.value = await loadHistory();
@@ -354,6 +356,7 @@ onMounted(() => {
     }
   });
   load();
+  refreshTimer = setInterval(() => load(true), 300000);
 });
 </script>
 <template>
@@ -609,6 +612,7 @@ onMounted(() => {
             }}<SearchChoice
               v-model="days"
               :options="[
+                { value: 1, label: '24 h' },
                 ...[7, 30].map((n) => ({ value: n, label: n + ' ' + t('дн.') })),
               ]" /></label
           ><label class="low"
@@ -705,9 +709,7 @@ onMounted(() => {
                 >
               </td>
               <td
-                :title="
-                  change(r) == null ? t('Нужны две дневные медианы за выбранный период') : undefined
-                "
+                :title="change(r) == null ? t('Нужны две медианы за выбранный период') : undefined"
                 :class="change(r) > 0 ? 'up' : change(r) < 0 ? 'down' : ''"
               >
                 {{ change(r) == null ? '—' : (change(r) > 0 ? '+' : '') + fmt(change(r)) + '%' }}

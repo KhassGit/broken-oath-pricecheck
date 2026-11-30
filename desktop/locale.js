@@ -99,7 +99,7 @@ for (const line of `
 Оценено предметов|Items priced|已估价物品|가격 확인 장비
 Общий пул выпадения|Global drop pool|全局掉落池|공통 드롭 풀
 к весу в этой зоне|drop weight in this zone|该区域掉落权重|이 지역 드롭 가중치
-Нужны две дневные медианы за выбранный период|Requires two daily medians in the selected period|所选期间需要两天的价格中位数|선택한 기간에 일별 중앙값이 두 개 필요합니다
+Нужны две медианы за выбранный период|Requires two median observations in the selected period|所选期间需要两次价格中位数|선택한 기간에 가격 중앙값이 두 개 필요합니다
 Источник не подтверждён|Drop source unconfirmed|掉落来源未确认|드롭 출처 미확인
 Вес выпадения|Drop weight|掉落权重|드롭 가중치
 Источник|Source|来源|출처

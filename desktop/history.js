@@ -1,17 +1,25 @@
 let cached,
   expires = 0,
   pending;
+const root = 'https://raw.githubusercontent.com/KhassGit/broken-oath-pricecheck/market-history/';
+async function read(name) {
+  const response = await fetch(root + name, {
+    cache: 'no-cache',
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!response.ok) throw Error(response.status);
+  return response.json();
+}
 export function loadHistory() {
   if (cached && Date.now() < expires) return Promise.resolve(cached);
   if (!pending)
-    pending = fetch(
-      'https://raw.githubusercontent.com/KhassGit/broken-oath-pricecheck/market-history/history.json',
-      { cache: 'no-cache', signal: AbortSignal.timeout(20000) },
-    )
-      .then(async (response) => {
-        if (!response.ok) throw Error(response.status);
-        const days = await response.json();
-        cached = Object.fromEntries(Object.entries(days).filter(([, day]) => day.directQuotes));
+    pending = Promise.all([read('history.json'), read('recent-hours.json').catch(() => ({}))])
+      .then(([days, hours]) => {
+        cached = Object.fromEntries(
+          [...Object.values(days), ...Object.values(hours)]
+            .filter((day) => day.directQuotes)
+            .map((day) => [new Date(day.time).toISOString(), day]),
+        );
         expires = Date.now() + 300000;
         return cached;
       })

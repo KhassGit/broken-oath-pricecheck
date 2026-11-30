@@ -41,13 +41,13 @@ const points = computed(() => {
     hi = Math.max(...values);
   return pts.map((v) => ({
     ...v,
-    x: 3 + 134 * (1 - v.age / (days.value - 1)),
+    x: 3 + 134 * (1 - v.age / days.value),
     y: hi === lo ? 15 : 27 - ((v.price - lo) * 24) / (hi - lo),
   }));
 });
 const path = computed(() =>
   points.value
-    .map((v, i) => (i && points.value[i - 1].age - v.age === 1 ? 'L' : 'M') + v.x + ' ' + v.y)
+    .map((v, i) => (i && points.value[i - 1].age - v.age < 2 ? 'L' : 'M') + v.x + ' ' + v.y)
     .join(' '),
 );
 function open() {
