@@ -284,7 +284,9 @@ function receive(data){
  if(!data.background){
   statGroups.value=[];gamePreview.value=false
   enabledImplicits.value=[];slotFilter.value='';defenceFilter.value='';searchBase.value=data.base;levelMin.value='';levelMax.value='';exactUnique.value=Boolean(data.uid)
-  searchRarity.value=data.uid||(data.source==='ocr'&&['Magic','Rare'].includes(data.rarity))?'':data.rarity||'';failedArt.value='';more.disabled=data.source==='ocr'||data.source==='trade';modQuery.value='';currency.value=''
+  searchRarity.value=data.uid?'':data.rarity||''
+  if(!data.uid && data.source==='ocr' && ['Magic','Rare'].includes(data.rarity))searchRarity.value='Non-unique'
+  failedArt.value='';more.disabled=data.source==='ocr'||data.source==='trade';modQuery.value='';currency.value=''
   lookup.value='';showPicker.value=false;status.value=''
   if(pendingSearch && data.base===pendingSearch.base && (data.uid||'')===pendingSearch.uid)restoreSearch(pendingSearch)
   pendingSearch=null

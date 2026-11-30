@@ -4,7 +4,7 @@
 
 ## Check a price
 
-Hover an item in Broken Oath and press **Ctrl+D**. Magic and rare items start on the same base across rarities. Exact unique matches the unique ID across bases. Primal variants retain their own IDs. Listing counts reflect the available API snapshot. Select rolled modifiers to narrow the offers. Base implicits appear first in the modifier list with an Implicit label. Select an implicit to require that line on the listing base. Clear it to remove this condition.
+Hover an item in Broken Oath and press **Ctrl+D**. Magic and rare items start on the same base with **Non-unique** selected, including Normal, Magic and Rare listings. Exact unique matches the unique ID across bases. Primal variants retain their own IDs. Listing counts reflect the available API snapshot. Select rolled modifiers to narrow the offers. Base implicits appear first in the modifier list with an Implicit label. Select an implicit to require that line on the listing base. Clear it to remove this condition.
 
 The price card shows the first sorted offer, currency and seller. Expand **Price ranges by currency** for listing counts, the median and history. Hover the median for its observation date. Use **Conversions** above the offers to see equivalent prices. Stack prices are per unit.
 
