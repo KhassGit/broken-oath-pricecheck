@@ -170,6 +170,13 @@ const category = ref('Все предметы'),
   page = ref(0);
 const categories = ['Все предметы', 'Валюты', 'Руны', 'Уники', 'Идолы', 'Прочее'];
 const categoryIcons = {
+  'Дроп боссов': 'currency/rivenstone.png',
+  Ядро: 'currency/core_ember.png',
+  'Древние катакомбы': 'currency/deepstone.png',
+  'Миры гномов': 'currency/cog.png',
+  'Пустыня тундры': 'currency/frost_iron.png',
+  Oathborn: 'market-art/p_u_oathborn_heart_of_the_rupture.webp',
+  'Общий пул выпадения': 'currency/gold.png',
   'Все предметы': 'currency/gold.png',
   Валюты: 'currency/gloomsilver.png',
   Руны: 'market-art/i_rune_othala_r64.webp',
@@ -489,6 +496,18 @@ onMounted(() => {
       >
         <img :title="t(c)" class="category-icon" :src="'./' + categoryIcons[c]" alt="" />{{ t(c) }}
       </button>
+      <h2>{{ t('Экипировка') }}</h2>
+      <button
+        v-for="(_, c) in sections"
+        :class="{ active: c === category }"
+        @click="
+          back();
+          focus = null;
+          category = c;
+        "
+      >
+        <img :title="t(c)" class="category-icon" :src="'./' + categoryIcons[c]" alt="" />{{ t(c) }}
+      </button>
       <h2>{{ t('Источники и механики') }}</h2>
       <button
         v-for="(_, c) in dropSections"
@@ -501,19 +520,7 @@ onMounted(() => {
           category = c;
         "
       >
-        {{ t(c) }}
-      </button>
-      <h2>{{ t('Экипировка') }}</h2>
-      <button
-        v-for="(_, c) in sections"
-        :class="{ active: c === category }"
-        @click="
-          back();
-          focus = null;
-          category = c;
-        "
-      >
-        <img :title="t(c)" class="category-icon" :src="'./' + categoryIcons[c]" alt="" />{{ t(c) }}
+        <img class="category-icon" :src="'./' + categoryIcons[c]" alt="" />{{ t(c) }}
       </button>
     </aside>
     <section v-show="tab === 'market'" @scroll="hover = null">
