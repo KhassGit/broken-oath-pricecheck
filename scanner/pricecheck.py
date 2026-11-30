@@ -1,3 +1,4 @@
+from bisect import bisect_right
 import collections
 import concurrent.futures
 import ctypes
@@ -13,6 +14,7 @@ import subprocess
 import tempfile
 import threading
 import time
+import unicodedata
 from urllib.request import urlopen
 from PIL import ImageGrab
 
@@ -269,6 +271,11 @@ def item_lines(lines, index, image=None, base=""):
                     lambda v: 255 if v > 160 else 0
                 ).save(file)
                 recovered = " ".join(row["text"] for row in recognize(file)).strip()
+            # Prefer a complete first pass when the red-channel pass drops letters.
+            if explicit and previous_y is not None and y - 35 <= previous_y < y:
+                original = fold_ocr(explicit[-1])
+                if detected_rolls([original], riven_templates()):
+                    recovered = original
             if recovered and re.search(r"\d", recovered):
                 if explicit and previous_y is not None and y - 35 <= previous_y < y:
                     explicit[-1] = recovered
@@ -358,9 +365,34 @@ def label(uid, mid):
     return LABEL.get(mid, LABEL.get(mid.removeprefix("riven95_"), ""))
 
 
+def fold_ocr(text):
+    return "".join(
+        c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c)
+    )
+
+
+def riven_templates():
+    return {label("", key) for key in AFFIX_DEFS if key.startswith("riven95_")} | {
+        "X% increased Energy Shield",
+        "X% increased Armour",
+        "X% increased Evasion Rating",
+    }
+
+
 def detected_rolls(lines, available, tiers=None):
     # Collapse wrapped lines after removing the tier annotation and its ranges.
-    clean = [re.split(r"\bT[0-9]\b|\[", t, 1)[0].strip() for t in lines]
+    clean = []
+    offsets = []
+    length = 0
+    for raw in lines:
+        line = re.split(r"\bT[0-9]\b|\[", raw, 1)[0]
+        line = fold_ocr(line).lower().replace("+", "")
+        line = re.sub(r"(?<!\d)[.,]|[.,](?!\d)", " ", line)
+        line = re.sub(r"[^a-z0-9., -]", " ", line).strip()
+        offsets.append(length)
+        clean.append(line)
+        length += len(line) + 1
+    text = " ".join(clean)
     numbers = r"([+-]?\d+(?:[.,]\d+)?)"
     results = {}
     for name in available:
@@ -373,31 +405,24 @@ def detected_rolls(lines, available, tiers=None):
             + r"\s+".join(numbers if t in ("x", "y") else re.escape(t) for t in tokens)
             + r"\b"
         )
-        for i in range(len(clean)):
-            text = " ".join(clean[i : i + 2]).lower().replace("+", "")
-            text = re.sub(r"[^a-z0-9., -]", " ", text)
-            matched = re.search(pattern, text)
-            if matched:
-                if tiers is not None:
-                    first = re.sub(
-                        r"[^a-z0-9., -]", " ", clean[i].lower().replace("+", "")
-                    )
-                    start = i if matched.start() < len(first) else i + 1
-                    end = i if matched.end() <= len(first) else i + 1
-                    for raw in lines[start : end + 1]:
-                        mark = re.search(r"\bT([0-9])\b", raw, re.I)
-                        if mark:
-                            observed = re.search(
-                                r"\[(\d+(?:[.,]\d+)?)\s*[-–]\s*(\d+(?:[.,]\d+)?)\]",
-                                raw[mark.end() :],
-                            )
-                            tiers[name] = (
-                                "T" + mark[1],
-                                "–".join(observed.groups()) if observed else "",
-                            )
-                            break
-                results[name] = [v.replace(",", ".") for v in matched.groups()]
-                break
+        matched = re.search(pattern, text)
+        if matched:
+            if tiers is not None:
+                start = bisect_right(offsets, matched.start()) - 1
+                end = bisect_right(offsets, matched.end() - 1) - 1
+                for raw in lines[start : end + 1]:
+                    mark = re.search(r"\bT([0-9])\b", raw, re.I)
+                    if mark:
+                        observed = re.search(
+                            r"\[(\d+(?:[.,]\d+)?)\s*[-–]\s*(\d+(?:[.,]\d+)?)\]",
+                            raw[mark.end() :],
+                        )
+                        tiers[name] = (
+                            "T" + mark[1],
+                            "–".join(observed.groups()) if observed else "",
+                        )
+                        break
+            results[name] = [v.replace(",", ".") for v in matched.groups()]
     return results
 
 

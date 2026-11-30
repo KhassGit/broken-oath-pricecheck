@@ -1,0 +1,20 @@
+.itembar .pickerBtn {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  line-height: 1;
+}
+.pickerBtn svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+}
+
+.lot-star {
+  color: #d7b66e;
+  padding: 3px 6px;
+}

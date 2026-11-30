@@ -393,7 +393,20 @@ def item(
         for i, name in enumerate(p.UNIQUE[uid][2]):
             add(f"{uid}/unique:{i}", name)
     marks = {}
-    rolls = p.detected_rolls(lines, catalog, marks)
+    defences = BASE_FILTERS.get(base, ["", []])[1]
+    defence_names = {
+        "EnergyShield": "Energy Shield",
+        "Evasion": "Evasion Rating",
+        "Armour": "Armour",
+    }
+    local_labels = {}
+    for defence in defences:
+        text = "X% increased " + defence_names[defence]
+        local_labels[text] = {"defence_inc", "riven95_defence_inc"}
+    # Local defence rolls use the base's stat name on the tooltip and a shared ID in listings.
+    rolls = p.detected_rolls(lines, catalog.keys() | local_labels.keys(), marks)
+    for name in rolls.keys() & local_labels.keys():
+        catalog[name].update(local_labels[name])
     # Prefer the longest matching template ("Slam Skills have..." over generic area).
     for name in list(rolls):
         if any(
@@ -421,8 +434,9 @@ def item(
                 listing_ranks(row),
             ]
         )
-    for name in rolls:
-        groups[name].update(catalog[name])
+    for name, ids in catalog.items():
+        if name in rolls or any(mid.startswith("riven95_") for mid in ids):
+            groups[name].update(ids)
 
     def side(ids):
         sides = {AFFIX_DEFS.get(mid, {}).get("Type") for mid in ids}

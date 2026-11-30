@@ -1,4 +1,6 @@
 <script setup>
+import ItemCard from './pricecheck/ItemCard.vue';
+import PriceSummary from './pricecheck/PriceSummary.vue';
 import ListingResults from './pricecheck/ListingResults.vue';
 import ItemModifiers from './pricecheck/ItemModifiers.vue';
 import StatGroupEditor from './pricecheck/StatGroupEditor.vue';
@@ -19,11 +21,8 @@ import {
 } from './pricecheck/listingFilters.mjs';
 import { modifierScore } from './modifierSearch.mjs';
 
-import PriceEquivalent from './PriceEquivalent.vue';
 import { ref, shallowRef, computed, onMounted, reactive } from 'vue';
 import './vendor/installed-theme.css';
-import { itemIcon, coinName, coinIcon } from './marketArt';
-import ItemTrend from './ItemTrend.vue';
 import Settings from './Settings.vue';
 import { locale, t, message } from './locale';
 const windowLadder = () => window.oath.control('ladder');
@@ -111,8 +110,6 @@ const {
   exactUnique,
   setExact,
 } = useItemScope(catalog, item, currency);
-const failedArt = ref('');
-const artUrl = computed(() => itemIcon(item.value?.base, item.value?.uid));
 const updateState = ref({ message: 'Проверить GitHub', action: 'check' });
 function updateApp() {
   window.oath.control(updateState.value.action);
@@ -298,7 +295,6 @@ function receive(data) {
     searchRarity.value = data.uid ? '' : data.rarity || '';
     if (!data.uid && data.source === 'ocr' && ['Magic', 'Rare'].includes(data.rarity))
       searchRarity.value = 'Non-unique';
-    failedArt.value = '';
     more.disabled = data.source === 'ocr' || data.source === 'trade';
     modQuery.value = '';
     currency.value = '';
@@ -362,7 +358,6 @@ const hits = computed(() =>
     },
   ),
 );
-const fmt = (n) => Number(n.toFixed(2)).toLocaleString(locale.value);
 
 const { coins, display, groups, countSeller } = useOfferPrices(hits, currency, catalog);
 const currentBase = computed(() => catalog.value.bases[item.value?.base] || '');
@@ -438,80 +433,15 @@ onMounted(() => {
       @open="openFavorite"
       @remove="removeListing"
     />
-    <div class="itembar" :class="item?.rarity?.toLowerCase()">
-      <div v-if="item" class="portrait">
-        <img
-          :title="item.title"
-          v-if="artUrl && failedArt !== artUrl"
-          :src="artUrl"
-          :alt="item.title"
-          referrerpolicy="no-referrer"
-          @error="failedArt = artUrl"
-        /><img title="Oath Pricecheck" v-else src="/tray.png" alt="" />
-      </div>
-      <div class="identity filter-name">
-        <h1>
-          {{ item?.source === 'trade' ? t('Поиск предметов') : item?.title || t('Проверка цены') }}
-        </h1>
-        <span>{{
-          item
-            ? [
-                t(item.rarity),
-                currentBase,
-                item.family && !currentBase.includes(item.family) ? item.family : '',
-                item.ilvl ? 'ilvl ' + item.ilvl : '',
-                item.uid?.endsWith('_primal') ? 'Primal' : '',
-              ]
-                .filter(Boolean)
-                .join(' · ')
-            : t('Наведи на предмет в Broken Oath и нажми Ctrl+D')
-        }}</span>
-      </div>
-      <button
-        v-if="item"
-        class="pickerBtn lot-star"
-        :title="saveLabel"
-        :aria-label="saveLabel"
-        :aria-pressed="favoriteIds.has(searchId)"
-        @click="toggleSearch"
-      >
-        {{ favoriteIds.has(searchId) ? '★' : '☆' }}</button><button
-        class="pickerBtn"
-        :title="t('Поиск предметов')"
-        :aria-label="t('Поиск предметов')"
-        @click="startTrade"
-      >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.7"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <circle cx="10.5" cy="10.5" r="6.5" />
-          <path d="m16 16 4.5 4.5" />
-        </svg></button
-      ><button
-        class="pickerBtn"
-        :title="t('Выбрать предмет')"
-        :aria-label="t('Выбрать предмет')"
-        @click="showPicker = !showPicker"
-      >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.7"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4" />
-        </svg>
-      </button>
-    </div>
+    <ItemCard
+      :item="item"
+      :current-base="currentBase"
+      :save-label="saveLabel"
+      :saved="favoriteIds.has(searchId)"
+      @toggle-favorite="toggleSearch"
+      @start-trade="startTrade"
+      @toggle-picker="showPicker = !showPicker"
+    />
     <nav v-if="item" class="jumpbar">
       <button :aria-pressed="wideSearch" @click="windowLayout">
         {{ t(wideSearch ? 'Компактный вид' : 'Широкий поиск') }}</button><button
@@ -539,60 +469,18 @@ onMounted(() => {
     </nav>
     <div class="search-workspace">
       <div class="scrollbody">
-        <section v-if="item" class="quote-summary">
-          <div v-if="display.length" class="offer-quote">
-            <div class="offer-heading">{{ t('Цена за шт.') }}</div>
-            <div class="offer-amount">
-              <span v-for="([coin, amount], i) in Object.entries(display[0][4])" :key="coin"
-                ><em v-if="i">+</em><b>{{ fmt(amount / display[0][7]) }}</b
-                ><img v-if="coinIcon(coin)" :src="coinIcon(coin)" :alt="coinName(coin)" />{{
-                  coinName(coin)
-                }}</span
-              >
-            </div>
-            <PriceEquivalent
-              v-if="showConversions"
-              :book="catalog.exchange || {}"
-              :prices="display[0][4]"
-              :count="display[0][7]"
-            />
-            <div class="offer-seller">
-              {{ t('Продавец') }} <strong>{{ display[0][5] }}</strong>
-            </div>
-          </div>
-          <details v-if="groups.length" :key="item" class="priceband">
-            <summary>{{ t('Диапазоны цен по валютам') }}</summary>
-            <ItemTrend
-              v-if="item && searchBase === item.base && searchRarity !== 'Non-unique'"
-              :item="item"
-              :coin="currency || Object.keys(display[0]?.[4] || {})[0]"
-              :rarity="searchRarity"
-              :exact="exactUnique"
-            />
-            <div class="stats">
-              <div class="sthead">
-                <span>{{ t('Валюта') }}</span><span>{{ t('Лотов') }}</span
-                ><span>{{ t('Мин.') }}</span
-                ><span>{{ t('Медиана') }}</span
-                ><span>{{ t('Макс.') }}</span>
-              </div>
-              <div v-for="g in groups" :key="g.c">
-                <b
-                  ><img
-                    :title="coinName(g.c)"
-                    v-if="coinIcon(g.c)"
-                    class="coin"
-                    :src="coinIcon(g.c)"
-                    alt=""
-                  />{{ coinName(g.c) }}</b
-                ><span>{{ g.n }}</span
-                ><span>{{ fmt(g.min) }}</span
-                ><strong>{{ fmt(g.mid) }}</strong
-                ><span>{{ fmt(g.max) }}</span>
-              </div>
-            </div>
-          </details>
-        </section>
+        <PriceSummary
+          v-if="item"
+          :item="item"
+          :offer="display[0]"
+          :groups="groups"
+          :currency="currency"
+          :search-base="searchBase"
+          :search-rarity="searchRarity"
+          :exact-unique="exactUnique"
+          :show-conversions="showConversions"
+          :exchange="catalog.exchange"
+        />
         <div v-if="showPicker" class="picker">
           <div>
             <input

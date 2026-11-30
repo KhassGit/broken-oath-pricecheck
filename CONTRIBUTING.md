@@ -79,6 +79,8 @@ For crafting guides, edit the category records in `desktop/guides/`. The catalog
 
 | To change | Open |
 | --- | --- |
+| Item artwork, identity and header actions | `desktop/pricecheck/ItemCard.vue` |
+| Best offer, seller, history and currency statistics | `desktop/pricecheck/PriceSummary.vue` |
 | Scanned modifiers, implicit checkboxes and roll inputs | `desktop/pricecheck/ItemModifiers.vue` |
 | Group editor, modifier picker options and tier ranges | `desktop/pricecheck/StatGroupEditor.vue` |
 | Listing rows, currency selector and listing tooltip | `desktop/pricecheck/ListingResults.vue` |

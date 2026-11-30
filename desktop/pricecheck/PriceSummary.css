@@ -1,0 +1,134 @@
+.quote-summary {
+  margin: 9px 12px;
+  padding: 9px 12px 7px;
+  border: 1px solid #47505b;
+  border-left: 3px solid #d7b771;
+  border-radius: 7px;
+  background: linear-gradient(110deg, #302c25, #202a33 52%, #1c242e);
+}
+.quote-summary .startingprice {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0;
+  color: #f2dcaa;
+  font-size: 14px;
+}
+.quote-summary .startingprice strong {
+  font-size: 28px;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  color: #fff0c9;
+}
+.quote-summary .startingprice img {
+  width: 22px;
+  height: 22px;
+  align-self: center;
+}
+.quote-summary .startingprice small {
+  font-size: 11px;
+  color: #c2c8cf;
+}
+.quote-summary :deep(.trend) {
+  padding: 5px 0;
+}
+.quote-summary .priceband {
+  margin: 4px 0 0;
+  padding: 5px 0 0;
+  border: 0;
+  border-top: 1px solid #ffffff20;
+}
+
+.shell .quote-summary {
+  display: block;
+  margin: 6px 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.offer-quote {
+  text-align: center;
+  background: linear-gradient(110deg, #242d39, #303b4a);
+  border: 1px solid #404c5d;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.offer-heading {
+  font-size: 10px;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  color: #cab895;
+}
+.offer-amount,
+.offer-amount span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.offer-amount {
+  padding: 0 8px 4px;
+  color: #e8d3a4;
+  font:
+    16px Georgia,
+    serif;
+}
+.offer-amount b {
+  font-size: 23px;
+  color: #fff1d2;
+}
+.offer-amount img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.offer-amount em {
+  font: 12px sans-serif;
+}
+.offer-seller {
+  background: #191d22;
+  color: #aab2bd;
+  font-size: 11px;
+  line-height: 19px;
+}
+.offer-seller strong {
+  margin-left: 4px;
+  color: #e6d9be;
+}
+.shell .quote-summary .priceband {
+  margin: 0;
+  padding: 3px 2px;
+  border: 0;
+}
+.shell .quote-summary :deep(.trend) {
+  margin: 4px 0 6px;
+}
+.shell .priceband > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #a9b6c5;
+  font-size: 11px;
+  font-weight: 400;
+  cursor: pointer;
+  list-style: none;
+}
+.shell .priceband > summary::after {
+  content: '+';
+  color: #adbac9;
+}
+.shell .priceband[open] > summary::after {
+  content: '−';
+}
+.shell .priceband > summary:hover {
+  text-decoration: underline;
+}
+.shell .priceband > summary::-webkit-details-marker {
+  display: none;
+}
+.shell .priceband > summary:focus-visible {
+  outline: 2px solid #99d4c3;
+  outline-offset: 2px;
+}

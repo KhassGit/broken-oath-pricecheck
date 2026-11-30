@@ -23,6 +23,7 @@ export function matchesStatGroups(affixes, groups, ranks = {}, defences = [], sl
                 (id) =>
                   rule.tier == null ||
                   rule.tier === '' ||
+                  id.startsWith('riven95_') ||
                   (Number.isInteger(ranks[id]) && ranks[id] <= rule.tier),
               )
               .map((id) => affixes[id][0]);

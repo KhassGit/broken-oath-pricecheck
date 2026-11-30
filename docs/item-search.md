@@ -81,3 +81,9 @@ For increased effect of your Curses, use the observed abbreviation Curs. The que
 Assign shortcuts for item capture, opening the overlay, item search, Market and Ladder under **Settings → Shortcuts**. Click an action, then press Ctrl, Alt or Shift together with a letter, digit or function key.
 
 ![Shortcut and language settings](shortcuts.png)
+
+### Riven modifiers
+
+A red Riven affix appears with its roll and T0 badge in the scanned modifier list. For example, Bone Carapace on an Astral Robe can show **126% increased Energy Shield · T0**. Select the modifier to search by its roll. In a stat group, select **T0** to require the Riven tier. The picker includes Riven affixes even when the current snapshot has no examples.
+
+![Bone Carapace with the detected Riven roll](riven-pricecheck.png)
