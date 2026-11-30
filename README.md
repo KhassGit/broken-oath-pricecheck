@@ -63,3 +63,7 @@ Each tiered modifier in a stat group has its own exact tier and roll filters. An
 Count and Weighted Sum groups have separate minimum and maximum fields. Leave either field empty for an open-ended range.
 
 ![Minimum and maximum matching modifiers in a Count group](docs/count-group.png)
+
+Hover or focus a player listing in Price Check to inspect its item artwork, base, item level, base implicits and the seller's rolled modifiers with available tiers. Move onto the card to scroll.
+
+![Inspecting a player's listed item inside Price Check](docs/listing-tooltip.png)

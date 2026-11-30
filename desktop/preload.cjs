@@ -3,6 +3,7 @@ contextBridge.exposeInMainWorld('oath',{
  listen:callback=>{ipcRenderer.on('overlay-data',(_,data)=>callback(data));ipcRenderer.send('overlay-ready')},
  appraise:data=>ipcRenderer.send('appraise',data),
  builder:code=>ipcRenderer.send('open-build',code),
+ listingCard:id=>ipcRenderer.send('listing-card',id),
  lots:data=>ipcRenderer.send('market-lots',data),
  trend:data=>ipcRenderer.send('market-trend',data),
  language:()=>ipcRenderer.sendSync('get-language'),

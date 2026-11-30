@@ -128,6 +128,10 @@ else {
       if(event.sender!==marketWindow?.webContents||!Array.isArray(data?.items)||data.items.length>100||!worker?.stdin.writable)return
       worker.stdin.write(JSON.stringify({type:'appraise',hero:data.hero,items:data.items})+'\n')
     })
+    ipcMain.on('listing-card',(event,id)=>{
+      if(event.sender!==win.webContents||!worker?.stdin.writable)return
+      if(typeof id==='string'||Number.isSafeInteger(id))worker.stdin.write(JSON.stringify({type:'listing-card',id})+'\n')
+    })
     ipcMain.on('market-lots',(event,selection)=>{
       if(event.sender!==marketWindow?.webContents||!worker?.stdin.writable)return
       if(!['base','uid','rarity'].every(k=>typeof selection?.[k]==='string'))return

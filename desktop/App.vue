@@ -215,7 +215,27 @@ function restoreSearch(query){
  }
 }
 function pick(c){window.oath.pick({base:c.base,uid:c.uid,rarity:c.uid?'Unique':rarity.value})}
+const lotTip=shallowRef(null)
+let tipTimer
+function holdTip(){clearTimeout(tipTimer)}
+function leaveTip(){holdTip();tipTimer=setTimeout(()=>lotTip.value=null,240)}
+function inspectLot(row,event){
+ holdTip()
+ const id=row[9]?.[0]
+ if(id==null){lotTip.value=null;return}
+ const rect=event.currentTarget.getBoundingClientRect()
+ const above=rect.top>innerHeight-rect.bottom
+ const style={left:'12px',right:'12px',maxHeight:Math.max(60,(above?rect.top:innerHeight-rect.bottom)-12)+'px',
+  ...(above?{bottom:(innerHeight-rect.top+2)+'px'}:{top:(rect.bottom+2)+'px'})}
+ lotTip.value={id,row,style}
+ window.oath.listingCard(id)
+}
 function receive(data){
+ if(data.kind==='listing-card'){
+  if(lotTip.value?.id===data.id)lotTip.value=data.card?{...lotTip.value,card:data.card}:null
+  return
+ }
+ if(['item','scanning','search-rows'].includes(data.kind))lotTip.value=null
  if(data.kind==='scanning'){item.value=null;mods.value=[];showPicker.value=false;status.value='Распознаю предмет…';return}
  if(data.kind==='update'){updateState.value=data;return}
  if(data.kind==='search-rows'){wideRows.value=data.rows;return}
@@ -324,7 +344,7 @@ onMounted(()=>{window.oath.listen(receive);window.addEventListener('keydown',e=>
 
  <div class="marketbar"><button class="fx-toggle" :title="t('Пересчёт валют')" :aria-label="t('Пересчёт валют')" :aria-pressed="showConversions" @click="toggleConversions"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M3 8h16l-4-4m6 12H5l4 4"/></svg></button><SearchChoice v-model="currency" :options="['',...coins].map(id=>({value:id,label:id?coinName(id):t('Все валюты'),icon:coinIcon(id)}))"/><small>{{t('Продавцов')}} {{countSeller}}</small></div>
 
- <small v-if="display.length && showConversions">1 Rivenstone = 60 Gloomsilver <template v-if="catalog.exchange?.rivenstone?.rate">· {{t('По рынку')}} ≈ {{fmt(catalog.exchange.rivenstone.rate)}}</template></small><table class="table-stripped" v-if="display.length"><thead><tr><th class="aw-heading"><div>{{t('Цена за шт.')}} ↑</div></th><th>{{t('Продавец')}}</th><th>ilvl</th></tr></thead><tbody><tr v-for="(r,i) in display.slice(0,250)" :key="i"><td><template v-for="([c,n],j) in Object.entries(r[4])" :key="c"><span v-if="j"> + </span><span class="ask-price" :title="coinName(c)"><img v-if="coinIcon(c)" class="coin" :src="coinIcon(c)" :alt="coinName(c)"><b>{{fmt(n/r[7])}}</b><span class="currency-name">{{coinName(c)}}</span></span></template><PriceEquivalent v-if="showConversions" :book="catalog.exchange||{}" :prices="r[4]" :count="r[7]"/></td><td>{{r[5]}}<small v-if="!searchBase">{{catalog.bases[r[0]]||r[0]}}</small></td><td>{{r[6]}}</td></tr></tbody></table>
+ <small v-if="display.length && showConversions">1 Rivenstone = 60 Gloomsilver <template v-if="catalog.exchange?.rivenstone?.rate">· {{t('По рынку')}} ≈ {{fmt(catalog.exchange.rivenstone.rate)}}</template></small><table class="table-stripped" v-if="display.length"><thead><tr><th class="aw-heading"><div>{{t('Цена за шт.')}} ↑</div></th><th>{{t('Продавец')}}</th><th>ilvl</th></tr></thead><tbody><tr v-for="(r,i) in display.slice(0,250)" :key="r[9]?.[0]??i" tabindex="0" @mouseenter="inspectLot(r,$event)" @mouseleave="leaveTip" @focus="inspectLot(r,$event)" @blur="leaveTip" @keydown.esc.stop="lotTip=null"><td><template v-for="([c,n],j) in Object.entries(r[4])" :key="c"><span v-if="j"> + </span><span class="ask-price" :title="coinName(c)"><img v-if="coinIcon(c)" class="coin" :src="coinIcon(c)" :alt="coinName(c)"><b>{{fmt(n/r[7])}}</b><span class="currency-name">{{coinName(c)}}</span></span></template><PriceEquivalent v-if="showConversions" :book="catalog.exchange||{}" :prices="r[4]" :count="r[7]"/></td><td>{{r[5]}}<small v-if="!searchBase">{{catalog.bases[r[0]]||r[0]}}</small></td><td>{{r[6]}}</td></tr></tbody></table><Teleport to="body"><aside v-if="lotTip?.card" class="listing-card" role="tooltip" tabindex="0" :style="lotTip.style" @mouseenter="holdTip" @mouseleave="leaveTip" @focus="holdTip" @blur="leaveTip" @keydown.esc.stop="lotTip=null"><header><img :src="itemIcon(lotTip.row[0],lotTip.row[1])||'./tray.png'" alt=""><div><strong>{{lotTip.card.title||catalog.uniques[lotTip.row[1]]?.[0]||catalog.bases[lotTip.row[0]]||lotTip.row[0]}}</strong><small>{{t(lotTip.row[2])}} · {{catalog.bases[lotTip.row[0]]||lotTip.row[0]}} · ilvl {{lotTip.card.level}}</small></div></header><div v-for="line in catalog.implicits?.[lotTip.row[0]]" class="lot-implicit">{{line}}</div><div v-for="(mod,n) in lotTip.card.mods" :key="n" class="lot-affix">{{mod.text}}<b>{{mod.rank}}</b></div><footer>{{t('Продавец')}} · {{lotTip.card.seller}}</footer></aside></Teleport>
  <p v-if="item && searchBase!==item.base && !wideRows" class="empty">{{t('Загрузка…')}}</p><p v-else-if="item && !display.length"  class="empty">{{t('В полученном снимке нет совпадений.')}} <span v-if="catalog.capped">{{t('Лимит API')}}</span></p>
  </section>
  <footer><span><b>●</b> {{catalog.count.toLocaleString(locale)}} {{t('лотов')}} · {{catalog.date?.slice(11,16)||'…'}} UTC<span v-if="catalog.capped"> · {{t('лимит выдачи API')}}</span></span><button :disabled="!updateState.action" @click="updateApp">{{message(updateState.message)}}</button></footer>
@@ -431,4 +451,6 @@ export default {methods:{windowHide(){window.oath.control('hide')},windowClose()
 .rule-name{display:flex;align-items:center;gap:6px}.rule-name strong{flex:1;font-size:12px;overflow-wrap:anywhere}.rule-name small{font-size:10px;background:#2b3d4c;border-radius:3px;padding:2px 5px}.rule-name button{color:#aebbc8;padding:2px 6px}
 .rule-fields{display:flex;gap:7px;align-items:end}.rule-fields label{display:grid;gap:3px;min-width:0;flex:1;color:#acbac7;font-size:10px}.rule-fields input,.rule-fields .choice-trigger{width:100%;box-sizing:border-box;height:26px;background:#121b25;border:1px solid #425365;border-radius:4px;color:#e3eaf0;padding:3px 6px}
 .group-range{max-width:20rem}.group-range input:focus-visible{outline:2px solid #99d4c3;outline-offset:1px}
+.listing-card{position:fixed;z-index:1000;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;padding:10px 12px;border:1px solid #806848;border-radius:6px;background:#211d18;color:#eee1c9;box-shadow:0 4px 14px #0009}
+.listing-card header{display:flex;align-items:center;gap:9px;padding-bottom:6px;border-bottom:1px solid #504538}.listing-card header img{width:34px;height:34px;object-fit:contain}.listing-card strong{font:18px Georgia,serif;color:#f3d794}.listing-card small,.listing-card footer{display:block;font-size:11px;color:#c6b8a0}.listing-card footer{margin-top:5px}.lot-implicit{color:#98c5eb}.lot-implicit,.lot-affix{padding:4px 0}.lot-affix{display:flex;justify-content:space-between;gap:6px;border-bottom:1px solid #ffffff0e}.lot-affix b{color:#dfb663;white-space:nowrap}
 </style>

@@ -41,18 +41,20 @@ def listing_ranks(row):
         return {}
     return {mid:rank for mid,_,_,tier in row[9][2] if (rank:=affix_rank(mid,tier)) is not None}
 
+def listing_card(row):
+    listing_id,title,affixes=row[9]
+    mods=[]
+    for mid,v,v2,tier in affixes:
+        number=affix_rank(mid,tier)
+        mods.append({'text':mod_text(row[1],mid,[v,v2]),'rank':f'T{number}' if number is not None else ''})
+    return dict(id=listing_id,title=title,mods=mods,prices=row[4],seller=row[5],level=row[6],count=row[7])
+
 def listing_details(selection):
     identity=[selection[k] for k in ('base','uid','rarity')]
     listings=[]
     for row in market[1]:
         if row[:3]!=identity or len(row)<10:continue
-        listing_id,title,affixes=row[9]
-        mods=[]
-        for mid,v,v2,tier in affixes:
-            number=affix_rank(mid,tier)
-            rank=f'T{number}' if number is not None else ''
-            mods.append({'text':mod_text(identity[1],mid,[v,v2]),'rank':rank})
-        listings.append(dict(id=listing_id,title=title,mods=mods,prices=row[4],seller=row[5],level=row[6],count=row[7]))
+        listings.append(listing_card(row))
     emit('market-lots',identity=identity,listings=listings,date=market[0],
          ready=bool(market[0]) and all(len(row)>=10 for row in market[1]))
 
@@ -335,9 +337,13 @@ def main():
                 rows=[]
                 for row in market[1]:
                     mods={(f'{row[1]}/{key}' if key.startswith('unique:') else key):value for key,value in row[3].items()}
-                    rows.append([*row[:3],mods,*row[4:9],None,listing_ranks(row)])
+                    rows.append([*row[:3],mods,*row[4:9],[row[9][0]] if len(row)>9 else None,listing_ranks(row)])
                 emit('search-rows',rows=rows,date=market[0])
             if k=='command' and v.get('type')=='appraise':appraise(v)
+            if k=='command' and v.get('type')=='listing-card':
+                lid=v.get('id')
+                row=next((r for r in market[1] if len(r)>9 and r[9][0]==lid),None)
+                emit('listing-card',id=lid,card=listing_card(row) if row else None)
             if k=='command' and v.get('type')=='market-lots':listing_details(v)
             if k=='command' and v.get('type')=='item':
                 base=v.get('base','');uid=v.get('uid','');rarity=v.get('rarity','')
