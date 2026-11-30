@@ -26,3 +26,7 @@ Under **Uniques & Vows**, compare copying a rare modifier, transferring a Core T
 Each article includes an offline Practice Cube. Choose example ingredients in order, check the preview, then practice the transmute. Undo restores the inputs. The exercise shows recipe outcomes and material grades. Random modifier rolls are described qualitatively.
 
 ![Practice Cube in the crafting library](practice-cube.png)
+
+Open **Idols → Reroll mods → Restring** to simulate ordinary idol affixes. Select the base, level, target modifier and tier. Roll once to inspect the item or run 1,000 trials. Odds are conditional on the selected affix slots.
+
+![Idol roll simulator](idol-simulator.png)

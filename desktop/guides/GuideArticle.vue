@@ -1,4 +1,5 @@
 <script setup>
+import IdolSimulator from './IdolSimulator.vue';
 import PracticeCube from './PracticeCube.vue';
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
@@ -14,6 +15,7 @@ const msg = (text) => translate(text, locale.value);
         <h1>{{ msg(guide.title) }}</h1>
       </div>
     </header>
+    <IdolSimulator v-if="guide.recipe === 'Restring'" />
     <ol>
       <li>{{ msg(guide.ingredients) }}</li>
       <li>

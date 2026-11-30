@@ -1,0 +1,2487 @@
+{
+  "bases": [
+    { "name": "Pebble Idol", "tag": "Idol1", "icon": "i_idol_pebble", "level": 20 },
+    { "name": "Chisel Idol", "tag": "Idol2", "icon": "i_idol_chisel", "level": 20 },
+    { "name": "Ingot Idol", "tag": "Idol2", "icon": "i_idol_ingot", "level": 20 },
+    { "name": "Pick Idol", "tag": "Idol3", "icon": "i_idol_pick", "level": 20 },
+    { "name": "Seam Idol", "tag": "Idol3", "icon": "i_idol_seam", "level": 20 },
+    { "name": "Pillar Idol", "tag": "Idol4", "icon": "i_idol_pillar", "level": 20 },
+    { "name": "Tunnel Idol", "tag": "Idol4", "icon": "i_idol_tunnel", "level": 20 },
+    { "name": "Ancestor Idol", "tag": "IdolGrand", "icon": "i_idol_ancestor", "level": 20 }
+  ],
+  "mods": [
+    {
+      "id": "idol_life_s",
+      "name": "+X to maximum Life",
+      "side": "Prefix",
+      "tags": ["Idol1"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 16, 19],
+        [70, 450, 12, 14],
+        [56, 700, 7, 10],
+        [20, 60, 5, 6]
+      ]
+    },
+    {
+      "id": "idol_life_m",
+      "name": "+X to maximum Life",
+      "side": "Prefix",
+      "tags": ["Idol2"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 29, 33],
+        [70, 450, 20, 26],
+        [56, 700, 13, 19],
+        [20, 60, 10, 12]
+      ]
+    },
+    {
+      "id": "idol_life_l",
+      "name": "+X to maximum Life",
+      "side": "Prefix",
+      "tags": ["Idol3"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 41, 46],
+        [70, 450, 29, 36],
+        [56, 700, 17, 26],
+        [20, 60, 13, 16]
+      ]
+    },
+    {
+      "id": "idol_life_x",
+      "name": "+X to maximum Life",
+      "side": "Prefix",
+      "tags": ["Idol4"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 51, 61],
+        [70, 450, 38, 46],
+        [56, 700, 23, 32],
+        [20, 60, 17, 22]
+      ]
+    },
+    {
+      "id": "idol_mana_s",
+      "name": "+X to maximum Mana",
+      "side": "Prefix",
+      "tags": ["Idol1"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 14, 17],
+        [70, 450, 10, 13],
+        [56, 700, 6, 9],
+        [20, 60, 4, 5]
+      ]
+    },
+    {
+      "id": "idol_mana_m",
+      "name": "+X to maximum Mana",
+      "side": "Prefix",
+      "tags": ["Idol2"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 26, 32],
+        [70, 450, 19, 23],
+        [56, 700, 10, 16],
+        [20, 60, 8, 9]
+      ]
+    },
+    {
+      "id": "idol_mana_l",
+      "name": "+X to maximum Mana",
+      "side": "Prefix",
+      "tags": ["Idol3"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 36, 44],
+        [70, 450, 26, 32],
+        [56, 700, 14, 22],
+        [20, 60, 10, 13]
+      ]
+    },
+    {
+      "id": "idol_mana_x",
+      "name": "+X to maximum Mana",
+      "side": "Prefix",
+      "tags": ["Idol4"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 46, 55],
+        [70, 450, 32, 42],
+        [56, 700, 19, 28],
+        [20, 60, 14, 18]
+      ]
+    },
+    {
+      "id": "idol_es_s",
+      "name": "+X to maximum Energy Shield",
+      "side": "Prefix",
+      "tags": ["Idol1"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 10, 12],
+        [70, 450, 7, 9],
+        [56, 700, 4, 6],
+        [20, 60, 3, 3]
+      ]
+    },
+    {
+      "id": "idol_es_m",
+      "name": "+X to maximum Energy Shield",
+      "side": "Prefix",
+      "tags": ["Idol2"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 19, 20],
+        [70, 450, 13, 16],
+        [56, 700, 7, 10],
+        [20, 60, 5, 6]
+      ]
+    },
+    {
+      "id": "idol_es_l",
+      "name": "+X to maximum Energy Shield",
+      "side": "Prefix",
+      "tags": ["Idol3"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 26, 29],
+        [70, 450, 17, 22],
+        [56, 700, 12, 14],
+        [20, 60, 9, 10]
+      ]
+    },
+    {
+      "id": "idol_es_x",
+      "name": "+X to maximum Energy Shield",
+      "side": "Prefix",
+      "tags": ["Idol4"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 32, 38],
+        [70, 450, 23, 28],
+        [56, 700, 14, 19],
+        [20, 60, 10, 13]
+      ]
+    },
+    {
+      "id": "idol_armour_s",
+      "name": "X% increased Armour",
+      "side": "Prefix",
+      "tags": ["Idol1"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 7, 8],
+        [70, 450, 5, 6],
+        [56, 700, 3, 4],
+        [20, 60, 2, 2]
+      ]
+    },
+    {
+      "id": "idol_armour_m",
+      "name": "X% increased Armour",
+      "side": "Prefix",
+      "tags": ["Idol2"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 13, 14],
+        [70, 450, 9, 11],
+        [56, 700, 5, 7],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_armour_l",
+      "name": "X% increased Armour",
+      "side": "Prefix",
+      "tags": ["Idol3"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 18, 20],
+        [70, 450, 12, 15],
+        [56, 700, 8, 10],
+        [20, 60, 6, 7]
+      ]
+    },
+    {
+      "id": "idol_armour_x",
+      "name": "X% increased Armour",
+      "side": "Prefix",
+      "tags": ["Idol4"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 22, 26],
+        [70, 450, 16, 19],
+        [56, 700, 10, 13],
+        [20, 60, 8, 9]
+      ]
+    },
+    {
+      "id": "idol_evasion_s",
+      "name": "X% increased Evasion Rating",
+      "side": "Prefix",
+      "tags": ["Idol1"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 7, 8],
+        [70, 450, 5, 6],
+        [56, 700, 3, 4],
+        [20, 60, 2, 2]
+      ]
+    },
+    {
+      "id": "idol_evasion_m",
+      "name": "X% increased Evasion Rating",
+      "side": "Prefix",
+      "tags": ["Idol2"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 13, 14],
+        [70, 450, 9, 11],
+        [56, 700, 5, 7],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_evasion_l",
+      "name": "X% increased Evasion Rating",
+      "side": "Prefix",
+      "tags": ["Idol3"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 18, 20],
+        [70, 450, 12, 15],
+        [56, 700, 8, 10],
+        [20, 60, 6, 7]
+      ]
+    },
+    {
+      "id": "idol_evasion_x",
+      "name": "X% increased Evasion Rating",
+      "side": "Prefix",
+      "tags": ["Idol4"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 22, 26],
+        [70, 450, 16, 19],
+        [56, 700, 10, 13],
+        [20, 60, 8, 9]
+      ]
+    },
+    {
+      "id": "idol_phys_s",
+      "name": "X% increased Physical Damage",
+      "side": "Prefix",
+      "tags": ["Idol1"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 7, 8],
+        [70, 450, 5, 6],
+        [56, 700, 3, 4],
+        [20, 60, 2, 2]
+      ]
+    },
+    {
+      "id": "idol_phys_m",
+      "name": "X% increased Physical Damage",
+      "side": "Prefix",
+      "tags": ["Idol2"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 13, 14],
+        [70, 450, 9, 11],
+        [56, 700, 5, 7],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_phys_l",
+      "name": "X% increased Physical Damage",
+      "side": "Prefix",
+      "tags": ["Idol3"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 18, 20],
+        [70, 450, 12, 15],
+        [56, 700, 8, 10],
+        [20, 60, 6, 7]
+      ]
+    },
+    {
+      "id": "idol_phys_x",
+      "name": "X% increased Physical Damage",
+      "side": "Prefix",
+      "tags": ["Idol4"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 22, 26],
+        [70, 450, 16, 19],
+        [56, 700, 10, 13],
+        [20, 60, 8, 9]
+      ]
+    },
+    {
+      "id": "idol_elemental_s",
+      "name": "X% increased Elemental Damage",
+      "side": "Prefix",
+      "tags": ["Idol1"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 7, 8],
+        [70, 450, 5, 6],
+        [56, 700, 3, 4],
+        [20, 60, 2, 2]
+      ]
+    },
+    {
+      "id": "idol_elemental_m",
+      "name": "X% increased Elemental Damage",
+      "side": "Prefix",
+      "tags": ["Idol2"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 13, 14],
+        [70, 450, 9, 11],
+        [56, 700, 5, 7],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_elemental_l",
+      "name": "X% increased Elemental Damage",
+      "side": "Prefix",
+      "tags": ["Idol3"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 18, 20],
+        [70, 450, 12, 15],
+        [56, 700, 8, 10],
+        [20, 60, 6, 7]
+      ]
+    },
+    {
+      "id": "idol_elemental_x",
+      "name": "X% increased Elemental Damage",
+      "side": "Prefix",
+      "tags": ["Idol4"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 22, 26],
+        [70, 450, 16, 19],
+        [56, 700, 10, 13],
+        [20, 60, 8, 9]
+      ]
+    },
+    {
+      "id": "idol_spell_s",
+      "name": "X% increased Spell Damage",
+      "side": "Prefix",
+      "tags": ["Idol1"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 7, 8],
+        [70, 450, 5, 6],
+        [56, 700, 3, 4],
+        [20, 60, 2, 2]
+      ]
+    },
+    {
+      "id": "idol_spell_m",
+      "name": "X% increased Spell Damage",
+      "side": "Prefix",
+      "tags": ["Idol2"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 13, 14],
+        [70, 450, 9, 11],
+        [56, 700, 5, 7],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_spell_l",
+      "name": "X% increased Spell Damage",
+      "side": "Prefix",
+      "tags": ["Idol3"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 18, 20],
+        [70, 450, 12, 15],
+        [56, 700, 8, 10],
+        [20, 60, 6, 7]
+      ]
+    },
+    {
+      "id": "idol_spell_x",
+      "name": "X% increased Spell Damage",
+      "side": "Prefix",
+      "tags": ["Idol4"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 22, 26],
+        [70, 450, 16, 19],
+        [56, 700, 10, 13],
+        [20, 60, 8, 9]
+      ]
+    },
+    {
+      "id": "idol_melee_s",
+      "name": "X% increased Melee Damage",
+      "side": "Prefix",
+      "tags": ["Idol1"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 7, 8],
+        [70, 450, 5, 6],
+        [56, 700, 3, 4],
+        [20, 60, 2, 2]
+      ]
+    },
+    {
+      "id": "idol_melee_m",
+      "name": "X% increased Melee Damage",
+      "side": "Prefix",
+      "tags": ["Idol2"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 13, 14],
+        [70, 450, 9, 11],
+        [56, 700, 5, 7],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_melee_l",
+      "name": "X% increased Melee Damage",
+      "side": "Prefix",
+      "tags": ["Idol3"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 18, 20],
+        [70, 450, 12, 15],
+        [56, 700, 8, 10],
+        [20, 60, 6, 7]
+      ]
+    },
+    {
+      "id": "idol_melee_x",
+      "name": "X% increased Melee Damage",
+      "side": "Prefix",
+      "tags": ["Idol4"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 22, 26],
+        [70, 450, 16, 19],
+        [56, 700, 10, 13],
+        [20, 60, 8, 9]
+      ]
+    },
+    {
+      "id": "idol_minion_s",
+      "name": "Minions deal X% increased Damage",
+      "side": "Prefix",
+      "tags": ["Idol1"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 7, 8],
+        [70, 450, 5, 6],
+        [56, 700, 3, 4],
+        [20, 60, 2, 2]
+      ]
+    },
+    {
+      "id": "idol_minion_m",
+      "name": "Minions deal X% increased Damage",
+      "side": "Prefix",
+      "tags": ["Idol2"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 13, 14],
+        [70, 450, 9, 11],
+        [56, 700, 5, 7],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_minion_l",
+      "name": "Minions deal X% increased Damage",
+      "side": "Prefix",
+      "tags": ["Idol3"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 18, 20],
+        [70, 450, 12, 15],
+        [56, 700, 8, 10],
+        [20, 60, 6, 7]
+      ]
+    },
+    {
+      "id": "idol_minion_x",
+      "name": "Minions deal X% increased Damage",
+      "side": "Prefix",
+      "tags": ["Idol4"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 22, 26],
+        [70, 450, 16, 19],
+        [56, 700, 10, 13],
+        [20, 60, 8, 9]
+      ]
+    },
+    {
+      "id": "idol_fire_res_s",
+      "name": "+X% to Fire Resistance",
+      "side": "Suffix",
+      "tags": ["Idol1"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 7, 8],
+        [70, 450, 5, 6],
+        [56, 700, 3, 4],
+        [20, 60, 2, 2]
+      ]
+    },
+    {
+      "id": "idol_fire_res_m",
+      "name": "+X% to Fire Resistance",
+      "side": "Suffix",
+      "tags": ["Idol2"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 13, 14],
+        [70, 450, 9, 11],
+        [56, 700, 5, 7],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_fire_res_l",
+      "name": "+X% to Fire Resistance",
+      "side": "Suffix",
+      "tags": ["Idol3"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 18, 20],
+        [70, 450, 12, 15],
+        [56, 700, 8, 10],
+        [20, 60, 6, 7]
+      ]
+    },
+    {
+      "id": "idol_fire_res_x",
+      "name": "+X% to Fire Resistance",
+      "side": "Suffix",
+      "tags": ["Idol4", "IdolGrand"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 22, 26],
+        [70, 450, 16, 19],
+        [56, 700, 10, 13],
+        [20, 60, 8, 9]
+      ]
+    },
+    {
+      "id": "idol_cold_res_s",
+      "name": "+X% to Cold Resistance",
+      "side": "Suffix",
+      "tags": ["Idol1"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 7, 8],
+        [70, 450, 5, 6],
+        [56, 700, 3, 4],
+        [20, 60, 2, 2]
+      ]
+    },
+    {
+      "id": "idol_cold_res_m",
+      "name": "+X% to Cold Resistance",
+      "side": "Suffix",
+      "tags": ["Idol2"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 13, 14],
+        [70, 450, 9, 11],
+        [56, 700, 5, 7],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_cold_res_l",
+      "name": "+X% to Cold Resistance",
+      "side": "Suffix",
+      "tags": ["Idol3"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 18, 20],
+        [70, 450, 12, 15],
+        [56, 700, 8, 10],
+        [20, 60, 6, 7]
+      ]
+    },
+    {
+      "id": "idol_cold_res_x",
+      "name": "+X% to Cold Resistance",
+      "side": "Suffix",
+      "tags": ["Idol4", "IdolGrand"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 22, 26],
+        [70, 450, 16, 19],
+        [56, 700, 10, 13],
+        [20, 60, 8, 9]
+      ]
+    },
+    {
+      "id": "idol_lightning_res_s",
+      "name": "+X% to Lightning Resistance",
+      "side": "Suffix",
+      "tags": ["Idol1"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 7, 8],
+        [70, 450, 5, 6],
+        [56, 700, 3, 4],
+        [20, 60, 2, 2]
+      ]
+    },
+    {
+      "id": "idol_lightning_res_m",
+      "name": "+X% to Lightning Resistance",
+      "side": "Suffix",
+      "tags": ["Idol2"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 13, 14],
+        [70, 450, 9, 11],
+        [56, 700, 5, 7],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_lightning_res_l",
+      "name": "+X% to Lightning Resistance",
+      "side": "Suffix",
+      "tags": ["Idol3"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 18, 20],
+        [70, 450, 12, 15],
+        [56, 700, 8, 10],
+        [20, 60, 6, 7]
+      ]
+    },
+    {
+      "id": "idol_lightning_res_x",
+      "name": "+X% to Lightning Resistance",
+      "side": "Suffix",
+      "tags": ["Idol4", "IdolGrand"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 22, 26],
+        [70, 450, 16, 19],
+        [56, 700, 10, 13],
+        [20, 60, 8, 9]
+      ]
+    },
+    {
+      "id": "idol_poison_res_s",
+      "name": "+X% to Poison Resistance",
+      "side": "Suffix",
+      "tags": ["Idol1"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 7, 8],
+        [70, 450, 5, 6],
+        [56, 700, 3, 4],
+        [20, 60, 2, 2]
+      ]
+    },
+    {
+      "id": "idol_poison_res_m",
+      "name": "+X% to Poison Resistance",
+      "side": "Suffix",
+      "tags": ["Idol2"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 13, 14],
+        [70, 450, 9, 11],
+        [56, 700, 5, 7],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_poison_res_l",
+      "name": "+X% to Poison Resistance",
+      "side": "Suffix",
+      "tags": ["Idol3"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 18, 20],
+        [70, 450, 12, 15],
+        [56, 700, 8, 10],
+        [20, 60, 6, 7]
+      ]
+    },
+    {
+      "id": "idol_poison_res_x",
+      "name": "+X% to Poison Resistance",
+      "side": "Suffix",
+      "tags": ["Idol4", "IdolGrand"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 22, 26],
+        [70, 450, 16, 19],
+        [56, 700, 10, 13],
+        [20, 60, 8, 9]
+      ]
+    },
+    {
+      "id": "idol_move_s",
+      "name": "X% increased Movement Speed",
+      "side": "Suffix",
+      "tags": ["Idol1"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 3, 3],
+        [70, 450, 2, 2],
+        [56, 700, 1, 1]
+      ]
+    },
+    {
+      "id": "idol_move_m",
+      "name": "X% increased Movement Speed",
+      "side": "Suffix",
+      "tags": ["Idol2"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 5, 5],
+        [70, 450, 4, 4],
+        [56, 700, 2, 2],
+        [20, 60, 1, 1]
+      ]
+    },
+    {
+      "id": "idol_move_l",
+      "name": "X% increased Movement Speed",
+      "side": "Suffix",
+      "tags": ["Idol3"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 8, 8],
+        [70, 450, 5, 5],
+        [56, 700, 2, 2],
+        [20, 60, 1, 1]
+      ]
+    },
+    {
+      "id": "idol_move_x",
+      "name": "X% increased Movement Speed",
+      "side": "Suffix",
+      "tags": ["Idol4", "IdolGrand"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 10, 10],
+        [70, 450, 6, 6],
+        [56, 700, 3, 3],
+        [20, 60, 2, 2]
+      ]
+    },
+    {
+      "id": "idol_regen_s",
+      "name": "Regenerate X Life per second",
+      "side": "Suffix",
+      "tags": ["Idol1"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 5, 6],
+        [70, 450, 3, 4],
+        [56, 700, 1, 2]
+      ]
+    },
+    {
+      "id": "idol_regen_m",
+      "name": "Regenerate X Life per second",
+      "side": "Suffix",
+      "tags": ["Idol2"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 9, 11],
+        [70, 450, 5, 7],
+        [56, 700, 2, 4],
+        [20, 60, 1, 1]
+      ]
+    },
+    {
+      "id": "idol_regen_l",
+      "name": "Regenerate X Life per second",
+      "side": "Suffix",
+      "tags": ["Idol3"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 12, 15],
+        [70, 450, 8, 10],
+        [56, 700, 2, 5],
+        [20, 60, 1, 1]
+      ]
+    },
+    {
+      "id": "idol_regen_x",
+      "name": "Regenerate X Life per second",
+      "side": "Suffix",
+      "tags": ["Idol4", "IdolGrand"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 16, 19],
+        [70, 450, 10, 13],
+        [56, 700, 3, 6],
+        [20, 60, 2, 2]
+      ]
+    },
+    {
+      "id": "idol_attack_speed_s",
+      "name": "X% increased Attack Attack Speed",
+      "side": "Suffix",
+      "tags": ["Idol1"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 3, 3],
+        [70, 450, 2, 2],
+        [56, 700, 1, 1]
+      ]
+    },
+    {
+      "id": "idol_attack_speed_m",
+      "name": "X% increased Attack Attack Speed",
+      "side": "Suffix",
+      "tags": ["Idol2"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 5, 5],
+        [70, 450, 4, 4],
+        [56, 700, 2, 2],
+        [20, 60, 1, 1]
+      ]
+    },
+    {
+      "id": "idol_attack_speed_l",
+      "name": "X% increased Attack Attack Speed",
+      "side": "Suffix",
+      "tags": ["Idol3"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 8, 8],
+        [70, 450, 5, 5],
+        [56, 700, 2, 2],
+        [20, 60, 1, 1]
+      ]
+    },
+    {
+      "id": "idol_attack_speed_x",
+      "name": "X% increased Attack Attack Speed",
+      "side": "Suffix",
+      "tags": ["Idol4", "IdolGrand"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 10, 10],
+        [70, 450, 6, 6],
+        [56, 700, 3, 3],
+        [20, 60, 2, 2]
+      ]
+    },
+    {
+      "id": "idol_cast_speed_s",
+      "name": "X% increased Cast Speed",
+      "side": "Suffix",
+      "tags": ["Idol1"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 3, 3],
+        [70, 450, 2, 2],
+        [56, 700, 1, 1]
+      ]
+    },
+    {
+      "id": "idol_cast_speed_m",
+      "name": "X% increased Cast Speed",
+      "side": "Suffix",
+      "tags": ["Idol2"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 5, 5],
+        [70, 450, 4, 4],
+        [56, 700, 2, 2],
+        [20, 60, 1, 1]
+      ]
+    },
+    {
+      "id": "idol_cast_speed_l",
+      "name": "X% increased Cast Speed",
+      "side": "Suffix",
+      "tags": ["Idol3"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 8, 8],
+        [70, 450, 5, 5],
+        [56, 700, 2, 2],
+        [20, 60, 1, 1]
+      ]
+    },
+    {
+      "id": "idol_cast_speed_x",
+      "name": "X% increased Cast Speed",
+      "side": "Suffix",
+      "tags": ["Idol4", "IdolGrand"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 10, 10],
+        [70, 450, 6, 6],
+        [56, 700, 3, 3],
+        [20, 60, 2, 2]
+      ]
+    },
+    {
+      "id": "idol_crit_s",
+      "name": "X% increased Critical Strike Chance",
+      "side": "Suffix",
+      "tags": ["Idol1"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 10, 12],
+        [70, 450, 7, 9],
+        [56, 700, 4, 6],
+        [20, 60, 3, 3]
+      ]
+    },
+    {
+      "id": "idol_crit_m",
+      "name": "X% increased Critical Strike Chance",
+      "side": "Suffix",
+      "tags": ["Idol2"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 18, 22],
+        [70, 450, 13, 16],
+        [56, 700, 7, 11],
+        [20, 60, 5, 6]
+      ]
+    },
+    {
+      "id": "idol_crit_l",
+      "name": "X% increased Critical Strike Chance",
+      "side": "Suffix",
+      "tags": ["Idol3"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 25, 30],
+        [70, 450, 18, 22],
+        [56, 700, 10, 15],
+        [20, 60, 8, 9]
+      ]
+    },
+    {
+      "id": "idol_crit_x",
+      "name": "X% increased Critical Strike Chance",
+      "side": "Suffix",
+      "tags": ["Idol4", "IdolGrand"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 32, 38],
+        [70, 450, 22, 29],
+        [56, 700, 13, 19],
+        [20, 60, 10, 12]
+      ]
+    },
+    {
+      "id": "idol_crit_multi_s",
+      "name": "+X% to Critical Strike Multiplier",
+      "side": "Suffix",
+      "tags": ["Idol1"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 6, 7],
+        [70, 450, 4, 5],
+        [56, 700, 2, 3],
+        [20, 60, 1, 1]
+      ]
+    },
+    {
+      "id": "idol_crit_multi_m",
+      "name": "+X% to Critical Strike Multiplier",
+      "side": "Suffix",
+      "tags": ["Idol2"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 11, 13],
+        [70, 450, 7, 9],
+        [56, 700, 4, 5],
+        [20, 60, 3, 3]
+      ]
+    },
+    {
+      "id": "idol_crit_multi_l",
+      "name": "+X% to Critical Strike Multiplier",
+      "side": "Suffix",
+      "tags": ["Idol3"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 15, 18],
+        [70, 450, 10, 12],
+        [56, 700, 5, 8],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_crit_multi_x",
+      "name": "+X% to Critical Strike Multiplier",
+      "side": "Suffix",
+      "tags": ["Idol4", "IdolGrand"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 19, 22],
+        [70, 450, 13, 16],
+        [56, 700, 6, 10],
+        [20, 60, 4, 5]
+      ]
+    },
+    {
+      "id": "idol_life_kill_s",
+      "name": "Gain X Life per enemy killed",
+      "side": "Suffix",
+      "tags": ["Idol1"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 5, 6],
+        [70, 450, 3, 4],
+        [56, 700, 1, 2]
+      ]
+    },
+    {
+      "id": "idol_life_kill_m",
+      "name": "Gain X Life per enemy killed",
+      "side": "Suffix",
+      "tags": ["Idol2"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 9, 11],
+        [70, 450, 5, 7],
+        [56, 700, 2, 4],
+        [20, 60, 1, 1]
+      ]
+    },
+    {
+      "id": "idol_life_kill_l",
+      "name": "Gain X Life per enemy killed",
+      "side": "Suffix",
+      "tags": ["Idol3"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 12, 15],
+        [70, 450, 8, 10],
+        [56, 700, 2, 5],
+        [20, 60, 1, 1]
+      ]
+    },
+    {
+      "id": "idol_life_kill_x",
+      "name": "Gain X Life per enemy killed",
+      "side": "Suffix",
+      "tags": ["Idol4", "IdolGrand"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 16, 19],
+        [70, 450, 10, 13],
+        [56, 700, 3, 6],
+        [20, 60, 2, 2]
+      ]
+    },
+    {
+      "id": "idol_mana_regen_s",
+      "name": "X% increased Mana Regeneration Rate",
+      "side": "Suffix",
+      "tags": ["Idol1"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 10, 12],
+        [70, 450, 7, 9],
+        [56, 700, 4, 6],
+        [20, 60, 3, 3]
+      ]
+    },
+    {
+      "id": "idol_mana_regen_m",
+      "name": "X% increased Mana Regeneration Rate",
+      "side": "Suffix",
+      "tags": ["Idol2"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 18, 22],
+        [70, 450, 13, 16],
+        [56, 700, 7, 11],
+        [20, 60, 5, 6]
+      ]
+    },
+    {
+      "id": "idol_mana_regen_l",
+      "name": "X% increased Mana Regeneration Rate",
+      "side": "Suffix",
+      "tags": ["Idol3"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 25, 30],
+        [70, 450, 18, 22],
+        [56, 700, 10, 15],
+        [20, 60, 8, 9]
+      ]
+    },
+    {
+      "id": "idol_mana_regen_x",
+      "name": "X% increased Mana Regeneration Rate",
+      "side": "Suffix",
+      "tags": ["Idol4", "IdolGrand"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 32, 38],
+        [70, 450, 22, 29],
+        [56, 700, 13, 19],
+        [20, 60, 10, 12]
+      ]
+    },
+    {
+      "id": "idol_area_s",
+      "name": "X% increased Area of Effect",
+      "side": "Suffix",
+      "tags": ["Idol1"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 4, 5],
+        [70, 450, 3, 3],
+        [56, 700, 1, 2]
+      ]
+    },
+    {
+      "id": "idol_area_m",
+      "name": "X% increased Area of Effect",
+      "side": "Suffix",
+      "tags": ["Idol2"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 7, 9],
+        [70, 450, 5, 5],
+        [56, 700, 2, 4],
+        [20, 60, 1, 1]
+      ]
+    },
+    {
+      "id": "idol_area_l",
+      "name": "X% increased Area of Effect",
+      "side": "Suffix",
+      "tags": ["Idol3"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 10, 12],
+        [70, 450, 8, 8],
+        [56, 700, 2, 5],
+        [20, 60, 1, 1]
+      ]
+    },
+    {
+      "id": "idol_area_x",
+      "name": "X% increased Area of Effect",
+      "side": "Suffix",
+      "tags": ["Idol4", "IdolGrand"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 13, 16],
+        [70, 450, 10, 10],
+        [56, 700, 3, 6],
+        [20, 60, 2, 2]
+      ]
+    },
+    {
+      "id": "idol_str_s",
+      "name": "+X to Strength",
+      "side": "Suffix",
+      "tags": ["Idol1"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 6, 7],
+        [70, 450, 4, 5],
+        [56, 700, 2, 3],
+        [20, 60, 1, 1]
+      ]
+    },
+    {
+      "id": "idol_str_m",
+      "name": "+X to Strength",
+      "side": "Suffix",
+      "tags": ["Idol2"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 11, 13],
+        [70, 450, 7, 9],
+        [56, 700, 4, 5],
+        [20, 60, 3, 3]
+      ]
+    },
+    {
+      "id": "idol_str_l",
+      "name": "+X to Strength",
+      "side": "Suffix",
+      "tags": ["Idol3"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 15, 18],
+        [70, 450, 10, 12],
+        [56, 700, 5, 8],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_str_x",
+      "name": "+X to Strength",
+      "side": "Suffix",
+      "tags": ["Idol4", "IdolGrand"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 19, 22],
+        [70, 450, 13, 16],
+        [56, 700, 6, 10],
+        [20, 60, 4, 5]
+      ]
+    },
+    {
+      "id": "idol_dex_s",
+      "name": "+X to Dexterity",
+      "side": "Suffix",
+      "tags": ["Idol1"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 6, 7],
+        [70, 450, 4, 5],
+        [56, 700, 2, 3],
+        [20, 60, 1, 1]
+      ]
+    },
+    {
+      "id": "idol_dex_m",
+      "name": "+X to Dexterity",
+      "side": "Suffix",
+      "tags": ["Idol2"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 11, 13],
+        [70, 450, 7, 9],
+        [56, 700, 4, 5],
+        [20, 60, 3, 3]
+      ]
+    },
+    {
+      "id": "idol_dex_l",
+      "name": "+X to Dexterity",
+      "side": "Suffix",
+      "tags": ["Idol3"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 15, 18],
+        [70, 450, 10, 12],
+        [56, 700, 5, 8],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_dex_x",
+      "name": "+X to Dexterity",
+      "side": "Suffix",
+      "tags": ["Idol4", "IdolGrand"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 19, 22],
+        [70, 450, 13, 16],
+        [56, 700, 6, 10],
+        [20, 60, 4, 5]
+      ]
+    },
+    {
+      "id": "idol_int_s",
+      "name": "+X to Intelligence",
+      "side": "Suffix",
+      "tags": ["Idol1"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 6, 7],
+        [70, 450, 4, 5],
+        [56, 700, 2, 3],
+        [20, 60, 1, 1]
+      ]
+    },
+    {
+      "id": "idol_int_m",
+      "name": "+X to Intelligence",
+      "side": "Suffix",
+      "tags": ["Idol2"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 11, 13],
+        [70, 450, 7, 9],
+        [56, 700, 4, 5],
+        [20, 60, 3, 3]
+      ]
+    },
+    {
+      "id": "idol_int_l",
+      "name": "+X to Intelligence",
+      "side": "Suffix",
+      "tags": ["Idol3"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 15, 18],
+        [70, 450, 10, 12],
+        [56, 700, 5, 8],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_int_x",
+      "name": "+X to Intelligence",
+      "side": "Suffix",
+      "tags": ["Idol4", "IdolGrand"],
+      "weight": 100,
+      "tiers": [
+        [84, 250, 19, 22],
+        [70, 450, 13, 16],
+        [56, 700, 6, 10],
+        [20, 60, 4, 5]
+      ]
+    },
+    {
+      "id": "idol_ballista_speed_m",
+      "name": "Ballistas and Totems fire X% faster",
+      "side": "Prefix",
+      "tags": ["Idol2"],
+      "weight": 90,
+      "tiers": [
+        [84, 250, 6, 7],
+        [70, 450, 5, 5],
+        [56, 700, 3, 4],
+        [20, 60, 2, 2]
+      ]
+    },
+    {
+      "id": "idol_ballista_speed_l",
+      "name": "Ballistas and Totems fire X% faster",
+      "side": "Prefix",
+      "tags": ["Idol3"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 9, 10],
+        [70, 450, 7, 8],
+        [56, 700, 5, 6],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_ballista_speed_x",
+      "name": "Ballistas and Totems fire X% faster",
+      "side": "Prefix",
+      "tags": ["Idol4"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 12, 13],
+        [70, 450, 9, 10],
+        [56, 700, 6, 8],
+        [20, 60, 4, 5]
+      ]
+    },
+    {
+      "id": "idol_ballista_life_m",
+      "name": "Ballistas and Totems have X% increased Life",
+      "side": "Suffix",
+      "tags": ["Idol2"],
+      "weight": 90,
+      "tiers": [
+        [84, 250, 10, 11],
+        [70, 450, 8, 9],
+        [56, 700, 5, 7],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_ballista_life_l",
+      "name": "Ballistas and Totems have X% increased Life",
+      "side": "Suffix",
+      "tags": ["Idol3"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 14, 16],
+        [70, 450, 11, 13],
+        [56, 700, 8, 10],
+        [20, 60, 6, 7]
+      ]
+    },
+    {
+      "id": "idol_ballista_life_x",
+      "name": "Ballistas and Totems have X% increased Life",
+      "side": "Suffix",
+      "tags": ["Idol4"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 18, 21],
+        [70, 450, 14, 17],
+        [56, 700, 10, 13],
+        [20, 60, 8, 9]
+      ]
+    },
+    {
+      "id": "idol_minion_life_m",
+      "name": "Minions have X% increased maximum Life",
+      "side": "Suffix",
+      "tags": ["Idol2"],
+      "weight": 90,
+      "tiers": [
+        [84, 250, 6, 7],
+        [70, 450, 5, 5],
+        [56, 700, 3, 4],
+        [20, 60, 2, 2]
+      ]
+    },
+    {
+      "id": "idol_minion_life_l",
+      "name": "Minions have X% increased maximum Life",
+      "side": "Suffix",
+      "tags": ["Idol3"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 9, 10],
+        [70, 450, 7, 8],
+        [56, 700, 5, 6],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_minion_life_x",
+      "name": "Minions have X% increased maximum Life",
+      "side": "Suffix",
+      "tags": ["Idol4"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 12, 13],
+        [70, 450, 9, 10],
+        [56, 700, 6, 8],
+        [20, 60, 4, 5]
+      ]
+    },
+    {
+      "id": "idol_minion_speed_m",
+      "name": "Minions have X% increased Attack and Movement Speed",
+      "side": "Suffix",
+      "tags": ["Idol2"],
+      "weight": 90,
+      "tiers": [
+        [84, 250, 4, 4],
+        [70, 450, 3, 3],
+        [56, 700, 2, 2],
+        [20, 60, 1, 1]
+      ]
+    },
+    {
+      "id": "idol_minion_speed_l",
+      "name": "Minions have X% increased Attack and Movement Speed",
+      "side": "Suffix",
+      "tags": ["Idol3"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 5, 5],
+        [70, 450, 4, 4],
+        [56, 700, 3, 3],
+        [20, 60, 2, 2]
+      ]
+    },
+    {
+      "id": "idol_minion_speed_x",
+      "name": "Minions have X% increased Attack and Movement Speed",
+      "side": "Suffix",
+      "tags": ["Idol4"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 6, 6],
+        [70, 450, 5, 5],
+        [56, 700, 4, 4],
+        [20, 60, 3, 3]
+      ]
+    },
+    {
+      "id": "idol_channel_area_m",
+      "name": "Channelling Skills have X% increased Area of Effect",
+      "side": "Prefix",
+      "tags": ["Idol2"],
+      "weight": 90,
+      "tiers": [
+        [84, 250, 6, 7],
+        [70, 450, 5, 5],
+        [56, 700, 3, 4],
+        [20, 60, 2, 2]
+      ]
+    },
+    {
+      "id": "idol_channel_area_l",
+      "name": "Channelling Skills have X% increased Area of Effect",
+      "side": "Prefix",
+      "tags": ["Idol3"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 9, 10],
+        [70, 450, 7, 8],
+        [56, 700, 5, 6],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_channel_area_x",
+      "name": "Channelling Skills have X% increased Area of Effect",
+      "side": "Prefix",
+      "tags": ["Idol4"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 12, 13],
+        [70, 450, 9, 10],
+        [56, 700, 6, 8],
+        [20, 60, 4, 5]
+      ]
+    },
+    {
+      "id": "idol_channel_cost_m",
+      "name": "Channelling Skills cost X% less",
+      "side": "Suffix",
+      "tags": ["Idol2"],
+      "weight": 90,
+      "tiers": [
+        [84, 250, 4, 4],
+        [70, 450, 3, 3],
+        [56, 700, 2, 2],
+        [20, 60, 1, 1]
+      ]
+    },
+    {
+      "id": "idol_channel_cost_l",
+      "name": "Channelling Skills cost X% less",
+      "side": "Suffix",
+      "tags": ["Idol3"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 5, 5],
+        [70, 450, 4, 4],
+        [56, 700, 3, 3],
+        [20, 60, 2, 2]
+      ]
+    },
+    {
+      "id": "idol_channel_cost_x",
+      "name": "Channelling Skills cost X% less",
+      "side": "Suffix",
+      "tags": ["Idol4"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 6, 6],
+        [70, 450, 5, 5],
+        [56, 700, 4, 4],
+        [20, 60, 3, 3]
+      ]
+    },
+    {
+      "id": "idol_slam_damage_m",
+      "name": "X% increased Slam Damage with Slam Skills",
+      "side": "Prefix",
+      "tags": ["Idol2"],
+      "weight": 90,
+      "tiers": [
+        [84, 250, 9, 10],
+        [70, 450, 7, 8],
+        [56, 700, 5, 6],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_slam_damage_l",
+      "name": "X% increased Slam Damage with Slam Skills",
+      "side": "Prefix",
+      "tags": ["Idol3"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 13, 15],
+        [70, 450, 10, 12],
+        [56, 700, 7, 9],
+        [20, 60, 5, 6]
+      ]
+    },
+    {
+      "id": "idol_slam_damage_x",
+      "name": "X% increased Slam Damage with Slam Skills",
+      "side": "Prefix",
+      "tags": ["Idol4"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 17, 20],
+        [70, 450, 13, 16],
+        [56, 700, 9, 12],
+        [20, 60, 7, 8]
+      ]
+    },
+    {
+      "id": "idol_slam_area_m",
+      "name": "Slam Skills have X% increased Area of Effect",
+      "side": "Suffix",
+      "tags": ["Idol2"],
+      "weight": 90,
+      "tiers": [
+        [84, 250, 6, 6],
+        [70, 450, 4, 5],
+        [56, 700, 3, 3],
+        [20, 60, 2, 2]
+      ]
+    },
+    {
+      "id": "idol_slam_area_l",
+      "name": "Slam Skills have X% increased Area of Effect",
+      "side": "Suffix",
+      "tags": ["Idol3"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 8, 9],
+        [70, 450, 6, 7],
+        [56, 700, 4, 5],
+        [20, 60, 3, 3]
+      ]
+    },
+    {
+      "id": "idol_slam_area_x",
+      "name": "Slam Skills have X% increased Area of Effect",
+      "side": "Suffix",
+      "tags": ["Idol4"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 10, 12],
+        [70, 450, 8, 9],
+        [56, 700, 5, 6],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_chain_damage_m",
+      "name": "X% increased Chain Damage with Chain Skills",
+      "side": "Prefix",
+      "tags": ["Idol2"],
+      "weight": 90,
+      "tiers": [
+        [84, 250, 9, 10],
+        [70, 450, 7, 8],
+        [56, 700, 5, 6],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_chain_damage_l",
+      "name": "X% increased Chain Damage with Chain Skills",
+      "side": "Prefix",
+      "tags": ["Idol3"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 13, 15],
+        [70, 450, 10, 12],
+        [56, 700, 7, 9],
+        [20, 60, 5, 6]
+      ]
+    },
+    {
+      "id": "idol_chain_damage_x",
+      "name": "X% increased Chain Damage with Chain Skills",
+      "side": "Prefix",
+      "tags": ["Idol4"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 17, 20],
+        [70, 450, 13, 16],
+        [56, 700, 9, 12],
+        [20, 60, 7, 8]
+      ]
+    },
+    {
+      "id": "idol_orbit_damage_m",
+      "name": "X% increased Orbit Damage",
+      "side": "Prefix",
+      "tags": ["Idol2"],
+      "weight": 90,
+      "tiers": [
+        [84, 250, 9, 10],
+        [70, 450, 7, 8],
+        [56, 700, 5, 6],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_orbit_damage_l",
+      "name": "X% increased Orbit Damage",
+      "side": "Prefix",
+      "tags": ["Idol3"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 13, 15],
+        [70, 450, 10, 12],
+        [56, 700, 7, 9],
+        [20, 60, 5, 6]
+      ]
+    },
+    {
+      "id": "idol_orbit_damage_x",
+      "name": "X% increased Orbit Damage",
+      "side": "Prefix",
+      "tags": ["Idol4"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 17, 20],
+        [70, 450, 13, 16],
+        [56, 700, 9, 12],
+        [20, 60, 7, 8]
+      ]
+    },
+    {
+      "id": "idol_bow_area_m",
+      "name": "Bow Skills have X% increased Area of Effect",
+      "side": "Suffix",
+      "tags": ["Idol2"],
+      "weight": 90,
+      "tiers": [
+        [84, 250, 6, 6],
+        [70, 450, 4, 5],
+        [56, 700, 3, 3],
+        [20, 60, 2, 2]
+      ]
+    },
+    {
+      "id": "idol_bow_area_l",
+      "name": "Bow Skills have X% increased Area of Effect",
+      "side": "Suffix",
+      "tags": ["Idol3"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 8, 9],
+        [70, 450, 6, 7],
+        [56, 700, 4, 5],
+        [20, 60, 3, 3]
+      ]
+    },
+    {
+      "id": "idol_bow_area_x",
+      "name": "Bow Skills have X% increased Area of Effect",
+      "side": "Suffix",
+      "tags": ["Idol4"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 10, 12],
+        [70, 450, 8, 9],
+        [56, 700, 5, 6],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_projectile_damage_m",
+      "name": "X% increased Projectile Damage",
+      "side": "Prefix",
+      "tags": ["Idol2"],
+      "weight": 90,
+      "tiers": [
+        [84, 250, 7, 8],
+        [70, 450, 6, 6],
+        [56, 700, 4, 5],
+        [20, 60, 3, 3]
+      ]
+    },
+    {
+      "id": "idol_projectile_damage_l",
+      "name": "X% increased Projectile Damage",
+      "side": "Prefix",
+      "tags": ["Idol3"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 10, 12],
+        [70, 450, 8, 9],
+        [56, 700, 6, 7],
+        [20, 60, 4, 5]
+      ]
+    },
+    {
+      "id": "idol_projectile_damage_x",
+      "name": "X% increased Projectile Damage",
+      "side": "Prefix",
+      "tags": ["Idol4"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 13, 16],
+        [70, 450, 10, 12],
+        [56, 700, 8, 9],
+        [20, 60, 6, 7]
+      ]
+    },
+    {
+      "id": "idol_holy_damage_m",
+      "name": "X% increased Holy Holy Damage",
+      "side": "Prefix",
+      "tags": ["Idol2"],
+      "weight": 90,
+      "tiers": [
+        [84, 250, 9, 10],
+        [70, 450, 7, 8],
+        [56, 700, 5, 6],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_holy_damage_l",
+      "name": "X% increased Holy Holy Damage",
+      "side": "Prefix",
+      "tags": ["Idol3"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 13, 15],
+        [70, 450, 10, 12],
+        [56, 700, 7, 9],
+        [20, 60, 5, 6]
+      ]
+    },
+    {
+      "id": "idol_holy_damage_x",
+      "name": "X% increased Holy Holy Damage",
+      "side": "Prefix",
+      "tags": ["Idol4"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 17, 20],
+        [70, 450, 13, 16],
+        [56, 700, 9, 12],
+        [20, 60, 7, 8]
+      ]
+    },
+    {
+      "id": "idol_poison_damage_m",
+      "name": "X% increased Poison Damage",
+      "side": "Prefix",
+      "tags": ["Idol2"],
+      "weight": 90,
+      "tiers": [
+        [84, 250, 7, 8],
+        [70, 450, 6, 6],
+        [56, 700, 4, 5],
+        [20, 60, 3, 3]
+      ]
+    },
+    {
+      "id": "idol_poison_damage_l",
+      "name": "X% increased Poison Damage",
+      "side": "Prefix",
+      "tags": ["Idol3"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 10, 12],
+        [70, 450, 8, 9],
+        [56, 700, 6, 7],
+        [20, 60, 4, 5]
+      ]
+    },
+    {
+      "id": "idol_poison_damage_x",
+      "name": "X% increased Poison Damage",
+      "side": "Prefix",
+      "tags": ["Idol4"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 13, 16],
+        [70, 450, 10, 12],
+        [56, 700, 8, 9],
+        [20, 60, 6, 7]
+      ]
+    },
+    {
+      "id": "idol_fire_damage_m",
+      "name": "X% increased Fire Damage",
+      "side": "Prefix",
+      "tags": ["Idol2"],
+      "weight": 90,
+      "tiers": [
+        [84, 250, 7, 8],
+        [70, 450, 6, 6],
+        [56, 700, 4, 5],
+        [20, 60, 3, 3]
+      ]
+    },
+    {
+      "id": "idol_fire_damage_l",
+      "name": "X% increased Fire Damage",
+      "side": "Prefix",
+      "tags": ["Idol3"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 10, 12],
+        [70, 450, 8, 9],
+        [56, 700, 6, 7],
+        [20, 60, 4, 5]
+      ]
+    },
+    {
+      "id": "idol_fire_damage_x",
+      "name": "X% increased Fire Damage",
+      "side": "Prefix",
+      "tags": ["Idol4"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 13, 16],
+        [70, 450, 10, 12],
+        [56, 700, 8, 9],
+        [20, 60, 6, 7]
+      ]
+    },
+    {
+      "id": "idol_cold_damage_m",
+      "name": "X% increased Cold Damage",
+      "side": "Prefix",
+      "tags": ["Idol2"],
+      "weight": 90,
+      "tiers": [
+        [84, 250, 7, 8],
+        [70, 450, 6, 6],
+        [56, 700, 4, 5],
+        [20, 60, 3, 3]
+      ]
+    },
+    {
+      "id": "idol_cold_damage_l",
+      "name": "X% increased Cold Damage",
+      "side": "Prefix",
+      "tags": ["Idol3"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 10, 12],
+        [70, 450, 8, 9],
+        [56, 700, 6, 7],
+        [20, 60, 4, 5]
+      ]
+    },
+    {
+      "id": "idol_cold_damage_x",
+      "name": "X% increased Cold Damage",
+      "side": "Prefix",
+      "tags": ["Idol4"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 13, 16],
+        [70, 450, 10, 12],
+        [56, 700, 8, 9],
+        [20, 60, 6, 7]
+      ]
+    },
+    {
+      "id": "idol_lightning_damage_m",
+      "name": "X% increased Lightning Damage",
+      "side": "Prefix",
+      "tags": ["Idol2"],
+      "weight": 90,
+      "tiers": [
+        [84, 250, 7, 8],
+        [70, 450, 6, 6],
+        [56, 700, 4, 5],
+        [20, 60, 3, 3]
+      ]
+    },
+    {
+      "id": "idol_lightning_damage_l",
+      "name": "X% increased Lightning Damage",
+      "side": "Prefix",
+      "tags": ["Idol3"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 10, 12],
+        [70, 450, 8, 9],
+        [56, 700, 6, 7],
+        [20, 60, 4, 5]
+      ]
+    },
+    {
+      "id": "idol_lightning_damage_x",
+      "name": "X% increased Lightning Damage",
+      "side": "Prefix",
+      "tags": ["Idol4"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 13, 16],
+        [70, 450, 10, 12],
+        [56, 700, 8, 9],
+        [20, 60, 6, 7]
+      ]
+    },
+    {
+      "id": "idol_movement_damage_m",
+      "name": "X% more Damage with Movement Skills",
+      "side": "Prefix",
+      "tags": ["Idol2"],
+      "weight": 90,
+      "tiers": [
+        [84, 250, 6, 6],
+        [70, 450, 4, 5],
+        [56, 700, 3, 3],
+        [20, 60, 2, 2]
+      ]
+    },
+    {
+      "id": "idol_movement_damage_l",
+      "name": "X% more Damage with Movement Skills",
+      "side": "Prefix",
+      "tags": ["Idol3"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 8, 9],
+        [70, 450, 6, 7],
+        [56, 700, 4, 5],
+        [20, 60, 3, 3]
+      ]
+    },
+    {
+      "id": "idol_movement_damage_x",
+      "name": "X% more Damage with Movement Skills",
+      "side": "Prefix",
+      "tags": ["Idol4"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 10, 12],
+        [70, 450, 8, 9],
+        [56, 700, 5, 6],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_trap_damage_m",
+      "name": "X% increased Trap Damage",
+      "side": "Prefix",
+      "tags": ["Idol2"],
+      "weight": 90,
+      "tiers": [
+        [84, 250, 9, 10],
+        [70, 450, 7, 8],
+        [56, 700, 5, 6],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_trap_damage_l",
+      "name": "X% increased Trap Damage",
+      "side": "Prefix",
+      "tags": ["Idol3"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 13, 15],
+        [70, 450, 10, 12],
+        [56, 700, 7, 9],
+        [20, 60, 5, 6]
+      ]
+    },
+    {
+      "id": "idol_trap_damage_x",
+      "name": "X% increased Trap Damage",
+      "side": "Prefix",
+      "tags": ["Idol4"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 17, 20],
+        [70, 450, 13, 16],
+        [56, 700, 9, 12],
+        [20, 60, 7, 8]
+      ]
+    },
+    {
+      "id": "idol_shield_damage_m",
+      "name": "X% increased Damage with Shield Skills",
+      "side": "Prefix",
+      "tags": ["Idol2"],
+      "weight": 90,
+      "tiers": [
+        [84, 250, 9, 10],
+        [70, 450, 7, 8],
+        [56, 700, 5, 6],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_shield_damage_l",
+      "name": "X% increased Damage with Shield Skills",
+      "side": "Prefix",
+      "tags": ["Idol3"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 13, 15],
+        [70, 450, 10, 12],
+        [56, 700, 7, 9],
+        [20, 60, 5, 6]
+      ]
+    },
+    {
+      "id": "idol_shield_damage_x",
+      "name": "X% increased Damage with Shield Skills",
+      "side": "Prefix",
+      "tags": ["Idol4"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 17, 20],
+        [70, 450, 13, 16],
+        [56, 700, 9, 12],
+        [20, 60, 7, 8]
+      ]
+    },
+    {
+      "id": "idol_bleed_damage_m",
+      "name": "Your Bleeds deal X% increased damage",
+      "side": "Prefix",
+      "tags": ["Idol2"],
+      "weight": 90,
+      "tiers": [
+        [84, 250, 9, 10],
+        [70, 450, 7, 8],
+        [56, 700, 5, 6],
+        [20, 60, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_bleed_damage_l",
+      "name": "Your Bleeds deal X% increased damage",
+      "side": "Prefix",
+      "tags": ["Idol3"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 13, 15],
+        [70, 450, 10, 12],
+        [56, 700, 7, 9],
+        [20, 60, 5, 6]
+      ]
+    },
+    {
+      "id": "idol_bleed_damage_x",
+      "name": "Your Bleeds deal X% increased damage",
+      "side": "Prefix",
+      "tags": ["Idol4"],
+      "weight": 110,
+      "tiers": [
+        [84, 250, 17, 20],
+        [70, 450, 13, 16],
+        [56, 700, 9, 12],
+        [20, 60, 7, 8]
+      ]
+    },
+    {
+      "id": "idol_mana_leech_l",
+      "name": "X% of Damage Leeched as Mana",
+      "side": "Suffix",
+      "tags": ["Idol3"],
+      "weight": 90,
+      "tiers": [
+        [84, 250, 0.18, 0.22],
+        [70, 450, 0.14, 0.17],
+        [56, 700, 0.1, 0.12],
+        [20, 60, 0.08, 0.09]
+      ]
+    },
+    {
+      "id": "idol_mana_leech_x",
+      "name": "X% of Damage Leeched as Mana",
+      "side": "Suffix",
+      "tags": ["Idol4"],
+      "weight": 90,
+      "tiers": [
+        [84, 250, 0.23, 0.29],
+        [70, 450, 0.18, 0.22],
+        [56, 700, 0.13, 0.16],
+        [20, 60, 0.1, 0.12]
+      ]
+    },
+    {
+      "id": "idol_grand_chain_plus",
+      "name": "Chain Skills chain X additional {n}|plural(one=time,other=times)",
+      "side": "Prefix",
+      "tags": ["IdolGrand"],
+      "weight": 4,
+      "tiers": [[84, 250, 1, 1]]
+    },
+    {
+      "id": "idol_grand_ballista_plus",
+      "name": "+X to maximum Ballistas and Totems (Ballistas and Arrow Totems share one total of 7, each extra past 7 gives them 5% more damage; spell Totems share 11)",
+      "side": "Prefix",
+      "tags": ["IdolGrand"],
+      "weight": 1,
+      "tiers": [[84, 250, 1, 1]]
+    },
+    {
+      "id": "idol_grand_orbit_plus",
+      "name": "+X orbiting {n}|plural(one=projectile,other=projectiles) per cast (Blade Vortex, Orbiting Hammers and the Orbit support)",
+      "side": "Prefix",
+      "tags": ["IdolGrand"],
+      "weight": 4,
+      "tiers": [[84, 250, 1, 1]]
+    },
+    {
+      "id": "idol_grand_skeleton_plus",
+      "name": "+X to maximum Skeleton Warriors (Summon Skeletons and Gravereap; 36 Minions at most)",
+      "side": "Prefix",
+      "tags": ["IdolGrand"],
+      "weight": 4,
+      "tiers": [[84, 250, 1, 1]]
+    },
+    {
+      "id": "idol_grand_slam_spike",
+      "name": "Ground Slam, Earthshatter and Rending Slam spike lines run X {n}|plural(one=step,other=steps) further",
+      "side": "Prefix",
+      "tags": ["IdolGrand"],
+      "weight": 4,
+      "tiers": [[84, 250, 1, 1]]
+    },
+    {
+      "id": "idol_grand_bow_projectile",
+      "name": "Projectile Bow Skills fire X additional {n}|plural(one=Projectile,other=Projectiles)",
+      "side": "Prefix",
+      "tags": ["IdolGrand"],
+      "weight": 4,
+      "tiers": [[84, 250, 1, 1]]
+    },
+    {
+      "id": "idol_grand_channel_ramp",
+      "name": "Channelling Skills build up to X% more Damage over their first second",
+      "side": "Prefix",
+      "tags": ["IdolGrand"],
+      "weight": 60,
+      "tiers": [
+        [70, 250, 4, 5],
+        [56, 450, 3, 4]
+      ]
+    },
+    {
+      "id": "idol_grand_phys_as_fire",
+      "name": "Gain X% of Physical Damage as Extra Fire Damage",
+      "side": "Prefix",
+      "tags": ["IdolGrand"],
+      "weight": 60,
+      "tiers": [
+        [70, 250, 6, 7],
+        [56, 450, 4, 5]
+      ]
+    },
+    {
+      "id": "idol_grand_phys_as_cold",
+      "name": "Gain X% of Physical Damage as Extra Cold Damage",
+      "side": "Prefix",
+      "tags": ["IdolGrand"],
+      "weight": 60,
+      "tiers": [
+        [70, 250, 6, 7],
+        [56, 450, 4, 5]
+      ]
+    },
+    {
+      "id": "idol_grand_phys_as_lightning",
+      "name": "Gain X% of Physical Damage as Extra Lightning Damage",
+      "side": "Prefix",
+      "tags": ["IdolGrand"],
+      "weight": 60,
+      "tiers": [
+        [70, 250, 6, 7],
+        [56, 450, 4, 5]
+      ]
+    },
+    {
+      "id": "idol_grand_elemental_pen",
+      "name": "Damage Penetrates X% Elemental Resistances",
+      "side": "Prefix",
+      "tags": ["IdolGrand"],
+      "weight": 60,
+      "tiers": [
+        [70, 250, 4, 5],
+        [56, 450, 3, 3]
+      ]
+    },
+    {
+      "id": "idol_grand_life_inc",
+      "name": "X% increased maximum Life",
+      "side": "Prefix",
+      "tags": ["IdolGrand"],
+      "weight": 70,
+      "tiers": [
+        [70, 250, 6, 7],
+        [56, 450, 4, 5]
+      ]
+    },
+    {
+      "id": "idol_grand_max_res",
+      "name": "+X% to all maximum Elemental Resistances",
+      "side": "Prefix",
+      "tags": ["IdolGrand"],
+      "weight": 40,
+      "tiers": [[56, 250, 1, 1]]
+    },
+    {
+      "id": "idol_grand_max_poison_res",
+      "name": "+X% to maximum Poison Resistance",
+      "side": "Prefix",
+      "tags": ["IdolGrand"],
+      "weight": 40,
+      "tiers": [[56, 250, 1, 1]]
+    },
+    {
+      "id": "idol_grand_melee_afterimage",
+      "name": "+X {n}|plural(one=Afterimage,other=Afterimages) on Melee Attacks (each repeats the blow at 40% damage, each one past 3 adds 10%)",
+      "side": "Prefix",
+      "tags": ["IdolGrand"],
+      "weight": 4,
+      "tiers": [[84, 250, 1, 1]]
+    },
+    {
+      "id": "idol_grand_skeleton_wizard_plus",
+      "name": "+X to maximum Skeletal Mages (Summon Skeletal Mage and Marrow Lance; 36 Minions at most)",
+      "side": "Prefix",
+      "tags": ["IdolGrand"],
+      "weight": 4,
+      "tiers": [[84, 250, 1, 1]]
+    },
+    {
+      "id": "idol_grand_eng_totem",
+      "name": "X% increased Totem Damage",
+      "side": "Prefix",
+      "tags": ["IdolGrand"],
+      "weight": 30,
+      "tiers": [
+        [84, 250, 28, 36],
+        [70, 450, 20, 26]
+      ]
+    },
+    {
+      "id": "idol_grand_eng_afterimage",
+      "name": "Afterimages deal X% increased Damage",
+      "side": "Prefix",
+      "tags": ["IdolGrand"],
+      "weight": 30,
+      "tiers": [
+        [84, 250, 8, 10],
+        [70, 450, 5, 7]
+      ]
+    },
+    {
+      "id": "idol_grand_eng_orbit",
+      "name": "Orbiting blades and hammers turn X% faster",
+      "side": "Prefix",
+      "tags": ["IdolGrand"],
+      "weight": 30,
+      "tiers": [
+        [84, 250, 8, 10],
+        [70, 450, 5, 7]
+      ]
+    },
+    {
+      "id": "idol_grand_eng_trap",
+      "name": "Traps re-arm X% faster",
+      "side": "Prefix",
+      "tags": ["IdolGrand"],
+      "weight": 30,
+      "tiers": [
+        [84, 250, 12, 16],
+        [70, 450, 8, 10]
+      ]
+    },
+    {
+      "id": "idol_grand_eng_minion",
+      "name": "Minions have X% increased Attack and Movement Speed",
+      "side": "Prefix",
+      "tags": ["IdolGrand"],
+      "weight": 30,
+      "tiers": [
+        [84, 250, 8, 10],
+        [70, 450, 6, 7]
+      ]
+    },
+    {
+      "id": "idol_grand_eng_brand",
+      "name": "X% increased Damage with Sparks",
+      "side": "Prefix",
+      "tags": ["IdolGrand"],
+      "weight": 30,
+      "tiers": [
+        [84, 250, 28, 36],
+        [70, 450, 20, 26]
+      ]
+    },
+    {
+      "id": "idol_grand_eng_slam",
+      "name": "Slam Skills have X% increased Area of Effect",
+      "side": "Prefix",
+      "tags": ["IdolGrand"],
+      "weight": 30,
+      "tiers": [
+        [84, 250, 15, 18],
+        [70, 450, 11, 13]
+      ]
+    },
+    {
+      "id": "idol_grand_trap_plus",
+      "name": "+X to maximum Traps for each Trap skill (at most 10 each)",
+      "side": "Prefix",
+      "tags": ["IdolGrand"],
+      "weight": 4,
+      "tiers": [[84, 250, 1, 1]]
+    },
+    {
+      "id": "idol_grand_spark_plus",
+      "name": "+X to maximum Sparks (at most 27 Sparks)",
+      "side": "Prefix",
+      "tags": ["IdolGrand"],
+      "weight": 4,
+      "tiers": [[84, 250, 1, 1]]
+    },
+    {
+      "id": "idol_entropy_multi_s",
+      "name": "+X% Entropy Multiplier",
+      "side": "Suffix",
+      "tags": ["Idol1"],
+      "weight": 60,
+      "tiers": [
+        [84, 250, 7, 8],
+        [70, 450, 5, 6],
+        [56, 700, 4, 4]
+      ]
+    },
+    {
+      "id": "idol_entropy_multi_m",
+      "name": "+X% Entropy Multiplier",
+      "side": "Suffix",
+      "tags": ["Idol2"],
+      "weight": 60,
+      "tiers": [
+        [84, 250, 12, 14],
+        [70, 450, 9, 11],
+        [56, 700, 6, 8]
+      ]
+    },
+    {
+      "id": "idol_entropy_sooner_l",
+      "name": "Entropy implodes X seconds sooner",
+      "side": "Suffix",
+      "tags": ["Idol3"],
+      "weight": 50,
+      "tiers": [
+        [84, 250, 0.2, 0.25],
+        [70, 450, 0.1, 0.2]
+      ]
+    },
+    {
+      "id": "idol_chaospen_x",
+      "name": "Implosions ignore X% Chaos Resistance",
+      "side": "Suffix",
+      "tags": ["Idol4", "IdolGrand"],
+      "weight": 20,
+      "tiers": [[84, 250, 2, 4]]
+    }
+  ]
+}
