@@ -151,6 +151,40 @@ def pos(v):
 RARITY_HEADER = re.compile(r"^(normal|magic|rare|unique)(?: |$)")
 
 
+def nearby_spelling(observed, expected):
+    """Allow one OCR insertion, deletion or substitution in a substantial label."""
+    a = observed.replace(" ", "")
+    b = expected.replace(" ", "")
+    if min(len(a), len(b)) < 7 or abs(len(a) - len(b)) > 1:
+        return False
+    if len(a) > len(b):
+        a, b = b, a
+    for i, char in enumerate(a):
+        if char != b[i]:
+            return a[i + (len(a) == len(b)) :] == b[i + 1 :]
+    return True
+
+
+def title_confirmed_base(above, y, header, titles, base_names):
+    # Require an exact item title before tolerating a damaged base label.
+    text = ""
+    for h, part in reversed(above):
+        if y - h > 64 or RARITY_HEADER.match(part):
+            break
+        text = (part + " " + text).strip()
+        if text in titles:
+            ids = {base for base, _ in titles[text]}
+            observed = re.split(r"\btier\s+\d+", header, 1)[0].strip()
+            matches = {
+                base
+                for name, base in base_names
+                if base in ids and nearby_spelling(observed, name)
+            }
+            return matches.pop() if len(matches) == 1 else None
+        y = h
+    return None
+
+
 def equipment_candidates(lines, cursor, titles, base_names):
     """Anchor identity and variant to the rarity line in the hovered tooltip."""
     found = []
@@ -202,6 +236,14 @@ def equipment_candidates(lines, cursor, titles, base_names):
             ]
             if len(matches) == 1:
                 fits = matches
+        corrected_base = False
+        if not fits and rarity == "Unique":
+            candidate = title_confirmed_base(
+                above, y, match.string[match.end() :], titles, base_names
+            )
+            if candidate:
+                fits = [(0, candidate)]
+                corrected_base = True
         if not fits:
             continue
         base = max(fits)[1]
@@ -218,7 +260,7 @@ def equipment_candidates(lines, cursor, titles, base_names):
                 break
             title = (text + " " + title).strip()
             if title in titles:
-                matches = titles[title]
+                matches = [entry for entry in titles[title] if entry[0] == base]
                 break
             if clipped and len(title) >= 6:
                 # A covered left edge can remove the initial letter of both rows.
@@ -229,9 +271,10 @@ def equipment_candidates(lines, cursor, titles, base_names):
                 )
             folded = title.replace("l", "i")
             for candidate, variants in titles.items():
-                if candidate.replace("l", "i") == folded and any(
-                    b == base for b, _ in variants
-                ):
+                if (
+                    candidate.replace("l", "i") == folded
+                    or (not corrected_base and nearby_spelling(title, candidate))
+                ) and any(b == base for b, _ in variants):
                     alternatives.add(candidate)
             previous = h
         if not matches and len(alternatives) == 1:

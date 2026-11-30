@@ -129,5 +129,42 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(result.args, ("unreadable",))
 
 
+class UniqueOcrReplay(unittest.TestCase):
+    def test_ambiguous_names_and_two_damaged_fields_are_rejected(self):
+        titles = {"winter crown": [("helm", "a")], "winter crowl": [("helm", "b")]}
+        for name, base in (
+            ("Winter Crowx", "Steel Helmet"),
+            ("Winter Crowx", "Steeel Helmet"),
+        ):
+            lines = [
+                dict(text=name, x=20, y=20),
+                dict(text="Unique " + base, x=20, y=48),
+            ]
+            self.assertFalse(
+                service.p.equipment_candidates(
+                    lines, (25, 25), titles, [("steel helmet", "helm")]
+                )
+            )
+
+    def test_title_and_base_recovery(self):
+        from PIL import Image
+        from pathlib import Path
+        from unittest.mock import patch
+        import service
+
+        for filename, uid in (
+            ("stormglass.png", "stormglass_circlet_primal"),
+            ("dawnward.png", "dawnward_bulwark"),
+        ):
+            fixture = Path(__file__).parent / "fixtures" / filename
+            with (
+                self.subTest(filename=filename),
+                Image.open(fixture) as img,
+                patch.object(service, "emit") as emitted,
+            ):
+                service.scan(fixture, img, (45, 65))
+                self.assertEqual(emitted.call_args.kwargs["uid"], uid)
+
+
 if __name__ == "__main__":
     unittest.main()
