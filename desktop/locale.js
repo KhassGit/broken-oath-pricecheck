@@ -6,6 +6,7 @@ window.addEventListener('storage',e=>{if(e.key==='ui-language'&&languages[e.newV
 watch(locale,id=>{localStorage.setItem('ui-language',id);document.documentElement.lang=id;window.oath.control('lang-'+id)},{immediate:true})
 const messages={}
 for(const line of `
+Гайды по крафту|Craft guides|制作指南|제작 가이드
 Поиск предметов|Item search|物品搜索|아이템 검색
 Группа модов|Stat group|词缀组|옵션 그룹
 Условие|Condition|条件|조건

@@ -1,0 +1,17 @@
+# Idol crafting
+Open **Market → Craft guides** and choose what you want to change. The guides work offline. Open **Settler Wagon → Cube** in the game and check the recipe preview before transmuting.
+
+![Craft guides in the Market window](craft-guides.png)
+
+| Goal | Recipe | Inputs and outcome |
+| --- | --- | --- |
+| Start over | Restring | Magic idol + any jewel. Replaces all mods. |
+| Keep one good line | Family Infusing | One-line magic idol + two Rough jewels of one compatible family. Adds a family mod. |
+| Upgrade rarity | Awakening | Magic idol + two Cut or better jewels. Keeps existing idol lines and adds new ones. |
+| Improve rolls | Idol Tempering | Magic or rare idol + one T3 or T4 rune. All tiers and values reroll and may drop. |
+| Add a donor line | Idol Binding | Insert the keeper first, then a same-size donor. Both must be magic or rare. Transfers the best compatible line with its roll and tier, excluding +1. Consumes the donor and charges per resulting line. |
+| Fill space | Idol Filling | Rare idol with room + one T3 or T4 rune + two Cut or better jewels + four Core Embers from the Forge. Adds one random line and keeps existing mods. |
+
+![Family Infusing showing an incompatible family on a Pebble Idol](../desktop/public/cube-infusing.png)
+
+Recipe source: the game's shipped BrokenOath/Data/Items/cube_recipes.json, including the R85 idol exception for Awakening. The Cube screenshot is from Broken Oath gameplay.

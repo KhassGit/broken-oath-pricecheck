@@ -15,6 +15,7 @@ Check an item's price, search active SC Trade listings and explore ladder builds
 | Guide | What you can do |
 | --- | --- |
 | [Price check and item search](docs/item-search.md) | Compare offers, filter by base, tier or open affixes, and save a search. |
+| [Idol crafting](docs/idol-crafting.md) | Reroll an idol, keep a valuable line, upgrade rarity or transfer a donor mod. |
 | [Market and currencies](docs/market.md) | Find uniques by modifier, inspect listings and compare currency prices and trends. |
 | [Ladder and build valuations](docs/ladder.md) | Find builds by skill or gear, sort by Sim DPS and compare equipment with priced listings. |
 
