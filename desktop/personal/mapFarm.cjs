@@ -84,4 +84,4 @@ function recordMap(farm, line, time) {
 function newMap() {
   return { coins: {}, minutes: {}, duration: 0 };
 }
-module.exports = { recordMap, newMap };
+module.exports = { recordMap, newMap, credit };

@@ -63,6 +63,12 @@ async function ingest(file, state) {
     const end = buffer.subarray(0, bytesRead).lastIndexOf(10) + 1;
     if (!end) return false;
     const lines = buffer.toString('utf8', 0, end).split('\n');
+    for (const line of lines) {
+      const stash = /SaveWrite\d+: ([a-z0-9_]+\/BO_Stash_[a-z0-9_-]+) \d+ bytes written/i.exec(
+        line,
+      );
+      if (stash) session.stashFile = stash[1];
+    }
     const first = lines.find((line) => logTime(line) !== null);
     const last = lines.findLast((line) => logTime(line) !== null);
     if (first) session.start = Math.min(session.start ?? Infinity, logTime(first));

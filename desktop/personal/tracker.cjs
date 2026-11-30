@@ -2,6 +2,8 @@ const { app, BrowserWindow, ipcMain, screen } = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { ingest } = require('./log.cjs');
+const { checkSavedWallet } = require('./savedWallet.cjs');
+const { credit } = require('./mapFarm.cjs');
 const defaults = {
   enabled: false,
   scale: 1,
@@ -284,6 +286,13 @@ async function startTracker(area, preview = false, market = () => null) {
           }
         }
       }
+      const active = state.sessions[state.current];
+      if (
+        active?.stashFile &&
+        active.offset >= (await fs.stat(path.join(dir, 'BrokenOath.log'))).size - 1
+      )
+        changed =
+          (await checkSavedWallet(path.join(dir, '../SaveGames'), active, credit)) || changed;
       status = files.length ? 'Reading local game logs' : 'Waiting for game log';
       catchup = changed;
     } catch (e) {

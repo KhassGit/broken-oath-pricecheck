@@ -131,3 +131,54 @@ test('named map pickups appear only on collection and leave currency income inta
   assert.equal(f.lastItem.shard, true);
   assert.deepEqual(f.coins, {});
 });
+
+test('saved wallet confirms the 25 to 26 silver pickup once before the pouch log arrives', async () => {
+  const { checkSavedWallet } = await import('../personal/savedWallet.cjs');
+  const dir = await mkdtemp(path.join(tmpdir(), 'oath-wallet-'));
+  const word = (v) => {
+    const b = Buffer.alloc(4);
+    b.writeInt32LE(v);
+    return b;
+  };
+  const name = (s) => Buffer.concat([word(s.length + 1), Buffer.from(s + '\0')]);
+  const file = path.join(dir, 'stash.sav');
+  async function saveSilver(n) {
+    const payload = Buffer.concat([word(0), word(1), name('gloomsilver'), word(n)]);
+    await writeFile(
+      file,
+      Buffer.concat([
+        name('WalletMats'),
+        name('MapProperty'),
+        word(2),
+        name('NameProperty'),
+        word(0),
+        name('IntProperty'),
+        word(0),
+        word(payload.length),
+        Buffer.alloc(1),
+        payload,
+      ]),
+    );
+    const { utimes } = await import('node:fs/promises');
+    await utimes(file, n, n);
+  }
+  try {
+    const farm = mapFarm.newMap(),
+      s = { stashFile: 'stash', farm, offset: 1, mapOffset: 1, end: 100 };
+    const run = (text) => mapFarm.recordMap(farm, text, () => 100);
+    run('TelLevel72: zone_enter L_Zone_Rift');
+    farm.coins.gloomsilver = { gain: 25, spent: 0 };
+    await saveSilver(72);
+    await checkSavedWallet(dir, s, mapFarm.credit);
+    run('COOP: my drop 8 gloomsilver:1 from the host');
+    await saveSilver(73);
+    await checkSavedWallet(dir, s, mapFarm.credit);
+    assert.equal(farm.coins.gloomsilver.gain, 26);
+    run('Pouch79: gloomsilver 72 -> 73 (+1)');
+    await saveSilver(99);
+    await checkSavedWallet(dir, s, mapFarm.credit);
+    assert.equal(farm.coins.gloomsilver.gain, 26);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
