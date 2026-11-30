@@ -12,6 +12,7 @@ import collections
 import ctypes
 from ctypes import wintypes
 from PIL import ImageGrab
+import hud_drag
 import pricecheck as p
 from currency_quotes import exchange_rates, silver_price
 from comparison_cards import hovered_item_lines
@@ -582,6 +583,7 @@ def main():
     ctypes.windll.shcore.SetProcessDpiAwareness(2)
     threading.Thread(target=p.hotkeys, args=(queue_in, stop), daemon=True).start()
     threading.Thread(target=read_commands, daemon=True).start()
+    threading.Thread(target=hud_drag.watch, args=(emit,), daemon=True).start()
     load_catalog()
     if len(sys.argv) == 3 and sys.argv[1] == "--tooltip-file":
         from PIL import Image
@@ -596,7 +598,16 @@ def main():
         try:
             foreground = p.foreground_game()
             if foreground != previous_foreground:
-                emit("game-foreground", active=foreground)
+                rect = wintypes.RECT()
+                point = None
+                if foreground and p.user.GetWindowRect(
+                    p.user.GetForegroundWindow(), ctypes.byref(rect)
+                ):
+                    point = {
+                        "x": (rect.left + rect.right) // 2,
+                        "y": (rect.top + rect.bottom) // 2,
+                    }
+                emit("game-foreground", active=foreground, point=point)
                 previous_foreground = foreground
             if not refreshing and (
                 not last_check or time.monotonic() - last_check > 310
@@ -613,6 +624,8 @@ def main():
             if k == "command" and v.get("type") == "capture-key":
                 p.capture_binding = v.get("key", "")
                 p.capture_overlay = v.get("overlay", 0)
+            if k == "command" and v.get("type") == "hud-window":
+                hud_drag.window = int(v.get("id", 0))
             if k == "capture" and pending_capture is None:
                 pending_capture = time.monotonic_ns() // 1000
                 emit("prepare-capture", id=pending_capture)

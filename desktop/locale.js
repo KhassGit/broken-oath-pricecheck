@@ -97,6 +97,14 @@ for (const line of `
 Текст не прочитан|Unreadable text|无法读取文字|텍스트 판독 실패
 Стоимость снаряжения|Gear value|装备估值|장비 추정가
 Оценено предметов|Items priced|已估价物品|가격 확인 장비
+Источники и механики|Drops & mechanics|掉落与机制|드롭 및 콘텐츠
+Дроп боссов|Boss drops|首领掉落|보스 드롭
+Ядро|The Core|核心|코어
+Древние катакомбы|Ancient Catacombs|远古地下墓穴|고대 지하 묘지
+Миры гномов|Gnome Realms|侏儒国度|노움 왕국
+Пустыня тундры|Tundra Desert|苔原沙漠|툰드라 사막
+Источник выпадения|Drop source|掉落来源|드롭 출처
+Босс или зона|Boss or zone|首领或区域|보스 또는 지역
 Общий пул выпадения|Global drop pool|全局掉落池|공통 드롭 풀
 к весу в этой зоне|drop weight in this zone|该区域掉落权重|이 지역 드롭 가중치
 Нужны две медианы за выбранный период|Requires two median observations in the selected period|所选期间需要两次价格中位数|선택한 기간에 가격 중앙값이 두 개 필요합니다

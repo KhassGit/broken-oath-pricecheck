@@ -13,77 +13,90 @@
     "weight": 80,
     "flags": [],
     "sources": ["The Crystal Matriarch"],
+    "bossDrop": true,
     "pool": "World"
   },
   "ashen_crown": {
     "weight": 70,
     "flags": [],
     "sources": ["The Void Archon"],
+    "bossDrop": true,
     "pool": "World"
   },
   "mountainheart": {
     "weight": 60,
     "flags": [],
     "sources": ["The Demon Warlord"],
+    "bossDrop": true,
     "pool": "World"
   },
   "oathbreaker": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["The Hollow Knight"]
+    "sources": ["The Hollow Knight"],
+    "bossDrop": true
   },
   "hearthfire": {
     "weight": 100,
     "flags": [],
     "sources": ["Elysia", "The Oathsmith"],
+    "bossDrop": true,
     "pool": "World"
   },
   "glacier_heart": {
     "weight": 80,
     "flags": [],
     "sources": ["The Mountain King"],
+    "bossDrop": true,
     "pool": "World"
   },
   "thornhide": {
     "weight": 100,
     "flags": [],
     "sources": ["The Mire Colossus", "The Vampire Lord"],
+    "bossDrop": true,
     "pool": "World"
   },
   "pilgrims_stride": {
     "weight": 120,
     "flags": [],
     "sources": ["The Heartwood Ancient"],
+    "bossDrop": true,
     "pool": "World"
   },
   "vowkeeper_band": {
     "weight": 110,
     "flags": [],
     "sources": ["The Ossuary King"],
+    "bossDrop": true,
     "pool": "World"
   },
   "eye_of_the_tempest": {
     "weight": 40,
     "flags": [],
     "sources": ["The Void Archon"],
+    "bossDrop": true,
     "pool": "World"
   },
   "mouth_of_the_mire": {
     "weight": 40,
     "flags": [],
     "sources": ["The Shellback Tyrant"],
+    "bossDrop": true,
     "pool": "World"
   },
   "glass_soul": {
     "weight": 50,
     "flags": [],
     "sources": ["The Crystal Matriarch"],
+    "bossDrop": true,
     "pool": "World"
   },
   "warlords_girdle": {
     "weight": 90,
     "flags": [],
     "sources": ["The Brass Colossus"],
+    "bossDrop": true,
     "pool": "World"
   },
   "chainbreaker": {
@@ -95,23 +108,27 @@
     "weight": 80,
     "flags": [],
     "sources": ["The Sand Matriarch", "The Bone Sovereign"],
+    "bossDrop": true,
     "pool": "World"
   },
   "the_first_vow": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Jarl Hrafn"]
+    "sources": ["Jarl Hrafn"],
+    "bossDrop": true
   },
   "squires_promise": {
     "weight": 100,
     "flags": [],
     "sources": ["The Heartwood Ancient"],
+    "bossDrop": true,
     "pool": "World"
   },
   "crook_of_the_vale": {
     "weight": 100,
     "flags": [],
     "sources": ["The Demon Warlord"],
+    "bossDrop": true,
     "pool": "World"
   },
   "wintercall_orb": {
@@ -127,40 +144,47 @@
   "crown_of_the_bone_king": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["The Bone Sovereign"]
+    "sources": ["The Bone Sovereign"],
+    "bossDrop": true
   },
   "soulreaper": {
     "weight": 70,
     "flags": [],
     "sources": ["The Ossuary King"],
+    "bossDrop": true,
     "pool": "World"
   },
   "hand_of_dawn": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["The Demon Warlord"]
+    "sources": ["The Demon Warlord"],
+    "bossDrop": true
   },
   "aegis_of_the_oath": {
     "weight": 70,
     "flags": [],
     "sources": ["The Hollow Knight"],
+    "bossDrop": true,
     "pool": "World"
   },
   "the_pilgrims_pyre": {
     "weight": 40,
     "flags": [],
     "sources": ["The Cyclops Tyrant"],
+    "bossDrop": true,
     "pool": "World"
   },
   "stormstring": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["The Alpha"]
+    "sources": ["The Alpha"],
+    "bossDrop": true
   },
   "engineers_lodestone": {
     "weight": 2,
     "flags": [],
     "sources": ["The Hydra"],
+    "bossDrop": true,
     "pool": "World"
   },
   "twin_fangs_of_the_ronin": {
@@ -177,36 +201,42 @@
     "weight": 70,
     "flags": [],
     "sources": ["Jarl Hrafn"],
+    "bossDrop": true,
     "pool": "World"
   },
   "cyclones_eye": {
     "weight": 70,
     "flags": [],
     "sources": ["Jarl Hrafn"],
+    "bossDrop": true,
     "pool": "World"
   },
   "deephall_bulwark": {
     "weight": 70,
     "flags": [],
     "sources": ["The Hollow Knight", "The Shellback Tyrant"],
+    "bossDrop": true,
     "pool": "World"
   },
   "brokkr_fang": {
     "weight": 60,
     "flags": [],
     "sources": ["Elysia's Ashen Wyrm", "Elysia", "The Oathsmith"],
+    "bossDrop": true,
     "pool": "World"
   },
   "sindri_edge": {
     "weight": 60,
     "flags": [],
     "sources": ["The Hellguard Captain", "The Oathsmith"],
+    "bossDrop": true,
     "pool": "World"
   },
   "stonefist_wraps": {
     "weight": 70,
     "flags": [],
     "sources": ["The Antlered Hunger"],
+    "bossDrop": true,
     "pool": "World"
   },
   "stormfrost_band": {
@@ -229,24 +259,28 @@
     "weight": 100,
     "flags": [],
     "sources": ["The Steel Guardian"],
+    "bossDrop": true,
     "pool": "World"
   },
   "thousand_petal_blade": {
     "weight": 100,
     "flags": [],
     "sources": ["Anubis, the Weigher of Hearts"],
+    "bossDrop": true,
     "pool": "World"
   },
   "webspinner_gloves": {
     "weight": 100,
     "flags": [],
     "sources": ["The Weaver Queen"],
+    "bossDrop": true,
     "pool": "World"
   },
   "aftershock_greaves": {
     "weight": 90,
     "flags": [],
     "sources": ["The Crystal Crasher"],
+    "bossDrop": true,
     "pool": "World"
   },
   "wand_of_the_ash_march": {
@@ -263,6 +297,7 @@
     "weight": 90,
     "flags": [],
     "sources": ["The Crystal Crasher"],
+    "bossDrop": true,
     "pool": "World"
   },
   "siphoning_lattice": {
@@ -290,49 +325,57 @@
     "weight": 4,
     "flags": [],
     "sources": ["Anubis, the Weigher of Hearts"],
+    "bossDrop": true,
     "pool": "World"
   },
   "thunderwake_maul": {
     "weight": 40,
     "flags": [],
     "sources": ["The Zul Descendant"],
+    "bossDrop": true,
     "pool": "World"
   },
   "overload_coil": {
     "weight": 35,
     "flags": [],
     "sources": ["The Steel Guardian"],
+    "bossDrop": true,
     "pool": "World"
   },
   "starcallers_staff": {
     "weight": 35,
     "flags": [],
     "sources": ["The Mire Colossus", "The Sand Matriarch"],
+    "bossDrop": true,
     "pool": "World"
   },
   "the_oath_unbroken": {
     "weight": 6,
     "flags": ["Primal"],
     "sources": ["Jarl Hrafn, the Last Oathkeeper \u00b7 RL 170+", "The Core", "Riven Lord"],
+    "bossDrop": true,
     "pool": "Primal"
   },
   "signet_of_the_lost_order_chain_reaction": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "signet_of_the_lost_order_iron_resolve": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "signet_of_the_lost_order_blood_magic": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "signet_of_the_lost_order_elemental_overload": {
     "weight": 0,
@@ -344,13 +387,15 @@
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "signet_of_the_lost_order_hollow_covenant": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "shroud_of_the_restless_gale": {
     "weight": 10,
@@ -361,6 +406,7 @@
       "The Blood Regent of Kabar \u00b7 RL 170+",
       "The Core"
     ],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "emberstride_treads": {
@@ -372,24 +418,28 @@
       "The Blood Regent of Kabar \u00b7 RL 170+",
       "The Core"
     ],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "diadem_of_the_storm_choir": {
     "weight": 4,
     "flags": ["Signature"],
     "sources": ["The Void Archon, Eater of Oaths \u00b7 RL 170+", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "hollowhorn": {
     "weight": 4,
     "flags": ["Signature"],
     "sources": ["The Bone Sovereign", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "frostbloom_signet": {
     "weight": 8,
     "flags": ["Signature"],
     "sources": ["The Deep Hall Warden", "The Blood Regent of Kabar \u00b7 RL 170+", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "thundercoil_gauntlets": {
@@ -412,36 +462,42 @@
     "weight": 4,
     "flags": ["Signature"],
     "sources": ["The Deep Hall Warden", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "tidebreaker_maul": {
     "weight": 4,
     "flags": ["Signature"],
     "sources": ["The Shellback Tyrant", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "wyrmblade_of_the_black_oath": {
     "weight": 4,
     "flags": ["Signature"],
     "sources": ["Elysia's Ashen Wyrm", "The Blood Regent of Kabar \u00b7 RL 170+", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "ring_of_echoing_oaths": {
     "weight": 4,
     "flags": ["Signature"],
     "sources": ["The Void Archon, Eater of Oaths \u00b7 RL 170+", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "gravecleaver": {
     "weight": 4,
     "flags": ["Signature"],
     "sources": ["The Ash Tyrant of Massad \u00b7 RL 170+", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "dawnforge_maul": {
     "weight": 10,
     "flags": ["Signature"],
     "sources": ["The Deep Hall Warden", "The Steel Guardian", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "stormfang": {
@@ -460,12 +516,14 @@
     "weight": 10,
     "flags": ["Signature"],
     "sources": ["The Hellguard Captain", "The Antlered Hunger", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "gravesong": {
     "weight": 25,
     "flags": ["Signature"],
     "sources": ["The Void Archon", "Jarl Hrafn", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "orrery_of_the_long_night": {
@@ -482,6 +540,7 @@
     "weight": 40,
     "flags": [],
     "sources": ["The Rock Titan", "The Centaur Chieftain"],
+    "bossDrop": true,
     "pool": "World"
   },
   "the_unfallen_ancestor": {
@@ -494,6 +553,7 @@
     "weight": 2,
     "flags": [],
     "sources": ["The Vampire Lord"],
+    "bossDrop": true,
     "pool": "World"
   },
   "hexbinders_censer": {
@@ -510,6 +570,7 @@
     "weight": 40,
     "flags": [],
     "sources": ["The Alpha"],
+    "bossDrop": true,
     "pool": "World"
   },
   "standard_of_the_last_legion": {
@@ -522,12 +583,14 @@
     "weight": 40,
     "flags": [],
     "sources": ["The Antlered Hunger", "The Drowned Captain"],
+    "bossDrop": true,
     "pool": "World"
   },
   "ossuary_lantern": {
     "weight": 4,
     "flags": [],
     "sources": ["The Drowned Captain"],
+    "bossDrop": true,
     "pool": "World"
   },
   "charnel_bell": {
@@ -546,24 +609,28 @@
     "weight": 30,
     "flags": [],
     "sources": ["The Mountain King", "The Ossuary King"],
+    "bossDrop": true,
     "pool": "World"
   },
   "halo_of_the_restless_saint": {
     "weight": 4,
     "flags": [],
     "sources": ["The Crystal Crasher"],
+    "bossDrop": true,
     "pool": "World"
   },
   "the_last_volley": {
     "weight": 12,
     "flags": [],
     "sources": ["The Crystal Matriarch", "The Centaur Chieftain"],
+    "bossDrop": true,
     "pool": "World"
   },
   "rimecrown_staff": {
     "weight": 6,
     "flags": [],
     "sources": ["The Mountain King", "The Brass Colossus"],
+    "bossDrop": true,
     "pool": "World"
   },
   "the_blackbile_censer": {
@@ -575,42 +642,49 @@
     "weight": 6,
     "flags": [],
     "sources": ["The Cyclops Tyrant", "The Blood Regent of Kabar \u00b7 RL 170+"],
+    "bossDrop": true,
     "pool": "World"
   },
   "the_wolfs_due": {
     "weight": 12,
     "flags": [],
     "sources": ["The Alpha"],
+    "bossDrop": true,
     "pool": "World"
   },
   "kingbreaker": {
     "weight": 6,
     "flags": [],
     "sources": ["The Rock Titan", "The Ash Tyrant of Massad \u00b7 RL 170+"],
+    "bossDrop": true,
     "pool": "World"
   },
   "the_snarewrights_belt": {
     "weight": 15,
     "flags": [],
     "sources": ["The Brass Colossus"],
+    "bossDrop": true,
     "pool": "World"
   },
   "the_gate_that_answers": {
     "weight": 12,
     "flags": [],
     "sources": ["The Hellguard Captain"],
+    "bossDrop": true,
     "pool": "World"
   },
   "the_reckoners_wraps": {
     "weight": 6,
     "flags": [],
     "sources": ["The Zul Descendant"],
+    "bossDrop": true,
     "pool": "World"
   },
   "reliquary_of_the_second_dawn": {
     "weight": 4,
     "flags": ["Signature"],
     "sources": ["The Sand Matriarch", "Jarl Hrafn, the Last Oathkeeper \u00b7 RL 170+", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "the_blackbile_seal": {
@@ -622,12 +696,14 @@
     "weight": 10,
     "flags": ["Signature"],
     "sources": ["The Alpha", "The Blood Regent of Kabar \u00b7 RL 170+", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "girdle_of_the_turning_earth": {
     "weight": 4,
     "flags": ["Signature"],
     "sources": ["The Zul Descendant", "The Ash Tyrant of Massad \u00b7 RL 170+", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "heart_of_the_white_silence": {
@@ -638,54 +714,63 @@
       "The Void Archon, Eater of Oaths \u00b7 RL 170+",
       "The Core"
     ],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "the_sextons_last_candle": {
     "weight": 4,
     "flags": ["Signature"],
     "sources": ["The Void Archon, Eater of Oaths \u00b7 RL 170+", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "crown_of_the_seventh_verdict": {
     "weight": 4,
     "flags": ["Signature"],
     "sources": ["The Ash Tyrant of Massad \u00b7 RL 170+", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "quiver_of_the_ninth_storm": {
     "weight": 4,
     "flags": ["Signature"],
     "sources": ["Jarl Hrafn, the Last Oathkeeper \u00b7 RL 170+", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "breastplate_of_the_long_verdict": {
     "weight": 4,
     "flags": ["Signature"],
     "sources": ["The Ash Tyrant of Massad \u00b7 RL 170+", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "the_last_cut": {
     "weight": 0,
     "flags": ["Signature"],
     "sources": ["The Alpha", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "the_siege_wrights_vow": {
     "weight": 4,
     "flags": ["Signature"],
     "sources": ["Jarl Hrafn, the Last Oathkeeper \u00b7 RL 170+", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "the_ossuary_chorus": {
     "weight": 4,
     "flags": ["Signature"],
     "sources": ["The Void Archon, Eater of Oaths \u00b7 RL 170+", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "the_widows_patience": {
     "weight": 12,
     "flags": ["Signature"],
     "sources": ["The Void Archon, Eater of Oaths \u00b7 RL 170+", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "community_sleepy_cats_coil": {
@@ -717,6 +802,7 @@
     "weight": 6,
     "flags": ["Signature"],
     "sources": ["Jarl Hrafn, the Last Oathkeeper \u00b7 RL 170+", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "dawnwardens_verdict": {
@@ -753,7 +839,8 @@
   "idol_heartstone": {
     "weight": 0,
     "flags": [],
-    "sources": ["Anubis, the Weigher of Hearts", "The Core \u00b7 jackpot"]
+    "sources": ["Anubis, the Weigher of Hearts", "The Core \u00b7 jackpot"],
+    "bossDrop": true
   },
   "idol_siege_tally": {
     "weight": 0,
@@ -858,12 +945,14 @@
   "deep_forged_band": {
     "weight": 0,
     "flags": [],
-    "sources": ["Core Lord", "Sigil of the Forge Below \u00b7 Guardian"]
+    "sources": ["Core Lord", "Sigil of the Forge Below \u00b7 Guardian"],
+    "bossDrop": true
   },
   "deep_forged_torc": {
     "weight": 0,
     "flags": [],
-    "sources": ["Core Lord", "Sigil of the Forge Below \u00b7 Guardian"]
+    "sources": ["Core Lord", "Sigil of the Forge Below \u00b7 Guardian"],
+    "bossDrop": true
   },
   "deepwarden_lantern": {
     "weight": 0,
@@ -943,22 +1032,26 @@
   "pinnacle_void_crown": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["The Void Archon, Eater of Oaths \u00b7 RL 170+"]
+    "sources": ["The Void Archon, Eater of Oaths \u00b7 RL 170+"],
+    "bossDrop": true
   },
   "pinnacle_tyrant_brand": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["The Ash Tyrant of Massad \u00b7 RL 170+"]
+    "sources": ["The Ash Tyrant of Massad \u00b7 RL 170+"],
+    "bossDrop": true
   },
   "pinnacle_regent_signet": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["The Blood Regent of Kabar \u00b7 RL 170+"]
+    "sources": ["The Blood Regent of Kabar \u00b7 RL 170+"],
+    "bossDrop": true
   },
   "pinnacle_jarl_oathring": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Jarl Hrafn, the Last Oathkeeper \u00b7 RL 170+"]
+    "sources": ["Jarl Hrafn, the Last Oathkeeper \u00b7 RL 170+"],
+    "bossDrop": true
   },
   "tundra_hoarfrost_signet": {
     "weight": 0,
@@ -979,6 +1072,7 @@
     "weight": 25,
     "flags": ["Signature"],
     "sources": ["The Bone Sovereign", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "the_red_harvest": {
@@ -991,18 +1085,21 @@
     "weight": 25,
     "flags": ["Signature"],
     "sources": ["Anubis, the Weigher of Hearts", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "facebreaker": {
     "weight": 25,
     "flags": ["Signature"],
     "sources": ["The Cyclops Tyrant", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "dreadcrown": {
     "weight": 25,
     "flags": ["Signature"],
     "sources": ["The Vampire Lord", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "the_unyielding_vow": {
@@ -1059,12 +1156,14 @@
     "weight": 4,
     "flags": ["Signature"],
     "sources": ["The Centaur Chieftain", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "the_long_storm": {
     "weight": 25,
     "flags": ["Signature"],
     "sources": ["The Hydra", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "community_wild_trogs_thunderchord": {
@@ -1076,54 +1175,63 @@
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "gravesong_primal": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "gravecleaver_primal": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "tidebreaker_maul_primal": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "stormfang_primal": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "rimecrown_staff_primal": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "cinderwick_primal": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "veilmothers_vestment": {
     "weight": 20,
     "flags": ["Signature"],
     "sources": ["The Weaver Queen", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "soulsip_wraps": {
     "weight": 20,
     "flags": ["Signature"],
     "sources": ["The Weaver Queen", "The Core"],
+    "bossDrop": true,
     "pool": "Signature"
   },
   "weeping_talons": {
@@ -1300,6 +1408,7 @@
     "weight": 20,
     "flags": [],
     "sources": ["The Drowned Captain"],
+    "bossDrop": true,
     "pool": "World"
   },
   "templars_troth": {
@@ -1480,517 +1589,620 @@
   "u200_rune_hollow_idol": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/1,050"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/1,050"],
+    "bossDrop": true
   },
   "u200_the_split_aspect_fire": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Riven Lord \u00b7 RL 150+ \u00b7 1/1,680"]
+    "sources": ["Riven Lord \u00b7 RL 150+ \u00b7 1/1,680"],
+    "bossDrop": true
   },
   "u200_the_split_aspect_lightning": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Riven Lord \u00b7 RL 150+ \u00b7 1/1,680"]
+    "sources": ["Riven Lord \u00b7 RL 150+ \u00b7 1/1,680"],
+    "bossDrop": true
   },
   "u200_the_split_aspect_cold": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Riven Lord \u00b7 RL 150+ \u00b7 1/1,680"]
+    "sources": ["Riven Lord \u00b7 RL 150+ \u00b7 1/1,680"],
+    "bossDrop": true
   },
   "u200_the_split_aspect_arcane": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Riven Lord \u00b7 RL 150+ \u00b7 1/1,680"]
+    "sources": ["Riven Lord \u00b7 RL 150+ \u00b7 1/1,680"],
+    "bossDrop": true
   },
   "u200_the_split_aspect_poison": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Riven Lord \u00b7 RL 150+ \u00b7 1/1,680"]
+    "sources": ["Riven Lord \u00b7 RL 150+ \u00b7 1/1,680"],
+    "bossDrop": true
   },
   "u200_the_split_aspect_physical": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Riven Lord \u00b7 RL 150+ \u00b7 1/1,680"]
+    "sources": ["Riven Lord \u00b7 RL 150+ \u00b7 1/1,680"],
+    "bossDrop": true
   },
   "u200_the_split_aspect_void": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Riven Lord \u00b7 RL 150+ \u00b7 1/1,680"]
+    "sources": ["Riven Lord \u00b7 RL 150+ \u00b7 1/1,680"],
+    "bossDrop": true
   },
   "u200_the_wyrmling_s_second_heart": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Riven Guardian \u00b7 Riven T50+ \u00b7 1/3,300"]
+    "sources": ["Riven Guardian \u00b7 Riven T50+ \u00b7 1/3,300"],
+    "bossDrop": true
   },
   "u200_oathstone_of_the_nameless_king_chain_reaction_iron_resolve": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"]
+    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"],
+    "bossDrop": true
   },
   "u200_oathstone_of_the_nameless_king_chain_reaction_blood_magic": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"]
+    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"],
+    "bossDrop": true
   },
   "u200_oathstone_of_the_nameless_king_chain_reaction_elemental_overload": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"]
+    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"],
+    "bossDrop": true
   },
   "u200_oathstone_of_the_nameless_king_chain_reaction_spellblade": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"]
+    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"],
+    "bossDrop": true
   },
   "u200_oathstone_of_the_nameless_king_chain_reaction_hollow_covenant": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"]
+    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"],
+    "bossDrop": true
   },
   "u200_oathstone_of_the_nameless_king_iron_resolve_blood_magic": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"]
+    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"],
+    "bossDrop": true
   },
   "u200_oathstone_of_the_nameless_king_iron_resolve_elemental_overload": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"]
+    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"],
+    "bossDrop": true
   },
   "u200_oathstone_of_the_nameless_king_iron_resolve_spellblade": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"]
+    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"],
+    "bossDrop": true
   },
   "u200_oathstone_of_the_nameless_king_iron_resolve_hollow_covenant": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"]
+    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"],
+    "bossDrop": true
   },
   "u200_oathstone_of_the_nameless_king_blood_magic_elemental_overload": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"]
+    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"],
+    "bossDrop": true
   },
   "u200_oathstone_of_the_nameless_king_blood_magic_spellblade": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"]
+    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"],
+    "bossDrop": true
   },
   "u200_oathstone_of_the_nameless_king_blood_magic_hollow_covenant": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"]
+    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"],
+    "bossDrop": true
   },
   "u200_oathstone_of_the_nameless_king_elemental_overload_spellblade": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"]
+    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"],
+    "bossDrop": true
   },
   "u200_oathstone_of_the_nameless_king_elemental_overload_hollow_covenant": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"]
+    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"],
+    "bossDrop": true
   },
   "u200_oathstone_of_the_nameless_king_spellblade_hollow_covenant": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"]
+    "sources": ["Any Pinnacle boss \u00b7 RL 170+ \u00b7 1/4,650"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_afterimage_chain": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_afterimage_channel_conduit": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_afterimage_fork": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_afterimage_hunters_mark_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_afterimage_ice_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_afterimage_maim": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_afterimage_rain_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_afterimage_ravening_host": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_afterimage_skyfall": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_afterimage_spell_echo": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_afterimage_tether": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_afterimage_zap_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_chain_channel_conduit": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_chain_fork": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_chain_hunters_mark_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_chain_ice_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_chain_maim": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_chain_rain_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_chain_ravening_host": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_chain_skyfall": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_chain_spell_echo": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_chain_tether": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_chain_zap_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_channel_conduit_fork": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_channel_conduit_hunters_mark_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_channel_conduit_ice_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_channel_conduit_maim": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_channel_conduit_rain_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_channel_conduit_ravening_host": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_channel_conduit_skyfall": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_channel_conduit_spell_echo": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_channel_conduit_tether": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_channel_conduit_zap_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_fork_hunters_mark_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_fork_ice_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_fork_maim": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_fork_rain_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_fork_ravening_host": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_fork_skyfall": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_fork_spell_echo": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_fork_tether": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_fork_zap_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_hunters_mark_support_ice_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_hunters_mark_support_maim": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_hunters_mark_support_rain_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_hunters_mark_support_ravening_host": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_hunters_mark_support_skyfall": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_hunters_mark_support_spell_echo": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_hunters_mark_support_tether": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_hunters_mark_support_zap_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_ice_support_maim": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_ice_support_rain_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_ice_support_ravening_host": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_ice_support_skyfall": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_ice_support_spell_echo": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_ice_support_tether": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_ice_support_zap_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_maim_rain_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_maim_ravening_host": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_maim_skyfall": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_maim_spell_echo": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_maim_tether": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_maim_zap_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_rain_support_ravening_host": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_rain_support_spell_echo": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_rain_support_zap_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_ravening_host_skyfall": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_ravening_host_spell_echo": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_ravening_host_tether": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_ravening_host_zap_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_skyfall_spell_echo": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_skyfall_zap_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_spell_echo_tether": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_spell_echo_zap_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_hands_of_the_gemwright_tether_zap_support": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/188,250"],
+    "bossDrop": true
   },
   "u200_the_roadless_stride": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Riven Lord \u00b7 RL 150+ \u00b7 1/190"]
+    "sources": ["Riven Lord \u00b7 RL 150+ \u00b7 1/190"],
+    "bossDrop": true
   },
   "u200_sentence_of_the_ninth_bell": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Blood Regent \u00b7 RL 170+ \u00b7 1/60"]
+    "sources": ["Blood Regent \u00b7 RL 170+ \u00b7 1/60"],
+    "bossDrop": true
   },
   "u200_the_eighth_blade_ornament": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Last Jarl \u00b7 RL 170+ \u00b7 1/60"]
+    "sources": ["Last Jarl \u00b7 RL 170+ \u00b7 1/60"],
+    "bossDrop": true
   },
   "u200_the_hollow_throne": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Void Archon \u00b7 RL 170+ \u00b7 1/60"]
+    "sources": ["Void Archon \u00b7 RL 170+ \u00b7 1/60"],
+    "bossDrop": true
   },
   "u200_tithe_of_the_red_furrow": {
     "weight": 25,
@@ -2195,12 +2407,14 @@
   "u200_shard_of_the_fourth_spark": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Void Archon \u00b7 RL 170+ \u00b7 1/60"]
+    "sources": ["Void Archon \u00b7 RL 170+ \u00b7 1/60"],
+    "bossDrop": true
   },
   "u200_mardoths_last_pebble": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Riven Guardian \u00b7 Riven T50+ \u00b7 1/6,600"]
+    "sources": ["Riven Guardian \u00b7 Riven T50+ \u00b7 1/6,600"],
+    "bossDrop": true
   },
   "u200_kagerou_sandals": {
     "weight": 70,
@@ -2211,7 +2425,8 @@
   "u200_aegis_of_the_unbowed_saint": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Last Jarl \u00b7 RL 170+ \u00b7 1/40"]
+    "sources": ["Last Jarl \u00b7 RL 170+ \u00b7 1/40"],
+    "bossDrop": true
   },
   "u200_choir_of_all_heralds": {
     "weight": 25,
@@ -2448,17 +2663,20 @@
   "u200_ninth_hammer_shard": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Ash Tyrant \u00b7 RL 170+ \u00b7 1/60"]
+    "sources": ["Ash Tyrant \u00b7 RL 170+ \u00b7 1/60"],
+    "bossDrop": true
   },
   "u200_the_avalanche_edict": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Last Jarl \u00b7 RL 170+ \u00b7 1/60"]
+    "sources": ["Last Jarl \u00b7 RL 170+ \u00b7 1/60"],
+    "bossDrop": true
   },
   "u200_the_twin_fletch_idol": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Ash Tyrant \u00b7 RL 170+ \u00b7 1/60"]
+    "sources": ["Ash Tyrant \u00b7 RL 170+ \u00b7 1/60"],
+    "bossDrop": true
   },
   "u200_mamushi_knuckles": {
     "weight": 70,
@@ -2509,125 +2727,146 @@
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "stormweaver_coil_primal": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "webspinner_gloves_primal": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "windwhisper_primal": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "shadowsilk_wraps_primal": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "the_long_battery_primal": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "wintercall_orb_primal": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "the_third_thunder_primal": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "dreadcrown_primal": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "ashen_crown_primal": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "orrery_of_the_long_night_primal": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "charnel_bell_primal": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "ironroot_signet_primal": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "stormglass_circlet_primal": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "windstep_tabi_primal": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "the_thousand_sparks_primal": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "the_widows_patience_primal": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "thunderwake_maul_primal": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "thunderhide_quiver_primal": {
     "weight": 1,
     "flags": ["Primal"],
     "sources": ["The Core", "Riven Lord"],
-    "pool": "Primal"
+    "pool": "Primal",
+    "bossDrop": true
   },
   "u200_gloomsilver_reliquary": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 110+ \u00b7 1/400"]
+    "sources": ["Core Guardian \u00b7 RL 110+ \u00b7 1/400"],
+    "bossDrop": true
   },
   "u200_core_splinter_idol": {
     "weight": 0,
     "flags": ["Chase"],
-    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/500"]
+    "sources": ["Core Guardian \u00b7 RL 150+ \u00b7 1/500"],
+    "bossDrop": true
   },
   "u200_slimeheart_idol": {
     "weight": 0,
@@ -2702,12 +2941,14 @@
     "weight": 30,
     "flags": [],
     "sources": ["The Mire Colossus"],
+    "bossDrop": true,
     "pool": "World"
   },
   "sr29_milky_way_kote": {
     "weight": 30,
     "flags": [],
     "sources": ["The Hollow Knight"],
+    "bossDrop": true,
     "pool": "World"
   }
 }

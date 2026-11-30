@@ -9,7 +9,8 @@ export function rivenRate(coin, book) {
     silver = 1 / book.gloomsilver.goldAsk;
   return silver > 0 ? silver / riven : null;
 }
-export function income(sessions, book) {
+export function income(sessions, book, pickupCurrency = null) {
+  const rateFor = (id) => (pickupCurrency ? Number(id === pickupCurrency) : rivenRate(id, book));
   let total = 0,
     priced = false,
     duration = 0;
@@ -21,7 +22,7 @@ export function income(sessions, book) {
   for (const s of sessions) {
     for (const [id, coin] of Object.entries(s.coins)) {
       if (!coin.gain) continue;
-      const rate = rivenRate(id, book);
+      const rate = rateFor(id);
       if (rate === null) missing.add(id);
       else {
         total += coin.gain * rate;
@@ -34,11 +35,12 @@ export function income(sessions, book) {
     for (const [minute, coins] of Object.entries(s.minutes || {})) {
       const at = Math.min(s.end, (Number(minute) + 1) * 60000);
       let value = byTime.get(at) || 0;
-      for (const [id, gain] of Object.entries(coins)) value += gain * (rivenRate(id, book) ?? 0);
+      for (const [id, gain] of Object.entries(coins)) value += gain * (rateFor(id) ?? 0);
       byTime.set(at, value);
     }
     byTime.set(s.end, byTime.get(s.end) || 0);
   }
+  if (pickupCurrency && complete) priced = true;
   let cumulative = 0;
   return {
     total: priced ? total : null,

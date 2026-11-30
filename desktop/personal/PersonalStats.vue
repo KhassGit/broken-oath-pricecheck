@@ -1,6 +1,7 @@
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { coinIcon, coinName, currencyList } from '../marketArt';
+import FarmCharts from './FarmCharts.vue';
 import IncomeChart from './IncomeChart.vue';
 import { locale } from '../locale';
 const props = defineProps({ setupHud: Boolean });
@@ -11,6 +12,15 @@ const hud = location.search.includes('hud=1'),
   data = ref(),
   scope = ref('current'),
   error = ref(false);
+const panel = ref(null);
+watch(panel, (element, previous, onCleanup) => {
+  if (!element) return;
+  const observer = new ResizeObserver(() =>
+    window.oath.hudHeight(element.getBoundingClientRect().height),
+  );
+  observer.observe(element);
+  onCleanup(() => observer.disconnect());
+});
 let timer;
 async function refresh() {
   try {
@@ -41,7 +51,7 @@ const sessions = computed(() =>
 );
 const selected = computed(() =>
   hud || props.setupHud || source.value === 'map'
-    ? sessions.value.map((s) => s.farm).filter(Boolean)
+    ? sessions.value.map((s) => ((hud || props.setupHud) && s.hudFarm) || s.farm).filter(Boolean)
     : sessions.value,
 );
 const totals = computed(() => {
@@ -56,23 +66,34 @@ const totals = computed(() => {
   return out;
 });
 const corners = computed(() => ({
+  ...(settings.value?.corner === 'custom' ? { custom: tr('Custom position', 'Своя позиция') } : {}),
   'left-below-party': tr('Left, below party', 'Слева под группой'),
   'top-left': tr('Top left', 'Сверху слева'),
   'top-right': tr('Top right', 'Сверху справа'),
   'bottom-left': tr('Bottom left', 'Снизу слева'),
   'bottom-right': tr('Bottom right', 'Снизу справа'),
 }));
+async function windowPosition() {
+  await window.oath.setHud({ corner: 'left-below-party', display: 0 });
+  await refresh();
+}
+const confirmReset = ref(false);
+async function resetStats() {
+  if (await window.oath.resetHudStats()) await refresh();
+  confirmReset.value = false;
+}
 const fmt = (n) => n.toLocaleString(locale.value);
 </script>
 <template>
   <div
     v-if="hud && settings"
     class="personal-hud"
+    ref="panel"
     :style="{ fontSize: 13 * settings.scale + 'px' }"
   >
     <b>{{ tr('Map pickups', 'Фарм на картах') }}</b>
-    <IncomeChart compact :sessions="selected" :book="data.exchange || {}" />
-    <div v-for="id in settings.coins" :key="id">
+    <FarmCharts compact :sessions="selected" :book="data.exchange || {}" />
+    <div class="coin-line" v-for="id in settings.coins" :key="id">
       <span><img v-if="coinIcon(id)" :src="coinIcon(id)" />{{ coinName(id) }}</span
       ><strong>{{ fmt(totals[id]?.gain || 0) }}</strong>
     </div>
@@ -84,7 +105,8 @@ const fmt = (n) => n.toLocaleString(locale.value);
       ><p v-if="setupHud">
         {{ tr('Toggle in game', 'Переключить в игре') }} ·
         <kbd>{{ shortcut || tr('Unassigned', 'Не назначено') }}</kbd> ·
-        {{ tr('Change in Settings', 'Изменить в настройках') }}
+        {{ tr('Change in Settings', 'Изменить в настройках') }} ·
+        {{ tr('Middle-drag the HUD to move it', 'Удерживай колёсико на HUD и перетаскивай') }}
       </p>
       <label v-else
         >{{ tr('Source', 'Источник') }}
@@ -113,7 +135,17 @@ const fmt = (n) => n.toLocaleString(locale.value);
           )
         }}
       </p>
-      <IncomeChart :sessions="selected" :book="data.exchange || {}" :quote-date="data.quoteDate" />
+      <FarmCharts
+        v-if="setupHud || source === 'map'"
+        :sessions="selected"
+        :book="data.exchange || {}"
+      />
+      <IncomeChart
+        v-else
+        :sessions="selected"
+        :book="data.exchange || {}"
+        :quote-date="data.quoteDate"
+      />
       <table v-if="!setupHud">
         <thead>
           <tr>
@@ -177,6 +209,23 @@ const fmt = (n) => n.toLocaleString(locale.value);
             </select></label
           >
         </div>
+        <button @click="windowPosition">{{ tr('Reset position', 'Сбросить положение') }}</button>
+        <button v-if="!confirmReset" @click="confirmReset = true">
+          {{ tr('Reset HUD stats', 'Сбросить статистику HUD') }}
+        </button>
+        <template v-else
+          ><span>{{
+            tr(
+              'Start counting from zero? Session history is kept.',
+              'Начать отсчёт с нуля? История сессии сохранится.',
+            )
+          }}</span>
+          <button @click="resetStats">{{ tr('Reset', 'Сбросить') }}</button><button
+            @click="confirmReset = false"
+          >
+            {{ tr('Cancel', 'Отмена') }}
+          </button></template
+        >
         <fieldset>
           <legend>{{ tr('HUD currencies · up to 8', 'Валюты HUD · до 8') }}</legend>
           <label v-for="id in currencyList(Object.keys(totals))"
@@ -245,19 +294,29 @@ select {
 }
 .personal-hud {
   box-sizing: border-box;
-  background: #101b25ed;
+  background: linear-gradient(120deg, #16252df2, #0e1722eb);
+  border: 1px solid #63988866;
   color: #eff4f8;
   border-radius: 6px;
   padding: 0.4em 0.8em;
   line-height: 1.6;
   font-variant-numeric: tabular-nums;
 }
-.personal-hud div {
+.personal-hud .coin-line {
   display: flex;
   justify-content: space-between;
 }
+.coin-line span {
+  display: inline-flex;
+  align-items: center;
+}
 .personal-hud b {
   color: #abdcca;
+}
+:global(body.hud-body) {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
 }
 :global(body.hud-body),
 :global(.hud-body #app) {

@@ -42,6 +42,16 @@ async function startTracker(area, preview = false, market = () => null) {
         .map(([id, s]) => ({
           id,
           date: s.date,
+          hudFarm: s.hudFarm && {
+            ...s.hudFarm,
+            end: s.hudFarm.open != null ? s.end : s.hudFarm.end,
+            duration:
+              s.hudFarm.duration +
+              (s.hudFarm.open != null
+                ? Math.max(0, (s.end ?? s.hudFarm.open) - s.hudFarm.open)
+                : 0),
+            complete: s.mapOffset === s.offset,
+          },
           coins: s.coins,
           start: s.start,
           end: s.end,
@@ -65,16 +75,60 @@ async function startTracker(area, preview = false, market = () => null) {
       current: state.current,
     };
   }
+  let gamePoint;
   let gameActive = preview;
-  app.on('game-foreground', (active) => {
+  app.on('game-foreground', (active, point) => {
+    if (point) gamePoint = screen.screenToDipPoint(point);
     if (!preview && gameActive !== active) {
       gameActive = active;
       configure();
     }
   });
+  let measuredHeight;
+  ipcMain.on('hud-height', (event, value) => {
+    if (!hud || event.sender !== hud.webContents || !Number.isFinite(value)) return;
+    const height = Math.ceil(value);
+    if (height < 1 || height > 1800 || height === measuredHeight) return;
+    measuredHeight = height;
+    if (hud.isVisible()) configure();
+  });
+  let dragTimer, drag;
+  function dragTo(point) {
+    if (!drag || !hud?.isVisible()) return;
+    const rect = screen.getDisplayNearestPoint(point).workArea;
+    const [w, h] = hud.getSize();
+    hud.setPosition(
+      Math.max(rect.x, Math.min(rect.x + rect.width - w, point.x - drag.x)),
+      Math.max(rect.y, Math.min(rect.y + rect.height - h, point.y - drag.y)),
+      false,
+    );
+  }
+  app.on('hud-drag', ({ down, x, y }) => {
+    clearInterval(dragTimer);
+    const point = screen.screenToDipPoint({ x, y });
+    if (down && hud?.isVisible()) {
+      const bounds = hud.getBounds();
+      drag = { x: point.x - bounds.x, y: point.y - bounds.y };
+      dragTimer = setInterval(() => dragTo(screen.getCursorScreenPoint()), 16);
+    } else if (drag && hud?.isVisible()) {
+      dragTo(point);
+      const bounds = hud.getBounds();
+      const display = screen.getDisplayMatching(bounds);
+      Object.assign(state.settings, {
+        corner: 'custom',
+        display: display.id,
+        offsetX: bounds.x - display.workArea.x,
+        offsetY: bounds.y - display.workArea.y,
+      });
+      save().catch(console.error);
+      drag = null;
+    }
+  });
   function configure() {
     const s = state.settings;
     if (!s.enabled || !gameActive) {
+      clearInterval(dragTimer);
+      drag = null;
       hud?.hide();
       return;
     }
@@ -86,7 +140,6 @@ async function startTracker(area, preview = false, market = () => null) {
         skipTaskbar: true,
         resizable: false,
         show: false,
-        alwaysOnTop: true,
         hasShadow: false,
         webPreferences: {
           preload: path.join(__dirname, '../preload.cjs'),
@@ -95,25 +148,35 @@ async function startTracker(area, preview = false, market = () => null) {
         },
       });
       hud.setIgnoreMouseEvents(true);
+      app.emit('hud-window', hud.getNativeWindowHandle().readUInt32LE(0));
       hud.loadFile(path.join(__dirname, '../dist/index.html'), { query: { hud: '1' } });
     }
-    const rect = screen.getAllDisplays().find((d) => d.id === s.display)?.workArea || area();
-    const width = Math.round(218 * s.scale),
-      height = Math.round((108 + 22 * s.coins.length) * s.scale);
+    const rect =
+      screen.getAllDisplays().find((d) => d.id === s.display)?.workArea ||
+      (gamePoint ? screen.getDisplayNearestPoint(gamePoint).workArea : area());
+    const width = Math.round(336 * s.scale),
+      height = measuredHeight || Math.round((176 + 22 * s.coins.length) * s.scale);
     hud.setBounds({
       width,
       height,
-      x: rect.x + (s.corner.endsWith('right') ? rect.width - width - 10 : 10),
+      x:
+        s.corner === 'custom'
+          ? rect.x + Math.max(0, Math.min(s.offsetX || 0, rect.width - width))
+          : rect.x + (s.corner.endsWith('right') ? rect.width - width - 10 : 10),
       y:
-        rect.y +
-        (s.corner === 'left-below-party'
-          ? Math.max(10, Math.min(Math.round(rect.height * 0.44), rect.height - height - 10))
-          : s.corner.startsWith('bottom')
-            ? rect.height - height - 10
-            : 10),
+        s.corner === 'custom'
+          ? rect.y + Math.max(0, Math.min(s.offsetY || 0, rect.height - height))
+          : rect.y +
+            (s.corner === 'left-below-party'
+              ? Math.max(10, Math.min(Math.round(rect.height * 0.44), rect.height - height - 10))
+              : s.corner.startsWith('bottom')
+                ? rect.height - height - 10
+                : 10),
     });
     hud.setOpacity(s.opacity);
     hud.showInactive();
+    hud.setAlwaysOnTop(true, 'screen-saver');
+    hud.moveTop();
   }
   app.on('toggle-farm-hud', () => {
     state.settings.enabled = !state.settings.enabled;
@@ -124,6 +187,35 @@ async function startTracker(area, preview = false, market = () => null) {
     ...snapshot(),
     displays: screen.getAllDisplays().map((d) => ({ id: d.id, name: d.label || String(d.id) })),
   }));
+  ipcMain.handle('reset-hud-stats', async () => {
+    const id = state.current;
+    const session = state.sessions[id];
+    if (!session) return false;
+    const fh = await fs.open(path.join(dir, 'BrokenOath.log'), 'r');
+    try {
+      const prefix = Buffer.alloc(512);
+      if (
+        (await fh.read(prefix, 0, 512, 0)).bytesRead !== 512 ||
+        require('node:crypto').createHash('sha256').update(prefix).digest('hex') !== id
+      )
+        return false;
+      const offset = (await fh.stat()).size;
+      const at = session.end;
+      session.hudStartOffset = offset;
+      session.hudFarm = {
+        coins: {},
+        minutes: {},
+        duration: 0,
+        start: at,
+        end: at,
+        open: session.farm?.open != null ? at : null,
+      };
+    } finally {
+      await fh.close();
+    }
+    await save();
+    return true;
+  });
   ipcMain.handle('personal-hud', async (_, value) => {
     if (!value || typeof value !== 'object') return;
     value = { ...state.settings, ...value };
@@ -131,9 +223,16 @@ async function startTracker(area, preview = false, market = () => null) {
       enabled: value.enabled === true,
       scale: Math.max(0.7, Math.min(2, Number(value.scale) || 1)),
       opacity: Math.max(0.3, Math.min(1, Number(value.opacity) || 0.88)),
-      corner: ['left-below-party', 'top-left', 'top-right', 'bottom-left', 'bottom-right'].includes(
-        value.corner,
-      )
+      offsetX: Number(value.offsetX) || 0,
+      offsetY: Number(value.offsetY) || 0,
+      corner: [
+        'custom',
+        'left-below-party',
+        'top-left',
+        'top-right',
+        'bottom-left',
+        'bottom-right',
+      ].includes(value.corner)
         ? value.corner
         : defaults.corner,
       display: Number(value.display) || 0,
@@ -188,6 +287,7 @@ async function startTracker(area, preview = false, market = () => null) {
   }
   app.once('before-quit', () => {
     closed = true;
+    clearInterval(dragTimer);
     clearTimeout(timer);
   });
   configure();

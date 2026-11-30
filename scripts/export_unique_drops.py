@@ -26,12 +26,18 @@ def export(data):
             "flags": flags,
             "sources": [],
         }
+
+    def mark_boss(uid):
+        items[uid]["bossDrop"] = True
+
     for guardian in rows("Rifts/bosses.json", "guardians"):
         chase = guardian.get("ChaseUnique")
         if chase in items:
+            mark_boss(chase)
             items[chase]["sources"].append(guardian["Name"])
         for uid in guardian.get("SignatureUniques", []):
             if uid in items:
+                mark_boss(uid)
                 items[uid]["sources"].append(guardian["Name"])
     for entry in rows("Items/chase_sources113.json", "Sources"):
         source = entry.get("Boss", entry["Source"]).replace("_", " ").title()
@@ -48,11 +54,14 @@ def export(data):
         if entry.get("OneIn"):
             source += f" · 1/{entry['OneIn']:,}"
         if entry["Unique"] in items:
+            if entry["Source"] in {"Core", "Pinnacle", "RivenGuardian", "RivenLord"}:
+                mark_boss(entry["Unique"])
             items[entry["Unique"]]["sources"].append(source)
     pinnacle = json.loads((data / "Rifts/pinnacle91.json").read_bytes())
     for boss in pinnacle["Bosses"]:
         for uid in [boss["Own"], *boss["Uniques"]]:
             if uid in items:
+                mark_boss(uid)
                 items[uid]["sources"].append(
                     f"{boss['Title']} · RL {pinnacle['UnlockLevel']}+"
                 )
@@ -77,6 +86,7 @@ def export(data):
                 ["The Core · jackpot", "The Gnome Realms · jackpot"]
             )
         if uid in ("deep_forged_band", "deep_forged_torc"):
+            mark_boss(uid)
             entry["sources"].extend(
                 ["Core Lord", "Sigil of the Forge Below · Guardian"]
             )
@@ -86,6 +96,7 @@ def export(data):
             entry["pool"] = "Primal"
             entry["sources"].append("The Core")
             if not area and item["DropWeight"] > 0:
+                mark_boss(uid)
                 entry["sources"].append("Riven Lord")
         elif item.get("Signature"):
             entry["pool"] = "Signature"

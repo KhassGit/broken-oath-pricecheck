@@ -128,6 +128,37 @@ const data = shallowRef({}),
   catalog = ref({ bases: {}, uniques: {} }),
   error = ref(false),
   loading = ref(false);
+const dropQuery = ref('');
+function matchesDrop(row) {
+  const words = dropQuery.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  const drop = uniqueDrops[row[1]];
+  if (!drop) return false;
+  const text = [
+    ...drop.sources,
+    drop.favoured?.zone,
+    drop.pool,
+    drop.pool === 'World' ? t('Общий пул выпадения') : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+  return words.every((w) => text.includes(w));
+}
+function resetFilters() {
+  query.value = '';
+  modQuery.value = '';
+  dropQuery.value = '';
+  slot.value = '';
+  focus.value = null;
+  currency.value = 'gloomsilver';
+  min.value = 1;
+  days.value = 1;
+  low.value = true;
+  sort.value = 5;
+  descending.value = true;
+  page.value = 0;
+}
 const category = ref('Все предметы'),
   query = ref(''),
   currency = ref('gloomsilver'),
@@ -216,7 +247,18 @@ const sections = {
   'Уникальные украшения': ['Ring', 'Amulet', 'Belt'],
   'Вторая рука': ['OffHand'],
 };
+const dropSections = {
+  'Дроп боссов': (d) => d.bossDrop,
+  Ядро: (d) => d.sources.some((s) => /^(The Core|Core Guardian|Core Lord)\b/.test(s)),
+  'Древние катакомбы': (d) => d.sources.includes('The Ancient Catacombs'),
+  'Миры гномов': (d) => d.sources.some((s) => s.startsWith('The Gnome Realms')),
+  'Пустыня тундры': (d) => d.sources.some((s) => s.startsWith('The Tundra Desert')),
+  Oathborn: (d) => d.sources.some((s) => s.startsWith('Oathborn')),
+  'Общий пул выпадения': (d) => d.pool === 'World',
+};
 function categoryMatch(r) {
+  const match = dropSections[category.value];
+  if (match) return Boolean(uniqueDrops[r[1]] && match(uniqueDrops[r[1]]));
   return (
     category.value === categories[0] ||
     group(r) === category.value ||
@@ -304,6 +346,7 @@ const rows = computed(() =>
         r[7] >= min.value &&
         (low.value || focus.value || r[7] >= 3) &&
         categoryMatch(r) &&
+        matchesDrop(r) &&
         matchesMods(r) &&
         (name(r) + ' ' + r[0] + ' ' + r[1]).toLowerCase().includes(query.value.toLowerCase()),
     )
@@ -322,7 +365,10 @@ function order(i) {
   descending.value = sort.value === i ? !descending.value : true;
   sort.value = i;
 }
-watch([low, category, currency, query, modQuery, slot, min, sort, days], () => (page.value = 0));
+watch(
+  [low, category, currency, query, dropQuery, modQuery, slot, min, sort, days],
+  () => (page.value = 0),
+);
 const shown = computed(() => rows.value.slice(page.value * 50, page.value * 50 + 50));
 const fmt = (n) => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(n);
 let refreshTimer;
@@ -364,6 +410,7 @@ onMounted(() => {
     if (d.kind === 'trend') {
       tab.value = 'market';
       back();
+      dropQuery.value = '';
       focus.value = d;
       query.value = '';
       modQuery.value = '';
@@ -441,6 +488,20 @@ onMounted(() => {
         "
       >
         <img :title="t(c)" class="category-icon" :src="'./' + categoryIcons[c]" alt="" />{{ t(c) }}
+      </button>
+      <h2>{{ t('Источники и механики') }}</h2>
+      <button
+        v-for="(_, c) in dropSections"
+        :key="c"
+        :class="{ active: category === c }"
+        @click="
+          back();
+          focus = null;
+          dropQuery = '';
+          category = c;
+        "
+      >
+        {{ t(c) }}
       </button>
       <h2>{{ t('Экипировка') }}</h2>
       <button
@@ -648,6 +709,10 @@ onMounted(() => {
               v-model="modQuery"
               :placeholder="t('Текст мода')"
           /></label>
+          <label
+            >{{ t('Источник выпадения')
+            }}<input type="search" v-model="dropQuery" :placeholder="t('Босс или зона')"
+          /></label>
           <div class="coinfilter">
             {{ t('Валюта')
             }}<SearchChoice
@@ -676,6 +741,7 @@ onMounted(() => {
             ><input type="checkbox" v-model="low" />{{ t('Показать редкие предложения') }}</label
           >
         </div>
+        <button @click="resetFilters">{{ t('Сбросить фильтры') }}</button>
         <p class="warn" v-if="low">{{ t('При 1–2 лотах медиана ненадёжна') }}</p>
         <p v-if="loading">{{ t('Загрузка…') }}</p>
         <p v-else-if="error">

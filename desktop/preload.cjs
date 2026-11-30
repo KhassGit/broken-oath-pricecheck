@@ -1,5 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('oath', {
+  hudHeight: (height) => ipcRenderer.send('hud-height', height),
+  resetHudStats: () => ipcRenderer.invoke('reset-hud-stats'),
   stats: () => ipcRenderer.invoke('personal-stats'),
   setHud: (settings) => ipcRenderer.invoke('personal-hud', settings),
   listen: (callback) => {

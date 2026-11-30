@@ -399,6 +399,10 @@ else {
       replay ? ['--tooltip-file', replay.slice(15)] : [],
       { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] },
     );
+    app.on('hud-window', (id) => {
+      if (worker?.stdin.writable)
+        worker.stdin.write(JSON.stringify({ type: 'hud-window', id }) + '\n');
+    });
     captureKey();
     function failed(message) {
       send({ kind: 'status', message });
@@ -415,8 +419,12 @@ else {
       } catch {
         return;
       }
+      if (data.kind === 'hud-drag') {
+        app.emit('hud-drag', data);
+        return;
+      }
       if (data.kind === 'game-foreground') {
-        app.emit('game-foreground', data.active);
+        app.emit('game-foreground', data.active, data.point);
         return;
       }
       if (data.kind === 'prepare-capture') {

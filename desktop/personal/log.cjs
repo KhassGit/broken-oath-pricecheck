@@ -65,6 +65,14 @@ async function ingest(file, state) {
     if (cursor === map) {
       const farm = (session.farm ??= newMap());
       for (const line of lines) recordMap(farm, line, logTime);
+      if (session.hudFarm && cursor + end > session.hudStartOffset) {
+        const afterReset = buffer.toString(
+          'utf8',
+          Math.max(0, session.hudStartOffset - cursor),
+          end,
+        );
+        for (const line of afterReset.split('\n')) recordMap(session.hudFarm, line, logTime);
+      }
       session.mapOffset = cursor + end;
     }
     if (!historyOnly) session.offset = session.timelineOffset;
