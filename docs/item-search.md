@@ -20,7 +20,7 @@ Press **Ctrl+Shift+F** or open **Item search** from Market or the tray. Filters 
 
 ### Choose bases and equipment
 
-Open **Search options** using the sliders button. Choose an item type, innate defence and item level. Leave **Any base** selected to compare every eligible base. **Energy Shield** includes hybrids, while **Exact defences** selects a pure or specific hybrid profile.
+Item type, base defences, search base and rarity appear together above Modifiers. Set the item level just below them. Leave **Any base** selected to compare every eligible base. **Energy Shield** includes hybrids, while **Exact defences** selects a pure or specific hybrid profile.
 
 ![Body armour with Energy Shield and a minimum item level](equipment-search.png)
 
