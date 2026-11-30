@@ -6,7 +6,9 @@ Bug reports, translations, documentation and code contributions are welcome. [Op
 
 | If you want to change | Start here |
 | --- | --- |
-| Ctrl+D filters and listing rows | [App.vue](desktop/App.vue) and [statGroups.mjs](desktop/statGroups.mjs) |
+| Which listings match a price check | [listingFilters.mjs](desktop/pricecheck/listingFilters.mjs) combines rarity, base, level, implicits and mod rolls. [statGroups.mjs](desktop/statGroups.mjs) evaluates AND, NOT and other groups. |
+| Ctrl+D interactions and layout | [App.vue](desktop/App.vue) owns the current search and binds it to the controls. [priceCheck.css](desktop/pricecheck/priceCheck.css) contains its scoped styles. |
+| Examples of expected search results | [listingFilters.test.mjs](desktop/tests/listingFilters.test.mjs) exercises the same filtering function used by the live overlay. |
 | Market, Ladder or crafting guides | [Economy.vue](desktop/Economy.vue), [Ladder.vue](desktop/Ladder.vue), [CraftGuides.vue](desktop/CraftGuides.vue) |
 | Interface translations | [locale.js](desktop/locale.js). Craft guide translations live alongside their recipe steps. |
 | OCR, game data or in-game search | [scanner](scanner/). The scanner emits item and market updates through [service.py](scanner/service.py). |
@@ -27,14 +29,15 @@ With Node.js 22.12+ and Python 3.14 available:
 ```powershell
 cd desktop
 npm ci --ignore-scripts
-npm run format:check
-npm run build
+npm run check
 cd ..
 python -m venv build-env
 .\build-env\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\build-env\Scripts\python.exe -m ruff format --check scanner scripts
 .\build-env\Scripts\python.exe -m compileall -q scanner scripts
 ```
+
+For a filter change, run `npm run test:watch` in `desktop/`, add a listing that reproduces the case, and edit the matching rule until the test passes. These tests run directly in Node.js without a game, browser or API credentials. The final `npm run check` command runs formatting, tests and the production renderer build.
 
 Use `npm run format` in `desktop/` to apply frontend formatting. Use `python -m ruff format scanner scripts` with the development environment active to format Python. GitHub runs the checks for pull requests. To exercise OCR and Windows hotkeys, build and launch the Windows application and test against an English item tooltip.
 

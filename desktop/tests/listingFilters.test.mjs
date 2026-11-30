@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { filterListings } from '../pricecheck/listingFilters.mjs';
+
+const defaults = {
+  base: '',
+  uniqueId: '',
+  rarity: '',
+  minLevel: '',
+  maxLevel: '',
+  eligibleBase: () => true,
+  groups: [],
+  modifiers: [],
+};
+function listing(base, rarity, id = '', damage = [8, 14], level = 84) {
+  return [base, id, rarity, { damage }, {}, 'seller', level, 1, null, null, {}];
+}
+const normal = listing('mail', 'Normal');
+const magic = listing('mail', 'Magic');
+const rare = listing('mail', 'Rare');
+const unique = listing('mail', 'Unique', 'lattice');
+const otherBase = listing('gloves', 'Unique', 'lattice');
+const primal = listing('mail', 'Unique', 'lattice_primal');
+const rows = [normal, magic, rare, unique, otherBase, primal];
+test('Non-unique includes all three ordinary rarities on the requested base', () => {
+  assert.deepEqual(filterListings(rows, { ...defaults, base: 'mail', rarity: 'Non-unique' }), [
+    normal,
+    magic,
+    rare,
+  ]);
+});
+test('Exact unique accepts alternate bases and keeps Primal separate', () => {
+  assert.deepEqual(filterListings(rows, { ...defaults, base: 'mail', uniqueId: 'lattice' }), [
+    unique,
+    otherBase,
+  ]);
+});
+test('implicit, equipment scope, level and average damage bounds apply together', () => {
+  const decoyBase = listing('chest', 'Rare');
+  const options = {
+    ...defaults,
+    implicitBases: new Set(['mail', 'gloves']),
+    eligibleBase: (b) => b !== 'gloves',
+    minLevel: 80,
+    maxLevel: 84,
+    modifiers: [
+      { label: 'Adds X to Y Physical Damage', ids: ['damage'], axes: [{ value: 11, max: 11 }] },
+    ],
+  };
+  const samples = [
+    rare,
+    decoyBase,
+    otherBase,
+    listing('mail', 'Rare', '', [8, 12]),
+    listing('mail', 'Rare', '', [8, 14], 79),
+  ];
+  assert.deepEqual(filterListings(samples, options), [rare]);
+});
+test('NOT excludes items matching a stat alongside the rarity filter', () => {
+  const without = listing('mail', 'Rare');
+  without[3] = {};
+  const groups = [{ type: 'NOT', rules: [{ ids: ['damage'], min: '', max: '' }] }];
+  assert.deepEqual(filterListings([...rows, without], { ...defaults, groups, rarity: 'Rare' }), [
+    without,
+  ]);
+});

@@ -6,7 +6,10 @@
   "scripts": {
     "build": "vite build",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test": "node --test",
+    "check": "npm run format:check && npm test && npm run build",
+    "test:watch": "node --test --watch"
   },
   "dependencies": {
     "electron-updater": "^6.8.11",

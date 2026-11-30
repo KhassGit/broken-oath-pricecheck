@@ -18,12 +18,9 @@ jobs:
       - name: Install desktop dependencies
         working-directory: desktop
         run: npm ci --ignore-scripts
-      - name: Check desktop formatting
+      - name: Check format, run regression tests and build the renderer
         working-directory: desktop
-        run: npm run format:check
-      - name: Build the renderer
-        working-directory: desktop
-        run: npm run build
+        run: npm run check
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
