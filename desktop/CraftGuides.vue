@@ -5,7 +5,9 @@ import idols from './guides/idols.json';
 import equipment from './guides/equipment.json';
 import GuideArticle from './guides/GuideArticle.vue';
 import { categories, groups, findGuides, translate } from './guides/catalog.mjs';
-const guides = [...idols, ...equipment];
+import uniques from './guides/uniques.json';
+import materials from './guides/materials.json';
+const guides = [...idols, ...equipment, ...uniques, ...materials];
 const category = ref(''),
   group = ref(''),
   query = ref(''),

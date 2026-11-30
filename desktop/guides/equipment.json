@@ -16,5 +16,14 @@
     "title": "Reforge rare gear by family|Перековать жёлтую вещь под семейство|按系列重铸稀有装备|계열별 희귀 장비 재련",
     "ingredients": "Place a rare item and three jewels of one family in the Cube.|Положи жёлтую вещь и три самоцвета одного семейства в куб.|放入稀有装备和三颗同系列珠宝。|희귀 장비와 같은 계열 주얼 세 개를 넣으세요.",
     "outcome": "Every old mod is replaced. At least one new mod belongs to that family. Base, item level, sockets and socketed runes stay.|Все старые моды заменятся. Минимум один новый мод будет из выбранного семейства. База, ilvl, сокеты и вставленные руны сохранятся.|替换全部词缀，至少一条来自该系列。保留基底、物品等级、插槽与符文。|모든 옵션을 바꾸며 최소 하나는 선택한 계열입니다. 베이스, 레벨, 소켓과 장착 룬은 유지됩니다."
+  },
+  {
+    "recipe": "Socket Boring",
+    "category": "gear",
+    "group": "target",
+    "icon": "i_arm_brigandine_3_helm",
+    "title": "Add a rune socket|Добавить гнездо для руны|增加符文插槽|룬 소켓 추가",
+    "ingredients": "Place a magic or rare weapon, chest, helmet or shield in the Cube with one rune and one jewel.|Положи синее или редкое оружие, нагрудник, шлем или щит вместе с одной руной и одним самоцветом.|放入魔法或稀有武器、胸甲、头盔或盾，以及一枚符文和一颗珠宝。|마법 또는 희귀 무기, 갑옷, 투구, 방패 중 하나와 룬 한 개, 주얼 한 개를 넣으세요.",
+    "outcome": "Adds one socket up to two on magic items or one on rare items. Existing mods stay. The rune and jewel are spent.|Добавляет одно гнездо. Предел для синих вещей — два, для редких — одно. Моды сохранятся, руна и самоцвет израсходуются.|添加一个插槽。魔法物品上限为两个，稀有为一个。保留词缀，消耗符文和珠宝。|소켓 하나가 추가됩니다. 마법 장비는 최대 두 개, 희귀 장비는 한 개입니다. 옵션은 유지되고 룬과 주얼은 소모됩니다."
   }
 ]

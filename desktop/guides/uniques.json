@@ -1,0 +1,29 @@
+[
+  {
+    "recipe": "Vowbinding: a Vow",
+    "category": "uniques",
+    "group": "target",
+    "icon": "p_u_dreadcrown",
+    "title": "Copy a rare modifier onto a unique|Перенести мод с рарки на уник|将稀有词缀转移至暗金|희귀 옵션을 고유 장비로 이전",
+    "ingredients": "For the first Vow, place the unique, a rare donor of the same slot and a Tier V+ rune in the Cube. Later Vows require red runes.|Для первого Vow положи уник, редкий донор того же слота и руну V тира или выше. Для следующих нужны красные руны.|首次誓约放入暗金、同部位稀有装备和 V 阶以上符文。后续需要红色符文。|첫 서약에는 고유 장비, 같은 부위의 희귀 장비, V등급 이상 룬을 넣으세요. 이후에는 붉은 룬이 필요합니다.",
+    "outcome": "Check which line the Cube chose. It takes the best eligible donor line. A matching Vow is replaced. A different one takes another slot. The donor and runes are consumed.|Сверь строку в предпросмотре. Куб берёт лучший подходящий мод донора. Vow того же вида заменится, другой займёт следующий слот. Донор и руны расходуются.|核对预览中的词缀。魔方选择供体上最佳的可用词缀，同类誓约会被替换，异类会占用新栏位。供体和符文会消耗。|미리보기에서 선택된 옵션을 확인하세요. 이전 가능한 최상위 옵션이 선택됩니다. 같은 종류의 서약은 교체되고 다른 종류는 다음 칸을 씁니다. 희귀 장비와 룬은 소모됩니다."
+  },
+  {
+    "recipe": "Vowbinding: the Mark",
+    "category": "uniques",
+    "group": "target",
+    "icon": "i_ct_poison_prismatic_ring",
+    "title": "Transfer a Core Touched implicit|Перенести имплисит Core Touched|转移核心触碰基底固有词缀|코어 접촉 베이스 고정 옵션 이전",
+    "ingredients": "Place a unique, a compatible Core Touched base of the same kind and a Tier V+ rune in the Cube.|Положи уник, совместимую базу Core Touched того же вида и руну V тира или выше.|放入暗金、同类型的兼容核心触碰基底和 V 阶以上符文。|고유 장비, 같은 종류의 호환되는 Core Touched 베이스, V등급 이상 룬을 넣으세요.",
+    "outcome": "Check the new implicit and socket capacity. Unique rolls stay. The marked base replaces the old base and loses its own explicit mods.|Проверь новый имплисит и число гнёзд. Роллы уника сохранятся. База донора заменит старую, а обычные моды донора исчезнут.|核对新固有词缀与插槽容量。暗金数值保留，供体基底替换旧基底，供体显式词缀消失。|새 고정 옵션과 소켓 수를 확인하세요. 고유 수치는 유지되고 기존 베이스가 교체되며 재료 장비의 일반 옵션은 사라집니다."
+  },
+  {
+    "recipe": "Red Reawakening",
+    "category": "uniques",
+    "group": "reroll",
+    "icon": "p_u_dreadcrown",
+    "title": "Reroll a unique’s values|Перекрутить значения уника|重掷暗金数值|고유 장비 수치 재설정",
+    "ingredients": "Place a unique with variable rolls and two jewels of Cut quality or better in the Cube.|Положи уник с переменными роллами и два самоцвета качества Cut или выше.|放入带可变数值的暗金和两颗 Cut 或更高品质的珠宝。|수치 범위가 있는 고유 장비와 Cut 등급 이상 주얼 두 개를 넣으세요.",
+    "outcome": "The unique keeps its tier and item level. Variable rolls can go down as well as up. Both jewels are spent.|Тир и уровень предмета сохранятся. Переменные значения могут стать как выше, так и ниже. Оба самоцвета расходуются.|保留暗金阶级和物品等级。可变数值可能升高或降低，两颗珠宝均会消耗。|등급과 아이템 레벨이 유지됩니다. 수치는 오르거나 내릴 수 있으며 두 주얼이 소모됩니다."
+  }
+]

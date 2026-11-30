@@ -1,6 +1,6 @@
 # Crafting library
 
-Open **Market → Craft guides** to browse eight offline recipes. Choose **Idols** or **Equipment**, then a crafting goal. Search within the selection by material, recipe name or desired result. For example, search for **Rough** under **All guides**. Open a card for ingredients and steps. **← Results** returns to the same search.
+Open **Market → Craft guides** to browse 14 offline recipes. Choose **Idols**, **Equipment**, **Uniques & Vows** or **Runes & jewels**, then a crafting goal. Search within the selection by material, recipe name or desired result. For example, search for **Rough** under **All guides**. Open a card for ingredients and steps. **← Results** returns to the same search.
 
 ![Crafting library](guide-library.png)
 
@@ -20,3 +20,9 @@ Open **Market → Craft guides** and choose what you want to change. The guides 
 ![Family Infusing showing an incompatible family on a Pebble Idol](../desktop/public/cube-infusing.png)
 
 Recipe source: the game's shipped BrokenOath/Data/Items/cube_recipes.json, including the R85 idol exception for Awakening. The Cube screenshot is from Broken Oath gameplay.
+
+Under **Uniques & Vows**, compare copying a rare modifier, transferring a Core Touched implicit and rerolling unique values. For sockets, open **Equipment → Target crafting**. Under **Runes & jewels**, choose whether to preserve a jewel family or convert spare runes into a random jewel.
+
+Each article includes an offline Practice Cube. Choose example ingredients in order, check the preview, then practice the transmute. Undo restores the inputs. The exercise shows recipe outcomes and material grades. Random modifier rolls are described qualitatively.
+
+![Practice Cube in the crafting library](practice-cube.png)

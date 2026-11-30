@@ -2,13 +2,40 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { findGuides } from '../guides/catalog.mjs';
-const recipes = ['idols', 'equipment'].flatMap((name) =>
+const recipes = ['idols', 'equipment', 'uniques', 'materials'].flatMap((name) =>
   JSON.parse(readFileSync(new URL('../guides/' + name + '.json', import.meta.url), 'utf8')),
 );
 test('guide search combines category, goal and words across localized recipe fields', () => {
-  assert.equal(findGuides(recipes, '', '', '').length, 8);
-  assert.equal(findGuides(recipes, 'gear', '', '').length, 2);
+  assert.equal(findGuides(recipes, '', '', '').length, 14);
+  assert.equal(findGuides(recipes, 'gear', '', '').length, 3);
   const results = findGuides(recipes, 'idols', 'target', '  ROUGH  идолы ');
   assert.ok(results.some((guide) => guide.recipe === 'Family Infusing'));
   assert.equal(findGuides(recipes, 'gear', '', 'nonexistent').length, 0);
+});
+
+test('new recipes can be found by ingredient and have four translations and artwork', () => {
+  assert.equal(
+    findGuides(recipes, 'uniques', 'target', 'Core Touched')[0].recipe,
+    'Vowbinding: the Mark',
+  );
+  assert.equal(findGuides(recipes, 'materials', 'upgrade', 'Faceted')[0].recipe, 'Jewel Polishing');
+  for (const guide of recipes) {
+    for (const field of ['title', 'ingredients', 'outcome']) {
+      assert.equal(guide[field].split('|').filter(Boolean).length, 4);
+    }
+    assert.ok(
+      readFileSync(new URL('../public/market-art/' + guide.icon + '.webp', import.meta.url)).length,
+    );
+  }
+});
+
+test('every guide has a working practice recipe and mismatched tiers cannot transmute', async () => {
+  const { practices, evaluatePractice, practiceOutput } = await import('../guides/practice.mjs');
+  for (const { recipe } of recipes) {
+    const items = practices[recipe].flatMap((s) => Array(s.count).fill(s.choices[0]));
+    assert.equal(evaluatePractice(recipe, items), 'ready');
+    assert.equal(evaluatePractice(recipe, items.slice(0, -1)), 'incomplete');
+  }
+  assert.equal(evaluatePractice('Rune Pressing', ['rI', 'rII', 'rI']), 'incompatible');
+  assert.equal(practiceOutput('Jewel Polishing', ['cut', 'cut', 'cut']), 'faceted');
 });

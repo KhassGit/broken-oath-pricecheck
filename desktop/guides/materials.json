@@ -1,0 +1,20 @@
+[
+  {
+    "recipe": "Jewel Polishing",
+    "category": "materials",
+    "group": "upgrade",
+    "icon": "i_rune_gar_r64",
+    "title": "Upgrade a jewel’s cut|Повысить качество самоцвета|提升珠宝切工|주얼 품질 올리기",
+    "ingredients": "Place three identical jewels of Rough, Cut or Faceted quality in the Cube.|Положи три одинаковых самоцвета качества Rough, Cut или Faceted.|放入三颗完全相同的 Rough、Cut 或 Faceted 珠宝。|동일한 Rough, Cut 또는 Faceted 주얼 세 개를 넣으세요.",
+    "outcome": "All three become one jewel of the same family, one cut finer.|Получишь один самоцвет того же семейства на ступень выше. Все три исходных расходуются.|三颗合成一颗同系列、切工高一级的珠宝。|세 개가 같은 계열의 한 단계 높은 주얼 하나로 바뀝니다."
+  },
+  {
+    "recipe": "Rune Pressing",
+    "category": "materials",
+    "group": "upgrade",
+    "icon": "i_rune_gar_r64",
+    "title": "Turn spare runes into a jewel|Обменять лишние руны на самоцвет|用多余符文换珠宝|남는 룬을 주얼로 교환",
+    "ingredients": "Place three runes of the same tier, I through III, in the Cube.|Положи три руны одного тира от I до III.|放入三枚同阶符文，限 I 至 III 阶。|I~III등급 중 같은 등급의 룬 세 개를 넣으세요.",
+    "outcome": "All three runes become one random jewel. Its cut is one grade above the rune tier.|Три руны превратятся в один случайный самоцвет. Его качество будет на ступень выше тира рун.|三枚符文变成一颗随机珠宝，切工比符文阶级高一级。|룬 세 개가 무작위 주얼 하나로 바뀝니다. 품질은 룬 등급보다 한 단계 높습니다."
+  }
+]

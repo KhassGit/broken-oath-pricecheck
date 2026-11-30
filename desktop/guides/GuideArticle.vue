@@ -1,4 +1,5 @@
 <script setup>
+import PracticeCube from './PracticeCube.vue';
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
 defineProps({ guide: Object });
@@ -31,6 +32,7 @@ const msg = (text) => translate(text, locale.value);
         }}
       </li>
     </ol>
+    <PracticeCube :key="guide.recipe" :guide="guide" />
     <figure v-if="guide.image">
       <img :src="guide.image" alt="Family Infusing" />
       <figcaption>
