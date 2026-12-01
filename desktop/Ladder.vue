@@ -389,6 +389,7 @@ const estimates = computed(() => {
   });
 });
 const byPrice = ref(false);
+const showFilters = ref(false);
 const gearByPrice = computed(() => {
   const value = (i) => estimates.value[i]?.price ?? estimates.value[i]?.approx ?? -1;
   return [...indexedGear.value].sort((a, b) => value(b.i) - value(a.i) || a.i - b.i);
@@ -497,8 +498,19 @@ defineExpose({ stepBack });
           </button>
         </div>
       </details>
-      <div class="build-browser">
+      <div class="build-browser" :class="{ 'filters-open': showFilters }">
+        <button
+          v-if="index"
+          class="filter-toggle"
+          :aria-expanded="showFilters"
+          aria-controls="ladder-pick-filters"
+          @click="showFilters = !showFilters"
+        >
+          {{ locale === 'ru' ? 'Фильтры билдов' : 'Build filters' }} {{ pickRules.length || '' }}
+          {{ showFilters ? '▴' : '▾' }}
+        </button>
         <LadderPicks
+          id="ladder-pick-filters"
           v-if="index"
           :profiles="cohort"
           :rules="pickRules"
@@ -1676,7 +1688,17 @@ summary {
 .build-results > p {
   margin-top: 0;
 }
+.filter-toggle {
+  display: none;
+}
 @media (max-width: 780px) {
+  .filter-toggle {
+    display: block;
+    text-align: left;
+  }
+  .build-browser:not(.filters-open) #ladder-pick-filters {
+    display: none;
+  }
   .build-browser {
     grid-template-columns: 1fr;
   }
