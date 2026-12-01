@@ -6,6 +6,7 @@ const props = defineProps({
   options: { type: Array, required: true },
   label: String,
   placeholder: String,
+  panelMinWidth: { type: Number, default: 210 },
 });
 const emit = defineEmits(['update:modelValue']);
 const trigger = ref(null),
@@ -28,7 +29,7 @@ const matches = computed(() =>
 function place() {
   if (!open.value) return;
   const r = trigger.value.getBoundingClientRect(),
-    width = Math.min(innerWidth - 12, Math.max(210, r.width));
+    width = Math.min(innerWidth - 12, Math.max(props.panelMinWidth, r.width));
   const below = innerHeight - r.bottom - 6,
     above = r.top - 6,
     up = below < 200 && above > below;

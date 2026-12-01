@@ -14,6 +14,11 @@ const props = defineProps({
   sideLimit: { type: Number, default: 3 },
 });
 const selection = ref('');
+function detail(m) {
+  if (m.id !== 'es_global' && !m.id.startsWith('es_local')) return m.side;
+  const scope = m.key[3] ? msg('Item ES|ЭЩ предмета') : msg('Character ES|ЭЩ персонажа');
+  return [m.side, scope, 'T1 ' + m.tiers[1].slice(0, 2).join('–')].join(' · ');
+}
 const options = computed(() =>
   props.mods
     .filter(
@@ -22,7 +27,7 @@ const options = computed(() =>
         !rows.value.some((r) => r.group === m.group) &&
         rows.value.filter((r) => r.side === m.side).length < props.sideLimit,
     )
-    .map((m) => ({ value: m.id, label: m.label, detail: m.side })),
+    .map((m) => ({ value: m.id, label: m.label, detail: detail(m) })),
 );
 function add(id) {
   const m = props.mods.find((m) => m.id === id);
@@ -46,6 +51,7 @@ function fill() {
     <legend>{{ title }}</legend>
     <div class="controls">
       <SearchChoice
+        :panel-min-width="480"
         :model-value="selection"
         :options="options"
         :placeholder="msg('Add modifier|Добавить мод|添加词缀|옵션 추가')"
@@ -57,7 +63,7 @@ function fill() {
     <div v-for="(row, i) in rows" :key="row.id" class="affix">
       <span
         >{{ row.label.replace('X', row.roll).replace('Y', row.roll2) }}
-        <small>{{ row.side }}</small></span
+        <small>{{ detail(row) }}</small></span
       ><select
         v-model.number="row.tier"
         aria-label="Tier"
