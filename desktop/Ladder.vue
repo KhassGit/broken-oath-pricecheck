@@ -1,20 +1,20 @@
 <script setup>
 import { useLadderValues, compareGearValues } from './pricecheck/useLadderValues.mjs';
-import { leagueMeta, leagueIndex } from './leagueData';
+import { leagueFile, leagueIndex } from './leagueData';
 import { gameEntries } from './guides/gameIndex';
 import LadderTooltip from './LadderTooltip.vue';
 import SlotPrice from './SlotPrice.vue';
 import LadderPicks from './LadderPicks.vue';
 import { buildFacets, matchesPicks } from './pickRates.mjs';
 import CharacterTree from './CharacterTree.vue';
-import SearchChoice from './SearchChoice.vue';
+
 import PriceEquivalent from './PriceEquivalent.vue';
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import art from './ladderArt.json';
 import { locale, t } from './locale';
 import { coinIcon, coinName, itemIcon } from './marketArt';
 const props = defineProps(['catalog', 'worn', 'appraisal', 'historyData', 'link']);
-const emit = defineEmits(['clear', 'wiki']);
+const emit = defineEmits(['clear', 'wiki', 'market']);
 const index = ref(null),
   hero = ref(null),
   build = ref(null),
@@ -29,17 +29,12 @@ const wikiPages = new Map(
 );
 const wiki = (kind, id) => wikiPages.get(kind + '/' + id);
 const root = 'https://clqwoilqnxutwsvdlrth.supabase.co/storage/v1/object/public/public-api/v1/';
-const cache = new Map();
+
 const pretty = (id) =>
   String(id || '—')
     .replaceAll('_', ' ')
     .replace(/\b\w/g, (c) => c.toUpperCase());
 const fmt = (n) => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(n);
-async function json(url) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(20000) });
-  if (!response.ok) throw Error(response.status);
-  return response.json();
-}
 const bodySlots = [
   'MainHand',
   'Helm',
@@ -66,7 +61,25 @@ function inspectSlot(i) {
 async function load() {
   error.value = false;
   try {
-    index.value = await leagueIndex();
+    const [shared, latest] = await Promise.allSettled([
+      leagueIndex(),
+      leagueFile('https://api.playbrokenoath.com/v1/ladder/bt1-sc-trade.json', 900000),
+    ]);
+    const snapshot = shared.value,
+      live = latest.value;
+    if (!live && !snapshot) throw Error('Snapshot unavailable');
+    if (!live || (snapshot && Date.parse(snapshot.time) >= Date.parse(live.generated_at)))
+      index.value = { ...snapshot, equipmentTime: snapshot.time };
+    else {
+      const byId = new Map((snapshot?.heroes || []).map((h) => [h.hero, h]));
+      const heroes = live.heroes.map((h) => ({ ...byId.get(h.hero), ...h }));
+      index.value = {
+        time: live.generated_at,
+        equipmentTime: snapshot?.time,
+        heroes,
+        covered: heroes.filter((h) => Array.isArray(h.gear_keys)).length,
+      };
+    }
   } catch {
     error.value = true;
   }
@@ -81,15 +94,7 @@ function price() {
 async function loadBuild(h) {
   if (!/^builds\/bt1-sc-trade\/[\w-]+\/[a-f0-9]+\.json$/i.test(h.build))
     throw Error('profile path');
-  if (!cache.has(h.build))
-    cache.set(
-      h.build,
-      json(root + h.build).catch((error) => {
-        cache.delete(h.build);
-        throw error;
-      }),
-    );
-  return cache.get(h.build);
+  return leagueFile(root + h.build, 3600000);
 }
 async function open(h) {
   hero.value = h;
@@ -146,33 +151,14 @@ async function openBuilder() {
     .replace(/=+$/, '');
   window.oath.builder('BOP1.' + encoded);
 }
-const meta = ref(null),
-  cls = ref(''),
-  skill = ref(''),
-  gem = ref(''),
-  gear = ref(''),
-  keyFilter = ref(''),
+const cls = ref(''),
   order = ref('rank');
-const aspect = ref('');
 
 const measured = ref(null);
 const heroes = computed(() => index.value?.heroes || []);
 const label = (id) => art.names[id] || pretty(id);
 const wornName = (id) =>
   props.catalog.uniques?.[id]?.[0] || props.catalog.bases?.[id] || pretty(id);
-const options = (fn) =>
-  computed(() =>
-    [...new Set(heroes.value.flatMap(fn).filter(Boolean))].sort((a, b) =>
-      label(a).localeCompare(label(b)),
-    ),
-  );
-const skills = options((h) => [h.main_skill]);
-const gems = options((h) => h.gems || [h.main_skill, ...(h.main_supports || [])]);
-const gearNames = computed(() =>
-  [
-    ...new Set(heroes.value.flatMap((h) => [...(h.worn || []), ...(h.bases || [])]).map(wornName)),
-  ].sort(),
-);
 const pickRules = ref(
   ['skill', 'support']
     .filter((kind) => props.link?.[kind])
@@ -181,12 +167,7 @@ const pickRules = ref(
 function reset() {
   pickRules.value = [];
   query.value = '';
-  aspect.value = '';
   cls.value = '';
-  skill.value = '';
-  gem.value = '';
-  gear.value = '';
-  keyFilter.value = '';
   sortBy('rank', false);
   if (props.worn) emit('clear');
 }
@@ -194,6 +175,7 @@ const ascending = ref(true);
 const columns = computed(() => [
   ['rank', '#'],
   ['hero', t('Персонаж')],
+  ['level', t('Уровень')],
   ['rupture_level', 'RL'],
   ['main_skill', t('Основной навык')],
   ['guardian_dps_median', 'Guardian DPS'],
@@ -235,16 +217,8 @@ const shortDps = (n) =>
 const baseHeroes = computed(() =>
   heroes.value.filter(
     (h) =>
-      (!aspect.value || h.class + '/' + h.ascendancy === aspect.value) &&
       (!cls.value || h.class === cls.value) &&
-      (!skill.value || h.main_skill === skill.value) &&
-      (!gem.value || (h.gems || [h.main_skill, ...(h.main_supports || [])]).includes(gem.value)) &&
-      (!keyFilter.value || h.keys?.includes(keyFilter.value)) &&
       (!props.worn || h.worn?.includes(props.worn)) &&
-      (!gear.value ||
-        [...(h.worn || []), ...(h.bases || [])].some((id) =>
-          wornName(id).toLowerCase().includes(gear.value.trim().toLowerCase()),
-        )) &&
       [h.hero, h.class, h.ascendancy, label(h.main_skill), h.rank]
         .join(' ')
         .toLowerCase()
@@ -308,6 +282,8 @@ function pickPreview(kind, id) {
       })),
     ],
     unique: true,
+    market: [unique[1], id],
+    wiki: base,
   };
 }
 watch(pickRules, () => (page.value = 0));
@@ -320,7 +296,7 @@ const gearValues = useLadderValues(
   () => props.catalog.exchange,
   loadBuild,
 );
-watch([cls, skill, gem, gear, keyFilter, order, aspect], () => (page.value = 0));
+watch([cls, query, order], () => (page.value = 0));
 function icon(kind, id) {
   const sheet = art[kind],
     i = kind === 'class' ? sheet.order.indexOf(id) : sheet.idx[id];
@@ -389,11 +365,18 @@ watch(
 );
 watch(query, () => (page.value = 0));
 watch(() => props.catalog.date, price);
+let refreshTimer;
+function refreshVisible() {
+  if (!document.hidden) load();
+}
 onMounted(() => {
   load();
-  leagueMeta()
-    .then((value) => (meta.value = value))
-    .catch(() => {});
+  refreshTimer = setInterval(refreshVisible, 300000);
+  document.addEventListener('visibilitychange', refreshVisible);
+});
+onUnmounted(() => {
+  clearInterval(refreshTimer);
+  document.removeEventListener('visibilitychange', refreshVisible);
 });
 function stepBack() {
   if (!hero.value) return false;
@@ -406,15 +389,29 @@ defineExpose({ stepBack });
 <template>
   <article class="ladder">
     <template v-if="!hero"
-      ><h1>{{ t('Ладдер') }} <small>SC Trade</small></h1>
-      <p v-if="meta">
-        {{ locale === 'ru' ? 'Мета' : 'Meta' }} ·
-        {{ meta.generated_at?.slice(0, 16).replace('T', ' ') }} UTC
-      </p>
-      <p v-if="index">
-        {{ index.time.slice(0, 16).replace('T', ' ') }} UTC · {{ t('Профили') }}
-        {{ index.covered }} / {{ index.heroes.length }}
-      </p>
+      ><header class="lad-intro">
+        <div>
+          <h1>{{ t('Ладдер') }}</h1>
+          <span>SC Trade</span>
+        </div>
+        <dl v-if="index">
+          <div>
+            <dt>{{ locale === 'ru' ? 'Рейтинг' : 'Rankings' }}</dt>
+            <dd>{{ index.time?.slice(0, 16).replace('T', ' ') }} UTC</dd>
+          </div>
+          <div>
+            <dt>{{ locale === 'ru' ? 'Индекс экипировки' : 'Equipment index' }}</dt>
+            <dd>
+              {{ index.equipmentTime?.slice(0, 16).replace('T', ' ') || '—' }}
+              <template v-if="index.equipmentTime">UTC</template>
+            </dd>
+          </div>
+          <div>
+            <dt>{{ t('Профили') }}</dt>
+            <dd>{{ fmt(index.covered) }} / {{ fmt(index.heroes.length) }}</dd>
+          </div>
+        </dl>
+      </header>
       <button v-if="worn" @click="$emit('clear')">
         {{ t('Кто носит') }} · {{ catalog.uniques[worn]?.[0] || pretty(worn) }} ×
       </button>
@@ -425,50 +422,13 @@ defineExpose({ stepBack });
             v-for="c in classShares"
             :key="c.id"
             :aria-pressed="cls === c.id"
-            @click="
-              cls = cls === c.id ? '' : c.id;
-              aspect = '';
-            "
+            @click="cls = cls === c.id ? '' : c.id"
           >
             <i :style="icon('class', c.id)"></i><strong>{{ c.id }}</strong
             ><small>{{ fmt(c.share) }}%</small>
           </button>
         </div>
       </details>
-      <div class="lad-filters">
-        <input v-model="query" :placeholder="t('Класс, навык или ID героя')" /><SearchChoice
-          v-model="skill"
-          :options="[
-            { value: '', label: t('Основные навыки') },
-            ...skills.map((id) => ({ value: id, label: label(id) })),
-          ]"
-        /><SearchChoice
-          v-model="gem"
-          :options="[
-            { value: '', label: t('Любой камень') },
-            ...gems.map((id) => ({ value: id, label: label(id) })),
-          ]"
-        /><input v-model="gear" list="lad-gear" :placeholder="t('Предмет или база')" /><datalist
-          id="lad-gear"
-        >
-          <option v-for="n in gearNames" :value="n" /></datalist
-        ><SearchChoice
-          :model-value="order"
-          @update:model-value="sortBy($event, false)"
-          :options="[
-            { value: 'rank', label: t('Ранг') },
-            { value: 'hero', label: t('Персонаж') },
-            { value: 'main_skill', label: t('Основной навык') },
-            { value: 'rupture_level', label: 'Rupture' },
-            { value: 'sim_dps', label: 'Sim DPS' },
-            { value: 'gear_value', label: t('Стоимость снаряжения') },
-            { value: 'guardian_dps_median', label: 'Guardian DPS' },
-            { value: 'level', label: t('Уровень') },
-          ]"
-        /><button @click="reset">{{ t('Сбросить фильтры') }}</button
-        ><button v-if="aspect" @click="aspect = ''">{{ label(aspect) }} ×</button
-        ><button v-if="keyFilter" @click="keyFilter = ''">{{ label(keyFilter) }} ×</button>
-      </div>
       <div class="build-browser">
         <LadderPicks
           v-if="index"
@@ -476,10 +436,23 @@ defineExpose({ stepBack });
           :rules="pickRules"
           :label-for="pickLabel"
           :preview-for="pickPreview"
+          @wiki="emit('wiki', $event)"
+          @market="emit('market', $event)"
           @change="pickRules = $event"
         />
         <section class="build-results">
-          <p>{{ t('Персонажи') }} · {{ list.length }}</p>
+          <header class="lad-filters result-tools">
+            <strong
+              >{{ t('Персонажи') }} <small>{{ fmt(list.length) }}</small></strong
+            ><input
+              type="search"
+              v-model="query"
+              :placeholder="t('Класс, навык или ID героя')"
+              :aria-label="t('Класс, навык или ID героя')"
+            /><button v-if="cls || query || pickRules.length || worn" @click="reset">
+              {{ t('Сбросить фильтры') }}
+            </button>
+          </header>
           <p v-if="index && !list.length && !error" class="nohits">
             {{ t('Нет совпадений') }}
             <button v-if="query" @click="query = ''">{{ t('Сбросить фильтры') }}</button>
@@ -510,9 +483,10 @@ defineExpose({ stepBack });
                 <td>
                   <button :disabled="!h.has_build" @click="open(h)">
                     <i class="sprite" :style="icon('class', h.class)"></i>{{ h.class }} ·
-                    {{ h.ascendancy }} · {{ h.level }}
+                    {{ h.ascendancy }}
                   </button>
                 </td>
+                <td>{{ h.level }}</td>
                 <td>{{ h.rupture_level }}</td>
                 <td>
                   <i
@@ -1546,5 +1520,62 @@ summary {
 .ladder .class-portraits button[aria-pressed='true'] {
   border-color: #89d5bf;
   background: #29433f;
+}
+.ladder .result-tools {
+  padding: 9px 12px;
+  margin: 0;
+  gap: 8px;
+  align-items: center;
+  border-bottom: 1px solid #354752;
+  background: #1e303c;
+}
+.result-tools input {
+  margin-left: auto;
+  background: #13212c;
+  border: 1px solid #385160;
+}
+.result-tools strong small {
+  padding-left: 4px;
+  color: #a6d7cd;
+}
+.lad-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 6px 0 15px;
+}
+.lad-intro > div,
+.lad-intro dl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.lad-intro h1 {
+  margin: 0;
+}
+.lad-intro > div > span {
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: #233e41;
+  color: #acdece;
+}
+.lad-intro dl {
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.lad-intro dl > div {
+  border-left: 1px solid #405461;
+  padding-left: 10px;
+}
+.lad-intro dt {
+  font-size: 11px;
+  color: #aabdc9;
+}
+.lad-intro dd {
+  margin: 2px 0 0;
+  font-variant-numeric: tabular-nums;
 }
 </style>
