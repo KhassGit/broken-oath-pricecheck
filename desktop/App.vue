@@ -294,7 +294,9 @@ onMounted(() => {
               </button>
             </div>
             <details class="base-controls" :open="wideSearch">
-              <summary>{{ t('База поиска') }} · {{ currentBase }}</summary>
+              <summary>
+                <strong>{{ t('База поиска') }}</strong><span>{{ currentBase }}</span>
+              </summary>
               <div class="base-scope">
                 <label
                   >{{ t('Тип предмета')

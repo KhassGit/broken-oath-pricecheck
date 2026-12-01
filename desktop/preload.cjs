@@ -16,7 +16,7 @@ contextBridge.exposeInMainWorld('oath', {
     ipcRenderer.on('hud-settings-updated', listener);
     return () => ipcRenderer.removeListener('hud-settings-updated', listener);
   },
-  hudHeight: (height) => ipcRenderer.send('hud-height', height),
+  hudSize: (width, height) => ipcRenderer.send('hud-size', width, height),
   resetHudStats: () => ipcRenderer.invoke('reset-hud-stats'),
   stats: () => ipcRenderer.invoke('personal-stats'),
   setHud: (settings) => ipcRenderer.invoke('personal-hud', settings),

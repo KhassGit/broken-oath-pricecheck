@@ -372,11 +372,57 @@
 @media (min-width: 740px) {
 }
 
-.base-controls > summary {
-  cursor: pointer;
-  color: #aec4ce;
-  padding: 5px 0;
+.base-controls {
+  border: 1px solid #41545f;
+  border-radius: 6px;
+  background: #19232d;
 }
+.base-controls > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+  list-style: none;
+  background: #24323d;
+  border-radius: 5px;
+  color: #ddede8;
+}
+.base-controls > summary::-webkit-details-marker {
+  display: none;
+}
+.base-controls > summary::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border: solid #9de0c9;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  margin: 0 5px 0 2px;
+}
+.base-controls[open] > summary::before {
+  transform: translateY(-2px) rotate(45deg);
+}
+.base-controls > summary span {
+  color: #b7cbd3;
+  overflow-wrap: anywhere;
+}
+.base-controls > summary:hover {
+  background: #2c414b;
+}
+.base-controls > summary:focus-visible {
+  outline: 2px solid #9de0c9;
+}
+.base-controls[open] > summary {
+  border-bottom: 1px solid #41545f;
+  border-radius: 5px 5px 0 0;
+}
+.base-controls > .base-scope,
+.base-controls > .levelrange {
+  margin: 8px 10px;
+}
+
 .shell:not(.wide) .search-workspace {
   display: block;
   overflow: auto;

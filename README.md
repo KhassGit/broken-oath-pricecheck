@@ -92,7 +92,7 @@ For an incorrect price check, choose **Report a scan issue**, select the tooltip
 
 On Windows, the hub uses software rendering and waits for its first frame before appearing over the game. If its renderer stops responding, the app attempts to reload the hub.
 
-In HUD display settings, turn off currency income charts for a compact view of totals and hourly rates. Cube recipe guides list ingredients separately from the result and materials consumed.
+In HUD display settings, turn off currency income charts for a small overlay that fits its currency icons, totals and hourly rates. Cube recipe guides list ingredients separately from the result and materials consumed.
 
 ## Data and compatibility
 

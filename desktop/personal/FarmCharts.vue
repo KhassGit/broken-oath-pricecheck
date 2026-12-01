@@ -12,6 +12,7 @@ const props = defineProps({
   hideGraphs: Boolean,
   compact: Boolean,
 });
+const minimal = computed(() => props.compact && props.hideGraphs);
 const ru = computed(() => locale.value === 'ru');
 const cards = computed(() =>
   ['rivenstone', 'gold'].map((id) => ({
@@ -48,6 +49,7 @@ const fmt = (n, compactFrom = 100000) =>
 <template>
   <div
     class="farm-charts"
+    :style="{ '--columns': Math.min(3, Math.max(1, pickups.length)) }"
     :class="{
       compact,
       hideGraphs,
@@ -57,12 +59,17 @@ const fmt = (n, compactFrom = 100000) =>
   >
     <template v-if="coins"
       ><section v-for="c in pickups" :key="c.id" :class="c.id">
-        <header>
-          <img v-if="coinIcon(c.id)" :src="coinIcon(c.id)" alt="" />{{ coinName(c.id) }}
+        <header :title="coinName(c.id)">
+          <img v-if="coinIcon(c.id)" :src="coinIcon(c.id)" alt="" /><span
+            v-if="!minimal || !coinIcon(c.id)"
+            >{{ coinName(c.id) }}</span
+          >
         </header>
         <strong>{{
           fmt(c.total, compact ? (c.id === 'gold' ? 1000000 : Infinity) : 100000)
-        }}</strong><small>{{ fmt(c.perHour) }} {{ ru ? 'в час' : '/ hour' }}</small>
+        }}</strong><small
+          >{{ fmt(c.perHour) }} {{ minimal ? (ru ? '/ч' : '/h') : ru ? 'в час' : '/ hour' }}</small
+        >
         <MarketSparkline
           smooth
           v-if="!hideGraphs && c.points.length"
@@ -112,10 +119,10 @@ const fmt = (n, compactFrom = 100000) =>
         /></section
     ></template>
   </div>
-  <small v-if="coins && cards[0].total !== null"
+  <small v-if="!minimal && coins && cards[0].total !== null"
     >{{ estimateLabel }} · ≈ {{ fmt(cards[0].perHour) }} Rivenstone/{{ ru ? 'ч' : 'h' }}</small
   >
-  <div v-if="!hideQuote" class="quote exchange">
+  <div v-if="!minimal && !hideQuote" class="quote exchange">
     <img :src="coinIcon('rivenstone')" alt="" /><span class="exchange-label">{{
       ru ? 'Покупка 1 Rivenstone' : 'Buy 1 Rivenstone'
     }}</span
@@ -129,7 +136,7 @@ const fmt = (n, compactFrom = 100000) =>
       }}</span
     >
   </div>
-  <small v-if="cards[0].missing.length" class="missing"
+  <small v-if="!minimal && cards[0].missing.length" class="missing"
     >{{ ru ? 'Без курса' : 'Unpriced' }} · {{ cards[0].missing.length }}</small
   >
 </template>
@@ -180,8 +187,29 @@ section {
   border-top: 2px solid var(--accent);
   grid-template-rows: auto auto auto 1.5em;
 }
+.compact.hideGraphs {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), max-content);
+  gap: 2px;
+  margin: 0;
+}
 .compact.hideGraphs section {
-  grid-template-rows: auto auto auto;
+  display: flex;
+  align-items: baseline;
+  gap: 0.3em;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.compact.hideGraphs header {
+  align-self: center;
+}
+.compact.hideGraphs strong {
+  font-size: 1em;
+}
+.compact.hideGraphs small {
+  font-size: 0.82em;
 }
 .compact .spark {
   align-self: end;
