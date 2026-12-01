@@ -94,7 +94,7 @@ On Windows, the hub uses software rendering and waits for its first frame before
 
 ## Data and compatibility
 
-- Windows 10/11 x64 with English Windows OCR. Screenshots are processed locally. The app discovers game data in Steam libraries. Set `BROKEN_OATH_ITEMS` to your `BrokenOath/Data/Items` directory for a custom installation.
+- Windows 10/11 x64 with English Windows OCR. Screenshots are processed locally. The app discovers game data in Steam libraries. Set `BROKEN_OATH_ITEMS` to your `BrokenOath/Data/Items` directory for a custom installation. The HUD reads logs and character saves from `%LOCALAPPDATA%/BrokenOath/Saved`, independently of the Steam library. If the game writes them elsewhere, set `BROKEN_OATH_SAVED` to the folder containing `Logs` and `SaveGames`, then restart oath.tools.
 - The market feed is checked about every five minutes. Market opens on a 24-hour view. Open an item for its artwork, median and minimum price history, and listings. The API may cap its snapshot. All prices refer to active asking prices. Ladder equipment is indexed hourly and individual builds are fetched when opened. [Broken Oath public API](https://api.playbrokenoath.com/)
 - Market cache is stored in `%LOCALAPPDATA%/BrokenOathPricecheck`. The installer bundles common game artwork. Additional catalogue images may be fetched from Broken Oath Builder.
 - To improve oath.tools, telemetry is on by default and includes feature use, scan counts, farm rates and character profiles (name, class and build). Turn it off in **Settings → Usage statistics**.

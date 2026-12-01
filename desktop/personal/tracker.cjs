@@ -13,7 +13,10 @@ const defaults = {
   coins: ['gold', 'rivenstone', 'gloomsilver'],
 };
 async function startTracker(area, preview = false, market = () => null, registerFarm = () => {}) {
-  const dir = path.join(process.env.LOCALAPPDATA, 'BrokenOath', 'Saved', 'Logs');
+  const saved = path.resolve(
+    process.env.BROKEN_OATH_SAVED || path.join(process.env.LOCALAPPDATA, 'BrokenOath', 'Saved'),
+  );
+  const dir = path.join(saved, 'Logs');
   const file = path.join(app.getPath('userData'), 'personal-stats-v1.json');
   let state;
   try {
@@ -77,7 +80,7 @@ async function startTracker(area, preview = false, market = () => null, register
         session.characterFolder || (session.stashFile && path.dirname(session.stashFile));
       if (folder) {
         const profile = await require('./characterBuild.cjs')
-          .characterBuild(path.join(dir, '../SaveGames', folder), hero)
+          .characterBuild(path.join(saved, 'SaveGames', folder), hero)
           .catch(() => undefined);
         if (profile?.role) return profile;
       }
@@ -328,7 +331,7 @@ async function startTracker(area, preview = false, market = () => null, register
     const seen = new Set(previous?.ids || []);
     const fresh = offers.filter((o) => !seen.has(o.id));
     if (previous && fresh.length && state.settings.offerAlerts !== false && !preview) {
-      const file = path.join(dir, '../SaveGames', active.stashFile + '.sav');
+      const file = path.join(saved, 'SaveGames', active.stashFile + '.sav');
       const balance = readBalances(await fs.readFile(file))?.gloomsilver;
       if (balance == null) return false;
       const best = fresh
@@ -381,7 +384,7 @@ async function startTracker(area, preview = false, market = () => null, register
         active.offset >= (await fs.stat(path.join(dir, 'BrokenOath.log'))).size - 1
       )
         changed =
-          (await checkSavedWallet(path.join(dir, '../SaveGames'), active, credit)) || changed;
+          (await checkSavedWallet(path.join(saved, 'SaveGames'), active, credit)) || changed;
       changed = (await checkOffers(active)) || changed;
       status = files.length ? 'Reading local game logs' : 'Waiting for game log';
       catchup = changed;
