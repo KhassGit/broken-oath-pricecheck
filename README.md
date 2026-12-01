@@ -52,6 +52,8 @@ The settings gear shows the installed version, update status and a button to che
 
 ## Wiki and crafting
 
+Select a highlighted keyword to open its Codex article. Use Back to return to the passage you were reading.
+
 Open **Wiki** for searchable **item bases**, **skill and support gems**, **sigils**, and **drop mechanics**. Look up a weapon to check its requirements, open a skill to inspect its supports, or follow a unique reward from a mechanic to its Market page.
 
 | Looking for | Where to go |

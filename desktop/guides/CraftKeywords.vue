@@ -1,31 +1,39 @@
-<script setup>
-import { computed } from 'vue';
+<script>
 import { database } from './craftingDatabase.js';
-const props = defineProps({ text: String, current: Object });
-defineEmits(['read']);
-const segments = computed(() => {
-  const map = new Map();
-  for (const g of database) {
-    if (g === props.current) continue;
-    const word = g.recipe.toLowerCase();
-    if (word.length < 4 || ['remove', 'socket', 'forge', 'scar', 'temper up', 'add'].includes(word))
+const map = new Map();
+for (const g of database) {
+  for (const raw of [...(g.aliases || []), ...g.title.split('|'), g.recipe]) {
+    const word = raw?.trim().toLowerCase();
+    if (
+      !word ||
+      word.length < 3 ||
+      ['remove', 'socket', 'forge', 'scar', 'temper up', 'add'].includes(word)
+    )
       continue;
     if (!map.has(word)) map.set(word, g);
   }
-  const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const re = new RegExp(
-    '(?<![a-z0-9])(' +
-      [...map.keys()]
-        .sort((a, b) => b.length - a.length)
-        .map(escape)
-        .join('|') +
-      ')(?![a-z0-9])',
-    'gi',
-  );
-  return (props.text || '')
-    .split(re)
-    .map((text, i) => ({ text, to: i % 2 ? map.get(text.toLowerCase()) : null }));
-});
+}
+const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const pattern = new RegExp(
+  '(?<![\\p{L}\\p{N}_])(' +
+    [...map.keys()]
+      .sort((a, b) => b.length - a.length)
+      .map(escape)
+      .join('|') +
+    ')(?![\\p{L}\\p{N}_])',
+  'giu',
+);
+</script>
+<script setup>
+import { computed } from 'vue';
+const props = defineProps({ text: String, current: Object });
+defineEmits(['read']);
+const segments = computed(() =>
+  (props.text || '').split(pattern).map((text, i) => {
+    const to = i % 2 ? map.get(text.toLowerCase()) : null;
+    return { text, to: to === props.current ? null : to };
+  }),
+);
 </script>
 <template>
   <template v-for="(s, i) in segments" :key="i"

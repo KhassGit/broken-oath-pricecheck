@@ -1,4 +1,5 @@
 <script setup>
+import CraftKeywords from './CraftKeywords.vue';
 import LeagueUsage from '../LeagueUsage.vue';
 import EntryArt from './EntryArt.vue';
 import { locale } from '../locale';
@@ -60,7 +61,9 @@ const labels = {
         <h1>{{ entry.name }}</h1>
       </div>
     </header>
-    <p v-if="entry.desc">{{ entry.desc }}</p>
+    <p v-if="entry.desc">
+      <CraftKeywords :text="entry.desc" :current="entry" @read="$emit('read', $event)" />
+    </p>
     <h3 v-if="entry.group === 'support' && entry.tags.length">
       {{ msg('Requires any tag|Нужен один из тегов') }}
     </h3>
@@ -96,7 +99,9 @@ const labels = {
     </section>
     <section class="implicits" v-if="entry.imp?.length">
       <h3>{{ msg('Implicit modifiers|Встроенные модификаторы') }}</h3>
-      <p v-for="line in entry.imp" :key="line">{{ line }}</p>
+      <p v-for="line in entry.imp" :key="line">
+        <CraftKeywords :text="line" :current="entry" @read="$emit('read', $event)" />
+      </p>
     </section>
     <FlaskPool v-if="entry.pool" :entry="entry" :key="entry.id" />
     <section v-if="entry.attacks?.length">
