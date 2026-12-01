@@ -5,10 +5,10 @@ An independent Windows companion for **Broken Oath**. Price gear, explore the ma
 **[Download for Windows x64](https://github.com/KhassGit/oath.tools/releases/latest/download/oath.tools-Setup.exe)** · [Portable ZIP and checksums](https://github.com/KhassGit/oath.tools/releases/latest) · [VirusTotal scan results](https://github.com/KhassGit/oath.tools/releases/latest#virustotal) · [Report a bug](https://github.com/KhassGit/oath.tools/issues)
 
 <!-- vt:start -->
-**VirusTotal · v1.4.103**
+**VirusTotal · v1.4.104**
 
-- **oath.tools-Setup.exe** · 0 malicious · 0 suspicious · 64 engines returned a verdict · [Full report](https://www.virustotal.com/gui/file/2bce6f9a920c5a9e0ab61dd8a13a838948d7b89088446a3cd8ec638dddd70c46)
-- **oath.tools-Windows-x64.zip** · 0 malicious · 0 suspicious · 63 engines returned a verdict · [Full report](https://www.virustotal.com/gui/file/32eaba79a98b44df94a6a1159ddde51765de97145812f6927c04b19ddc0a7460)
+- **oath.tools-Setup.exe** · Scan pending
+- **oath.tools-Windows-x64.zip** · Scan pending
 <!-- vt:end -->
 
 ![Broken Oath Tools showing a price check, market prices and the farm HUD](docs/showcase/broken-oath-tools.png)
