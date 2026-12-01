@@ -350,6 +350,11 @@ const estimates = computed(() => {
     return estimate.price == null && old ? { ...estimate, ...old } : estimate;
   });
 });
+const byPrice = ref(false);
+const gearByPrice = computed(() => {
+  const value = (i) => estimates.value[i]?.price ?? estimates.value[i]?.approx ?? -1;
+  return [...indexedGear.value].sort((a, b) => value(b.i) - value(a.i) || a.i - b.i);
+});
 const priced = computed(() => estimates.value.filter((x) => x.price != null));
 const total = computed(() => priced.value.reduce((sum, x) => sum + x.price, 0));
 const approximated = computed(() =>
@@ -646,9 +651,22 @@ defineExpose({ stepBack });
             </div>
           </section>
         </div>
-        <h2>{{ t('Экипировка') }}</h2>
+        <div class="equipment-heading">
+          <h2>{{ t('Экипировка') }}</h2>
+          <button :aria-pressed="byPrice" @click="byPrice = !byPrice">
+            {{
+              byPrice
+                ? locale === 'ru'
+                  ? 'По слотам'
+                  : 'Show slots'
+                : locale === 'ru'
+                  ? 'По стоимости ↓'
+                  : 'Highest value first ↓'
+            }}
+          </button>
+        </div>
         <div class="loadout">
-          <div class="paperdoll" :class="{ sparse }">
+          <div v-if="!byPrice" class="paperdoll" :class="{ sparse }">
             <small v-if="sparse" class="snapshot-note"
               >{{ locale === 'ru' ? 'Основные слоты в снимке' : 'Gear slots in snapshot' }} ·
               {{ occupiedSlots.length }} / {{ bodySlots.length }}</small
@@ -685,6 +703,24 @@ defineExpose({ stepBack });
               <span v-if="!equipped(slot).length">—</span>
             </div>
           </div>
+          <div v-else class="accessories gear-ranked">
+            <button
+              v-for="{ item, i } in gearByPrice"
+              :key="i"
+              @click="
+                gearTip.close();
+                emit('market', [item.base, item.unique || '', item.rarity]);
+              "
+              @mouseenter="gearPreview($event, item, i)"
+              @focus="gearPreview($event, item, i)"
+              @mouseleave="gearTip.close()"
+              @blur="gearTip.close()"
+            >
+              <img :src="itemIcon(item.base, item.unique || '') || './tray.png'" alt="" />{{
+                name(item)
+              }}<SlotPrice :estimate="estimates[i]" :rate="catalog.exchange?.rivenstone?.rate" />
+            </button>
+          </div>
           <aside class="accessories">
             <h3>{{ t('Персонаж') }}</h3>
             <dl class="profile-numbers">
@@ -712,25 +748,27 @@ defineExpose({ stepBack });
                 <b :title="value.toLocaleString(locale)">{{ amount(value) }}</b>
               </div>
             </section>
-            <h3>
-              {{ locale === 'ru' ? 'Идолы, руны и другие слоты' : 'Idols, runes & other slots' }}
-            </h3>
-            <button
-              v-for="{ item, i } in extraGear"
-              :key="i"
-              @click="
-                gearTip.close();
-                emit('market', [item.base, item.unique || '', item.rarity]);
-              "
-              @mouseenter="gearPreview($event, item, i)"
-              @focus="gearPreview($event, item, i)"
-              @mouseleave="gearTip.close()"
-              @blur="gearTip.close()"
-            >
-              <img :src="itemIcon(item.base, item.unique || '') || './tray.png'" alt="" />{{
-                name(item)
-              }}<SlotPrice :estimate="estimates[i]" :rate="catalog.exchange?.rivenstone?.rate" />
-            </button>
+            <template v-if="!byPrice">
+              <h3>
+                {{ locale === 'ru' ? 'Идолы, руны и другие слоты' : 'Idols, runes & other slots' }}
+              </h3>
+              <button
+                v-for="{ item, i } in extraGear"
+                :key="i"
+                @click="
+                  gearTip.close();
+                  emit('market', [item.base, item.unique || '', item.rarity]);
+                "
+                @mouseenter="gearPreview($event, item, i)"
+                @focus="gearPreview($event, item, i)"
+                @mouseleave="gearTip.close()"
+                @blur="gearTip.close()"
+              >
+                <img :src="itemIcon(item.base, item.unique || '') || './tray.png'" alt="" />{{
+                  name(item)
+                }}<SlotPrice :estimate="estimates[i]" :rate="catalog.exchange?.rivenstone?.rate" />
+              </button>
+            </template>
           </aside>
         </div>
         <h2>
@@ -1082,6 +1120,18 @@ summary {
 .skill-row b {
   color: #a8e0cd;
 }
+.equipment-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0;
+}
+.gear-ranked {
+  align-self: start;
+}
+.gear-ranked .slot-price {
+  margin-left: auto;
+}
 </style>
 
 <style scoped>
@@ -1188,6 +1238,18 @@ summary {
 }
 .skill-row b {
   color: #a8e0cd;
+}
+.equipment-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0;
+}
+.gear-ranked {
+  align-self: start;
+}
+.gear-ranked .slot-price {
+  margin-left: auto;
 }
 </style>
 
@@ -1304,6 +1366,18 @@ summary {
 .skill-row b {
   color: #a8e0cd;
 }
+.equipment-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0;
+}
+.gear-ranked {
+  align-self: start;
+}
+.gear-ranked .slot-price {
+  margin-left: auto;
+}
 </style>
 
 <style scoped>
@@ -1419,6 +1493,18 @@ summary {
 }
 .skill-row b {
   color: #a8e0cd;
+}
+.equipment-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0;
+}
+.gear-ranked {
+  align-self: start;
+}
+.gear-ranked .slot-price {
+  margin-left: auto;
 }
 </style>
 
@@ -1775,5 +1861,17 @@ summary {
 }
 .skill-row b {
   color: #a8e0cd;
+}
+.equipment-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0;
+}
+.gear-ranked {
+  align-self: start;
+}
+.gear-ranked .slot-price {
+  margin-left: auto;
 }
 </style>
