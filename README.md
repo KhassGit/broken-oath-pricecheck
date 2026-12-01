@@ -8,7 +8,7 @@ An independent Windows companion for **Broken Oath**. Price gear, explore the ma
 **VirusTotal · v1.4.104**
 
 - **oath.tools-Setup.exe** · 0 malicious · 0 suspicious · 64 engines returned a verdict · [Full report](https://www.virustotal.com/gui/file/99e141ae1c2fdde70ccdf3b9d405310b2dc857997df7317413e884f89f3ec13a)
-- **oath.tools-Windows-x64.zip** · Scan pending
+- **oath.tools-Windows-x64.zip** · 0 malicious · 0 suspicious · 62 engines returned a verdict · [Full report](https://www.virustotal.com/gui/file/9d2b6a396280642744af7646d628e0e9c42d86b8fc3b0e5a8faf785b17a6cd22)
 <!-- vt:end -->
 
 ![Broken Oath Tools showing a price check, market prices and the farm HUD](docs/showcase/broken-oath-tools.png)
