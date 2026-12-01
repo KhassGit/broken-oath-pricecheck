@@ -92,6 +92,8 @@ For an incorrect price check, choose **Report a scan issue**, select the tooltip
 
 On Windows, the hub uses software rendering and waits for its first frame before appearing over the game. If its renderer stops responding, the app attempts to reload the hub.
 
+The farm HUD recognizes Rift entry from zone initialization and includes Rupture milestone currency rewards with a confirmed balance change. In personal statistics, select **All wallet transactions** to inspect credits and spending from every source.
+
 In HUD display settings, choose Numbers only under HUD layout for a small overlay that fits its currency icons, totals and hourly rates. Cube recipe guides list ingredients separately from the result and materials consumed.
 
 Use **Copy build link** on a Ladder character to share its current profile. Open the link in Windows with oath.tools installed, or launch the portable app once to register it. If your chat displays the link as plain text, paste it into the character search in Ladder.

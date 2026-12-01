@@ -129,6 +129,7 @@ const skillDamage = computed(() =>
     .filter(([, v]) => Number.isFinite(v) && v > 0)
     .sort((a, b) => b[1] - a[1]),
 );
+const aspectLabel = (aspect) => aspect?.trim().replace(/^./, (c) => c.toUpperCase());
 const readable = (id) => id.replaceAll('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 const amount = (value) =>
   new Intl.NumberFormat(locale.value, { notation: 'compact', maximumFractionDigits: 2 }).format(
@@ -662,9 +663,14 @@ defineExpose({ stepBack });
               <tr v-for="h in visibleHeroes" :key="h.hero">
                 <td>{{ h.rank }}</td>
                 <td>
-                  <button :disabled="!h.has_build" @click="open(h)">
-                    <i class="sprite" :style="icon('class', h.class)"></i>{{ h.class }} ·
-                    {{ h.ascendancy }}
+                  <button class="character-label" :disabled="!h.has_build" @click="open(h)">
+                    <i class="sprite" :style="icon('class', h.class)"></i
+                    ><span
+                      >{{ h.class
+                      }}<template v-if="aspectLabel(h.ascendancy)">
+                        · {{ aspectLabel(h.ascendancy) }}</template
+                      ></span
+                    >
                   </button>
                 </td>
                 <td>{{ h.level }}</td>
@@ -721,7 +727,8 @@ defineExpose({ stepBack });
         <div>
           <small>SC Trade · #{{ hero.rank }}</small>
           <h1>
-            {{ hero.class }} <span v-if="hero.ascendancy">· {{ hero.ascendancy }}</span>
+            {{ hero.class }}
+            <span v-if="aspectLabel(hero.ascendancy)">· {{ aspectLabel(hero.ascendancy) }}</span>
           </h1>
           <span>{{ t('Уровень') }} {{ hero.level }} · RL {{ hero.rupture_level }}</span>
         </div>
@@ -2032,6 +2039,15 @@ summary {
 .build-results > p {
   padding: 10px 12px;
   margin: 0;
+}
+.character-label {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  white-space: nowrap;
+}
+.character-label .sprite {
+  flex: none;
 }
 .build-results th {
   padding: 0;
