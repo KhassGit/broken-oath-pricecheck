@@ -52,7 +52,7 @@ The settings gear shows the installed version, update status and a button to che
 
 ## Wiki and crafting
 
-[Wiki home](docs/wiki-home.png) groups articles by topic. Click a gem tag or equipment slot in the charts to see matching entries.
+[Wiki home](docs/wiki-home.png) links directly to map encounters, item references and crafting simulators. The Catacombs chart shows how item quantity changes with depth. Codex entries use topic-specific game art. The Catacombs entry links to the Dust vein, destinations and repeat rewards.
 
 Click a tag on a Wiki entry to browse its category by that exact tag. Vow gems show their skill mechanic, and keyword links in gem descriptions open the skill definition. Select a highlighted keyword to open its Codex article. Use Back to return to the passage you were reading.
 

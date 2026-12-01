@@ -39,7 +39,10 @@ const segments = computed(() =>
           ? map.get('vow skills')
           : map.get(word)
         : null;
-    return { text, to: to === props.current ? null : to };
+    return {
+      text,
+      to: to?.id === props.current?.id && to?.category === props.current?.category ? null : to,
+    };
   }),
 );
 </script>
