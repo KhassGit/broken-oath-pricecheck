@@ -101,12 +101,18 @@ else {
       capture: 'Ctrl+D',
       overlay: 'Ctrl+Shift+D',
       trade: 'Ctrl+Shift+F',
+      home: '',
+      guides: '',
+      hudSettings: '',
       market: '',
       ladder: '',
       hud: 'Ctrl+Shift+H',
     };
     const actions = {
       hud: () => app.emit('toggle-farm-hud'),
+      home: () => openSection('home'),
+      guides: () => openSection('guides'),
+      hudSettings: () => openSection('hud'),
       overlay: showOverlay,
       trade: startTrade,
       market: () => openSection('market'),
@@ -142,7 +148,9 @@ else {
       if (
         !Object.hasOwn(defaults, action) ||
         typeof key !== 'string' ||
-        (key && !/^(?:(?:Ctrl|Alt|Shift)\+)+(?:[A-Z0-9]|F(?:[1-9]|1[0-9]|2[0-4]))$/.test(key))
+        (key &&
+          !/^F(?:[1-9]|1[0-9]|2[0-4])$/.test(key) &&
+          !/^(?:(?:Ctrl|Alt|Shift)\+)+(?:[A-Z0-9]|F(?:[1-9]|1[0-9]|2[0-4]))$/.test(key))
       )
         return { error: true };
       if (key && Object.entries(bindings).some(([a, k]) => a !== action && k === key))

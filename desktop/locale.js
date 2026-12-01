@@ -22,6 +22,7 @@ for (const line of `
 Помогает улучшать распознавание: отправляются случайный ID установки, версия и число успешных и неудачных проверок. Без скриншотов и названий предметов.|Helps improve recognition by sharing a random installation ID, version and counts of successful and failed checks. Screenshots and item names stay on your device.|发送随机安装标识、版本和识别成功及失败次数以改进识别。截图和物品名称保留在本地。|인식 개선을 위해 임의 설치 ID, 버전, 성공 및 실패 횟수를 보냅니다. 스크린샷과 아이템 이름은 기기에만 저장됩니다.
 Назад|Back|返回|뒤로
 Разделы|Sections|栏目|섹션
+Настройки HUD|HUD settings|HUD 设置|HUD 설정
 Главная|Home|主页|홈
 Фарм за сессию|Session farm|本次刷图收益|세션 파밍
 Подобрано на картах|Picked up in maps|地图拾取|지도 획득량
