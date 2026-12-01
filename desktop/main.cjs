@@ -346,9 +346,12 @@ else {
         worker.stdin.write(JSON.stringify({ type: 'trade-search' }) + '\n');
     }
     tray.on('click', () => openSection('home'));
-    win.on('blur', () => {
-      if (!app.isQuitting && !compactBounds) win.hide();
-    });
+    const hideCompact = () => {
+      if (!app.isQuitting && !compactBounds && !win.isDestroyed() && win.isVisible()) win.hide();
+    };
+    // WM_APP + 0x61 is posted by the mouse hook when the game receives a click.
+    win.hookWindowMessage(0x8061, hideCompact);
+    win.on('blur', hideCompact);
     if (testMode) win.once('ready-to-show', () => win.showInactive());
     function send(data) {
       if (!win.isDestroyed()) win.webContents.send('overlay-data', data);
@@ -545,10 +548,6 @@ else {
       }
       if (data.kind === 'hud-drag') {
         app.emit('hud-drag', data);
-        return;
-      }
-      if (data.kind === 'game-click') {
-        if (!compactBounds && !win.isDestroyed() && win.isVisible()) win.hide();
         return;
       }
       if (data.kind === 'game-foreground') {

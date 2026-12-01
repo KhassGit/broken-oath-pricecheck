@@ -702,7 +702,7 @@ def main():
             if k == "command" and v.get("type") == "capture-key":
                 p.capture_binding = v.get("key", "")
                 p.capture_overlay = v.get("overlay", 0)
-                hud_drag.price_window = p.capture_overlay
+                hud_drag.set_price_window(p.capture_overlay)
             if k == "command" and v.get("type") == "hud-window":
                 hud_drag.window = int(v.get("id", 0))
             if k == "capture" and pending_capture is None:
