@@ -14,6 +14,57 @@ function credit(farm, at, coin, amount) {
   (farm.coins[coin] ||= { gain: 0, spent: 0 }).gain += amount;
   const bucket = (farm.minutes[Math.floor(at / 60000)] ||= {});
   bucket[coin] = (bucket[coin] || 0) + amount;
+  if (coin === 'gold' && farm.walletAudit) {
+    const minute = Math.floor(at / 60000);
+    const provisional = farm.walletAudit.minutes;
+    provisional[minute] = (provisional[minute] || 0) + amount;
+  }
+}
+// Replace provisional pickup totals only between verified saves of the same wallet in a Rift.
+function reconcileGold(farm, line, at) {
+  const match =
+    /Wallet\d+: save .*? \(id ([a-f0-9]+)\) - wallet at bind (\d+), earned (\d+), spent (\d+) -> want (\d+), wallet (\d+), hero (\d+) \(AUDIT OK\)/i.exec(
+      line,
+    );
+  const old = farm.walletAudit;
+  delete farm.walletAudit;
+  if (!match || at === null) return;
+  const [bind, earned, spent, want, wallet, hero] = match.slice(2).map(Number);
+  if (
+    ![bind, earned, spent, want, wallet, hero].every(Number.isSafeInteger) ||
+    bind + earned - spent !== want ||
+    want !== wallet ||
+    hero !== wallet
+  )
+    return;
+  if (
+    old &&
+    old.id === match[1] &&
+    old.bind === bind &&
+    earned >= old.earned &&
+    spent >= old.spent &&
+    at >= old.at
+  ) {
+    const actual = earned - old.earned;
+    const picked = Object.values(old.minutes).reduce((a, b) => a + b, 0);
+    if (actual > picked) credit(farm, at, 'gold', actual - picked);
+    else if (actual < picked) {
+      let excess = picked - actual;
+      farm.coins.gold.gain -= excess;
+      for (const minute of Object.keys(old.minutes).reverse()) {
+        const remove = Math.min(excess, old.minutes[minute]);
+        farm.minutes[minute].gold -= remove;
+        excess -= remove;
+        if (!excess) break;
+      }
+    }
+    const totals = (farm.goldComparison ||= { pickups: 0, earned: 0, intervals: 0 });
+    totals.pickups += picked;
+    totals.earned += actual;
+    totals.intervals++;
+    totals.at = at;
+  }
+  farm.walletAudit = { id: match[1], bind, earned, spent, at, minutes: {} };
 }
 function recordMap(farm, line, time) {
   const enter = /TelLevel\d+: zone_enter (\w+)/.exec(line);
@@ -28,6 +79,7 @@ function recordMap(farm, line, time) {
       farm.duration += Math.max(0, at - farm.open);
       farm.end = at;
       farm.open = null;
+      delete farm.walletAudit;
       farm.recent = [];
       farm.coop = {};
     }
@@ -37,6 +89,10 @@ function recordMap(farm, line, time) {
     const wallet = /Pouch\d+: (gloomsilver|rivenstone) (\d+) -> (\d+) \(\+(\d+)\)/.exec(line);
     if (wallet && +wallet[3] - wallet[2] === +wallet[4])
       trace(farm, time(line), wallet[1], +wallet[4], 'outside');
+    return;
+  }
+  if (/Wallet\d+: save /.test(line)) {
+    reconcileGold(farm, line, time(line));
     return;
   }
   // Equipment reveals and inventory tokens have no currency quantity or market quote.

@@ -124,6 +124,7 @@ async function startTracker(area, preview = false, market = () => null, register
             : farm?.open != null
               ? 'rift'
               : 'outside',
+        gold: farm?.goldComparison && { ...farm.goldComparison, hud: farm.coins.gold?.gain || 0 },
         events: Object.values(state.sessions)
           .flatMap((s) => s.farm?.currencyEvents || [])
           .filter(([at]) => at >= Date.now() - 7 * 86400000)
