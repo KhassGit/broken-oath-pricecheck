@@ -118,7 +118,8 @@ def parse_item(text, bases, uniques, intrinsic, slots, primal_ids=()):
                 r"^(Sockets?:|Forge Potential\b|Crafted:|Runes give\b)", row, re.I
             ):
                 break
-            block.append(row)
+            if not row.casefold().startswith("vowbound:"):
+                block.append(row)
         if block:
             mod_blocks.append(block)
     # Unique exports may finish with a separate flavour-text paragraph.

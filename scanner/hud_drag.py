@@ -11,7 +11,7 @@ def set_price_window(hwnd):
     global price_window
     if hwnd == price_window:
         return
-    # DWMWA_TRANSITIONS_FORCEDISABLED: skip the compositor fade for compact results.
+    # DWMWA_TRANSITIONS_FORCEDISABLED: skip the compositor fade for the search window.
     target = hwnd or price_window
     disabled = wintypes.BOOL(bool(hwnd))
     ctypes.windll.dwmapi.DwmSetWindowAttribute(
@@ -50,8 +50,10 @@ def watch(emit):
                 target
                 and target != price_window
                 and user.GetWindowTextW(target, title, len(title))
-                and title.value.casefold() == "broken oath"
+                and title.value.strip().casefold() == "broken oath"
             ):
+                # Queue SW_HIDE on the native window thread before Electron handles blur.
+                user.ShowWindowAsync(wintypes.HWND(price_window), 0)
                 user.PostMessageW(wintypes.HWND(price_window), 0x8061, 0, 0)
         if code == 0 and msg in (0x207, 0x208):
             point = ctypes.cast(data, ctypes.POINTER(wintypes.POINT)).contents
