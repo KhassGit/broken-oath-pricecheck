@@ -1,4 +1,4 @@
-"""Exercise the actual item catalog with generated exports and one captured game export."""
+"""Exercise the actual item catalog with generated exports and captured game exports."""
 
 from pathlib import Path
 import sys
@@ -86,6 +86,14 @@ class ClipboardItems(unittest.TestCase):
             for _ in range(2):
                 service.capture()
                 self.assertEqual(send.call_args.args, ("unreadable",))
+
+    def test_separate_rarity_line_for_every_base(self):
+        for key, name in p.BASE.items():
+            slot = BASE_FILTERS.get(key, [""])[0]
+            with self.subTest(key=key):
+                self.assertEqual(
+                    parse(f"Test\n{name}\nRarity: Rare · {slot or 'Gear'}")[0], key
+                )
 
     def test_invalid_export(self):
         for text in ("", "copied chat", "Title\nUnknown · Rare Chest", "x" * 32769):

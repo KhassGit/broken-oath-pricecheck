@@ -27,9 +27,31 @@ def parse_item(text, bases, uniques, intrinsic, slots, primal_ids=()):
     header = re.fullmatch(
         r"(.+?)\s*·\s*(Normal|Magic|Rare|Unique)(?:\s+(.+))?", lines[1], re.I
     )
-    if not header:
-        return
-    name, rarity, slot = header.groups()
+    body_start = 2
+    if header:
+        name, rarity, slot = header.groups()
+    else:
+        body_start = 2 if lines[1].casefold().startswith("rarity:") else 3
+        if len(lines) < body_start:
+            return
+        rarity_line = re.fullmatch(
+            r"Rarity:\s*(Normal|Magic|Rare|Unique)(?:\s*·\s*(.+))?",
+            lines[body_start - 1],
+            re.I,
+        )
+        if not rarity_line:
+            return
+        rarity, slot = rarity_line.groups()
+        name = title if body_start == 2 else lines[1]
+        if body_start == 2 and slot and slot.casefold().startswith("idol "):
+            padded = " " + title.casefold() + " "
+            names = {
+                value
+                for key, value in bases.items()
+                if key.startswith("idol_") and " " + value.casefold() + " " in padded
+            }
+            if len(names) == 1:
+                name = names.pop()
     candidates = [
         key for key, v in bases.items() if v.casefold() == name.strip().casefold()
     ]
@@ -76,7 +98,7 @@ def parse_item(text, bases, uniques, intrinsic, slots, primal_ids=()):
         base = candidates[0]
     else:
         return
-    sections = re.split(r"(?m)^-{3,}$", "\n".join(lines[2:]))
+    sections = re.split(r"(?m)^-{3,}$", "\n".join(lines[body_start:]))
     ilvl = re.search(r"(?im)^Item level\s*:?\s*(\d+)\b", sections[0])
     implicit = []
     explicit = []
@@ -99,6 +121,13 @@ def parse_item(text, bases, uniques, intrinsic, slots, primal_ids=()):
             block.append(row)
         if block:
             mod_blocks.append(block)
+    # Unique exports may finish with a separate flavour-text paragraph.
+    if (
+        uid
+        and len(mod_blocks) == 3
+        and all(row.endswith((".", "!", "?")) for row in mod_blocks[-1])
+    ):
+        mod_blocks.pop()
     if len(mod_blocks) > 2:
         return
     for index, block in enumerate(mod_blocks):

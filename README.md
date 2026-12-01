@@ -82,7 +82,7 @@ The Ladder opens with class icons and their share of the snapshot. Select a clas
 <details>
 <summary>How tooltip recognition works</summary>
 
-Ctrl+D asks the foreground game to copy the hovered item. This replaces the clipboard with the game’s item text. Only a fresh game-owned copy is read. Socket bonuses and crafting metadata are excluded from affix search. If the export is unavailable or ambiguous, hover and retry or choose the base manually. The hotkey does not capture the screen. [Idol tooltip example](docs/idol-word-recognition.png)
+Ctrl+D asks the foreground game to copy the hovered item. This replaces the clipboard with the game’s item text. Only a fresh game-owned copy is read. Price check recognizes separate rarity lines and magic idol bases embedded in rolled names. Socket bonuses and crafting metadata are excluded from affix search. If the export is unavailable or ambiguous, hover and retry or choose the base manually. The hotkey does not capture the screen. [Idol tooltip example](docs/idol-word-recognition.png)
 
 [Zoomed rune](docs/zoom-retry.png) · [Wrapped idol modifier](docs/idol-skeleton-check.png) · [Unique identification](docs/stormglass-check.png)
 
