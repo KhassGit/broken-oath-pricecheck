@@ -19,7 +19,7 @@ Check what sellers are asking for a drop without leaving **Broken Oath**. Track 
 2. Hover an item and press **Ctrl+D**. Select a modifier to narrow the listings. Modifier labels identify Core Touched and Gnome Made implicits, unique item mods, and confirmed Riven tiers. Vow and Crafted labels follow the tooltip. Prefix and suffix labels use different colours. [Modifier labels](docs/modifier-origins.png)
 3. Press **Ctrl+Shift+H** for the farm HUD. Click the tray icon for the dashboard.
 
-**Other shortcuts:** **Ctrl+Shift+F** starts a fresh search, **Ctrl+Shift+D** reopens price check, and **Esc** hides it. Customize these in **Settings**.
+**Other shortcuts:** **Ctrl+Shift+F** starts a fresh search, **Ctrl+Shift+D** reopens price check, and **Esc** hides it. In **Settings → Shortcuts**, you can also bind Home, Wiki and HUD settings. Use a function key on its own or a key combination.
 
 ### Find a price or a drop source
 

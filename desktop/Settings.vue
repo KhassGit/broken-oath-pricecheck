@@ -21,9 +21,12 @@ const labels = {
   capture: 'Проверить предмет',
   overlay: 'Открыть прайсчек',
   trade: 'Поиск предметов',
+  home: 'Главная',
   market: 'Рынок',
+  guides: 'Вики',
   ladder: 'Ладдер',
   hud: 'HUD',
+  hudSettings: 'Настройки HUD',
 };
 async function toggle() {
   open.value = !open.value;
@@ -55,7 +58,7 @@ function record(e, action) {
   const key = e.code.replace(/^Key|^Digit/g, '');
   if (
     !/^(?:[A-Z0-9]|F(?:[1-9]|1[0-9]|2[0-4]))$/.test(key) ||
-    !(e.ctrlKey || e.altKey || e.shiftKey)
+    !(e.ctrlKey || e.altKey || e.shiftKey || /^F\d+$/.test(key))
   )
     return;
   save(
