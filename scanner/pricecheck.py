@@ -891,6 +891,16 @@ def detected_rolls(lines, available, tiers=None, origins=None, *, ocr=True):
             line,
             flags=re.I,
         )
+        if not ocr:
+            reduced = re.match(
+                r"^(\d+(?:\.\d+)?)% reduced (.+?)(?=\s+\(|\s+·|$)", line, re.I
+            )
+            if (
+                reduced
+                and "X% increased " + reduced[2] in available
+                and "X% reduced " + reduced[2] not in available
+            ):
+                line = f"-{reduced[1]}% increased {reduced[2]}" + line[reduced.end() :]
         line = (fold_ocr(line) if ocr else line).lower().replace("+", " ")
         line = re.sub(r"(?<=[a-z])-(?=[a-z])", " ", line)
         line = re.sub(r"\bdarnage\b", "damage", line)
@@ -918,7 +928,9 @@ def detected_rolls(lines, available, tiers=None, origins=None, *, ocr=True):
                 if origins is not None:
                     for raw in lines[start : end + 1]:
                         vow = re.search(
-                            r"\bVow\s+([1-9])\s*[·•|:-]?\s*T[0-9]\b", raw, re.I
+                            r"\bVow\s+([1-9])\s*[·•|:-]?\s*(?:T[0-9]\b|\d+(?:\.\d+)?%\))",
+                            raw,
+                            re.I,
                         )
                         if vow:
                             origins[name] = "Vow " + vow[1]

@@ -118,6 +118,21 @@ class ClipboardItems(unittest.TestCase):
                             [display_number(x if axis == "X" else y) for axis in axes],
                         )
 
+    def test_vowbound_search_values(self):
+        from unittest.mock import patch
+        import service
+
+        text = (Path(__file__).parent / "fixtures/last-legion.txt").read_text(
+            encoding="utf-8"
+        )
+        with patch.object(service, "emit") as send:
+            service.item(*parse(text))
+        event = send.call_args.kwargs
+        self.assertEqual(event["rolls"]["X% increased Movement Speed"], ["-6"])
+        self.assertEqual(event["origins"]["+X to maximum Energy Shield"], "Vow 1")
+        self.assertEqual(event["rolls"]["+X to maximum Energy Shield"], ["49"])
+        self.assertEqual(event["origins"]["+X to Intelligence"], "Vow 2")
+
     def test_invalid_export(self):
         for text in ("", "copied chat", "Title\nUnknown · Rare Chest", "x" * 32769):
             self.assertIsNone(parse(text))

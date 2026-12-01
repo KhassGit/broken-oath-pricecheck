@@ -137,6 +137,7 @@ else {
             type: 'capture-key',
             key: testMode ? '' : bindings.capture,
             overlay: compactBounds ? 0 : win.getNativeWindowHandle().readUInt32LE(0),
+            searchWindow: win.getNativeWindowHandle().readUInt32LE(0),
           }) + '\n',
         );
     }
@@ -346,12 +347,14 @@ else {
         worker.stdin.write(JSON.stringify({ type: 'trade-search' }) + '\n');
     }
     tray.on('click', () => openSection('home'));
-    const hideCompact = () => {
-      if (!app.isQuitting && !compactBounds && !win.isDestroyed() && win.isVisible()) win.hide();
+    const hideSearch = () => {
+      if (!app.isQuitting && !win.isDestroyed() && win.isVisible()) win.hide();
     };
-    // WM_APP + 0x61 is posted by the mouse hook when the game receives a click.
-    win.hookWindowMessage(0x8061, hideCompact);
-    win.on('blur', hideCompact);
+    // A native click in the game dismisses either search layout.
+    win.hookWindowMessage(0x8061, hideSearch);
+    win.on('blur', () => {
+      if (!compactBounds) hideSearch();
+    });
     if (testMode) win.once('ready-to-show', () => win.showInactive());
     function send(data) {
       if (!win.isDestroyed()) win.webContents.send('overlay-data', data);

@@ -24,6 +24,7 @@ class GameExports(unittest.TestCase):
         for file, base, uid, explicit, implicit in (
             ("frostgrave-maul", "ash_greatmace_7", "u200_frostgrave_maul", 5, 2),
             ("hollow-saint", "ritual_chest_7", "u200_hollow_saint_garb", 4, 1),
+            ("last-legion", "chain_belt", "standard_of_the_last_legion", 7, 1),
             ("doom-shroud", "chain_chest_7", "", 6, 1),
             ("chisel-idol", "idol_chisel", "", 2, 0),
         ):

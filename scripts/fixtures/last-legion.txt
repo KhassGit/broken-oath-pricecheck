@@ -1,0 +1,17 @@
+Standard of the Last Legion
+Chain Belt  ·  Unique
+--------
++15 to maximum Energy Shield
+--------
+VOWBOUND: 2 Vows  ·  next Vow: 6 red runes
+--------
+Your skills plant your War Banner where you stand (it adds with your Hunter's Marks)
++7 to maximum Valour on your War Banner
+10% increased War Banner effect
+6% reduced Movement Speed
++54 to maximum Life
++49 to maximum Energy Shield  (Vow 1 · 100%)
++38 to Intelligence  (Vow 2 · 85%)
+Crafted: 2 steps
+--------
+The legion fell. The standard did not.
