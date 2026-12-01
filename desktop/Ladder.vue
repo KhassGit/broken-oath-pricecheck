@@ -1,6 +1,7 @@
 <script setup>
 import { useLadderValues, compareGearValues } from './pricecheck/useLadderValues.mjs';
 import { leagueMeta, leagueIndex } from './leagueData';
+import { gameEntries } from './guides/gameIndex';
 import CharacterTree from './CharacterTree.vue';
 import SearchChoice from './SearchChoice.vue';
 import PriceEquivalent from './PriceEquivalent.vue';
@@ -9,13 +10,20 @@ import art from './ladderArt.json';
 import { locale, t } from './locale';
 import { coinIcon, coinName, itemIcon } from './marketArt';
 const props = defineProps(['catalog', 'worn', 'appraisal', 'historyData', 'link']);
-const emit = defineEmits(['clear']);
+const emit = defineEmits(['clear', 'wiki']);
 const index = ref(null),
   hero = ref(null),
   build = ref(null),
   error = ref(false),
   query = ref(''),
   page = ref(0);
+const wikiPages = new Map(
+  gameEntries.map((entry) => [
+    (entry.category === 'bases' ? 'base' : entry.group) + '/' + entry.id,
+    entry,
+  ]),
+);
+const wiki = (kind, id) => wikiPages.get(kind + '/' + id);
 const root = 'https://clqwoilqnxutwsvdlrth.supabase.co/storage/v1/object/public/public-api/v1/';
 const cache = new Map();
 const pretty = (id) =>
@@ -656,6 +664,13 @@ defineExpose({ stepBack });
               · {{ estimates[i].approxN }}</small
             ><small v-else>{{ t('Лотов') }} · {{ estimates[i]?.n ?? '…' }}</small>
           </summary>
+          <button
+            v-if="wiki('base', item.base)"
+            class="wiki-link"
+            @click="emit('wiki', wiki('base', item.base))"
+          >
+            {{ wiki('base', item.base).title }} · Wiki ↗
+          </button>
           <p v-for="line in catalog.implicits?.[item.base]" class="implicit">{{ line }}</p>
           <p v-for="(a, j) in item.affixes">
             {{ estimates[i]?.mods[j] || pretty(a.id) + ' · ' + a.value }}
@@ -706,7 +721,13 @@ defineExpose({ stepBack });
             }}</small>
             <div class="skill-heading">
               <i v-if="icon('gem', s.skill)" :style="icon('gem', s.skill)"></i
-              ><b>{{ label(s.skill) }}</b
+              ><button
+                v-if="wiki('active', s.skill)"
+                class="wiki-link"
+                @click="emit('wiki', wiki('active', s.skill))"
+              >
+                {{ label(s.skill) }} ↗</button
+              ><b v-else>{{ label(s.skill) }}</b
               ><small v-if="build.gem_levels?.[s.skill]"
                 >{{ t('Уровень') }} {{ build.gem_levels[s.skill] }}</small
               >
@@ -722,7 +743,13 @@ defineExpose({ stepBack });
                   v-if="itemIcon('support_' + id)"
                   :src="itemIcon('support_' + id)"
                   alt=""
-                />{{ label(id) }}</span
+                /><button
+                  v-if="wiki('support', id)"
+                  class="wiki-link"
+                  @click="emit('wiki', wiki('support', id))"
+                >
+                  {{ label(id) }} ↗</button
+                ><template v-else>{{ label(id) }}</template></span
               >
             </div>
             <div
@@ -733,7 +760,13 @@ defineExpose({ stepBack });
                 v-if="icon('gem', s.conduit_link)"
                 :style="icon('gem', s.conduit_link)"
               ></i
-              >{{ label(s.conduit_link) }}
+              ><button
+                v-if="wiki('active', s.conduit_link)"
+                class="wiki-link"
+                @click="emit('wiki', wiki('active', s.conduit_link))"
+              >
+                {{ label(s.conduit_link) }} ↗</button
+              ><template v-else>{{ label(s.conduit_link) }}</template>
             </div>
           </section>
         </div>
@@ -747,6 +780,18 @@ defineExpose({ stepBack });
   </article>
 </template>
 <style scoped>
+.wiki-link {
+  background: transparent;
+  border: 0;
+  color: #a6e2cb;
+  text-align: left;
+  padding: 2px;
+  cursor: pointer;
+}
+.wiki-link:hover,
+.wiki-link:focus-visible {
+  text-decoration: underline;
+}
 .character-head {
   display: flex;
   align-items: center;
