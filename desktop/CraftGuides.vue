@@ -96,6 +96,7 @@ import EntryArt from './guides/EntryArt.vue';
 import GameEntry from './guides/GameEntry.vue';
 import ForgeReference from './guides/ForgeReference.vue';
 import GuideArticle from './guides/GuideArticle.vue';
+import RivenPool from './guides/RivenPool.vue';
 import CraftKeywords from './guides/CraftKeywords.vue';
 import MaterialSession from './guides/MaterialSession.vue';
 import CraftSession from './guides/CraftSession.vue';
@@ -580,6 +581,7 @@ watch([article, category, group, query], () => {
                 </tbody>
               </table>
             </div>
+            <RivenPool v-if="article.id === 'forge-t0-riven'" />
           </article>
           <article v-else-if="article.category === 'codex'" class="record loot-record">
             <header class="record-title">
