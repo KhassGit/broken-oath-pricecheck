@@ -66,18 +66,52 @@ const labels = {
       <div>
         <small>{{
           entry.gameBuild
-            ? 'Broken Oath · Build ' + entry.gameBuild
+            ? msg('Broken Oath · Build|Broken Oath · Сборка') + ' ' + entry.gameBuild
             : entry.kind ||
               msg(
                 entry.group === 'support' ? 'Support gem|Гем поддержки' : 'Skill gem|Активный гем',
               )
         }}</small>
-        <h1>{{ entry.name }}</h1>
+        <h1>{{ msg(entry.name) }}</h1>
       </div>
     </header>
     <p v-if="entry.desc">
-      <CraftKeywords :text="entry.desc" :current="entry" @read="$emit('read', $event)" />
+      <CraftKeywords :text="msg(entry.desc)" :current="entry" @read="$emit('read', $event)" />
     </p>
+    <section v-if="entry.encounter">
+      <h3>{{ msg('Where to find|Где искать') }}</h3>
+      <p v-if="entry.encounter.guardian">
+        {{ msg('Possible Rupture Guardian|Возможный страж Разлома') }} ·
+        {{ entry.encounter.guardian.join(', ') }}
+      </p>
+      <p v-if="entry.encounter.monster">
+        {{ msg('Rupture biomes|Биомы Разлома') }} · {{ entry.encounter.monster.join(', ') }}
+      </p>
+      <p v-if="entry.encounter.pinnacle">
+        {{ msg('Pinnacle encounter|Вершинная битва') }} · RL {{ entry.encounter.pinnacle.level }}+.
+        {{
+          msg(
+            'Collect fragments from Riven Guardians starting at RL|Соберите фрагменты со стражей Riven начиная с RL',
+          )
+        }}
+        {{ entry.encounter.pinnacle.from }}.
+        {{ msg('At the Pinnacle node on the Atlas, spend|В узле Pinnacle на Атласе потратьте') }}
+        {{ entry.encounter.pinnacle.need }} × {{ entry.encounter.pinnacle.fragment }}.
+      </p>
+      <template v-if="entry.encounter.rewards?.length"
+        ><h3>{{ msg('Pinnacle drops|Добыча вершинной битвы') }}</h3>
+        <p v-for="r in entry.encounter.rewards" :key="r.name">
+          <CraftKeywords :text="r.name" :current="entry" @read="$emit('read', $event)" /> · RL
+          {{ r.level }}+ · 1/{{ r.oneIn }}
+        </p></template
+      >
+    </section>
+    <details v-if="entry.source">
+      <summary>{{ msg('Game data|Игровые данные') }} · defence_layers.json</summary>
+      <pre style="white-space: pre-wrap; overflow-wrap: anywhere">{{
+        JSON.stringify(entry.source, null, 2)
+      }}</pre>
+    </details>
     <h3 v-if="entry.group === 'support' && entry.tags.length">
       {{ msg('Requires any tag|Нужен один из тегов') }}
     </h3>
@@ -142,7 +176,7 @@ const labels = {
     <section v-if="entry.defenceLinks">
       <h3>{{ msg('Defences|Защита') }}</h3>
       <div class="tags">
-        <button v-for="d in defences" @click="$emit('read', d)">{{ d.title }} ›</button>
+        <button v-for="d in defences" @click="$emit('read', d)">{{ msg(d.title) }} ›</button>
       </div>
     </section>
     <LeagueUsage

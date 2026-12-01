@@ -47,6 +47,8 @@ The settings gear shows the installed version, update status and a button to che
 
 ## Wiki and crafting
 
+Rune and jewel cards show weapon and armour effects in the catalogue. The Home currency summary shows both sides of the Rivenstone exchange and other active currencies.
+
 Browse individual runes, jewels and Dwarven runes under **Runes & jewels**. Underlined drop sources open their Wiki pages. Flask modifiers use the same affix badges as price check.
 
 [Wiki home](docs/wiki-home.png) links directly to map encounters, item references and crafting simulators. Drops & farming takes you to boss drops, the world drop pool, Rupture Sigils, gold and experience farming, and drop rates. Codex entries use topic-specific game art. The Catacombs entry links to the Dust vein, destinations and repeat rewards.

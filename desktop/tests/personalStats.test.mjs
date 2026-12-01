@@ -122,6 +122,17 @@ test('personal map drops require a matching pouch credit and exclude earlier pet
   assert.equal(f.coins.gloomsilver.gain, 2);
 });
 
+test('split wallet updates preserve outstanding silver drops across spending', () => {
+  const farm = mapFarm.newMap();
+  const run = (line) => mapFarm.recordMap(farm, line, () => 1000);
+  run('TelLevel72: zone_enter L_Zone_Rift');
+  run('COOP: my drop 8 gloomsilver:3 from the host');
+  run('Pouch79: gloomsilver 10 -> 11 (+1)');
+  run('Pouch79: gloomsilver 11 -> 9 (-2)');
+  run('Pouch79: gloomsilver 9 -> 11 (+2)');
+  assert.equal(farm.coins.gloomsilver.gain, 3);
+});
+
 test('named map pickups appear only on collection and leave currency income intact', () => {
   const f = mapFarm.newMap();
   const run = (text) => mapFarm.recordMap(f, text, () => 2000);

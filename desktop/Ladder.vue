@@ -35,6 +35,25 @@ const pretty = (id) =>
     .replaceAll('_', ' ')
     .replace(/\b\w/g, (c) => c.toUpperCase());
 const fmt = (n) => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(n);
+const wholeStats = new Set([
+  'Life',
+  'Energy shield',
+  'Mana',
+  'Mana reserved',
+  'Mana left',
+  'Armour',
+  'Evasion',
+  'Str',
+  'Dex',
+  'Int',
+  'Strength',
+  'Dexterity',
+  'Intelligence',
+  'EHP',
+]);
+const formatSimStat = (stat, value) =>
+  wholeStats.has(stat) && typeof value === 'number' ? fmt(Math.round(value)) : fmt(value);
+
 const bodySlots = [
   'MainHand',
   'Helm',
@@ -845,7 +864,7 @@ defineExpose({ stepBack });
               <dl class="profile-numbers">
                 <template v-for="(value, stat) in rows" :key="stat"
                   ><dt>{{ stat }}</dt>
-                  <dd>{{ fmt(value) }}</dd></template
+                  <dd>{{ formatSimStat(stat, value) }}</dd></template
                 >
               </dl>
             </details>
@@ -2213,5 +2232,30 @@ summary {
   .skill-card .supports {
     margin-top: 4px;
   }
+}
+
+.sim-group > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  list-style: none;
+}
+.sim-group > summary::-webkit-details-marker {
+  display: none;
+}
+.sim-group > summary::after {
+  content: '';
+  width: 0.48rem;
+  height: 0.48rem;
+  margin-inline: auto 0.45rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+.sim-group[open] > summary::after {
+  transform: rotate(45deg);
+}
+.sim-group > summary:is(:hover, :focus-visible) {
+  background: #2a404b;
 }
 </style>

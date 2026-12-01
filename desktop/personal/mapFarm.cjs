@@ -46,17 +46,19 @@ function recordMap(farm, line, time) {
     const [, coin, before, after, change] = wallet;
     const entry = farm.coop?.[coin];
     if (!entry || !Object.hasOwn(farm.coop, coin)) return;
-    delete farm.coop[coin];
     const delta = Number(change);
     const at = time(line);
-    if (
-      at !== null &&
-      Number(after) - Number(before) === delta &&
-      delta <= entry.offered &&
-      delta > entry.picked
-    ) {
-      credit(farm, at, coin, delta - entry.picked);
+    if (at === null || Number(after) - Number(before) !== delta || delta <= 0) return;
+    if (delta > entry.offered) {
+      // A mixed wallet update cannot establish which offers were collected.
+      delete farm.coop[coin];
+      return;
     }
+    const alreadyCounted = Math.min(delta, entry.picked);
+    if (delta > alreadyCounted) credit(farm, at, coin, delta - alreadyCounted);
+    entry.offered -= delta;
+    entry.picked -= alreadyCounted;
+    if (entry.offered === 0) delete farm.coop[coin];
     return;
   }
   if (!line.includes('pickup_gold')) return;

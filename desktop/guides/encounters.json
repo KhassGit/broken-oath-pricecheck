@@ -1,0 +1,1058 @@
+{
+  "mountain_king": {
+    "guardian": [
+      "Frozen Peaks",
+      "Mirefen",
+      "Greenwood Summer",
+      "Greenwood Autumn",
+      "Emerald Jungle",
+      "Bamboo Highlands",
+      "Frostfang Hold",
+      "Straw Tundra"
+    ]
+  },
+  "heartwood_ancient": {
+    "guardian": [
+      "Frozen Peaks",
+      "Greenwood Summer",
+      "Greenwood Autumn",
+      "Bamboo Highlands",
+      "Straw Tundra",
+      "Glowcap Deep"
+    ]
+  },
+  "crystal_matriarch": {
+    "guardian": ["Frozen Peaks", "The Underrealm", "Straw Tundra", "Glowcap Deep"]
+  },
+  "cyclops_tyrant": {
+    "guardian": [
+      "Frozen Peaks",
+      "Mirefen",
+      "Greenwood Summer",
+      "Greenwood Autumn",
+      "Desolated Plains",
+      "Emerald Jungle",
+      "Bamboo Highlands",
+      "Frostfang Hold",
+      "Straw Tundra",
+      "Sunken Necropolis",
+      "Gilded Dunes",
+      "Tidewood Coast",
+      "Mangrove Shallows"
+    ]
+  },
+  "alpha_werewolf": {
+    "guardian": [
+      "Frozen Peaks",
+      "Greenwood Summer",
+      "Greenwood Autumn",
+      "Bamboo Highlands",
+      "Frostfang Hold",
+      "Straw Tundra",
+      "Glowcap Deep",
+      "Tidewood Coast"
+    ]
+  },
+  "rock_titan": {
+    "guardian": ["Frozen Peaks", "Mirefen", "Straw Tundra", "Mangrove Shallows"]
+  },
+  "bone_sovereign": {
+    "guardian": ["Frozen Peaks", "Mirefen", "The Underrealm", "Straw Tundra"]
+  },
+  "jarl_hrafn": {
+    "guardian": [
+      "Frozen Peaks",
+      "Greenwood Summer",
+      "Greenwood Autumn",
+      "Frostfang Hold",
+      "Straw Tundra"
+    ],
+    "pinnacle": {
+      "fragment": "Rune of the Jarl",
+      "need": 3,
+      "level": 170,
+      "from": 140
+    }
+  },
+  "crystal_crasher": {
+    "guardian": ["Frozen Peaks", "The Underrealm", "Frostfang Hold", "Straw Tundra"]
+  },
+  "antlered_hunger": {
+    "guardian": [
+      "Frozen Peaks",
+      "Greenwood Summer",
+      "Greenwood Autumn",
+      "Centaur Meadows",
+      "Frostfang Hold",
+      "Straw Tundra"
+    ]
+  },
+  "ashen_wyrm": {
+    "guardian": [
+      "Frozen Peaks",
+      "Greenwood Summer",
+      "Desolated Plains",
+      "Massadian Fire Lands",
+      "Frostfang Hold",
+      "Straw Tundra",
+      "Gilded Dunes"
+    ]
+  },
+  "forest_imp_frost": {
+    "monster": ["Frozen Peaks", "Straw Tundra"]
+  },
+  "plant_winter": {
+    "monster": ["Frozen Peaks", "Straw Tundra"]
+  },
+  "stump_ent_winter": {
+    "monster": ["Frozen Peaks", "Straw Tundra"]
+  },
+  "fairy_winter": {
+    "monster": ["Frozen Peaks", "Straw Tundra"]
+  },
+  "werewolf_snow": {
+    "monster": ["Frozen Peaks", "Straw Tundra"]
+  },
+  "satyr_frozen": {
+    "monster": ["Frozen Peaks", "Straw Tundra"]
+  },
+  "lizard_snow": {
+    "monster": ["Frozen Peaks", "Straw Tundra"]
+  },
+  "forest_demon_frost": {
+    "monster": ["Frozen Peaks", "Straw Tundra"]
+  },
+  "zombie_hound_albino": {
+    "monster": ["Frozen Peaks", "Straw Tundra"]
+  },
+  "crystal_elemental_cave": {
+    "monster": ["Frozen Peaks", "Straw Tundra"]
+  },
+  "viking_raider": {
+    "monster": ["Frozen Peaks", "Greenwood Summer", "Frostfang Hold", "Straw Tundra"]
+  },
+  "beast_frost": {
+    "monster": ["Frozen Peaks", "Straw Tundra"]
+  },
+  "lizard_frost": {
+    "monster": ["Frozen Peaks", "Straw Tundra"]
+  },
+  "banshee_rime": {
+    "monster": ["Frozen Peaks", "Straw Tundra"]
+  },
+  "rime_lurker": {
+    "monster": ["Frozen Peaks", "Straw Tundra"]
+  },
+  "forest_demon_night": {
+    "monster": ["Frozen Peaks", "Straw Tundra"]
+  },
+  "stump_ent_blackbark": {
+    "monster": ["Frozen Peaks", "Straw Tundra"]
+  },
+  "lich_ghost": {
+    "monster": ["Frozen Peaks", "Straw Tundra"]
+  },
+  "crystal_brute": {
+    "monster": ["Frozen Peaks", "Straw Tundra"]
+  },
+  "viking_raider_b": {
+    "monster": ["Frozen Peaks", "Frostfang Hold", "Straw Tundra"]
+  },
+  "viking_berserker": {
+    "monster": ["Frozen Peaks", "Frostfang Hold", "Straw Tundra"]
+  },
+  "mammoth_frost": {
+    "monster": ["Frozen Peaks", "Frostfang Hold", "Straw Tundra"]
+  },
+  "undead_boar_rime": {
+    "monster": ["Frozen Peaks", "Straw Tundra"]
+  },
+  "crasher_rime": {
+    "monster": ["Frozen Peaks", "Frozen Peaks", "Straw Tundra", "Straw Tundra"]
+  },
+  "cyclops_frost": {
+    "monster": ["Frozen Peaks", "Frostfang Hold", "Straw Tundra"]
+  },
+  "rock_golem_frost": {
+    "monster": ["Frozen Peaks", "Straw Tundra"]
+  },
+  "giant_winter": {
+    "monster": ["Frozen Peaks", "Straw Tundra"]
+  },
+  "beast_frost_alpha": {
+    "monster": ["Frozen Peaks", "Straw Tundra"]
+  },
+  "bone_drake_rime": {
+    "monster": ["Frozen Peaks", "Straw Tundra"]
+  },
+  "werewolf_snow_night": {
+    "monster": ["Frozen Peaks", "Greenwood Autumn", "Straw Tundra"]
+  },
+  "demon_warrior_frost": {
+    "monster": ["Frozen Peaks", "Frostfang Hold", "Straw Tundra"]
+  },
+  "rock_golem_granite": {
+    "monster": ["Frozen Peaks", "Frostfang Hold", "Straw Tundra"]
+  },
+  "mire_colossus": {
+    "guardian": [
+      "Mirefen",
+      "Greenwood Summer",
+      "Emerald Jungle",
+      "Glowcap Deep",
+      "Tidewood Coast",
+      "Mangrove Shallows"
+    ]
+  },
+  "void_archon": {
+    "guardian": ["Mirefen", "The Underrealm"],
+    "pinnacle": {
+      "fragment": "Shard of the Void",
+      "need": 3,
+      "level": 170,
+      "from": 140
+    },
+    "rewards": [
+      {
+        "name": "Shard Of The Fourth Spark",
+        "oneIn": 60,
+        "level": 170
+      },
+      {
+        "name": "The Hollow Throne",
+        "oneIn": 60,
+        "level": 170
+      }
+    ]
+  },
+  "hydra": {
+    "guardian": [
+      "Mirefen",
+      "Massadian Fire Lands",
+      "Emerald Jungle",
+      "Tidewood Coast",
+      "Tidewood Coast",
+      "Mangrove Shallows"
+    ]
+  },
+  "ogre_warlord": {
+    "guardian": [
+      "Mirefen",
+      "Greenwood Summer",
+      "Greenwood Autumn",
+      "Desolated Plains",
+      "Massadian Fire Lands",
+      "Emerald Jungle",
+      "Bamboo Highlands",
+      "Gilded Dunes",
+      "Tidewood Coast",
+      "Mangrove Shallows"
+    ]
+  },
+  "shellback_tyrant": {
+    "guardian": [
+      "Mirefen",
+      "Desolated Plains",
+      "Gilded Dunes",
+      "Tidewood Coast",
+      "Mangrove Shallows"
+    ]
+  },
+  "drowned_captain": {
+    "guardian": ["Mirefen", "Sunken Necropolis", "Tidewood Coast", "Mangrove Shallows"]
+  },
+  "slime": {
+    "monster": ["Mirefen", "Glowcap Deep"]
+  },
+  "slimeman_toxic": {
+    "monster": ["Mirefen"]
+  },
+  "swamp_imp": {
+    "monster": ["Mirefen"]
+  },
+  "mushroom": {
+    "monster": ["Mirefen"]
+  },
+  "zombie_hound_green": {
+    "monster": ["Mirefen"]
+  },
+  "lizard_swamp": {
+    "monster": ["Mirefen"]
+  },
+  "plant_swamp": {
+    "monster": ["Mirefen"]
+  },
+  "deep_sea_lizard": {
+    "monster": ["Mirefen", "Tidewood Coast"]
+  },
+  "gecko_fen": {
+    "monster": ["Mirefen"]
+  },
+  "viper_fen": {
+    "monster": ["Mirefen"]
+  },
+  "crab_mire": {
+    "monster": ["Mirefen", "Tidewood Coast"]
+  },
+  "wyrm_fen": {
+    "monster": ["Mirefen"]
+  },
+  "banshee_mire": {
+    "monster": ["Mirefen", "Emerald Jungle"]
+  },
+  "carrion_fly": {
+    "monster": ["Mirefen", "Emerald Jungle"]
+  },
+  "swamp_hound": {
+    "monster": ["Mirefen"]
+  },
+  "grave_digger_bog": {
+    "monster": ["Mirefen"]
+  },
+  "swamp_imp_blood": {
+    "monster": ["Mirefen"]
+  },
+  "zombie_hound_witch": {
+    "monster": ["Mirefen"]
+  },
+  "slimeman_leech": {
+    "monster": ["Mirefen"]
+  },
+  "zombie_swamp": {
+    "monster": ["Mirefen"]
+  },
+  "lich_green": {
+    "monster": ["Mirefen"]
+  },
+  "root_mage": {
+    "monster": ["Mirefen", "Greenwood Summer", "Greenwood Autumn"]
+  },
+  "spawn_blight": {
+    "monster": ["Mirefen", "Emerald Jungle"]
+  },
+  "stitched_horror_bog": {
+    "monster": ["Mirefen"]
+  },
+  "undead_boar_bog": {
+    "monster": ["Mirefen"]
+  },
+  "ogre_swamp": {
+    "monster": ["Mirefen"]
+  },
+  "cyclops_swamp": {
+    "monster": ["Mirefen"]
+  },
+  "rock_golem_mud": {
+    "monster": ["Mirefen"]
+  },
+  "giant_swamp": {
+    "monster": ["Mirefen", "Glowcap Deep"]
+  },
+  "serpent_fen": {
+    "monster": ["Mirefen", "Tidewood Coast", "Mangrove Shallows"]
+  },
+  "draconid": {
+    "monster": ["Mirefen", "Emerald Jungle"]
+  },
+  "bone_drake_mire": {
+    "monster": ["Mirefen"]
+  },
+  "ogre_shaman_bog": {
+    "monster": ["Mirefen"]
+  },
+  "cyclops_rotting": {
+    "monster": ["Mirefen"]
+  },
+  "weaver_queen": {
+    "guardian": ["Greenwood Summer", "The Underrealm"]
+  },
+  "wood_minion": {
+    "monster": ["Greenwood Summer"]
+  },
+  "mushroom_green": {
+    "monster": ["Greenwood Summer", "Glowcap Deep"]
+  },
+  "zombie_hound": {
+    "monster": ["Greenwood Summer"]
+  },
+  "plant_summer": {
+    "monster": ["Greenwood Summer"]
+  },
+  "stump_ent_summer": {
+    "monster": ["Greenwood Summer"]
+  },
+  "satyr_brown": {
+    "monster": ["Greenwood Summer", "Greenwood Autumn", "Bamboo Highlands"]
+  },
+  "forest_imp_green": {
+    "monster": ["Greenwood Summer"]
+  },
+  "goblin": {
+    "monster": ["Greenwood Summer", "Greenwood Autumn"]
+  },
+  "fairy_summer": {
+    "monster": ["Greenwood Summer", "Centaur Meadows"]
+  },
+  "bandit_cutthroat": {
+    "monster": ["Greenwood Summer"]
+  },
+  "swamp_hound_barrow": {
+    "monster": ["Greenwood Summer"]
+  },
+  "ent_summer": {
+    "monster": ["Greenwood Summer"]
+  },
+  "werewolf_forest": {
+    "monster": ["Greenwood Summer", "Greenwood Autumn"]
+  },
+  "forest_drake": {
+    "monster": ["Greenwood Summer"]
+  },
+  "ent_duskwood": {
+    "monster": ["Greenwood Summer", "Greenwood Autumn"]
+  },
+  "treant_summer": {
+    "monster": ["Greenwood Summer", "Glowcap Deep"]
+  },
+  "ogre_forest": {
+    "monster": ["Greenwood Summer", "Greenwood Autumn"]
+  },
+  "giant_summer": {
+    "monster": ["Greenwood Summer"]
+  },
+  "treant_blossom": {
+    "monster": ["Greenwood Summer", "Glowcap Deep"]
+  },
+  "stump_ent_autumn": {
+    "monster": ["Greenwood Autumn"]
+  },
+  "plant_autumn": {
+    "monster": ["Greenwood Autumn"]
+  },
+  "fairy_autumn": {
+    "monster": ["Greenwood Autumn"]
+  },
+  "forest_imp_brown": {
+    "monster": ["Greenwood Autumn"]
+  },
+  "wood_minion_russet": {
+    "monster": ["Greenwood Autumn"]
+  },
+  "mushroom_rust": {
+    "monster": ["Greenwood Autumn"]
+  },
+  "gourd_harvest": {
+    "monster": ["Greenwood Autumn"]
+  },
+  "ent_autumn": {
+    "monster": ["Greenwood Autumn"]
+  },
+  "treant_autumn": {
+    "monster": ["Greenwood Autumn"]
+  },
+  "giant_autumn": {
+    "monster": ["Greenwood Autumn"]
+  },
+  "brass_colossus": {
+    "guardian": [
+      "Desolated Plains",
+      "Massadian Fire Lands",
+      "The Underrealm",
+      "Sunken Necropolis",
+      "Gilded Dunes",
+      "Deepforge Halls"
+    ]
+  },
+  "demon_warlord": {
+    "guardian": [
+      "Desolated Plains",
+      "Massadian Fire Lands",
+      "The Underrealm",
+      "Sunken Necropolis",
+      "Gilded Dunes",
+      "Deepforge Halls"
+    ],
+    "pinnacle": {
+      "fragment": "Ember of the Tyrant",
+      "need": 3,
+      "level": 170,
+      "from": 140
+    }
+  },
+  "lizard_ember": {
+    "monster": ["Desolated Plains", "Massadian Fire Lands", "Gilded Dunes"]
+  },
+  "imp_dust": {
+    "monster": ["Desolated Plains", "Gilded Dunes"]
+  },
+  "skeleton_dune": {
+    "monster": ["Desolated Plains", "Sunken Necropolis", "Gilded Dunes"]
+  },
+  "zombie_hound_red": {
+    "monster": ["Desolated Plains", "Massadian Fire Lands", "Gilded Dunes"]
+  },
+  "satyr_ember": {
+    "monster": ["Desolated Plains", "Massadian Fire Lands", "Gilded Dunes"]
+  },
+  "skeleton_archer_sun": {
+    "monster": ["Desolated Plains", "Gilded Dunes"]
+  },
+  "fire_spider": {
+    "monster": ["Desolated Plains", "Massadian Fire Lands", "Gilded Dunes", "Deepforge Halls"]
+  },
+  "demon_warrior_sand": {
+    "monster": ["Desolated Plains", "Desolated Plains", "Gilded Dunes", "Gilded Dunes"]
+  },
+  "insect_dune": {
+    "monster": ["Desolated Plains", "Gilded Dunes"]
+  },
+  "beast_dune": {
+    "monster": ["Desolated Plains", "Gilded Dunes"]
+  },
+  "raptor_dune": {
+    "monster": ["Desolated Plains", "Gilded Dunes"]
+  },
+  "carrion_fly_pale": {
+    "monster": ["Desolated Plains", "Gilded Dunes"]
+  },
+  "scarab_warrior": {
+    "monster": ["Desolated Plains", "Gilded Dunes"]
+  },
+  "swamp_hound_dune": {
+    "monster": ["Desolated Plains", "Gilded Dunes"]
+  },
+  "scarab_sand": {
+    "monster": ["Desolated Plains", "Gilded Dunes"]
+  },
+  "cat_warrior_p109_ye": {
+    "monster": ["Desolated Plains", "Gilded Dunes"]
+  },
+  "anubis_guard": {
+    "monster": ["Desolated Plains", "Sunken Necropolis", "Gilded Dunes"]
+  },
+  "skeleton_pyre": {
+    "monster": ["Desolated Plains", "Massadian Fire Lands", "Gilded Dunes"]
+  },
+  "pyromancer": {
+    "monster": ["Desolated Plains", "Massadian Fire Lands", "Gilded Dunes", "Deepforge Halls"]
+  },
+  "serpent_dune": {
+    "monster": ["Desolated Plains", "Gilded Dunes"]
+  },
+  "viper_dune": {
+    "monster": ["Desolated Plains", "Gilded Dunes"]
+  },
+  "sand_golem": {
+    "monster": ["Desolated Plains", "Sunken Necropolis", "Gilded Dunes"]
+  },
+  "troll_sand": {
+    "monster": ["Desolated Plains", "Gilded Dunes"]
+  },
+  "serpent_scarlet": {
+    "monster": ["Desolated Plains", "Gilded Dunes"]
+  },
+  "chaos_elemental_dune": {
+    "monster": ["Desolated Plains", "Gilded Dunes"]
+  },
+  "rock_golem_sand": {
+    "monster": ["Desolated Plains", "Gilded Dunes"]
+  },
+  "mecha_golem": {
+    "monster": ["Desolated Plains", "Gilded Dunes", "The Gnome Realms"]
+  },
+  "mecha_golem_gilded": {
+    "monster": ["Desolated Plains", "Gilded Dunes"]
+  },
+  "scarab_dune": {
+    "monster": ["Desolated Plains", "Gilded Dunes"]
+  },
+  "draconid_stone": {
+    "monster": ["Desolated Plains", "Sunken Necropolis", "Gilded Dunes"]
+  },
+  "bone_drake": {
+    "monster": ["Desolated Plains", "Gilded Dunes"]
+  },
+  "reaper_dune": {
+    "monster": ["Desolated Plains", "Gilded Dunes"]
+  },
+  "crasher_crystal": {
+    "monster": ["Desolated Plains", "Gilded Dunes"]
+  },
+  "rock_golem_mesa": {
+    "monster": ["Desolated Plains", "Gilded Dunes"]
+  },
+  "anubis_captain": {
+    "monster": ["Desolated Plains", "Sunken Necropolis", "Gilded Dunes"]
+  },
+  "hellguard_captain": {
+    "guardian": ["Massadian Fire Lands", "The Underrealm", "Deepforge Halls"]
+  },
+  "oathsmith": {
+    "guardian": ["Massadian Fire Lands", "Frostfang Hold", "Deepforge Halls"]
+  },
+  "imp_ember": {
+    "monster": ["Massadian Fire Lands"]
+  },
+  "lavaman": {
+    "monster": ["Massadian Fire Lands", "Deepforge Halls", "The Gnome Realms"]
+  },
+  "molten_elemental": {
+    "monster": ["Massadian Fire Lands", "Deepforge Halls"]
+  },
+  "scorpion_cinder": {
+    "monster": ["Massadian Fire Lands"]
+  },
+  "insect_ember": {
+    "monster": ["Massadian Fire Lands"]
+  },
+  "wyrm_ember": {
+    "monster": ["Massadian Fire Lands"]
+  },
+  "banshee_pyre": {
+    "monster": ["Massadian Fire Lands"]
+  },
+  "hellhound_cinder": {
+    "monster": ["Massadian Fire Lands"]
+  },
+  "scarab_warrior_ember": {
+    "monster": ["Massadian Fire Lands"]
+  },
+  "fire_slime": {
+    "monster": ["Massadian Fire Lands"]
+  },
+  "scarab_dusk": {
+    "monster": ["Massadian Fire Lands"]
+  },
+  "imp_ash": {
+    "monster": ["Massadian Fire Lands"]
+  },
+  "drake_ember": {
+    "monster": ["Massadian Fire Lands"]
+  },
+  "fire_golem": {
+    "monster": [
+      "Massadian Fire Lands",
+      "Massadian Fire Lands",
+      "Deepforge Halls",
+      "Deepforge Halls",
+      "The Gnome Realms"
+    ]
+  },
+  "spawn_cinder": {
+    "monster": ["Massadian Fire Lands"]
+  },
+  "crasher_ember": {
+    "monster": ["Massadian Fire Lands", "Massadian Fire Lands", "Deepforge Halls"]
+  },
+  "troll_ember": {
+    "monster": ["Massadian Fire Lands", "Deepforge Halls"]
+  },
+  "demon_warrior": {
+    "monster": ["Massadian Fire Lands", "The Underrealm", "Deepforge Halls"]
+  },
+  "ogre_ember": {
+    "monster": ["Massadian Fire Lands"]
+  },
+  "hellguard": {
+    "monster": ["Massadian Fire Lands", "The Underrealm", "Deepforge Halls"]
+  },
+  "lizard_cinder": {
+    "monster": ["Massadian Fire Lands"]
+  },
+  "draconid_ember": {
+    "monster": ["Massadian Fire Lands"]
+  },
+  "bone_drake_cinder": {
+    "monster": ["Massadian Fire Lands"]
+  },
+  "reaper_ash": {
+    "monster": ["Massadian Fire Lands"]
+  },
+  "ogre_shaman_ember": {
+    "monster": ["Massadian Fire Lands"]
+  },
+  "ossuary_king": {
+    "guardian": ["The Underrealm"]
+  },
+  "vampire_lord": {
+    "guardian": ["The Underrealm"],
+    "pinnacle": {
+      "fragment": "Vial of the Regent",
+      "need": 3,
+      "level": 170,
+      "from": 140
+    }
+  },
+  "hollow_knight": {
+    "guardian": ["The Underrealm"]
+  },
+  "imp_crypt": {
+    "monster": ["The Underrealm"]
+  },
+  "slime_tar": {
+    "monster": ["The Underrealm"]
+  },
+  "skeleton_warrior": {
+    "monster": ["The Underrealm"]
+  },
+  "zombie": {
+    "monster": ["The Underrealm"]
+  },
+  "zombie_hound_black": {
+    "monster": ["The Underrealm"]
+  },
+  "mushroom_dark": {
+    "monster": ["The Underrealm"]
+  },
+  "skeleton_archer": {
+    "monster": ["The Underrealm"]
+  },
+  "slimeman_dark": {
+    "monster": ["The Underrealm"]
+  },
+  "lich_crypt": {
+    "monster": ["The Underrealm"]
+  },
+  "vampire": {
+    "monster": ["The Underrealm"]
+  },
+  "hollow_sentinel": {
+    "monster": ["The Underrealm"]
+  },
+  "bone_raptor": {
+    "monster": ["The Underrealm"]
+  },
+  "rat_crypt": {
+    "monster": ["The Underrealm"]
+  },
+  "banshee_grave": {
+    "monster": ["The Underrealm", "Sunken Necropolis"]
+  },
+  "carrion_fly_gloom": {
+    "monster": ["The Underrealm"]
+  },
+  "cave_lurker": {
+    "monster": ["The Underrealm"]
+  },
+  "kobold_deep": {
+    "monster": ["The Underrealm"]
+  },
+  "grave_digger": {
+    "monster": ["The Underrealm"]
+  },
+  "ghoul_gaunt": {
+    "monster": ["The Underrealm"]
+  },
+  "shade_wailing": {
+    "monster": ["The Underrealm"]
+  },
+  "swamp_hound_grave": {
+    "monster": ["The Underrealm"]
+  },
+  "haunt_grey": {
+    "monster": ["The Underrealm"]
+  },
+  "roach_crypt": {
+    "monster": ["The Underrealm"]
+  },
+  "lich_ironblight": {
+    "monster": ["The Underrealm"]
+  },
+  "zombie_gore": {
+    "monster": ["The Underrealm"]
+  },
+  "skeleton_guard": {
+    "monster": ["The Underrealm"]
+  },
+  "zombie_axe": {
+    "monster": ["The Underrealm"]
+  },
+  "skeleton_wizard": {
+    "monster": ["The Underrealm"]
+  },
+  "grave_brute": {
+    "monster": ["The Underrealm"]
+  },
+  "stitched_horror": {
+    "monster": ["The Underrealm"]
+  },
+  "shade_weeping": {
+    "monster": ["The Underrealm"]
+  },
+  "lich_knight": {
+    "monster": ["The Underrealm"]
+  },
+  "demon_warrior_void": {
+    "monster": ["The Underrealm"]
+  },
+  "hollow_reaver": {
+    "monster": ["The Underrealm"]
+  },
+  "draconid_umbral": {
+    "monster": ["The Underrealm"]
+  },
+  "reaper_bone": {
+    "monster": ["The Underrealm"]
+  },
+  "lich_knight_pale": {
+    "monster": ["The Underrealm", "Sunken Necropolis"]
+  },
+  "toad_jungle": {
+    "monster": ["Emerald Jungle"]
+  },
+  "snake_vine": {
+    "monster": ["Emerald Jungle"]
+  },
+  "wasp_jade": {
+    "monster": ["Emerald Jungle"]
+  },
+  "raptor_bamboo": {
+    "monster": ["Emerald Jungle"]
+  },
+  "frog_nomad": {
+    "monster": ["Emerald Jungle", "Bamboo Highlands", "Tidewood Coast", "Mangrove Shallows"]
+  },
+  "wyrm_moss": {
+    "monster": ["Emerald Jungle"]
+  },
+  "strider_jungle": {
+    "monster": ["Emerald Jungle"]
+  },
+  "croc_river": {
+    "monster": ["Emerald Jungle", "Tidewood Coast", "Mangrove Shallows"]
+  },
+  "croc_elder": {
+    "monster": ["Emerald Jungle", "Tidewood Coast", "Mangrove Shallows"]
+  },
+  "strider_alpha": {
+    "monster": ["Emerald Jungle"]
+  },
+  "goat_crag": {
+    "monster": ["Bamboo Highlands"]
+  },
+  "boar_highland": {
+    "monster": ["Bamboo Highlands"]
+  },
+  "eagle_ridge": {
+    "monster": ["Bamboo Highlands"]
+  },
+  "tiger_snow": {
+    "monster": ["Bamboo Highlands"]
+  },
+  "tiger_bamboo": {
+    "monster": ["Bamboo Highlands"]
+  },
+  "tiger_panther": {
+    "monster": ["Bamboo Highlands"]
+  },
+  "goat_elder": {
+    "monster": ["Bamboo Highlands"]
+  },
+  "centaur_chieftain": {
+    "guardian": ["Centaur Meadows"]
+  },
+  "meadow_snapjaw": {
+    "monster": ["Centaur Meadows"]
+  },
+  "centaur_outrider": {
+    "monster": ["Centaur Meadows"]
+  },
+  "centaur_thornthrower": {
+    "monster": ["Centaur Meadows"]
+  },
+  "kobold_skirmisher": {
+    "monster": ["Centaur Meadows"]
+  },
+  "thornback": {
+    "monster": ["Centaur Meadows"]
+  },
+  "antlered_stalker": {
+    "monster": ["Centaur Meadows"]
+  },
+  "grove_keeper": {
+    "monster": ["Centaur Meadows"]
+  },
+  "pondmaw": {
+    "monster": ["Centaur Meadows"]
+  },
+  "wolf_white": {
+    "monster": ["Frostfang Hold"]
+  },
+  "troll_frost": {
+    "monster": ["Frostfang Hold"]
+  },
+  "bear_ice": {
+    "monster": ["Frostfang Hold"]
+  },
+  "pyromancer_frost": {
+    "monster": ["Frostfang Hold"]
+  },
+  "bear_elder": {
+    "monster": ["Frostfang Hold"]
+  },
+  "anubis": {
+    "guardian": ["Sunken Necropolis"]
+  },
+  "cat_warrior": {
+    "monster": ["Sunken Necropolis"]
+  },
+  "cultist_tomb": {
+    "monster": ["Sunken Necropolis"]
+  },
+  "cat_warrior_p109_bl": {
+    "monster": ["Sunken Necropolis"]
+  },
+  "knight_cursed": {
+    "monster": ["Sunken Necropolis"]
+  },
+  "ritualist_dark": {
+    "monster": ["Sunken Necropolis"]
+  },
+  "cat_matriarch": {
+    "monster": ["Sunken Necropolis"]
+  },
+  "kobold_ember": {
+    "monster": ["Deepforge Halls"]
+  },
+  "kobold_ironclad": {
+    "monster": ["Deepforge Halls"]
+  },
+  "kobold_delver": {
+    "monster": ["Deepforge Halls"]
+  },
+  "shard_golem_ember": {
+    "monster": ["Deepforge Halls"]
+  },
+  "mushroom_violet": {
+    "monster": ["Glowcap Deep"]
+  },
+  "fire_spider_bog": {
+    "monster": ["Glowcap Deep"]
+  },
+  "swamp_imp_blue": {
+    "monster": ["Glowcap Deep"]
+  },
+  "mushroom_blood": {
+    "monster": ["Glowcap Deep"]
+  },
+  "hound_gloam": {
+    "monster": ["Glowcap Deep"]
+  },
+  "wood_minion_witch": {
+    "monster": ["Glowcap Deep"]
+  },
+  "root_mage_witch": {
+    "monster": ["Glowcap Deep"]
+  },
+  "steel_guardian": {
+    "guardian": ["The Gnome Realms", "The Gnome Realms"]
+  },
+  "robo_steam_warden": {
+    "monster": ["The Gnome Realms"]
+  },
+  "robo_steam_warden_br": {
+    "monster": ["The Gnome Realms"]
+  },
+  "robo_rivet_gunner": {
+    "monster": ["The Gnome Realms"]
+  },
+  "robo_iron_bruiser": {
+    "monster": ["The Gnome Realms", "The Gnome Realms"]
+  },
+  "robo_rivet_gunner_br": {
+    "monster": ["The Gnome Realms"]
+  },
+  "robo_iron_bruiser_br": {
+    "monster": ["The Gnome Realms", "The Gnome Realms"]
+  },
+  "imp_tide": {
+    "monster": ["Tidewood Coast"]
+  },
+  "slime_brine": {
+    "monster": ["Tidewood Coast"]
+  },
+  "slimeman_water": {
+    "monster": ["Tidewood Coast", "Mangrove Shallows"]
+  },
+  "skeleton_tide": {
+    "monster": ["Tidewood Coast"]
+  },
+  "imp_surf": {
+    "monster": ["Tidewood Coast"]
+  },
+  "water_elemental_drowned": {
+    "monster": ["Tidewood Coast"]
+  },
+  "hellguard_tide": {
+    "monster": ["Tidewood Coast"]
+  },
+  "hellguard_deep": {
+    "monster": ["Tidewood Coast", "Mangrove Shallows"]
+  },
+  "rat_drowned": {
+    "monster": ["Mangrove Shallows"]
+  },
+  "skeleton_drowned": {
+    "monster": ["Mangrove Shallows"]
+  },
+  "ghoul_drowned": {
+    "monster": ["Mangrove Shallows"]
+  },
+  "skeleton_brine": {
+    "monster": ["Mangrove Shallows"]
+  },
+  "shade_drowned": {
+    "monster": ["Mangrove Shallows"]
+  },
+  "haunt_drowned": {
+    "monster": ["Mangrove Shallows"]
+  },
+  "lich_knight_drowned": {
+    "monster": ["Mangrove Shallows"]
+  },
+  "abomination_drowned": {
+    "monster": ["Mangrove Shallows"]
+  },
+  "last_jarl": {
+    "rewards": [
+      {
+        "name": "Aegis Of The Unbowed Saint",
+        "oneIn": 40,
+        "level": 170
+      },
+      {
+        "name": "The Avalanche Edict",
+        "oneIn": 60,
+        "level": 170
+      },
+      {
+        "name": "The Eighth Blade Ornament",
+        "oneIn": 60,
+        "level": 170
+      }
+    ]
+  },
+  "ash_tyrant": {
+    "rewards": [
+      {
+        "name": "The Twin Fletch Idol",
+        "oneIn": 60,
+        "level": 170
+      },
+      {
+        "name": "Ninth Hammer Shard",
+        "oneIn": 60,
+        "level": 170
+      }
+    ]
+  },
+  "blood_regent": {
+    "rewards": [
+      {
+        "name": "Sentence Of The Ninth Bell",
+        "oneIn": 60,
+        "level": 170
+      }
+    ]
+  }
+}
