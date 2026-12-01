@@ -226,3 +226,16 @@ test('HUD preserves pickups across new logs until an explicit reset', async () =
   next.hudFarm = { start: 50 };
   assert.deepEqual(hudFarms([next, empty, previous]), [next.hudFarm]);
 });
+
+test('solo Rift rewards before telemetry count once and town wallet updates are excluded', () => {
+  const farm = mapFarm.newMap();
+  const run = (text) => mapFarm.recordMap(farm, text, () => 1000);
+  run("Zone: SetZone 'Lantern Grove' (rift): 53 packs");
+  run('CraftStep96: RL 150 gift gloomsilver x3 (have 5 -> 8)');
+  run('TelLevel72: zone_enter L_Zone_Rift');
+  run('Pouch79: gloomsilver 5 -> 8 (+3)');
+  run('CraftStep96: RL 150 gift gloomsilver x3 (have 8 -> 9)');
+  run("Zone: SetZone 'Town' (zone): 0 packs");
+  run('UXQ r60: Dragonling grabs gloomsilver:1 gold - pickup_gold');
+  assert.equal(farm.coins.gloomsilver.gain, 3);
+});

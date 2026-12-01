@@ -5,10 +5,11 @@ function credit(farm, at, coin, amount) {
 }
 function recordMap(farm, line, time) {
   const enter = /TelLevel\d+: zone_enter (\w+)/.exec(line);
-  if (enter || line.includes('Telemetry: zone_exit Rift reason')) {
+  const zone = /Zone: SetZone '.+' \((rift|zone|town)\):/.exec(line);
+  if (enter || zone || line.includes('Telemetry: zone_exit Rift reason')) {
     const at = time(line);
     if (at === null) return;
-    if (enter?.[1] === 'L_Zone_Rift') {
+    if (enter?.[1] === 'L_Zone_Rift' || zone?.[1] === 'rift') {
       farm.open ??= at;
       farm.start ??= at;
     } else if (farm.open != null) {
@@ -30,6 +31,20 @@ function recordMap(farm, line, time) {
     const at = time(line);
     if (at !== null)
       farm.lastItem = { id: item[1], at, roll: item[2] ?? null, shard: line.includes('RedShards') };
+    return;
+  }
+  const gift = /CraftStep\d+: RL \d+ gift ([a-z0-9_]+) x(\d+) \(have (\d+) -> (\d+)\)/.exec(line);
+  if (gift) {
+    const [, coin, amount, before, after] = gift;
+    const at = time(line);
+    if (
+      at !== null &&
+      !Object.hasOwn(Object.prototype, coin) &&
+      +after - +before === +amount &&
+      +amount > 0
+    ) {
+      credit(farm, at, coin, +amount);
+    }
     return;
   }
   const offer = /COOP: my drop (?:4 (\d+)|8 ([a-z0-9_]+):(\d+)) from the host/.exec(line);
