@@ -37,7 +37,7 @@ const rewardArt = {
   Core: 'mechanics/core.webp',
 };
 const props = defineProps({ initialGuide: Object, uniqueIndex: Map });
-const emit = defineEmits(['open-unique']);
+const emit = defineEmits(['open-unique', 'builds']);
 const noteIcons = [
   'mechanics/world.webp',
   'mechanics/boss.webp',
@@ -56,6 +56,8 @@ const guides = computed(() =>
   mode.value === 'database' ? database : mode.value === 'forge' ? forgeLabs : cubeWorkshops,
 );
 const navArt = {
+  flasks: 'wiki-events/flask-life.webp',
+  bestiary: 'mechanics/boss.webp',
   database: 'tray.png',
   gems: 'currency/sunstone.png',
   bases: 'market-art/i_arm_brigandine_3_helm.webp',
@@ -257,7 +259,12 @@ watch([article, category, group, query], () => {
           >
             {{ msg(modes[article.category === 'forge' ? 'forge' : 'cube']) }} ›
           </button>
-          <GameEntry v-if="article.reference" :entry="article" @read="read" />
+          <GameEntry
+            v-if="article.reference"
+            :entry="article"
+            @read="read"
+            @builds="$emit('builds', { ...$event, from: article })"
+          />
           <article
             v-else-if="article.photos || (article.rows && article.headers)"
             class="record loot-record"

@@ -1,12 +1,13 @@
 <script setup>
 import { useLadderValues, compareGearValues } from './pricecheck/useLadderValues.mjs';
+import { leagueMeta, leagueIndex } from './leagueData';
 import SearchChoice from './SearchChoice.vue';
 import PriceEquivalent from './PriceEquivalent.vue';
 import { computed, onMounted, ref, watch } from 'vue';
 import art from './ladderArt.json';
 import { locale, t } from './locale';
 import { coinIcon, coinName, itemIcon } from './marketArt';
-const props = defineProps(['catalog', 'worn', 'appraisal', 'historyData']);
+const props = defineProps(['catalog', 'worn', 'appraisal', 'historyData', 'link']);
 const emit = defineEmits(['clear']);
 const index = ref(null),
   hero = ref(null),
@@ -29,9 +30,7 @@ async function json(url) {
 async function load() {
   error.value = false;
   try {
-    index.value = await json(
-      'https://raw.githubusercontent.com/KhassGit/oath.tools/market-history/ladder.json',
-    );
+    index.value = await leagueIndex();
   } catch {
     error.value = true;
   }
@@ -63,6 +62,7 @@ async function open(h) {
   try {
     const result = await loadBuild(h);
     if (hero.value?.hero !== h.hero) return;
+    measured.value = result.measured;
     build.value = result.build;
     price();
   } catch {
@@ -117,6 +117,10 @@ const meta = ref(null),
   gear = ref(''),
   keyFilter = ref(''),
   order = ref('rank');
+const aspect = ref('');
+const pairSupport = ref(props.link?.support || '');
+if (props.link?.skill) skill.value = props.link.skill;
+const measured = ref(null);
 const heroes = computed(() => index.value?.heroes || []);
 const label = (id) => art.names[id] || pretty(id);
 const wornName = (id) =>
@@ -136,6 +140,8 @@ const gearNames = computed(() =>
 );
 function reset() {
   query.value = '';
+  aspect.value = '';
+  pairSupport.value = '';
   cls.value = '';
   skill.value = '';
   gem.value = '';
@@ -173,6 +179,8 @@ const shortDps = (n) =>
 const filteredHeroes = computed(() =>
   heroes.value.filter(
     (h) =>
+      (!aspect.value || h.class + '/' + h.ascendancy === aspect.value) &&
+      (!pairSupport.value || (h.has_build && h.main_supports?.includes(pairSupport.value))) &&
       (!cls.value || h.class === cls.value) &&
       (!skill.value || h.main_skill === skill.value) &&
       (!gem.value || (h.gems || [h.main_skill, ...(h.main_supports || [])]).includes(gem.value)) &&
@@ -197,7 +205,7 @@ const gearValues = useLadderValues(
   () => props.catalog.exchange,
   loadBuild,
 );
-watch([cls, skill, gem, gear, keyFilter, order], () => (page.value = 0));
+watch([cls, skill, gem, gear, keyFilter, order, aspect, pairSupport], () => (page.value = 0));
 function icon(kind, id) {
   const sheet = art[kind],
     i = kind === 'class' ? sheet.order.indexOf(id) : sheet.idx[id];
@@ -278,7 +286,7 @@ watch(query, () => (page.value = 0));
 watch(() => props.catalog.date, price);
 onMounted(() => {
   load();
-  json(root + 'meta/bt1-sc-trade.json')
+  leagueMeta()
     .then((value) => (meta.value = value))
     .catch(() => {});
 });
@@ -294,6 +302,10 @@ defineExpose({ stepBack });
   <article class="ladder">
     <template v-if="!hero"
       ><h1>{{ t('Ладдер') }} <small>SC Trade</small></h1>
+      <p v-if="meta">
+        {{ locale === 'ru' ? 'Мета' : 'Meta' }} ·
+        {{ meta.generated_at?.slice(0, 16).replace('T', ' ') }} UTC
+      </p>
       <p v-if="index">
         {{ index.time.slice(0, 16).replace('T', ' ') }} UTC · {{ t('Профили') }}
         {{ index.covered }} / {{ index.heroes.length }}
@@ -322,6 +334,45 @@ defineExpose({ stepBack });
               /><span>{{ type === 'unique' ? wornName(r.id) : label(r.skill || r.id) }}</span
               ><b>{{ type === 'depth' ? 'RL ' + r.best_rupture_level : r.share + '%' }}</b>
             </button>
+          </section>
+        </div>
+      </details>
+      <details v-if="meta" class="meta-extra">
+        <summary>
+          {{
+            locale === 'ru'
+              ? 'Специализации, пассивы и уровни Разлома'
+              : 'Ascendancies, notables and Rupture levels'
+          }}
+        </summary>
+        <div class="metrics meta-grid">
+          <section
+            v-for="[heading, rows] in [
+              ['Ascendancy', meta.ascendancies],
+              ['Notables', meta.notables],
+            ]"
+          >
+            <h3>{{ heading }}</h3>
+            <template v-for="r in rows?.filter((x) => x.id !== 'hidden').slice(0, 10)" :key="r.id"
+              ><button
+                v-if="heading === 'Ascendancy'"
+                :aria-pressed="aspect === r.id"
+                @click="
+                  aspect = aspect === r.id ? '' : r.id;
+                  cls = '';
+                "
+              >
+                <i :style="icon('class', r.id.split('/')[0])"></i><span>{{ label(r.id) }}</span
+                ><b>{{ r.share }}%</b>
+              </button>
+              <div v-else>{{ label(r.id) }} · {{ r.share }}%</div></template
+            >
+          </section>
+          <section>
+            <h3>Rupture Level</h3>
+            <div v-for="(n, lo) in meta.rupture_level_bands">
+              RL {{ lo }}–{{ Number(lo) + 24 }} · {{ fmt(n) }}
+            </div>
           </section>
         </div>
       </details>
@@ -366,6 +417,8 @@ defineExpose({ stepBack });
             { value: 'level', label: t('Уровень') },
           ]"
         /><button @click="reset">{{ t('Сбросить фильтры') }}</button
+        ><button v-if="aspect" @click="aspect = ''">{{ label(aspect) }} ×</button
+        ><button v-if="pairSupport" @click="pairSupport = ''">{{ label(pairSupport) }} ×</button
         ><button v-if="keyFilter" @click="keyFilter = ''">{{ label(keyFilter) }} ×</button>
       </div>
       <p>{{ t('Персонажи') }} · {{ list.length }}</p>
@@ -463,6 +516,23 @@ defineExpose({ stepBack });
         ‹ {{ t('Персонажи') }}
       </button>
       <h1>#{{ hero.rank }} {{ hero.class }} · {{ hero.ascendancy }}</h1>
+      <section v-if="build && measured" class="battle-stats">
+        <strong
+          >{{ locale === 'ru' ? 'Бои со Стражем' : 'Guardian fights' }} · {{ measured.window_days }}
+          {{ locale === 'ru' ? 'дн.' : 'days' }}</strong
+        ><small>
+          · {{ measured.at?.slice(0, 16).replace('T', ' ') }} {{ measured.at?.slice(19) }}</small
+        >
+        <p v-if="measured.guardian_kills === 0 && measured.guardian_losses === 0">
+          {{ locale === 'ru' ? 'За период нет боёв' : 'No fights in this period' }}
+        </p>
+        <p v-else>
+          {{ locale === 'ru' ? 'Победы' : 'Wins' }} {{ measured.guardian_kills ?? '—' }} ·
+          {{ locale === 'ru' ? 'Поражения' : 'Losses' }} {{ measured.guardian_losses ?? '—' }} ·
+          {{ locale === 'ru' ? 'Медиана убийства' : 'Median kill' }}
+          {{ measured.guardian_kill_seconds_median ?? '—' }} s
+        </p>
+      </section>
       <p>RL {{ hero.rupture_level }} · {{ hero.hero }} · {{ pretty(hero.main_skill) }}</p>
       <template v-if="build"
         ><button class="openbuilder" @click="openBuilder">{{ t('Открыть в билдере') }} ↗</button>
@@ -789,6 +859,24 @@ summary {
 }
 .comparables p b {
   color: #d5e9e1;
+}
+.meta-extra,
+.battle-stats {
+  padding: 10px 14px;
+  border: 1px solid #354956;
+  border-radius: 6px;
+  margin: 10px 0;
+  background: #1b2b36;
+}
+.meta-extra summary {
+  cursor: pointer;
+}
+.meta-grid {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  margin-top: 8px;
+}
+.metrics button[aria-pressed='true'] {
+  background: #32534e;
 }
 </style>
 

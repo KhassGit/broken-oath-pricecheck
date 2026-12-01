@@ -48,11 +48,15 @@ Click the tray icon or the price-check title to open **Home**. It shows the loca
 
 The HUD highlights the latest named pickup. An exact unique with a comparable floor of at least five Rivenstone and two sellers gets a market estimate. Your HUD settings and session history persist across updates.
 
+The settings gear shows the installed version, update status and a button to check GitHub from every main view.
+
 ## Wiki and crafting
 
 Open **Wiki** for searchable **item bases**, **skill and support gems**, **sigils**, and **drop mechanics**. Look up a weapon to check its requirements, open a skill to inspect its supports, or follow a unique reward from a mechanic to its Market page.
 
 In **Wiki → Map activities**, look up The Wound, Warding Circle or Dwarven Dust Vein. [Map activity cards](docs/wiki-activity-icons.png) use individual icons; open a card for its in-game screenshots. See the [gold chest](docs/wiki-gold-chest.png) recorded by a player. Compare the Vow and Frenzy shrine bonuses in their illustrated entries. The [illustrated Wound guide](docs/wiki-map-activities.png) shows when to deepen the encounter and when to collect its reward.
+
+Open a skill or support gem for SC Trade pair counts and matching Ladder builds. Unique Market cards link to main skills used by wearers. Ladder profiles show Guardian wins, losses and median kill time when measured. The Wiki includes a bestiary, defence layers and searchable flask modifier pools by vessel and source.
 
 ## Player guides
 

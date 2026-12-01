@@ -1,4 +1,7 @@
 <script setup>
+import { version } from './package.json';
+import { message } from './locale';
+defineProps({ updateState: Object });
 import WindowGlyph from './WindowGlyph.vue';
 import { ref } from 'vue';
 import { locale, languages, t } from './locale';
@@ -6,6 +9,7 @@ const open = ref(false),
   editing = ref(''),
   keys = ref({}),
   error = ref('');
+const windowControl = (action) => window.oath.control(action);
 const windowGit = () => window.oath.control('github');
 const reportBug = () => window.oath.control('issues');
 const usage = ref(false);
@@ -79,6 +83,22 @@ function record(e, action) {
       <WindowGlyph />
     </button>
     <div v-if="open" class="settings-panel">
+      <section class="version-row">
+        <strong>oath.tools v{{ version }}</strong
+        ><button :disabled="!updateState?.action" @click="windowControl(updateState.action)">
+          {{
+            updateState?.action === 'install'
+              ? t('Перезапустить сейчас')
+              : updateState?.action === 'check'
+                ? locale === 'ru'
+                  ? 'Проверить обновление'
+                  : 'Check for updates'
+                : message(updateState?.message || '')
+          }}</button
+        ><small v-if="updateState?.message && updateState.message !== 'Проверить GitHub'">{{
+          message(updateState.message)
+        }}</small>
+      </section>
       <label
         >{{ t('Язык') }}
         <select v-model="locale">
@@ -172,5 +192,20 @@ function record(e, action) {
 }
 .repo {
   justify-self: start;
+}
+.version-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #41505e;
+  padding-bottom: 8px;
+}
+.version-row small {
+  width: 100%;
+}
+.version-row button {
+  color: #a3e4cf;
 }
 </style>
