@@ -6,7 +6,15 @@ Open **Market** from the title bar. Browse by category, search by name and compa
 
 ![Market categories and prices](market.png)
 
-Hover an item for a sample listing, then move onto the tooltip to scroll. Click the item to see its art and median and minimum asking-price chart above the listings. The chart spans the available observations in the selected period. Hover to see both asking prices and the listing count at that observation. A single dot represents one snapshot. Each listing has its own price, seller, stack size and item level. Hover a listing to inspect its exact rolls and affix tiers. Market opens on **24 h**. Move across a trend graph to inspect the nearest snapshot’s UTC time and median asking price. The collector runs hourly and keeps one snapshot per API hour. The overlay loads the last 48 hours in hourly detail and older daily observations for longer periods. Change compares the current median asking price with the earliest comparable snapshot median in the selected period. A dash means fewer than two comparable observations, while 0% means the medians are equal. [Shared market history](https://github.com/KhassGit/oath.tools/tree/market-history)
+## Read a price chart
+
+- **Compare offers.** Hover an item to inspect a sample. Open its card for listings, sellers and exact modifier rolls.
+- **Inspect a snapshot.** Hover the chart to see its time, minimum, median and listing count. One point means only one observation is available.
+- **Read Change.** The app compares the current median with the earliest comparable snapshot in the selected period. A dash means insufficient history. A zero means the medians match.
+
+Market defaults to **24 hours**. The collector keeps one observation per API hour, with hourly detail for the last 48 hours and daily observations for longer periods. [Shared market history](https://github.com/KhassGit/oath.tools/tree/market-history)
+
+## Find a drop source
 
 Hover a unique to see its known drop sources. A global drop can have a favoured zone. The multiplier applies to its selection weight within a unique roll. Special sources appear by name. An unconfirmed source means the game tables did not identify a location.
 
