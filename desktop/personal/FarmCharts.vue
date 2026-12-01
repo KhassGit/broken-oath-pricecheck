@@ -14,6 +14,19 @@ const cards = computed(() =>
 );
 const silver = computed(() => income(props.sessions, props.book, 'gloomsilver'));
 const silverFallback = computed(() => cards.value[0].total === null && silver.value.total !== null);
+const estimateLabel = computed(() => {
+  if (cards.value[0].missing.length) return ru.value ? 'Оценённая часть' : 'Priced portion';
+  return ru.value ? 'Оценка фарма' : 'Farm estimate';
+});
+const silverLabel = computed(() =>
+  props.book.rivenstone?.buy > 0
+    ? ru.value
+      ? 'Из них серебром'
+      : 'Includes silver'
+    : ru.value
+      ? 'Вне оценки'
+      : 'Outside estimate',
+);
 const fmt = (n) =>
   n === null
     ? '—'
@@ -30,18 +43,24 @@ const fmt = (n) =>
       </header>
       <header v-else>
         <img :src="coinIcon(c.id)" alt="" />{{
-          c.id === 'rivenstone'
-            ? ru
-              ? 'Итого в Rivenstone'
-              : 'Total in Rivenstone'
-            : coinName(c.id)
+          c.id === 'rivenstone' ? estimateLabel : coinName(c.id)
         }}
       </header>
-      <strong>{{ fmt(c.id === 'rivenstone' && silverFallback ? silver.total : c.total) }}</strong>
+      <strong
+        ><span v-if="c.id === 'rivenstone' && !silverFallback && c.total !== null" class="approx"
+          >≈ </span
+        >{{ fmt(c.id === 'rivenstone' && silverFallback ? silver.total : c.total)
+        }}<span v-if="c.id === 'rivenstone' && !silverFallback && c.total !== null" class="unit">
+          Rivenstone</span
+        ></strong
+      >
       <small v-if="c.perHour !== null">{{ fmt(c.perHour) }} {{ ru ? 'в час' : '/ hour' }}</small>
       <small v-if="c.id === 'rivenstone' && silver.perHour !== null" class="silver-hour"
-        ><img :src="coinIcon('gloomsilver')" alt="" />{{ fmt(silver.perHour) }}
-        {{ ru ? 'серебра/ч' : 'silver/h' }}</small
+        ><span v-if="!silverFallback" class="silver-label">{{ silverLabel }}</span
+        ><span class="silver-value"
+          ><img :src="coinIcon('gloomsilver')" alt="" />{{ fmt(silver.perHour) }}
+          {{ ru ? 'серебра/ч' : 'silver/h' }}</span
+        ></small
       >
       <MarketSparkline
         v-if="c.id === 'rivenstone' && silverFallback && silver.points.length"
@@ -79,7 +98,7 @@ const fmt = (n) =>
 }
 .farm-charts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: 0.5em;
   margin: 0.4em 0;
 }
@@ -105,7 +124,7 @@ header {
   gap: 0.25em;
   font-size: 0.85em;
   color: var(--accent);
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 header img,
 .silver-hour img {
@@ -126,6 +145,26 @@ small {
   align-items: center;
   gap: 0.3em;
   color: #c5d6ef;
+}
+.silver-hour {
+  flex-wrap: wrap;
+  border-top: 1px solid #36454f;
+  padding-top: 0.22em;
+}
+.silver-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  font-variant-numeric: tabular-nums;
+}
+.silver-label,
+.unit,
+.approx {
+  color: #b6c8c8;
+}
+.unit {
+  font-size: 0.58em;
+  font-weight: 500;
 }
 .missing {
   font-size: 0.77em;
