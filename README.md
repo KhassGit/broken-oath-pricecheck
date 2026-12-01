@@ -85,6 +85,8 @@ Price check hides its window before capture and retries an unreadable tooltip at
 
 </details>
 
+For an incorrect price check, choose **Report a scan issue**, select the tooltip and describe the expected item or modifier. Paste the copied crop into the GitHub draft. The draft includes the app version, OCR text from the selection and matched rolls. [Example report](docs/scan-report.png)
+
 ## Data and compatibility
 
 - Windows 10/11 x64 with English Windows OCR. Screenshots are processed locally. The app discovers game data in Steam libraries. Set `BROKEN_OATH_ITEMS` to your `BrokenOath/Data/Items` directory for a custom installation.

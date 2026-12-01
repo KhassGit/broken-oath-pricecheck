@@ -111,3 +111,9 @@ Each component has a matching CSS file. App.vue connects the panels to the curre
 ### Running UI tests during play
 
 Use `--tooltip-file=<path>` for screenshot replay, or `--test-windows` for UI tests without replay. Both modes open compact, wide and market windows at the right edge of the rightmost monitor without taking keyboard focus. Use a separate `--user-data-dir` for each concurrent suite. Drive the test renderer through its automation port. Live game-input checks are a separate, explicitly interactive test.
+
+### Reproduce a reported scan
+
+Reports identify the expected item or modifier, the detected base, matched rolls and the OCR lines inside the selected tooltip. Compare the attached PNG with those lines first. A missing or split word points to OCR preprocessing. A correctly transcribed line with a missing or incorrect roll points to matching.
+
+To replay the image on Windows, run the packaged application with `--tooltip-file="C:\path\to\tooltip.png"`. Add a regression to `scripts/check_comparison_cards.py` for the expected base, unique or modifier. If the crop omits the header or a second equipped card affected the result, ask for a wider crop before changing matching rules.
