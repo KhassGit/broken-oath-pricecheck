@@ -1,3 +1,4 @@
+import codex from './codex.json';
 import { combatEntries } from './combatEntries';
 import { gameEntries } from './gameIndex';
 import mapActivities from './mapActivities.json';
@@ -31,6 +32,14 @@ export const cubeRecords = records.map((r) => {
   };
 });
 export const database = [
+  ...codex.map((e) => ({
+    ...e,
+    category: 'codex',
+    group: 'glossary',
+    recipe: e.title.split('|')[0],
+    keys: (e.aliases || []).join(' '),
+    imageSrc: './currency/oathshard.png',
+  })),
   ...currencyGuides,
   ...forgeGuides,
   ...cubeRecords,

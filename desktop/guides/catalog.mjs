@@ -1,5 +1,6 @@
 import { indexGroups } from './indexGroups.mjs';
 export const categories = {
+  codex: 'Mechanics codex|Кодекс механик|机制百科|메커니즘 도감',
   flasks: 'Flasks & brews|Фласки и варка|药剂|플라스크',
   bestiary: 'Bestiary & defences|Монстры и защита|怪物与防御|몬스터와 방어',
   gems: 'Gems & supports|Гемы и саппорты|技能与辅助宝石|스킬 및 보조 젬',
@@ -18,6 +19,7 @@ export const categories = {
   gear: 'Equipment|Экипировка|装备|장비',
 };
 export const groups = {
+  glossary: 'Keywords|Ключевые слова|关键词|키워드',
   ...indexGroups,
   Life: 'Life|Здоровье|生命|생명력',
   Mana: 'Mana|Мана|魔力|마나',

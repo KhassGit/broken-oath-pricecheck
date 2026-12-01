@@ -1,0 +1,748 @@
+[
+  {
+    "id": "codex-item-vow",
+    "title": "Item Vows|Обеты на предметах",
+    "aliases": ["Vow", "Vows", "Vowbinding", "Vowbound", "обет на предмете", "обеты на предметах"],
+    "notes": [
+      [
+        "Transfer|Перенос",
+        "A red item can take a line from a rare donor in the same equipment slot. The receiving base must be able to roll that modifier.|Красный предмет может получить мод с редкого донора того же слота. База получателя должна уметь роллить этот мод."
+      ],
+      [
+        "Rune cost|Стоимость в рунах",
+        "The first Vow takes a Tier V or higher rune. Later Vows take red runes: 3 for the second, 6 for the third, then 9, 12 and 15.|Для первого обета нужна руна V тира или выше. Для следующих нужны красные руны: 3 на второй, 6 на третий, затем 9, 12 и 15."
+      ],
+      [
+        "Vow order|Порядок обетов",
+        "The first Vow keeps its full roll. The next five count at 85%, 70%, 60%, 50% and 40%. Check the item tooltip for each line’s share.|Первый обет сохраняет полный ролл. Следующие пять учитываются на 85%, 70%, 60%, 50% и 40%. Долю каждой строки показывает подсказка предмета."
+      ],
+      [
+        "Skill levels|Уровни гемов",
+        "The in-game guide counts a skill-level line at half its share. Vow skills are a separate family of skills.|По игровому справочнику мод на уровень умения учитывается с половиной своей доли. Умения Vow — отдельная группа умений."
+      ]
+    ]
+  },
+  {
+    "id": "codex-vow-skills",
+    "title": "Vow skills|Умения Vow",
+    "aliases": ["Vow skill", "Vow skills", "умения Vow"],
+    "notes": [
+      [
+        "Skills|Умения",
+        "Open Vow of Judgement or Vow of Precision to inspect its gem and supports. Item Vows belong to the Cube crafting system.|Открой Vow of Judgement или Vow of Precision, чтобы посмотреть гем и саппорты. Обеты на предметах относятся к крафту в кубе."
+      ]
+    ]
+  },
+  {
+    "id": "codex-dot",
+    "title": "Damage over time|Периодический урон",
+    "aliases": ["DoT", "damage over time", "периодический урон"],
+    "notes": [
+      [
+        "Ticks|Тики",
+        "Poison, Ignite and Bleed deal damage in ticks. Ticks do not trigger on-hit effects or leech. Damage over time and the appropriate ailment modifiers can increase their damage.|Яд, поджог и кровотечение наносят урон тиками. Тики не активируют эффекты при попадании и похищение. На урон влияют моды периодического урона и соответствующего состояния."
+      ]
+    ]
+  },
+  {
+    "id": "codex-increased-more",
+    "title": "Increased and more|Increased и more",
+    "aliases": ["increased and more"],
+    "notes": [
+      [
+        "Example|Пример",
+        "Two 50% increased bonuses add up to double damage. Two separate 50% more multipliers give 2.25 times the original damage.|Два бонуса по 50% increased вместе удваивают урон. Два отдельных множителя по 50% more увеличивают его в 2,25 раза."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_death_bursts",
+    "title": "Death bursts",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "A burst marked Life up to Rupture Level 150 counts the slain enemy's maximum Life only up to Rupture Level 150, and never with the pack bonus."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_herald_bursts",
+    "title": "Herald bursts",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "A Herald's burst counts the slain enemy's maximum Life only up to Rupture Level 150, and never with the pack bonus."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_Steps_2_Text",
+    "title": "Your weapon",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Your weapon is most of your damage. Hover a drop to see what it does to your skill."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_Steps_20_Text",
+    "title": "Make it take more",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Woes, Sentences, Marks, your Banner, Shock and Brittle make an enemy take more damage, on bosses too. They all add together, so the first one you bring is the biggest step."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_Steps_23_Text",
+    "title": "Critical strikes",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "A Critical Strike deals 175% of the hit, raised by increased Critical Strike damage. Base chance: 5% for attacks, 6% for spells, unless the weapon or skill says more. Chance and damage multiply: raise both."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_hints_world_still89_Steps_0_Sub",
+    "title": "Combat: keep moving",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "A hero who stands still is an easy target. Step or roll between your attacks, melee too."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_hints_world_rare89_Steps_0_Sub",
+    "title": "Rare monsters",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "The words under its name are its powers. Rares hit harder and drop better loot."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_hints_world_swarm89_Steps_0_Sub",
+    "title": "Combat: big packs",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Back off so they bunch up, then hit them all at once. Surrounded, every side hits you."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_Steps_6_Text",
+    "title": "Resistances",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Monster packs now hit harder and cut your resistances more each level, in full from Rupture Level 55. Keep fire, cold and lightning at 75%: your character sheet shows the lowest."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_Steps_12_Text",
+    "title": "Real defence",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Guardians hit harder from here. Resistances are not enough: add armour or evasion and life. A passive node's tooltip says how much harder to kill it makes you."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_supports_cast_on_crit_Description",
+    "title": "Cast on Crit",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Link a spell here and it casts when this skill crits. A spell holding this gem with nothing linked casts itself when any of your skills crits, once per 0.3 s. A skill bar attack strikes again on any crit, once per 0.75 s, 58% less damage in all. All Cast on Crit share one 0.15 s clock. Triggered skills pay full mana, deal 25% less damage and must be on your skill bar. It never spends your last 20% of mana. On a totem or Ballista: its linked spell only, once per second."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_supports_trap_support_Description",
+    "title": "Trap",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Throws the skill as a trap (up to 3, 16 s each) that goes off when an enemy comes within 4 m and re-arms after about 1 s. 12% more Trap damage and 25% increased damage. Each strike is its own hit at 35% less damage, the first at 40% more. Traps set off nearby Traps; a Ballista springs up where its trap goes off. With a Totem gem: no trap, only the 25% increased. Works with Ember Spark, Rime Spark and Venom Spark, not Storm Spark, Crescent Slash, Orbiting Hammers, Living Orb or Winter Orb."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_supports_totem_support_Description",
+    "title": "Spell Totem",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Casting places a totem (1 at a time, 8 s) that casts the spell at the nearest enemy every 0.8 s, whatever your cast speed. 35% less damage. Only Projectile, Chain, Nova and Skyfall spells can use it, not Sparks, Orbiting Hammers, Living Orb or Winter Orb; bow skills use Arrow Totem. Spell Echo echoes the totem's casts at 20% less damage each. A Totem's Judgement strikes for 60% of your own cast."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_supports_cast_when_hit_Description",
+    "title": "Cast when Hit",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Casts this spell, or a linked one, at the attacker each time the damage you take adds up to 10% of your maximum life. Once per 0.5 s, 50% of its mana cost, 10% less damage. It never spends your last 20% of mana. One link per skill. On a totem or Ballista, once per second at most."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_supports_cast_on_minion_death_Description",
+    "title": "Cast on Minion Death",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "When a minion from this skill dies, casts the linked spell at the enemy nearest where it fell. Once per second at most, 50% of its mana cost, 10% less damage. It never spends your last 20% of mana. Drop a spell on it to link it (one per skill)."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_supports_tether_Description",
+    "title": "Tether",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Each enemy hit links to up to 2 others within 5 m for 3 s (6 links at most); linked enemies take 15% of the hit's damage a second. With Orbit, Rain or Skyfall, the first one socketed shapes the skill. No links with Trap or a Totem gem."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_supports_venom_bloom_Description",
+    "title": "Venom Bloom",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Every fourth hit of the linked Poison attack bursts (at most every 0.2 s): enemies within 2.5 m take 45% of the hit as Poison damage, each at most once every 0.5 s. Fits every Poison attack: Gravereap, Soul Rend, Marrow Lance, Caustic Arrow and Viper Fang."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_supports_channel_conduit_Description",
+    "title": "Channel Conduit",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "While you channel, the linked spell casts at the nearest enemy every 0.5 s for half its mana cost. 30% more channelling cost. The spell must be on your skill bar; it is never a totem or trap and triggers nothing."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_supports_woebringer_Description",
+    "title": "Woebringer",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "The linked Woe becomes an aura: it reserves 24% of your mana and lays the Woe on every enemy within 4.5 m, more with area size. Each linked Woe is its own aura, up to the Woes an enemy can carry (2 + extra Woes). Press again to end."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_hints_main_skill164_Steps_0_Sub",
+    "title": "Skills: your main skill",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Put your most used skill there and hold it to keep casting. Other keys hold the rest."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_hints_trigger_setup_fri88_Steps_0_Sub",
+    "title": "Trigger gems",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Socket it in a skill that holds a spell. It needs no button."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_hints_clarity_fits85_Steps_0_Sub",
+    "title": "Supports: which fit a skill",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Click the skill, then the Fits filter: only the supports that work with it stay."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_hints_vow_bar2_163_Steps_0_Sub",
+    "title": "Skills: the second bar",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Ctrl + a skill key casts from it: room for more Vows, Heralds and auras."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_faq_golems",
+    "title": "Golem rings",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Stand in a golem's ring for its blessing. Grave: regenerate 1% of your life a second; the golem takes 15% of each hit you take. Flame: minions deal 12.5% more damage; enemies that die inside burst into Fire. Ice: 31% more armour; enemies are chilled 15% and deal 8% less (half on Guardians). Storm: minions move and attack 15% faster; enemies hit inside are Shocked for 10%. Venom: enemies take 7.5% more damage; your hits inside gain 20% Poison chance. Supports never change it."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_minion_limit",
+    "title": "Minion limit",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "You command 36 Minions at most. Extra maximum Minions past that make your minions hit harder."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_Steps_0_Text",
+    "title": "Link your skill",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Link your main skill's supports: the Skills screen says what each one adds for you."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_hints_oath_goal168_Steps_0_Sub",
+    "title": "Your Oath: the Riven Lords",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Each land hides a Riven Lord. Break Gates to open harder Ruptures, then hunt them down."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_hints_riftmap_first_Steps_0_AltSub",
+    "title": "Rupture Map: picking a Rupture",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Click a glowing node, then OPEN RUPTURE. Higher Rupture Level: tougher, better loot. Hardcore: a fall is final."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_hints_riftmap_deadly_Steps_0_Sub",
+    "title": "Rupture Map: Deadly maps",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Most heroes die here at your level. Grind Ruptures near your level, then return."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_hints_grind_first_Steps_0_Sub",
+    "title": "Rupture Map: outlevelled",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "This map is far above your level. A few levels from nearby Ruptures turn Deadly into Hard."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_faq_sigils",
+    "title": "Sigils",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "A slotted Sigil adds one reward and one danger to a Rupture. Each death shatters the newest one. Sigils drop from Rupture Level 10; the first clear of each land in a band pays that land's own Sigil. Core Sigils wait in your Sigil Pouch: drop one on a map's Core bay."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_Steps_3_Text",
+    "title": "Sigils: risk for loot",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "A Sigil adds danger and loot to a map. Add one when the last map felt easy."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_hints_rift_sigil_first_Steps_0_Sub",
+    "title": "Sigils: slotting one",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "It pays more and bites harder. Right-click it in your pouch to slot it."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_hints_sigilbearer_first163_Steps_0_Sub",
+    "title": "Sigilbearers",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "It drops Sigils for your Rupture Map. If it escapes, it sheds one."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_Steps_7_Text",
+    "title": "The Catacombs",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "The Catacombs open: find the dwarven gate on a Rupture map. They farm rune rolls, Dust and XP. Each entry costs Dust and goes deeper, so Dust sets how far you get."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_hints_endgame_next28_Steps_0_Sub",
+    "title": "Endgame gear",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Catacomb bosses leave Gloomsilver caches. Rivenstone at the Forge perfects your best line."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_Steps_8_Text",
+    "title": "The Forge and the Core",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "A Core Sigil in a map's Core slot opens the Core: its table holds Primals, Deep Forged items and signature reds. Craft your weapon's best line at the Forge before the seal at 80."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_Steps_9_Text",
+    "title": "The first seal",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Five Riven Lords hold the seal: past it monsters gain 5% life and 1.9% damage every level. Gear beats it, not kills: item level 84 drops from Rupture Level 84, and the Catacombs and the Core pay the best of it."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_Steps_10_Text",
+    "title": "Riven maps: modifiers",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Riven maps carry more modifiers. The map card reads each one against your character: an amber row is a hole in your build. Reroll it or bring the answer."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_Steps_11_Text",
+    "title": "The Tundra Desert",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "The Tundra Desert is a wave arena: each wave held pays more, with rare rolls and a red per Guardian wave passed. Stand in the gold ring at the break to bank it. From Rupture Level 150: 1.5x XP and 2.5x gold."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_Steps_13_Text",
+    "title": "The Gnome Realms",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "A Robo Sigil opens the Gnome Realms: Clockwork Cogs raise an item's quality up to 30%. About 1 map in 100 drops a Robo Sigil, so spend each on a map you can clear."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_Steps_14_Text",
+    "title": "The second seal",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "The Lords return: past the second seal monsters gain 8% life per level, up from 5%. The answer is crafting: Dwarven Runes, T0 lines and Gnome quality on the gear you wear."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_Steps_21_Text",
+    "title": "Pinnacle Fragments",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Riven Guardians now drop Pinnacle Fragments, about 1 in 3. Your first clear of every 10th level from 140 always drops one. 3 fragments of one boss open its fight at 170."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_Steps_15_Text",
+    "title": "The endgame",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Endgame: a Core run pays its jackpot more than 1 in 3, Catacombs chase reds grow each level (x1.5 at 150, x2 at 200), the Tundra Desert pays 1.5x XP and 2.5x gold. Run what pays your next piece."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_Steps_16_Text",
+    "title": "The Pinnacle",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "The Pinnacle node above the Catacombs gate opens: four bosses, each with its own reds and title. 3 fragments of one boss open its fight. Pick a map card, press the node. The set is spent, win or lose."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_Steps_17_Text",
+    "title": "The third seal",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "The Lords return again: past the third seal monsters gain 1% damage per level on top of 8% life. Only crafted builds go far: chase the red or Core item that finishes your build."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_Steps_18_Text",
+    "title": "Riven Tier",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Rupture Level ends at 200. Past it every map has a Riven Tier: pick it on the map card, clear it to open the next. Monsters grow gently, rewards grow with no ceiling."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_hints_wagon_tabs91_Steps_0_Sub",
+    "title": "Settler Wagon: its tabs",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Grukk and your stash first. Gems, Forge, crates, Trade and Cube join later; the grey tab says when."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_cpp_EdHelp101",
+    "title": "Loot filter rules",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "The first matching rule decides. Click a box for the next choice, right-click for the previous. Top roll: a line's best roll; Good roll: its two best (most Top rolls need item level 84). Uniques, runes, Dwarven Runes, idols and currency always show; gems show unless a Gems rule hides them."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_cpp_V3Ui28_CondTip",
+    "title": "Loot filter: tier, lines, sockets",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Tier: counts mod lines of that tier or better (T1 is the best roll). T0 lines: Riven T0 lines. A T0 drop always shows unless a rule names T0 lines. Lines: how many such lines the item needs. Sockets: the fewest it must have. Crafted and red lines never count."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_cpp_V3Ui69_ILvlTip",
+    "title": "Item level",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Item level is the level of the monster that dropped the item. A higher item level lets higher mod tiers roll. Set both boxes to keep only items in that band. Click a box to step it, or pick from its list."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_cpp_V3Ui69_QualTip",
+    "title": "Loot filter: grade and reds",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Grade: the base grade out of 100 (Truesworn is 90 and up). Reds only: red items. Chase reds: the rare chase reds. Unsworn: whether the item was Unsworn. Runes up to a tier: runes of that tier or lower. Click a box to step it, or pick from its list."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_hints_socket_craft_Steps_0_Sub",
+    "title": "Forge: sockets",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "The Forge adds a jewel socket to a magic or rare weapon, body armour, helmet or shield."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_hints_forge_step_2_Steps_0_Sub",
+    "title": "Forge: adding a mod",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Click an empty line on your item to see what you can add."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_hints_forge_step_5_Steps_0_Sub",
+    "title": "Forge: every craft",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Every craft she knows is in the list now. None is needed to play."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_Steps_1_Text",
+    "title": "Jewels",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Jewels go in item sockets: magic and rare drops can carry one. Keep the jewels naming your skill's element or your defence."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_hints_fossil_open_Steps_1_Sub",
+    "title": "The Fossil",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Click to see it. Right-click an idol in your bag to place it; big ones need room."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_hints_first_idol_Steps_1_Sub",
+    "title": "Idols: placing one",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "It takes the first spot that fits. Its stats count like worn gear."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_faq_idols",
+    "title": "Idols: crafting",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Idols in your idol grid add lines to your build. At the Cube, a magic idol and 2 Cut or finer jewels awaken into a rare idol; Idol Tempering rerolls every line of a magic or rare idol. A +1 count line (one more Spark, totem or minion) is a rare chase that adds with every other source."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_cpp_ModsTip95q",
+    "title": "Market: searching mods",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Commas mean AND: Life, Fire Resistance.\nA number with + is a minimum: Life 60+.\nT1 or T2 after a mod keeps its best rolls: Fire Resistance T1. T1 alone finds any mod at tier 1.\nSockets 4+, Potential 6+ and Grade 80+ read the item itself. Truesworn finds Base Grade 90 and up, Riven (or T0) a Riven line."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_cpp_TierPx95Tip",
+    "title": "Market: price check",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Top tier = a mod at its best tier (T1) or a Riven line. Truesworn = a Base Grade of 90 or more.\nOnly listings of the same base and rarity that are at least as strong count here, from the cheapest the check read."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_Steps_4_Text",
+    "title": "The Cube",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "The Oathstone Cube remakes items you do not need. Start with First crafts: a white weapon + 1 jewel gains that jewel's line."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_hints_cube_first_Steps_0_Sub",
+    "title": "Cube: transmuting",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Drag items into the stone, then Transmute. The book at the top holds every recipe."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_hints_clarity_collection85_Steps_0_Sub",
+    "title": "Reds: your Collection",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "The last stash tab lists every red in the game, found or still to find."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_hints_cube_sigil_w26_Steps_0_Sub",
+    "title": "Cube: binding Sigils",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Tier III and IV Sigils sit under the stone. Click one to put it in."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_Steps_5_Text",
+    "title": "Runes and Oathwords",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "The right runes in order form an Oathword, your biggest power. See your closest on the Oathwords screen."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_hints_rune_first_Steps_1_Sub",
+    "title": "Runes: socketing",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Runes in order spell an Oathword: Kaun › Fe in a weapon makes Kindling."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_hints_cinder_first93_Steps_0_Sub",
+    "title": "Oathcinder: Unswearing",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "One fate for a rare, red or Oathword. 1 in 20 destroys it. It cannot be changed after."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_hints_rivenstone_first_fri85_Steps_0_Sub",
+    "title": "Rivenstone",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Turns ONE chosen T1 line into its Riven 0, the best it can be."
+      ]
+    ]
+  }
+]

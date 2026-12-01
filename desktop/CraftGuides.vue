@@ -57,6 +57,7 @@ const guides = computed(() =>
   mode.value === 'database' ? database : mode.value === 'forge' ? forgeLabs : cubeWorkshops,
 );
 const navArt = {
+  codex: 'currency/oathshard.png',
   flasks: 'wiki-nav/flasks.svg',
   bestiary: 'wiki-nav/bestiary.svg',
   database: 'tray.png',
@@ -76,6 +77,7 @@ const navArt = {
   materials: 'market-art/i_rune_gebo_r64.webp',
 };
 const shelves = [
+  { title: 'Codex|Кодекс|百科|도감', ids: ['codex'] },
   {
     title: 'Items & skills|Предметы и умения|物品与技能|아이템과 스킬',
     ids: ['gems', 'bases', 'gear', 'uniques', 'idols', 'materials', 'currency', 'flasks'],
@@ -125,13 +127,20 @@ watch([category, group, query, mode], () => {
 const all = computed(() => modes[mode.value]);
 const search =
   'Search by task, recipe or material|Поиск по задаче, рецепту или материалу|搜索任务、配方或材料|목표, 레시피 또는 재료 검색';
+const trail = [];
+function follow(entry) {
+  if (article.value && entry !== article.value) trail.push(article.value);
+  read(entry);
+}
 function browse(cat = '', sub = '') {
+  trail.length = 0;
   category.value = cat;
   group.value = sub;
   article.value = null;
 }
 function stepBack() {
-  if (article.value) article.value = null;
+  if (article.value && trail.length) read(trail.pop());
+  else if (article.value) article.value = null;
   else if (group.value) browse(category.value);
   else if (category.value) browse();
   else if (mode.value !== 'database') switchMode('database');
@@ -258,7 +267,7 @@ watch([article, category, group, query], () => {
       </nav>
       <template v-if="article"
         ><div class="article-actions">
-          <button class="back" @click="article = null">
+          <button class="back" @click="stepBack()">
             ← {{ msg('Results|К списку|返回列表|목록으로') }}</button
           ><button v-if="mode !== 'database'" class="back" @click="openRecord(article)">
             {{ msg('Database entry|Карточка в базе|资料|데이터베이스 항목') }} ›
@@ -328,7 +337,7 @@ watch([article, category, group, query], () => {
           <GameEntry
             v-if="article.reference"
             :entry="article"
-            @read="read"
+            @read="follow"
             @builds="$emit('builds', { ...$event, from: article })"
           />
           <article
@@ -346,7 +355,7 @@ watch([article, category, group, query], () => {
                     msg(article.headings[index])
                   }}
                 </h3>
-                <p>{{ msg(line) }}</p>
+                <p><CraftKeywords :text="msg(line)" :current="article" @read="follow" /></p>
               </section>
             </div>
             <div v-if="article.photos" class="event-gallery">
@@ -407,13 +416,25 @@ watch([article, category, group, query], () => {
                 </thead>
                 <tbody>
                   <tr v-for="row in article.rows" :key="row[0]">
-                    <td v-for="(v, i) in row" :key="i">{{ msg(v) }}</td>
+                    <td v-for="(v, i) in row" :key="i">
+                      <CraftKeywords :text="msg(v)" :current="article" @read="follow" />
+                    </td>
                   </tr>
                 </tbody>
               </table>
             </div>
           </article>
-          <ForgeReference v-else-if="article.imageSrc" :guide="article" @read="openRecord" />
+          <article v-else-if="article.category === 'codex'" class="record loot-record">
+            <header class="record-title">
+              <img :src="article.imageSrc" alt="" />
+              <h1>{{ msg(article.title) }}</h1>
+            </header>
+            <section v-for="[heading, body] in article.notes" :key="heading">
+              <h3>{{ msg(heading) }}</h3>
+              <p><CraftKeywords :text="msg(body)" :current="article" @read="follow" /></p>
+            </section>
+          </article>
+          <ForgeReference v-else-if="article.imageSrc" :guide="article" @read="follow" />
           <article v-else class="record">
             <header class="record-title">
               <img :src="'./market-art/' + article.icon + '.webp'" alt="" />
@@ -438,7 +459,7 @@ watch([article, category, group, query], () => {
                   <CraftKeywords
                     :text="msg(article.lab?.[key] || article[key])"
                     :current="article"
-                    @read="openRecord"
+                    @read="follow"
                   />
                 </p>
               </section>
