@@ -1,17 +1,17 @@
 # oath.tools for Broken Oath
 
-An independent Windows companion for **Broken Oath**. Price gear, explore the market and build ladder, simulate crafts, and track your farm in game.
+Check what sellers are asking for a drop without leaving **Broken Oath**. Track your farm per hour, compare item bases in the Wiki and inspect real Ladder builds. Available for Windows.
 
 **[Download for Windows x64](https://github.com/KhassGit/oath.tools/releases/latest/download/oath.tools-Setup.exe)** · [Portable ZIP and checksums](https://github.com/KhassGit/oath.tools/releases/latest) · [VirusTotal scan results](https://github.com/KhassGit/oath.tools/releases/latest#virustotal) · [Report a bug](https://github.com/KhassGit/oath.tools/issues)
 
 <!-- vt:start -->
-**VirusTotal · v1.4.106**
+**Archived VirusTotal results · v1.4.106**
 
 - **oath.tools-Setup.exe** · 0 malicious · 0 suspicious · 53 engines returned a verdict · [Full report](https://www.virustotal.com/gui/file/9c72af08e5772d3a5238dfb5ed281e47b6c6427dbf1b6d058b1e53f361af1b8e)
 - **oath.tools-Windows-x64.zip** · 0 malicious · 0 suspicious · 63 engines returned a verdict · [Full report](https://www.virustotal.com/gui/file/037ed2768bf7f44c0a85f3ecfdc5543ef9370a15011659192cff9ea8baeedc56)
 <!-- vt:end -->
 
-![Broken Oath Tools showing a price check, market prices and the farm HUD](docs/showcase/broken-oath-tools.png)
+![Price check with unit price, price history and listings, alongside the Farm HUD, Market, Wiki and Ladder](docs/showcase/broken-oath-tools.png)
 
 ## Quick start
 
@@ -25,15 +25,15 @@ An independent Windows companion for **Broken Oath**. Price gear, explore the ma
 
 | To check | Open | What to look for |
 | --- | --- | --- |
-| An item under your cursor | **Ctrl+D** | Comparable listings and a price-history curve under the first offer. |
+| An item under your cursor | **Ctrl+D** | Unit price and seller, followed by the lowest ask or median over 24 hours, 7 days or 30 days. |
 | A boss or zone | **Market → Drops & mechanics** | Filter by source across bosses, The Core, Ancient Catacombs, Gnome Realms, Tundra Desert, Oathborn and world drops. |
 | The cost of a build | **Ladder** | Gear valuations use posted exchange offers from the market snapshot. |
 
-Click the tray icon or the price-check title to open **Home**. It shows the local date, session farm and Rivenstone purchase quote. If conversion is unavailable, you can still see the raw Gloomsilver total. [Dashboard](docs/dashboard.png) · [Price history](docs/compact-history.png)
+Click the tray icon or the price-check title to open **Home**. It shows the local date, session farm and Rivenstone purchase quote. If conversion is unavailable, you can still see the raw Gloomsilver total. [Dashboard](docs/dashboard.png) · [Price history](docs/market-style-price-check.png)
 
 ### Track a farming session
 
-- **Show the HUD.** Press **Ctrl+Shift+H** in game. The overlay passes clicks through. Hold the middle mouse button to move it. Change the shortcut in **Settings**.
+- **Show the HUD.** Press **Ctrl+Shift+H** in game. The overlay passes clicks through. Hold the middle mouse button to move it. Change the shortcut in **Settings**. [Farm HUD screenshot](docs/farm-hud.png)
 - **Read your rate.** Map income uses confirmed currency pickups divided by time spent in Rifts. In co-op, the tracker reconciles your drops with your pouch and removes duplicates. **Market → Personal stats** also lets you inspect all wallet movements. [Personal stats](docs/personal-stats.png)
 - **Read the estimate.** The Rivenstone equivalent covers currencies with a market quote. Silver uses the posted cost of buying Rivenstone. Raw currency charts show what you actually picked up.
 - **Start a new interval.** Use **Reset HUD stats** beside the session charts. Session history is retained.
@@ -54,9 +54,12 @@ The settings gear shows the installed version, update status and a button to che
 
 Open **Wiki** for searchable **item bases**, **skill and support gems**, **sigils**, and **drop mechanics**. Look up a weapon to check its requirements, open a skill to inspect its supports, or follow a unique reward from a mechanic to its Market page.
 
-In **Wiki → Map activities**, look up The Wound, Warding Circle or Dwarven Dust Vein. [Map activity cards](docs/wiki-activity-icons.png) use individual icons; open a card for its in-game screenshots. See the [gold chest](docs/wiki-gold-chest.png) recorded by a player. Compare the Vow and Frenzy shrine bonuses in their illustrated entries. The [illustrated Wound guide](docs/wiki-map-activities.png) shows when to deepen the encounter and when to collect its reward.
-
-Open a skill or support gem for SC Trade pair counts and matching Ladder builds. Unique Market cards link to main skills used by wearers. Ladder profiles show Guardian wins, losses and median kill time when measured. Open gems, supports, triggered skills and equipment bases from a [character profile](docs/ladder-character-profile.png) to read their Wiki entries. The profile also shows the allocated passive tree. Forge groups prefixes and suffixes, and the Cube shows ingredients in a four-column tray. [Item base search cards](docs/wiki-base-comparison.png) show damage, defences, requirements and implicit modifiers. Changed stats and extra implicits on Ashen and Core Touched variants are highlighted against the ordinary base. Map activities include a [shrine comparison](docs/wiki-shrines.png) and encounters such as the Ancient Obelisk, Cursed Hoard and Dark Wager. The Wiki sidebar groups entries under Items & skills, Maps & encounters, and Crafting. It includes a bestiary, defence layers and searchable flask modifier pools by vessel and source.
+| Looking for | Where to go |
+| --- | --- |
+| A better base | [Item bases](docs/wiki-base-comparison.png) shows requirements, base stats and implicits side by side. Ashen and Core Touched variants highlight what changes. |
+| A place to farm | Open **Map activities** for encounters such as [The Wound](docs/wiki-map-activities.png), or compare the effects of [all seven shrines](docs/wiki-shrines.png). |
+| A gem setup | Open a gem for its supports and matching SC Trade builds. From a [Ladder profile](docs/ladder-character-profile.png), click a gem or equipment base to inspect it in the Wiki. |
+| A craft or flask roll | Browse Forge and Cube recipes or look up a vessel in the [flask modifier pool](docs/wiki-flask-pool.png). |
 
 ## Player guides
 
@@ -93,5 +96,3 @@ All original application code, UI adaptations, documentation and packaging were 
 ## License and credits
 
 oath.tools code is available under the [MIT License](LICENSE). Third-party code, fonts, game artwork and data retain their respective licenses and ownership. See [sources and credits](SOURCES.md).
-
-The [compact price check](docs/market-style-price-check.png) shows the unit price, seller and a smooth history chart with the lowest asking price or median, timestamps and period change. Base filters expand on demand. Modifiers and listings share one scroll area.

@@ -1,10 +1,8 @@
 # Price check and item search
 
-Ctrl+D reads the tooltip header, including wrapped unique names and base types. A matching name in the Sales Board list does not override the tooltip’s Primal variant.
+Hover a drop and press **Ctrl+D** to see its unit price, currency and comparable offers.
 
-![Primal tooltip matched beside a duplicate listing name](tooltip-primal-match.png)
-
-![Wrapped unique identified in the price checker](wrapped-unique.png)
+![Current price check with the lowest asking price, period change and listings](market-style-price-check.png)
 
 [Project overview](../README.md)
 
@@ -12,7 +10,7 @@ Ctrl+D reads the tooltip header, including wrapped unique names and base types. 
 
 Hover an item in Broken Oath and press **Ctrl+D**. Magic and rare items start on the same base with **Non-unique** selected, including Normal, Magic and Rare listings. Exact unique matches the unique ID across bases. Primal variants retain their own IDs. Listing counts reflect the available API snapshot. Select rolled modifiers to narrow the offers. Base implicits appear first in the modifier list with an Implicit label. Select an implicit to require that line on the listing base. Clear it to remove this condition.
 
-The price card shows the first sorted offer, currency and seller. Expand **Price ranges by currency** for listing counts, the median and history. Hover the median for its observation date. Use **Conversions** above the offers to see equivalent prices. Stack prices are per unit.
+The price card shows the first sorted offer and its seller. Below it, choose **Lowest ask** or **Median** and a period. The start and end prices show how asking prices changed between observations. Use **Conversions** above the listings for currency equivalents. Stack prices are per unit.
 
 Hover a seller's row to inspect its item, base, implicits, rolls and available tiers. Move onto the tooltip to scroll.
 
