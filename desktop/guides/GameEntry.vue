@@ -20,7 +20,7 @@ const baseStats = computed(() => {
   }
   return stats;
 });
-defineEmits(['read', 'builds']);
+defineEmits(['read', 'builds', 'tag']);
 const msg = (t) => translate(t, locale.value);
 const labels = {
   Damage: 'Damage|Урон|伤害|피해',
@@ -68,9 +68,15 @@ const labels = {
       {{ msg('Requires any tag|Нужен один из тегов') }}
     </h3>
     <div class="tags">
-      <span v-for="tag in entry.tags" :key="tag" :class="{ special: tag === 'CoreTouched' }">{{
-        tag.replace(/([a-z])([A-Z])/g, '$1 $2')
-      }}</span>
+      <button
+        type="button"
+        v-for="tag in entry.tags"
+        :key="tag"
+        @click="$emit('tag', tag)"
+        :class="{ special: tag === 'CoreTouched' }"
+      >
+        {{ tag.replace(/([a-z])([A-Z])/g, '$1 $2') }}
+      </button>
     </div>
     <div
       v-if="
@@ -159,6 +165,12 @@ const labels = {
   background: #263e44;
   padding: 4px 8px;
   border-radius: 4px;
+}
+.tags button:hover,
+.tags button:focus-visible {
+  background: #315447;
+  color: #c4f4e3;
+  cursor: pointer;
 }
 .entry dl {
   display: grid;
