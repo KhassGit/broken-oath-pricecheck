@@ -2,9 +2,14 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('oath', {
   reportScan: (data) => ipcRenderer.invoke('ocr-report', data),
   previewOfferSound: () => ipcRenderer.invoke('preview-offer-sound'),
+  onReadyUpdate: (callback) => {
+    const listener = (_, version) => callback(version);
+    ipcRenderer.on('ready-update', listener);
+    ipcRenderer.send('ready-update-request');
+    return () => ipcRenderer.removeListener('ready-update', listener);
+  },
   onOfferSound: (callback) => ipcRenderer.on('offer-sound', (_, volume) => callback(volume)),
   usageView: (section) => ipcRenderer.send('usage-view', section),
-  usageHero: (value) => ipcRenderer.invoke('usage-hero', value),
   usageSetting: (enabled) => ipcRenderer.invoke('usage-setting', enabled),
   onHudSettings: (callback) => {
     const listener = () => callback();

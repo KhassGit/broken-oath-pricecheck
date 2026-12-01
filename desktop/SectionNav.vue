@@ -35,9 +35,10 @@ const navLinks = [
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: thin;
-  -webkit-app-region: no-drag;
+  -webkit-app-region: drag;
 }
 .section-nav .tab {
+  -webkit-app-region: no-drag;
   display: inline-flex;
   align-items: center;
   gap: 5px;

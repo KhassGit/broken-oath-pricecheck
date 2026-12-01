@@ -49,16 +49,22 @@ if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.whenReady().then(() => {
     let farmSample = () => null;
-    const recordScan = require('./personal/usage.cjs').startUsage(app, ipcMain, testMode, () =>
-      farmSample(),
+    let heroSample = () => undefined;
+    const recordScan = require('./personal/usage.cjs').startUsage(
+      app,
+      ipcMain,
+      testMode,
+      () => farmSample(),
+      () => heroSample(),
     );
     require('./personal/tracker.cjs')
       .startTracker(
         windowArea,
         testMode,
         () => latestCatalog,
-        (read) => {
+        (read, readHero) => {
           farmSample = read;
+          heroSample = readHero;
         },
       )
       .catch(console.error);
@@ -336,9 +342,19 @@ else {
     function send(data) {
       if (!win.isDestroyed()) win.webContents.send('overlay-data', data);
     }
+    let downloadedVersion = '';
+    ipcMain.on('ready-update-request', (event) =>
+      event.sender.send('ready-update', downloadedVersion),
+    );
     const updates = testMode
       ? () => {}
       : require('./updater.cjs').setup((data) => {
+          if (data.action === 'install' && data.version !== downloadedVersion) {
+            downloadedVersion = data.version;
+            for (const window of BrowserWindow.getAllWindows()) {
+              if (!window.isDestroyed()) window.webContents.send('ready-update', downloadedVersion);
+            }
+          }
           send(data);
           if (marketWindow && !marketWindow.isDestroyed())
             marketWindow.webContents.send('overlay-data', data);

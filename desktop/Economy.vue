@@ -48,9 +48,7 @@ import LeagueUsage from './LeagueUsage.vue';
 import Settings from './Settings.vue';
 import { itemIcon, coinIcon, coinName, currencyList } from './marketArt';
 const updateState = ref({ message: 'Проверить GitHub', action: 'check' });
-const readyVersion = computed(() =>
-  updateState.value.action === 'install' ? updateState.value.version : '',
-);
+
 const hover = ref(null),
   tab = ref('home'),
   worn = ref(''),
@@ -570,29 +568,31 @@ onMounted(() => {
 });
 </script>
 <template>
-  <main class="economy" :class="{ 'update-ready': readyVersion }">
-    <header class="window-bar">
-      <button
-        class="nav-back"
-        :disabled="tab === 'home'"
-        :title="t('Назад')"
-        :aria-label="t('Назад')"
-        @click="previousPage"
-      >
-        ←
-      </button>
-      <span class="brand"><img src="/tray.png" alt="" />oath.tools <small>SC Trade</small></span>
-      <SectionNav :active="tab" @navigate="navigate" />
-      <Settings :update-state="updateState" /><button
-        class="close-window"
-        @click="closeMarket"
-        :aria-label="t('Закрыть')"
-        :title="t('Закрыть')"
-      >
-        <WindowGlyph close />
-      </button>
-    </header>
-    <UpdateBanner v-if="readyVersion" :version="readyVersion" class="market-update" />
+  <main class="economy">
+    <div class="hub-heading">
+      <header class="window-bar">
+        <button
+          class="nav-back"
+          :disabled="tab === 'home'"
+          :title="t('Назад')"
+          :aria-label="t('Назад')"
+          @click="previousPage"
+        >
+          ←
+        </button>
+        <span class="brand"><img src="/tray.png" alt="" />oath.tools <small>SC Trade</small></span>
+        <SectionNav :active="tab" @navigate="navigate" />
+        <Settings :update-state="updateState" /><button
+          class="close-window"
+          @click="closeMarket"
+          :aria-label="t('Закрыть')"
+          :title="t('Закрыть')"
+        >
+          <WindowGlyph close />
+        </button>
+      </header>
+      <UpdateBanner />
+    </div>
     <Dashboard v-if="tab === 'home'" :catalog="catalog" @open="fromDashboard" />
     <section v-if="tab === 'hud'" style="grid-column: 1/-1"><PersonalStats setup-hud /></section>
     <CraftGuides
@@ -1100,16 +1100,16 @@ onMounted(() => {
   </main>
 </template>
 <style scoped>
-.economy.update-ready {
-  grid-template-rows: 40px auto minmax(0, 1fr);
-}
-.market-update {
+.hub-heading {
   grid-column: 1/-1;
+}
+.hub-heading .window-bar {
+  min-height: 40px;
 }
 .economy {
   height: 100vh;
   display: grid;
-  grid-template: 40px minmax(0, 1fr) / 145px minmax(0, 1fr);
+  grid-template: auto minmax(0, 1fr) / 145px minmax(0, 1fr);
   background: #141923;
   border: 1px solid #434e60;
   border-radius: 10px;
@@ -1586,7 +1586,7 @@ aside {
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: thin;
-  -webkit-app-region: no-drag;
+  -webkit-app-region: drag;
 }
 .section-nav .tab {
   gap: 5px;
@@ -1617,9 +1617,7 @@ aside {
   .economy {
     grid-template-rows: auto minmax(0, 1fr);
   }
-  .economy.update-ready {
-    grid-template-rows: auto auto minmax(0, 1fr);
-  }
+
   .window-bar {
     flex-wrap: wrap;
     gap: 2px 6px;

@@ -3,6 +3,15 @@ export function rivenRate(coin, book) {
   if (coin === 'rivenstone') return 1;
   const riven = book.rivenstone?.buy;
   if (coin === 'gold' && book.rivenstone?.goldAsk > 0) return 1 / book.rivenstone.goldAsk;
+  if (coin !== 'gloomsilver' && book[coin]?.rivenAsk > 0 && !(riven > 0 && book[coin]?.rate > 0))
+    return book[coin].rivenAsk;
+  if (
+    coin !== 'gloomsilver' &&
+    book[coin]?.goldAsk > 0 &&
+    book.rivenstone?.goldAsk > 0 &&
+    !(riven > 0 && book[coin]?.rate > 0)
+  )
+    return book[coin].goldAsk / book.rivenstone.goldAsk;
   if (!(riven > 0)) return null;
   let silver = coin === 'gloomsilver' ? 1 : book[coin]?.rate;
   if (coin === 'gold' && !(silver > 0) && book.gloomsilver?.goldAsk > 0)

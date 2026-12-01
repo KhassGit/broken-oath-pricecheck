@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { coinIcon, coinName, currencyList } from '../marketArt';
+import UpdateBanner from '../UpdateBanner.vue';
 import FarmCharts from './FarmCharts.vue';
 import IncomeChart from './IncomeChart.vue';
 import { locale } from '../locale';
@@ -142,6 +143,7 @@ const fmt = (n) => n.toLocaleString(locale.value);
     ref="panel"
     :style="{ fontSize: 13 * settings.scale + 'px' }"
   >
+    <UpdateBanner passive />
     <div class="hud-heading">
       <b>{{ tr('Map pickups', 'Фарм на картах') }}</b><small>{{
         tr('Hold middle mouse to drag', 'Зажми колёсико и перетащи')

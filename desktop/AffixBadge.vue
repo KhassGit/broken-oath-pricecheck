@@ -28,4 +28,8 @@ defineProps({ kind: String });
   background: #29394d;
   color: #abc8ec;
 }
+.affix-badge[data-kind='vow'] {
+  background: #443149;
+  color: #edc4e6;
+}
 </style>

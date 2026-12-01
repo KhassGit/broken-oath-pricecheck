@@ -6,6 +6,7 @@ from collections import defaultdict
 def exchange_rates(orders):
     sides = defaultdict(lambda: {"buy": [], "sell": []})
     gold_asks = {}
+    riven_asks = {}
     usage = defaultdict(int)
     for base, prices, seller, count in orders:
         for coin in prices:
@@ -16,6 +17,9 @@ def exchange_rates(orders):
         coin, amount = next(iter(prices.items()))
         if amount <= 0 or resource == coin:
             continue
+        if coin == "rivenstone":
+            unit = amount / count
+            riven_asks[resource] = min(unit, riven_asks.get(resource, unit))
         if coin == "gold":
             unit = amount / count
             gold_asks[resource] = min(unit, gold_asks.get(resource, unit))
@@ -37,6 +41,8 @@ def exchange_rates(orders):
         result[coin] = data
     for coin, price in gold_asks.items():
         result.setdefault(coin, {"usage": usage[coin]})["goldAsk"] = price
+    for coin, price in riven_asks.items():
+        result.setdefault(coin, {"usage": usage[coin]})["rivenAsk"] = price
     return result
 
 
