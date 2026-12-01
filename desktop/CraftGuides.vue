@@ -1,4 +1,32 @@
 <script setup>
+function previewLines(g) {
+  if (g.group === 'runes' || g.group === 'jewels')
+    return g.rows
+      .filter(([k]) => k.startsWith('Weapon|') || k.startsWith('Armour|'))
+      .map(([k, v]) => msg(k) + ' · ' + msg(v));
+  if (g.group === 'dwarfRunes') return g.rows.slice(1).map(([k, v]) => k.replace(/\bX\b/g, v));
+  const lead = [
+    g.desc,
+    g.outcome,
+    g.paragraphs?.[0],
+    g.notes?.[0]?.[1],
+    g.ingredients,
+    g.uses,
+  ].find((v) => typeof v === 'string' && v.trim());
+  if (lead) return [msg(lead)];
+  const facts = Object.entries(g.stats || {}).filter(
+    ([, v]) => typeof v === 'string' || typeof v === 'number',
+  );
+  if (facts.length)
+    return [
+      facts
+        .slice(0, 3)
+        .map(([k, v]) => k.replace(/([a-z])([A-Z])/g, '$1 $2') + ' · ' + v)
+        .join(' · '),
+    ];
+  if (g.rows?.length) return [g.rows[0].map((v) => msg(String(v))).join(' · ')];
+  return g.recipe && msg(g.recipe) !== msg(g.title) ? [msg(g.recipe)] : [];
+}
 const sigilRewardArt = {
   Plenty: 'wiki-events/observed-gold-chest.webp',
   Fortune: 'currency/sunstone.png',
@@ -456,7 +484,11 @@ watch([article, category, group, query], () => {
                 </button>
               </div>
             </section>
-            <div v-else-if="article.rows" class="loot-scroll">
+            <div
+              v-else-if="article.rows"
+              class="loot-scroll"
+              :class="{ 'socket-stats': article.category === 'materials' }"
+            >
               <table>
                 <thead>
                   <tr>
@@ -588,9 +620,11 @@ watch([article, category, group, query], () => {
             <EntryArt :entry="g" /><span
               ><small>{{ msg(categories[g.category]) }} · {{ msg(groups[g.group]) }}</small
               ><strong>{{ msg(g.title) }}</strong
-              ><BasePreview v-if="g.category === 'bases'" :entry="g" /><span v-else>{{
-                g.recipe
-              }}</span></span
+              ><BasePreview v-if="g.category === 'bases'" :entry="g" /><template v-else
+                ><span v-for="line in previewLines(g)" :key="line" class="card-effect">{{
+                  line
+                }}</span></template
+              ></span
             ><b aria-hidden="true">›</b>
           </button>
         </div>
@@ -616,6 +650,23 @@ watch([article, category, group, query], () => {
   </div>
 </template>
 <style scoped>
+.socket-stats table {
+  table-layout: fixed;
+  width: 100%;
+}
+.socket-stats th:first-child {
+  width: clamp(7rem, 25%, 13rem);
+}
+.socket-stats td {
+  overflow-wrap: anywhere;
+}
+.card-effect {
+  line-height: 1.45;
+}
+.guide-card > span {
+  min-width: 0;
+}
+
 .result-count {
   margin-inline-start: 0.55em;
   font-variant-numeric: tabular-nums;
@@ -1021,6 +1072,23 @@ watch([article, category, group, query], () => {
 </style>
 
 <style scoped>
+.socket-stats table {
+  table-layout: fixed;
+  width: 100%;
+}
+.socket-stats th:first-child {
+  width: clamp(7rem, 25%, 13rem);
+}
+.socket-stats td {
+  overflow-wrap: anywhere;
+}
+.card-effect {
+  line-height: 1.45;
+}
+.guide-card > span {
+  min-width: 0;
+}
+
 .codex-links {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));

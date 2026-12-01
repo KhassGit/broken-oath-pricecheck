@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { locale, t } from './locale';
 import { income } from './personal/income.mjs';
-import { coinIcon } from './marketArt';
+import { coinIcon, coinName } from './marketArt';
 import MarketSparkline from './MarketSparkline.vue';
 const props = defineProps({ catalog: Object });
 defineEmits(['open']);
@@ -33,6 +33,17 @@ const estimate = computed(() =>
 const format = (v) =>
   v == null ? '—' : v.toLocaleString(locale.value, { maximumFractionDigits: 2 });
 const quote = computed(() => props.catalog.exchange?.rivenstone);
+const exchangeRows = computed(() =>
+  Object.entries(props.catalog.exchange || {})
+    .filter(([id, q]) => id !== 'rivenstone' && (q.buy > 0 || q.sell > 0))
+    .sort(
+      ([a, x], [b, y]) =>
+        (y.buyN || 0) + (y.sellN || 0) - (x.buyN || 0) - (x.sellN || 0) || a.localeCompare(b),
+    )
+    .slice(0, 3),
+);
+const priceText = (n) =>
+  n > 0 ? n.toLocaleString(locale.value, { maximumSignificantDigits: 4 }) : '—';
 const silver = computed(() => farm.value?.coins.gloomsilver?.gain ?? 0);
 const links = [
   ['market', 'Рынок', 'Сравнить цены и лоты', 'currency/gloomsilver.png'],
@@ -90,24 +101,29 @@ const links = [
       </button>
       <button class="metric rate" @click="$emit('open', 'currency')">
         <span class="heading"
-          ><img :src="coinIcon('rivenstone')" alt="" />{{
-            quote?.buy > 0 ? t('Покупка 1 Rivenstone') : t('Обменный курс')
-          }}
-          <i>↗</i></span
+          ><img :src="coinIcon('rivenstone')" alt="" />{{ t('Валюты') }}<i>↗</i></span
         >
-        <strong>{{
-          quote?.buy > 0
-            ? '1 Rivenstone = ' + format(quote.buy) + ' Gloomsilver'
-            : quote?.rate > 0
-              ? '1 Rivenstone ≈ ' + format(quote.rate) + ' Gloomsilver'
-              : catalog.date
-                ? t('Нет предложений за Gloomsilver')
-                : t('Нет данных')
-        }}</strong>
-        <span v-if="!(quote?.buy > 0) && quote?.rate > 0">{{
-          t('Нет предложений за Gloomsilver')
-        }}</span>
-        <span v-if="catalog.date">{{ new Date(catalog.date).toLocaleString() }}</span>
+        <span class="exchange-unit"
+          ><img :src="coinIcon('gloomsilver')" alt="" /> Gloomsilver / 1</span
+        >
+        <span class="exchange-row exchange-head"
+          ><span>{{ t('Валюта') }}</span
+          ><span>{{ t('Купить за') }}</span
+          ><span>{{ t('Продать за') }}</span></span
+        >
+        <span
+          v-for="[id, q] in [['rivenstone', quote || {}], ...exchangeRows]"
+          :key="id"
+          class="exchange-row"
+        >
+          <span><img v-if="coinIcon(id)" :src="coinIcon(id)" alt="" />{{ coinName(id) }}</span
+          ><b>{{ priceText(q.buy) }}</b
+          ><b>{{ priceText(q.sell) }}</b>
+        </span>
+        <small v-if="!quote?.buy && !exchangeRows.length && !quote?.sell">{{
+          catalog.date ? t('Нет предложений за Gloomsilver') : t('Нет данных')
+        }}</small>
+        <small v-if="catalog.date">{{ new Date(catalog.date).toLocaleString(locale) }}</small>
       </button>
     </div>
     <nav>
@@ -124,6 +140,37 @@ const links = [
   </div>
 </template>
 <style scoped>
+.exchange-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.exchange-row > :not(:first-child) {
+  text-align: right;
+}
+.exchange-row > span:first-child,
+.exchange-unit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.exchange-row img,
+.exchange-unit img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+.exchange-head {
+  border-bottom: 1px solid #495253;
+  padding-bottom: 5px;
+  font-size: 0.82em;
+}
+.rate small:last-child {
+  margin-top: auto;
+}
+
 .dashboard {
   grid-column: 1/-1;
   min-width: 0;
