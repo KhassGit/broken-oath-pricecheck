@@ -1,5 +1,5 @@
 <script setup>
-import { dropSourcePages } from './guides/craftingDatabase';
+import { dropSourcePages, worldDropPage } from './guides/craftingDatabase';
 defineEmits(['read']);
 import { t } from './locale';
 defineProps({ dropInfo: Object });
@@ -20,9 +20,19 @@ defineProps({ dropInfo: Object });
         {{ source.split(' · ')[0] }} ↗</button
       >{{ source.slice(source.split(' · ')[0].length) }}</small
     >
-    <small v-if="dropInfo.pool === 'World'">{{ t('Общий пул выпадения') }}</small>
+    <small v-if="dropInfo.pool === 'World'"
+      ><button class="source-link" @click.stop="$emit('read', worldDropPage)">
+        {{ t('Общий пул выпадения') }} ↗
+      </button></small
+    >
     <small v-if="dropInfo.favoured">
-      {{ dropInfo.favoured.zone }} · ×{{ dropInfo.favoured.weightMultiplier }}
+      <button
+        class="source-link"
+        @click.stop="$emit('read', dropSourcePages.get(dropInfo.favoured.zone))"
+      >
+        {{ dropInfo.favoured.zone }} ↗
+      </button>
+      · ×{{ dropInfo.favoured.weightMultiplier }}
       {{ t('к весу в этой зоне') }}
     </small>
     <small v-if="!dropInfo.sources.length && !dropInfo.pool">{{
