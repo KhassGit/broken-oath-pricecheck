@@ -29,7 +29,7 @@ for (const line of `
 Обменный курс|Exchange rate|兑换汇率|교환 비율
 Покупка 1 Rivenstone|Buy 1 Rivenstone|购买 1 Rivenstone|Rivenstone 1개 구매
 Нет предложений за Gloomsilver|No offers for Gloomsilver|没有以 Gloomsilver 出售的报价|Gloomsilver 판매 매물 없음
-Оценённая часть|Priced portion|已估价部分|가격 확인분
+Учтена только валюта с известным курсом|Only currencies with a market rate included|仅计入有市场汇率的货币|시장 환율이 있는 통화만 포함
 Нет данных|No data|暂无数据|데이터 없음
 За час|Per hour|每小时|시간당
 Сравнить цены и лоты|Compare prices and listings|比较价格与挂单|가격과 매물 비교
