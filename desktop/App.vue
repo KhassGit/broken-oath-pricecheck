@@ -345,8 +345,12 @@ onMounted(() => {
                     ]"
                 /></label>
                 <label
-                  ><span>{{ t('Гнёзда для рун')
-                  }}<small v-if="item.socketInfo?.count"> · {{ item.socketInfo.count }}</small></span>
+                  ><span
+                    >{{ t('Гнёзда для рун')
+                    }}<small v-if="item.socketInfo?.count">
+                      · {{ item.socketInfo.count }}</small
+                    ></span
+                  >
                   <SearchChoice
                     v-model="sockets"
                     :label="t('Гнёзда для рун')"

@@ -17,6 +17,20 @@ export function usePriceSearch() {
   const mods = ref([]);
   const statGroups = ref([]);
   const sockets = ref('');
+  const rememberedSockets = ref('');
+  function selectSockets(count) {
+    rememberedSockets.value = count;
+    sockets.value = count;
+  }
+  function toggleSockets(enabled) {
+    sockets.value = enabled
+      ? String(
+          rememberedSockets.value !== ''
+            ? rememberedSockets.value
+            : (item.value?.socketInfo?.count ?? 1),
+        )
+      : '';
+  }
 
   const startTrade = () => window.oath.control('trade-search');
   const gamePreview = ref(false),
@@ -153,7 +167,7 @@ export function usePriceSearch() {
     exactUnique.value = query.exact;
     searchRarity.value = query.rarity;
     currency.value = query.currency;
-    sockets.value = query.sockets ?? '';
+    selectSockets(query.sockets ?? '');
     levelMin.value = query.min;
     levelMax.value = query.max;
     statGroups.value = JSON.parse(JSON.stringify(query.groups));
@@ -190,7 +204,7 @@ export function usePriceSearch() {
       : '';
     defenceFilter.value = '';
     searchBase.value = data.base;
-    sockets.value = '';
+    selectSockets('');
     levelMin.value = '';
     levelMax.value = '';
     exactUnique.value = Boolean(data.uid);
@@ -279,7 +293,7 @@ export function usePriceSearch() {
     slotFilter.value = '';
     defenceFilter.value = '';
     searchBase.value = item.value?.base;
-    sockets.value = '';
+    selectSockets('');
     levelMin.value = '';
     levelMax.value = '';
     currency.value = '';
@@ -303,6 +317,8 @@ export function usePriceSearch() {
   });
   return {
     sockets,
+    selectSockets,
+    toggleSockets,
     searchBase,
     wideRows,
     slotFilter,
