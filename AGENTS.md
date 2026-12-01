@@ -19,3 +19,5 @@ After each patch, push the tested commit to GitHub and publish the matching tagg
 - Extract a component when a panel owns its markup and interactions. Extract a composable when several reactive values implement one workflow. Keep deterministic matching and formatting functions independent of Vue and test them with Node.
 - During review, name the responsibility of each changed module. When a change adds another responsibility, split it in the same patch. Avoid generic helpers or numbered file fragments.
 - Store guide records by category under desktop/guides. Keep catalog search separate from article rendering. Check a new guide through category navigation and a material search, verify its recipe and illustrations, and supply all supported languages.
+
+Use a per-run temporary directory for packaged QA and preview copies. Shut down the test application and clean up its extracted build and disposable profile in a finally block, including on failed assertions. Keep screenshots in their intended destination outside that directory.
