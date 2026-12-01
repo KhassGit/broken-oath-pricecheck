@@ -121,7 +121,11 @@ function stepBack() {
   else return false;
   return true;
 }
-defineExpose({ stepBack });
+const atEntry = (entry) =>
+  article.value?.id === entry.id &&
+  article.value?.category === entry.category &&
+  article.value?.group === entry.group;
+defineExpose({ stepBack, atEntry });
 function read(guide) {
   idolMode.value = 'idol';
   article.value = guide;

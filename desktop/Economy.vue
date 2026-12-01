@@ -26,11 +26,21 @@ const wikiSections = {
   'Общий пул выпадения': 'world',
 };
 const guideEntry = ref(null);
+const profileArticle = ref(null);
+function openProfileArticle(article) {
+  profileArticle.value = article;
+  openCurrencyRecipe(article);
+}
+
 function openCurrencyRecipe(guide) {
   guideEntry.value = guide;
   hover.value = null;
   tab.value = 'guides';
 }
+import { gameEntries } from './guides/gameIndex';
+const baseArticles = new Map(
+  gameEntries.filter((e) => e.category === 'bases').map((e) => [e.id, e]),
+);
 import CraftGuides from './CraftGuides.vue';
 import Ladder from './Ladder.vue';
 import LeagueUsage from './LeagueUsage.vue';
@@ -53,6 +63,9 @@ watch(
   },
   { immediate: true },
 );
+watch(tab, (section) => {
+  if (section !== 'guides') profileArticle.value = null;
+});
 let closeTimer;
 function hold() {
   clearTimeout(closeTimer);
@@ -280,7 +293,12 @@ watch(route, (next, previous) => {
   restoring = false;
 });
 function previousPage() {
-  if (tab.value === 'guides' && guidePanel.value?.stepBack()) return;
+  if (
+    tab.value === 'guides' &&
+    !(profileArticle.value && guidePanel.value?.atEntry(profileArticle.value)) &&
+    guidePanel.value?.stepBack()
+  )
+    return;
   if (tab.value === 'ladder' && ladderPanel.value?.stepBack()) return;
   const [section, cat, item] = trail.pop() || ['home'];
   restoring = true;
@@ -575,7 +593,9 @@ onMounted(() => {
       v-if="tab === 'guides'"
     /><Ladder
       ref="ladderPanel"
-      v-if="tab === 'ladder'"
+      v-if="tab === 'ladder' || profileArticle"
+      v-show="tab === 'ladder'"
+      @wiki="openProfileArticle"
       :catalog="catalog"
       :worn="worn"
       :link="ladderLink"
@@ -727,7 +747,13 @@ onMounted(() => {
           :points="history.get(key(detail)) || []"
           v-model:days="days"
         >
-          <MarketDropInfo :drop-info="uniqueDrops[detail[1]]" /><LeagueUsage
+          <button
+            class="wearers"
+            v-if="baseArticles.has(detail[0])"
+            @click="openCurrencyRecipe(baseArticles.get(detail[0]))"
+          >
+            {{ baseArticles.get(detail[0]).title }} · Wiki ↗</button
+          ><MarketDropInfo :drop-info="uniqueDrops[detail[1]]" /><LeagueUsage
             v-if="detail[1]"
             :unique="detail[1]"
             @builds="linkedBuilds"
@@ -1012,7 +1038,13 @@ onMounted(() => {
           >· ilvl {{ hover.lot?.level ?? sample.level }}</template
         ></small
       >
-      <MarketDropInfo :drop-info="dropInfo" />
+      <button
+        class="wearers"
+        v-if="baseArticles.has(detail[0])"
+        @click="openCurrencyRecipe(baseArticles.get(detail[0]))"
+      >
+        {{ baseArticles.get(detail[0]).title }} · Wiki ↗</button
+      ><MarketDropInfo :drop-info="dropInfo" />
       <div v-if="catalog.implicits?.[hover.row[0]]?.length" class="tipbase">
         <p v-for="line in catalog.implicits[hover.row[0]]">
           <template v-for="[part, hit] in fragments(line)"
