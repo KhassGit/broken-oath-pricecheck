@@ -530,9 +530,32 @@ def item_lines(lines, index, image=None, base="", body_left=None, warnings=None)
         ),
         default=top + 1600,
     )
+    if image is not None and "idol" in base:
+        # Compact idols can end directly after the last roll, with no footer.
+        # The paired gold corner studs mark the bottom of the tooltip.
+        pixels = image.convert("RGB").load()
+
+        def gold_corner(x, y):
+            r, g, b = pixels[x, y]
+            return r >= 205 and 125 <= g <= 195 and b < 110 and r > g > b
+
+        for y in range(max(0, int(top) + 25), min(image.height, int(stop))):
+            if any(
+                gold_corner(x, y)
+                for x in range(max(0, int(left) - 25), min(image.width, int(left) - 9))
+            ) and any(
+                gold_corner(x, y)
+                for x in range(
+                    max(0, int(left) + 260), min(image.width, int(left) + 430)
+                )
+            ):
+                stop = y
+                break
     tier_marks = []
     for line in lines:
-        if not left + 120 < pos(line["x"]) < left + 475:
+        if not (
+            top < pos(line["y"]) < stop and left + 120 < pos(line["x"]) < left + 475
+        ):
             continue
         match = re.match(r"^(?:T|1)([0-9IlL])\s*(?:\[|$)", line["text"], re.I)
         if match:
@@ -812,6 +835,12 @@ def detected_rolls(lines, available, tiers=None):
         # The compact idol tooltip omits the skill explanation and minion cap.
         if name.startswith("+X to maximum Skeleton Warriors ("):
             pattern = r"\b" + numbers + r"\s+to\s+maximum\s+skeleton\s+warriors\b"
+        if name.startswith("+X to maximum Traps for each Trap skill ("):
+            pattern = (
+                r"\b"
+                + numbers
+                + r"\s+to\s+maximum\s+traps\s+for\s+each\s+trap\s+skill\b"
+            )
         matched = re.search(pattern, text)
         if matched:
             if tiers is not None:

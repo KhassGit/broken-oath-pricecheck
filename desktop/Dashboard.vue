@@ -7,9 +7,11 @@ import MarketSparkline from './MarketSparkline.vue';
 const props = defineProps({ catalog: Object });
 defineEmits(['open']);
 const stats = ref(null);
+const today = ref(new Date().toLocaleDateString(undefined, { dateStyle: 'long' }));
 let timer,
   stopped = false;
 async function refresh() {
+  today.value = new Date().toLocaleDateString(undefined, { dateStyle: 'long' });
   try {
     stats.value = await window.oath.stats();
   } catch {
@@ -29,6 +31,8 @@ const estimate = computed(() =>
 );
 const format = (v) =>
   v == null ? '—' : v.toLocaleString(locale.value, { maximumFractionDigits: 2 });
+const quote = computed(() => props.catalog.exchange?.rivenstone);
+const silver = computed(() => farm.value?.coins.gloomsilver?.gain ?? 0);
 const links = [
   ['market', 'Рынок', 'Сравнить цены и лоты', 'currency/gloomsilver.png'],
   ['search', 'Поиск предметов', 'Подобрать базу и моды', 'market-art/i_wpn_u_overclock_coil.webp'],
@@ -40,12 +44,19 @@ const links = [
 </script>
 <template>
   <div class="dashboard">
-    <h1>{{ t('Главная') }}</h1>
+    <header class="home-title">
+      <h1>{{ t('Главная') }}</h1>
+      <span>{{ today }}</span>
+    </header>
     <div class="summary">
       <button class="metric farm" @click="$emit('open', 'stats')">
         <span class="heading">{{ t('Фарм за сессию') }} <i>↗</i></span>
         <strong>{{
-          estimate.total == null ? t('Нет данных') : '≈ ' + format(estimate.total) + ' Rivenstone'
+          estimate.total == null
+            ? farm
+              ? format(silver) + ' Gloomsilver'
+              : t('Нет данных')
+            : '≈ ' + format(estimate.total) + ' Rivenstone'
         }}</strong>
         <span v-if="estimate.perHour != null"
           >{{ t('За час') }} · {{ format(estimate.perHour) }} Rivenstone</span
@@ -59,24 +70,31 @@ const links = [
           currency="Rivenstone"
           :locale="locale"
         />
-        <span class="raw"
+        <span v-if="estimate.total != null" class="raw"
           >{{ t('Подобрано на картах') }} ·
           {{ format(farm ? farm.coins.gloomsilver?.gain || 0 : null) }} Gloomsilver</span
         >
       </button>
       <button class="metric rate" @click="$emit('open', 'currency')">
         <span class="heading"
-          ><img :src="coinIcon('rivenstone')" alt="" />{{ t('Покупка 1 Rivenstone') }}
+          ><img :src="coinIcon('rivenstone')" alt="" />{{
+            quote?.buy > 0 ? t('Покупка 1 Rivenstone') : t('Обменный курс')
+          }}
           <i>↗</i></span
         >
         <strong>{{
-          catalog.exchange?.rivenstone?.buy
-            ? format(catalog.exchange.rivenstone.buy) + ' Gloomsilver'
-            : catalog.date
-              ? t('Нет предложений за Gloomsilver')
-              : t('Нет данных')
+          quote?.buy > 0
+            ? '1 Rivenstone = ' + format(quote.buy) + ' Gloomsilver'
+            : quote?.rate > 0
+              ? '1 Rivenstone ≈ ' + format(quote.rate) + ' Gloomsilver'
+              : catalog.date
+                ? t('Нет предложений за Gloomsilver')
+                : t('Нет данных')
         }}</strong>
-        <span v-if="catalog.date">{{ new Date(catalog.date).toLocaleString(locale) }}</span>
+        <span v-if="!(quote?.buy > 0) && quote?.rate > 0">{{
+          t('Нет предложений за Gloomsilver')
+        }}</span>
+        <span v-if="catalog.date">{{ new Date(catalog.date).toLocaleString() }}</span>
       </button>
     </div>
     <nav>
@@ -97,6 +115,13 @@ const links = [
   padding: clamp(16px, 3vw, 40px);
   background: radial-gradient(ellipse at top left, #21363c, transparent 58%), #151e28;
   color: #e0e9ed;
+}
+.home-title {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+  color: #bfced6;
 }
 h1 {
   font-size: 2rem;

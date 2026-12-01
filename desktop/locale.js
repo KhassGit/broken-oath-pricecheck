@@ -21,6 +21,7 @@ for (const line of `
 Главная|Home|主页|홈
 Фарм за сессию|Session farm|本次刷图收益|세션 파밍
 Подобрано на картах|Picked up in maps|地图拾取|지도 획득량
+Обменный курс|Exchange rate|兑换汇率|교환 비율
 Покупка 1 Rivenstone|Buy 1 Rivenstone|购买 1 Rivenstone|Rivenstone 1개 구매
 Нет предложений за Gloomsilver|No offers for Gloomsilver|没有以 Gloomsilver 出售的报价|Gloomsilver 판매 매물 없음
 Оценённая часть|Priced portion|已估价部分|가격 확인분

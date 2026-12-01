@@ -37,6 +37,15 @@ def main():
     assert not pricecheck.detected_rolls(
         ["+1 to maximum Skeleton Mages T1"], [skeleton]
     )
+    trap_fixture = Path(__file__).parent / "fixtures" / "snare-idol.png"
+    with Image.open(trap_fixture) as image:
+        service.scan(trap_fixture.resolve(), image, (1000, 56))
+    trap = pricecheck.label("", "idol_grand_trap_plus")
+    crit = "X% increased Critical Strike Chance"
+    assert payload["rolls"] == {trap: ["1"], crit: ["22"]}
+    assert payload["tiers"][trap][0] == "T1"
+    assert payload["tiers"][crit][0] == "T2"
+    assert not payload["scanWarnings"], payload["scanWarnings"]
     for key in keys:
         label = pricecheck.label("", key)
         assert key in payload["mods"][label], key
