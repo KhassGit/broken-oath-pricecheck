@@ -104,6 +104,8 @@ In HUD display settings, choose Numbers only under HUD layout for a small overla
 
 Use **Copy build link** on a Ladder character to share its current profile. Open the link in Windows with oath.tools installed, or launch the portable app once to register it. If your chat displays the link as plain text, paste it into the character search in Ladder.
 
+HUD settings can show confirmed market sales separately from Rift pickups. Critical releases install automatically once downloaded. Regular releases retain the install button.
+
 ## Data and compatibility
 
 With Usage statistics enabled, the HUD automatically reports per-Rift Gloomsilver and Rivenstone wallet gains, HUD credits and discrepancy times. Optional diagnostic records are available at the bottom of HUD settings.

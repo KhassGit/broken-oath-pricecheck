@@ -10,11 +10,8 @@ exports.setup = (send, version, requestInstall) => {
     send(state);
   };
 
-  autoUpdater.autoDownload = true;
+  autoUpdater.autoDownload = false;
   autoUpdater.autoInstallOnAppQuit = true;
-  autoUpdater.on('checking-for-update', () => report('Проверяю GitHub…'));
-  autoUpdater.on('update-not-available', () => report('v' + version + ' · актуально', 'check'));
-  autoUpdater.on('update-available', (info) => report('Загрузка v' + info.version));
   autoUpdater.on('download-progress', (progress) =>
     report('Обновление · ' + Math.floor(progress.percent) + '%'),
   );
@@ -25,20 +22,36 @@ exports.setup = (send, version, requestInstall) => {
     report('Повторить проверку GitHub', 'check');
   }
   autoUpdater.on('error', failed);
-  autoUpdater.on('update-downloaded', (info) => {
-    readyVersion = info.version;
-    state = { kind: 'update', action: 'install', version: readyVersion };
-    send(state);
-  });
-
+  function install() {
+    if (!readyVersion || installing) return;
+    installing = true;
+    report('Установка и перезапуск…');
+    requestInstall(() => autoUpdater.quitAndInstall(true, true));
+  }
   async function check() {
-    if (checking || installing || readyVersion) return;
+    if (checking || installing) return;
     checking = true;
     try {
+      if (!readyVersion) report('Проверяю GitHub…');
       const result = await autoUpdater.checkForUpdates();
-      await result?.downloadPromise;
-    } catch {
-      report('Повторить проверку GitHub', 'check');
+      if (!result?.isUpdateAvailable) {
+        if (!readyVersion) report('v' + version + ' · актуально', 'check');
+        return;
+      }
+      const info = result.updateInfo;
+      if (readyVersion !== info.version) {
+        readyVersion = undefined;
+        report('Загрузка v' + info.version);
+        await autoUpdater.downloadUpdate();
+        readyVersion = info.version;
+      }
+      if (/^\[critical\](?:\s|$)/i.test(info.releaseName || '')) install();
+      else {
+        state = { kind: 'update', action: 'install', version: readyVersion };
+        send(state);
+      }
+    } catch (error) {
+      failed(error);
     } finally {
       checking = false;
     }
@@ -48,10 +61,6 @@ exports.setup = (send, version, requestInstall) => {
   return (action) => {
     if (action === 'state' && state) send(state);
     if (action === 'check') check();
-    if (action === 'install' && readyVersion && !installing) {
-      installing = true;
-      report('Установка и перезапуск…');
-      requestInstall(() => autoUpdater.quitAndInstall(true, true));
-    }
+    if (action === 'install') install();
   };
 };

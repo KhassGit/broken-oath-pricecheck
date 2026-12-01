@@ -130,6 +130,18 @@ const selected = computed(() =>
       ? sessions.value.map((s) => s.farm).filter(Boolean)
       : sessions.value,
 );
+const marketIncome = computed(() => {
+  const totals = {};
+  const seen = new Set();
+  for (const farm of hudFarms(data.value?.sessions || [])) {
+    for (const [id, sale] of Object.entries(farm.marketSales || {})) {
+      if (sale.at < farm.start || seen.has(id)) continue;
+      seen.add(id);
+      totals[sale.coin] = (totals[sale.coin] || 0) + sale.amount;
+    }
+  }
+  return totals;
+});
 const lastItem = computed(
   () =>
     selected.value
@@ -205,6 +217,14 @@ const fmt = (n) => n.toLocaleString(locale.value);
       :sessions="selected"
       :book="data.exchange || {}"
     />
+    <div v-if="settings.showMarketIncome && (hud || setupHud)" class="market-income">
+      <span>{{ tr('Market sales', 'Продажи на маркете') }}</span><small
+        v-if="!Object.keys(marketIncome).length"
+        >—</small
+      ><strong v-for="(n, id) in marketIncome" :key="id"
+        ><img :src="coinIcon(id)" :alt="coinName(id)" />{{ fmt(n) }}</strong
+      >
+    </div>
   </div>
   <div v-else-if="!hud" class="personal">
     <h1>{{ setupHud ? 'HUD' : tr('Personal stats', 'Личная статистика') }}</h1>
@@ -277,6 +297,14 @@ const fmt = (n) => n.toLocaleString(locale.value);
         :book="data.exchange || {}"
         :quote-date="data.quoteDate"
       />
+      <div v-if="settings.showMarketIncome && (hud || setupHud)" class="market-income">
+        <span>{{ tr('Market sales', 'Продажи на маркете') }}</span><small
+          v-if="!Object.keys(marketIncome).length"
+          >—</small
+        ><strong v-for="(n, id) in marketIncome" :key="id"
+          ><img :src="coinIcon(id)" :alt="coinName(id)" />{{ fmt(n) }}</strong
+        >
+      </div>
       <table v-if="!setupHud">
         <thead>
           <tr>
@@ -338,6 +366,15 @@ const fmt = (n) => n.toLocaleString(locale.value);
               </label>
             </div>
           </fieldset>
+          <label
+            ><input
+              type="checkbox"
+              :checked="settings.showMarketIncome"
+              @change="change('showMarketIncome', $event.target.checked)"
+            />{{
+              tr('Show confirmed market sales', 'Показывать подтверждённые продажи на маркете')
+            }}</label
+          >
           <label v-if="settings.showGraphs !== false"
             ><input
               type="checkbox"
@@ -523,6 +560,22 @@ const fmt = (n) => n.toLocaleString(locale.value);
   </div>
 </template>
 <style scoped>
+.market-income,
+.market-income strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.market-income {
+  font-size: 12px;
+  padding: 4px 0;
+}
+.market-income img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+}
 .audit-settings p {
   margin: 0;
   color: var(--muted, #adc1cb);
