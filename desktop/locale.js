@@ -166,6 +166,8 @@ Magic|Magic|魔法|마법
 Rare|Rare|稀有|희귀
 Unique|Unique|暗金|고유
 Ctrl+D занят другим приложением.|Ctrl+D is in use by another application.|Ctrl+D 已被其他程序占用。|다른 앱이 Ctrl+D를 사용 중입니다.
+Открыть черновик GitHub|Open GitHub draft|打开 GitHub 草稿|GitHub 초안 열기
+Игра не передала распознаваемый предмет. Наведи курсор и повтори проверку.|No readable item was copied. Hover the item and try again.|未复制到可识别的物品。请悬停后重试。|읽을 수 있는 아이템이 복사되지 않았습니다. 아이템에 커서를 올리고 다시 시도하세요.
 Не удалось определить предмет. Выбери базу или уник вручную.|Item not recognized. Select a base or unique manually.|未识别物品，请手动选择基底或暗金。|아이템을 인식하지 못했습니다. 베이스나 고유 아이템을 선택하세요.
 Модуль распознавания остановился. Перезапусти оверлей.|Item recognition stopped. Restart the overlay.|识别已停止，请重新启动。|인식 모듈이 중지되었습니다. 오버레이를 재시작하세요.
 Ошибка обновления рынка|Market refresh failed|市场更新失败|시장 갱신 실패

@@ -8,7 +8,6 @@ import re
 import queue
 import threading
 import pathlib
-import tempfile
 import time
 import collections
 import ctypes
@@ -20,7 +19,6 @@ if __name__ == "__main__" and sys.argv[1:] == ["--wiki-data"]:
     print(json.dumps(installed(), separators=(",", ":")))
     sys.exit(0)
 
-from PIL import ImageGrab
 from hud_market import hud_market
 import hud_drag
 import pricecheck as p
@@ -377,7 +375,11 @@ def item(
     # Local defence rolls use the base's stat name on the tooltip and a shared ID in listings.
     origins = {}
     rolls = p.detected_rolls(
-        lines, catalog.keys() | local_labels.keys(), marks, origins
+        lines,
+        catalog.keys() | local_labels.keys(),
+        marks,
+        origins,
+        ocr=source != "clipboard",
     )
     for name in rolls.keys() & local_labels.keys():
         catalog[name].update(local_labels[name])
@@ -494,29 +496,16 @@ def capture():
         p.UNIQUE,
         BASE_IMPLICITS,
         BASE_FILTERS,
+        p.PRIMAL_UNIQUES,
     )
+    emit("scanning", x=point.x, y=point.y)
     if copied:
-        emit("scanning", x=point.x, y=point.y)
         item(*copied)
-        return
-    if not p.foreground_game():
-        emit("unreadable", message="Наведи курсор на предмет в Broken Oath.")
-        return
-    ctypes.windll.dwmapi.DwmFlush()
-    rect = wintypes.RECT()
-    p.user.GetWindowRect(p.user.GetForegroundWindow(), ctypes.byref(rect))
-    left = max(rect.left, point.x - 980)
-    right = min(rect.right, point.x + 980)
-    top = max(rect.top, point.y - 1050)
-    bottom = min(rect.bottom, point.y + 1050)
-    with tempfile.TemporaryDirectory() as tmp:
-        path = pathlib.Path(tmp) / "tooltip.png"
-        try:
-            image = ImageGrab.grab((left, top, right, bottom), all_screens=True)
-        finally:
-            emit("scanning", x=point.x, y=point.y)
-        image.save(path)
-        scan(path, image, (point.x - left, point.y - top))
+    else:
+        emit(
+            "unreadable",
+            message="Игра не передала распознаваемый предмет. Наведи курсор и повтори проверку.",
+        )
 
 
 def scan(path, image, cursor):
@@ -700,6 +689,7 @@ def main():
             if k == "command" and v.get("type") == "capture-key":
                 p.capture_binding = v.get("key", "")
                 p.capture_overlay = v.get("overlay", 0)
+                hud_drag.price_window = p.capture_overlay
             if k == "command" and v.get("type") == "hud-window":
                 hud_drag.window = int(v.get("id", 0))
             if k == "capture" and pending_capture is None:
@@ -712,6 +702,10 @@ def main():
                 and v.get("id") == pending_capture
             ):
                 pending_capture = None
+                if v.get("waitForGame"):
+                    until = time.monotonic() + 0.25
+                    while not p.foreground_game() and time.monotonic() < until:
+                        time.sleep(0.008)
                 capture()
             if k == "command" and v.get("type") == "scan-evidence":
                 if last_capture:

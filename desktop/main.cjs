@@ -391,20 +391,13 @@ else {
       if (
         event.sender !== win.webContents ||
         typeof report?.body !== 'string' ||
-        report.body.length > 4200 ||
-        typeof report.image !== 'string' ||
-        !report.image.startsWith('data:image/png;base64,') ||
-        report.image.length > 32000000
+        report.body.length > 4200
       )
         throw Error('Invalid report');
-      const { nativeImage, clipboard } = require('electron');
-      const image = nativeImage.createFromDataURL(report.image);
-      if (image.isEmpty()) throw Error('Empty image');
-      clipboard.writeImage(image);
       const url = new URL('https://github.com/KhassGit/oath.tools/issues/new');
       url.searchParams.set(
         'title',
-        'Price check OCR · ' + String(report.title || 'Unrecognized item').slice(0, 90),
+        'Price check · ' + String(report.title || 'Unrecognized item').slice(0, 90),
       );
       url.searchParams.set('body', 'oath.tools ' + app.getVersion() + '\n' + report.body);
       await shell.openExternal(url.href);
@@ -554,6 +547,10 @@ else {
         app.emit('hud-drag', data);
         return;
       }
+      if (data.kind === 'game-click') {
+        if (!compactBounds && !win.isDestroyed() && win.isVisible()) win.hide();
+        return;
+      }
       if (data.kind === 'game-foreground') {
         app.emit('game-foreground', data.active, data.point);
         return;
@@ -562,14 +559,10 @@ else {
         if (app.isQuitting || win.isDestroyed()) return;
         const wasVisible = win.isVisible();
         if (wasVisible) win.hide();
-        // Let the game redraw hover details after the overlay leaves the desktop.
-        setTimeout(
-          () => {
-            if (!app.isQuitting && worker?.stdin.writable)
-              worker.stdin.write(JSON.stringify({ type: 'capture-ready', id: data.id }) + '\n');
-          },
-          wasVisible ? 250 : 0,
-        );
+        if (worker?.stdin.writable)
+          worker.stdin.write(
+            JSON.stringify({ type: 'capture-ready', id: data.id, waitForGame: wasVisible }) + '\n',
+          );
         return;
       }
       if (data.kind === 'market-lots' || data.kind === 'appraisal') {

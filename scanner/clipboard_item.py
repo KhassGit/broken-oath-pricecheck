@@ -6,13 +6,24 @@ import re
 import time
 
 
-def parse_item(text, bases, uniques, intrinsic, slots):
+def parse_item(text, bases, uniques, intrinsic, slots, primal_ids=()):
     if not text or len(text) > 32768 or "\0" in text:
         return
     lines = [line.strip() for line in text.splitlines() if line.strip()]
-    if len(lines) < 2 or len(lines) > 256:
+    if not lines or len(lines) > 256:
         return
     title = lines[0]
+    # Stackable rune and jewel exports may lead with their exact catalog name.
+    stack = [
+        key
+        for key, name in bases.items()
+        if key.startswith(("rune_", "matpack_"))
+        and title.casefold() in (name.casefold(), name.casefold() + " rune")
+    ]
+    if len(stack) == 1 and (len(lines) == 1 or "·" not in lines[1]):
+        return (stack[0], "", "", title, [], [], "clipboard", None)
+    if len(lines) < 2:
+        return
     header = re.fullmatch(
         r"(.+?)\s*·\s*(Normal|Magic|Rare|Unique)(?:\s+(.+))?", lines[1], re.I
     )
@@ -33,6 +44,31 @@ def parse_item(text, bases, uniques, intrinsic, slots):
             for k, v in uniques.items()
             if v[0].casefold() == title.casefold() and v[1] in candidates
         ]
+        if len(matches) > 1:
+            metadata = "\n".join(lines[1:]).split("--------", 1)[0]
+            markers = re.findall(
+                r"(?i)(?:^|[·\n])\s*(non[- ]primal|primal)\s*(?=$|[·\n])", metadata
+            )
+            if markers:
+                matches = [
+                    pair
+                    for pair in matches
+                    if (pair[0] in primal_ids) == (markers[0].lower() == "primal")
+                ]
+            # Some uniques share the display name but grant different Aspects,
+            # supports or keystones. Intersect only exact, observed mod lines.
+            variants = {
+                k: {line.strip().casefold() for line in uniques[k][2]}
+                for k, _ in matches
+            }
+            possible = set(variants)
+            for line in lines[2:]:
+                supporting = {
+                    k for k, mods in variants.items() if line.casefold() in mods
+                }
+                if supporting:
+                    possible.intersection_update(supporting)
+            matches = [pair for pair in matches if pair[0] in possible]
         if len(matches) != 1:
             return
         uid, base = matches[0]
