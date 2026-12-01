@@ -1,4 +1,11 @@
+import { indexGroups } from './indexGroups.mjs';
 export const categories = {
+  gems: 'Gems & supports|Гемы и саппорты|技能与辅助宝石|스킬 및 보조 젬',
+  bases: 'Item bases|Базы предметов|物品基底|아이템 베이스',
+  sigils: 'Sigils|Сигилы|印记|인장',
+  mechanics: 'League mechanics|Лиг-механики|赛季机制|리그 메커니즘',
+  bosses: 'Bosses|Боссы|首领|보스',
+  loot: 'Drop rates & scaling|Дроп и скейлинг|掉率与成长|드롭률과 성장',
   cube: 'Cube|Куб|魔方|큐브',
   currency: 'Currencies|Валюты|货币|화폐',
   forge: 'Forge|Кузница|熔炉|대장간',
@@ -8,6 +15,11 @@ export const categories = {
   gear: 'Equipment|Экипировка|装备|장비',
 };
 export const groups = {
+  ...indexGroups,
+  sources: 'Drop pools|Пулы выпадения|掉落池|드롭 풀',
+  ruptures: 'Ruptures|Разломы|裂隙|균열',
+  guardians: 'Guardians|Стражи|守卫|수호자',
+  catacombs: 'Ancient Catacombs|Древние катакомбы|远古墓穴|고대 지하묘지',
   uses: 'Uses|Применение|用途|용도',
   operations: 'Crafts|Крафты|制作|제작',
   upgrade: 'Refine materials|Улучшение материалов|精炼材料|재료 정제',
@@ -21,7 +33,7 @@ export function translate(text, lang) {
 }
 export function findGuides(guides, category, group, query) {
   const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  return guides.filter((g) => {
+  const matches = guides.filter((g) => {
     if ((category && g.category !== category) || (group && g.group !== group)) return false;
     const text = [
       categories[g.category],
@@ -36,4 +48,8 @@ export function findGuides(guides, category, group, query) {
       .toLowerCase();
     return terms.every((term) => text.includes(term));
   });
+  const exact = query.trim().toLowerCase();
+  if (!exact) return matches;
+  const rank = (guide) => (guide.title.toLowerCase().split('|').includes(exact) ? 0 : 1);
+  return matches.sort((a, b) => rank(a) - rank(b));
 }

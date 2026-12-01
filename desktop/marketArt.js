@@ -47,14 +47,12 @@ export function coinIcon(id) {
 
 export function itemIcon(base = '', uid = '') {
   const unique = art.uniq[uid] || art.uniq[uid.replace(/_primal$/, '')];
-  if (!unique && local.has(base)) return './items/' + base + '.webp';
+  if (catalog.has(unique)) return './market-art/' + unique + '.webp';
+  if (local.has(base)) return './items/' + base + '.webp';
   const id =
-    unique ||
     art.base[base] ||
     art.rune[base.replace(/^rune_/, '')] ||
     art.sup[base.replace(/^support_/, '')];
   if (catalog.has(id)) return './market-art/' + id + '.webp';
-  return id
-    ? 'https://builder.lilshrimper.dev/ic/' + encodeURIComponent(id) + '.webp'
-    : coinIcon(base.replace(/^matpack_/, ''));
+  return coinIcon(base.replace(/^matpack_/, '')) || (id || unique ? './tray.png' : '');
 }

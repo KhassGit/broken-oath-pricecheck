@@ -24,9 +24,10 @@ from verify_badges import verify_badges
 HERE = pathlib.Path(__file__).resolve().parent
 CACHE = pathlib.Path(os.environ["LOCALAPPDATA"]) / "BrokenOathPricecheck"
 API = "https://clqwoilqnxutwsvdlrth.supabase.co/storage/v1/object/public/public-api/v1/market/bt1-sc-trade/"
-from catalog import load, BASE_IMPLICITS, AFFIX_DEFS, PRIMAL_UNIQUES
+from catalog import load, search_template, BASE_IMPLICITS, AFFIX_DEFS, PRIMAL_UNIQUES
 
 BASE, UNIQUE, LABEL = load()
+PLURAL_TEMPLATES = {search_template(v): v for v in LABEL.values() if "|plural(" in v}
 user = ctypes.windll.user32
 user.GetForegroundWindow.restype = wintypes.HWND
 
@@ -313,7 +314,9 @@ def candidates(lines, cursor):
     found = []
     titles = collections.defaultdict(list)
     for uid, (name, base, _) in UNIQUE.items():
-        titles[norm(name)].append((base, uid))
+        title = norm(name)
+        titles[title].append((base, uid))
+        titles["emberforged " + title].append((base, uid))
     base_names = [(norm(n), b) for b, n in BASE.items()]
     confirmed = equipment_candidates(lines, cursor, titles, base_names)
     if confirmed:
@@ -814,7 +817,13 @@ def detected_rolls(lines, available, tiers=None):
     digits = str.maketrans({"i": "1", "l": "1", "o": "0", ",": "."})
     results = {}
     for name in available:
-        template = re.sub(r"[^a-z0-9 ]", " ", name.lower())
+        display = PLURAL_TEMPLATES.get(name, name)
+        plural = re.search(r"\{n\}\|plural\(one=(\w+),other=(\w+)\)", display, re.I)
+        if plural:
+            display = (
+                display[: plural.start()] + "pluralword" + display[plural.end() :]
+            ).partition(" (")[0]
+        template = re.sub(r"[^a-z0-9 ]", " ", display.lower())
         tokens = template.split()
         if not any(t in ("x", "y") for t in tokens):
             continue
@@ -823,6 +832,9 @@ def detected_rolls(lines, available, tiers=None):
             + r"\s+".join(numbers if t in ("x", "y") else re.escape(t) for t in tokens)
             + r"\b"
         )
+        if plural:
+            singular, multiple = (re.escape(word.lower()) for word in plural.groups())
+            pattern = pattern.replace("pluralword", f"(?:{singular}|{multiple})")
         if tokens[:4] == ["adds", "x", "to", "y"]:
             if tokens[-2:] == ["attack", "damage"]:
                 pattern = pattern.replace(

@@ -103,6 +103,13 @@ class ComparisonTests(unittest.TestCase):
             self.scan(lines, (52, 85)).kwargs["uid"], "wyrmblade_of_the_black_oath"
         )
 
+    def test_wrapped_emberforged_title(self):
+        rows = ["Emberforged The", "Debt Collector", "Unique Astral Codex · Tier 2"]
+        lines = [dict(x=[60], y=[25 + 33 * i], text=t) for i, t in enumerate(rows)]
+        self.assertEqual(
+            self.scan(lines, (52, 85)).kwargs["uid"], "chaos_debt_collector"
+        )
+
     def test_wrapped_rare_base(self):
         rows = ["Gloom Halo", "Rare Core Touched", "Phantom Circlet"]
         lines = [dict(x=[60], y=[40 + 32 * i], text=t) for i, t in enumerate(rows)]

@@ -64,6 +64,11 @@ async function ingest(file, state) {
     if (!end) return false;
     const lines = buffer.toString('utf8', 0, end).split('\n');
     for (const line of lines) {
+      const own =
+        /LogBrokenOath: Display: COOP: my hero ([^\r\n()]{1,48}) \((Mage|Paladin|Warrior|Samurai|Ranger|Necromancer)\) loaded, record packed/.exec(
+          line,
+        );
+      if (own) session.hero = { name: own[1].trim(), role: own[2] };
       const stash = /SaveWrite\d+: ([a-z0-9_]+\/BO_Stash_[a-z0-9_-]+) \d+ bytes written/i.exec(
         line,
       );

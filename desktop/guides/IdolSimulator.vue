@@ -1,4 +1,5 @@
 <script setup>
+import CubeTray from './CubeTray.vue';
 import { computed, ref, watch } from 'vue';
 import { rollMagic } from './idolRoute.mjs';
 import IdolRoute from './IdolRoute.vue';
@@ -88,6 +89,13 @@ const sideName = (s) =>
 <template>
   <section class="rollsim">
     <h2>{{ msg('Idol simulator|Симулятор идолов|神像模拟器|우상 시뮬레이터') }}</h2>
+    <CubeTray
+      recipe="Restring"
+      :entries="[
+        { name: base.name, icon: './market-art/' + base.icon + '.webp' },
+        { name: msg('Any jewel|Любой самоцвет') },
+      ]"
+    />
     <div class="layout">
       <div class="controls">
         <fieldset class="base-picker">

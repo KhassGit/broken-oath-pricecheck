@@ -12,7 +12,7 @@ const defaults = {
   display: 0,
   coins: ['gold', 'rivenstone', 'gloomsilver'],
 };
-async function startTracker(area, preview = false, market = () => null) {
+async function startTracker(area, preview = false, market = () => null, registerFarm = () => {}) {
   const dir = path.join(process.env.LOCALAPPDATA, 'BrokenOath', 'Saved', 'Logs');
   const file = path.join(app.getPath('userData'), 'personal-stats-v1.json');
   let state;
@@ -37,6 +37,38 @@ async function startTracker(area, preview = false, market = () => null) {
       });
     return write;
   }
+  const { income } = await import('./income.mjs');
+  registerFarm(async () => {
+    const current = state.sessions[state.current];
+    if (!current?.farm) return null;
+    const log = await fs.stat(path.join(dir, 'BrokenOath.log'));
+    const at = Math.trunc(log.mtimeMs);
+    if (Date.now() - at > 86400000) return null;
+    const farm = snapshot().sessions.find((s) => s.id === state.current)?.farm;
+    if (!farm?.complete || !farm.duration) return null;
+    const priced = income([farm], market()?.exchange || {});
+    const silverHour = ((farm.coins.gloomsilver?.gain || 0) * 3600000) / farm.duration;
+    const gold = farm.coins.gold?.gain || 0;
+    const riven = farm.coins.rivenstone?.gain || 0;
+    return {
+      currencies: Object.fromEntries(
+        [...new Set([...(state.settings.coins || []), ...Object.keys(farm.coins)])]
+          .filter((id) => /^[a-z][a-z0-9_]{0,39}$/.test(id))
+          .slice(0, 64)
+          .map((id) => [id, farm.coins[id]?.gain || 0]),
+      ),
+      duration: farm.duration,
+      gold,
+      goldHour: (gold * 3600000) / farm.duration,
+      riven,
+      rivenHour: (riven * 3600000) / farm.duration,
+      silverHour,
+      hero: current.hero,
+      rate: priced.perHour,
+      partial: priced.missing.length > 0,
+      at,
+    };
+  });
   function snapshot() {
     return {
       sessions: Object.entries(state.sessions)
@@ -84,6 +116,7 @@ async function startTracker(area, preview = false, market = () => null) {
       ),
       exchange: market()?.exchange || {},
       quoteDate: market()?.date,
+      defaultCoins: defaults.coins,
       settings: state.settings,
       status,
       current: state.current,
@@ -230,11 +263,19 @@ async function startTracker(area, preview = false, market = () => null) {
     await save();
     return true;
   });
+  const playOfferSound = () => app.emit('offer-sound', state.settings.offerVolume ?? 0.5);
+  ipcMain.handle('preview-offer-sound', () => {
+    playOfferSound();
+  });
   ipcMain.handle('personal-hud', async (_, value) => {
     if (!value || typeof value !== 'object') return;
     value = { ...state.settings, ...value };
     state.settings = {
       enabled: value.enabled === true,
+      offerVolume: Number.isFinite(value.offerVolume)
+        ? Math.min(1, Math.max(0, value.offerVolume))
+        : 0.5,
+      showQuote: value.showQuote !== false,
       offerAlerts: value.offerAlerts !== false,
       scale: Math.max(0.7, Math.min(2, Number(value.scale) || 1)),
       opacity: Math.max(0.3, Math.min(1, Number(value.opacity) || 0.88)),
@@ -261,6 +302,7 @@ async function startTracker(area, preview = false, market = () => null) {
     };
     await save();
     configure();
+    hud?.webContents.send('hud-settings-updated');
   });
   async function checkOffers(active) {
     const catalog = market();
@@ -278,7 +320,9 @@ async function startTracker(area, preview = false, market = () => null) {
         .filter((o) => o.cost <= balance)
         .sort((a, b) => a.cost / a.count - b.cost / b.count)[0];
       if (best && Notification.isSupported()) {
+        playOfferSound();
         new Notification({
+          silent: true,
           title: 'Rivenstone · ' + best.seller,
           body: best.count + ' Rivenstone · ' + best.cost + ' Gloomsilver',
         }).show();

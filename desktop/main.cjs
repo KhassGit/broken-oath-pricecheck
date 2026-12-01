@@ -50,8 +50,19 @@ else {
     }
   });
   app.whenReady().then(() => {
+    let farmSample = () => null;
+    const recordScan = require('./personal/usage.cjs').startUsage(app, ipcMain, testMode, () =>
+      farmSample(),
+    );
     require('./personal/tracker.cjs')
-      .startTracker(windowArea, testMode, () => latestCatalog)
+      .startTracker(
+        windowArea,
+        testMode,
+        () => latestCatalog,
+        (read) => {
+          farmSample = read;
+        },
+      )
       .catch(console.error);
     const overlayHeight = (area) => Math.max(360, Math.min(1160, area.height - 16));
     const area = windowArea();
@@ -72,6 +83,7 @@ else {
       show: false,
       autoHideMenuBar: true,
       webPreferences: {
+        autoplayPolicy: 'no-user-gesture-required',
         preload: path.join(__dirname, 'preload.cjs'),
         contextIsolation: true,
         nodeIntegration: false,
@@ -320,6 +332,7 @@ else {
       }
       if (action === 'trade-search') startTrade();
       if (action === 'github') shell.openExternal('https://github.com/KhassGit/oath.tools');
+      if (action === 'issues') shell.openExternal('https://github.com/KhassGit/oath.tools/issues');
       if (action === 'home') openSection('home');
       if (action === 'market') openSection('market');
       if (['ladder', 'guides', 'hud'].includes(action)) openSection(action);
@@ -406,6 +419,9 @@ else {
       replay ? ['--tooltip-file', replay.slice(15)] : [],
       { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] },
     );
+    app.on('offer-sound', (volume) => {
+      if (!win.isDestroyed()) win.webContents.send('offer-sound', volume);
+    });
     app.on('hud-window', (id) => {
       if (worker?.stdin.writable)
         worker.stdin.write(JSON.stringify({ type: 'hud-window', id }) + '\n');
@@ -419,6 +435,7 @@ else {
     worker.on('exit', () => {
       if (!app.isQuitting) failed('Модуль распознавания остановился. Перезапусти оверлей.');
     });
+    let awaitingScan = false;
     readline.createInterface({ input: worker.stdout }).on('line', (line) => {
       let data;
       try {
@@ -457,7 +474,13 @@ else {
         marketWindow?.webContents.send('overlay-data', data);
       }
       if (data.kind === 'game-search-result' && data.message) showOverlay();
-      if (data.kind === 'scanning') searchWindow(false);
+      if (data.kind === 'scanning') {
+        awaitingScan = true;
+        searchWindow(false);
+      } else if (awaitingScan && !data.background && ['item', 'unreadable'].includes(data.kind)) {
+        awaitingScan = false;
+        recordScan(data.kind === 'item');
+      }
       if (data.kind === 'item') latestItem = data;
       if (data.kind === 'unreadable') latestItem = null;
       send(data);

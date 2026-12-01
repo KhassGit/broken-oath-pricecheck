@@ -1,4 +1,5 @@
 <script setup>
+import CubeTray from './CubeTray.vue';
 import { computed, ref, watch } from 'vue';
 import data from './cubeItems.json';
 import SearchChoice from '../SearchChoice.vue';
@@ -8,7 +9,7 @@ import { formatLine } from './cubeCraft.mjs';
 import { workpiece as item, commitStep, undoStep, resetItem } from './workpiece.js';
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
-import { coinName } from '../marketArt.js';
+import { itemIcon, coinIcon, coinName } from '../marketArt.js';
 const props = defineProps({ guide: Object, recipes: Array });
 const msg = (s) => translate(s, locale.value);
 const element = ref('Cold');
@@ -40,6 +41,19 @@ watch(
   (id) => (recipeId.value = id),
 );
 const recipe = computed(() => props.recipes.find((r) => r.id === recipeId.value) || props.guide);
+const needsLine = computed(
+  () =>
+    [
+      'UpgradeMod',
+      'EchoUpgrade',
+      'EchoRemove',
+      'RemoveMod',
+      'EchoReroll',
+      'RerollMod',
+      'ReplaceMod',
+    ].includes(recipe.value.kind) ||
+    ['Resist Turning', 'Idol Resist Turning'].includes(recipe.value.recipe),
+);
 const base = computed(() => data.bases.find((b) => b.id === item.value.base));
 const mods = computed(() => availableMods(data, item.value));
 const selection = computed(() => ({
@@ -69,8 +83,49 @@ const preview = computed(() => {
   }
 });
 watch([item, recipe, selection, target, min, rank], () => (odds.value = ''), { deep: true });
+const shelf = computed(() =>
+  props.recipes.filter(
+    (r) =>
+      r.category === 'forge' &&
+      (['RemoveMod', 'AddSocket', 'Reforge'].includes(r.kind) ||
+        r.costs?.some(([id, n]) => id === 'oathsteel' && n > 0)),
+  ),
+);
+const showCompatible = ref(false);
+const compatible = computed(() =>
+  !showCompatible.value
+    ? []
+    : props.recipes.filter((r) => {
+        if (r.category !== 'cube') return false;
+        try {
+          craftStep(item.value, r, base.value, mods.value, selection.value, () => 0.5);
+          return true;
+        } catch {
+          return false;
+        }
+      }),
+);
+const confirmClear = ref(false);
+watch(
+  [item, recipe, selection],
+  () => {
+    confirmClear.value = false;
+  },
+  { deep: true },
+);
+const clearsLines = computed(
+  () =>
+    recipe.value.category === 'cube' &&
+    item.value.rows.length > 0 &&
+    ['Blank Slate', 'Family Reforge', 'Restring'].includes(recipe.value.recipe),
+);
 function apply() {
+  if (clearsLines.value && !confirmClear.value) {
+    confirmClear.value = true;
+    return;
+  }
   commitStep(attempt());
+  confirmClear.value = false;
   editing.value = false;
 }
 function estimate() {
@@ -101,7 +156,28 @@ function changeBase(id) {
 </script>
 <template>
   <article class="bench">
-    <h1>{{ msg('Crafting session|Цепочка крафта') }}</h1>
+    <header v-if="recipe.category === 'forge'" class="forge-head">
+      <img v-if="itemIcon(item.base, item.unique)" :src="itemIcon(item.base, item.unique)" alt="" />
+      <div>
+        <small>{{ msg('Forge|Кузница') }} · {{ base.name }}</small>
+        <h1>{{ recipe.recipe }}</h1>
+      </div>
+      <div class="potential">
+        <small>Forge Potential</small><strong>{{ item.potential }}</strong>
+      </div>
+    </header>
+    <CubeTray
+      v-else
+      :recipe="recipe.recipe"
+      :entries="[
+        { name: unique?.name || base.name, icon: itemIcon(item.base, item.unique) },
+        ...Object.entries(recipe.materialCosts || {}).map(([id, count]) => ({
+          name: coinName(id),
+          count,
+          icon: coinIcon(id),
+        })),
+      ]"
+    />
     <div class="fields">
       <label
         >{{ msg('Recipe|Рецепт')
@@ -125,52 +201,86 @@ function changeBase(id) {
         {{ msg('New item|Новый предмет') }}
       </button>
     </div>
-    <p>{{ msg(recipe.outcome) }}</p>
-    <div v-if="!item.steps.length" class="fields">
-      <label
-        >{{ msg('Base|База')
-        }}<SearchChoice
-          :model-value="item.base"
-          :options="data.bases.map((b) => ({ value: b.id, label: b.name }))"
-          @update:model-value="changeBase" /></label
-      ><label
-        >ilvl<input
-          type="number"
-          v-model.number="item.level"
-          min="1"
-          max="100"
-          @change="
-            item.level = Math.min(100, Math.max(1, item.level));
-            item.rows = [];
-          " /></label
-      ><label
-        >{{ msg('Rarity|Редкость')
-        }}<select v-model="item.rarity" @change="item.rows = []">
-          <option v-for="r in ['Normal', 'Magic', 'Rare', 'Unique']">{{ r }}</option>
-        </select></label
-      ><label v-if="item.rarity === 'Unique'"
-        >Unique<SearchChoice
-          :model-value="item.unique"
-          :options="data.uniques.map((u) => ({ value: u.id, label: u.name }))"
-          @update:model-value="equip" /></label
-      ><label>Base Grade<input type="number" min="1" max="100" v-model.number="item.grade" /></label
-      ><label>Forge Potential<input type="number" min="0" v-model.number="item.potential" /></label
-      ><label
-        >{{ msg('Quality|Качество')
-        }}<input type="number" min="0" v-model.number="item.quality" /></label
-      ><label
-        >{{ msg('Empty sockets|Пустые сокеты')
-        }}<input type="number" min="0" v-model.number="item.sockets"
-      /></label>
+    <div v-if="recipe.category === 'forge'" class="recipe-shelf">
+      <button
+        v-for="r in shelf"
+        :key="r.id"
+        :aria-pressed="recipe.id === r.id"
+        @click="recipeId = r.id"
+      >
+        <img v-if="r.imageSrc" :src="r.imageSrc" alt="" />{{ r.recipe }}
+      </button>
     </div>
-    <DonorEditor
-      v-if="!item.steps.length && ['Magic', 'Rare'].includes(item.rarity)"
-      v-model="item.rows"
-      :mods="mods"
-      :title="base.name"
-      :side-limit="item.rarity === 'Magic' ? 1 : 3"
-      :limit="item.rarity === 'Magic' ? 2 : 6"
-    />
+    <template v-else
+      ><button @click="showCompatible = !showCompatible" :aria-expanded="showCompatible">
+        {{ msg('Recipes for this item|Рецепты для этого предмета') }}
+      </button>
+      <div v-if="showCompatible" class="recipe-shelf">
+        <button
+          v-for="r in compatible"
+          :key="r.id"
+          @click="
+            recipeId = r.id;
+            showCompatible = false;
+          "
+        >
+          {{ r.recipe }}</button><small v-if="!compatible.length">{{
+          msg('No match with these inputs|Для выбранных компонентов рецептов нет')
+        }}</small>
+      </div></template
+    >
+    <p>{{ msg(recipe.outcome) }}</p>
+    <details v-if="!item.steps.length">
+      <summary>{{ msg('Edit starting item|Настроить исходный предмет') }}</summary>
+      <div v-if="!item.steps.length" class="fields item-fields">
+        <label
+          >{{ msg('Base|База')
+          }}<SearchChoice
+            :model-value="item.base"
+            :options="data.bases.map((b) => ({ value: b.id, label: b.name }))"
+            @update:model-value="changeBase" /></label
+        ><label
+          >ilvl<input
+            type="number"
+            v-model.number="item.level"
+            min="1"
+            max="100"
+            @change="
+              item.level = Math.min(100, Math.max(1, item.level));
+              item.rows = [];
+            " /></label
+        ><label
+          >{{ msg('Rarity|Редкость')
+          }}<select v-model="item.rarity" @change="item.rows = []">
+            <option v-for="r in ['Normal', 'Magic', 'Rare', 'Unique']">{{ r }}</option>
+          </select></label
+        ><label v-if="item.rarity === 'Unique'"
+          >Unique<SearchChoice
+            :model-value="item.unique"
+            :options="data.uniques.map((u) => ({ value: u.id, label: u.name }))"
+            @update:model-value="equip" /></label
+        ><label
+          >Base Grade<input type="number" min="1" max="100" v-model.number="item.grade" /></label
+        ><label
+          >Forge Potential<input type="number" min="0" v-model.number="item.potential" /></label
+        ><label
+          >{{ msg('Quality|Качество')
+          }}<input type="number" min="0" v-model.number="item.quality" /></label
+        ><label
+          >{{ msg('Empty sockets|Пустые сокеты')
+          }}<input type="number" min="0" v-model.number="item.sockets"
+        /></label>
+      </div>
+      <DonorEditor
+        v-if="!item.steps.length && ['Magic', 'Rare'].includes(item.rarity)"
+        v-model="item.rows"
+        :mods="mods"
+        :title="base.name"
+        :side-limit="item.rarity === 'Magic' ? 1 : 3"
+        :limit="item.rarity === 'Magic' ? 2 : 6"
+      />
+    </details>
+    <h2>{{ msg('Current item|Текущий предмет') }}</h2>
     <section class="result">
       <strong>{{ base.name }} · {{ item.rarity }} · ilvl {{ item.level }}</strong>
       <div>
@@ -189,11 +299,16 @@ function changeBase(id) {
       <div v-if="item.sealed || item.destroyed">{{ item.destroyed ? 'Destroyed' : 'Unsworn' }}</div>
     </section>
     <div class="fields">
-      <label v-if="item.rows.length"
+      <label v-if="needsLine && item.rows.length"
         >{{ msg('Modifier to change|Изменяемый мод')
         }}<SearchChoice
           v-model="selected"
           :options="item.rows.map((m) => ({ value: m.id, label: formatLine(m) }))" /></label
+      ><label v-if="recipe.kind === 'EchoAdd'"
+        >{{ msg('Affix to add|Какой мод добавить')
+        }}<SearchChoice
+          v-model="target"
+          :options="mods.map((m) => ({ value: m.id, label: m.label }))" /></label
       ><label v-if="recipe.recipe.startsWith('Family')"
         >{{ msg('Jewel family|Семейство самоцвета')
         }}<select v-model="family">
@@ -250,16 +365,39 @@ function changeBase(id) {
         )
       }}
     </p>
-    <p>
-      {{ recipe.ingredients }}
+    <div class="craft-cost">
+      <template v-if="recipe.category === 'forge'"
+        ><span v-for="[id, n] in recipe.costs.filter((c) => c[1] > 0)" :key="id"
+          ><img v-if="coinIcon(id)" :src="coinIcon(id)" alt="" />{{ n }} × {{ coinName(id) }}</span
+        ></template
+      ><template v-else>{{ msg(recipe.ingredients) }}</template>
       <template v-if="recipe.potential">
         · Forge Potential {{ recipe.potential.join('–') }}</template
       >
-    </p>
+    </div>
     <button class="ui-primary" :disabled="!!preview" @click="apply">
-      {{ msg('Apply to item|Применить к предмету') }}</button><small aria-live="polite">{{
-      preview
-    }}</small>
+      {{
+        msg(
+          confirmClear
+            ? 'Confirm reroll of all modifiers|Подтвердить замену всех модов'
+            : recipe.category === 'forge'
+              ? 'Forge item|Выковать'
+              : 'Transmute|Преобразовать',
+        )
+      }}</button><small aria-live="polite">{{
+      preview === 'Item already has a crafted modifier'
+        ? msg('Crafted slot occupied|Слот крафтового мода занят')
+        : preview
+    }}</small
+    ><button
+      v-if="
+        preview === 'Item already has a crafted modifier' &&
+        recipes.some((r) => r.kind === 'RemoveCrafted')
+      "
+      @click="recipeId = recipes.find((r) => r.kind === 'RemoveCrafted').id"
+    >
+      {{ msg('Choose Unmake|Выбрать Unmake') }} →
+    </button>
     <details>
       <summary>{{ msg('Target odds for the next step|Шанс цели на следующем шаге') }}</summary>
       <div class="fields">
@@ -273,13 +411,15 @@ function changeBase(id) {
         ><output>{{ odds }}</output>
       </div>
     </details>
-    <template v-if="item.steps.length"
-      ><h3>{{ msg('Total materials spent|Расход материалов') }}</h3>
+    <details v-if="item.steps.length">
+      <summary>
+        {{ msg('Materials and step history|Материалы и история шагов') }} · {{ item.steps.length }}
+      </summary>
       <span v-for="(n, c) in item.spent" :key="c">{{ n }} × {{ coinName(c) }}　</span>
       <ol>
         <li v-for="(s, i) in item.steps" :key="i">{{ s.name }} · −{{ s.potential }} FP</li>
-      </ol></template
-    >
+      </ol>
+    </details>
   </article>
 </template>
 <style scoped>
@@ -324,5 +464,119 @@ function changeBase(id) {
 }
 .bench details {
   margin: 12px 0;
+}
+
+.bench h2 {
+  font-size: 16px;
+  color: #c1dfd4;
+  margin: 20px 0 8px;
+}
+.item-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(98px, 1fr));
+  align-items: start;
+  gap: 12px;
+  padding: 14px;
+  background: #14222c;
+  border-radius: 6px;
+}
+.item-fields label {
+  min-width: 0;
+  gap: 5px;
+  color: #b8cbd6;
+  font-size: 13px;
+}
+.item-fields input,
+.item-fields select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.result {
+  border-left: 3px solid #8bc6ac;
+  border-radius: 4px;
+}
+.bench small[aria-live] {
+  display: inline-block;
+  color: #e4ba89;
+}
+.craft-cost,
+.craft-cost span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.craft-cost {
+  margin: 14px 0;
+}
+.craft-cost span {
+  background: #15242e;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+.craft-cost img {
+  height: 20px;
+  width: 20px;
+  object-fit: contain;
+}
+.fields:empty {
+  display: none;
+}
+.forge-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #615843;
+  border-radius: 6px;
+  background: #20282b;
+}
+.forge-head img {
+  width: 44px;
+  height: 48px;
+  object-fit: contain;
+}
+.forge-head h1 {
+  margin: 0;
+  color: #f2d394;
+}
+.forge-head small {
+  color: #bdcacf;
+}
+.potential {
+  margin-left: auto;
+  text-align: right;
+}
+.potential strong {
+  display: block;
+  color: #a6ddc8;
+  font-size: 24px;
+}
+.bench .ui-primary:enabled {
+  background: #a6ddc8;
+  color: #112820;
+  border-color: #a6ddc8;
+  font-weight: 650;
+}
+.recipe-shelf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+.recipe-shelf button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.recipe-shelf img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+.recipe-shelf button[aria-pressed='true'] {
+  border-color: #9ac8b5;
+  background: #29433b;
 }
 </style>

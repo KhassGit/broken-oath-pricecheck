@@ -1,4 +1,5 @@
 <script setup>
+import CubeTray from './CubeTray.vue';
 import { computed, ref, watch } from 'vue';
 const props = defineProps({ guide: Object });
 const source = ref('Tier III sigils'),
@@ -39,7 +40,13 @@ function apply() {
 </script>
 <template>
   <article class="record">
-    <h1>{{ binding ? 'Sigil Binding' : 'Oath Binding' }}</h1>
+    <CubeTray
+      :recipe="binding ? 'Sigil Binding' : 'Oath Binding'"
+      :entries="[
+        { name: current, count: binding ? 3 : 1 },
+        { name: 'Red rune', count: binding ? 1 : 2 },
+      ]"
+    />
     <label
       >Starting sigils
       <select v-model="source" :disabled="log.length">

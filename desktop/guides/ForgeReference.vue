@@ -17,38 +17,46 @@ const msg = (s) => translate(s, locale.value);
       <CraftKeywords :text="msg(guide.outcome)" :current="guide" @read="$emit('read', $event)" />
     </p>
     <template v-if="guide.category === 'forge'"
-      ><h3>Forge · {{ guide.forgeGroup }}</h3>
-      <div class="cost">
-        <span v-for="[id, n] in guide.costs.filter((c) => c[1] > 0)" :key="id"
-          ><img :src="coinIcon(id)" alt="" />{{ n }} {{ coinName(id) }}</span
-        >
-      </div>
-      <p v-if="guide.potential">Forge Potential · {{ [...new Set(guide.potential)].join('–') }}</p>
-      <h3>{{ msg('Unlock|Как открыть|解锁|잠금 해제') }}</h3>
-      <p>
-        {{
-          guide.unlock === 'Known when the Forge opens'
-            ? msg(
-                'Known when the Forge opens|Доступен с открытия кузницы|开启熔炉时解锁|대장간 개방 시 해금',
-              )
-            : guide.unlock
-        }}
-      </p>
-      <p v-if="guide.v2rl || guide.secret">
-        Crafting v2 ·
-        {{
-          guide.secret
-            ? msg('Secret recipe|Секретный рецепт|隐藏配方|비밀 레시피')
-            : 'RL ' + guide.v2rl
-        }}
-      </p>
-      <p v-if="guide.v2cost">
-        Crafting v2 · {{ guide.v2cost[1] }} {{ coinName(guide.v2cost[0]) }}
-        <template v-if="guide.v2cost[3]"
-          >+ {{ guide.v2cost[3] }} {{ coinName(guide.v2cost[2]) }}</template
-        >
-      </p>
-    </template>
+      ><div class="forge-facts">
+        <section>
+          <h3>{{ msg('Materials|Материалы|材料|재료') }}</h3>
+          <div class="cost">
+            <span v-for="[id, n] in guide.costs.filter((c) => c[1] > 0)" :key="id"
+              ><img :src="coinIcon(id)" alt="" />{{ n }} {{ coinName(id) }}</span
+            >
+          </div>
+          <p v-if="guide.potential">
+            Forge Potential · {{ [...new Set(guide.potential)].join('–') }}
+          </p>
+        </section>
+        <section>
+          <h3>{{ msg('Unlock|Как открыть|解锁|잠금 해제') }}</h3>
+          <p>
+            {{
+              guide.unlock === 'Known when the Forge opens'
+                ? msg(
+                    'Known when the Forge opens|Доступен с открытия кузницы|开启熔炉时解锁|대장간 개방 시 해금',
+                  )
+                : guide.unlock
+            }}
+          </p>
+          <p v-if="guide.v2rl || guide.secret">
+            Crafting v2 ·
+            {{
+              guide.secret
+                ? msg('Secret recipe|Секретный рецепт|隐藏配方|비밀 레시피')
+                : 'RL ' + guide.v2rl
+            }}
+          </p>
+          <p v-if="guide.v2cost">
+            Crafting v2 · {{ guide.v2cost[1] }} {{ coinName(guide.v2cost[0]) }}
+            <template v-if="guide.v2cost[3]"
+              >+ {{ guide.v2cost[3] }} {{ coinName(guide.v2cost[2]) }}</template
+            >
+          </p>
+        </section>
+      </div></template
+    >
     <template v-else-if="guide.related.length"
       ><h3>{{ msg('Forge recipes|Рецепты кузницы|熔炉配方|대장간 레시피') }}</h3>
       <button v-for="r in guide.related" :key="r.id" @click="$emit('read', r)">
@@ -95,5 +103,25 @@ const msg = (s) => translate(s, locale.value);
 }
 .reference h1 {
   color: #eacf96;
+}
+.forge-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 10px;
+}
+.forge-facts section {
+  padding: 14px;
+  border: 1px solid #3b505c;
+  border-radius: 6px;
+  background: #20313b;
+}
+.forge-facts h3 {
+  margin: 0 0 10px;
+  color: #b6dfcf;
+}
+.cost span {
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: #15242e;
 }
 </style>

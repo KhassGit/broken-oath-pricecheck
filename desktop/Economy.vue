@@ -1,4 +1,5 @@
 <script setup>
+import WindowGlyph from './WindowGlyph.vue';
 import SectionNav from './SectionNav.vue';
 import Dashboard from './Dashboard.vue';
 import PersonalStats from './personal/PersonalStats.vue';
@@ -14,6 +15,16 @@ import { ref, computed, onMounted, onUnmounted, shallowRef, watch, watchEffect }
 import { locale, t } from './locale';
 import { loadHistory } from './history';
 import CurrencyHelp from './CurrencyHelp.vue';
+import { database as wiki } from './guides/craftingDatabase.js';
+const wikiSections = {
+  'Дроп боссов': 'boss-drops',
+  Ядро: 'core',
+  'Древние катакомбы': 'catacomb-destinations',
+  'Миры гномов': 'gnomes',
+  'Пустыня тундры': 'tundra',
+  Oathborn: 'oathborn',
+  'Общий пул выпадения': 'world',
+};
 const guideEntry = ref(null);
 function openCurrencyRecipe(guide) {
   guideEntry.value = guide;
@@ -33,10 +44,8 @@ watch(
   [tab, locale],
   () => {
     document.title =
-      t(
-        { home: 'Главная', ladder: 'Ладдер', guides: 'Гайды по крафту', hud: 'HUD' }[tab.value] ||
-          'Рынок',
-      ) + ' · oath.tools';
+      t({ home: 'Главная', ladder: 'Ладдер', guides: 'Вики', hud: 'HUD' }[tab.value] || 'Рынок') +
+      ' · oath.tools';
   },
   { immediate: true },
 );
@@ -122,6 +131,24 @@ function requestLots() {
     const [base, uid, rarity] = detail.value;
     window.oath.lots({ base, uid, rarity });
   }
+}
+const uniqueIndex = computed(
+  () =>
+    new Map(
+      Object.entries(catalog.value.uniques)
+        .filter(([uid]) => !uid.endsWith('_primal'))
+        .map(([uid, [name, base]]) => [name, [base, uid]]),
+    ),
+);
+function openWikiUnique([base, uid], article) {
+  guideEntry.value = article;
+  category.value = 'Уники';
+  tab.value = 'market';
+  const matches = current.value.filter((row) => row[1] === uid);
+  openLots(
+    matches.find((row) => row[4] === currency.value) ||
+      matches[0] || [base, uid, 'Unique', '', currency.value],
+  );
 }
 function openLots(row) {
   detail.value = row;
@@ -225,6 +252,14 @@ const route = computed(() => [
   tab.value === 'market' ? category.value : null,
   tab.value === 'market' ? detail.value : null,
 ]);
+watch(
+  route,
+  ([section, category, item], previous) => {
+    const view = section === 'market' && item ? 'item-detail' : section;
+    if (!previous || previous[0] !== section || section === 'market') window.oath.usageView(view);
+  },
+  { immediate: true },
+);
 let restoring = false;
 watch(route, (next, previous) => {
   if (!restoring && next.some((part, i) => part !== previous[i])) {
@@ -514,13 +549,19 @@ onMounted(() => {
         :aria-label="t('Закрыть')"
         :title="t('Закрыть')"
       >
-        ×
+        <WindowGlyph close />
       </button>
     </header>
     <UpdateBanner v-if="readyVersion" :version="readyVersion" class="market-update" />
     <Dashboard v-if="tab === 'home'" :catalog="catalog" @open="fromDashboard" />
     <section v-if="tab === 'hud'" style="grid-column: 1/-1"><PersonalStats setup-hud /></section>
-    <CraftGuides ref="guidePanel" :initial-guide="guideEntry" v-if="tab === 'guides'" /><Ladder
+    <CraftGuides
+      ref="guidePanel"
+      :unique-index="uniqueIndex"
+      @open-unique="openWikiUnique"
+      :initial-guide="guideEntry"
+      v-if="tab === 'guides'"
+    /><Ladder
       ref="ladderPanel"
       v-if="tab === 'ladder'"
       :catalog="catalog"
@@ -760,6 +801,13 @@ onMounted(() => {
           {{ t('Снимков за период') }}: {{ period.length }}
           <span v-if="data[last]?.capped"> · {{ t('Лимит API') }}</span>
         </p>
+        <button
+          v-if="wikiSections[category]"
+          class="wiki-link"
+          @click="openCurrencyRecipe(wiki.find((g) => g.id === wikiSections[category]))"
+        >
+          {{ t('Вики') }} · {{ t(category) }} ↗
+        </button>
         <div class="econfilters">
           <label
             >{{ t('Предмет')
@@ -1533,6 +1581,22 @@ aside {
 .nav-back:disabled {
   opacity: 0.35;
 }
+.economy > aside {
+  min-height: 0;
+  box-sizing: border-box;
+  padding-bottom: 32px;
+  scroll-padding-bottom: 24px;
+  overscroll-behavior: contain;
+}
+.wiki-link {
+  display: inline-flex;
+  align-items: center;
+  color: #abe0ca;
+  padding: 6px 10px;
+  border: 1px solid #40565e;
+  border-radius: 5px;
+  margin-bottom: 10px;
+}
 </style>
 
 <style scoped>
@@ -1584,5 +1648,21 @@ aside {
 .econfilters .mod-text-search {
   min-width: 95px;
   max-width: 155px;
+}
+.economy > aside {
+  min-height: 0;
+  box-sizing: border-box;
+  padding-bottom: 32px;
+  scroll-padding-bottom: 24px;
+  overscroll-behavior: contain;
+}
+.wiki-link {
+  display: inline-flex;
+  align-items: center;
+  color: #abe0ca;
+  padding: 6px 10px;
+  border: 1px solid #40565e;
+  border-radius: 5px;
+  margin-bottom: 10px;
 }
 </style>

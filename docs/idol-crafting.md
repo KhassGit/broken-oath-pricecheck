@@ -1,12 +1,12 @@
 # Crafting library
 
-Open **Craft guides** in the public installer or **Wiki** in the development build. Search by recipe, ingredient or intended result. Select **Forge simulator** or **Cube simulator** to practise a recipe.
+Open **Wiki**. Search by recipe, ingredient or intended result. Select **Forge simulator** or **Cube simulator** to practise a recipe.
 
 1. Choose a base and set its rarity and modifiers.
 2. Select a recipe and inspect its ingredients and expected effect.
 3. Apply the step in the simulator. Check the resulting item before spending materials in game.
 
-![Crafting library](guide-library.png)
+[See the Wiki in the app](wiki-tundra.png)
 
 ## Idol recipes
 

@@ -1,4 +1,5 @@
 <script setup>
+import WindowGlyph from './WindowGlyph.vue';
 import SectionNav from './SectionNav.vue';
 import UpdateBanner from './UpdateBanner.vue';
 import ItemCard from './pricecheck/ItemCard.vue';
@@ -157,7 +158,9 @@ onMounted(() => {
         @click="favoritesOpen = !favoritesOpen"
       >
         ★</button
-      ><Settings /><button class="aw-close" :title="t('Закрыть')" @click="windowClose">✕</button>
+      ><Settings /><button class="aw-close" :title="t('Закрыть')" @click="windowClose">
+        <WindowGlyph close />
+      </button>
     </header>
     <UpdateBanner v-if="updateState.action === 'install'" :version="updateState.version" />
     <SavedSearchPanel
