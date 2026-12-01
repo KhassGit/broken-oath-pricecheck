@@ -136,6 +136,7 @@ const entries = [...database];
 const pools = new Map();
 export const dropSourcePages = new Map();
 export const dropPools = new Map();
+const dropVariants = new Map();
 const itemsById = new Map(cubeItems.uniques.map((u) => [u.id, u]));
 for (const [id, drop] of Object.entries(uniqueDrops)) {
   const sources = [...drop.sources];
@@ -144,11 +145,20 @@ for (const [id, drop] of Object.entries(uniqueDrops)) {
   for (const source of sources) {
     const name = source.split(' · ')[0];
     if (!pools.has(name)) pools.set(name, []);
-    pools.get(name).push([itemsById.get(id)?.name || id, source]);
+    const title = itemsById.get(id)?.name || id;
+    const variantKey = JSON.stringify([title, source]);
+    if (!dropVariants.has(variantKey)) {
+      dropVariants.set(variantKey, new Set());
+      pools.get(name).push([title, source]);
+    }
+    dropVariants.get(variantKey).add(id);
   }
 }
 for (const [name, rows] of pools) {
   const key = norm(name);
+  const variants = Object.fromEntries(
+    rows.map((row) => [JSON.stringify(row), [...dropVariants.get(JSON.stringify(row))]]),
+  );
   let encounter = entries.find((g) =>
     g.title.split('|').some((t) => norm(t) === norm(encounterTitles[key] || name)),
   );
@@ -201,8 +211,10 @@ for (const [name, rows] of pools) {
     headers: ['Item|Предмет', 'Source|Источник'],
     rows,
     imageSrc: encounter.imageSrc || './mechanics/boss.webp',
+    variants,
     encounterGuide: encounter.id,
   };
+  if (encounter.rows === rows) encounter.variants = variants;
   database.push(pool);
   dropPools.set(name, pool);
   dropSourcePages.set(name, encounter);
