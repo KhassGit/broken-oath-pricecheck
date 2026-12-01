@@ -509,9 +509,8 @@ defineExpose({ stepBack });
           {{ locale === 'ru' ? 'Фильтры билдов' : 'Build filters' }} {{ pickRules.length || '' }}
           {{ showFilters ? '▴' : '▾' }}
         </button>
+        <div v-if="index" id="ladder-pick-filters">
         <LadderPicks
-          id="ladder-pick-filters"
-          v-if="index"
           :profiles="cohort"
           :rules="pickRules"
           :label-for="pickLabel"
@@ -520,6 +519,7 @@ defineExpose({ stepBack });
           @market="emit('market', $event)"
           @change="pickRules = $event"
         />
+        </div>
         <section class="build-results">
           <header class="lad-filters result-tools">
             <strong
