@@ -23,6 +23,7 @@ contextBridge.exposeInMainWorld('oath', {
   builder: (code) => ipcRenderer.send('open-build', code),
   listingCard: (id) => ipcRenderer.send('listing-card', id),
   lots: (data) => ipcRenderer.send('market-lots', data),
+  marketItem: (selection) => ipcRenderer.send('market-item', selection),
   trend: (data) => ipcRenderer.send('market-trend', data),
   language: () => ipcRenderer.sendSync('get-language'),
   gameSearch: (data) => ipcRenderer.send('game-search', data),

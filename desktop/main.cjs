@@ -242,8 +242,8 @@ else {
       marketWindow.on('closed', () => (marketWindow = null));
       marketWindow.loadFile(path.join(__dirname, 'dist/index.html'), { query: { economy: '1' } });
     }
-    function openSection(section) {
-      target = { kind: 'section', section };
+    function openSection(section, item) {
+      target = { kind: 'section', section, item };
       if (marketWindow && !marketWindow.isDestroyed())
         marketWindow.webContents.send('overlay-data', target);
       openMarket();
@@ -401,6 +401,17 @@ else {
       if (['ladder', 'guides', 'hud'].includes(action)) openSection(action);
       if (action === 'hide') win.hide();
       if (action === 'close') win.hide();
+    });
+    ipcMain.on('market-item', (event, item) => {
+      if (
+        event.sender !== win.webContents ||
+        !Array.isArray(item) ||
+        item.length !== 3 ||
+        !item[0] ||
+        !item.every((value) => typeof value === 'string' && value.length <= 160)
+      )
+        return;
+      openSection('market', item);
     });
     ipcMain.on('market-trend', (event, selection) => {
       if (event.sender !== win.webContents || selection?.base !== latestItem?.base) return;
