@@ -788,7 +788,41 @@ def riven_templates():
     return labels
 
 
-def detected_rolls(lines, available, tiers=None):
+@lru_cache(maxsize=1)
+def modifier_words():
+    names = [
+        *LABEL.values(),
+        *(name for unique in UNIQUE.values() for name in unique[2]),
+    ]
+    return set(re.findall(r"[a-z]{3,}", " ".join(names).lower()))
+
+
+def join_split_words(line):
+    words = modifier_words()
+
+    # Restrict joins to letters on this OCR line. Numbers, signs and tiers stay intact.
+    def repair(match):
+        parts = match[0].split()
+        result = []
+        i = 0
+        while i < len(parts):
+            for count in range(min(3, len(parts) - i), 1, -1):
+                joined = "".join(parts[i : i + count])
+                if joined in words and any(
+                    part not in words for part in parts[i : i + count]
+                ):
+                    result.append(joined)
+                    i += count
+                    break
+            else:
+                result.append(parts[i])
+                i += 1
+        return " ".join(result)
+
+    return re.sub(r"[a-z]+(?:[ \t]+[a-z]+)+", repair, line)
+
+
+def detected_rolls(lines, available, tiers=None, origins=None):
     # Collapse wrapped lines after removing the tier annotation and its ranges.
     clean = []
     offsets = []
@@ -802,7 +836,7 @@ def detected_rolls(lines, available, tiers=None):
             line,
             flags=re.I,
         )
-        line = fold_ocr(line).lower().replace("+", " ")
+        line = join_split_words(fold_ocr(line).lower().replace("+", " "))
         line = re.sub(r"\bi\s+ncreased\b", "increased", line)
         line = re.sub(r"\bdarnage\b", "damage", line)
         line = re.sub(r"(?<!\d)[.,]|[.,](?!\d)", " ", line)
@@ -858,6 +892,17 @@ def detected_rolls(lines, available, tiers=None):
             if tiers is not None:
                 start = bisect_right(offsets, matched.start()) - 1
                 end = bisect_right(offsets, matched.end() - 1) - 1
+                if origins is not None:
+                    for raw in lines[start : end + 1]:
+                        vow = re.search(
+                            r"\bVow\s+([1-9])\s*[·•|:-]?\s*T[0-9]\b", raw, re.I
+                        )
+                        if vow:
+                            origins[name] = "Vow " + vow[1]
+                        elif re.search(
+                            r"\bCrafted\s*(?:[·•|:-]\s*)?(?:T[0-9])?\s*$", raw, re.I
+                        ):
+                            origins[name] = "Crafted"
                 for raw in lines[start : end + 1]:
                     mark = re.search(r"\bT([0-9])\b", raw, re.I)
                     if mark:

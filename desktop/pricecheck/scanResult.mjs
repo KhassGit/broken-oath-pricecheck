@@ -10,6 +10,15 @@ export function scannedModifiers(data, current) {
       label,
       ids,
       vals,
+      origin:
+        data.origins?.[label] ||
+        (data.tiers?.[label]?.[0] === 'T0' && ids.some((id) => id.startsWith('riven95_'))
+          ? 'Riven'
+          : data.uid &&
+              ids.some((id) => id.startsWith(data.uid + '/unique:')) &&
+              !data.tiers?.[label]
+            ? 'Unique'
+            : ''),
       side: data.sides?.[label],
       tier: data.tiers?.[label],
       axes:

@@ -212,6 +212,10 @@ export function usePriceSearch() {
     const base = item.value?.base || '';
     const catalogLines = catalog.value.implicits || {};
     const rows = itemImplicitRows(catalogLines[base], item.value?.implicit);
+    if (item.value?.family === 'Gnome Made' || base.startsWith('gm_')) {
+      const native = new Set((catalogLines[base] || []).map(implicitKey));
+      return rows.map(([key, text]) => [key, text, native.has(key) ? 'Gnome Made' : '']);
+    }
     if (!base.startsWith('ct_')) return rows;
     const original = Object.keys(catalogLines)
       .filter((id) => !id.startsWith('ct_') && base.endsWith('_' + id))

@@ -16,7 +16,7 @@ An independent Windows companion for **Broken Oath**. Price gear, explore the ma
 ## Quick start
 
 1. Install oath.tools and launch Broken Oath. Use English game tooltips and the English Windows OCR language pack.
-2. Hover an item and press **Ctrl+D**. Select a modifier to narrow the listings. Core Touched implicits carry an orange label. Prefix and suffix labels use different colours.
+2. Hover an item and press **Ctrl+D**. Select a modifier to narrow the listings. Modifier labels identify Core Touched and Gnome Made implicits, unique item mods, and confirmed Riven tiers. Vow and Crafted labels follow the tooltip. Prefix and suffix labels use different colours. [Modifier labels](docs/modifier-origins.png)
 3. Press **Ctrl+Shift+H** for the farm HUD. Click the tray icon for the dashboard.
 
 **Other shortcuts:** **Ctrl+Shift+F** starts a fresh search, **Ctrl+Shift+D** reopens price check, and **Esc** hides it. Customize these in **Settings**.
