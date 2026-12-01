@@ -21,3 +21,5 @@ After each patch, push the tested commit to GitHub and publish the matching tagg
 - Store guide records by category under desktop/guides. Keep catalog search separate from article rendering. Check a new guide through category navigation and a material search, verify its recipe and illustrations, and supply all supported languages.
 
 Use a per-run temporary directory for packaged QA and preview copies. Shut down the test application and clean up its extracted build and disposable profile in a finally block, including on failed assertions. Keep screenshots in their intended destination outside that directory.
+
+When changing catalogue cards or detail screens, connect displayed tags and categories to matching results where a destination exists. Check the visible filter, keyboard activation, and the return path to the originating entry.

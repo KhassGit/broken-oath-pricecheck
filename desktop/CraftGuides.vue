@@ -119,7 +119,11 @@ const activityLinks = computed(() =>
 const searchInput = ref(null),
   content = ref(null);
 const msg = (text) => translate(text, locale.value);
-const results = computed(() => findGuides(guides.value, category.value, group.value, query.value));
+const selectedTag = ref('');
+const results = computed(() => {
+  const matches = findGuides(guides.value, category.value, group.value, query.value);
+  return selectedTag.value ? matches.filter((g) => g.tags?.includes(selectedTag.value)) : matches;
+});
 const limit = ref(48);
 watch([category, group, query, mode], () => {
   limit.value = 48;
@@ -128,12 +132,32 @@ const all = computed(() => modes[mode.value]);
 const search =
   'Search by task, recipe or material|Поиск по задаче, рецепту или материалу|搜索任务、配方或材料|목표, 레시피 또는 재료 검색';
 const trail = [];
+const tagHistory = [];
+function showTag(tag) {
+  tagHistory.push({
+    entry: article.value,
+    category: category.value,
+    group: group.value,
+    query: query.value,
+    tag: selectedTag.value,
+    trail: trail.splice(0),
+    limit: limit.value,
+  });
+  category.value = article.value.category;
+  group.value = '';
+  query.value = '';
+  selectedTag.value = tag;
+  article.value = null;
+  nextTick(() => content.value?.focus());
+}
 function follow(entry) {
   if (article.value && entry !== article.value) trail.push(article.value);
   read(entry);
 }
 function browse(cat = '', sub = '') {
   trail.length = 0;
+  tagHistory.length = 0;
+  selectedTag.value = '';
   category.value = cat;
   group.value = sub;
   article.value = null;
@@ -141,7 +165,18 @@ function browse(cat = '', sub = '') {
 function stepBack() {
   if (article.value && trail.length) read(trail.pop());
   else if (article.value) article.value = null;
-  else if (group.value) browse(category.value);
+  else if (tagHistory.length) {
+    const origin = tagHistory.pop();
+    category.value = origin.category;
+    group.value = origin.group;
+    query.value = origin.query;
+    selectedTag.value = origin.tag;
+    trail.push(...origin.trail);
+    read(origin.entry);
+    nextTick(() => {
+      limit.value = origin.limit;
+    });
+  } else if (group.value) browse(category.value);
   else if (category.value) browse();
   else if (mode.value !== 'database') switchMode('database');
   else return false;
@@ -337,6 +372,7 @@ watch([article, category, group, query], () => {
           <GameEntry
             v-if="article.reference"
             :entry="article"
+            @tag="showTag"
             @read="follow"
             @builds="$emit('builds', { ...$event, from: article })"
           />
@@ -489,9 +525,15 @@ watch([article, category, group, query], () => {
       >
       <template v-else
         ><h1>
-          {{ msg(groups[group] || categories[category] || all) }}
+          {{ msg(groups[group] || categories[category] || all)
+          }}<template v-if="selectedTag">
+            · {{ selectedTag.replace(/([a-z])([A-Z])/g, '$1 $2') }}</template
+          >
           <small>{{ results.length }}</small>
         </h1>
+        <button v-if="selectedTag" class="back" @click="stepBack()">
+          ← {{ msg('Back to entry|К статье|返回条目|항목으로') }}
+        </button>
         <div class="cards">
           <button
             class="guide-card"
