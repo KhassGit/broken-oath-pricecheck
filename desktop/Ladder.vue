@@ -3,6 +3,7 @@ import { useLadderValues, compareGearValues } from './pricecheck/useLadderValues
 import { leagueFile, leagueIndex } from './leagueData';
 import { gameEntries } from './guides/gameIndex';
 import LadderTooltip from './LadderTooltip.vue';
+import inventorySizes from './guides/inventorySizes.json';
 import SlotPrice from './SlotPrice.vue';
 import LadderPicks from './LadderPicks.vue';
 import { buildFacets, matchesPicks } from './pickRates.mjs';
@@ -180,7 +181,7 @@ const columns = computed(() => [
   ['main_skill', t('Основной навык')],
   ['guardian_dps_median', 'Guardian DPS'],
   ['sim_dps', 'Sim DPS'],
-  ['gear_value', t('Стоимость снаряжения')],
+  ['gear_value', t('Стоимость снаряжения') + ' · ' + coinName('rivenstone')],
 ]);
 function sortBy(field, toggle = true) {
   ascending.value =
@@ -254,7 +255,7 @@ function gearPreview(e, item, i) {
   });
   gearTip.value.show(e.currentTarget, {
     title: name(item),
-    kind: [item.rarity, item.slot, 'ilvl ' + item.item_level].join(' · '),
+    kind: itemSubtitle(item) + ' · ilvl ' + item.item_level,
     unique: !!item.unique,
     imageSrc: itemIcon(item.base, item.unique || ''),
     imp: [
@@ -352,8 +353,29 @@ const approximated = computed(() =>
   estimates.value.filter((x) => x.price == null && x.approx != null),
 );
 const combined = computed(() => approximated.value.reduce((sum, x) => sum + x.approx, total.value));
-const name = (item) =>
-  props.catalog.uniques[item.unique]?.[0] || props.catalog.bases[item.base] || pretty(item.base);
+const baseName = (item) =>
+  wiki('base', item.base.toLowerCase())?.title ||
+  props.catalog.bases[item.base.toLowerCase()] ||
+  pretty(item.base);
+const name = (item) => props.catalog.uniques[item.unique?.toLowerCase()]?.[0] || baseName(item);
+function frameSize(item) {
+  const [width, height] = inventorySizes[item.base.toLowerCase()] || [1, 1];
+  return { '--cells-wide': width, '--cells-tall': height };
+}
+function itemSubtitle(item) {
+  const uid = item.unique?.toLowerCase();
+  return [
+    t(item.rarity),
+    baseName(item),
+    uid && item.rarity?.toLowerCase() === 'unique'
+      ? props.catalog.primalUniques?.includes(uid)
+        ? 'Primal'
+        : t('Обычный уник')
+      : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
 watch(
   () => props.worn,
   () => {
@@ -553,13 +575,24 @@ defineExpose({ stepBack });
             >Sim DPS <b>{{ hero.sim_dps != null ? shortDps(hero.sim_dps) : '—' }}</b></span
           >
         </div>
+        <button v-if="build" class="openbuilder" @click="openBuilder">
+          {{ t('Открыть в билдере') }} ↗
+        </button>
       </header>
       <section v-if="build && measured" class="battle-stats">
         <strong
           >{{ locale === 'ru' ? 'Бои со Стражем' : 'Guardian fights' }} · {{ measured.window_days }}
-          {{ locale === 'ru' ? 'дн.' : 'days' }}</strong
+          {{ locale === 'ru' ? 'дн.' : measured.window_days === 1 ? 'day' : 'days' }}</strong
         ><small>
-          · {{ measured.at?.slice(0, 16).replace('T', ' ') }} {{ measured.at?.slice(19) }}</small
+          ·
+          {{
+            measured.at
+              ? new Date(measured.at).toLocaleString(locale, {
+                  dateStyle: 'short',
+                  timeStyle: 'short',
+                })
+              : ''
+          }}</small
         >
         <p v-if="measured.guardian_kills === 0 && measured.guardian_losses === 0">
           {{ locale === 'ru' ? 'За период нет боёв' : 'No fights in this period' }}
@@ -573,8 +606,7 @@ defineExpose({ stepBack });
       </section>
 
       <template v-if="build"
-        ><button class="openbuilder" @click="openBuilder">{{ t('Открыть в билдере') }} ↗</button>
-        <div class="valuations">
+        ><div class="valuations">
           <section
             v-for="card in [
               { key: 'strict', title: 'По точным совпадениям', sum: total, count: priced.length },
@@ -619,11 +651,13 @@ defineExpose({ stepBack });
               :key="slot"
               class="gear-cell"
               :style="{ gridArea: slot }"
+              :data-slot="slot"
               :data-rarity="equipped(slot)[0]?.item.rarity?.toLowerCase()"
             >
               <small>{{ pretty(slot) }}</small><button
                 v-for="{ item, i } in equipped(slot)"
                 :key="i"
+                :style="frameSize(item)"
                 @click="
                   gearTip.close();
                   inspectSlot(i);
@@ -638,6 +672,7 @@ defineExpose({ stepBack });
                   :src="itemIcon(item.base, item.unique || '')"
                   alt=""
                 /><span>{{ name(item) }}</span
+                ><small class="gear-subtitle">{{ itemSubtitle(item) }}</small
                 ><SlotPrice :estimate="estimates[i]" :rate="catalog.exchange?.rivenstone?.rate" />
               </button>
               <span v-if="!equipped(slot).length">—</span>
@@ -1164,8 +1199,7 @@ summary {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
   gap: 10px;
-  max-width: 850px;
-  margin: 14px 0 18px;
+  margin: 8px 0 12px;
 }
 .valuation {
   --tone: #97c7da;
@@ -1333,7 +1367,7 @@ summary {
 .paperdoll {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-areas: 'MainHand Helm OffHand' 'MainHand Chest OffHand' 'Ring1 Gloves Ring2' 'Amulet Boots Belt';
+  grid-template-areas: 'MainHand Helm OffHand' 'MainHand Chest OffHand' 'Ring1 Amulet Ring2' 'Gloves Belt Boots';
   gap: 5px;
 }
 .gear-cell,
@@ -1358,14 +1392,34 @@ summary {
   background: transparent;
   color: #ebce9e;
 }
-.gear-cell img {
-  width: 42px;
-  height: 42px;
+.paperdoll {
+  --cell-unit: clamp(28px, 3.7vw, 46px);
+  align-items: center;
+  gap: 8px 4px;
+  padding: 12px 4px;
+  background: #182630;
+  border: 1px solid #334550;
+  border-radius: 8px;
+}
+.paperdoll .gear-cell {
+  background: transparent;
+  border: 0;
+  padding: 2px;
+  align-self: center;
+}
+.gear-cell button > img {
+  width: min(100%, calc(var(--cells-wide, 1) * var(--cell-unit)));
+  height: auto;
+  aspect-ratio: var(--cells-wide, 1) / var(--cells-tall, 1);
   object-fit: contain;
 }
-.gear-cell:is([style*='MainHand'], [style*='OffHand']) img {
-  width: 62px;
-  height: 72px;
+.gear-cell {
+  min-width: 0;
+}
+.gear-cell button {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .profile-numbers {
   display: grid;
@@ -1430,16 +1484,31 @@ summary {
   }
 }
 .gear-cell[data-rarity='unique'] {
-  border-color: #886546;
-  background: #302822;
+  --ink: #ffac78;
+  --icon-edge: #665344;
 }
 .gear-cell[data-rarity='rare'] {
-  border-color: #716447;
-  background: #2c2a23;
+  --ink: #ebcf99;
+  --icon-edge: #5b5545;
 }
 .gear-cell[data-rarity='magic'] {
-  border-color: #5b6387;
-  background: #232939;
+  --ink: #b8c2f0;
+  --icon-edge: #4b5168;
+}
+.gear-cell button > span {
+  color: var(--ink, #c7d4da);
+}
+.gear-cell button > img {
+  box-sizing: border-box;
+  padding: 5px;
+  border: 1px solid var(--icon-edge, #394754);
+  border-radius: 4px;
+  background: radial-gradient(ellipse, #303139, #202630 75%);
+}
+.gear-cell .gear-subtitle {
+  font-size: 11px;
+  color: #aab8c7;
+  line-height: 1.35;
 }
 .build-results {
   border: 1px solid #354752;
@@ -1577,5 +1646,37 @@ summary {
 .lad-intro dd {
   margin: 2px 0 0;
   font-variant-numeric: tabular-nums;
+}
+.ladder .battle-stats {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  row-gap: 2px;
+  padding: 5px 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+.ladder .battle-stats p {
+  margin: 0;
+}
+.character-head {
+  flex-wrap: wrap;
+}
+.character-head .openbuilder {
+  margin: 0;
+}
+.gear-cell button > img {
+  object-fit: scale-down;
+}
+@container (min-width:720px) {
+  .paperdoll {
+    grid-template-columns: 1.5fr 1fr 1.55fr 1fr 1.5fr;
+    grid-template-areas: 'MainHand . Helm Amulet OffHand' 'MainHand Ring1 Chest Ring2 OffHand' 'Gloves Gloves Belt Boots Boots';
+  }
+}
+.loadout {
+  container-type: inline-size;
 }
 </style>

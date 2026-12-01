@@ -46,6 +46,8 @@ export function coinIcon(id) {
 }
 
 export function itemIcon(base = '', uid = '') {
+  base = String(base || '').toLowerCase();
+  uid = String(uid || '').toLowerCase();
   const unique = art.uniq[uid] || art.uniq[uid.replace(/_primal$/, '')];
   if (catalog.has(unique)) return './market-art/' + unique + '.webp';
   if (local.has(base)) return './items/' + base + '.webp';
