@@ -54,7 +54,7 @@ import {
   recordFor,
   cubeRecords,
 } from './guides/craftingDatabase.js';
-import { itemIcon } from './marketArt';
+import { itemIcon, coinName } from './marketArt';
 import cubeItems from './guides/cubeItems.json';
 import LadderTooltip from './LadderTooltip.vue';
 const rewardTip = ref(null);
@@ -114,8 +114,38 @@ const rewardArt = {
   Red: 'mechanics/boss.webp',
   Core: 'mechanics/core.webp',
 };
-const props = defineProps({ initialGuide: Object, uniqueIndex: Map });
+const props = defineProps({ initialGuide: Object, uniqueIndex: Map, marketRows: Array });
 const emit = defineEmits(['open-unique', 'builds']);
+const marketPrices = computed(() => {
+  const prices = new Map();
+  for (const row of props.marketRows || []) {
+    if (!(row[5] > 0 && row[7] > 0)) continue;
+    const key = row[1] ? 'unique:' + row[1] : 'base:' + row[0];
+    const previous = prices.get(key);
+    if (!previous || row[7] > previous[7]) prices.set(key, row);
+  }
+  return prices;
+});
+function priceFor(record) {
+  if (typeof record === 'string') {
+    const item = rewardItem(record);
+    return item && marketPrices.value.get('unique:' + item[1]);
+  }
+  if (!record || !['materials', 'bases', 'currency', 'gems'].includes(record.category)) return;
+  if (record.group === 'dwarfRunes') return marketPrices.value.get('unique:' + record.id);
+  return marketPrices.value.get('base:' + String(record.id).replace(/^socket-/, ''));
+}
+function priceText(row) {
+  return (
+    msg('Median|Медиана') +
+    ' · ' +
+    new Intl.NumberFormat(locale.value, { maximumSignificantDigits: 4 }).format(row[5]) +
+    ' ' +
+    coinName(row[4]) +
+    (row[1] ? '' : ' · ' + t(row[2]))
+  );
+}
+const articlePrice = computed(() => priceFor(article.value));
 const noteIcons = [
   'mechanics/world.webp',
   'mechanics/boss.webp',
@@ -384,6 +414,13 @@ watch([article, category, group, query], () => {
           ><button v-if="mode !== 'database'" class="back" @click="openRecord(article)">
             {{ msg('Database entry|Карточка в базе|资料|데이터베이스 항목') }} ›
           </button>
+          <button
+            v-if="articlePrice"
+            class="back wiki-price"
+            @click="emit('open-unique', articlePrice, article)"
+          >
+            {{ priceText(articlePrice) }} ↗
+          </button>
         </div>
         <div
           v-if="
@@ -529,7 +566,10 @@ watch([article, category, group, query], () => {
                         @blur="rewardTip.close()"
                         @click="openReward(v)"
                       >
-                        <img alt="" :src="itemIcon(...rewardItem(v))" /><span>{{ v }}</span>
+                        <img alt="" :src="itemIcon(...rewardItem(v))" /><span>{{ v }}</span
+                        ><small v-if="priceFor(v)" class="wiki-price">{{
+                          priceText(priceFor(v))
+                        }}</small>
                       </button>
                       <CraftKeywords v-else :text="msg(v)" :current="article" @read="follow" />
                     </td>
@@ -647,6 +687,7 @@ watch([article, category, group, query], () => {
             <EntryArt :entry="g" /><span
               ><small>{{ msg(categories[g.category]) }} · {{ msg(groups[g.group]) }}</small
               ><strong>{{ msg(g.title) }}</strong
+              ><small v-if="priceFor(g)" class="wiki-price">{{ priceText(priceFor(g)) }}</small
               ><BasePreview v-if="g.category === 'bases'" :entry="g" /><template v-else
                 ><span v-for="line in previewLines(g)" :key="line" class="card-effect">{{
                   line
