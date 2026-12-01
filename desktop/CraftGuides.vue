@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch, nextTick } from 'vue';
 import { locale, t } from './locale';
+import BasePreview from './guides/BasePreview.vue';
 import { categories, groups, findGuides, translate } from './guides/catalog.mjs';
 import {
   database,
@@ -56,13 +57,13 @@ const guides = computed(() =>
   mode.value === 'database' ? database : mode.value === 'forge' ? forgeLabs : cubeWorkshops,
 );
 const navArt = {
-  flasks: 'wiki-events/flask-life.webp',
-  bestiary: 'mechanics/boss.webp',
+  flasks: 'wiki-nav/flasks.svg',
+  bestiary: 'wiki-nav/bestiary.svg',
   database: 'tray.png',
   gems: 'currency/sunstone.png',
   bases: 'market-art/i_arm_brigandine_3_helm.webp',
   sigils: 'currency/oathshard.png',
-  cube: 'market-art/i_rune_gebo_r64.webp',
+  cube: 'wiki-nav/cube.svg',
   forge: 'currency/forgeheart.png',
   currency: 'currency/gloomsilver.png',
   activities: 'mechanics/world.webp',
@@ -72,10 +73,26 @@ const navArt = {
   idols: 'market-art/i_idol_pebble.webp',
   gear: 'market-art/i_arm_brigandine_3_helm.webp',
   uniques: 'mechanics/core.webp',
-  materials: 'currency/ember.png',
+  materials: 'market-art/i_rune_gebo_r64.webp',
 };
+const shelves = [
+  {
+    title: 'Items & skills|Предметы и умения|物品与技能|아이템과 스킬',
+    ids: ['gems', 'bases', 'gear', 'uniques', 'idols', 'materials', 'currency', 'flasks'],
+  },
+  {
+    title: 'Maps & encounters|Карты и встречи|地图与遭遇|지도와 전투',
+    ids: ['sigils', 'activities', 'mechanics', 'bosses', 'bestiary', 'loot'],
+  },
+  { title: 'Crafting|Крафт|制作|제작', ids: ['forge', 'cube'] },
+];
 const sections = computed(() =>
-  Object.entries(categories).filter(([id]) => guides.value.some((g) => g.category === id)),
+  shelves
+    .map((shelf) => ({
+      ...shelf,
+      ids: shelf.ids.filter((id) => guides.value.some((g) => g.category === id)),
+    }))
+    .filter((shelf) => shelf.ids.length),
 );
 const category = ref(''),
   group = ref(''),
@@ -153,40 +170,65 @@ watch([article, category, group, query], () => {
   <div class="guide-library">
     <aside class="guide-nav" :aria-label="t('Вики')">
       <h2>{{ t('Вики') }}</h2>
-      <small class="nav-group">{{ msg('Crafting|Крафт') }}</small>
+
       <button
-        v-for="(label, id) in modes"
-        :key="id"
-        :aria-pressed="mode === id"
-        @click="switchMode(id)"
+        :aria-pressed="mode === 'database' && !category && !article"
+        @click="switchMode('database')"
       >
-        <img :src="navArt[id]" alt="" />{{ msg(label) }}
+        <img :src="navArt.database" alt="" />{{ msg('All articles|Все статьи|全部条目|전체 문서')
+        }}<small>{{ database.length }}</small>
       </button>
-      <hr />
-      <button :aria-pressed="!category" @click="browse()">
-        <img :src="'./currency/gold.png'" alt="" />{{ msg('All entries|Все записи|全部|모두') }}
-        <small>{{ guides.length }}</small>
-      </button>
-      <div v-for="[key, label] in sections" :key="key" class="branch">
-        <button
-          :aria-expanded="category === key"
-          :aria-pressed="category === key && !group"
-          @click="browse(key)"
-        >
-          <img :src="navArt[key]" alt="" />{{ msg(label) }}
-          <small>{{ guides.filter((g) => g.category === key).length }}</small>
-        </button>
-        <div v-if="category === key" class="subnav">
+      <div class="sim-tools">
+        <small>{{ msg('Simulators|Симуляторы|模拟器|시뮬레이터') }}</small>
+        <div>
           <button
-            v-for="[sub, entry] in subgroups"
-            :key="sub"
-            :aria-pressed="group === sub"
-            @click="browse(key, sub)"
+            v-for="id in ['forge', 'cube']"
+            :key="id"
+            :aria-pressed="mode === id"
+            @click="switchMode(id)"
           >
-            <EntryArt class="subgroup-icon" :entry="entry" />{{ msg(groups[sub]) }}
+            <img :src="navArt[id]" alt="" />{{ msg(categories[id]) }}
           </button>
         </div>
       </div>
+      <button v-if="mode !== 'database' && (category || article)" @click="browse()">
+        ← {{ msg('All recipes|Все рецепты|全部配方|모든 레시피') }}
+      </button>
+      <section
+        v-for="shelf in mode === 'database'
+          ? sections
+          : [{ title: mode, ids: sections.flatMap((s) => s.ids) }]"
+        :key="shelf.title"
+        class="wiki-shelf"
+      >
+        <h3>
+          {{
+            mode === 'database'
+              ? msg(shelf.title)
+              : msg('Recipe filters|Фильтры рецептов|配方筛选|레시피 필터')
+          }}
+        </h3>
+        <div v-for="key in shelf.ids" :key="key" class="branch">
+          <button
+            :aria-expanded="category === key"
+            :aria-pressed="category === key && !group"
+            @click="browse(key)"
+          >
+            <img :src="navArt[key]" alt="" />{{ msg(categories[key]) }}
+            <small>{{ guides.filter((g) => g.category === key).length }}</small>
+          </button>
+          <div v-if="category === key" class="subnav">
+            <button
+              v-for="[sub, entry] in subgroups"
+              :key="sub"
+              :aria-pressed="group === sub"
+              @click="browse(key, sub)"
+            >
+              <EntryArt class="subgroup-icon" :entry="entry" />{{ msg(groups[sub]) }}
+            </button>
+          </div>
+        </div>
+      </section>
     </aside>
     <section class="guide-content" ref="content" tabindex="-1">
       <label class="library-search"
@@ -419,7 +461,9 @@ watch([article, category, group, query], () => {
             <EntryArt :entry="g" /><span
               ><small>{{ msg(categories[g.category]) }} · {{ msg(groups[g.group]) }}</small
               ><strong>{{ msg(g.title) }}</strong
-              ><span>{{ g.recipe }}</span></span
+              ><BasePreview v-if="g.category === 'bases'" :entry="g" /><span v-else>{{
+                g.recipe
+              }}</span></span
             ><b aria-hidden="true">›</b>
           </button>
         </div>
@@ -445,6 +489,25 @@ watch([article, category, group, query], () => {
   </div>
 </template>
 <style scoped>
+.sim-tools {
+  padding: 9px 0;
+  border-bottom: 1px solid #354955;
+}
+.sim-tools > small {
+  color: #a7bac7;
+}
+.sim-tools > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+}
+.wiki-shelf h3 {
+  margin: 16px 8px 4px;
+  color: #a6c2ce;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+}
 .loot-scroll {
   overflow-x: auto;
 }
