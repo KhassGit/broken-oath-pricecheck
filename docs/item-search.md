@@ -36,6 +36,12 @@ Type in a dropdown to filter its choices. Base names include class and required 
 
 ![Searching for helmets by class and attributes](base-search.png)
 
+### Adding a modifier
+
+Type in **Find modifier**, select a stat and edit its minimum, maximum or tier. A required (AND) group is created on the first pick. Use **Stat group** for optional, excluded or weighted conditions. The experimental Sales Board button is currently hidden.
+
+![Searching the modifier catalog in the packaged overlay](modifier-picker.png)
+
 ### Combine modifiers
 
 Choose **Stat group** and an operator. AND requires every rule, NOT excludes matches and IF checks the range when a modifier is present. COUNT limits how many rules match. WEIGHTED SUM compares the combined weighted values against the group bounds. Leave either bound empty for an open-ended range.
@@ -67,20 +73,6 @@ Min and Max filter average added damage. **Adds 8 to 14 Physical Damage** has an
 Click the star beside the item or manual search to save its filters. The title-bar star opens Favorites. Search by item name, base or modifier, or select a category. Opening an entry restores its filters and shows current listings.
 
 ![Finding a saved search by modifier and category](favorites.png)
-
-## Search the in-game Sales Board
-
-Select modifiers, then click **Search in-game market (Beta)** directly below the last modifier. The inline preview uses short English terms for Fire Resistance, Mana Regeneration Rate, Intelligence and all skill levels. For other modifiers it suggests a short phrase with fewer matches among the available modifier names. Review the phrase and bounds before sending. The board can return related modifiers and base variants. The overlay keeps the exact filters.
-
-For increased effect of your Vows, the preview uses the observed Sales Board abbreviation, for example `Vo 15+`. Check the full modifier on each result.
-
-### Curse effect example
-
-For increased effect of your Curses, use the observed abbreviation Curs. The query **Curs 30+** returned a Dreadcrown with 35% increased effect of your Curses in the example below.
-
-![Sales Board results for Curs 30+ showing a 35% Dreadcrown](curse-search.png)
-
-![Reviewing the in-game query](game-search.png)
 
 ## Settings and shortcuts
 

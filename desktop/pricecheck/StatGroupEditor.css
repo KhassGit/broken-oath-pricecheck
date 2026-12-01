@@ -1,10 +1,13 @@
+.mod-actions > .finder {
+  flex: 1;
+}
 .group-range {
   max-width: 20rem;
 }
 .mod-actions {
   display: flex;
   gap: 7px;
-  align-items: center;
+  align-items: flex-start;
 }
 .stat-builder {
   margin: 6px 0;

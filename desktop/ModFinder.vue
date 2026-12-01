@@ -66,11 +66,12 @@ function choose(o) {
       @input="active = true"
       @keydown.down.prevent="move(1)"
       @keydown.up.prevent="move(-1)"
-      @keydown.enter.prevent="choose(results[cursor])"
+      @keydown.enter.prevent="active && choose(results[cursor])"
     />
     <template v-if="active"
       ><div class="kinds">
         <button
+          :key="k"
           v-for="k in ['', ...types.filter((x) => options.some((o) => o.side === x))]"
           :aria-pressed="kind === k"
           @click="kind = k"

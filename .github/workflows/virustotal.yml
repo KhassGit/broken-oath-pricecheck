@@ -1,0 +1,64 @@
+name: VirusTotal release reports
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: virustotal-${{ inputs.tag || github.event.release.tag_name }}
+  cancel-in-progress: false
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+      VT_KEY: ${{ secrets.VT_API_KEY }}
+    steps:
+      - name: Check published Windows downloads and update the release
+        shell: bash
+        run: |
+          set -euo pipefail
+          publish() {
+            gh release view "$TAG" --json body --jq .body | sed '/<!-- vt:start -->/,/<!-- vt:end -->/d' > notes
+            { cat notes; echo; echo '<!-- vt:start -->'; echo '## VirusTotal'; echo; cat results; echo '<!-- vt:end -->'; } > updated
+            gh release edit "$TAG" --notes-file updated
+          }
+          assets=(oath.tools-Setup.exe oath.tools-Windows-x64.zip)
+          gh release download "$TAG" -p 'oath.tools-Setup.exe' -p 'oath.tools-Windows-x64.zip' -p SHA256SUMS.txt
+          for file in "${assets[@]}"; do
+            hash=$(sha256sum "$file" | cut -d' ' -f1)
+            grep -Fx "$hash  $file" SHA256SUMS.txt
+            echo "- **$file** · Scan pending" >> results
+          done
+          if [[ -z "$VT_KEY" ]]; then
+            sed -i 's/Scan pending/No verified scan result available/' results
+            publish
+            echo "::error::Configure the VT_API_KEY Actions secret and rerun this job."
+            exit 1
+          fi
+          publish
+          for file in "${assets[@]}"; do
+            api=https://www.virustotal.com/api/v3
+            auth=(-H "x-apikey: $VT_KEY")
+            url=$(curl -fsS "${auth[@]}" "$api/files/upload_url" | jq -er '.data')
+            id=$(curl -fsS "${auth[@]}" -F "file=@$file" "$url" | jq -er '.data.id')
+            for attempt in {1..40}; do
+              sleep 25
+              curl -fsS --retry 3 "${auth[@]}" "$api/analyses/$id" > analysis
+              [[ $(jq -r '.data.attributes.status' analysis) == completed ]] && break
+            done
+            jq -e '.data.attributes.status == "completed"' analysis >/dev/null
+            hash=$(sha256sum "$file" | cut -d' ' -f1)
+            jq -e --arg hash "$hash" '.meta.file_info.sha256 == $hash' analysis >/dev/null
+            summary=$(jq -er '.data.attributes.stats | (.malicious + .suspicious + .harmless + .undetected) as $total | select($total > 0) | "\(.malicious) malicious · \(.suspicious) suspicious · \($total) engines returned a verdict"' analysis)
+            sed -i "/^\- \*\*$file\*\*/c\\- **$file** · $summary · [Full report](https://www.virustotal.com/gui/file/$hash)" results
+            publish
+          done

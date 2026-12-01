@@ -27,6 +27,8 @@ function toggleConversions() {
 
 const wideSearch = ref(false);
 const windowLayout = () => window.oath.control(wideSearch.value ? 'compact-search' : 'wide-search');
+// Re-enable once the Sales Board integration is ready for players.
+const showGameMarket = false;
 const expandSearch = () => window.oath.control('wide-search');
 
 const updateState = ref({ message: 'Проверить GitHub', action: 'check' });
@@ -69,10 +71,8 @@ const {
   showPicker,
   lookup,
   rarity,
-  modQuery,
   currency,
   mods,
-  more,
   statGroups,
   startTrade,
   gamePreview,
@@ -338,7 +338,6 @@ onMounted(() => {
               v-model="statGroups"
               :mods="mods"
               :item="item"
-              :more="more"
               :catalog="catalog"
               :search-base="searchBase"
               :slot-filter="slotFilter"
@@ -354,14 +353,12 @@ onMounted(() => {
               </div>
             </aside>
             <ItemModifiers
-              :more="more"
               :visible-mods="visibleMods"
               :implicit-rows="implicitRows"
               v-model:implicits="enabledImplicits"
-              v-model:query="modQuery"
               @expand="expandSearch"
             />
-            <div class="mod-search-action">
+            <div v-if="showGameMarket" class="mod-search-action">
               <button class="game-primary" @click="previewGame(true)">
                 <svg
                   aria-hidden="true"
@@ -377,7 +374,7 @@ onMounted(() => {
                 >{{ t('Искать на рынке игры') }} <small class="beta-label">Beta</small>
               </button>
             </div>
-            <div v-if="gamePreview" class="gamequery">
+            <div v-if="showGameMarket && gamePreview" class="gamequery">
               <label>{{ t('Название или база') }}<input v-model="gameName" maxlength="250" /></label
               ><label>{{ t('Модификаторы') }}<input v-model="gameMods" maxlength="250" /></label
               ><small v-if="localConditions">{{

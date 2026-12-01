@@ -1,14 +1,12 @@
 <script setup>
 import { computed, ref } from 'vue';
 import SearchChoice from '../SearchChoice.vue';
-import Logical from '../vendor/FilterBtnLogical.vue';
 import ModFinder from '../ModFinder.vue';
 import { locale, t } from '../locale';
 import { slotRules } from './slotRules.mjs';
 const props = defineProps({
   mods: Array,
   item: Object,
-  more: Object,
   catalog: Object,
   searchBase: String,
   slotFilter: String,
@@ -24,7 +22,9 @@ function addGroup(type = 'AND') {
   expandSearch();
   const id = Math.max(0, ...statGroups.value.map((group) => group.id)) + 1;
   expandedGroup.value = id;
-  statGroups.value.push({ id, type, min: 1, max: '', query: '', rules: [] });
+  const group = { id, type, min: 1, max: '', query: '', rules: [] };
+  statGroups.value.push(group);
+  return group;
 }
 const finderOptions = computed(() =>
   props.mods
@@ -114,6 +114,12 @@ function addRule(group, option) {
     tier: '',
   });
 }
+const defaultGroup = computed(() => statGroups.value.find((group) => group.type === 'AND'));
+function pickRequired(option) {
+  const group = defaultGroup.value || addGroup();
+  addRule(group, option);
+  expandedGroup.value = group.id;
+}
 const groupHelp = {
   AND: 'Все выбранные моды',
   NOT: 'Исключить лоты с любым совпадением',
@@ -125,7 +131,11 @@ const groupHelp = {
 <template>
   <div class="stat-builder">
     <div class="mod-actions">
-      <Logical :filter="more" text="more" /><SearchChoice
+      <ModFinder
+        :options="finderOptions"
+        :rules="defaultGroup?.rules || []"
+        @pick="pickRequired"
+      /><SearchChoice
         class="addgroup"
         :label="t('Группа модов')"
         :placeholder="'＋ ' + t('Группа модов')"
@@ -207,6 +217,7 @@ const groupHelp = {
           </div>
         </div>
         <ModFinder
+          v-if="g.id !== defaultGroup?.id"
           @focusin="expandSearch"
           :options="finderOptions"
           :rules="g.rules"

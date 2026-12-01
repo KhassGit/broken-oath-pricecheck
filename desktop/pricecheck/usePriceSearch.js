@@ -1,10 +1,9 @@
-import { computed, ref, reactive, shallowRef } from 'vue';
+import { computed, ref, shallowRef } from 'vue';
 import { useSavedSearches } from './useSavedSearches';
 import { useItemScope } from './useItemScope';
 import { useOfferPrices } from './useOfferPrices';
 import { slotRules } from './slotRules.mjs';
 import { filterListings, implicitKey } from './listingFilters.mjs';
-import { modifierScore } from '../modifierSearch.mjs';
 import { buildBoardQuery } from './boardQuery.mjs';
 import { createScanHandler } from './scanEvents';
 export function usePriceSearch() {
@@ -14,10 +13,8 @@ export function usePriceSearch() {
     showPicker = ref(true),
     lookup = ref(''),
     rarity = ref(''),
-    modQuery = ref(''),
     currency = ref('');
-  const mods = ref([]),
-    more = reactive({ disabled: true });
+  const mods = ref([]);
   const statGroups = ref([]);
 
   const startTrade = () => window.oath.control('trade-search');
@@ -194,8 +191,6 @@ export function usePriceSearch() {
     searchRarity.value = data.uid ? '' : data.rarity || '';
     if (!data.uid && data.source === 'ocr' && ['Magic', 'Rare'].includes(data.rarity))
       searchRarity.value = 'Non-unique';
-    more.disabled = data.source === 'ocr' || data.source === 'trade';
-    modQuery.value = '';
     currency.value = '';
     lookup.value = '';
     showPicker.value = false;
@@ -206,11 +201,7 @@ export function usePriceSearch() {
   }
   const visibleMods = computed(() =>
     mods.value
-      .filter((m) =>
-        modQuery.value
-          ? modifierScore(m.label, modQuery.value) >= 0
-          : !more.disabled || m.vals.length || m.axes.some((a) => !a.disabled),
-      )
+      .filter((m) => m.vals.length || m.axes.some((axis) => !axis.disabled))
       .sort(
         (a, b) =>
           Number(!!b.vals.length) - Number(!!a.vals.length) || a.label.localeCompare(b.label),
@@ -323,10 +314,8 @@ export function usePriceSearch() {
     showPicker,
     lookup,
     rarity,
-    modQuery,
     currency,
     mods,
-    more,
     statGroups,
     startTrade,
     gamePreview,

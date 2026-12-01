@@ -3,10 +3,8 @@ import Numeric from '../vendor/FilterBtnNumeric.vue';
 import ModifierText from '../vendor/ItemModifierText.vue';
 import { isDamageRange } from './listingFilters.mjs';
 import { t } from '../locale';
-defineProps({ more: Object, visibleMods: Array, implicitRows: Array });
+defineProps({ visibleMods: Array, implicitRows: Array });
 const enabledImplicits = defineModel('implicits', { type: Array, required: true });
-const modQuery = defineModel('query', { type: String });
-defineEmits(['expand']);
 function toggleImplicit(key) {
   enabledImplicits.value = enabledImplicits.value.includes(key)
     ? enabledImplicits.value.filter((k) => k !== key)
@@ -18,13 +16,6 @@ function toggle(m) {
 }
 </script>
 <template>
-  <input
-    v-if="!more.disabled"
-    class="search"
-    @focus="$emit('expand')"
-    v-model="modQuery"
-    :placeholder="t('Найти мод')"
-  />
   <div
     v-for="[key, line] in implicitRows"
     :key="'implicit:' + key"
@@ -73,8 +64,5 @@ function toggle(m) {
       <Numeric v-for="(axis, i) in m.axes" :key="i" :filter="axis" name="" />
     </div>
   </div>
-  <p v-if="!visibleMods.length && !implicitRows.length" class="empty">
-    {{ t('Нет распознанных строк для фильтрации. Можно выбрать мод вручную.') }}
-  </p>
 </template>
 <style scoped src="./ItemModifiers.css"></style>
