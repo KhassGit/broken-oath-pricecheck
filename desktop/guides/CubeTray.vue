@@ -12,7 +12,7 @@ function art(entry) {
 <template>
   <div class="cube-tray">
     <div class="slots" aria-hidden="true">
-      <div v-for="(entry, i) in entries" :key="i" class="slot full">
+      <div v-for="(entry, i) in entries" :key="i" class="slot full" :title="entry.name">
         <img v-if="art(entry)" :src="art(entry)" alt="" /><span v-else>{{ i + 1 }}</span
         ><b v-if="entry.count > 1">×{{ entry.count }}</b>
       </div>
@@ -43,7 +43,7 @@ function art(entry) {
   margin: 12px 0;
 }
 .slots {
-  width: 144px;
+  width: min(100%, 208px);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 3px;
@@ -63,7 +63,7 @@ function art(entry) {
 }
 .slot.full {
   border-color: #947d52;
-  background: #332e26;
+  background: #233831;
 }
 .slot img {
   width: 82%;
