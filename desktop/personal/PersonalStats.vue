@@ -18,7 +18,7 @@ const panel = ref(null);
 watch(panel, (element, previous, onCleanup) => {
   if (!element) return;
   const observer = new ResizeObserver(() =>
-    window.oath.hudHeight(element.getBoundingClientRect().height),
+    window.oath.hudSize(element.offsetWidth, element.offsetHeight),
   );
   observer.observe(element);
   onCleanup(() => observer.disconnect());
@@ -143,16 +143,17 @@ const fmt = (n) => n.toLocaleString(locale.value);
   <div
     v-if="hud && settings"
     class="personal-hud"
+    :class="{ minimal: settings.showGraphs === false }"
     ref="panel"
     :style="{ fontSize: 13 * settings.scale + 'px' }"
   >
     <UpdateBanner passive />
-    <div class="hud-heading">
+    <div v-if="settings.showGraphs !== false" class="hud-heading">
       <b>{{ tr('Map pickups', 'Фарм на картах') }}</b><small>{{
         tr('Hold middle mouse to drag', 'Зажми колёсико и перетащи')
       }}</small>
     </div>
-    <div v-if="lastItem" class="last-item" :class="{ valuable }">
+    <div v-if="lastItem && settings.showGraphs !== false" class="last-item" :class="{ valuable }">
       <small>{{
         valuable ? tr('Valuable drop', 'Ценная находка') : tr('Last item', 'Последний предмет')
       }}</small>
@@ -643,6 +644,12 @@ select {
   padding: 0.4em 0.8em;
   line-height: 1.6;
   font-variant-numeric: tabular-nums;
+}
+.personal-hud.minimal {
+  width: max-content;
+  padding: 2px 3px;
+  border-radius: 4px;
+  line-height: 1.15;
 }
 .last-item {
   color: #ebc58b;

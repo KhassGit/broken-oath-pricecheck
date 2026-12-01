@@ -175,12 +175,21 @@ async function startTracker(area, preview = false, market = () => null, register
       configure();
     }
   });
-  let measuredHeight;
-  ipcMain.on('hud-height', (event, value) => {
-    if (!hud || event.sender !== hud.webContents || !Number.isFinite(value)) return;
+  let measuredHeight, measuredWidth;
+  ipcMain.on('hud-size', (event, width, value) => {
+    if (
+      !hud ||
+      event.sender !== hud.webContents ||
+      !Number.isFinite(width) ||
+      width < 1 ||
+      !Number.isFinite(value)
+    )
+      return;
     const height = Math.ceil(value);
-    if (height < 1 || height > 1800 || height === measuredHeight) return;
+    if (height < 1 || height > 1800 || (height === measuredHeight && width === measuredWidth))
+      return;
     measuredHeight = height;
+    measuredWidth = Math.ceil(width);
     if (hud.isVisible()) configure();
   });
   let dragTimer, drag;
@@ -245,7 +254,10 @@ async function startTracker(area, preview = false, market = () => null, register
     const rect =
       screen.getAllDisplays().find((d) => d.id === s.display)?.workArea ||
       (gamePoint ? screen.getDisplayNearestPoint(gamePoint).workArea : area());
-    const width = Math.round(336 * s.scale),
+    const width = Math.min(
+        rect.width,
+        s.showGraphs === false && measuredWidth ? measuredWidth : Math.round(336 * s.scale),
+      ),
       height = measuredHeight || Math.round((176 + 22 * s.coins.length) * s.scale);
     hud.setBounds({
       width,
