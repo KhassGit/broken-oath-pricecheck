@@ -610,7 +610,7 @@ watch([article, category, group, query], () => {
             )
           }}
         </button>
-        <div class="cards">
+        <div class="cards" :class="{ materials: results.some((g) => g.category === 'materials') }">
           <button
             class="guide-card"
             v-for="g in results.slice(0, limit)"
@@ -805,6 +805,12 @@ watch([article, category, group, query], () => {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 9px;
+}
+.cards.materials {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+}
+.cards.materials .card-effect {
+  text-wrap: pretty;
 }
 .guide-card {
   display: flex;
