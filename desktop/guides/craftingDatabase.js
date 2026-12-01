@@ -42,6 +42,31 @@ export const database = [
     recipe: e.title.split('|')[0],
     keys: (e.aliases || []).join(' '),
   })),
+  {
+    id: 'forge-t0-riven',
+    category: 'codex',
+    group: 'glossary',
+    recipe: 'T0 at the Forge',
+    title: 'T0 at the Forge: Riven affixes and gem levels|T0 в кузнице: Riven-моды и уровни гемов',
+    imageSrc: currencyGuides.find((m) => m.id === 'rivenstone').imageSrc,
+    keys: 'upgrade tier mastery rivenstone skill level gems drop т0 т1 гемы ривенстоун дроп кузница',
+    headings: [
+      'At the Forge|В кузнице',
+      'On dropped gear|На выпавшей экипировке',
+      'Game data|Источники в данных игры',
+    ],
+    paragraphs: [
+      'Upgrade tier stops at T1. For a line with a Riven variant, open Forge → Mastery → Rivenstone and select the T1 line. The recipe costs one Rivenstone and zero Forge Potential.|Обычный рецепт Upgrade tier заканчивается на T1. Если у строки есть Riven-вариант, откройте Forge → Mastery → Rivenstone и выберите строку T1. Цена — один Rivenstone, расход Forge Potential — 0.',
+      'Eligible T1 lines can also become T0 on gear dropped at Rupture Level 120 or higher. Check the exact affix family. A Riven version of one modifier does not imply that every modifier on that item has one.|На экипировке, выпавшей при Rupture Level 120 и выше, подходящая строка T1 также может стать T0. Доступность определяется конкретным модификатором. Например, у силы эффекта проклятий и уровня всех гемов есть собственные Riven-варианты.',
+      'Gameplay/forge.json (forge_rivenstone) defines the recipe. Items/affixes.json and Items/affixes_riven95.json define the ordinary and Riven ranges. All three gem-level variants below have the same value at both tiers.|Рецепт задан в Gameplay/forge.json (forge_rivenstone). Обычные и Riven-значения взяты из Items/affixes.json и Items/affixes_riven95.json. У всех трёх вариантов уровня гемов число при переходе с T1 на T0 остаётся прежним.',
+    ],
+    headers: ['Level of all Skill Gems|Уровень всех гемов', 'T1', 'T0 (Riven)'],
+    rows: [
+      ['Standard prefix|Обычный префикс', '+2', '+2'],
+      ['Bow prefix|Префикс лука', '+2', '+2'],
+      ['Staff prefix|Префикс посоха', '+3', '+3'],
+    ],
+  },
   ...currencyGuides,
   ...forgeGuides,
   ...cubeRecords,
@@ -77,42 +102,108 @@ export const database = [
   ...combatEntries,
 ];
 const norm = (text) => text.trim().toLowerCase().replace(/^the /, '');
+// Pinnacle fights reuse these Guardians' kits (Rifts/pinnacle91.json).
+const encounterTitles = {
+  'riven lord': 'Your Oath: the Riven Lords',
+  'riven guardian': 'Riven maps: modifiers',
+  'any pinnacle boss': 'The Pinnacle',
+  'void archon, eater of oaths': 'The Void Archon',
+  'ash tyrant of massad': 'The Demon Warlord',
+  'ash tyrant': 'The Demon Warlord',
+  'blood regent of kabar': 'The Vampire Lord',
+  'blood regent': 'The Vampire Lord',
+  'jarl hrafn, the last oathkeeper': 'Jarl Hrafn',
+  'last jarl': 'Jarl Hrafn',
+  'core guardian': 'The Core',
+  'core lord': 'The Core',
+  'clean wound closure': 'The Wound',
+};
+const sourceNotes = {
+  'Sigil of the Unmade':
+    'The Guardian guarantees a chaos red and can drop Heart of Entropy. Dying breaks the promise.|Страж гарантированно роняет красный предмет хаоса и может дать Heart of Entropy. При смерти обещанная награда теряется.',
+  'Sigil of the Forge Below':
+    'A Deep Forge opens beneath the Guardian arena. The hoard rolls a Deep-Forged red at four times the Core odds.|Под ареной стража открывается глубинная кузница. Шанс получить Deep-Forged предмет из сокровищницы вчетверо выше, чем в Ядре.',
+  'The Oathfield':
+    'A Rupture biome of open golden fields, graves and ruined arches.|Биом Разлома с золотыми полями, могилами и разрушенными арками.',
+  'The Sand Matriarch':
+    'The Guardian associated with the Lost City of the Desolated Plains.|Страж, связанный с Затерянным городом в Desolated Plains.',
+};
+const entries = [...database];
+const pools = new Map();
 export const dropSourcePages = new Map();
-for (const drop of Object.values(uniqueDrops)) {
-  for (const source of drop.sources) {
+export const dropPools = new Map();
+const itemsById = new Map(cubeItems.uniques.map((u) => [u.id, u]));
+for (const [id, drop] of Object.entries(uniqueDrops)) {
+  const sources = [...drop.sources];
+  if (drop.favoured?.zone)
+    sources.push(drop.favoured.zone + ' · ×' + drop.favoured.weightMultiplier);
+  for (const source of sources) {
     const name = source.split(' · ')[0];
-    if (dropSourcePages.has(name)) continue;
-    let page = database.find((g) => g.title.split('|').some((t) => norm(t) === norm(name)));
-    if (!page) {
-      const rows = wikiRecords
-        .find((r) => r.id === 'boss-drops')
-        .rows.filter(([, s]) => s.split(' · ')[0] === name);
-      page = {
-        id: 'drop-source-' + norm(name),
-        category: 'loot',
-        group: 'sources',
-        title: name,
-        recipe: name,
-        encounterGuide:
-          name === 'Riven Lord'
-            ? codex.find((g) => g.title === 'Your Oath: the Riven Lords')?.id
-            : undefined,
-        paragraphs: [],
-        headers: ['Item|Предмет', 'Source|Источник'],
-        rows: rows.length
-          ? rows
-          : Object.entries(uniqueDrops).flatMap(([id, d]) =>
-              d.sources
-                .filter((s) => s.split(' · ')[0] === name)
-                .map((s) => [cubeItems.uniques.find((u) => u.id === id)?.name || id, s]),
-            ),
-        imageSrc: './mechanics/boss.webp',
-      };
-      database.push(page);
-    }
-    dropSourcePages.set(name, page);
+    if (!pools.has(name)) pools.set(name, []);
+    pools.get(name).push([itemsById.get(id)?.name || id, source]);
   }
 }
+for (const [name, rows] of pools) {
+  const key = norm(name);
+  let encounter = entries.find((g) =>
+    g.title.split('|').some((t) => norm(t) === norm(encounterTitles[key] || name)),
+  );
+  if (!encounter && sourceNotes[name]) {
+    encounter = {
+      id: 'encounter-' + key,
+      category: 'loot',
+      group: 'sources',
+      title: name,
+      recipe: name,
+      paragraphs: [sourceNotes[name]],
+      headings: ['Encounter|Встреча'],
+      headers: ['Item|Предмет', 'Source|Источник'],
+      rows: [],
+      imageSrc: './mechanics/' + (name.startsWith('Sigil') ? 'core' : 'world') + '.webp',
+    };
+    database.push(encounter);
+  }
+  if (!encounter) {
+    const guardians = combatEntries
+      .filter((g) => g.encounter?.guardian?.includes(name))
+      .map((g) => g.name);
+    encounter = {
+      id: 'zone-' + key,
+      category: 'loot',
+      group: 'sources',
+      title: name,
+      recipe: name,
+      imageSrc: './mechanics/world.webp',
+      headings: [
+        'Favoured drops|Предпочтительная добыча',
+        ...(guardians.length ? ['Possible Guardians|Возможные стражи'] : []),
+      ],
+      paragraphs: [
+        'In this biome the listed items receive a higher drop weight. The multiplier applies to their weight in the drop pool.|В этом биоме у перечисленных предметов повышен вес выпадения. Множитель применяется к весу предмета в пуле добычи.',
+        ...(guardians.length ? [guardians.join(', ')] : []),
+      ],
+      headers: ['Item|Предмет', 'Drop weight|Вес выпадения'],
+      rows,
+    };
+    database.push(encounter);
+  }
+  const pool = {
+    id: 'drop-source-' + name.toLowerCase(),
+    category: 'loot',
+    group: 'sources',
+    title: name,
+    recipe: name,
+    paragraphs: [],
+    headers: ['Item|Предмет', 'Source|Источник'],
+    rows,
+    imageSrc: encounter.imageSrc || './mechanics/boss.webp',
+    encounterGuide: encounter.id,
+  };
+  database.push(pool);
+  dropPools.set(name, pool);
+  dropSourcePages.set(name, encounter);
+}
+export const worldDropPage = wikiRecords.find((g) => g.id === 'world');
 export function recordFor(entry) {
   return (
     database.find(

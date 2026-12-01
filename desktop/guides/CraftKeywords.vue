@@ -1,5 +1,5 @@
 <script>
-import { database, dropSourcePages } from './craftingDatabase.js';
+import { database, dropSourcePages, dropPools } from './craftingDatabase.js';
 const map = new Map();
 for (const g of database) {
   for (const raw of [...(g.aliases || []), ...g.title.split('|'), g.reference ? null : g.recipe]) {
@@ -48,7 +48,7 @@ const segments = computed(() =>
       text,
       to:
         to && to.id === props.current?.id && to.category === props.current?.category
-          ? to.encounterGuide && database.find((g) => g.id === to.encounterGuide)
+          ? dropPools.get(text) || [...dropPools].find(([name]) => name.toLowerCase() === word)?.[1]
           : to,
     };
   }),

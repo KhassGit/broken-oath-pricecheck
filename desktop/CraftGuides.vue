@@ -551,7 +551,7 @@ watch([article, category, group, query], () => {
                   </tr>
                 </thead>
                 <tbody>
-                  <tr v-for="row in article.rows" :key="row[0]">
+                  <tr v-for="(row, index) in article.rows" :key="index">
                     <td v-for="(v, i) in row" :key="i">
                       <img
                         v-if="i === 0 && article.id === 'rupture-sigils' && sigilRewardArt[row[0]]"
