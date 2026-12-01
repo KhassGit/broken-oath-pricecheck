@@ -63,6 +63,7 @@ const navArt = {
   cube: 'market-art/i_rune_gebo_r64.webp',
   forge: 'currency/forgeheart.png',
   currency: 'currency/gloomsilver.png',
+  activities: 'mechanics/world.webp',
   mechanics: 'mechanics/oathborn.webp',
   bosses: 'mechanics/boss.webp',
   loot: 'mechanics/catacombs.webp',
@@ -80,6 +81,11 @@ const category = ref(''),
   article = ref(props.initialGuide ? recordFor(props.initialGuide) : null);
 const relatedArticle = computed(
   () => article.value?.relatedGuide && database.find((g) => g.id === article.value.relatedGuide),
+);
+const activityLinks = computed(() =>
+  database.filter(
+    (g) => article.value?.related?.includes(g.id) || g.related?.includes(article.value?.id),
+  ),
 );
 const searchInput = ref(null),
   content = ref(null);
@@ -244,7 +250,10 @@ watch([article, category, group, query], () => {
             {{ msg(modes[article.category === 'forge' ? 'forge' : 'cube']) }} ›
           </button>
           <GameEntry v-if="article.reference" :entry="article" @read="read" />
-          <article v-else-if="article.rows && article.headers" class="record loot-record">
+          <article
+            v-else-if="article.photos || (article.rows && article.headers)"
+            class="record loot-record"
+          >
             <header class="record-title">
               <img :src="article.imageSrc" alt="" />
               <h1>{{ msg(article.title) }}</h1>
@@ -259,6 +268,22 @@ watch([article, category, group, query], () => {
                 <p>{{ msg(line) }}</p>
               </section>
             </div>
+            <div v-if="article.photos" class="event-gallery">
+              <figure v-for="photo in article.photos" :key="photo.src">
+                <img :src="photo.src" :alt="msg(photo.caption)" loading="lazy" />
+                <figcaption>{{ msg(photo.caption) }}</figcaption>
+              </figure>
+            </div>
+            <nav v-if="activityLinks.length" class="event-links">
+              <button
+                class="back"
+                v-for="entry in activityLinks"
+                :key="entry.id"
+                @click="read(entry)"
+              >
+                {{ msg(entry.title) }} ›
+              </button>
+            </nav>
             <button v-if="relatedArticle" class="back" @click="read(relatedArticle)">
               {{ msg(relatedArticle.title) }} ›
             </button>
@@ -292,7 +317,7 @@ watch([article, category, group, query], () => {
                 </button>
               </div>
             </section>
-            <div v-else class="loot-scroll">
+            <div v-else-if="article.rows" class="loot-scroll">
               <table>
                 <thead>
                   <tr>
@@ -596,6 +621,30 @@ watch([article, category, group, query], () => {
 }
 .record-title h1 {
   margin: 0;
+}
+.event-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+}
+.event-gallery figure {
+  margin: 0;
+}
+.event-gallery img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 6px;
+}
+.event-gallery figcaption {
+  padding: 6px 0;
+  color: #b9c9d3;
+}
+.event-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
 }
 .reading-notes {
   display: grid;

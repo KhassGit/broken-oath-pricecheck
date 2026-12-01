@@ -52,6 +52,8 @@ The HUD highlights the latest named pickup. An exact unique with a comparable fl
 
 Open **Wiki** for searchable **item bases**, **skill and support gems**, **sigils**, and **drop mechanics**. Look up a weapon to check its requirements, open a skill to inspect its supports, or follow a unique reward from a mechanic to its Market page.
 
+In **Wiki → Map activities**, look up The Wound, Warding Circle or Dwarven Dust Vein. The [illustrated Wound guide](docs/wiki-map-activities.png) shows when to deepen the encounter and when to collect its reward.
+
 ## Player guides
 
 | Guide | What you can do |

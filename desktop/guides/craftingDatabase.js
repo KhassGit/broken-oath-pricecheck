@@ -1,4 +1,5 @@
 import { gameEntries } from './gameIndex';
+import mapActivities from './mapActivities.json';
 import wikiRecords from './wikiRecords.json';
 import { lootGuides } from './lootGuides.js';
 import idols from './idols.json';
@@ -34,6 +35,7 @@ export const database = [
   ...cubeRecords,
   ...lootGuides,
   ...wikiRecords,
+  ...mapActivities,
   ...gameEntries,
 ];
 export function recordFor(entry) {
