@@ -7,7 +7,7 @@ An independent Windows companion for **Broken Oath**. Price gear, explore the ma
 <!-- vt:start -->
 **VirusTotal · v1.4.106**
 
-- **oath.tools-Setup.exe** · Scan pending
+- **oath.tools-Setup.exe** · 0 malicious · 0 suspicious · 53 engines returned a verdict · [Full report](https://www.virustotal.com/gui/file/9c72af08e5772d3a5238dfb5ed281e47b6c6427dbf1b6d058b1e53f361af1b8e)
 - **oath.tools-Windows-x64.zip** · Scan pending
 <!-- vt:end -->
 
