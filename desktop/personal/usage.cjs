@@ -29,6 +29,25 @@ function startUsage(app, ipcMain, testMode, readFarm, readHero, readHud) {
   });
   const url = require('./usage-endpoint.json').url;
   if (testMode || !app.isPackaged || !url || !url.startsWith('https://')) return () => {};
+  ipcMain.handle('send-hud-log', async (_, sample) => {
+    if (
+      !Array.isArray(sample) ||
+      !sample.length ||
+      sample.length > 80 ||
+      sample.some((x) => typeof x !== 'string' || x.length > 180)
+    )
+      return false;
+    state.id ||= randomUUID();
+    save();
+    const response = await fetch(url, {
+      method: 'POST',
+      redirect: 'error',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: state.id, version: app.getVersion(), sample }),
+      signal: AbortSignal.timeout(15000),
+    });
+    return response.ok;
+  });
   const sections = ['home', 'market', 'ladder', 'guides', 'hud', 'item-detail'];
   ipcMain.on('usage-view', (_, section) => {
     if (!state.enabled || !sections.includes(section)) return;

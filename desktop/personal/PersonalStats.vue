@@ -14,6 +14,38 @@ const hud = location.search.includes('hud=1'),
   data = ref(),
   scope = ref('current'),
   error = ref(false);
+const sample = ref([]),
+  sampleMessage = ref(''),
+  sampleBusy = ref(false);
+async function previewLog() {
+  sampleBusy.value = true;
+  sampleMessage.value = '';
+  sample.value = [];
+  try {
+    sample.value = await window.oath.hudLogPreview();
+    if (!sample.value.length)
+      sampleMessage.value = tr('No recent currency records.', 'Свежих записей по валюте пока нет.');
+  } catch {
+    sampleMessage.value = tr('Game log unavailable.', 'Игровой журнал недоступен.');
+  } finally {
+    sampleBusy.value = false;
+  }
+}
+async function sendLog() {
+  sampleBusy.value = true;
+  try {
+    if (!(await window.oath.sendHudLog([...sample.value]))) throw Error();
+    sample.value = [];
+    sampleMessage.value = tr('Report sent.', 'Отчёт отправлен.');
+  } catch {
+    sampleMessage.value = tr(
+      'Delivery failed. Try again shortly.',
+      'Отчёт не доставлен. Повторите чуть позже.',
+    );
+  } finally {
+    sampleBusy.value = false;
+  }
+}
 const panel = ref(null);
 watch(panel, (element, previous, onCleanup) => {
   if (!element) return;
@@ -267,6 +299,34 @@ const fmt = (n) => n.toLocaleString(locale.value);
       </table>
       <p v-if="!Object.keys(totals).length">{{ data.status }}</p>
       <template v-if="setupHud">
+        <section class="hud-card">
+          <h2>
+            {{
+              tr(
+                'Telemetry · Help improve calculations',
+                'Телеметрия · Помощь в улучшении расчётов',
+              )
+            }}
+          </h2>
+          <p>
+            {{
+              tr(
+                'After a discrepancy, preview recent wallet and pickup records. Send the preview to the private admin dashboard to help check the totals.',
+                'После расхождения откройте последние записи о кошельке и подборах. Для проверки можно отправить показанные строки в закрытую админку.',
+              )
+            }}
+          </p>
+          <button :disabled="sampleBusy" @click="previewLog">
+            {{ tr('Preview records', 'Посмотреть записи') }}
+          </button>
+          <template v-if="sample.length">
+            <pre class="sample-preview">{{ sample.join('\n') }}</pre>
+            <button :disabled="sampleBusy" @click="sendLog">
+              {{ tr('Send these records', 'Отправить эти записи') }}
+            </button></template
+          >
+          <small role="status">{{ sampleMessage }}</small>
+        </section>
         <div class="hud-card">
           <h2>{{ tr('HUD appearance', 'Внешний вид HUD') }}</h2>
           <label
@@ -756,5 +816,13 @@ select {
   font-size: 0.77em;
   color: #b4c3cd;
   font-weight: 400;
+}
+.sample-preview {
+  max-height: 14rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #14212a;
+  padding: 0.75rem;
 }
 </style>

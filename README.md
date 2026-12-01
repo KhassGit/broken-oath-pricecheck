@@ -94,7 +94,9 @@ On Windows, the hub uses software rendering and waits for its first frame before
 
 With Usage statistics enabled, the client reports up to 24 recent Gloomsilver and Rivenstone decisions for troubleshooting, including the event time, amount and reason. Raw log lines stay on your computer.
 
-Gold pickups appear immediately. Between verified saves of the same wallet in a Rift, the HUD reconciles gold to the game’s earned counter, including bonuses. Private diagnostics include aggregate gold comparisons when Usage statistics is enabled.
+HUD settings also offer a voluntary support report. Preview the latest wallet and pickup records and send the displayed excerpt to the private admin dashboard.
+
+The admin farm snapshot uses the same reset and session range as the in-game HUD. Gold pickups appear immediately. Between verified saves of the same wallet in a Rift, the HUD reconciles gold to the game’s earned counter, including bonuses. Private diagnostics include aggregate gold comparisons when Usage statistics is enabled.
 
 The farm HUD recognizes Rift entry from zone initialization and includes Rupture milestone currency rewards with a confirmed balance change. In personal statistics, select **All wallet transactions** to inspect credits and spending from every source.
 
