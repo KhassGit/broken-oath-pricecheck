@@ -11,7 +11,10 @@ const {
 const { spawn } = require('node:child_process');
 const readline = require('node:readline');
 const path = require('node:path');
-if (process.platform === 'win32') app.setAppUserModelId('dev.khassgit.oathpricecheck');
+if (process.platform === 'win32') {
+  app.disableHardwareAcceleration();
+  app.setAppUserModelId('dev.khassgit.oathpricecheck');
+}
 const windowIcon = path.join(__dirname, 'dist/oath.ico');
 let marketWindow, tray, win, worker, latestCatalog, latestItem;
 const replay = process.argv.find((s) => s.startsWith('--tooltip-file='));
@@ -171,9 +174,10 @@ else {
       return { ...bindings };
     });
     let target;
+    let hubReady = false;
     function openMarket() {
       if (marketWindow && !marketWindow.isDestroyed()) {
-        reveal(marketWindow);
+        if (hubReady) reveal(marketWindow);
         return;
       }
       const area = windowArea();
@@ -185,7 +189,7 @@ else {
         width,
         height,
         ...(testMode && testPosition(area, width, height)),
-        show: !testMode,
+        show: false,
         focusable: !testMode,
         minWidth: 550,
         minHeight: 400,
@@ -202,7 +206,37 @@ else {
           sandbox: true,
         },
       });
-      if (testMode) marketWindow.once('ready-to-show', () => marketWindow?.showInactive());
+      const hub = marketWindow;
+      hubReady = false;
+      hub.once('ready-to-show', () => {
+        if (hub.isDestroyed()) return;
+        hubReady = true;
+        reveal(hub);
+      });
+      let lastRecovery = -Infinity;
+      let stalled;
+      function clearStall() {
+        clearTimeout(stalled);
+      }
+      function recover() {
+        clearStall();
+        if (app.isQuitting || hub.isDestroyed()) return;
+        if (Date.now() - lastRecovery < 30000) {
+          hub.destroy();
+          return;
+        }
+        lastRecovery = Date.now();
+        hub.webContents.reloadIgnoringCache();
+      }
+      hub.webContents.on('render-process-gone', (_, details) => {
+        if (details.reason !== 'clean-exit') recover();
+      });
+      hub.on('unresponsive', () => {
+        clearStall();
+        stalled = setTimeout(recover, 8000);
+      });
+      hub.on('responsive', clearStall);
+      hub.on('closed', clearStall);
       marketWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
       marketWindow.webContents.on('will-navigate', (event) => event.preventDefault());
       marketWindow.on('closed', () => (marketWindow = null));
