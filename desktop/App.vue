@@ -111,6 +111,13 @@ const {
 } = usePriceSearch();
 const offersSection = ref(null),
   filterSection = ref(null);
+function toggleFilterTree(event) {
+  const tree = event.currentTarget.parentElement;
+  tree.open = !tree.open;
+  if (tree.open) {
+    for (const section of tree.querySelectorAll('.filter-branches > details')) section.open = true;
+  }
+}
 function jump(section) {
   const tree = section?.querySelector('.filter-tree');
   if (tree) tree.open = true;
@@ -307,7 +314,7 @@ onMounted(() => {
               </button>
             </div>
             <details open class="base-controls filter-tree">
-              <summary>
+              <summary @click.prevent="toggleFilterTree">
                 <strong>{{ t('Фильтры') }}</strong>
               </summary>
               <div class="filter-branches">
