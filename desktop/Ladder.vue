@@ -48,6 +48,44 @@ const bodySlots = [
   'Belt',
 ];
 const indexedGear = computed(() => (build.value?.items || []).map((item, i) => ({ item, i })));
+const gearBonuses = computed(() => {
+  const sums = new Map();
+  const labels = {
+    Str: ['Strength', 'Сила'],
+    Dex: ['Dexterity', 'Ловкость'],
+    Int: ['Intelligence', 'Интеллект'],
+    Life: ['Life', 'Здоровье'],
+    Mana: ['Mana', 'Мана'],
+    EnergyShield: ['Energy shield', 'Энергетический щит'],
+    Armour: ['Armour', 'Броня'],
+    MoveSpeed: ['Movement speed', 'Скорость движения'],
+    LifeRegen: ['Life regeneration', 'Регенерация здоровья'],
+  };
+  const elements = {
+    Fire: ['Fire', 'Огонь'],
+    Cold: ['Cold', 'Холод'],
+    Lightning: ['Lightning', 'Молния'],
+    Poison: ['Poison', 'Яд'],
+    Elemental: ['Elemental', 'Стихии'],
+  };
+  const ru = locale.value === 'ru';
+  for (const { item } of indexedGear.value) {
+    for (const affix of item.affixes || []) {
+      const def = props.catalog.affixStats?.[affix.id.toLowerCase()];
+      if (!def || !Number.isFinite(affix.value)) continue;
+      const [stat, mode, tags] = def;
+      let label;
+      if (stat === 'Resist' && mode === 'Flat' && tags.length === 1 && elements[tags[0]]) {
+        label = (ru ? 'Сопротивление · ' : 'Resistance · ') + elements[tags[0]][Number(ru)];
+      } else if (labels[stat] && !tags.length && mode === (stat === 'MoveSpeed' ? 'Inc' : 'Flat')) {
+        label = labels[stat][Number(ru)];
+      } else continue;
+      const unit = stat === 'Resist' || mode === 'Inc' ? '%' : '';
+      sums.set(label, { label, unit, value: (sums.get(label)?.value ?? 0) + affix.value });
+    }
+  }
+  return [...sums.values()].sort((a, b) => a.label.localeCompare(b.label, locale.value));
+});
 const equipped = (slot) => indexedGear.value.filter((x) => x.item.slot === slot);
 const occupiedSlots = computed(() => bodySlots.filter((slot) => equipped(slot).length));
 const sparse = computed(() => occupiedSlots.value.length < 6);
@@ -351,6 +389,7 @@ const estimates = computed(() => {
   });
 });
 const byPrice = ref(false);
+const showFilters = ref(false);
 const gearByPrice = computed(() => {
   const value = (i) => estimates.value[i]?.price ?? estimates.value[i]?.approx ?? -1;
   return [...indexedGear.value].sort((a, b) => value(b.i) - value(a.i) || a.i - b.i);
@@ -459,17 +498,28 @@ defineExpose({ stepBack });
           </button>
         </div>
       </details>
-      <div class="build-browser">
-        <LadderPicks
+      <div class="build-browser" :class="{ 'filters-open': showFilters }">
+        <button
           v-if="index"
-          :profiles="cohort"
-          :rules="pickRules"
-          :label-for="pickLabel"
-          :preview-for="pickPreview"
-          @wiki="emit('wiki', $event)"
-          @market="emit('market', $event)"
-          @change="pickRules = $event"
-        />
+          class="filter-toggle"
+          :aria-expanded="showFilters"
+          aria-controls="ladder-pick-filters"
+          @click="showFilters = !showFilters"
+        >
+          {{ locale === 'ru' ? 'Фильтры билдов' : 'Build filters' }} {{ pickRules.length || '' }}
+          {{ showFilters ? '▴' : '▾' }}
+        </button>
+        <div v-if="index" id="ladder-pick-filters">
+          <LadderPicks
+            :profiles="cohort"
+            :rules="pickRules"
+            :label-for="pickLabel"
+            :preview-for="pickPreview"
+            @wiki="emit('wiki', $event)"
+            @market="emit('market', $event)"
+            @change="pickRules = $event"
+          />
+        </div>
         <section class="build-results">
           <header class="lad-filters result-tools">
             <strong
@@ -735,6 +785,17 @@ defineExpose({ stepBack });
               <dt>Sim DPS</dt>
               <dd>{{ hero.sim_dps == null ? '—' : shortDps(hero.sim_dps) }}</dd>
             </dl>
+            <section v-if="gearBonuses.length">
+              <h3>{{ locale === 'ru' ? 'Бонусы явных аффиксов' : 'Explicit affix bonuses' }}</h3>
+              <dl class="profile-numbers">
+                <template v-for="bonus in gearBonuses" :key="bonus.label"
+                  ><dt>{{ bonus.label }}</dt>
+                  <dd>
+                    {{ bonus.value > 0 ? '+' : '' }}{{ fmt(bonus.value) }}{{ bonus.unit }}
+                  </dd></template
+                >
+              </dl>
+            </section>
             <section v-if="skillDamage.length" class="damage">
               <h3>{{ locale === 'ru' ? 'Урон по умениям' : 'Damage by skill' }}</h3>
               <div v-for="[id, value] in skillDamage" :key="id" class="skill-row">
@@ -864,6 +925,7 @@ defineExpose({ stepBack });
   text-decoration: underline;
 }
 .character-head {
+  margin-top: 8px;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -1132,45 +1194,6 @@ summary {
 .gear-ranked .slot-price {
   margin-left: auto;
 }
-.skill-grid {
-  grid-template-columns: minmax(0, 1fr);
-}
-.skill-card {
-  display: grid;
-  grid-template-columns: minmax(160px, 0.7fr) minmax(0, 2fr);
-  align-items: center;
-  gap: 4px 16px;
-  padding: 8px 12px;
-}
-.skill-card .main-label {
-  grid-column: 1/-1;
-}
-.skill-card .supports {
-  margin: 0;
-  gap: 4px 8px;
-}
-.skill-card .supports span {
-  background: transparent;
-  padding: 0;
-}
-.skill-card .supports img {
-  width: 23px;
-  height: 23px;
-  border: 1px solid #66563f;
-  border-radius: 50%;
-  background: #172129;
-}
-.skill-card .conduit {
-  grid-column: 1/-1;
-}
-@media (max-width: 680px) {
-  .skill-card {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .skill-card .supports {
-    margin-top: 4px;
-  }
-}
 </style>
 
 <style scoped>
@@ -1289,45 +1312,6 @@ summary {
 }
 .gear-ranked .slot-price {
   margin-left: auto;
-}
-.skill-grid {
-  grid-template-columns: minmax(0, 1fr);
-}
-.skill-card {
-  display: grid;
-  grid-template-columns: minmax(160px, 0.7fr) minmax(0, 2fr);
-  align-items: center;
-  gap: 4px 16px;
-  padding: 8px 12px;
-}
-.skill-card .main-label {
-  grid-column: 1/-1;
-}
-.skill-card .supports {
-  margin: 0;
-  gap: 4px 8px;
-}
-.skill-card .supports span {
-  background: transparent;
-  padding: 0;
-}
-.skill-card .supports img {
-  width: 23px;
-  height: 23px;
-  border: 1px solid #66563f;
-  border-radius: 50%;
-  background: #172129;
-}
-.skill-card .conduit {
-  grid-column: 1/-1;
-}
-@media (max-width: 680px) {
-  .skill-card {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .skill-card .supports {
-    margin-top: 4px;
-  }
 }
 </style>
 
@@ -1452,45 +1436,6 @@ summary {
 }
 .gear-ranked .slot-price {
   margin-left: auto;
-}
-.skill-grid {
-  grid-template-columns: minmax(0, 1fr);
-}
-.skill-card {
-  display: grid;
-  grid-template-columns: minmax(160px, 0.7fr) minmax(0, 2fr);
-  align-items: center;
-  gap: 4px 16px;
-  padding: 8px 12px;
-}
-.skill-card .main-label {
-  grid-column: 1/-1;
-}
-.skill-card .supports {
-  margin: 0;
-  gap: 4px 8px;
-}
-.skill-card .supports span {
-  background: transparent;
-  padding: 0;
-}
-.skill-card .supports img {
-  width: 23px;
-  height: 23px;
-  border: 1px solid #66563f;
-  border-radius: 50%;
-  background: #172129;
-}
-.skill-card .conduit {
-  grid-column: 1/-1;
-}
-@media (max-width: 680px) {
-  .skill-card {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .skill-card .supports {
-    margin-top: 4px;
-  }
 }
 </style>
 
@@ -1620,45 +1565,6 @@ summary {
 .gear-ranked .slot-price {
   margin-left: auto;
 }
-.skill-grid {
-  grid-template-columns: minmax(0, 1fr);
-}
-.skill-card {
-  display: grid;
-  grid-template-columns: minmax(160px, 0.7fr) minmax(0, 2fr);
-  align-items: center;
-  gap: 4px 16px;
-  padding: 8px 12px;
-}
-.skill-card .main-label {
-  grid-column: 1/-1;
-}
-.skill-card .supports {
-  margin: 0;
-  gap: 4px 8px;
-}
-.skill-card .supports span {
-  background: transparent;
-  padding: 0;
-}
-.skill-card .supports img {
-  width: 23px;
-  height: 23px;
-  border: 1px solid #66563f;
-  border-radius: 50%;
-  background: #172129;
-}
-.skill-card .conduit {
-  grid-column: 1/-1;
-}
-@media (max-width: 680px) {
-  .skill-card {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .skill-card .supports {
-    margin-top: 4px;
-  }
-}
 </style>
 
 <style scoped>
@@ -1782,7 +1688,17 @@ summary {
 .build-results > p {
   margin-top: 0;
 }
+.filter-toggle {
+  display: none;
+}
 @media (max-width: 780px) {
+  .filter-toggle {
+    display: block;
+    text-align: left;
+  }
+  .build-browser:not(.filters-open) #ladder-pick-filters {
+    display: none;
+  }
   .build-browser {
     grid-template-columns: 1fr;
   }
@@ -2032,7 +1948,7 @@ summary {
 }
 .skill-card {
   display: grid;
-  grid-template-columns: minmax(160px, 0.7fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
   align-items: center;
   gap: 4px 16px;
   padding: 8px 12px;
@@ -2042,15 +1958,18 @@ summary {
 }
 .skill-card .supports {
   margin: 0;
-  gap: 4px 8px;
+  gap: 5px 6px;
 }
-.skill-card .supports span {
-  background: transparent;
-  padding: 0;
+.skill-card .supports > span {
+  gap: 4px;
+  padding: 2px 6px 2px 3px;
+  background: #273944;
+  border: 1px solid #354952;
+  border-radius: 5px;
 }
 .skill-card .supports img {
-  width: 23px;
-  height: 23px;
+  width: 19px;
+  height: 19px;
   border: 1px solid #66563f;
   border-radius: 50%;
   background: #172129;

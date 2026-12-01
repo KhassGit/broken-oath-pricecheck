@@ -607,7 +607,7 @@ watch([article, category, group, query], () => {
 }
 .sim-tools > div {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(80px, 100%), 1fr));
   gap: 3px;
 }
 .wiki-shelf h3 {

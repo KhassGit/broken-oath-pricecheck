@@ -108,9 +108,18 @@ const labels = {
       >
     </div>
     <dl :class="{ gemStats: entry.category === 'gems' }" v-if="Object.keys(displayStats).length">
-      <div v-for="(value, key) in displayStats" :key="key">
+      <div
+        v-for="(value, key) in displayStats"
+        :key="key"
+        :class="{ collection: Array.isArray(value) }"
+      >
         <dt>{{ msg(labels[key] || key) }}</dt>
-        <dd>{{ Array.isArray(value) ? value.join(', ') : value }}</dd>
+        <dd v-if="Array.isArray(value)" class="stat-options">
+          <span v-for="option in value" :key="option">{{
+            String(option).replace(/([a-z])([A-Z])/g, '$1 $2')
+          }}</span>
+        </dd>
+        <dd v-else>{{ value }}</dd>
       </div>
     </dl>
     <section v-if="entry.home?.length">
@@ -254,25 +263,54 @@ const labels = {
 
 <style scoped>
 .entry dl.gemStats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 0 18px;
-  background: transparent;
-  margin: 14px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 1px;
+  overflow: hidden;
+  margin: 16px 0;
+  background: #354954;
+  border: 1px solid #354954;
+  border-radius: 6px;
 }
 .entry dl.gemStats > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 10px;
-  padding: 8px 0;
-  background: transparent;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: start;
+  flex: 1 1 132px;
+  min-width: 0;
+  gap: 4px;
+  padding: 8px 12px;
+  background: #20313c;
   border: 0;
-  border-bottom: 1px solid #344854;
   border-radius: 0;
 }
-.gemStats dd {
-  color: #a7dfcc;
-  text-align: right;
+.entry dl.gemStats dt {
+  font-size: 12px;
+  line-height: 1.35;
+  color: #acc1ca;
+}
+.entry dl.gemStats dd {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #cae7dd;
+}
+.entry dl.gemStats .collection {
+  flex-basis: 100%;
+  order: 1;
+  background: #1b2b35;
+}
+.entry .stat-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 4px;
+}
+.stat-options span {
+  font-size: 13px;
+  background: #223640;
+  padding: 2px 6px;
+  border-radius: 4px;
 }
 </style>
