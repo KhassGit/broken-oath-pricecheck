@@ -1,12 +1,24 @@
 .mod-actions > .finder {
-  flex: 1;
+  display: contents;
+}
+.mod-actions > .finder > :deep(input) {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.mod-actions > .finder > :deep(.kinds),
+.mod-actions > .finder > :deep(.options) {
+  grid-column: 1 / -1;
+}
+.mod-actions > .addgroup {
+  grid-area: 1 / 2;
 }
 .group-range {
   max-width: 20rem;
 }
 .mod-actions {
-  display: flex;
-  gap: 7px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 7px;
   align-items: flex-start;
 }
 .stat-builder {
