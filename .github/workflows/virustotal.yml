@@ -35,7 +35,7 @@ jobs:
           gh release download "$TAG" -p 'oath.tools-Setup.exe' -p 'oath.tools-Windows-x64.zip' -p SHA256SUMS.txt
           for file in "${assets[@]}"; do
             hash=$(sha256sum "$file" | cut -d' ' -f1)
-            grep -Fx "$hash  $file" SHA256SUMS.txt
+            tr -d '\r' < SHA256SUMS.txt | grep -Fx "$hash  $file"
             echo "- **$file** · Scan pending" >> results
           done
           if [[ -z "$VT_KEY" ]]; then
