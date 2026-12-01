@@ -402,7 +402,7 @@ onMounted(() => {
                   <summary>
                     <strong>{{ t(section.title) }}</strong>
                   </summary>
-                  <div class="base-scope">
+                  <div class="base-scope numeric-scope">
                     <label v-for="[key, name] in section.fields" :key="key"
                       ><span>{{ t(name) }}</span
                       ><span class="range-pair"

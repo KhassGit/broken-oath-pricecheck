@@ -545,3 +545,23 @@
 .search-workspace .filter-branches > .base-controls > summary:hover {
   background: #273943;
 }
+
+.search-workspace .filter-branches .base-scope,
+.search-workspace .filter-branches .levelrange {
+  margin: 3px 6px;
+}
+.search-workspace .filter-branches .base-scope > label,
+.search-workspace .filter-branches .socket-filter {
+  min-height: 24px;
+}
+.search-workspace .filter-branches .range-pair input,
+.search-workspace .filter-branches :deep(.choice-trigger) {
+  min-height: 24px;
+  padding-block: 2px;
+}
+.search-workspace .filter-branches .numeric-scope {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+}
+.search-workspace .filter-branches .numeric-scope > label {
+  grid-template-columns: minmax(0, 1fr) minmax(80px, 0.9fr);
+}
