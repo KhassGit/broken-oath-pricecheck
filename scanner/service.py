@@ -72,6 +72,12 @@ def listing_ranks(row):
     }
 
 
+def mod_kind(mid):
+    if mid.startswith("unique:"):
+        return "Unique"
+    return AFFIX_DEFS.get(mid.removeprefix("riven95_"), {}).get("Type") or ""
+
+
 def listing_card(row):
     listing_id, title, affixes = row[9]
     mods = []
@@ -80,6 +86,7 @@ def listing_card(row):
         mods.append(
             {
                 "text": mod_text(row[1], mid, [v, v2]),
+                "kind": mod_kind(mid),
                 "rank": f"T{number}" if number is not None else "",
             }
         )
@@ -235,7 +242,12 @@ def load_catalog():
         mods = []
         for mid, values in affixes.items():
             mods.append(mod_text(uid, mid, values))
-        samples[key] = {"level": level, "mods": mods, "price": price}
+        samples[key] = {
+            "level": level,
+            "mods": mods,
+            "kinds": [mod_kind(mid) for mid in affixes],
+            "price": price,
+        }
     tier_defs = {}
     for mid, affix in AFFIX_DEFS.items():
         ordinary = AFFIX_DEFS.get(mid.removeprefix("riven95_"), affix)

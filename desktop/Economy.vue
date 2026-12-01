@@ -1,4 +1,5 @@
 <script setup>
+import AffixBadge from './AffixBadge.vue';
 import WindowGlyph from './WindowGlyph.vue';
 import SectionNav from './SectionNav.vue';
 import Dashboard from './Dashboard.vue';
@@ -450,9 +451,12 @@ function fragments(line) {
 const tipLines = computed(
   () =>
     hover.value?.lot?.mods ||
-    (sample.value?.mods?.length ? sample.value.mods : catalogMods(hover.value.row)).map((text) => ({
-      text,
-    })),
+    (sample.value?.mods?.length ? sample.value.mods : catalogMods(hover.value.row)).map(
+      (text, i) => ({
+        text,
+        kind: sample.value?.mods?.length ? sample.value.kinds?.[i] : 'Unique',
+      }),
+    ),
 );
 const catalogMatches = computed(() =>
   hover.value &&
@@ -1022,7 +1026,8 @@ onMounted(() => {
       @blur="leave"
       @wheel.stop
       @keydown.esc="hover = null"
-      class="itemtip"
+      class="itemtip oath-item-tip"
+      :data-rarity="hover.row[2]?.toLowerCase()"
       ref="tipElement"
     >
       <img
@@ -1040,10 +1045,10 @@ onMounted(() => {
       >
       <button
         class="wearers"
-        v-if="baseArticles.has(detail[0])"
-        @click="openCurrencyRecipe(baseArticles.get(detail[0]))"
+        v-if="baseArticles.has(hover.row[0])"
+        @click="openCurrencyRecipe(baseArticles.get(hover.row[0]))"
       >
-        {{ baseArticles.get(detail[0]).title }} · Wiki ↗</button
+        {{ baseArticles.get(hover.row[0]).title }} · Wiki ↗</button
       ><MarketDropInfo :drop-info="dropInfo" />
       <div v-if="catalog.implicits?.[hover.row[0]]?.length" class="tipbase">
         <p v-for="line in catalog.implicits[hover.row[0]]">
@@ -1060,7 +1065,7 @@ onMounted(() => {
               ><mark v-if="hit">{{ part }}</mark
               ><template v-else>{{ part }}</template></template
             ></span
-          ><b v-if="mod.rank">{{ mod.rank }}</b>
+          ><AffixBadge :kind="mod.kind" /><b v-if="mod.rank">{{ mod.rank }}</b>
         </li>
       </ul>
       <div v-if="catalogMatches.length">

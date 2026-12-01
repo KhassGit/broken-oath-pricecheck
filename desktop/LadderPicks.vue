@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
+import EntryArt from './guides/EntryArt.vue';
 import LadderTooltip from './LadderTooltip.vue';
 import { locale } from './locale';
 import { pickCounts } from './pickRates.mjs';
@@ -15,11 +16,18 @@ function preview(e, kind, id, n) {
     usage: n + ' / ' + props.profiles.length + ' · ' + rate(n),
   });
 }
-const kinds = ['skill', 'support', 'unique', 'item'];
+const kinds = ['main', 'other', 'support', 'unique', 'item', 'key'];
 const titles = computed(() =>
   ru.value
-    ? ['Умения', 'Связанные саппорты', 'Уники', 'Экипировка']
-    : ['Skills', 'Linked supports', 'Uniques', 'Equipment'],
+    ? [
+        'Основные DPS-умения',
+        'Остальные умения',
+        'Связанные саппорты',
+        'Уники',
+        'Экипировка',
+        'Ключевые пассивы',
+      ]
+    : ['Main DPS skills', 'Other skills', 'Linked supports', 'Uniques', 'Equipment', 'Keystones'],
 );
 const included = computed(() => props.rules.filter((r) => !r.exclude));
 function excluded(kind, id) {
@@ -92,7 +100,11 @@ function toggle(kind, id, exclude) {
               @blur="tooltip.close()"
               :aria-pressed="rules.some((r) => r.kind === kind && r.id === id && !r.exclude)"
             >
-              <span>{{ labelFor(kind, id) }}</span><b>{{ rate(n) }}</b></button
+              <EntryArt
+                v-if="previewFor(kind, id)?.sprite != null || previewFor(kind, id)?.imageSrc"
+                :entry="previewFor(kind, id)"
+              /><span>{{ labelFor(kind, id) }}</span
+              ><b>{{ rate(n) }}</b></button
             ><button
               @click="toggle(kind, id, true)"
               :aria-pressed="excluded(kind, id)"
@@ -250,5 +262,12 @@ function toggle(kind, id, exclude) {
 }
 .pick button:first-child span {
   flex: 1;
+}
+.pick .entry-art {
+  width: 20px;
+  height: 20px;
+}
+.pick button:first-child span {
+  min-width: 0;
 }
 </style>

@@ -471,3 +471,33 @@ export default {
 </script>
 
 <style scoped src="./pricecheck/priceCheck.css"></style>
+
+<style>
+.oath-item-tip.oath-item-tip {
+  --tip-accent: #a6d7cd;
+  background: #14222c;
+  border: 1px solid var(--tip-accent);
+  color: #dae6ed;
+  border-radius: 6px;
+  box-shadow: 0 6px 22px #0008;
+  padding: 14px;
+}
+.oath-item-tip[data-rarity='unique'] {
+  --tip-accent: #e8a55f;
+}
+.oath-item-tip[data-rarity='rare'] {
+  --tip-accent: #dbc17e;
+}
+.oath-item-tip[data-rarity='magic'] {
+  --tip-accent: #adb4ef;
+}
+.oath-item-tip.oath-item-tip :is(h3, strong) {
+  color: var(--tip-accent);
+  font: inherit;
+  font-weight: 700;
+}
+.oath-item-tip .lot-affix > span:first-child,
+.oath-item-tip .readable-mods li > span:first-child {
+  flex: 1;
+}
+</style>
