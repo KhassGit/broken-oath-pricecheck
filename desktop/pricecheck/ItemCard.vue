@@ -1,9 +1,13 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { itemIcon } from '../marketArt';
-import { t } from '../locale';
+import { locale, t } from '../locale';
 const props = defineProps({ item: Object, currentBase: String, saveLabel: String, saved: Boolean });
 defineEmits(['toggleFavorite', 'startTrade', 'togglePicker']);
+function openMarketItem() {
+  const { base, uid, rarity } = props.item;
+  window.oath.marketItem([base, uid || '', rarity || '']);
+}
 const artUrl = computed(() => itemIcon(props.item?.base, props.item?.uid));
 const failedArt = ref('');
 watch(
@@ -15,38 +19,51 @@ watch(
 </script>
 <template>
   <div class="itembar" :class="item?.rarity?.toLowerCase()">
-    <div v-if="item" class="portrait">
-      <img
-        :title="item.title"
-        v-if="artUrl && failedArt !== artUrl"
-        :src="artUrl"
-        :alt="item.title"
-        referrerpolicy="no-referrer"
-        @error="failedArt = artUrl"
-      /><img title="oath.tools" v-else src="/tray.png" alt="" />
-    </div>
-    <div class="identity filter-name">
-      <h1>
-        {{ item?.source === 'trade' ? t('Поиск предметов') : item?.title || t('Проверка цены') }}
-      </h1>
-      <span>{{
-        item
-          ? [
-              t(item.rarity),
-              currentBase,
-              item.family && !currentBase.includes(item.family) ? item.family : '',
-              item.ilvl ? 'ilvl ' + item.ilvl : '',
-              item.uid
-                ? (item.primal ?? item.uid.endsWith('_primal'))
-                  ? 'Primal'
-                  : t('Обычный уник')
-                : '',
-            ]
-              .filter(Boolean)
-              .join(' · ')
-          : t('Наведи на предмет в Broken Oath и нажми Ctrl+D')
-      }}</span>
-    </div>
+    <component
+      :is="item?.base ? 'button' : 'div'"
+      class="market-identity"
+      :title="
+        item?.base
+          ? locale === 'ru'
+            ? 'Открыть предмет на рынке'
+            : 'Open item on Market'
+          : undefined
+      "
+      @click="item?.base && openMarketItem()"
+    >
+      <div v-if="item" class="portrait">
+        <img
+          :title="item.title"
+          v-if="artUrl && failedArt !== artUrl"
+          :src="artUrl"
+          :alt="item.title"
+          referrerpolicy="no-referrer"
+          @error="failedArt = artUrl"
+        /><img title="oath.tools" v-else src="/tray.png" alt="" />
+      </div>
+      <div class="identity filter-name">
+        <h1>
+          {{ item?.source === 'trade' ? t('Поиск предметов') : item?.title || t('Проверка цены') }}
+        </h1>
+        <span>{{
+          item
+            ? [
+                t(item.rarity),
+                currentBase,
+                item.family && !currentBase.includes(item.family) ? item.family : '',
+                item.ilvl ? 'ilvl ' + item.ilvl : '',
+                item.uid
+                  ? (item.primal ?? item.uid.endsWith('_primal'))
+                    ? 'Primal'
+                    : t('Обычный уник')
+                  : '',
+              ]
+                .filter(Boolean)
+                .join(' · ')
+            : t('Наведи на предмет в Broken Oath и нажми Ctrl+D')
+        }}</span>
+      </div>
+    </component>
     <button
       v-if="item"
       class="pickerBtn lot-star"

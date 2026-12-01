@@ -18,3 +18,21 @@
   color: #d7b66e;
   padding: 3px 6px;
 }
+
+.itembar .market-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  text-align: left;
+  background: transparent;
+  color: inherit;
+  border: 0;
+}
+.itembar button.market-identity:hover h1,
+.itembar button.market-identity:focus-visible h1 {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

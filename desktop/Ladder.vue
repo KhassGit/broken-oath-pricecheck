@@ -813,7 +813,7 @@ defineExpose({ stepBack });
                   class="wiki-link"
                   @click="emit('wiki', wiki('support', id))"
                 >
-                  {{ label(id) }} ↗</button
+                  {{ label(id) }}</button
                 ><template v-else>{{ label(id) }}</template></span
               >
             </div>
@@ -1132,6 +1132,45 @@ summary {
 .gear-ranked .slot-price {
   margin-left: auto;
 }
+.skill-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.skill-card {
+  display: grid;
+  grid-template-columns: minmax(160px, 0.7fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 4px 16px;
+  padding: 8px 12px;
+}
+.skill-card .main-label {
+  grid-column: 1/-1;
+}
+.skill-card .supports {
+  margin: 0;
+  gap: 4px 8px;
+}
+.skill-card .supports span {
+  background: transparent;
+  padding: 0;
+}
+.skill-card .supports img {
+  width: 23px;
+  height: 23px;
+  border: 1px solid #66563f;
+  border-radius: 50%;
+  background: #172129;
+}
+.skill-card .conduit {
+  grid-column: 1/-1;
+}
+@media (max-width: 680px) {
+  .skill-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .skill-card .supports {
+    margin-top: 4px;
+  }
+}
 </style>
 
 <style scoped>
@@ -1250,6 +1289,45 @@ summary {
 }
 .gear-ranked .slot-price {
   margin-left: auto;
+}
+.skill-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.skill-card {
+  display: grid;
+  grid-template-columns: minmax(160px, 0.7fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 4px 16px;
+  padding: 8px 12px;
+}
+.skill-card .main-label {
+  grid-column: 1/-1;
+}
+.skill-card .supports {
+  margin: 0;
+  gap: 4px 8px;
+}
+.skill-card .supports span {
+  background: transparent;
+  padding: 0;
+}
+.skill-card .supports img {
+  width: 23px;
+  height: 23px;
+  border: 1px solid #66563f;
+  border-radius: 50%;
+  background: #172129;
+}
+.skill-card .conduit {
+  grid-column: 1/-1;
+}
+@media (max-width: 680px) {
+  .skill-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .skill-card .supports {
+    margin-top: 4px;
+  }
 }
 </style>
 
@@ -1374,6 +1452,45 @@ summary {
 }
 .gear-ranked .slot-price {
   margin-left: auto;
+}
+.skill-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.skill-card {
+  display: grid;
+  grid-template-columns: minmax(160px, 0.7fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 4px 16px;
+  padding: 8px 12px;
+}
+.skill-card .main-label {
+  grid-column: 1/-1;
+}
+.skill-card .supports {
+  margin: 0;
+  gap: 4px 8px;
+}
+.skill-card .supports span {
+  background: transparent;
+  padding: 0;
+}
+.skill-card .supports img {
+  width: 23px;
+  height: 23px;
+  border: 1px solid #66563f;
+  border-radius: 50%;
+  background: #172129;
+}
+.skill-card .conduit {
+  grid-column: 1/-1;
+}
+@media (max-width: 680px) {
+  .skill-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .skill-card .supports {
+    margin-top: 4px;
+  }
 }
 </style>
 
@@ -1502,6 +1619,45 @@ summary {
 }
 .gear-ranked .slot-price {
   margin-left: auto;
+}
+.skill-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.skill-card {
+  display: grid;
+  grid-template-columns: minmax(160px, 0.7fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 4px 16px;
+  padding: 8px 12px;
+}
+.skill-card .main-label {
+  grid-column: 1/-1;
+}
+.skill-card .supports {
+  margin: 0;
+  gap: 4px 8px;
+}
+.skill-card .supports span {
+  background: transparent;
+  padding: 0;
+}
+.skill-card .supports img {
+  width: 23px;
+  height: 23px;
+  border: 1px solid #66563f;
+  border-radius: 50%;
+  background: #172129;
+}
+.skill-card .conduit {
+  grid-column: 1/-1;
+}
+@media (max-width: 680px) {
+  .skill-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .skill-card .supports {
+    margin-top: 4px;
+  }
 }
 </style>
 
@@ -1870,5 +2026,44 @@ summary {
 }
 .gear-ranked .slot-price {
   margin-left: auto;
+}
+.skill-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.skill-card {
+  display: grid;
+  grid-template-columns: minmax(160px, 0.7fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 4px 16px;
+  padding: 8px 12px;
+}
+.skill-card .main-label {
+  grid-column: 1/-1;
+}
+.skill-card .supports {
+  margin: 0;
+  gap: 4px 8px;
+}
+.skill-card .supports span {
+  background: transparent;
+  padding: 0;
+}
+.skill-card .supports img {
+  width: 23px;
+  height: 23px;
+  border: 1px solid #66563f;
+  border-radius: 50%;
+  background: #172129;
+}
+.skill-card .conduit {
+  grid-column: 1/-1;
+}
+@media (max-width: 680px) {
+  .skill-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .skill-card .supports {
+    margin-top: 4px;
+  }
 }
 </style>

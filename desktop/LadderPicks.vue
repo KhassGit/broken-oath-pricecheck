@@ -65,8 +65,10 @@ function toggle(kind, id, exclude) {
 <template>
   <section class="pick-panel">
     <header>
-      <h2>{{ ru ? 'Сочетания в билдах' : 'Build combinations' }}</h2>
-      <span>{{ profiles.length }} {{ ru ? 'профилей с экипировкой' : 'indexed builds' }}</span
+      <h2>{{ ru ? 'Фильтры билдов' : 'Build filters' }}</h2>
+      <span class="build-count"
+        >{{ profiles.length.toLocaleString(ru ? 'ru' : 'en') }}
+        {{ ru ? '· билдов' : 'builds' }}</span
       ><input
         type="search"
         v-model="search"
@@ -76,7 +78,13 @@ function toggle(kind, id, exclude) {
     </header>
     <div v-if="included.length" class="picks">
       <div class="pick-actions" v-for="r in included" :key="r.kind + r.id">
-        <button @click="toggle(r.kind, r.id, false)">{{ labelFor(r.kind, r.id) }} ×</button>
+        <button
+          class="remove-pick"
+          :aria-label="(ru ? 'Снять фильтр ' : 'Remove filter ') + labelFor(r.kind, r.id)"
+          @click="toggle(r.kind, r.id, false)"
+        >
+          <span>{{ labelFor(r.kind, r.id) }}</span><b aria-hidden="true">×</b>
+        </button>
         <button
           v-if="previewFor(r.kind, r.id)?.category"
           @click="emit('wiki', previewFor(r.kind, r.id).wiki || previewFor(r.kind, r.id))"
@@ -281,5 +289,62 @@ function toggle(kind, id, exclude) {
 }
 .pick button:first-child span {
   min-width: 0;
+}
+.pick-panel header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: baseline;
+}
+.pick-panel header h2 {
+  font-size: 15px;
+  line-height: 1.2;
+}
+.pick-panel header .build-count {
+  font-size: 11px;
+  color: #a6bbc5;
+  font-variant-numeric: tabular-nums;
+}
+.pick-panel header input {
+  grid-column: 1/-1;
+  margin: 0;
+  height: 32px;
+}
+.pick-panel header input:focus-visible {
+  outline: 1px solid #85cdb8;
+  outline-offset: 0;
+  border-color: transparent;
+}
+.pick-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.pick-actions button {
+  padding: 4px 7px;
+  border-radius: 4px;
+  font-size: 12px;
+  background: transparent;
+  color: #a6c4ce;
+}
+.pick-actions .remove-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  background: #213d3b;
+  color: #b9e8d7;
+  border: 1px solid #385b55;
+}
+.remove-pick span {
+  overflow-wrap: anywhere;
+}
+.remove-pick b {
+  font-weight: 400;
+}
+.pick-actions button:hover {
+  background: #324655;
 }
 </style>

@@ -527,7 +527,8 @@ onMounted(() => {
   window.oath.listen((d) => {
     if (d.kind === 'update') updateState.value = d;
     if (d.kind === 'section') {
-      if (d.section === 'home') {
+      if (d.section === 'market' && d.item) openWikiUnique(d.item, null);
+      else if (d.section === 'home') {
         hover.value = null;
         tab.value = 'home';
       } else if (['ladder', 'guides', 'hud'].includes(d.section)) navigate(d.section);
