@@ -1,0 +1,19 @@
+Frostgrave Maul
+Ashen Siege Maul
+Rarity: Unique  ·  Two-Handed Mace
+Physical Damage: 380-702
+Attacks per Second: 1.10
+Critical Strike Chance: 6.0%
+DPS 595
+Physical Damage from: base 196-362 · +94% increased
+--------
+24% increased Area of Effect
+Ashen: 50% more base damage or defence, 15% lower attribute needs. No Forge crafts (the Cube still works), Quality up to 10%
+--------
+50% of Physical Slam Skills' Damage Converted to Cold damage
+Chilled or Frozen enemies you kill shatter for 12% of their maximum Life as Cold damage within 3.5 metres
+34% increased Cold Damage  · adds
+Kills on Frozen enemies grant a Fury charge (at most 2 a second)
+94% increased Physical Damage  · adds
+--------
+Where it falls, winter is buried standing up.
