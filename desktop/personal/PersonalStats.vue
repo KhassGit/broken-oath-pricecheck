@@ -267,6 +267,79 @@ const fmt = (n) => n.toLocaleString(locale.value);
       </table>
       <p v-if="!Object.keys(totals).length">{{ data.status }}</p>
       <template v-if="setupHud">
+        <div class="hud-card">
+          <h2>{{ tr('HUD appearance', 'Внешний вид HUD') }}</h2>
+          <label
+            ><input
+              type="checkbox"
+              :checked="settings.enabled"
+              @change="change('enabled', $event.target.checked)"
+            />
+            {{ tr('Show HUD in game', 'Показывать HUD в игре') }}</label
+          >
+          <fieldset class="hud-mode">
+            <legend>{{ tr('HUD layout', 'Вид HUD') }}</legend>
+            <div class="mode-options">
+              <label v-for="graphs in [true, false]" :key="String(graphs)">
+                <input
+                  type="radio"
+                  name="hud-layout"
+                  :checked="(settings.showGraphs !== false) === graphs"
+                  @change="change('showGraphs', graphs)"
+                />
+                <span
+                  ><strong>{{
+                    graphs ? tr('With charts', 'С графиками') : tr('Numbers only', 'Только цифры')
+                  }}</strong>
+                  <small>{{
+                    graphs
+                      ? tr(
+                          'Currency cards with income history',
+                          'Карточки валют с графиками дохода',
+                        )
+                      : tr(
+                          'Compact strip with totals and hourly rates',
+                          'Компактная полоска с суммой и доходом в час',
+                        )
+                  }}</small></span
+                >
+              </label>
+            </div>
+          </fieldset>
+          <label v-if="settings.showGraphs !== false"
+            ><input
+              type="checkbox"
+              :checked="settings.showQuote !== false"
+              @change="change('showQuote', $event.target.checked)"
+            />{{
+              tr(
+                'Show Rivenstone purchase price on HUD',
+                'Показывать цену покупки Rivenstone в HUD',
+              )
+            }}</label
+          >
+          <div class="layout">
+            <label
+              >{{ tr('Scale', 'Масштаб') }} {{ Math.round(settings.scale * 100) }}%
+              <input
+                type="range"
+                min=".7"
+                max="2"
+                step=".1"
+                :value="settings.scale"
+                @change="change('scale', +$event.target.value)" /></label
+            ><label
+              >{{ tr('Opacity', 'Непрозрачность') }} {{ Math.round(settings.opacity * 100) }}%
+              <input
+                type="range"
+                min=".3"
+                max="1"
+                step=".05"
+                :value="settings.opacity"
+                @change="change('opacity', +$event.target.value)"
+            /></label>
+          </div>
+        </div>
         <fieldset class="hud-card currency-picker">
           <legend>{{ tr('HUD currencies', 'Валюты HUD') }}</legend>
           <div class="currency-columns">
@@ -341,35 +414,7 @@ const fmt = (n) => n.toLocaleString(locale.value);
           </button>
         </fieldset>
         <div class="hud-card">
-          <h2>{{ tr('Display', 'Отображение') }}</h2>
-          <label
-            ><input
-              type="checkbox"
-              :checked="settings.enabled"
-              @change="change('enabled', $event.target.checked)"
-            />
-            {{ tr('Show session gains over the game', 'Показывать доход поверх игры') }}</label
-          >
-          <label>
-            <input
-              type="checkbox"
-              :checked="settings.showGraphs !== false"
-              @change="change('showGraphs', $event.target.checked)"
-            />
-            {{ tr('Show currency income charts', 'Показывать графики дохода валют') }}
-          </label>
-          <label
-            ><input
-              type="checkbox"
-              :checked="settings.showQuote !== false"
-              @change="change('showQuote', $event.target.checked)"
-            />{{
-              tr(
-                'Show Rivenstone purchase price on HUD',
-                'Показывать цену покупки Rivenstone в HUD',
-              )
-            }}</label
-          >
+          <h2>{{ tr('Rivenstone alerts', 'Уведомления о Rivenstone') }}</h2>
           <label
             ><input
               type="checkbox"
@@ -382,7 +427,7 @@ const fmt = (n) => n.toLocaleString(locale.value);
               )
             }}</label
           >
-          <div class="layout">
+          <div v-if="settings.offerAlerts !== false" class="layout">
             <label
               >{{ tr('Rivenstone alert volume', 'Громкость уведомления Rivenstone') }} ·
               {{ Math.round((settings.offerVolume ?? 0.5) * 100) }}%
@@ -395,27 +440,6 @@ const fmt = (n) => n.toLocaleString(locale.value);
                 @change="change('offerVolume', +$event.target.value)"
             /></label>
             <button @click="windowPreview()">{{ tr('Preview sound', 'Прослушать') }}</button>
-          </div>
-          <div class="layout">
-            <label
-              >{{ tr('Scale', 'Масштаб') }} {{ Math.round(settings.scale * 100) }}%
-              <input
-                type="range"
-                min=".7"
-                max="2"
-                step=".1"
-                :value="settings.scale"
-                @change="change('scale', +$event.target.value)" /></label
-            ><label
-              >{{ tr('Opacity', 'Непрозрачность') }} {{ Math.round(settings.opacity * 100) }}%
-              <input
-                type="range"
-                min=".3"
-                max="1"
-                step=".05"
-                :value="settings.opacity"
-                @change="change('opacity', +$event.target.value)"
-            /></label>
           </div>
         </div>
         <div class="hud-card">
@@ -496,6 +520,37 @@ fieldset {
   margin: 0;
   font-size: 1.08rem;
   color: #e4edf0;
+}
+.hud-mode {
+  border: 0;
+  padding: 0;
+  margin: 10px 0;
+  min-width: 0;
+}
+.hud-mode legend {
+  margin-bottom: 6px;
+}
+.mode-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 6px;
+}
+.mode-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid #405461;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.mode-options label:has(:checked) {
+  background: #233d39;
+  border-color: #81bda7;
+}
+.mode-options small {
+  display: block;
+  color: #b6c8cf;
 }
 .hud-card > label {
   display: flex;
