@@ -78,46 +78,6 @@
     "related": ["catacomb-destinations", "catacomb-rates"]
   },
   {
-    "id": "shrine-of-the-vow",
-    "category": "activities",
-    "group": "ruptures",
-    "title": "Shrine of the Vow|Святилище обета|誓约神龛|서약의 성소",
-    "recipe": "Shrine of the Vow",
-    "keys": "shrine vow items experience xp обет алтарь святилище опыт",
-    "imageSrc": "./wiki-events/shrine-of-the-vow.webp",
-    "headings": ["Activate the shrine|Как активировать|激活神龛|성소 활성화"],
-    "paragraphs": [
-      "Click the shrine. The tooltip in this encounter shows +40% items and +50% experience.|Нажми на святилище. В этом Разломе подсказка показывает +40% к количеству предметов и +50% к опыту.|点击神龛。图中的提示显示物品数量 +40%，经验 +50%。|성소를 클릭하세요. 화면에 표시된 보너스는 아이템 수량 +40%, 경험치 +50%입니다."
-    ],
-    "photos": [
-      {
-        "src": "./wiki-events/shrine-vow.png",
-        "caption": "Bonuses shown before activation|Бонусы видны до активации|激活前显示的加成|활성화 전 표시되는 보너스"
-      }
-    ],
-    "related": []
-  },
-  {
-    "id": "shrine-of-frenzy",
-    "category": "activities",
-    "group": "ruptures",
-    "title": "Shrine of Frenzy|Святилище неистовства|狂乱神龛|광란의 성소",
-    "recipe": "Shrine of Frenzy",
-    "keys": "shrine frenzy attack cast speed святилище урон неистовство",
-    "imageSrc": "./wiki-events/shrine-of-frenzy.webp",
-    "headings": ["Activate the shrine|Как активировать|激活神龛|성소 활성화"],
-    "paragraphs": [
-      "Click the shrine for 20% increased damage and 15% increased attack and cast speed.|Нажми на святилище, чтобы получить +20% к урону и +15% к скорости атаки и сотворения чар.|点击神龛获得伤害提高20%，攻击与施法速度提高15%。|성소를 클릭하면 피해가 20%, 공격 및 시전 속도가 15% 증가합니다."
-    ],
-    "photos": [
-      {
-        "src": "./wiki-events/shrine-frenzy.png",
-        "caption": "Bonuses shown before activation|Бонусы видны до активации|激活前显示的加成|활성화 전 표시되는 보너스"
-      }
-    ],
-    "related": ["shrine-of-the-vow"]
-  },
-  {
     "id": "observed-gold-chest",
     "category": "activities",
     "group": "ruptures",
@@ -134,6 +94,165 @@
         "src": "./wiki-events/gold-chest.png",
         "caption": "The chest after opening|Сундук после открытия|打开后的宝箱|개봉한 상자"
       }
+    ],
+    "related": []
+  },
+  {
+    "id": "shrines",
+    "category": "activities",
+    "group": "ruptures",
+    "title": "Shrines|Святилища",
+    "recipe": "Shrines",
+    "keys": "шрайны алтари святилища shrine of Might Echoes Swiftness Insight Avarice Frenzy the Vow",
+    "imageSrc": "./wiki-events/shrine-of-the-vow.webp",
+    "headings": ["Wandering Shrines|Странствующие святилища"],
+    "paragraphs": [
+      "The Sigil of the Wandering Shrines adds three shrines and triples shrine blessing duration. Monsters within 10 metres of an unused shrine are Hasted.|Sigil of the Wandering Shrines добавляет три святилища и утраивает длительность благословений. Монстры в 10 метрах от неиспользованного святилища получают Hasted."
+    ],
+    "photos": [
+      {
+        "src": "./wiki-events/shrine-vow.png",
+        "caption": "Bonuses shown before activation|Бонусы видны до активации|激活前显示的加成|활성화 전 표시되는 보너스"
+      },
+      {
+        "src": "./wiki-events/shrine-frenzy.png",
+        "caption": "Bonuses shown before activation|Бонусы видны до активации|激活前显示的加成|활성화 전 표시되는 보너스"
+      }
+    ],
+    "headers": ["Shrine|Святилище", "Effect on click|Эффект при нажатии", "Duration|Длительность"],
+    "rows": [
+      ["Might", "40% increased damage|+40% урона", "30 s|30 с"],
+      [
+        "Echoes",
+        "25% increased attack and cast speed|+25% к скорости атак и сотворения чар",
+        "30 s|30 с"
+      ],
+      ["Swiftness", "30% increased movement speed|+30% к скорости передвижения", "30 s|30 с"],
+      ["Insight", "50% increased experience|+50% опыта", "40 s|40 с"],
+      [
+        "Avarice",
+        "100% increased gold and 25% increased items found|+100% золота и +25% предметов",
+        "40 s|40 с"
+      ],
+      [
+        "Frenzy",
+        "20% increased damage and 15% increased attack and cast speed|+20% урона и +15% к скорости атак и сотворения чар",
+        "—"
+      ],
+      [
+        "the Vow",
+        "40% increased items and 50% increased experience. The extended tooltip also lists 30% more damage taken.|+40% предметов и +50% опыта. В полной подсказке также указан повышенный на 30% входящий урон.",
+        "45 s|45 с"
+      ]
+    ],
+    "related": ["rupture-sigils"]
+  },
+  {
+    "id": "ancient-obelisk",
+    "category": "activities",
+    "group": "ruptures",
+    "title": "Ancient Obelisk|Древний обелиск",
+    "recipe": "Ancient Obelisk",
+    "keys": "Ancient Obelisk Древний обелиск",
+    "imageSrc": "./mechanics/world.webp",
+    "photos": [],
+    "headings": ["In the Rupture|На карте", "Sigil omen|Модификатор сигила"],
+    "paragraphs": [
+      "Wake the obelisk, defeat its waves, then fight the unique monster.|Разбуди обелиск, отбей волны и победи уникального монстра.",
+      "the Obelisk increases the jackpot chance for this encounter.|the Obelisk повышает шанс особой награды в этой встрече."
+    ],
+    "related": ["rupture-sigils"]
+  },
+  {
+    "id": "broken-seals",
+    "category": "activities",
+    "group": "ruptures",
+    "title": "Broken Seals|Сломанные печати",
+    "recipe": "Broken Seals",
+    "keys": "Broken Seals Сломанные печати",
+    "imageSrc": "./mechanics/world.webp",
+    "photos": [],
+    "headings": ["In the Rupture|На карте", "Sigil omen|Модификатор сигила"],
+    "paragraphs": [
+      "Click to break the seals. Defeat the waves and the final unique monster.|Сломай печати нажатием, отбей волны и победи уникального монстра.",
+      "the Seals increases the jackpot chance for this encounter.|the Seals повышает шанс особой награды в этой встрече."
+    ],
+    "related": ["rupture-sigils"]
+  },
+  {
+    "id": "oath-courier",
+    "category": "activities",
+    "group": "ruptures",
+    "title": "Oath-Courier|Курьер клятвы",
+    "recipe": "Oath-Courier",
+    "keys": "Oath-Courier Курьер клятвы",
+    "imageSrc": "./mechanics/world.webp",
+    "photos": [],
+    "headings": ["In the Rupture|На карте", "Sigil omen|Модификатор сигила"],
+    "paragraphs": [
+      "Ambush the courier. Defeat its army, then the unique monster.|Устрой засаду на курьера. Сначала появляется его армия, затем уникальный монстр.",
+      "the Courier increases the jackpot chance for this encounter.|the Courier повышает шанс особой награды в этой встрече."
+    ],
+    "related": ["rupture-sigils"]
+  },
+  {
+    "id": "cursed-hoard",
+    "category": "activities",
+    "group": "ruptures",
+    "title": "Cursed Hoard|Проклятый клад",
+    "recipe": "Cursed Hoard",
+    "keys": "Cursed Hoard Проклятый клад",
+    "imageSrc": "./mechanics/world.webp",
+    "photos": [],
+    "headings": ["In the Rupture|На карте", "Sigil omen|Модификатор сигила"],
+    "paragraphs": [
+      "Open the hoard and kill enemies quickly to fill it. A unique monster follows.|Открой клад и быстро убивай врагов, чтобы заполнить его. Затем появится уникальный монстр.",
+      "the Cursed Hoard increases the jackpot chance for this encounter.|the Cursed Hoard повышает шанс особой награды в этой встрече."
+    ],
+    "related": ["rupture-sigils"]
+  },
+  {
+    "id": "dark-wager",
+    "category": "activities",
+    "group": "ruptures",
+    "title": "Dark Wager|Тёмное пари",
+    "recipe": "Dark Wager",
+    "keys": "Dark Wager Тёмное пари",
+    "imageSrc": "./mechanics/world.webp",
+    "photos": [],
+    "headings": ["In the Rupture|На карте"],
+    "paragraphs": [
+      "Click to set the stakes. The lit area shrinks towards the shrine.|Нажми, чтобы выбрать ставку. Освещённая область сужается вокруг алтаря."
+    ],
+    "related": []
+  },
+  {
+    "id": "oathbreakers-bounty",
+    "category": "activities",
+    "group": "ruptures",
+    "title": "Oathbreaker's Bounty|Награда клятвопреступника",
+    "recipe": "Oathbreaker's Bounty",
+    "keys": "Oathbreaker's Bounty Награда клятвопреступника",
+    "imageSrc": "./mechanics/world.webp",
+    "photos": [],
+    "headings": ["In the Rupture|На карте"],
+    "paragraphs": [
+      "Read the bounty. A harder hunter offers a richer prize.|Прочти контракт. Чем опаснее охотник, тем выше награда."
+    ],
+    "related": []
+  },
+  {
+    "id": "hobb-the-ember-pedlar",
+    "category": "activities",
+    "group": "ruptures",
+    "title": "Hobb the Ember Pedlar|Торговец Хобб",
+    "recipe": "Hobb the Ember Pedlar",
+    "keys": "Hobb the Ember Pedlar Торговец Хобб",
+    "imageSrc": "./mechanics/world.webp",
+    "photos": [],
+    "headings": ["In the Rupture|На карте"],
+    "paragraphs": [
+      "Speak to Hobb to trade before the departure timer above him runs out.|Поговори с Хоббом, пока не закончился таймер над ним."
     ],
     "related": []
   }
