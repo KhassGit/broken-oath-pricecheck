@@ -412,6 +412,25 @@ def item(
         if name in rolls or any(mid.startswith("riven95_") for mid in ids):
             groups[name].update(ids)
 
+    if (
+        source == "clipboard"
+        and any(
+            re.search(r"maximum Energy Shield\s*\(this item only\)", line, re.I)
+            for line in lines
+        )
+        and not any(
+            re.search(r"maximum Energy Shield\s*(?:\(crafted\))?$", line, re.I)
+            for line in lines
+        )
+    ):
+        label = "+X to maximum Energy Shield"
+        for pool in (catalog, groups):
+            pool[label] = {
+                mid
+                for mid in pool[label]
+                if re.fullmatch(r"(?:riven95_)?es_local(?:_small)?", mid)
+            }
+
     def side(ids):
         sides = {AFFIX_DEFS.get(mid, {}).get("Type") for mid in ids}
         return sides.pop() if len(sides) == 1 else None
@@ -465,6 +484,22 @@ def capture():
     p.user.GetCursorPos(ctypes.byref(point))
     if not p.foreground_game():
         emit("scanning", x=point.x, y=point.y)
+        emit("unreadable", message="Наведи курсор на предмет в Broken Oath.")
+        return
+    from clipboard_item import fresh_text, parse_item
+
+    copied = parse_item(
+        fresh_text(p.user, p.capture_binding),
+        p.BASE,
+        p.UNIQUE,
+        BASE_IMPLICITS,
+        BASE_FILTERS,
+    )
+    if copied:
+        emit("scanning", x=point.x, y=point.y)
+        item(*copied)
+        return
+    if not p.foreground_game():
         emit("unreadable", message="Наведи курсор на предмет в Broken Oath.")
         return
     ctypes.windll.dwmapi.DwmFlush()

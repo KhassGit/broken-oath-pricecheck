@@ -123,7 +123,7 @@ function receive(data) {
   }
   if (
     data.kind === 'unreadable' ||
-    (data.kind === 'item' && data.source === 'ocr' && !data.background)
+    (data.kind === 'item' && ['ocr', 'clipboard'].includes(data.source) && !data.background)
   ) {
     reportScan.value = {
       title: data.title,

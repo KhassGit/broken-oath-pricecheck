@@ -181,15 +181,20 @@ export function usePriceSearch() {
     statGroups.value = [];
     gamePreview.value = false;
     enabledImplicits.value = [];
-    slotFilter.value =
-      data.source === 'ocr' ? data.slot || catalog.value.baseFilters?.[data.base]?.[0] || '' : '';
+    slotFilter.value = ['ocr', 'clipboard'].includes(data.source)
+      ? data.slot || catalog.value.baseFilters?.[data.base]?.[0] || ''
+      : '';
     defenceFilter.value = '';
     searchBase.value = data.base;
     levelMin.value = '';
     levelMax.value = '';
     exactUnique.value = Boolean(data.uid);
     searchRarity.value = data.uid ? '' : data.rarity || '';
-    if (!data.uid && data.source === 'ocr' && ['Magic', 'Rare'].includes(data.rarity))
+    if (
+      !data.uid &&
+      ['ocr', 'clipboard'].includes(data.source) &&
+      ['Magic', 'Rare'].includes(data.rarity)
+    )
       searchRarity.value = 'Non-unique';
     currency.value = '';
     lookup.value = '';

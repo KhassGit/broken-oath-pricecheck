@@ -8,8 +8,8 @@ Check what sellers are asking for a drop without leaving **Broken Oath**. Track 
 
 ## Quick start
 
-1. Install oath.tools and launch Broken Oath. Use English game tooltips and the English Windows OCR language pack.
-2. Hover an item and press **Ctrl+D**. Select a modifier to narrow the listings. Modifier labels identify Core Touched and Gnome Made implicits, unique item mods, and confirmed Riven tiers. Vow and Crafted labels follow the tooltip. Prefix and suffix labels use different colours. [Modifier labels](docs/modifier-origins.png)
+1. Install oath.tools and launch Broken Oath. Use English item descriptions. Install the English Windows OCR language pack for the screenshot fallback.
+2. Hover an item and press **Ctrl+D**. The scanner requests a fresh item copy from Broken Oath and falls back to local OCR for unsupported exports. Select a modifier to narrow the listings. Modifier labels identify Core Touched and Gnome Made implicits, unique item mods, and confirmed Riven tiers. Vow and Crafted labels follow the tooltip. Prefix and suffix labels use different colours. [Modifier labels](docs/modifier-origins.png)
 3. Press **Ctrl+Shift+H** for the farm HUD. Click the tray icon for the dashboard.
 
 **Other shortcuts:** **Ctrl+Shift+F** starts a fresh search, **Ctrl+Shift+D** reopens price check, and **Esc** hides it. In **Settings → Shortcuts**, you can also bind Home, Wiki and HUD settings. Use a function key on its own or a key combination.
@@ -82,7 +82,7 @@ The Ladder opens with class icons and their share of the snapshot. Select a clas
 <details>
 <summary>How tooltip recognition works</summary>
 
-Price check hides its window before capture and retries an unreadable tooltip at up to 2× magnification. Visible tier badges take priority over roll estimates. OCR also tolerates extra spaces inside modifier words on gear, idols and Dwarven runes. Check flagged rows before searching. [Idol tooltip example](docs/idol-word-recognition.png)
+Ctrl+D asks the foreground game to copy the hovered item. This replaces the clipboard with the game’s item text. Only a fresh game-owned copy is read. Socket bonuses and crafting metadata are excluded from affix search. If the export is unavailable or ambiguous, price check hides its window before capture and retries an unreadable tooltip at up to 2× magnification. Visible tier badges take priority over roll estimates. OCR also tolerates extra spaces inside modifier words on gear, idols and Dwarven runes. Check flagged rows before searching. [Idol tooltip example](docs/idol-word-recognition.png)
 
 [Zoomed rune](docs/zoom-retry.png) · [Wrapped idol modifier](docs/idol-skeleton-check.png) · [Unique identification](docs/stormglass-check.png)
 

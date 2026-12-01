@@ -92,6 +92,8 @@ In Codex, ask the skill installer for the named skill. The repository's pull-req
 
 ### Where to make a change
 
+The clipboard fast path lives in `scanner/clipboard_item.py`. Run `python scripts/check_clipboard_items.py` with the game catalog installed. The fixture is a real English export. Catalog-wide cases generate headers to check identity resolution. For live QA, hover an item and press Ctrl+D, then try changing focus, locked clipboard access, an unsupported export, and a previous item still in the clipboard. OCR should handle an unrecognised export.
+
 Start in `desktop/pricecheck/scanEvents.js` for scanner messages, `scanResult.mjs` for roll conversion, `usePriceSearch.js` for active search state, `desktop/pricecheck/useItemScope.js` for base filters, `useOfferPrices.js` for prices, `useSavedSearches.js` for favorites and `boardQuery.mjs` for the in-game search string. The saved-search panel owns its markup and styles. App.vue connects those workflows to the desktop window.
 
 For crafting guides, edit the category records in `desktop/guides/`. The catalog handles search and navigation data. GuideArticle renders a recipe. Add coverage for search changes in `desktop/tests/`. Keep component, state and pure calculation boundaries explicit when extending a feature. See [the repository rules](AGENTS.md) for review expectations.

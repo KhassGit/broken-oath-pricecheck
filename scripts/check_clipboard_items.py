@@ -1,0 +1,59 @@
+"""Exercise the actual item catalog with generated exports and one captured game export."""
+
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scanner"))
+import pricecheck as p
+from catalog import BASE_IMPLICITS, BASE_FILTERS
+from clipboard_item import parse_item
+
+
+def parse(text):
+    return parse_item(text, p.BASE, p.UNIQUE, BASE_IMPLICITS, BASE_FILTERS)
+
+
+class ClipboardItems(unittest.TestCase):
+    def test_all_catalog_bases(self):
+        self.assertGreater(len(p.BASE), 600)
+        for key, name in p.BASE.items():
+            with self.subTest(key=key):
+                slot = BASE_FILTERS.get(key, [""])[0]
+                self.assertEqual(
+                    parse(f"Test\n{name} · Rare {slot}\n--------\n+5 to Strength")[0],
+                    key,
+                )
+
+    def test_unique_catalog(self):
+        for uid, (name, base, *_) in p.UNIQUE.items():
+            with self.subTest(uid=uid):
+                if base not in p.BASE:
+                    continue
+                text = f"{name}\n{p.BASE[base]} · Unique"
+                result = parse(text)
+                matches = [k for k, v in p.UNIQUE.items() if v[:2] == [name, base]]
+                if len(matches) > 1:
+                    self.assertIsNone(result)
+                else:
+                    self.assertEqual(result[:2], (base, uid))
+
+    def test_doom_shroud(self):
+        result = parse(
+            (Path(__file__).parent / "fixtures" / "doom-shroud.txt").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertEqual(result[:4], ("chain_chest_7", "", "Rare", "Doom Shroud"))
+        self.assertEqual(len(result[4]), 6)
+        self.assertEqual(result[5], ["+8% to all Elemental Resistances"])
+        self.assertIn("+96 to maximum Energy Shield (this item only)", result[4])
+        self.assertIsNone(result[7])
+
+    def test_invalid_export(self):
+        for text in ("", "copied chat", "Title\nUnknown · Rare Chest", "x" * 32769):
+            self.assertIsNone(parse(text))
+
+
+if __name__ == "__main__":
+    unittest.main()

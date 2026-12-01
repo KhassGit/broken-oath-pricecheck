@@ -907,7 +907,9 @@ def detected_rolls(lines, available, tiers=None, origins=None):
                         if vow:
                             origins[name] = "Vow " + vow[1]
                         elif re.search(
-                            r"\bCrafted\s*(?:[·•|:-]\s*)?(?:T[0-9])?\s*$", raw, re.I
+                            r"\bCrafted\s*(?:[·•|:-]\s*)?(?:T[0-9])?\s*\)?\s*$",
+                            raw,
+                            re.I,
                         ):
                             origins[name] = "Crafted"
                 for raw in lines[start : end + 1]:
