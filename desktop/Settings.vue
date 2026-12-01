@@ -13,7 +13,6 @@ const windowControl = (action) => window.oath.control(action);
 const windowGit = () => window.oath.control('github');
 const reportBug = () => window.oath.control('issues');
 const usage = ref(false);
-
 async function changeUsage(event) {
   usage.value = await window.oath.usageSetting(event.target.checked);
 }
@@ -109,21 +108,9 @@ function record(e, action) {
         </select></label
       >
       <label
-        :title="
-          t(
-            'Для улучшения приложения отправляются открытия разделов, счётчики проверок, фарм, ник и класс персонажа.',
-          )
-        "
-        ><input
-          type="checkbox"
-          :aria-description="
-            t(
-              'Для улучшения приложения отправляются открытия разделов, счётчики проверок, фарм, ник и класс персонажа.',
-            )
-          "
-          :checked="usage"
-          @change="changeUsage"
-        />{{ t('Статистика использования') }}</label
+        ><input type="checkbox" :checked="usage" @change="changeUsage" />{{
+          t('Статистика использования')
+        }}</label
       >
       <b>{{ t('Горячие клавиши') }}</b>
       <div v-for="(name, id) in labels" :key="id" class="binding">

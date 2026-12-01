@@ -188,7 +188,7 @@ onMounted(() => {
         <WindowGlyph close />
       </button>
     </header>
-    <UpdateBanner v-if="updateState.action === 'install'" :version="updateState.version" />
+    <UpdateBanner />
     <SavedSearchPanel
       v-if="favoritesOpen"
       :count="favorites.length"

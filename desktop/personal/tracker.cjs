@@ -38,37 +38,50 @@ async function startTracker(area, preview = false, market = () => null, register
     return write;
   }
   const { income } = await import('./income.mjs');
-  registerFarm(async () => {
-    const current = state.sessions[state.current];
-    if (!current?.farm) return null;
-    const log = await fs.stat(path.join(dir, 'BrokenOath.log'));
-    const at = Math.trunc(log.mtimeMs);
-    if (Date.now() - at > 86400000) return null;
-    const farm = snapshot().sessions.find((s) => s.id === state.current)?.farm;
-    if (!farm?.complete || !farm.duration) return null;
-    const priced = income([farm], market()?.exchange || {});
-    const silverHour = ((farm.coins.gloomsilver?.gain || 0) * 3600000) / farm.duration;
-    const gold = farm.coins.gold?.gain || 0;
-    const riven = farm.coins.rivenstone?.gain || 0;
-    return {
-      currencies: Object.fromEntries(
-        [...new Set([...(state.settings.coins || []), ...Object.keys(farm.coins)])]
-          .filter((id) => /^[a-z][a-z0-9_]{0,39}$/.test(id))
-          .slice(0, 64)
-          .map((id) => [id, farm.coins[id]?.gain || 0]),
-      ),
-      duration: farm.duration,
-      gold,
-      goldHour: (gold * 3600000) / farm.duration,
-      riven,
-      rivenHour: (riven * 3600000) / farm.duration,
-      silverHour,
-      hero: current.hero,
-      rate: priced.perHour,
-      partial: priced.missing.length > 0,
-      at,
-    };
-  });
+  registerFarm(
+    async () => {
+      const current = state.sessions[state.current];
+      if (!current?.farm) return null;
+      const log = await fs.stat(path.join(dir, 'BrokenOath.log'));
+      const at = Math.trunc(log.mtimeMs);
+      if (Date.now() - at > 86400000) return null;
+      const farm = snapshot().sessions.find((s) => s.id === state.current)?.farm;
+      if (!farm?.complete || !farm.duration) return null;
+      const priced = income([farm], market()?.exchange || {});
+      const silverHour = ((farm.coins.gloomsilver?.gain || 0) * 3600000) / farm.duration;
+      const gold = farm.coins.gold?.gain || 0;
+      const riven = farm.coins.rivenstone?.gain || 0;
+      return {
+        currencies: Object.fromEntries(
+          [...new Set([...(state.settings.coins || []), ...Object.keys(farm.coins)])]
+            .filter((id) => /^[a-z][a-z0-9_]{0,39}$/.test(id))
+            .slice(0, 64)
+            .map((id) => [id, farm.coins[id]?.gain || 0]),
+        ),
+        duration: farm.duration,
+        gold,
+        goldHour: (gold * 3600000) / farm.duration,
+        riven,
+        rivenHour: (riven * 3600000) / farm.duration,
+        silverHour,
+        rate: priced.perHour,
+        partial: priced.missing.length > 0,
+        at,
+      };
+    },
+    async () => {
+      const session = state.sessions[state.current];
+      if (!session?.hero) return;
+      const hero = { ...session.hero };
+      if (session.stashFile) {
+        const folder = path.join(dir, '../SaveGames', path.dirname(session.stashFile));
+        hero.build = await require('./characterBuild.cjs')
+          .characterBuild(folder, hero)
+          .catch(() => undefined);
+      }
+      return hero;
+    },
+  );
   function snapshot() {
     return {
       sessions: Object.entries(state.sessions)

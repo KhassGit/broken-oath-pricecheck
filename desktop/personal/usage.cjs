@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
-function startUsage(app, ipcMain, testMode, readFarm) {
+function startUsage(app, ipcMain, testMode, readFarm, readHero) {
   const file = path.join(app.getPath('userData'), 'usage.json');
   let state = { enabled: true };
   try {
@@ -26,13 +26,6 @@ function startUsage(app, ipcMain, testMode, readFarm) {
       save();
     }
     return state.enabled === true;
-  });
-  ipcMain.handle('usage-hero', (_, value) => {
-    if (typeof value === 'boolean') {
-      state.shareHero = value && state.enabled;
-      save();
-    }
-    return state.shareHero === true;
   });
   const url = require('./usage-endpoint.json').url;
   if (testMode || !app.isPackaged || !url || !url.startsWith('https://')) return () => {};
@@ -68,7 +61,7 @@ function startUsage(app, ipcMain, testMode, readFarm) {
         save();
       }
       const farm = await Promise.resolve(readFarm()).catch(() => null);
-      if (farm && !state.shareHero) delete farm.hero;
+      const hero = state.shareHero === false ? null : await readHero();
       const response = await fetch(url, {
         method: 'POST',
         redirect: 'error',
@@ -78,6 +71,7 @@ function startUsage(app, ipcMain, testMode, readFarm) {
           version: app.getVersion(),
           scans: buckets(),
           views: state.views || {},
+          hero,
           farm,
         }),
         signal: controller.signal,

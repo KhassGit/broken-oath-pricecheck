@@ -81,7 +81,12 @@ const gearBonuses = computed(() => {
         label = labels[stat][Number(ru)];
       } else continue;
       const unit = stat === 'Resist' || mode === 'Inc' ? '%' : '';
-      sums.set(label, { label, unit, value: (sums.get(label)?.value ?? 0) + affix.value });
+      sums.set(label, {
+        label,
+        unit,
+        kind: stat === 'Resist' ? tags[0] : stat,
+        value: (sums.get(label)?.value ?? 0) + affix.value,
+      });
     }
   }
   return [...sums.values()].sort((a, b) => a.label.localeCompare(b.label, locale.value));
@@ -89,6 +94,17 @@ const gearBonuses = computed(() => {
 const equipped = (slot) => indexedGear.value.filter((x) => x.item.slot === slot);
 const occupiedSlots = computed(() => bodySlots.filter((slot) => equipped(slot).length));
 const sparse = computed(() => occupiedSlots.value.length < 6);
+const beltPotions = computed(() => {
+  const b = build.value || {};
+  const belt = Array.isArray(b.potions)
+    ? b.potions
+    : (b.items || []).filter((it) => /potion|flask/i.test(it.slot));
+  return belt.map((p) =>
+    pretty(
+      typeof p === 'string' ? p : p?.unique && p.unique !== 'None' ? p.unique : p?.base || p?.id,
+    ),
+  );
+});
 const skillDamage = computed(() =>
   Object.entries(build.value?.skill_damage || {})
     .filter(([, v]) => Number.isFinite(v) && v > 0)
@@ -145,6 +161,7 @@ async function open(h) {
   try {
     const result = await loadBuild(h);
     if (hero.value?.hero !== h.hero) return;
+    profileUpdated.value = result.updated_at;
     measured.value = result.measured;
     build.value = result.build;
     price();
@@ -197,6 +214,7 @@ const cls = ref(''),
   order = ref('rank');
 
 const measured = ref(null);
+const profileUpdated = ref(null);
 const heroes = computed(() => index.value?.heroes || []);
 const label = (id) => art.names[id] || pretty(id);
 const wornName = (id) =>
@@ -222,6 +240,7 @@ const columns = computed(() => [
   ['main_skill', t('Основной навык')],
   ['guardian_dps_median', 'Guardian DPS'],
   ['sim_dps', 'Sim DPS'],
+  ['ehp', 'EHP ≈'],
   ['gear_value', t('Стоимость снаряжения') + ' · ' + coinName('rivenstone')],
 ]);
 function sortBy(field, toggle = true) {
@@ -283,8 +302,16 @@ const pickLabel = (kind, id) => (['item', 'unique'].includes(kind) ? wornName(id
 const gearTip = ref(null);
 function gearPreview(e, item, i) {
   const mods = (item.affixes || []).map((a, j) => {
-    const type = props.catalog.modTypes?.[a.id];
+    const type = props.catalog.modTypes?.[a.id.toLowerCase()];
     const tag = [
+      a.vow ||
+      (a.vow == null &&
+        item.rarity?.toLowerCase() === 'unique' &&
+        ['Prefix', 'Suffix'].includes(type) &&
+        !a.crafted &&
+        !a.oath)
+        ? 'Vow'
+        : '',
       a.oath ? 'Oath' : '',
       a.crafted ? 'Crafted' : '',
       a.id.startsWith('unique:') ? 'Unique' : type,
@@ -586,6 +613,7 @@ defineExpose({ stepBack });
                     label(h.sim_skill)
                   }}</small>
                 </td>
+                <td>{{ h.ehp == null ? '—' : amount(h.ehp) }}</td>
                 <td class="gear-estimate">
                   <template v-if="gearValues[h.hero]?.count"
                     >≈ {{ fmt(gearValues[h.hero].value)
@@ -782,22 +810,77 @@ defineExpose({ stepBack });
               <dd>
                 {{ hero.guardian_dps_median == null ? '—' : shortDps(hero.guardian_dps_median) }}
               </dd>
-              <dt>Sim DPS</dt>
-              <dd>{{ hero.sim_dps == null ? '—' : shortDps(hero.sim_dps) }}</dd>
+              <dt>{{ locale === 'ru' ? 'DPS по боссу · симуляция' : 'Boss DPS · simulated' }}</dt>
+              <dd>
+                {{ hero.sim_dps == null ? '—' : shortDps(hero.sim_dps)
+                }}<small v-if="hero.sim_dps != null && hero.sim_skill">
+                  · {{ label(hero.sim_skill) }}</small
+                >
+              </dd>
             </dl>
+            <dl v-if="hero.ehp != null" class="profile-numbers">
+              <dt>EHP ≈</dt>
+              <dd>{{ fmt(hero.ehp) }}</dd>
+            </dl>
+            <details v-for="(rows, group) in hero.sim_stats" :key="group" class="sim-group">
+              <summary>
+                {{ group }}<small v-if="group !== 'Defence'"> · {{ label(hero.sim_skill) }}</small>
+              </summary>
+              <dl class="profile-numbers">
+                <template v-for="(value, stat) in rows" :key="stat"
+                  ><dt>{{ stat }}</dt>
+                  <dd>{{ fmt(value) }}</dd></template
+                >
+              </dl>
+            </details>
+            <details class="sim-group">
+              <summary>{{ locale === 'ru' ? 'Фласки' : 'Potions' }}</summary>
+              <dl v-if="beltPotions.length" class="profile-numbers">
+                <template v-for="(p, i) in beltPotions" :key="i"
+                  ><dt>{{ i + 1 }}</dt>
+                  <dd>{{ p }}</dd></template
+                >
+              </dl>
+              <small v-else>{{
+                locale === 'ru'
+                  ? 'В профиле нет данных о фласках.'
+                  : 'No potion data in this profile.'
+              }}</small>
+            </details>
             <section v-if="gearBonuses.length">
-              <h3>{{ locale === 'ru' ? 'Бонусы явных аффиксов' : 'Explicit affix bonuses' }}</h3>
+              <h3>
+                {{
+                  locale === 'ru'
+                    ? 'Бонусы экипировки · явные аффиксы'
+                    : 'Gear bonuses · explicit affixes'
+                }}
+              </h3>
+              <small v-if="profileUpdated"
+                >{{ locale === 'ru' ? 'Профиль обновлён' : 'Profile updated' }} ·
+                {{
+                  new Date(profileUpdated).toLocaleString(locale, {
+                    dateStyle: 'short',
+                    timeStyle: 'short',
+                  })
+                }}</small
+              >
               <dl class="profile-numbers">
                 <template v-for="bonus in gearBonuses" :key="bonus.label"
                   ><dt>{{ bonus.label }}</dt>
-                  <dd>
+                  <dd :data-stat="bonus.kind">
                     {{ bonus.value > 0 ? '+' : '' }}{{ fmt(bonus.value) }}{{ bonus.unit }}
                   </dd></template
                 >
               </dl>
             </section>
             <section v-if="skillDamage.length" class="damage">
-              <h3>{{ locale === 'ru' ? 'Урон по умениям' : 'Damage by skill' }}</h3>
+              <h3>
+                {{
+                  locale === 'ru'
+                    ? 'Урон по умениям · данные профиля'
+                    : 'Damage by skill · profile snapshot'
+                }}
+              </h3>
               <div v-for="[id, value] in skillDamage" :key="id" class="skill-row">
                 <i :style="icon('gem', id)" aria-hidden="true"></i><span>{{ readable(id) }}</span>
                 <meter
@@ -912,6 +995,18 @@ defineExpose({ stepBack });
   </article>
 </template>
 <style scoped>
+.sim-group {
+  border-top: 1px solid #344957;
+  padding: 8px 0;
+}
+.sim-group summary {
+  cursor: pointer;
+  color: #e8c996;
+}
+.sim-group summary small {
+  color: #b6c8cf;
+}
+
 .wiki-link {
   background: transparent;
   border: 0;
@@ -1197,6 +1292,18 @@ summary {
 </style>
 
 <style scoped>
+.sim-group {
+  border-top: 1px solid #344957;
+  padding: 8px 0;
+}
+.sim-group summary {
+  cursor: pointer;
+  color: #e8c996;
+}
+.sim-group summary small {
+  color: #b6c8cf;
+}
+
 .ladder .lad-meta {
   margin: 12px 0;
   border: 1px solid #354955;
@@ -1316,6 +1423,18 @@ summary {
 </style>
 
 <style scoped>
+.sim-group {
+  border-top: 1px solid #344957;
+  padding: 8px 0;
+}
+.sim-group summary {
+  cursor: pointer;
+  color: #e8c996;
+}
+.sim-group summary small {
+  color: #b6c8cf;
+}
+
 .valuations {
   display: flex;
   flex: 1 1 270px;
@@ -1440,6 +1559,18 @@ summary {
 </style>
 
 <style scoped>
+.sim-group {
+  border-top: 1px solid #344957;
+  padding: 8px 0;
+}
+.sim-group summary {
+  cursor: pointer;
+  color: #e8c996;
+}
+.sim-group summary small {
+  color: #b6c8cf;
+}
+
 .sim-cell {
   color: #a9dbc6;
   font-variant-numeric: tabular-nums;
@@ -1568,8 +1699,21 @@ summary {
 </style>
 
 <style scoped>
+.sim-group {
+  border-top: 1px solid #344957;
+  padding: 8px 0;
+}
+.sim-group summary {
+  cursor: pointer;
+  color: #e8c996;
+}
+.sim-group summary small {
+  color: #b6c8cf;
+}
+
 .loadout {
   display: grid;
+  align-items: start;
   grid-template-columns: minmax(0, 2fr) minmax(190px, 1fr);
   gap: 12px;
   margin: 12px 0 20px;
@@ -1603,7 +1747,7 @@ summary {
   color: #ebce9e;
 }
 .paperdoll {
-  --cell-unit: clamp(28px, 3.7vw, 46px);
+  --cell-unit: clamp(28px, 5.2cqw, 88px);
   align-items: center;
   gap: 8px 4px;
   padding: 12px 4px;
@@ -1641,6 +1785,30 @@ summary {
   margin: 0;
   color: #a6e2cb;
   text-align: right;
+}
+.profile-numbers dd[data-stat='Armour'] {
+  color: #dfc59e;
+}
+.profile-numbers dd:is([data-stat='Str'], [data-stat='Life'], [data-stat='LifeRegen']) {
+  color: #f4a8a0;
+}
+.profile-numbers dd:is([data-stat='Dex'], [data-stat='Poison']) {
+  color: #addb93;
+}
+.profile-numbers dd:is([data-stat='Int'], [data-stat='Mana']) {
+  color: #a7bfff;
+}
+.profile-numbers dd:is([data-stat='Cold'], [data-stat='EnergyShield']) {
+  color: #9edff3;
+}
+.profile-numbers dd[data-stat='Fire'] {
+  color: #ffb27b;
+}
+.profile-numbers dd[data-stat='Lightning'] {
+  color: #ecd377;
+}
+.profile-numbers dd[data-stat='Elemental'] {
+  color: #d5b9ee;
 }
 .accessories button {
   display: flex;

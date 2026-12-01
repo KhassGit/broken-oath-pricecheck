@@ -1,12 +1,21 @@
 <script setup>
 import { t } from './locale';
-defineProps({ version: String });
+import { ref, onMounted, onUnmounted } from 'vue';
+defineProps({ passive: Boolean });
+const version = ref('');
+let unsubscribe;
+onMounted(() => {
+  unsubscribe = window.oath.onReadyUpdate((value) => {
+    version.value = value;
+  });
+});
+onUnmounted(() => unsubscribe?.());
 const restart = () => window.oath.control('install');
 </script>
 <template>
-  <div class="update-banner">
+  <div v-if="version" class="update-banner">
     <strong role="status">{{ t('Обновление готово') }} · v{{ version }}</strong>
-    <button type="button" @click="restart">{{ t('Перезапустить сейчас') }}</button>
+    <button v-if="!passive" type="button" @click="restart">{{ t('Перезапустить сейчас') }}</button>
   </div>
 </template>
 <style scoped>
