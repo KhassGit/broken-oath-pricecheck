@@ -1,6 +1,7 @@
 """Exercise the actual item catalog with generated exports and captured game exports."""
 
 from pathlib import Path
+import re
 import sys
 import unittest
 
@@ -94,6 +95,28 @@ class ClipboardItems(unittest.TestCase):
                 self.assertEqual(
                     parse(f"Test\n{name}\nRarity: Rare · {slot or 'Gear'}")[0], key
                 )
+
+    def test_unique_mod_values(self):
+        import json
+        from catalog import display_number, item_dir, render_mod, search_template
+
+        records = json.loads((item_dir() / "uniques.json").read_bytes())["uniques"]
+        for record in records:
+            uid = record["Id"].lower()
+            for data, mod in zip(record["Mods"], p.UNIQUE[uid][2], strict=True):
+                axes = re.findall(r"\b[XY]\b", mod)
+                if not axes:
+                    continue
+                for edge in ("Min", "Max"):
+                    with self.subTest(uid=uid, mod=mod, edge=edge):
+                        x, y = data.get(edge, 0), data.get(edge + "2", 0)
+                        name = search_template(mod)
+                        text = render_mod(mod, x, y)
+                        rolls = p.detected_rolls([text], [name], ocr=False)
+                        self.assertEqual(
+                            rolls.get(name),
+                            [display_number(x if axis == "X" else y) for axis in axes],
+                        )
 
     def test_invalid_export(self):
         for text in ("", "copied chat", "Title\nUnknown · Rare Chest", "x" * 32769):

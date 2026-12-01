@@ -579,7 +579,7 @@ else {
         searchWindow(false);
       } else if (awaitingScan && !data.background && ['item', 'unreadable'].includes(data.kind)) {
         awaitingScan = false;
-        recordScan(data.kind === 'item');
+        recordScan(data.kind === 'item', data);
       }
       if (data.kind === 'item') latestItem = data;
       if (data.kind === 'unreadable') latestItem = null;
