@@ -66,7 +66,7 @@ In **Wiki → Map activities**, look up The Wound, Warding Circle or Dwarven Dus
 <details>
 <summary>How tooltip recognition works</summary>
 
-Price check hides its window before capture and retries an unreadable tooltip at up to 2× magnification. Visible tier badges take priority over roll estimates. Check flagged rows before searching.
+Price check hides its window before capture and retries an unreadable tooltip at up to 2× magnification. Visible tier badges take priority over roll estimates. OCR also tolerates extra spaces inside modifier words on gear, idols and Dwarven runes. Check flagged rows before searching. [Idol tooltip example](docs/idol-word-recognition.png)
 
 [Zoomed rune](docs/zoom-retry.png) · [Wrapped idol modifier](docs/idol-skeleton-check.png) · [Unique identification](docs/stormglass-check.png)
 
