@@ -1,7 +1,7 @@
 import { computed } from 'vue';
 import { currencyList } from '../marketArt';
 import { inSilver } from '../exchange';
-export function useOfferPrices(hits, currency, catalog) {
+export function useOfferPrices(hits, currency, catalog, buyout) {
   const coins = computed(() => currencyList(hits.value.flatMap((r) => Object.keys(r[4]))));
   const priceGroup = (r) => Object.keys(r[4]).sort().join('+');
   function silver(r) {
@@ -10,6 +10,20 @@ export function useOfferPrices(hits, currency, catalog) {
   const display = computed(() =>
     hits.value
       .filter((r) => !currency.value || r[4][currency.value] != null)
+      .filter((r) => {
+        const { min, max } = buyout.value;
+        if (min === '' && max === '') return true;
+        const amount = currency.value
+          ? Object.keys(r[4]).length === 1
+            ? r[4][currency.value] / r[7]
+            : NaN
+          : silver(r);
+        return (
+          Number.isFinite(amount) &&
+          (min === '' || amount >= Number(min)) &&
+          (max === '' || amount <= Number(max))
+        );
+      })
       .slice()
       .sort(
         (a, b) =>

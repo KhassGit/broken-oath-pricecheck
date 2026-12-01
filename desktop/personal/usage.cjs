@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
-function startUsage(app, ipcMain, testMode, readFarm, readHero, readHud) {
+function startUsage(app, ipcMain, testMode, readFarm, readHero, readHud, readUpdate) {
   const file = path.join(app.getPath('userData'), 'usage.json');
   let state = { enabled: true };
   try {
@@ -115,6 +115,7 @@ function startUsage(app, ipcMain, testMode, readFarm, readHero, readHud) {
           hero,
           farm,
           hud: readHud?.(),
+          update: readUpdate?.(),
         }),
         signal: controller.signal,
       });

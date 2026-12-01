@@ -1,4 +1,5 @@
 <script setup>
+import { coinName } from './marketArt';
 import { baseStatSections } from './pricecheck/baseStats.mjs';
 import ScanReport from './pricecheck/ScanReport.vue';
 import WindowGlyph from './WindowGlyph.vue';
@@ -59,6 +60,7 @@ const {
   selectSockets,
   toggleSockets,
   ranges,
+  buyout,
   levelMin,
   levelMax,
   searchRarity,
@@ -235,6 +237,8 @@ onMounted(() => {
         {{ t('Предложения') }} <b>{{ display.length }}</b> ↓</button
       ><button
         v-if="
+          buyout.min !== '' ||
+          buyout.max !== '' ||
           Object.values(ranges).some((r) => r.min || r.max) ||
           slotFilter ||
           defenceFilter ||
@@ -318,6 +322,36 @@ onMounted(() => {
                 <strong>{{ t('Фильтры') }}</strong>
               </summary>
               <div class="filter-branches">
+                <details class="base-controls">
+                  <summary>
+                    <strong>{{ t('Торговля') }}</strong>
+                  </summary>
+                  <div class="base-scope">
+                    <label
+                      ><span>{{ t('Цена за единицу') }}</span
+                      ><SearchChoice
+                        v-model="currency"
+                        :options="[
+                          { value: '', label: t('Эквивалент Gloomsilver') },
+                          ...coins.map((id) => ({ value: id, label: coinName(id) })),
+                        ]"
+                    /></label>
+                    <label
+                      ><span>{{ t('Диапазон цены') }}</span
+                      ><span class="range-pair"
+                        ><input
+                          v-for="end in ['min', 'max']"
+                          :key="end"
+                          type="number"
+                          step="any"
+                          min="0"
+                          :value="buyout[end]"
+                          @input="buyout[end] = $event.target.value"
+                          :aria-label="t('Цена за единицу') + ' ' + t(end === 'min' ? 'От' : 'До')"
+                          :placeholder="t(end === 'min' ? 'От' : 'До')" /></span
+                    ></label>
+                  </div>
+                </details>
                 <details class="base-controls" :open="wideSearch">
                   <summary>
                     <strong>{{ t('База поиска') }}</strong><span>{{ currentBase }}</span>

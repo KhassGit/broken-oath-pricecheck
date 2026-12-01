@@ -1,5 +1,4 @@
 <script setup>
-import AffixBadge from '../AffixBadge.vue';
 import { computed, ref, shallowRef, onBeforeUnmount } from 'vue';
 import { itemIcon, coinIcon, coinName } from '../marketArt';
 import SearchChoice from '../SearchChoice.vue';
@@ -26,13 +25,29 @@ function focusResults() {
 function clearTip() {
   holdTip();
   lotTip.value = null;
+  window.oath.lotPreview(null);
 }
 function receiveCard(data) {
-  if (lotTip.value?.id === data.id)
-    lotTip.value = data.card ? { ...lotTip.value, card: data.card } : null;
+  if (lotTip.value?.id !== data.id) return;
+  if (!data.card) {
+    clearTip();
+    return;
+  }
+  const { row, y } = lotTip.value;
+  window.oath.lotPreview({
+    card: data.card,
+    base: row[0],
+    uid: row[1],
+    rarity: row[2],
+    baseName: props.catalog.bases[row[0]],
+    uniqueName: props.catalog.uniques[row[1]]?.[0],
+    primal: primalIds.value.has(row[1]),
+    implicits: props.catalog.implicits?.[row[0]] || [],
+    y,
+  });
 }
 defineExpose({ focusResults, clearTip, receiveCard });
-onBeforeUnmount(holdTip);
+onBeforeUnmount(clearTip);
 const fmt = (n) => Number(n.toFixed(2)).toLocaleString(locale.value);
 const lotTip = shallowRef(null);
 let tipTimer;
@@ -41,7 +56,7 @@ function holdTip() {
 }
 function leaveTip() {
   holdTip();
-  tipTimer = setTimeout(() => (lotTip.value = null), 240);
+  tipTimer = setTimeout(clearTip, 120);
 }
 function inspectLot(row, event) {
   holdTip();
@@ -51,14 +66,8 @@ function inspectLot(row, event) {
     return;
   }
   const rect = event.currentTarget.getBoundingClientRect();
-  const above = rect.top > innerHeight - rect.bottom;
-  const style = {
-    left: Math.max(12, rect.left) + 'px',
-    right: Math.max(12, innerWidth - rect.right) + 'px',
-    maxHeight: Math.max(60, (above ? rect.top : innerHeight - rect.bottom) - 12) + 'px',
-    ...(above ? { bottom: innerHeight - rect.top + 2 + 'px' } : { top: rect.bottom + 2 + 'px' }),
-  };
-  lotTip.value = { id, row, style };
+  if (lotTip.value?.id !== id) window.oath.lotPreview(null);
+  lotTip.value = { id, row, y: rect.top };
   window.oath.listingCard(id);
 }
 </script>
@@ -133,7 +142,7 @@ function inspectLot(row, event) {
           @mouseleave="leaveTip"
           @focus="inspectLot(r, $event)"
           @blur="leaveTip"
-          @keydown.esc.stop="lotTip = null"
+          @keydown.esc.stop="clearTip"
         >
           <td>
             <template v-for="([c, n], j) in Object.entries(r[4])" :key="c"
@@ -159,47 +168,7 @@ function inspectLot(row, event) {
         </tr>
       </tbody>
     </table>
-    <Teleport to="body"
-      ><aside
-        v-if="lotTip?.card"
-        class="listing-card oath-item-tip"
-        :data-rarity="lotTip.row[2]?.toLowerCase()"
-        role="tooltip"
-        tabindex="0"
-        :style="lotTip.style"
-        @mouseenter="holdTip"
-        @mouseleave="leaveTip"
-        @focus="holdTip"
-        @blur="leaveTip"
-        @keydown.esc.stop="lotTip = null"
-      >
-        <header>
-          <img :src="itemIcon(lotTip.row[0], lotTip.row[1]) || './tray.png'" alt="" />
-          <div>
-            <strong>{{
-              lotTip.card.title ||
-              catalog.uniques[lotTip.row[1]]?.[0] ||
-              catalog.bases[lotTip.row[0]] ||
-              lotTip.row[0]
-            }}</strong><small
-              >{{ t(lotTip.row[2]) }} · {{ catalog.bases[lotTip.row[0]] || lotTip.row[0] }} · ilvl
-              {{ lotTip.card.level
-              }}<span v-if="primalIds.has(lotTip.row[1])" class="primal-label">Primal</span></small
-            >
-          </div>
-        </header>
-        <div v-for="line in catalog.implicits?.[lotTip.row[0]]" class="lot-implicit">
-          <AffixBadge kind="Implicit" /> {{ line }}
-        </div>
-        <div v-for="(mod, n) in lotTip.card.mods" :key="n" class="lot-affix">
-          <span>{{ mod.text }}</span><span
-            ><AffixBadge v-for="origin in mod.origins" :key="origin" :kind="origin" /><AffixBadge
-              :kind="mod.kind" /></span
-          ><b>{{ mod.rank }}</b>
-        </div>
-        <footer>{{ t('Продавец') }} · {{ lotTip.card.seller }}</footer>
-      </aside></Teleport
-    >
+
     <p v-if="loading" class="empty">
       {{ t('Загрузка…') }}
     </p>

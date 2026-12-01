@@ -105,6 +105,7 @@ def listing_card(row):
         )
     return dict(
         id=listing_id,
+        sockets=row[10] if len(row) > 10 else None,
         title=title,
         mods=mods,
         prices=row[4],

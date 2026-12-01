@@ -16,6 +16,11 @@ watch(
 );
 const messages = {};
 for (const line of `
+В лоте нет модификаторов|No modifiers in this listing|此挂单没有词缀|이 매물에는 속성이 없습니다
+Торговля|Trade filters|交易筛选|거래 필터
+Цена за единицу|Unit buyout price|单价|개당 가격
+Эквивалент Gloomsilver|Gloomsilver equivalent|折算银币|글룸실버 환산
+Диапазон цены|Price range|价格区间|가격 범위
 Фильтры|Filters|筛选|필터
 Телеметрия для поддержки и улучшения функционала|Telemetry to maintain and improve features|用于维护和改进功能的遥测|기능 유지 및 개선을 위한 통계
 Показывать мой игровой ник и класс в статистике разработчика|Show my character name and class in developer statistics|在开发者统计中显示我的角色名和职业|개발자 통계에 내 캐릭터 이름과 직업 표시
