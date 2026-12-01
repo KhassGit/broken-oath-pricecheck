@@ -560,8 +560,16 @@
   padding-block: 2px;
 }
 .search-workspace .filter-branches .numeric-scope {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
 }
 .search-workspace .filter-branches .numeric-scope > label {
   grid-template-columns: minmax(0, 1fr) minmax(80px, 0.9fr);
+}
+
+.search-workspace .range-pair input {
+  border: 1px solid #354653;
+  background: #19242e;
+  color: inherit;
+  padding-inline: 5px;
+  font: inherit;
 }
