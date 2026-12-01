@@ -168,6 +168,7 @@ async function startTracker(area, preview = false, market = () => null, register
         .map(([id, s]) => ({
           id,
           date: s.date || new Date(s.start).toISOString().slice(0, 10),
+          visits: s.visits,
           hudFarm: s.hudFarm && {
             ...s.hudFarm,
             end: s.hudFarm.open != null ? s.end : s.hudFarm.end,
@@ -381,6 +382,7 @@ async function startTracker(area, preview = false, market = () => null, register
         : 0.5,
       showGraphs: value.showGraphs !== false,
       showQuote: value.showQuote !== false,
+      showRiftSummary: value.showRiftSummary === true,
       showMarketIncome: value.showMarketIncome === true,
       offerAlerts: value.offerAlerts !== false,
       scale: Math.max(0.7, Math.min(2, Number(value.scale) || 1)),

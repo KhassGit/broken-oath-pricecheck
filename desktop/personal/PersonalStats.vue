@@ -130,6 +130,23 @@ const selected = computed(() =>
       ? sessions.value.map((s) => s.farm).filter(Boolean)
       : sessions.value,
 );
+const visits = computed(() => {
+  const all = data.value?.sessions || [];
+  const reset = Math.max(0, ...all.map((s) => s.hudFarm?.start || 0));
+  return all
+    .flatMap((s) => s.visits || [])
+    .filter((r) => r.at - r.seconds * 1000 >= reset)
+    .sort((a, b) => b.at - a.at);
+});
+const meanSeconds = computed(() =>
+  visits.value.length
+    ? visits.value.reduce((sum, r) => sum + r.seconds, 0) / visits.value.length
+    : 0,
+);
+function duration(seconds) {
+  const n = Math.round(seconds);
+  return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
+}
 const marketIncome = computed(() => {
   const totals = {};
   const seen = new Set();
@@ -193,9 +210,7 @@ const fmt = (n) => n.toLocaleString(locale.value);
   >
     <UpdateBanner passive />
     <div v-if="settings.showGraphs !== false" class="hud-heading">
-      <b>{{ tr('Map pickups', 'Фарм на картах') }}</b><small>{{
-        tr('Hold middle mouse to drag', 'Зажми колёсико и перетащи')
-      }}</small>
+      <b>{{ tr('Map pickups', 'Фарм на картах') }}</b>
     </div>
     <div v-if="lastItem && settings.showGraphs !== false" class="last-item" :class="{ valuable }">
       <small>{{
@@ -207,6 +222,19 @@ const fmt = (n) => n.toLocaleString(locale.value);
       <strong v-if="valuable" class="pickup-price"
         ><img :src="coinIcon('rivenstone')" alt="" />{{ tr('Market from', 'На рынке от') }}
         {{ fmt(valuable) }} Rivenstone</strong
+      >
+    </div>
+    <div v-if="settings.showRiftSummary && visits.length" class="rift-line">
+      <span
+        >{{ tr('Last Rift', 'Разлом') }} <b>{{ duration(visits[0].seconds) }}</b></span
+      >
+      <span
+        >{{ tr('Avg', 'Среднее') }} <b>{{ duration(meanSeconds) }}</b></span
+      >
+      <small v-if="visits[0].pickups"
+        >{{ tr('Sigils', 'Сигилы') }} <b>{{ visits[0].pickups.sigils }}</b> · Core
+        <b>{{ visits[0].pickups.core }}</b> · {{ tr('Revealed', 'Раскрыто') }}
+        <b>{{ visits[0].pickups.reveals }}</b></small
       >
     </div>
     <FarmCharts
@@ -375,6 +403,25 @@ const fmt = (n) => n.toLocaleString(locale.value);
               tr('Show confirmed market sales', 'Показывать подтверждённые продажи на маркете')
             }}</label
           >
+          <label
+            ><input
+              type="checkbox"
+              :checked="settings.showRiftSummary"
+              @change="change('showRiftSummary', $event.target.checked)"
+            />{{
+              tr(
+                'Show last Rift, average time and pickups',
+                'Последний разлом, среднее время и подборы',
+              )
+            }}</label
+          >
+          <details v-if="settings.showRiftSummary && visits.length">
+            <summary>{{ tr('Rift visits', 'Посещения разломов') }} · {{ visits.length }}</summary>
+            <div v-for="r in visits" :key="r.at">
+              {{ new Date(r.at).toLocaleString(locale) }} · {{ duration(r.seconds) }} ·
+              {{ r.reason }}
+            </div>
+          </details>
           <label v-if="settings.showGraphs !== false"
             ><input
               type="checkbox"
@@ -820,6 +867,13 @@ select {
   border-radius: 6px;
   padding: 0.4em 0.8em;
   line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+.rift-line {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  flex-wrap: wrap;
   font-variant-numeric: tabular-nums;
 }
 .personal-hud.minimal {

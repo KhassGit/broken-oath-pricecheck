@@ -118,29 +118,84 @@ const fmt = (n, compactFrom = 100000) =>
         /></section
     ></template>
   </div>
-  <small v-if="!minimal && coins && cards[0].perHour !== null"
-    >{{ estimateLabel }} · ≈ {{ fmt(cards[0].perHour) }} Rivenstone/{{ ru ? 'ч' : 'h' }}</small
-  >
-  <div v-if="!minimal && !hideQuote" class="quote exchange">
-    <img :src="coinIcon('rivenstone')" alt="" /><span class="exchange-label">{{
-      ru ? 'Покупка 1 Rivenstone' : 'Buy 1 Rivenstone'
-    }}</span
-    ><span>
-      {{
-        book.rivenstone?.buy > 0
-          ? fmt(book.rivenstone.buy) + ' Gloomsilver'
-          : ru
-            ? 'нет лотов за Gloomsilver'
-            : 'No Gloomsilver offers'
-      }}</span
+  <div v-if="compact && !minimal && coins && cards[0].perHour !== null" class="hud-estimate">
+    <span>{{ ru ? 'Оценка добычи' : 'Loot value' }}</span>
+    <strong
+      >≈ {{ fmt(cards[0].perHour) }} <img :src="coinIcon('rivenstone')" alt="Rivenstone" />/{{
+        ru ? 'ч' : 'h'
+      }}</strong
+    >
+    <small v-if="cards[0].missing.length"
+      >{{ ru ? 'Без курса' : 'Unpriced' }} · {{ cards[0].missing.length }}</small
     >
   </div>
-  <small v-if="!minimal && cards[0].missing.length" class="missing"
-    >{{ ru ? 'Без курса, не учтены' : 'No rate, excluded' }} ·
-    {{ cards[0].missing.map(coinName).join(', ') }}</small
-  >
+  <div v-if="compact && !minimal && !hideQuote" class="hud-rate">
+    <span>{{ ru ? 'Курс' : 'Exchange' }}</span>
+    <b>1 <img :src="coinIcon('rivenstone')" alt="Rivenstone" /></b>
+    <template v-if="book.rivenstone?.buy > 0">
+      =
+      <b>{{ fmt(book.rivenstone.buy) }} <img :src="coinIcon('gloomsilver')" alt="Gloomsilver" /></b
+    ></template>
+    <small v-else>{{ ru ? 'Нет лотов' : 'No offers' }}</small>
+  </div>
+  <template v-if="!compact">
+    <small v-if="!minimal && coins && cards[0].perHour !== null"
+      >{{ estimateLabel }} · ≈ {{ fmt(cards[0].perHour) }} Rivenstone/{{ ru ? 'ч' : 'h' }}</small
+    >
+    <div v-if="!minimal && !hideQuote" class="quote exchange">
+      <img :src="coinIcon('rivenstone')" alt="" /><span class="exchange-label">{{
+        ru ? 'Покупка 1 Rivenstone' : 'Buy 1 Rivenstone'
+      }}</span
+      ><span>
+        {{
+          book.rivenstone?.buy > 0
+            ? fmt(book.rivenstone.buy) + ' Gloomsilver'
+            : ru
+              ? 'нет лотов за Gloomsilver'
+              : 'No Gloomsilver offers'
+        }}</span
+      >
+    </div>
+    <small v-if="!minimal && cards[0].missing.length" class="missing"
+      >{{ ru ? 'Без курса, не учтены' : 'No rate, excluded' }} ·
+      {{ cards[0].missing.map(coinName).join(', ') }}</small
+    >
+  </template>
 </template>
 <style scoped>
+.hud-estimate,
+.hud-rate {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.35em 0.55em;
+  font-variant-numeric: tabular-nums;
+}
+.hud-estimate {
+  background: #20352f;
+  border-left: 2px solid #91d6bb;
+}
+.hud-estimate strong,
+.hud-rate b {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+}
+.hud-estimate strong {
+  font-size: 1.04em;
+}
+.hud-estimate img,
+.hud-rate img {
+  height: 1.1em;
+  width: 1.1em;
+}
+.hud-estimate small {
+  margin-left: auto;
+}
+.hud-rate {
+  color: #b4c1cc;
+  font-size: 0.88em;
+}
 .quote {
   display: flex;
   align-items: center;

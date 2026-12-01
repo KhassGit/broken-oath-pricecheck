@@ -1,0 +1,19 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { recordVisit } = require('../personal/riftVisits.cjs');
+test('pair the Rift exit clock across a millisecond boundary and count only observed pickups', () => {
+  const session = {};
+  const add = (ms, msg) => recordVisit(session, 'LogBrokenOath: ' + msg, () => ms);
+  add(0, 'Display: SigTel96: Rift start slotted 0 pouch 0 core 0');
+  add(3, 'Display: Core: +2 Core Sigil (daily oath) - 16 held, slot open');
+  add(4, 'Display: Core: +1 Core Sigil (drop) - 17 held, slot open');
+  add(5, 'Display: Sigil: +1 Sigil of Hoard · IV (hoard.4.Ground), pouch 732');
+  add(7, 'Display: SigTel96: zone_exit Rift slotted 0 left 0 pouch 0 -> 732 core 0 -> 17');
+  add(8000, 'Telemetry: zone_exit Rift reason leave deaths 0');
+  add(8001, 'Telemetry: zone_exit clock (r78) seconds 8 game_s 7 wall_s 8');
+  add(9000, 'Telemetry: zone_exit Riftmap reason leave deaths 0');
+  add(9000, 'Telemetry: zone_exit clock (r78) seconds 900 game_s 900 wall_s 900');
+  assert.equal(session.visits.length, 1);
+  assert.equal(session.visits[0].seconds, 8);
+  assert.deepEqual(session.visits[0].pickups, { start: 0, sigils: 1, core: 1, reveals: 0 });
+});

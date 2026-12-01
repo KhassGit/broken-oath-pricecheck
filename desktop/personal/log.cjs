@@ -3,6 +3,7 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 
 const { newMap, recordMap } = require('./mapFarm.cjs');
+const { recordVisit } = require('./riftVisits.cjs');
 function logTime(line) {
   const match = /^\[(\d{4})\.(\d{2})\.(\d{2})-(\d{2})\.(\d{2})\.(\d{2}):(\d{3})\]/.exec(line);
   return match
@@ -54,8 +55,12 @@ async function ingest(file, state) {
     // Rebuild time buckets from retained logs without crediting old balances twice.
     const timeline = session.timelineOffset ?? 0,
       map = session.mapOffset ?? 0;
-    const cursor = Math.min(timeline, map, session.offset);
-    const limit = Math.min(size, ...[timeline, map, session.offset].filter((x) => x > cursor));
+    const visit = session.visitOffset ?? 0;
+    const cursor = Math.min(visit, timeline, map, session.offset);
+    const limit = Math.min(
+      size,
+      ...[visit, timeline, map, session.offset].filter((x) => x > cursor),
+    );
     const historyOnly = cursor < session.offset;
     if (limit <= cursor) return false;
     const buffer = Buffer.alloc(Math.min(limit - cursor, 1024 * 1024));
@@ -87,6 +92,10 @@ async function ingest(file, state) {
     const last = lines.findLast((line) => logTime(line) !== null);
     if (first) session.start = Math.min(session.start ?? Infinity, logTime(first));
     if (last) session.end = Math.max(session.end ?? 0, logTime(last));
+    if (cursor === visit) {
+      for (const line of lines) recordVisit(session, line, logTime);
+      session.visitOffset = cursor + end;
+    }
     if (cursor === timeline) {
       for (const line of lines) record(session, line, historyOnly);
       session.timelineOffset = cursor + end;
