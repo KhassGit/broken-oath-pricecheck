@@ -29,7 +29,7 @@ Check what sellers are asking for a drop without leaving **Broken Oath**. Track 
 | A boss or zone | **Market → Drops & mechanics** | Filter by source across bosses, The Core, Ancient Catacombs, Gnome Realms, Tundra Desert, Oathborn and world drops. |
 | The cost of a build | **Ladder** | Gear valuations use posted exchange offers from the market snapshot. |
 
-Click the tray icon or the price-check title to open **Home**. It shows the local date, session farm and Rivenstone purchase quote. If conversion is unavailable, you can still see the raw Gloomsilver total. [Dashboard](docs/dashboard.png) · [Price history](docs/market-style-price-check.png)
+The app opens on **Home**, including after an update. Click the tray icon or the price-check title to return there. It shows the local date, session farm and Rivenstone purchase quote. If conversion is unavailable, you can still see the raw Gloomsilver total. [Dashboard](docs/dashboard.png) · [Price history](docs/market-style-price-check.png)
 
 ### Track a farming session
 
