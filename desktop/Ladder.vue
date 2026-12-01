@@ -2,6 +2,7 @@
 import { useLadderValues, compareGearValues } from './pricecheck/useLadderValues.mjs';
 import { leagueMeta, leagueIndex } from './leagueData';
 import { gameEntries } from './guides/gameIndex';
+import LadderTooltip from './LadderTooltip.vue';
 import SlotPrice from './SlotPrice.vue';
 import LadderPicks from './LadderPicks.vue';
 import { buildFacets, matchesPicks } from './pickRates.mjs';
@@ -186,29 +187,38 @@ function reset() {
   gem.value = '';
   gear.value = '';
   keyFilter.value = '';
-  order.value = 'rank';
+  sortBy('rank', false);
   if (props.worn) emit('clear');
 }
-const ascendingSim = ref(false);
-const ascendingGear = ref(false);
-function sortGear() {
-  ascendingGear.value = order.value === 'gear_value' ? !ascendingGear.value : false;
-  order.value = 'gear_value';
-  page.value = 0;
-}
-function sortSim() {
-  ascendingSim.value = order.value === 'sim_dps' ? !ascendingSim.value : false;
-  order.value = 'sim_dps';
+const ascending = ref(true);
+const columns = computed(() => [
+  ['rank', '#'],
+  ['hero', t('Персонаж')],
+  ['rupture_level', 'RL'],
+  ['main_skill', t('Основной навык')],
+  ['guardian_dps_median', 'Guardian DPS'],
+  ['sim_dps', 'Sim DPS'],
+  ['gear_value', t('Стоимость снаряжения')],
+]);
+function sortBy(field, toggle = true) {
+  ascending.value =
+    toggle && order.value === field
+      ? !ascending.value
+      : ['rank', 'hero', 'main_skill'].includes(field);
+  order.value = field;
   page.value = 0;
 }
 function compareHeroes(a, b) {
   const field = order.value;
-  if (field === 'gear_value') return compareGearValues(a, b, gearValues.value, ascendingGear.value);
-  if (field === 'rank') return a.rank - b.rank;
-  if (field === 'sim_dps' && (a[field] == null || b[field] == null))
+  if (field === 'gear_value') return compareGearValues(a, b, gearValues.value, ascending.value);
+  if (a[field] == null || b[field] == null)
     return Number(a[field] == null) - Number(b[field] == null) || a.rank - b.rank;
-  const diff = (b[field] || 0) - (a[field] || 0);
-  return (field === 'sim_dps' && ascendingSim.value ? -diff : diff) || a.rank - b.rank;
+  const display = (h) =>
+    field === 'hero' ? [h.class, h.ascendancy, h.level].join(' ') : label(h.main_skill);
+  const diff = ['hero', 'main_skill'].includes(field)
+    ? display(a).localeCompare(display(b), locale.value, { numeric: true })
+    : a[field] - b[field];
+  return (ascending.value ? diff : -diff) || a.rank - b.rank;
 }
 const skillRows = computed(() =>
   (build.value?.skills || [])
@@ -253,7 +263,47 @@ const filteredHeroes = computed(() =>
 const cohort = computed(() =>
   filteredHeroes.value.map((h) => facetIndex.value.get(h.hero)).filter(Boolean),
 );
-const pickLabel = (kind, id) => (kind === 'item' ? wornName(id) : label(id));
+const pickLabel = (kind, id) => (['item', 'unique'].includes(kind) ? wornName(id) : label(id));
+const gearTip = ref(null);
+function gearPreview(e, item, i) {
+  const mods = (item.affixes || []).map((a, j) => {
+    const type = props.catalog.modTypes?.[a.id];
+    const tag = [
+      a.oath ? 'Oath' : '',
+      a.crafted ? 'Crafted' : '',
+      a.id.startsWith('unique:') ? 'Unique' : type,
+    ].filter(Boolean);
+    if (a.id.startsWith('riven95_')) tag.push('T0');
+    else if (!a.id.startsWith('unique:') && Number.isInteger(a.tier) && a.tier >= 0)
+      tag.push('T' + (a.tier + 1));
+    return [estimates.value?.[i]?.mods?.[j] || pretty(a.id) + ' · ' + a.value, ...tag].join(' · ');
+  });
+  gearTip.value.show(e.currentTarget, {
+    title: name(item),
+    kind: [item.rarity, item.slot, 'ilvl ' + item.item_level].join(' · '),
+    unique: !!item.unique,
+    imageSrc: itemIcon(item.base, item.unique || ''),
+    imp: [...(props.catalog.implicits?.[item.base] || []).map((s) => 'Implicit · ' + s), ...mods],
+  });
+}
+function pickPreview(kind, id) {
+  if (kind === 'skill' || kind === 'support')
+    return wiki(kind === 'skill' ? 'active' : 'support', id);
+  const unique = props.catalog.uniques?.[id];
+  const base = wiki('base', unique?.[1] || id);
+  if (!unique) return base;
+  return {
+    ...base,
+    title: unique[0],
+    kind: 'Unique · ' + (base?.title || wornName(unique[1])),
+    imageSrc: itemIcon(unique[1], id),
+    imp: [
+      ...(base?.imp || []),
+      ...(props.catalog.uniqueMods?.[id] || []).map((line) => line.replace(/\{[a-z0-9]+\}/gi, '#')),
+    ],
+    unique: true,
+  };
+}
 watch(pickRules, () => (page.value = 0));
 const list = computed(() => [...filteredHeroes.value].sort(compareHeroes));
 const visibleHeroes = computed(() => list.value.slice(page.value * 50, (page.value + 1) * 50));
@@ -372,7 +422,7 @@ defineExpose({ stepBack });
       <button v-if="worn" @click="$emit('clear')">
         {{ t('Кто носит') }} · {{ catalog.uniques[worn]?.[0] || pretty(worn) }} ×
       </button>
-      <details class="lad-meta" open v-if="groups.length">
+      <details class="lad-meta" v-if="groups.length">
         <summary>{{ t('Мета') }} · {{ meta.window_days }} {{ t('дн.') }}</summary>
         <div class="metrics">
           <section v-for="[heading, rows, type] in groups">
@@ -462,13 +512,12 @@ defineExpose({ stepBack });
         >
           <option v-for="n in gearNames" :value="n" /></datalist
         ><SearchChoice
-          v-model="order"
-          @update:model-value="
-            ascendingSim = false;
-            ascendingGear = false;
-          "
+          :model-value="order"
+          @update:model-value="sortBy($event, false)"
           :options="[
             { value: 'rank', label: t('Ранг') },
+            { value: 'hero', label: t('Персонаж') },
+            { value: 'main_skill', label: t('Основной навык') },
             { value: 'rupture_level', label: 'Rupture' },
             { value: 'sim_dps', label: 'Sim DPS' },
             { value: 'gear_value', label: t('Стоимость снаряжения') },
@@ -479,97 +528,87 @@ defineExpose({ stepBack });
         ><button v-if="aspect" @click="aspect = ''">{{ label(aspect) }} ×</button
         ><button v-if="keyFilter" @click="keyFilter = ''">{{ label(keyFilter) }} ×</button>
       </div>
-      <LadderPicks
-        v-if="index"
-        :profiles="cohort"
-        :rules="pickRules"
-        :label-for="pickLabel"
-        @change="pickRules = $event"
-      />
-      <p>{{ t('Персонажи') }} · {{ list.length }}</p>
-      <p v-if="index && !list.length && !error" class="nohits">
-        {{ t('Нет совпадений') }}
-        <button v-if="query" @click="query = ''">{{ t('Сбросить фильтры') }}</button>
-      </p>
-      <table v-if="list.length">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>{{ t('Персонаж') }}</th>
-            <th>RL</th>
-            <th>{{ t('Основной навык') }}</th>
-            <th>Guardian DPS</th>
-            <th
-              :aria-sort="
-                order === 'sim_dps' ? (ascendingSim ? 'ascending' : 'descending') : 'none'
-              "
-            >
-              <button class="sim-sort" @click="sortSim">
-                Sim DPS {{ order === 'sim_dps' ? (ascendingSim ? '↑' : '↓') : '↕' }}
-              </button>
-            </th>
-            <th
-              :aria-sort="
-                order === 'gear_value' ? (ascendingGear ? 'ascending' : 'descending') : 'none'
-              "
-            >
-              <button class="sim-sort" @click="sortGear">
-                {{ t('Стоимость снаряжения') }}
-                {{ order === 'gear_value' ? (ascendingGear ? '↑' : '↓') : '↕' }}
-                <img
-                  class="value-coin"
-                  :src="coinIcon('rivenstone')"
-                  alt="Rivenstone"
-                  title="Rivenstone"
-                />
-              </button>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="h in visibleHeroes" :key="h.hero">
-            <td>{{ h.rank }}</td>
-            <td>
-              <button :disabled="!h.has_build" @click="open(h)">
-                <i class="sprite" :style="icon('class', h.class)"></i>{{ h.class }} ·
-                {{ h.ascendancy }} · {{ h.level }}
-              </button>
-            </td>
-            <td>{{ h.rupture_level }}</td>
-            <td>
-              <i
-                v-if="icon('gem', h.main_skill)"
-                class="sprite"
-                :style="icon('gem', h.main_skill)"
-              ></i
-              >{{ label(h.main_skill) }}
-            </td>
-            <td>{{ h.guardian_dps_median ? fmt(h.guardian_dps_median) : '—' }}</td>
-            <td
-              class="sim-cell"
-              :title="h.sim_dps != null ? fmt(h.sim_dps) + ' · ' + label(h.sim_skill) : ''"
-            >
-              {{ h.sim_dps != null ? shortDps(h.sim_dps) : '—'
-              }}<small v-if="h.sim_skill && h.sim_skill !== h.main_skill">{{
-                label(h.sim_skill)
-              }}</small>
-            </td>
-            <td class="gear-estimate">
-              <template v-if="gearValues[h.hero]?.count"
-                >≈ {{ fmt(gearValues[h.hero].value)
-                }}<small :title="t('Оценено предметов')"
-                  >{{ gearValues[h.hero].count }} / {{ gearValues[h.hero].total }}</small
-                ></template
-              ><template v-else>—</template>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <nav v-if="list.length > 50">
-        <button :disabled="!page" @click="page--">‹</button>{{ page + 1 }} /
-        {{ Math.ceil(list.length / 50)
-        }}<button :disabled="(page + 1) * 50 >= list.length" @click="page++">›</button>
-      </nav> </template
+      <div class="build-browser">
+        <LadderPicks
+          v-if="index"
+          :profiles="cohort"
+          :rules="pickRules"
+          :label-for="pickLabel"
+          :preview-for="pickPreview"
+          @change="pickRules = $event"
+        />
+        <section class="build-results">
+          <p>{{ t('Персонажи') }} · {{ list.length }}</p>
+          <p v-if="index && !list.length && !error" class="nohits">
+            {{ t('Нет совпадений') }}
+            <button v-if="query" @click="query = ''">{{ t('Сбросить фильтры') }}</button>
+          </p>
+          <table v-if="list.length">
+            <thead>
+              <tr>
+                <th
+                  v-for="[field, title] in columns"
+                  :key="field"
+                  :aria-sort="order === field ? (ascending ? 'ascending' : 'descending') : 'none'"
+                >
+                  <button class="sim-sort" @click="sortBy(field)">
+                    {{ title }} {{ order === field ? (ascending ? '↑' : '↓') : '↕' }}
+                    <img
+                      v-if="field === 'gear_value'"
+                      class="value-coin"
+                      :src="coinIcon('rivenstone')"
+                      alt="Rivenstone"
+                    />
+                  </button>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="h in visibleHeroes" :key="h.hero">
+                <td>{{ h.rank }}</td>
+                <td>
+                  <button :disabled="!h.has_build" @click="open(h)">
+                    <i class="sprite" :style="icon('class', h.class)"></i>{{ h.class }} ·
+                    {{ h.ascendancy }} · {{ h.level }}
+                  </button>
+                </td>
+                <td>{{ h.rupture_level }}</td>
+                <td>
+                  <i
+                    v-if="icon('gem', h.main_skill)"
+                    class="sprite"
+                    :style="icon('gem', h.main_skill)"
+                  ></i
+                  >{{ label(h.main_skill) }}
+                </td>
+                <td>{{ h.guardian_dps_median ? fmt(h.guardian_dps_median) : '—' }}</td>
+                <td
+                  class="sim-cell"
+                  :title="h.sim_dps != null ? fmt(h.sim_dps) + ' · ' + label(h.sim_skill) : ''"
+                >
+                  {{ h.sim_dps != null ? shortDps(h.sim_dps) : '—'
+                  }}<small v-if="h.sim_skill && h.sim_skill !== h.main_skill">{{
+                    label(h.sim_skill)
+                  }}</small>
+                </td>
+                <td class="gear-estimate">
+                  <template v-if="gearValues[h.hero]?.count"
+                    >≈ {{ fmt(gearValues[h.hero].value)
+                    }}<small :title="t('Оценено предметов')"
+                      >{{ gearValues[h.hero].count }} / {{ gearValues[h.hero].total }}</small
+                    ></template
+                  ><template v-else>—</template>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <nav v-if="list.length > 50">
+            <button :disabled="!page" @click="page--">‹</button>{{ page + 1 }} /
+            {{ Math.ceil(list.length / 50)
+            }}<button :disabled="(page + 1) * 50 >= list.length" @click="page++">›</button>
+          </nav>
+        </section>
+      </div> </template
     ><template v-else
       ><button
         @click="
@@ -665,19 +704,26 @@ defineExpose({ stepBack });
               :key="slot"
               class="gear-cell"
               :style="{ gridArea: slot }"
+              :data-rarity="equipped(slot)[0]?.item.rarity?.toLowerCase()"
             >
               <small>{{ pretty(slot) }}</small><button
                 v-for="{ item, i } in equipped(slot)"
                 :key="i"
-                @click="inspectSlot(i)"
-                :title="name(item)"
+                @click="
+                  gearTip.close();
+                  inspectSlot(i);
+                "
+                @mouseenter="gearPreview($event, item, i)"
+                @focus="gearPreview($event, item, i)"
+                @mouseleave="gearTip.close()"
+                @blur="gearTip.close()"
               >
                 <img
                   v-if="itemIcon(item.base, item.unique || '')"
                   :src="itemIcon(item.base, item.unique || '')"
                   alt=""
                 /><span>{{ name(item) }}</span
-                ><SlotPrice :estimate="estimates[i]" />
+                ><SlotPrice :estimate="estimates[i]" :rate="catalog.exchange?.rivenstone?.rate" />
               </button>
               <span v-if="!equipped(slot).length">—</span>
             </div>
@@ -702,12 +748,18 @@ defineExpose({ stepBack });
             <button
               v-for="{ item, i } in extraGear"
               :key="i"
-              @click="inspectSlot(i)"
-              :title="name(item)"
+              @click="
+                gearTip.close();
+                inspectSlot(i);
+              "
+              @mouseenter="gearPreview($event, item, i)"
+              @focus="gearPreview($event, item, i)"
+              @mouseleave="gearTip.close()"
+              @blur="gearTip.close()"
             >
               <img :src="itemIcon(item.base, item.unique || '') || './tray.png'" alt="" />{{
                 name(item)
-              }}<SlotPrice :estimate="estimates[i]" />
+              }}<SlotPrice :estimate="estimates[i]" :rate="catalog.exchange?.rivenstone?.rate" />
             </button>
           </aside>
         </div>
@@ -864,6 +916,7 @@ defineExpose({ stepBack });
       <button @click="hero ? open(hero) : load()">{{ t('Повторить') }}</button>
     </p>
     <p v-else-if="!index || (hero && !build)">{{ t('Загрузка…') }}</p>
+    <LadderTooltip ref="gearTip" />
   </article>
 </template>
 <style scoped>
@@ -1442,5 +1495,71 @@ summary {
   .loadout {
     grid-template-columns: 1fr;
   }
+}
+.build-browser {
+  display: grid;
+  grid-template-columns: minmax(210px, 24%) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.build-results {
+  min-width: 0;
+  overflow-x: auto;
+}
+.build-results > p {
+  margin-top: 0;
+}
+@media (max-width: 780px) {
+  .build-browser {
+    grid-template-columns: 1fr;
+  }
+}
+.gear-cell[data-rarity='unique'] {
+  border-color: #886546;
+  background: #302822;
+}
+.gear-cell[data-rarity='rare'] {
+  border-color: #716447;
+  background: #2c2a23;
+}
+.gear-cell[data-rarity='magic'] {
+  border-color: #5b6387;
+  background: #232939;
+}
+.build-results {
+  border: 1px solid #354752;
+  border-radius: 8px;
+  background: #182630;
+}
+.build-results > p {
+  padding: 10px 12px;
+  margin: 0;
+}
+.build-results th {
+  padding: 0;
+  background: #293b47;
+}
+.build-results .sim-sort {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  padding: 10px 6px;
+  border-radius: 0;
+  background: transparent;
+  white-space: nowrap;
+  color: #c2d0d5;
+}
+.build-results th[aria-sort='ascending'],
+.build-results th[aria-sort='descending'] {
+  box-shadow: inset 0 -2px #87ceba;
+  background: #304b50;
+}
+.build-results th + th {
+  border-left: 1px solid #364a55;
+}
+.build-results td {
+  padding: 8px 6px;
 }
 </style>
