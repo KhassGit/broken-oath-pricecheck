@@ -31,7 +31,6 @@ for (const line of `
 Подобрать базу и моды|Find a base and modifiers|查找基底和词缀|베이스 및 옵션 검색
 Найти сборку персонажа|Explore character builds|浏览角色构筑|캐릭터 빌드 탐색
 Рецепты и симуляторы|Recipes and simulators|配方和模拟器|레시피 및 시뮬레이터
-Поддержать проект|Support development|支持开发|개발 후원
 Настроить игровой HUD|Configure the in-game HUD|设置游戏 HUD|게임 HUD 설정
 Посмотреть источники уников|Find unique drop sources|查找独特物品来源|고유 아이템 획득처 찾기
 Обычный уник|Non-Primal|非原初|일반 고유

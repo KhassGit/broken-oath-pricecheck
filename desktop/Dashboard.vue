@@ -6,7 +6,7 @@ import { coinIcon } from './marketArt';
 import MarketSparkline from './MarketSparkline.vue';
 const props = defineProps({ catalog: Object });
 defineEmits(['open']);
-const projectLink = (action) => window.oath.control(action);
+const openGitHub = () => window.oath.control('github');
 const stats = ref(null);
 const today = ref(new Date().toLocaleDateString(undefined, { dateStyle: 'long' }));
 let timer,
@@ -107,8 +107,7 @@ const links = [
       </button>
     </nav>
     <footer>
-      <button @click="projectLink('github')">GitHub ↗</button
-      ><button @click="projectLink('patreon')">{{ t('Поддержать проект') }} · Patreon ↗</button>
+      <button @click="openGitHub">GitHub ↗</button>
     </footer>
   </div>
 </template>

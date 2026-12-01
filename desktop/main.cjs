@@ -319,7 +319,6 @@ else {
         else openSection('home');
       }
       if (action === 'trade-search') startTrade();
-      if (action === 'patreon') shell.openExternal('https://www.patreon.com/c/oathtools');
       if (action === 'github') shell.openExternal('https://github.com/KhassGit/oath.tools');
       if (action === 'home') openSection('home');
       if (action === 'market') openSection('market');

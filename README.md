@@ -17,7 +17,7 @@ An independent Windows companion for **Broken Oath**. Price gear, explore the ma
 
 **Track a run.** Press **Ctrl+Shift+H** to see your personal currency pickups and hourly rate while you play. In co-op, the HUD tracks your character. Trade proceeds stay separate from map income.
 
-Open **Home → GitHub** for source and issues.
+The dashboard footer links directly to the source code and issue tracker on **GitHub**.
 
 Price check shares the dashboard navigation. Compact windows show icons with tooltips. [Wide price-check header](docs/price-check-navigation.png).
 
