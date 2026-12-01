@@ -1,9 +1,10 @@
 <script setup>
+import { ref, watch } from 'vue';
 import PriceEquivalent from '../PriceEquivalent.vue';
 import ItemTrend from '../ItemTrend.vue';
 import { coinName, coinIcon } from '../marketArt';
 import { t, locale } from '../locale';
-defineProps({
+const props = defineProps({
   item: Object,
   offer: Array,
   groups: Array,
@@ -14,12 +15,26 @@ defineProps({
   showConversions: Boolean,
   exchange: Object,
 });
+const ranges = ref(false);
+watch(
+  () => props.item,
+  () => (ranges.value = false),
+);
 const fmt = (n) => Number(n.toFixed(2)).toLocaleString(locale.value);
 </script>
 <template>
   <section class="quote-summary">
     <div v-if="offer" class="offer-quote">
-      <div class="offer-heading">{{ t('Цена за шт.') }}</div>
+      <div class="offer-heading">
+        <button
+          v-if="groups.length"
+          :aria-expanded="ranges"
+          :title="t('Диапазоны цен по валютам')"
+          @click="ranges = !ranges"
+        >
+          {{ t('Цена за шт.') }} {{ ranges ? '▴' : '▾' }}</button
+        ><template v-else>{{ t('Цена за шт.') }}</template>
+      </div>
       <div class="offer-amount">
         <span v-for="([coin, amount], i) in Object.entries(offer[4])" :key="coin"
           ><em v-if="i">+</em><b>{{ fmt(amount / offer[7]) }}</b
@@ -27,13 +42,13 @@ const fmt = (n) => Number(n.toFixed(2)).toLocaleString(locale.value);
             coinName(coin)
           }}</span
         >
+        <PriceEquivalent
+          v-if="showConversions"
+          :book="exchange || {}"
+          :prices="offer[4]"
+          :count="offer[7]"
+        />
       </div>
-      <PriceEquivalent
-        v-if="showConversions"
-        :book="exchange || {}"
-        :prices="offer[4]"
-        :count="offer[7]"
-      />
       <div class="offer-seller">
         {{ t('Продавец') }} <strong>{{ offer[5] }}</strong>
       </div>
@@ -45,8 +60,7 @@ const fmt = (n) => Number(n.toFixed(2)).toLocaleString(locale.value);
       :rarity="searchRarity === 'Non-unique' ? item.rarity : searchRarity"
       :exact="exactUnique"
     />
-    <details v-if="groups.length" :key="item" class="priceband">
-      <summary>{{ t('Диапазоны цен по валютам') }}</summary>
+    <div v-if="groups.length && (ranges || !offer)" class="priceband">
       <div class="stats">
         <div class="sthead">
           <span>{{ t('Валюта') }}</span><span>{{ t('Лотов') }}</span
@@ -69,7 +83,7 @@ const fmt = (n) => Number(n.toFixed(2)).toLocaleString(locale.value);
           ><span>{{ fmt(g.max) }}</span>
         </div>
       </div>
-    </details>
+    </div>
   </section>
 </template>
 <style scoped src="./PriceSummary.css"></style>

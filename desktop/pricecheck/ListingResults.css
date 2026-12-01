@@ -53,23 +53,24 @@
 }
 
 .listings .table-stripped {
+  table-layout: fixed;
   border-spacing: 0;
   width: 100%;
   font-variant-numeric: tabular-nums;
 }
 .listings .table-stripped tbody tr:nth-child(odd) {
-  background: #2a3544;
+  background: #1c2934;
 }
 .listings .table-stripped tbody tr:nth-child(even) {
-  background: #202935;
+  background: #1c2934;
 }
 .listings .table-stripped tbody td {
   padding: 4px 7px;
-  border-bottom: 0;
+  border-bottom: 1px solid #2c3b47;
   line-height: 1.2;
 }
 .listings .table-stripped tbody tr:hover {
-  background: #384657;
+  background: #2b4149;
 }
 .listings .table-stripped tbody td:last-child {
   color: #afc5d9;
@@ -142,4 +143,14 @@
   font-size: 10px;
   line-height: 1.15;
   vertical-align: middle;
+}
+
+.listings .rate-note {
+  float: right;
+  font-weight: 400;
+  color: #a6bbc5;
+  font-size: 10px;
+}
+.listings td {
+  overflow-wrap: anywhere;
 }

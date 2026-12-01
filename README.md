@@ -93,3 +93,5 @@ All original application code, UI adaptations, documentation and packaging were 
 ## License and credits
 
 oath.tools code is available under the [MIT License](LICENSE). Third-party code, fonts, game artwork and data retain their respective licenses and ownership. See [sources and credits](SOURCES.md).
+
+The [compact price check](docs/market-style-price-check.png) shows the unit price, seller and median price history. Base filters expand on demand. Modifiers and listings share one scroll area.

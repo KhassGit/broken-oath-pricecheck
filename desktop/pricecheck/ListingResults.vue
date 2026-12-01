@@ -67,6 +67,12 @@ function inspectLot(row, event) {
       {{ t('Предложения') }} <span>{{ display.length }}</span><small v-if="selectedCount"
         >{{ t('По выбранным модам') }} · {{ selectedCount }}</small
       >
+      <small
+        class="rate-note"
+        :style="{ visibility: showConversions ? 'visible' : 'hidden' }"
+        v-if="display.length && catalog.exchange?.rivenstone?.rate"
+        >1 Rivenstone ≈ {{ fmt(catalog.exchange.rivenstone.rate) }} Gloomsilver</small
+      >
     </h2>
 
     <div class="marketbar">
@@ -102,10 +108,12 @@ function inspectLot(row, event) {
       /><small>{{ t('Продавцов') }} {{ countSeller }}</small>
     </div>
 
-    <small v-if="display.length && showConversions && catalog.exchange?.rivenstone?.rate"
-      >1 Rivenstone ≈ {{ fmt(catalog.exchange.rivenstone.rate) }} Gloomsilver</small
-    >
     <table class="table-stripped" v-if="display.length">
+      <colgroup>
+        <col style="width: 54%" />
+        <col />
+        <col style="width: 3.3em" />
+      </colgroup>
       <thead>
         <tr>
           <th class="aw-heading">
