@@ -112,6 +112,8 @@ const {
 const offersSection = ref(null),
   filterSection = ref(null);
 function jump(section) {
+  const tree = section?.querySelector('.filter-tree');
+  if (tree) tree.open = true;
   section?.scrollIntoView({ block: 'start' });
   section?.focus({ preventScroll: true });
 }
@@ -304,154 +306,162 @@ onMounted(() => {
                 {{ t('По базе') }} · {{ currentBase }}
               </button>
             </div>
-            <details class="base-controls" :open="wideSearch">
+            <details open class="base-controls filter-tree">
               <summary>
-                <strong>{{ t('База поиска') }}</strong><span>{{ currentBase }}</span>
+                <strong>{{ t('Фильтры') }}</strong>
               </summary>
-              <div class="base-scope">
-                <label
-                  >{{ t('Тип предмета')
-                  }}<SearchChoice
-                    :model-value="slotFilter"
-                    @update:model-value="(v) => setBaseFilter('slot', v)"
-                    :options="[
-                      { value: '', label: t('Все слоты') },
-                      ...Object.entries(slotLabels).map(([value, key]) => ({
-                        value,
-                        label: t(key),
-                      })),
-                    ]" /></label
-                ><label
-                  >{{ t('Защита базы')
-                  }}<SearchChoice
-                    :model-value="defenceFilter"
-                    @update:model-value="(v) => setBaseFilter('defence', v)"
-                    :options="defenceOptions" /></label
-                ><label
-                  >{{ t('База поиска') }}
-                  <SearchChoice
-                    :model-value="searchBase"
-                    @update:model-value="changeBase"
-                    :options="[
-                      { value: '', label: t('Любая база') },
-                      ...baseChoices.map(([id, name]) => ({
-                        value: id,
-                        label: name,
-                        detail: catalog.baseHints?.[id],
-                      })),
-                    ]" /></label
-                ><label v-if="!exactUnique"
-                  >{{ t('Редкость') }}
-                  <SearchChoice
-                    v-model="searchRarity"
-                    @update:model-value="currency = ''"
-                    :options="[
-                      { value: '', label: t('Любая редкость') },
-                      ...['Non-unique', ...ordinaryRarities, 'Unique'].map((r) => ({
-                        value: r,
-                        label: t(r === 'Non-unique' ? 'Неуникальные' : r),
-                      })),
-                    ]"
-                /></label>
-              </div>
-            </details>
-            <details class="base-controls">
-              <summary>
-                <strong>{{ t('Гнёзда для рун') }}</strong><span>{{ sockets }}</span>
-              </summary>
-              <div class="base-scope">
-                <div class="socket-filter">
-                  <label class="socket-toggle"
-                    ><input
-                      type="checkbox"
-                      :checked="sockets !== ''"
-                      @change="toggleSockets($event.target.checked)"
-                    /><span>{{ t('Гнёзда для рун') }}</span></label
-                  >
-                  <SearchChoice
-                    :model-value="sockets"
-                    @update:model-value="selectSockets"
-                    :label="t('Гнёзда для рун')"
-                    :options="[
-                      { value: '', label: t('Любое количество') },
-                      ...[0, 1, 2, 3, 4].map((n) => ({ value: String(n), label: String(n) })),
-                    ]"
-                  />
-                </div>
-              </div>
-            </details>
-            <details v-for="section in baseStatSections" :key="section.title" class="base-controls">
-              <summary>
-                <strong>{{ t(section.title) }}</strong>
-              </summary>
-              <div class="base-scope">
-                <label v-for="[key, name] in section.fields" :key="key"
-                  ><span>{{ t(name) }}</span
-                  ><span class="range-pair"
-                    ><input
-                      v-for="end in ['min', 'max']"
-                      :key="end"
+              <div class="filter-branches">
+                <details class="base-controls" :open="wideSearch">
+                  <summary>
+                    <strong>{{ t('База поиска') }}</strong><span>{{ currentBase }}</span>
+                  </summary>
+                  <div class="base-scope">
+                    <label
+                      >{{ t('Тип предмета')
+                      }}<SearchChoice
+                        :model-value="slotFilter"
+                        @update:model-value="(v) => setBaseFilter('slot', v)"
+                        :options="[
+                          { value: '', label: t('Все слоты') },
+                          ...Object.entries(slotLabels).map(([value, key]) => ({
+                            value,
+                            label: t(key),
+                          })),
+                        ]" /></label
+                    ><label
+                      >{{ t('Защита базы')
+                      }}<SearchChoice
+                        :model-value="defenceFilter"
+                        @update:model-value="(v) => setBaseFilter('defence', v)"
+                        :options="defenceOptions" /></label
+                    ><label
+                      >{{ t('База поиска') }}
+                      <SearchChoice
+                        :model-value="searchBase"
+                        @update:model-value="changeBase"
+                        :options="[
+                          { value: '', label: t('Любая база') },
+                          ...baseChoices.map(([id, name]) => ({
+                            value: id,
+                            label: name,
+                            detail: catalog.baseHints?.[id],
+                          })),
+                        ]" /></label
+                    ><label v-if="!exactUnique"
+                      >{{ t('Редкость') }}
+                      <SearchChoice
+                        v-model="searchRarity"
+                        @update:model-value="currency = ''"
+                        :options="[
+                          { value: '', label: t('Любая редкость') },
+                          ...['Non-unique', ...ordinaryRarities, 'Unique'].map((r) => ({
+                            value: r,
+                            label: t(r === 'Non-unique' ? 'Неуникальные' : r),
+                          })),
+                        ]"
+                    /></label>
+                  </div>
+                </details>
+                <details class="base-controls">
+                  <summary>
+                    <strong>{{ t('Гнёзда для рун') }}</strong><span>{{ sockets }}</span>
+                  </summary>
+                  <div class="base-scope">
+                    <div class="socket-filter">
+                      <label class="socket-toggle"
+                        ><input
+                          type="checkbox"
+                          :checked="sockets !== ''"
+                          @change="toggleSockets($event.target.checked)"
+                        /><span>{{ t('Гнёзда для рун') }}</span></label
+                      >
+                      <SearchChoice
+                        :model-value="sockets"
+                        @update:model-value="selectSockets"
+                        :label="t('Гнёзда для рун')"
+                        :options="[
+                          { value: '', label: t('Любое количество') },
+                          ...[0, 1, 2, 3, 4].map((n) => ({ value: String(n), label: String(n) })),
+                        ]"
+                      />
+                    </div>
+                  </div>
+                </details>
+                <details
+                  v-for="section in baseStatSections"
+                  :key="section.title"
+                  class="base-controls"
+                >
+                  <summary>
+                    <strong>{{ t(section.title) }}</strong>
+                  </summary>
+                  <div class="base-scope">
+                    <label v-for="[key, name] in section.fields" :key="key"
+                      ><span>{{ t(name) }}</span
+                      ><span class="range-pair"
+                        ><input
+                          v-for="end in ['min', 'max']"
+                          :key="end"
+                          type="number"
+                          step="any"
+                          :placeholder="t(end === 'min' ? 'От' : 'До')"
+                          :aria-label="t(name) + ' ' + t(end === 'min' ? 'От' : 'До')"
+                          :value="ranges[key]?.[end]"
+                          @input="
+                            ranges[key] = { ...ranges[key], [end]: $event.target.value }
+                          " /></span
+                    ></label>
+                  </div>
+                  <div v-if="section.title === 'Requirements'" class="levelrange">
+                    <span>{{ t('Item level') }}</span><input
                       type="number"
-                      step="any"
-                      :placeholder="t(end === 'min' ? 'От' : 'До')"
-                      :aria-label="t(name) + ' ' + t(end === 'min' ? 'От' : 'До')"
-                      :value="ranges[key]?.[end]"
-                      @input="ranges[key] = { ...ranges[key], [end]: $event.target.value }" /></span
-                ></label>
-              </div>
-            </details>
-            <details class="base-controls">
-              <summary>
-                <strong>{{ t('Item level') }}</strong>
-              </summary>
-              <div class="levelrange">
-                <span>{{ t('Item level') }}</span><input
-                  type="number"
-                  min="1"
-                  v-model="levelMin"
-                  :placeholder="t('От')"
-                  :aria-label="t('Минимальный item level')"
-                /><span>–</span
-                ><input
-                  type="number"
-                  min="1"
-                  v-model="levelMax"
-                  :placeholder="t('До')"
-                  :aria-label="t('Максимальный item level')"
+                      min="1"
+                      v-model="levelMin"
+                      :placeholder="t('От')"
+                      :aria-label="t('Минимальный item level')"
+                    /><span>–</span
+                    ><input
+                      type="number"
+                      min="1"
+                      v-model="levelMax"
+                      :placeholder="t('До')"
+                      :aria-label="t('Максимальный item level')"
+                    />
+                  </div>
+                </details>
+                <div class="mod-heading">
+                  <h2>
+                    {{ t('Модификаторы') }}
+                    <small v-if="selectedCount">{{ selectedCount }} {{ t('выбрано') }}</small>
+                  </h2>
+                </div>
+
+                <StatGroupEditor
+                  v-model="statGroups"
+                  :mods="mods"
+                  :item="item"
+                  :catalog="catalog"
+                  :search-base="searchBase"
+                  :slot-filter="slotFilter"
+                  :defence-filter="defenceFilter"
+                  :eligible-base="eligibleBase"
+                  @expand="expandSearch"
+                />
+
+                <aside v-if="item?.scanWarnings?.length" class="scan-warnings" role="status">
+                  <strong>{{ t('Проверь строки тултипа') }}</strong>
+                  <div v-for="w in item.scanWarnings" :key="w.row">
+                    #{{ w.row }} · {{ w.tier }} · {{ w.text || t('Текст не прочитан') }}
+                  </div>
+                </aside>
+                <ItemModifiers
+                  :visible-mods="visibleMods"
+                  :implicit-rows="implicitRows"
+                  v-model:implicits="enabledImplicits"
+                  @expand="expandSearch"
                 />
               </div>
             </details>
-            <div class="mod-heading">
-              <h2>
-                {{ t('Модификаторы') }}
-                <small v-if="selectedCount">{{ selectedCount }} {{ t('выбрано') }}</small>
-              </h2>
-            </div>
-
-            <StatGroupEditor
-              v-model="statGroups"
-              :mods="mods"
-              :item="item"
-              :catalog="catalog"
-              :search-base="searchBase"
-              :slot-filter="slotFilter"
-              :defence-filter="defenceFilter"
-              :eligible-base="eligibleBase"
-              @expand="expandSearch"
-            />
-
-            <aside v-if="item?.scanWarnings?.length" class="scan-warnings" role="status">
-              <strong>{{ t('Проверь строки тултипа') }}</strong>
-              <div v-for="w in item.scanWarnings" :key="w.row">
-                #{{ w.row }} · {{ w.tier }} · {{ w.text || t('Текст не прочитан') }}
-              </div>
-            </aside>
-            <ItemModifiers
-              :visible-mods="visibleMods"
-              :implicit-rows="implicitRows"
-              v-model:implicits="enabledImplicits"
-              @expand="expandSearch"
-            />
             <div v-if="showGameMarket" class="mod-search-action">
               <button class="game-primary" @click="previewGame(true)">
                 <svg
