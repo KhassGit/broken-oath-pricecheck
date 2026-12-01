@@ -18,6 +18,7 @@ export function usePriceSearch() {
   const statGroups = ref([]);
   const sockets = ref('');
   const ranges = ref({});
+  const buyout = ref({ min: '', max: '' });
   const rememberedSockets = ref('');
   function selectSockets(count) {
     rememberedSockets.value = count;
@@ -65,7 +66,11 @@ export function usePriceSearch() {
       statGroups: statGroups.value,
     });
     gameMods.value = terms.join(', ');
-    localConditions.value = partial || Object.values(ranges.value).some((r) => r.min || r.max);
+    localConditions.value =
+      buyout.value.min !== '' ||
+      buyout.value.max !== '' ||
+      partial ||
+      Object.values(ranges.value).some((r) => r.min || r.max);
     gamePreview.value = true;
     status.value = '';
     if (
@@ -134,6 +139,7 @@ export function usePriceSearch() {
         mods: selected.value.map(({ label, ids, axes }) => ({ label, ids, axes })),
         groups: statGroups.value,
         ranges: ranges.value,
+        buyout: buyout.value,
       },
   );
   const {
@@ -169,6 +175,7 @@ export function usePriceSearch() {
     exactUnique.value = query.exact;
     searchRarity.value = query.rarity;
     currency.value = query.currency;
+    buyout.value = { min: '', max: '', ...query.buyout };
     ranges.value = JSON.parse(JSON.stringify(query.ranges || {}));
     selectSockets(query.sockets ?? '');
     levelMin.value = query.min;
@@ -208,6 +215,7 @@ export function usePriceSearch() {
     defenceFilter.value = '';
     searchBase.value = data.base;
     ranges.value = {};
+    buyout.value = { min: '', max: '' };
     selectSockets('');
     levelMin.value = '';
     levelMax.value = '';
@@ -290,7 +298,7 @@ export function usePriceSearch() {
     ),
   );
 
-  const { coins, display, groups, countSeller } = useOfferPrices(hits, currency, catalog);
+  const { coins, display, groups, countSeller } = useOfferPrices(hits, currency, catalog, buyout);
   const currentBase = computed(() => catalog.value.bases[item.value?.base] || '');
   function clearFilters() {
     enabledImplicits.value = [];
@@ -299,6 +307,7 @@ export function usePriceSearch() {
     defenceFilter.value = '';
     searchBase.value = item.value?.base;
     ranges.value = {};
+    buyout.value = { min: '', max: '' };
     selectSockets('');
     levelMin.value = '';
     levelMax.value = '';
@@ -324,6 +333,7 @@ export function usePriceSearch() {
   return {
     sockets,
     ranges,
+    buyout,
     selectSockets,
     toggleSockets,
     searchBase,

@@ -67,9 +67,10 @@ function rewardItem(name) {
   const item = uniqueByName.get(name);
   return item ? [item.base, item.id] : props.uniqueIndex?.get(name);
 }
-function showReward(event, name) {
-  const [base, uid] = rewardItem(name);
-  const item = uniqueByName.get(name);
+const variantsById = new Map(cubeItems.uniques.map((item) => [item.id, item]));
+function showReward(event, name, variant) {
+  const item = variantsById.get(variant) || uniqueByName.get(name);
+  const [base, uid] = item ? [item.base, item.id] : rewardItem(name);
   const info = baseById.get(base);
   rewardTip.value.show(event.currentTarget, {
     title: name,
@@ -88,9 +89,10 @@ function showReward(event, name) {
     ],
   });
 }
-function openReward(name) {
+function openReward(name, variant) {
+  const item = variantsById.get(variant);
   rewardTip.value.close();
-  emit('open-unique', rewardItem(name), article.value);
+  emit('open-unique', item ? [item.base, item.id] : rewardItem(name), article.value);
 }
 import EntryArt from './guides/EntryArt.vue';
 import GameEntry from './guides/GameEntry.vue';
@@ -560,8 +562,33 @@ watch([article, category, group, query], () => {
                         alt=""
                         :src="'./' + sigilRewardArt[row[0]]"
                       />
+                      <details
+                        v-if="i === 0 && article.variants?.[JSON.stringify(row)]?.length > 1"
+                      >
+                        <summary class="unique-drop">
+                          <img alt="" :src="itemIcon(...(rewardItem(v) || []))" />{{ v }} ·
+                          {{ article.variants[JSON.stringify(row)].length }}
+                        </summary>
+                        <button
+                          v-for="id in article.variants[JSON.stringify(row)]"
+                          :key="id"
+                          class="unique-drop"
+                          @mouseenter="showReward($event, v, id)"
+                          @focus="showReward($event, v, id)"
+                          @blur="rewardTip.close()"
+                          @mouseleave="rewardTip.close()"
+                          @click="openReward(v, id)"
+                        >
+                          {{
+                            id
+                              .split(v.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_')
+                              .at(-1)
+                              .replaceAll('_', ' ')
+                          }}
+                        </button>
+                      </details>
                       <button
-                        v-if="i === 0 && rewardItem(v)"
+                        v-else-if="i === 0 && rewardItem(v)"
                         type="button"
                         class="unique-drop"
                         @mouseenter="showReward($event, v)"

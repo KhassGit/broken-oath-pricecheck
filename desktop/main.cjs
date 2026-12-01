@@ -52,6 +52,7 @@ else {
     let readHud = () => undefined;
     let farmSample = () => null;
     let heroSample = () => undefined;
+    let lastUpdate;
     const recordScan = require('./personal/usage.cjs').startUsage(
       app,
       ipcMain,
@@ -59,6 +60,7 @@ else {
       () => farmSample(),
       () => heroSample(),
       () => readHud(),
+      () => lastUpdate,
     );
     require('./personal/tracker.cjs')
       .startTracker(
@@ -100,6 +102,88 @@ else {
     });
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     win.webContents.on('will-navigate', (event) => event.preventDefault());
+    let preview,
+      currentPreview,
+      previewSerial = 0,
+      previewReady = false;
+    const hidePreview = () => {
+      currentPreview = null;
+      preview?.hide();
+    };
+    const positionPreview = (height) => {
+      if (!currentPreview || !previewReady || !win.isVisible()) return;
+      const owner = win.getContentBounds(),
+        area = screen.getDisplayMatching(owner).workArea;
+      const right = area.x + area.width - owner.x - owner.width - 5,
+        left = owner.x - area.x - 5;
+      const width = Math.min(368, Math.max(left, right));
+      if (width < 155) {
+        preview.hide();
+        return;
+      }
+      const h = Math.max(32, Math.min(area.height, Math.ceil(height)));
+      const x = right >= width ? owner.x + owner.width + 5 : owner.x - width - 5;
+      const y = Math.max(
+        area.y,
+        Math.min(area.y + area.height - h, Math.round(owner.y + currentPreview.y)),
+      );
+      preview.setBounds({ x, y, width, height: h });
+      preview.showInactive();
+    };
+    ipcMain.on('lot-ready', (event) => {
+      if (event.sender !== preview?.webContents) return;
+      previewReady = true;
+      if (currentPreview) preview.webContents.send('overlay-data', currentPreview);
+    });
+    ipcMain.on('lot-height', (event, serial, height) => {
+      if (
+        event.sender === preview?.webContents &&
+        serial === previewSerial &&
+        Number.isFinite(height)
+      )
+        positionPreview(height);
+    });
+    ipcMain.on('lot-preview', (event, data) => {
+      if (event.sender !== win.webContents) return;
+      if (!data || !Number.isFinite(data.y)) {
+        hidePreview();
+        return;
+      }
+      currentPreview = { ...data, kind: 'lot-preview', serial: ++previewSerial };
+      if (!preview) {
+        preview = new BrowserWindow({
+          width: 368,
+          height: 300,
+          frame: false,
+          show: false,
+          focusable: false,
+          skipTaskbar: true,
+          resizable: false,
+          parent: win,
+          alwaysOnTop: true,
+          backgroundColor: '#192733',
+          webPreferences: {
+            preload: path.join(__dirname, 'preload.cjs'),
+            sandbox: true,
+            contextIsolation: true,
+            nodeIntegration: false,
+          },
+        });
+        preview.setIgnoreMouseEvents(true);
+        preview.setAlwaysOnTop(true, 'screen-saver');
+        preview.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+        preview.webContents.on('will-navigate', (e) => e.preventDefault());
+
+        preview.on('closed', () => {
+          preview = null;
+          previewReady = false;
+        });
+        preview.loadFile(path.join(__dirname, 'dist/index.html'), {
+          query: { 'lot-preview': '1' },
+        });
+      } else if (previewReady) preview.webContents.send('overlay-data', currentPreview);
+    });
+    for (const action of ['hide', 'blur', 'move', 'resize']) win.on(action, hidePreview);
     const showOverlay = () => {
       reveal(win);
     };
@@ -381,6 +465,9 @@ else {
           },
           app.getVersion(),
           requestUpdateInstall,
+          (stage, target, code) => {
+            lastUpdate = { stage, target, code, at: Date.now() };
+          },
         );
     ipcMain.on('overlay-ready', (event) => {
       if (event.sender === marketWindow?.webContents) {

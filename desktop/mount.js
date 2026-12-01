@@ -5,6 +5,7 @@ import Economy from './Economy.vue';
 import { locale } from './locale';
 import { watch } from 'vue';
 import App from './App.vue';
+import LotPreview from './pricecheck/LotPreview.vue';
 import './overlay.css';
 import './controls.css';
 let alertAudio;
@@ -44,11 +45,13 @@ watch(locale, (v) => {
   i18n.global.locale.value = v;
 });
 createApp(
-  location.search.includes('hud=1')
-    ? PersonalStats
-    : location.search.includes('economy')
-      ? Economy
-      : App,
+  location.search.includes('lot-preview')
+    ? LotPreview
+    : location.search.includes('hud=1')
+      ? PersonalStats
+      : location.search.includes('economy')
+        ? Economy
+        : App,
 )
   .use(i18n)
   .mount('#app');

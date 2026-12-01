@@ -1,7 +1,7 @@
 const { autoUpdater } = require('electron-updater');
 
-exports.setup = (send, version, requestInstall) => {
-  let state;
+exports.setup = (send, version, requestInstall, diagnostic = () => {}) => {
+  let state, target;
   let checking = false;
   let readyVersion;
   let installing = false;
@@ -16,6 +16,14 @@ exports.setup = (send, version, requestInstall) => {
     report('Обновление · ' + Math.floor(progress.percent) + '%'),
   );
   function failed(error) {
+    const reason = String(error?.code || error?.message || '');
+    const code =
+      reason
+        .match(
+          /\b(?:ERR_[A-Z_]+|E(?:ACCES|PERM|NOSPC|CONNRESET|NOTFOUND|TIMEDOUT)|HTTP[_ ]?[45]\d{2})\b/i,
+        )?.[0]
+        ?.toUpperCase() || 'UNKNOWN';
+    diagnostic('failed', target, code);
     console.error('Application update failed:', error?.code || error?.message);
     installing = false;
     readyVersion = undefined;
@@ -25,6 +33,7 @@ exports.setup = (send, version, requestInstall) => {
   function install() {
     if (!readyVersion || installing) return;
     installing = true;
+    diagnostic('installing', readyVersion);
     report('Установка и перезапуск…');
     requestInstall(() => autoUpdater.quitAndInstall(true, true));
   }
@@ -39,11 +48,14 @@ exports.setup = (send, version, requestInstall) => {
         return;
       }
       const info = result.updateInfo;
+      target = info.version;
       if (readyVersion !== info.version) {
         readyVersion = undefined;
         report('Загрузка v' + info.version);
+        diagnostic('downloading', target);
         await autoUpdater.downloadUpdate();
         readyVersion = info.version;
+        diagnostic('ready', target);
       }
       if (/^\[critical\](?:\s|$)/i.test(info.releaseName || '')) install();
       else {
