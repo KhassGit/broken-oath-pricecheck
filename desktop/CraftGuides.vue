@@ -492,7 +492,14 @@ watch([article, category, group, query], () => {
           >
             <header class="record-title">
               <img :src="article.imageSrc" alt="" />
-              <h1>{{ msg(article.title) }}</h1>
+              <h1>
+                <CraftKeywords
+                  v-if="article.encounterGuide"
+                  :text="msg(article.title)"
+                  :current="article"
+                  @read="follow"
+                /><template v-else>{{ msg(article.title) }}</template>
+              </h1>
             </header>
             <div v-if="article.paragraphs.length" class="reading-notes">
               <section v-for="(line, index) in article.paragraphs" :key="line">

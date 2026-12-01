@@ -46,7 +46,10 @@ const segments = computed(() =>
         : null;
     return {
       text,
-      to: to?.id === props.current?.id && to?.category === props.current?.category ? null : to,
+      to:
+        to && to.id === props.current?.id && to.category === props.current?.category
+          ? to.encounterGuide && database.find((g) => g.id === to.encounterGuide)
+          : to,
     };
   }),
 );

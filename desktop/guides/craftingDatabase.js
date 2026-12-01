@@ -93,6 +93,10 @@ for (const drop of Object.values(uniqueDrops)) {
         group: 'sources',
         title: name,
         recipe: name,
+        encounterGuide:
+          name === 'Riven Lord'
+            ? codex.find((g) => g.title === 'Your Oath: the Riven Lords')?.id
+            : undefined,
         paragraphs: [],
         headers: ['Item|Предмет', 'Source|Источник'],
         rows: rows.length
