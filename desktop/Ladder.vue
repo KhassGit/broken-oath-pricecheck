@@ -573,6 +573,43 @@ defineExpose({ stepBack });
           </h1>
           <span>{{ t('Уровень') }} {{ hero.level }} · RL {{ hero.rupture_level }}</span>
         </div>
+        <div v-if="build" class="valuations">
+          <section
+            v-for="card in [
+              { key: 'strict', title: 'По точным совпадениям', sum: total, count: priced.length },
+              {
+                key: 'estimate',
+                title: 'С учётом аналогов',
+                sum: combined,
+                count: priced.length + approximated.length,
+              },
+            ]"
+            :key="card.key"
+            class="valuation"
+            :class="card.key"
+          >
+            <header>{{ t(card.title) }}</header>
+            <div class="valuation-price">
+              <b
+                ><small v-if="card.key === 'estimate' && card.count">≈</small
+                >{{ card.count ? fmt(card.sum) : '—' }}
+                <img :src="coinIcon('gloomsilver')" alt="Gloomsilver" title="Gloomsilver" /></b
+              ><span v-if="card.count && catalog.exchange?.rivenstone?.rate"
+                >{{ fmt(card.sum / catalog.exchange.rivenstone.rate) }}
+                <img :src="coinIcon('rivenstone')" alt="Rivenstone" title="Rivenstone"
+              /></span>
+            </div>
+            <div class="coverage">
+              <span>{{ t('Оценено') }}</span><strong
+                >{{ card.count }} / {{ build.items.length }}</strong
+              ><progress
+                :value="card.count"
+                :max="build.items.length || 1"
+                :aria-label="t('Оценено')"
+              />
+            </div>
+          </section>
+        </div>
         <div class="headline-stats">
           <span
             >Guardian DPS
@@ -614,44 +651,7 @@ defineExpose({ stepBack });
       </section>
 
       <template v-if="build"
-        ><div class="valuations">
-          <section
-            v-for="card in [
-              { key: 'strict', title: 'По точным совпадениям', sum: total, count: priced.length },
-              {
-                key: 'estimate',
-                title: 'С учётом аналогов',
-                sum: combined,
-                count: priced.length + approximated.length,
-              },
-            ]"
-            :key="card.key"
-            class="valuation"
-            :class="card.key"
-          >
-            <header>{{ t(card.title) }}</header>
-            <div class="valuation-price">
-              <b
-                ><small v-if="card.key === 'estimate' && card.count">≈</small
-                >{{ card.count ? fmt(card.sum) : '—' }}
-                <img :src="coinIcon('gloomsilver')" alt="Gloomsilver" title="Gloomsilver" /></b
-              ><span v-if="card.count && catalog.exchange?.rivenstone?.rate"
-                >{{ fmt(card.sum / catalog.exchange.rivenstone.rate) }}
-                <img :src="coinIcon('rivenstone')" alt="Rivenstone" title="Rivenstone"
-              /></span>
-            </div>
-            <div class="coverage">
-              <span>{{ t('Оценено') }}</span><strong
-                >{{ card.count }} / {{ build.items.length }}</strong
-              ><progress
-                :value="card.count"
-                :max="build.items.length || 1"
-                :aria-label="t('Оценено')"
-              />
-            </div>
-          </section>
-        </div>
-        <div class="equipment-heading">
+        ><div class="equipment-heading">
           <h2>{{ t('Экипировка') }}</h2>
           <button :aria-pressed="byPrice" @click="byPrice = !byPrice">
             {{
@@ -1255,22 +1255,19 @@ summary {
 
 <style scoped>
 .valuations {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
-  gap: 10px;
-  margin: 8px 0 12px;
+  display: flex;
+  flex: 1 1 270px;
+  gap: clamp(10px, 2vw, 24px);
+  flex-wrap: wrap;
 }
 .valuation {
-  --tone: #97c7da;
-  padding: 12px 16px;
-  background: #202c37;
-  border: 1px solid #364857;
-  border-radius: 8px;
+  --tone: #a6c2d0;
+  flex: 1 1 120px;
+  border-inline-start: 1px solid #40525c;
+  padding-inline-start: 12px;
 }
 .valuation.estimate {
   --tone: #9ed7bb;
-  background: #20332f;
-  border-color: #38594c;
 }
 .valuation header {
   color: var(--tone);
@@ -1293,7 +1290,7 @@ summary {
   white-space: nowrap;
 }
 .valuation-price b {
-  font-size: 24px;
+  font-size: 19px;
   line-height: 1.2;
   color: #f2f4f7;
 }
