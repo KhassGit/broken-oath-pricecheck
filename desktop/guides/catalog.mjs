@@ -3,6 +3,7 @@ export const categories = {
   gems: 'Gems & supports|Гемы и саппорты|技能与辅助宝石|스킬 및 보조 젬',
   bases: 'Item bases|Базы предметов|物品基底|아이템 베이스',
   sigils: 'Sigils|Сигилы|印记|인장',
+  activities: 'Map activities|Активности на карте|地图活动|지도 활동',
   mechanics: 'League mechanics|Лиг-механики|赛季机制|리그 메커니즘',
   bosses: 'Bosses|Боссы|首领|보스',
   loot: 'Drop rates & scaling|Дроп и скейлинг|掉率与成长|드롭률과 성장',

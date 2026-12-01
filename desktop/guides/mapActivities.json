@@ -1,0 +1,80 @@
+[
+  {
+    "id": "the-wound",
+    "category": "activities",
+    "group": "ruptures",
+    "title": "The Wound|Рана|裂伤|상처",
+    "recipe": "The Wound",
+    "keys": "stitch deepen bleed clot рана круг камень углубить закрыть",
+    "imageSrc": "./mechanics/oathborn.webp",
+    "headings": [
+      "Start a wave|Как запустить|开始波次|웨이브 시작",
+      "Deepen or Stitch?|Продолжить или забрать?|深入还是缝合？|계속할까, 마칠까?",
+      "Sigil and Atlas|Сигил и Атлас|印记与地图天赋|인장과 아틀라스"
+    ],
+    "paragraphs": [
+      "Click the glowing stone. Fight through the wave and break blood clots to refill the Bleed meter.|Нажми на светящийся камень. Отбивай волну и разбивай сгустки крови, чтобы пополнять шкалу Bleed.|点击发光的石头开始战斗，打碎血块以恢复流血计量。|빛나는 돌을 누르고 혈전을 부숴 출혈 게이지를 채우세요.",
+      "Between waves, click again to Deepen. To collect the reward, let the ring fill or move 15 m away. There are five depths. Each banked depth adds 20 Rupture Levels to the reward roll.|Между волнами нажми ещё раз для Deepen. Чтобы забрать добычу, дождись заполнения кольца или отойди на 15 м. Всего пять глубин. Каждая закрытая глубина добавляет 20 уровней Разлома к расчёту награды.|再次点击可深入；等圆环填满或离开15米即可领奖。共五层，每结算一层，掉落按额外20级裂隙计算。|다시 누르면 더 깊이 들어갑니다. 원이 차거나 15m 떨어지면 보상을 받습니다. 총 5단계이며 정산한 단계마다 보상 레벨이 20 오릅니다.",
+      "The Wound omen raises the reward roll level. Bleeding Sky, Red Sky and The Blood Tear increase the Wound share in the event pool.|Сигил the Wound повышает уровень расчёта добычи. В Атласе Bleeding Sky, Red Sky и The Blood Tear повышают долю Раны среди событий.|the Wound 印记提高掉落等级。Bleeding Sky、Red Sky 和 The Blood Tear 提高该事件的占比。|the Wound 인장은 보상 레벨을 올립니다. Bleeding Sky, Red Sky, The Blood Tear는 상처 이벤트 비중을 높입니다."
+    ],
+    "photos": [
+      {
+        "src": "./wiki-events/wound-choice.png",
+        "caption": "Click: Deepen · Fills: Stitch|Нажатие запускает следующую волну. Заполненное кольцо закрывает Рану.|点击深入，圆环填满后结算。|클릭하면 심화, 원이 차면 정산합니다."
+      },
+      {
+        "src": "./wiki-events/wound-reward.png",
+        "caption": "Reward indicators above the stone|Счётчики награды над камнем|石头上方的奖励指示|돌 위의 보상 표시"
+      }
+    ],
+    "related": ["rupture-sigils"]
+  },
+  {
+    "id": "warding-circle",
+    "category": "activities",
+    "group": "ruptures",
+    "title": "Warding Circle|Защитный круг|守护法阵|수호진",
+    "recipe": "Warding Circle",
+    "keys": "ward crystal кристалл круг Seren Ward-Breaker Bulwark",
+    "imageSrc": "./mechanics/core.webp",
+    "headings": [
+      "Charge the ward|Как зарядить круг|为法阵充能|수호진 충전",
+      "Final encounter|Кто появится в конце|最终敌人|마지막 적"
+    ],
+    "paragraphs": [
+      "Click the blue crystal and stand inside the ring while fighting. Follow the ring when it shifts. Outside it, charge drains.|Нажми на голубой кристалл и отбивайся внутри кольца. Когда круг сместится, перейди за ним: снаружи заряд убывает.|点击蓝色水晶，在圈内战斗。圈移动时跟上，圈外会损失充能。|파란 수정을 누르고 원 안에서 싸우세요. 원이 이동하면 따라가세요. 밖에서는 충전량이 줄어듭니다.",
+      "Fill the ward to summon Seren, the Ward-Breaker. The Circle omen boosts the event jackpot chance. Bulwark Core maps can also feature this encounter before the Core Lord.|Полностью заряди круг, чтобы вызвать Seren, the Ward-Breaker. Сигил the Circle повышает шанс джекпота события. Круг встречается и в Bulwark Core перед Core Lord.|充满后出现 Seren。the Circle 印记提高大奖概率。Bulwark Core 中也可在 Core Lord 前遇到法阵。|충전을 마치면 Seren이 등장합니다. the Circle 인장은 잭팟 확률을 올립니다. Bulwark Core에서도 Core Lord 전에 만날 수 있습니다."
+    ],
+    "photos": [
+      {
+        "src": "./wiki-events/warding-circle.png",
+        "caption": "The blue ward crystal and its capture ring|Голубой кристалл и граница зоны зарядки|蓝色水晶与充能区域|파란 수정과 충전 구역"
+      }
+    ],
+    "related": ["rupture-sigils", "core"]
+  },
+  {
+    "id": "dust-vein",
+    "category": "activities",
+    "group": "ruptures",
+    "title": "Dwarven Dust Vein|Дворфийская пыльная жила|矮人粉尘矿脉|드워프 가루 광맥",
+    "recipe": "Dwarven Dust Vein",
+    "keys": "пыль сумка жила кошель катакомбы dust pouch full",
+    "imageSrc": "./mechanics/catacombs.webp",
+    "headings": [
+      "Collect Dust|Как собрать пыль|收集粉尘|가루 수집",
+      "Pouch full?|Сумка полна?|粉尘袋已满？|주머니가 가득 찼나요?"
+    ],
+    "paragraphs": [
+      "Look for Dust veins in Ruptures from RL 60. Approach the vein to collect Dust for travel in the Ancient Catacombs.|Ищи жилы на картах от RL 60. Подойди к жиле, чтобы собрать пыль для поездок в Древних катакомбах.|在60级及以上裂隙中靠近矿脉，收集用于地下墓穴旅行的粉尘。|RL 60부터 광맥에 다가가 고대 지하묘지 이동에 쓸 가루를 모으세요.",
+      "Spend Dust on a Catacombs trip to make room. Deep Pockets and Deeper Pockets each add 10% pouch capacity; Dwarven Pouch adds 25%. Vein Sense and Vein Trail each give 6% more Dust per vein.|Потрать пыль на поездку в Катакомбах, чтобы освободить место. Deep Pockets и Deeper Pockets дают по +10% вместимости, Dwarven Pouch — +25%. Vein Sense и Vein Trail дают по +6% пыли с жилы.|在地下墓穴旅行可消耗粉尘。Deep Pockets 和 Deeper Pockets 各增加10%容量，Dwarven Pouch 增加25%。Vein Sense 和 Vein Trail 各增加6%矿脉粉尘。|지하묘지 이동에 가루를 쓰세요. Deep Pockets와 Deeper Pockets는 용량을 각각 10%, Dwarven Pouch는 25% 늘립니다. Vein Sense와 Vein Trail은 광맥 수확량을 각각 6% 늘립니다."
+    ],
+    "photos": [
+      {
+        "src": "./wiki-events/dust-vein.png",
+        "caption": "389 Dust in this vein; the pouch is already full|В этой жиле 389 пыли, но сумка уже полна|矿脉有389粉尘，粉尘袋已满|광맥에 가루 389개, 주머니는 가득 찬 상태"
+      }
+    ],
+    "related": ["catacomb-destinations", "catacomb-rates"]
+  }
+]
