@@ -13,8 +13,12 @@ onUnmounted(() => unsubscribe?.());
 const restart = () => window.oath.control('install');
 </script>
 <template>
-  <div v-if="version" class="update-banner">
-    <strong role="status">{{ t('Обновление готово') }} · v{{ version }}</strong>
+  <div v-if="version" class="update-banner" :class="{ passive }">
+    <strong role="status"
+      ><span v-if="passive" aria-hidden="true">↓ </span>{{ t('Обновление готово') }} · v{{
+        version
+      }}</strong
+    >
     <button v-if="!passive" type="button" @click="restart">{{ t('Перезапустить сейчас') }}</button>
   </div>
 </template>
@@ -29,6 +33,16 @@ const restart = () => window.oath.control('install');
   background: #233831;
   color: #e4f2eb;
   border-bottom: 1px solid #507065;
+}
+.update-banner.passive {
+  width: fit-content;
+  padding: 2px 6px;
+  margin-bottom: 3px;
+  background: #233b36;
+  color: #a8e1cd;
+  border: 1px solid #457363;
+  border-radius: 3px;
+  font-size: 0.8em;
 }
 .update-banner button {
   background: #b3e4ca;

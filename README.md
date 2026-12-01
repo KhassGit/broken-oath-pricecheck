@@ -33,6 +33,7 @@ The app opens on **Home**, including after an update. Click the tray icon or the
 ### Track a farming session
 
 - **Show the HUD.** Press **Ctrl+Shift+H** in game. The overlay passes clicks through. Hold the middle mouse button to move it. Change the shortcut in **Settings**. [Farm HUD screenshot](docs/farm-hud.png)
+- **Rift summary.** In HUD settings, enable **Show last Rift, average time and pickups** to see the last recorded visit and average duration since reset. Sigil, Core Sigil and Reveal counters use confirmed log entries. [Full HUD](docs/rift-hud-full.png) · [Compact HUD](docs/rift-hud-mini.png)
 - **Read your rate.** Map income uses confirmed currency pickups divided by time spent in Rifts. In co-op, the tracker reconciles your drops with your pouch and removes duplicates. **Market → Personal stats** also lets you inspect all wallet movements. [Personal stats](docs/personal-stats.png)
 - **Read the estimate.** The Rivenstone equivalent covers currencies with a market quote. Silver uses the posted cost of buying Rivenstone. Raw currency charts show what you actually picked up.
 - **Start a new interval.** Use **Reset HUD stats** beside the session charts. Session history is retained.
