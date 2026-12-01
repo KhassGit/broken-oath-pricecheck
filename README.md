@@ -43,7 +43,7 @@ The app opens on **Home**, including after an update. Click the tray icon or the
 
 The HUD highlights the latest named pickup. An exact unique with a comparable floor of at least five Rivenstone and two sellers gets a market estimate. Your HUD settings and session history persist across updates.
 
-The settings gear shows the installed version, update status and a button to check GitHub from every main view.
+Windows updates wait for the local scanner to close before installation. The settings gear shows the installed version, update status and a button to check GitHub from every main view.
 
 ## Wiki and crafting
 

@@ -348,17 +348,23 @@ else {
     );
     const updates = testMode
       ? () => {}
-      : require('./updater.cjs').setup((data) => {
-          if (data.action === 'install' && data.version !== downloadedVersion) {
-            downloadedVersion = data.version;
-            for (const window of BrowserWindow.getAllWindows()) {
-              if (!window.isDestroyed()) window.webContents.send('ready-update', downloadedVersion);
+      : require('./updater.cjs').setup(
+          (data) => {
+            const nextVersion = data.action === 'install' ? data.version : '';
+            if (nextVersion !== downloadedVersion) {
+              downloadedVersion = nextVersion;
+              for (const window of BrowserWindow.getAllWindows()) {
+                if (!window.isDestroyed())
+                  window.webContents.send('ready-update', downloadedVersion);
+              }
             }
-          }
-          send(data);
-          if (marketWindow && !marketWindow.isDestroyed())
-            marketWindow.webContents.send('overlay-data', data);
-        }, app.getVersion());
+            send(data);
+            if (marketWindow && !marketWindow.isDestroyed())
+              marketWindow.webContents.send('overlay-data', data);
+          },
+          app.getVersion(),
+          requestUpdateInstall,
+        );
     ipcMain.on('overlay-ready', (event) => {
       if (event.sender === marketWindow?.webContents) {
         updates('state');
@@ -609,8 +615,25 @@ else {
     if (!testMode) openSection('home');
     win.on('closed', () => app.quit());
   });
-  app.on('before-quit', () => {
+  let installOnQuit;
+  function requestUpdateInstall(install) {
+    installOnQuit = install;
+    app.quit();
+  }
+  app.on('before-quit', (event) => {
     app.isQuitting = true;
-    worker?.stdin.end();
+    if (!worker?.pid || worker.exitCode !== null || worker.signalCode !== null) return;
+    event.preventDefault();
+    if (workerStopping) return;
+    workerStopping = true;
+    const scanner = worker;
+    const timeout = setTimeout(() => scanner.kill(), 4000);
+    scanner.once('exit', () => {
+      clearTimeout(timeout);
+      setImmediate(() => app.quit());
+    });
+    scanner.stdin.end();
   });
+  let workerStopping = false;
+  app.once('will-quit', () => installOnQuit?.());
 }

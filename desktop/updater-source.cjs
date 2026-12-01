@@ -1,6 +1,6 @@
 const { autoUpdater } = require('electron-updater');
 
-exports.setup = (send, version) => {
+exports.setup = (send, version, requestInstall) => {
   let state;
   let checking = false;
   let readyVersion;
@@ -18,7 +18,13 @@ exports.setup = (send, version) => {
   autoUpdater.on('download-progress', (progress) =>
     report('Обновление · ' + Math.floor(progress.percent) + '%'),
   );
-  autoUpdater.on('error', () => report('Повторить проверку GitHub', 'check'));
+  function failed(error) {
+    console.error('Application update failed:', error?.code || error?.message);
+    installing = false;
+    readyVersion = undefined;
+    report('Повторить проверку GitHub', 'check');
+  }
+  autoUpdater.on('error', failed);
   autoUpdater.on('update-downloaded', (info) => {
     readyVersion = info.version;
     state = { kind: 'update', action: 'install', version: readyVersion };
@@ -45,7 +51,7 @@ exports.setup = (send, version) => {
     if (action === 'install' && readyVersion && !installing) {
       installing = true;
       report('Установка и перезапуск…');
-      autoUpdater.quitAndInstall(true, true);
+      requestInstall(() => autoUpdater.quitAndInstall(true, true));
     }
   };
 };

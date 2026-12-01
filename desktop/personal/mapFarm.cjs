@@ -38,6 +38,7 @@ function recordMap(farm, line, time) {
     if (Object.hasOwn(Object.prototype, coin)) return;
     const round = (farm.coop ||= {});
     const entry = (round[coin] ||= { offered: 0, picked: 0 });
+    entry.picked = Math.min(entry.picked, entry.offered);
     entry.offered += Number(offer[1] || offer[3]);
     return;
   }
@@ -78,9 +79,8 @@ function recordMap(farm, line, time) {
     }
     farm.recent.push({ at, amount, pet: Boolean(grab) });
   }
-  const round = (farm.coop ||= {});
-  const entry = (round[coin] ||= { offered: 0, picked: 0 });
-  entry.picked += amount;
+  const entry = farm.coop?.[coin];
+  if (entry) entry.picked = Math.min(entry.offered, entry.picked + amount);
   credit(farm, at, coin, amount);
 }
 function newMap() {
