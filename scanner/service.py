@@ -26,6 +26,7 @@ from currency_quotes import exchange_rates, silver_price
 from comparison_cards import hovered_item_lines
 from zoom_ocr import enlarged_tooltip_lines
 from catalog import (
+    item_dir,
     render_mod,
     search_template,
     display_number,
@@ -265,9 +266,25 @@ def load_catalog():
                 if "Min" in tier and "Max" in tier
             ],
         ]
+    sigils = {}
+    folder = item_dir()
+    if folder:
+        try:
+            table = json.loads((folder.parent / "Rifts/sigils.json").read_bytes())
+            sigils = {
+                "upsides": {r["Id"]: r["Name"] for r in table["upsides"]},
+                "downsides": {
+                    r["Id"]: r.get("Name")
+                    or r["Text"].split(":")[0].replace("{0}", str(r.get("Value", "")))
+                    for r in table["downsides"]
+                },
+            }
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
     emit(
         "catalog",
         tierDefs=tier_defs,
+        sigils=sigils,
         affixStats={
             mid: [mod.get("Stat"), mod.get("Mode"), mod.get("Tags", [])]
             for mid, affix in AFFIX_DEFS.items()
@@ -702,7 +719,7 @@ def main():
             if k == "command" and v.get("type") == "capture-key":
                 p.capture_binding = v.get("key", "")
                 p.capture_overlay = v.get("overlay", 0)
-                hud_drag.price_window = p.capture_overlay
+                hud_drag.set_price_window(p.capture_overlay)
             if k == "command" and v.get("type") == "hud-window":
                 hud_drag.window = int(v.get("id", 0))
             if k == "capture" and pending_capture is None:

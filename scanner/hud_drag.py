@@ -7,6 +7,19 @@ window = 0
 price_window = 0
 
 
+def set_price_window(hwnd):
+    global price_window
+    if hwnd == price_window:
+        return
+    # DWMWA_TRANSITIONS_FORCEDISABLED: skip the compositor fade for compact results.
+    target = hwnd or price_window
+    disabled = wintypes.BOOL(bool(hwnd))
+    ctypes.windll.dwmapi.DwmSetWindowAttribute(
+        wintypes.HWND(target), 3, ctypes.byref(disabled), ctypes.sizeof(disabled)
+    )
+    price_window = hwnd
+
+
 def watch(emit):
     user = ctypes.windll.user32
     callback_type = ctypes.WINFUNCTYPE(
@@ -39,7 +52,7 @@ def watch(emit):
                 and user.GetWindowTextW(target, title, len(title))
                 and title.value.casefold() == "broken oath"
             ):
-                emit("game-click")
+                user.PostMessageW(wintypes.HWND(price_window), 0x8061, 0, 0)
         if code == 0 and msg in (0x207, 0x208):
             point = ctypes.cast(data, ctypes.POINTER(wintypes.POINT)).contents
             rect = wintypes.RECT()

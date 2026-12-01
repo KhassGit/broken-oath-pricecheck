@@ -12,6 +12,17 @@ const defaults = {
   display: 0,
   coins: ['gold', 'rivenstone', 'gloomsilver'],
 };
+function pickupName(id, catalog) {
+  const match = /^([a-z0-9_]+)\.([1-4])\.([a-z0-9_]+)$/.exec(id);
+  const upside = match && catalog?.sigils?.upsides?.[match[1]];
+  if (upside) {
+    const downside = catalog.sigils.downsides?.[match[3]];
+    return [upside + ' Sigil', ['I', 'II', 'III', 'IV'][Number(match[2]) - 1], downside]
+      .filter(Boolean)
+      .join(' · ');
+  }
+  return catalog?.uniques?.[id]?.[0] || catalog?.bases?.[id] || id.replaceAll('_', ' ');
+}
 async function startTracker(area, preview = false, market = () => null, registerFarm = () => {}) {
   const { probeGame, resolveGameFiles } = require('./gameFiles.cjs');
   const override = process.env.BROKEN_OATH_SAVED;
@@ -191,10 +202,7 @@ async function startTracker(area, preview = false, market = () => null, register
         Object.values(state.sessions).flatMap((s) =>
           [s.farm?.lastItem, s.hudFarm?.lastItem]
             .filter(Boolean)
-            .map(({ id }) => [
-              id,
-              market()?.uniques?.[id]?.[0] || market()?.bases?.[id] || id.replaceAll('_', ' '),
-            ]),
+            .map(({ id }) => [id, pickupName(id, market())]),
         ),
       ),
       exchange: market()?.exchange || {},

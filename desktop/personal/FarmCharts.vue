@@ -25,10 +25,9 @@ const pickups = computed(() =>
 );
 const silver = computed(() => income(props.sessions, props.book, 'gloomsilver'));
 const silverFallback = computed(() => cards.value[0].total === null && silver.value.total !== null);
-const estimateLabel = computed(() => {
-  if (cards.value[0].missing.length) return ru.value ? 'Оценённая часть' : 'Priced portion';
-  return ru.value ? 'Оценка фарма' : 'Farm estimate';
-});
+const estimateLabel = computed(() =>
+  ru.value ? 'Рыночная цена подобранной валюты' : 'Market value of currency pickups',
+);
 const silverLabel = computed(() =>
   props.book.rivenstone?.buy > 0
     ? ru.value
@@ -119,7 +118,7 @@ const fmt = (n, compactFrom = 100000) =>
         /></section
     ></template>
   </div>
-  <small v-if="!minimal && coins && cards[0].total !== null"
+  <small v-if="!minimal && coins && cards[0].perHour !== null"
     >{{ estimateLabel }} · ≈ {{ fmt(cards[0].perHour) }} Rivenstone/{{ ru ? 'ч' : 'h' }}</small
   >
   <div v-if="!minimal && !hideQuote" class="quote exchange">
@@ -137,7 +136,8 @@ const fmt = (n, compactFrom = 100000) =>
     >
   </div>
   <small v-if="!minimal && cards[0].missing.length" class="missing"
-    >{{ ru ? 'Без курса' : 'Unpriced' }} · {{ cards[0].missing.length }}</small
+    >{{ ru ? 'Без курса, не учтены' : 'No rate, excluded' }} ·
+    {{ cards[0].missing.map(coinName).join(', ') }}</small
   >
 </template>
 <style scoped>

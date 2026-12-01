@@ -74,7 +74,7 @@ const links = [
           >{{ t('За час') }} · {{ format(estimate.perHour) }} Rivenstone</span
         >
         <span v-if="estimate.missing.length && estimate.total != null">{{
-          t('Оценённая часть')
+          t('Учтена только валюта с известным курсом')
         }}</span>
         <MarketSparkline
           v-if="estimate.points.length"
