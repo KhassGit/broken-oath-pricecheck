@@ -61,7 +61,7 @@ Open **Wiki** for searchable **item bases**, **skill and support gems**, **sigil
 | A gem setup | Open a gem for its supports and matching SC Trade builds. From a [Ladder profile](docs/ladder-character-profile.png), click a gem or equipment base to inspect it in the Wiki. |
 | A craft or flask roll | Browse Forge and Cube recipes or look up a vessel in the [flask modifier pool](docs/wiki-flask-pool.png). |
 
-In the simulators, rolled modifiers appear below the action buttons so you can repeat a craft in place.
+Click the starting item in the Forge to choose a base. In Cube practice, click an ingredient slot to change its contents. Rolled modifiers appear below the action buttons so you can repeat a craft in place.
 
 Ladder profiles chart damage by skill and show the effects of allocated keystones and ascendancy choices.
 

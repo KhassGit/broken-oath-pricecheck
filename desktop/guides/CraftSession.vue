@@ -1,6 +1,6 @@
 <script setup>
 import CubeTray from './CubeTray.vue';
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import data from './cubeItems.json';
 import SearchChoice from '../SearchChoice.vue';
 import DonorEditor from './DonorEditor.vue';
@@ -12,6 +12,14 @@ import { translate } from './catalog.mjs';
 import { itemIcon, coinIcon, coinName } from '../marketArt.js';
 const props = defineProps({ guide: Object, recipes: Array });
 const msg = (s) => translate(s, locale.value);
+const editor = ref(null),
+  basePicker = ref(null);
+async function chooseBase() {
+  if (!editor.value) return;
+  editor.value.open = true;
+  await nextTick();
+  basePicker.value?.openPicker();
+}
 const element = ref('Cold');
 const bind = ref(''),
   donors = ref([]),
@@ -157,7 +165,14 @@ function changeBase(id) {
 <template>
   <article class="bench">
     <header v-if="recipe.category === 'forge'" class="forge-head">
-      <img v-if="itemIcon(item.base, item.unique)" :src="itemIcon(item.base, item.unique)" alt="" />
+      <button
+        class="forge-slot"
+        :disabled="!!item.steps.length"
+        :title="msg('Choose starting base|Выбрать исходную базу')"
+        @click="chooseBase"
+      >
+        <img :src="itemIcon(item.base, item.unique)" :alt="base.name" />
+      </button>
       <div>
         <small>{{ msg('Forge|Кузница') }} · {{ base.name }}</small>
         <h1>{{ recipe.recipe }}</h1>
@@ -170,7 +185,11 @@ function changeBase(id) {
       v-else
       :recipe="recipe.recipe"
       :entries="[
-        { name: unique?.name || base.name, icon: itemIcon(item.base, item.unique) },
+        {
+          name: unique?.name || base.name,
+          icon: itemIcon(item.base, item.unique),
+          choose: item.steps.length ? null : chooseBase,
+        },
         ...Object.entries(recipe.materialCosts || {}).map(([id, count]) => ({
           name: coinName(id),
           count,
@@ -205,6 +224,7 @@ function changeBase(id) {
       <button
         v-for="r in shelf"
         :key="r.id"
+        :title="msg(r.outcome || r.recipe)"
         :aria-pressed="recipe.id === r.id"
         @click="recipeId = r.id"
       >
@@ -230,12 +250,18 @@ function changeBase(id) {
       </div></template
     >
     <p>{{ msg(recipe.outcome) }}</p>
-    <details v-if="!item.steps.length">
+    <details
+      ref="editor"
+      v-if="!item.steps.length"
+      :open="editing"
+      @toggle="editing = $event.target.open"
+    >
       <summary>{{ msg('Edit starting item|Настроить исходный предмет') }}</summary>
       <div v-if="!item.steps.length" class="fields item-fields">
         <label
           >{{ msg('Base|База')
           }}<SearchChoice
+            ref="basePicker"
             :model-value="item.base"
             :options="data.bases.map((b) => ({ value: b.id, label: b.name }))"
             @update:model-value="changeBase" /></label
@@ -588,6 +614,10 @@ function changeBase(id) {
   border: 1px solid #615843;
   border-radius: 6px;
   background: #20282b;
+}
+.forge-slot {
+  padding: 2px;
+  line-height: 0;
 }
 .forge-head img {
   width: 44px;
