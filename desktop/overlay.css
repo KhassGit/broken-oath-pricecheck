@@ -490,6 +490,9 @@ footer button {
 }
 .levelrange input {
   width: 58px;
+}
+.levelrange input,
+.range-pair input {
   padding: 3px 6px;
   background: var(--surface);
   border: 1px solid var(--edge);
