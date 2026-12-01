@@ -1,0 +1,63 @@
+import index from './guides/gameIndex.json';
+import combat from './guides/combatSnapshot.json';
+import items from './guides/cubeItems.json';
+import drops from './uniqueDrops.json';
+import recipes from './guides/cubeReference.json';
+import reviewed from './guides/cubeSource.json';
+import vows from './guides/vowRules.json';
+import forge from './guides/forgeReference.json';
+import codex from './guides/codex.json';
+import wiki from './guides/wikiRecords.json';
+
+function apply(data) {
+  if (!data || !Number.isInteger(data.build) || data.build < combat.build) return;
+  const previous = new Map(reviewed.map((r) => [r.id, r]));
+  const curated = new Map(recipes.map((r) => [r.id, r]));
+  const next = data.recipes.map((row) => {
+    const baseline = previous.get(row.id);
+    const record = { ...row };
+    for (const key of ['ingredients', 'outcome', 'keeps', 'uses']) {
+      if (baseline && baseline[key] === row[key])
+        record[key] = curated.get(row.id)?.[key] ?? row[key];
+    }
+    return record;
+  });
+  Object.assign(forge, data.forge);
+  const oldNotes = new Map(codex.map((r) => [r.id, r]));
+  const curatedNotes = codex.filter(
+    (r) => !r.id.startsWith('codex-c30_') && !r.id.startsWith('game-'),
+  );
+  codex.splice(
+    0,
+    codex.length,
+    ...curatedNotes,
+    ...data.notes.map((r) => ({ ...oldNotes.get(r.id), ...r })),
+  );
+  index.gems = data.gems;
+  index.supports = data.supports;
+  combat.monsters.monsters = data.monsters;
+  combat.build = data.build;
+  Object.assign(items, data.items);
+  for (const id of Object.keys(drops)) delete drops[id];
+  Object.assign(drops, data.drops);
+  recipes.splice(0, recipes.length, ...next);
+  Object.assign(vows, data.vows);
+  wiki.find((r) => r.id === 'oathwords').rows = data.words;
+}
+
+// Apply data before the guide modules build search indexes and simulator pools.
+async function start() {
+  if (location.search.includes('economy')) {
+    try {
+      apply(await window.oath.installedWikiData());
+    } catch (error) {
+      console.warn('Using bundled Wiki data', error);
+    }
+    // Refresh on return to the window, without interrupting an active craft.
+    window.addEventListener('focus', async () => {
+      if (await window.oath.wikiPatchChanged()) window.oath.reloadWiki();
+    });
+  }
+  await import('./mount.js');
+}
+start();

@@ -627,11 +627,11 @@ watch([article, category, group, query], () => {
                 <h3>{{ msg(label) }}</h3>
                 <ul
                   v-if="
-                    key === 'ingredients' && msg(article.lab?.[key] || article[key]).includes(' + ')
+                    key === 'ingredients' && msg(article[key] || article.lab?.[key]).includes(' + ')
                   "
                 >
                   <li
-                    v-for="(part, index) in msg(article.lab?.[key] || article[key]).split(' + ')"
+                    v-for="(part, index) in msg(article[key] || article.lab?.[key]).split(' + ')"
                     :key="index"
                   >
                     <CraftKeywords :text="part" :current="article" @read="follow" />
@@ -639,7 +639,7 @@ watch([article, category, group, query], () => {
                 </ul>
                 <p v-else>
                   <CraftKeywords
-                    :text="msg(article.lab?.[key] || article[key])"
+                    :text="msg(article[key] || article.lab?.[key])"
                     :current="article"
                     @read="follow"
                   />

@@ -1,3 +1,4 @@
+import vowRules from './vowRules.json' with { type: 'json' };
 import { rollMagic, awaken, infuseIdol } from './idolRoute.mjs';
 import { nextPool } from './idolProgression.mjs';
 import { rollLine } from './idolSimulator.mjs';
@@ -88,7 +89,13 @@ export function simulateCraft(ctx) {
       const winner = best[0];
       return out(
         [...original, { id: winner.id, rank: winner.tier, text: formatLine(winner) }],
-        recipe === 'Vowbinding: a Vow' && ctx.vowNumber === 2 ? 'Vow 2 · 85%' : '',
+        recipe === 'Vowbinding: a Vow' && ctx.vowNumber > 1
+          ? 'Vow ' +
+              ctx.vowNumber +
+              ' · ' +
+              Math.round(vowRules.Shares[ctx.vowNumber - 1] * 100) +
+              '%'
+          : '',
       );
     }
     case 'Socket Boring':

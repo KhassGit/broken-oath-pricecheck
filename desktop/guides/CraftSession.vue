@@ -1,4 +1,5 @@
 <script setup>
+import vowRules from './vowRules.json';
 import CubeTray from './CubeTray.vue';
 import { computed, nextTick, ref, watch } from 'vue';
 import data from './cubeItems.json';
@@ -442,7 +443,11 @@ function changeBase(id) {
           >
             <b>T{{ r.tier }}</b> · {{ formatLine(r) }}
             {{ r.crafted ? msg(' · Crafted| · Крафт') : '' }}
-            {{ r.vow ? ' · Vow ' + r.vow + (r.vow === 2 ? ' · 85%' : '') : '' }}
+            {{
+              r.vow
+                ? ' · Vow ' + r.vow + (' · ' + Math.round(vowRules.Shares[r.vow - 1] * 100) + '%')
+                : ''
+            }}
           </component>
         </section>
       </div>

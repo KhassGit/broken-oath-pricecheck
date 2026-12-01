@@ -14,7 +14,7 @@ import art from './ladderArt.json';
 import { locale, t } from './locale';
 import { coinIcon, coinName, itemIcon } from './marketArt';
 const props = defineProps(['catalog', 'worn', 'appraisal', 'historyData', 'link']);
-const emit = defineEmits(['clear', 'wiki', 'market']);
+const emit = defineEmits(['clear', 'wiki', 'market', 'sharedOpened']);
 const index = ref(null),
   hero = ref(null),
   build = ref(null),
@@ -176,6 +176,8 @@ async function loadBuild(h) {
   return leagueFile(root + h.build, 3600000);
 }
 async function open(h) {
+  missingSharedBuild.value = false;
+  shareFeedback.value = '';
   hero.value = h;
   build.value = null;
   error.value = false;
@@ -190,6 +192,32 @@ async function open(h) {
     if (hero.value?.hero === h.hero) error.value = true;
   }
 }
+const shareFeedback = ref('');
+let feedbackTimer;
+async function copyBuildLink() {
+  const id = hero.value?.hero;
+  if (!id) return;
+  await window.oath.copyBuildLink(id);
+  shareFeedback.value = t('Скопировано');
+  clearTimeout(feedbackTimer);
+  feedbackTimer = setTimeout(() => (shareFeedback.value = ''), 1800);
+}
+const missingSharedBuild = ref(false);
+watch(
+  [() => props.link, index],
+  ([link, rankings]) => {
+    if (!link?.hero || !rankings) return;
+    const found = rankings.heroes.find((h) => h.hero === link.hero);
+    missingSharedBuild.value = !found;
+    if (found) open(found);
+    else {
+      hero.value = null;
+      build.value = null;
+    }
+    emit('sharedOpened');
+  },
+  { immediate: true },
+);
 async function openBuilder() {
   const b = build.value,
     h = hero.value;
@@ -483,6 +511,16 @@ watch(
     query.value = '';
   },
 );
+watch([query, index], ([text, rankings]) => {
+  const match = /^oathtools:\/\/build\/bt1-sc-trade\/([a-f0-9]{16})\/?$/i.exec(text.trim());
+  if (!match || !rankings) return;
+  const found = rankings.heroes.find((h) => h.hero === match[1].toLowerCase());
+  missingSharedBuild.value = !found;
+  if (found) {
+    query.value = '';
+    open(found);
+  }
+});
 watch(query, () => (page.value = 0));
 watch(() => props.catalog.date, price);
 let refreshTimer;
@@ -495,6 +533,7 @@ onMounted(() => {
   document.addEventListener('visibilitychange', refreshVisible);
 });
 onUnmounted(() => {
+  clearTimeout(feedbackTimer);
   clearInterval(refreshTimer);
   document.removeEventListener('visibilitychange', refreshVisible);
 });
@@ -733,6 +772,9 @@ defineExpose({ stepBack });
             >Sim DPS <b>{{ hero.sim_dps != null ? shortDps(hero.sim_dps) : '—' }}</b></span
           >
         </div>
+        <button class="share-build" @click="copyBuildLink">
+          {{ shareFeedback || t('Ссылка на билд') }}
+        </button>
         <button v-if="build" class="openbuilder" @click="openBuilder">
           {{ t('Открыть в билдере') }} ↗
         </button>
@@ -1021,6 +1063,7 @@ defineExpose({ stepBack });
           :key="hero.hero"
         /> </template
     ></template>
+    <p v-if="missingSharedBuild">{{ t('Персонаж отсутствует в текущем ладдере') }}</p>
     <p v-if="error">
       {{ t('Не удалось загрузить историю') }}
       <button @click="hero ? open(hero) : load()">{{ t('Повторить') }}</button>
@@ -1062,6 +1105,9 @@ defineExpose({ stepBack });
 .wiki-link:hover,
 .wiki-link:focus-visible {
   text-decoration: underline;
+}
+.share-build {
+  margin-inline-start: 0.45rem;
 }
 .character-head {
   margin-top: 8px;

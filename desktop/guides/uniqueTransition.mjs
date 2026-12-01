@@ -1,3 +1,4 @@
+import vowRules from './vowRules.json' with { type: 'json' };
 export const uniqueOps = new Set([
   'Bind',
   'RerollUnique',
@@ -9,6 +10,7 @@ export const uniqueOps = new Set([
   'Red Turning',
   'Vowbinding: a Vow',
   'Vowbinding: the Mark',
+  'Vowbinding: Release',
 ]);
 export function uniqueTransition(item, recipe, base, mods, sel, rng, range, costs, check) {
   const op = recipe.category === 'forge' ? recipe.kind : recipe.recipe;
@@ -47,11 +49,22 @@ export function uniqueTransition(item, recipe, base, mods, sel, rng, range, cost
     setLines(u, recipe.id === 'forge_rivenbind');
     return;
   }
+  if (op === 'Vowbinding: Release') {
+    const newest = Math.max(0, ...item.rows.map((r) => r.vow || 0));
+    check(newest > 0, 'Requires a unique with a Vow');
+    item.rows.splice(
+      item.rows.findIndex((r) => r.vow === newest),
+      1,
+    );
+    costs['Red rune'] = 1;
+    return;
+  }
   if (op === 'Vowbinding: a Vow') {
     const n = item.rows.filter((x) => x.vow).length;
     const eligible = sel.donors.filter(
       (r) =>
         mods.some((m) => m.id === r.id) &&
+        !/oathsworn/i.test(r.group || '') &&
         !unique.lines.some((l) => JSON.stringify(l.key) === JSON.stringify(r.key)) &&
         !/afterimages|additional projectile|orbiting projectiles/i.test(r.label),
     );
@@ -60,12 +73,12 @@ export function uniqueTransition(item, recipe, base, mods, sel, rng, range, cost
     check(best.length === 1, 'Unverified tie-break: use a donor with one best eligible line');
     const row = best[0],
       existing = item.rows.findIndex((r) => r.id === row.id);
-    check(n < 2 || existing >= 0, 'Two Vows already present');
-    const vow = { ...row, vow: existing < 0 ? n + 1 : existing + 1 };
+    check(n < vowRules.Shares.length || existing >= 0, 'Vow limit reached');
+    const vow = { ...row, vow: existing < 0 ? n + 1 : item.rows[existing].vow };
     if (existing < 0) item.rows.push(vow);
     else item.rows[existing] = vow;
     costs['Rare donor'] = 1;
-    costs[n ? 'Red rune' : 'Rune V+'] = n ? 3 : 1;
+    costs[n ? 'Red rune' : 'Rune V+'] = vowRules.Runes[Math.min(n, vowRules.Runes.length - 1)];
     return;
   }
   if (op === 'Vowbinding: the Mark') {

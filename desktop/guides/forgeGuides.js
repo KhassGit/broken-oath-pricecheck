@@ -53,7 +53,11 @@ const extra = [
   ],
 ];
 const materials = [
-  ...forge.materials.map((m) => [m.id, m.name, m.text + '|' + descriptions[m.id]]),
+  ...forge.materials.map((m) => [
+    m.id,
+    m.name,
+    descriptions[m.id] ? m.text + '|' + descriptions[m.id] : m.text,
+  ]),
   ...extra,
 ];
 const materialNames = new Map(materials.map(([id, name]) => [id, name]));

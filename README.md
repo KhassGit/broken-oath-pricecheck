@@ -94,7 +94,11 @@ On Windows, the hub uses software rendering and waits for its first frame before
 
 In HUD display settings, choose Numbers only under HUD layout for a small overlay that fits its currency icons, totals and hourly rates. Cube recipe guides list ingredients separately from the result and materials consumed.
 
+Use **Copy build link** on a Ladder character to share its current profile. Open the link in Windows with oath.tools installed, or launch the portable app once to register it. If your chat displays the link as plain text, paste it into the character search in Ladder.
+
 ## Data and compatibility
+
+The Wiki and crafting tools include build 101 data. On Windows they also read supported tables from your installed game when the main window opens. Returning to the window after a game patch refreshes the data. New crafting operations require simulator support before they can be executed.
 
 - Windows 10/11 x64 with English Windows OCR. Screenshots are processed locally. The app discovers game data in Steam libraries. Set `BROKEN_OATH_ITEMS` to your `BrokenOath/Data/Items` directory for a custom installation. The HUD reads logs and character saves from `%LOCALAPPDATA%/BrokenOath/Saved`, independently of the Steam library. If the game writes them elsewhere, set `BROKEN_OATH_SAVED` to the folder containing `Logs` and `SaveGames`, then restart oath.tools.
 - The market feed is checked about every five minutes. Market opens on a 24-hour view. Open an item for its artwork, median and minimum price history, and listings. The API may cap its snapshot. All prices refer to active asking prices. Ladder equipment is indexed hourly and individual builds are fetched when opened. [Broken Oath public API](https://api.playbrokenoath.com/)

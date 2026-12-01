@@ -21,3 +21,31 @@ test('A T0 curse donor transfers to Ashen Crown but duplicates Dreadcrown', () =
     else assert.equal(result.lines[0].text, '22% increased effect of your Curses');
   }
 });
+
+test('Release consumes one red rune and removes only the newest Vow', async () => {
+  const { craftStep, freshItem } = await import('../guides/craftSession.mjs');
+  const unique = catalog.uniques[0];
+  const base = catalog.bases.find((b) => b.id === unique.base);
+  const item = {
+    ...freshItem(base.id),
+    rarity: 'Unique',
+    unique: unique.id,
+    rows: [
+      { id: 'later', vow: 3 },
+      { id: 'first', vow: 1 },
+      { id: 'second', vow: 2 },
+    ],
+  };
+  const recipe = { category: 'cube', recipe: 'Vowbinding: Release' };
+  const result = craftStep(item, recipe, base, [], { uniques: [unique] }, () => 0.5);
+  assert.deepEqual(
+    result.rows.map((r) => r.vow),
+    [1, 2],
+  );
+  assert.equal(result.spent['Red rune'], 1);
+  assert.equal(item.rows.length, 3);
+  assert.throws(
+    () => craftStep({ ...item, rows: [] }, recipe, base, [], { uniques: [unique] }, () => 0.5),
+    /Requires a unique with a Vow/,
+  );
+});

@@ -27,8 +27,8 @@
       "Count": 2,
       "MinTier": 1,
       "MaxTier": 2,
-      "Jewels": 1,
-      "JewelTier": 1
+      "JewelTier": 1,
+      "Jewels": 1
     }
   },
   {
@@ -44,8 +44,8 @@
       "Count": 3,
       "MinTier": 3,
       "MaxTier": 3,
-      "Jewels": 1,
-      "JewelTier": 3
+      "JewelTier": 3,
+      "Jewels": 1
     }
   },
   {
@@ -61,8 +61,8 @@
       "Count": 3,
       "MinTier": 4,
       "MaxTier": 4,
-      "Jewels": 1,
       "JewelTier": 3,
+      "Jewels": 1,
       "OutTier": 5
     }
   },
@@ -79,8 +79,8 @@
       "Count": 3,
       "MinTier": 5,
       "MaxTier": 5,
-      "Jewels": 2,
-      "JewelTier": 4
+      "JewelTier": 4,
+      "Jewels": 2
     }
   },
   {
@@ -108,6 +108,7 @@
     "uses": "all six runes",
     "op": "RuneSet",
     "rules": {
+      "RuneSet": ["fe", "ur", "thurs", "as", "reid", "kaun"],
       "OutTier": 3
     }
   },
@@ -124,9 +125,9 @@
       "Count": 1,
       "MinTier": 2,
       "MaxTier": 6,
-      "Jewels": 1,
       "JewelTier": 1,
-      "JewelMaxTier": 1
+      "JewelMaxTier": 1,
+      "Jewels": 1
     }
   },
   {
@@ -142,8 +143,8 @@
       "Count": 3,
       "MinTier": 6,
       "MaxTier": 6,
-      "Jewels": 1,
-      "JewelTier": 4
+      "JewelTier": 4,
+      "Jewels": 1
     }
   },
   {
@@ -170,7 +171,9 @@
     "keeps": "the cut",
     "uses": "all 3 jewels",
     "op": "JewelPrism",
-    "rules": {}
+    "rules": {
+      "Families": ["ember", "frost", "storm"]
+    }
   },
   {
     "id": "jewel_kindle",
@@ -185,8 +188,8 @@
       "Count": 2,
       "MinTier": 1,
       "MaxTier": 3,
-      "Runes": 1,
-      "RuneTier": 3
+      "RuneTier": 3,
+      "Runes": 1
     }
   },
   {
@@ -259,10 +262,12 @@
     "uses": "the rune and the jewel",
     "op": "AddSocket",
     "rules": {
-      "Runes": 1,
-      "RuneTier": 5,
+      "JewelTier": 4,
       "Jewels": 1,
-      "JewelTier": 4
+      "RuneTier": 5,
+      "Runes": 1,
+      "Rarity": "Rare",
+      "Oathmark": true
     }
   },
   {
@@ -275,8 +280,8 @@
     "uses": "the rune and the jewel",
     "op": "AddSocket",
     "rules": {
-      "Runes": 1,
-      "Jewels": 1
+      "Jewels": 1,
+      "Runes": 1
     }
   },
   {
@@ -289,7 +294,8 @@
     "uses": "the 3 jewels + every old mod",
     "op": "Reforge",
     "rules": {
-      "Jewels": 3
+      "Jewels": 3,
+      "Rarity": "Rare"
     }
   },
   {
@@ -315,9 +321,10 @@
     "uses": "the 2 jewels",
     "op": "Infuse",
     "rules": {
-      "Jewels": 2,
       "JewelTier": 1,
-      "JewelMaxTier": 1
+      "JewelMaxTier": 1,
+      "Jewels": 2,
+      "Rarity": "Magic"
     }
   },
   {
@@ -343,8 +350,9 @@
     "uses": "the 2 jewels + the old mods",
     "op": "MagicToRare",
     "rules": {
+      "JewelTier": 2,
       "Jewels": 2,
-      "JewelTier": 2
+      "Rarity": "Magic"
     }
   },
   {
@@ -357,7 +365,8 @@
     "uses": "the jewel + every old mod",
     "op": "RerollMagic",
     "rules": {
-      "Jewels": 1
+      "Jewels": 1,
+      "Rarity": "Magic"
     }
   },
   {
@@ -370,10 +379,10 @@
     "uses": "1 rune and both jewels.|1 руна и оба самоцвета.|1 枚符文和 2 枚宝石。|룬 1개와 보석 2개.",
     "op": "UpgradeBase",
     "rules": {
-      "Runes": 1,
-      "RuneTier": 3,
+      "JewelTier": 2,
       "Jewels": 2,
-      "JewelTier": 2
+      "RuneTier": 3,
+      "Runes": 1
     }
   },
   {
@@ -386,10 +395,11 @@
     "uses": "2 runes, the jewel + every old mod",
     "op": "Relevel",
     "rules": {
-      "Runes": 2,
-      "RuneTier": 2,
+      "JewelTier": 2,
       "Jewels": 1,
-      "JewelTier": 2
+      "RuneTier": 2,
+      "Runes": 2,
+      "Rarity": "Rare"
     }
   },
   {
@@ -450,6 +460,20 @@
     }
   },
   {
+    "id": "red_vow_free",
+    "recipe": "Vowbinding: Release",
+    "family": "Reds",
+    "op": "VowFree",
+    "ingredients": "Unique item with a Vow + 1 red rune|Уникальный предмет с Vow + 1 красная руна",
+    "outcome": "Remove the newest Vow. Adding the next Vow costs one step less.|Снимает последний Vow. Следующий Vow стоит на одну ступень дешевле.",
+    "keeps": "Base, sockets, unique rolls and earlier Vows.|База, гнёзда, значения уникальных модов и предыдущие Vow.",
+    "uses": "1 red rune and the newest Vow.|1 красная руна и последний Vow.",
+    "rules": {
+      "RuneTier": 6,
+      "Runes": 1
+    }
+  },
+  {
     "id": "red_descent",
     "recipe": "Red Descent",
     "family": "Reds",
@@ -473,8 +497,8 @@
     "uses": "the 2 jewels",
     "op": "RedReroll",
     "rules": {
-      "Jewels": 2,
-      "JewelTier": 2
+      "JewelTier": 2,
+      "Jewels": 2
     }
   },
   {
@@ -487,10 +511,10 @@
     "uses": "the rune and the jewel",
     "op": "RedRelevel",
     "rules": {
-      "Runes": 1,
-      "RuneTier": 4,
+      "JewelTier": 3,
       "Jewels": 1,
-      "JewelTier": 3
+      "RuneTier": 4,
+      "Runes": 1
     }
   },
   {
@@ -529,22 +553,22 @@
     "uses": "the red's old base, the Marked item's own mods, the rune",
     "op": "VowMark",
     "rules": {
-      "Runes": 1,
-      "RuneTier": 5
+      "RuneTier": 5,
+      "Runes": 1
     }
   },
   {
     "id": "red_vow_take",
     "recipe": "Vowbinding: a Vow",
     "family": "Reds",
-    "ingredients": "a red + a rare of the same slot + a Tier V+ rune (the first Vow; then 3, 6, 9, 12, 15 red runes)",
+    "ingredients": "Unique item + Rare donor of the same slot + Tier V+ rune for the first Vow, red runes thereafter|Уникальный предмет + Редкий донор того же слота + Руна V+ для первого Vow, затем красные руны",
     "outcome": "the red gains, as a Vow, the rare's best line it can take (one its base can roll and it does not already have; never an Oathsworn or +1 count line), replacing a Vow of the same kind. Each Vow counts less (100, 85, 70, 60, 50, 40%)",
     "keeps": "every red value, base, Mark, the other Vows",
-    "uses": "the rare and the runes (Tier V+, then 3, 6, 9, 12, 15 red runes)",
+    "uses": "The donor and the runes for the next Vow.|Донор и руны для следующего Vow.",
     "op": "VowTake",
     "rules": {
-      "Runes": 1,
-      "RuneTier": 5
+      "RuneTier": 5,
+      "Runes": 1
     }
   },
   {
@@ -559,8 +583,8 @@
     "rules": {
       "Count": 3,
       "MinTier": 3,
-      "Runes": 1,
-      "RuneTier": 6
+      "RuneTier": 6,
+      "Runes": 1
     }
   },
   {
@@ -575,8 +599,8 @@
     "rules": {
       "Count": 1,
       "MinTier": 3,
-      "Runes": 2,
-      "RuneTier": 6
+      "RuneTier": 6,
+      "Runes": 2
     }
   },
   {
@@ -590,8 +614,8 @@
     "op": "IdolMerge",
     "rules": {
       "Count": 1,
-      "OutTier": 3,
-      "Jewels": 1
+      "Jewels": 1,
+      "OutTier": 3
     }
   },
   {
@@ -605,9 +629,9 @@
     "op": "IdolMerge",
     "rules": {
       "Count": 2,
-      "OutTier": 4,
+      "JewelTier": 2,
       "Jewels": 1,
-      "JewelTier": 2
+      "OutTier": 4
     }
   },
   {
@@ -620,8 +644,8 @@
     "uses": "the 2 runes + every mod",
     "op": "Blank",
     "rules": {
-      "Runes": 2,
-      "RuneTier": 2
+      "RuneTier": 2,
+      "Runes": 2
     }
   },
   {
@@ -634,8 +658,8 @@
     "uses": "the rune and 3 Core Embers (a held Oathsworn line rolls again)",
     "op": "Oathsworn",
     "rules": {
-      "Runes": 1,
-      "RuneTier": 5
+      "RuneTier": 5,
+      "Runes": 1
     }
   },
   {
@@ -648,9 +672,9 @@
     "uses": "the rune",
     "op": "IdolTemper",
     "rules": {
-      "Runes": 1,
+      "MaxTier": 4,
       "RuneTier": 3,
-      "MaxTier": 4
+      "Runes": 1
     }
   },
   {
@@ -663,9 +687,9 @@
     "uses": "the rune and 1 Core Ember",
     "op": "ResistTurn",
     "rules": {
-      "Runes": 1,
+      "MaxTier": 4,
       "RuneTier": 1,
-      "MaxTier": 4
+      "Runes": 1
     }
   },
   {
@@ -678,11 +702,11 @@
     "uses": "the rune, the jewel and 2 Core Embers",
     "op": "IdolMend",
     "rules": {
-      "Runes": 1,
-      "RuneTier": 3,
       "MaxTier": 4,
+      "JewelTier": 2,
       "Jewels": 1,
-      "JewelTier": 2
+      "RuneTier": 3,
+      "Runes": 1
     }
   },
   {
@@ -695,11 +719,11 @@
     "uses": "the rune, 2 jewels and 4 Core Embers",
     "op": "IdolFill",
     "rules": {
-      "Runes": 1,
-      "RuneTier": 3,
       "MaxTier": 4,
+      "JewelTier": 2,
       "Jewels": 2,
-      "JewelTier": 2
+      "RuneTier": 3,
+      "Runes": 1
     }
   },
   {
@@ -712,11 +736,11 @@
     "uses": "the rune, 2 jewels and the Core Embers",
     "op": "DRuneCarve",
     "rules": {
-      "Runes": 1,
-      "RuneTier": 3,
       "MaxTier": 4,
+      "JewelTier": 2,
       "Jewels": 2,
-      "JewelTier": 2
+      "RuneTier": 3,
+      "Runes": 1
     }
   },
   {
@@ -729,11 +753,11 @@
     "uses": "the rune, the jewel and 3 Core Embers",
     "op": "DRuneMend",
     "rules": {
-      "Runes": 1,
-      "RuneTier": 3,
       "MaxTier": 4,
+      "JewelTier": 2,
       "Jewels": 1,
-      "JewelTier": 2
+      "RuneTier": 3,
+      "Runes": 1
     }
   },
   {
@@ -746,9 +770,9 @@
     "uses": "the rune",
     "op": "IdolTurn",
     "rules": {
-      "Runes": 1,
+      "MaxTier": 2,
       "RuneTier": 1,
-      "MaxTier": 2
+      "Runes": 1
     }
   },
   {
@@ -761,9 +785,9 @@
     "uses": "the 2 runes and 1 Core Ember",
     "op": "IdolResTurn",
     "rules": {
-      "Runes": 2,
+      "MaxTier": 4,
       "RuneTier": 1,
-      "MaxTier": 4
+      "Runes": 2
     }
   },
   {
@@ -787,10 +811,10 @@
     "uses": "the rune and the jewel",
     "op": "Regrade",
     "rules": {
-      "Runes": 1,
-      "RuneTier": 2,
+      "JewelTier": 2,
       "Jewels": 1,
-      "JewelTier": 2
+      "RuneTier": 2,
+      "Runes": 1
     }
   },
   {
@@ -803,10 +827,10 @@
     "uses": "the rune and both jewels",
     "op": "Regrade",
     "rules": {
-      "Runes": 1,
-      "RuneTier": 3,
+      "JewelTier": 2,
       "Jewels": 2,
-      "JewelTier": 2
+      "RuneTier": 3,
+      "Runes": 1
     }
   }
 ]
