@@ -2,6 +2,9 @@
 import { useLadderValues, compareGearValues } from './pricecheck/useLadderValues.mjs';
 import { leagueMeta, leagueIndex } from './leagueData';
 import { gameEntries } from './guides/gameIndex';
+import SlotPrice from './SlotPrice.vue';
+import LadderPicks from './LadderPicks.vue';
+import { buildFacets, matchesPicks } from './pickRates.mjs';
 import CharacterTree from './CharacterTree.vue';
 import SearchChoice from './SearchChoice.vue';
 import PriceEquivalent from './PriceEquivalent.vue';
@@ -36,6 +39,21 @@ async function json(url) {
   if (!response.ok) throw Error(response.status);
   return response.json();
 }
+const bodySlots = [
+  'MainHand',
+  'Helm',
+  'OffHand',
+  'Chest',
+  'Ring1',
+  'Gloves',
+  'Ring2',
+  'Amulet',
+  'Boots',
+  'Belt',
+];
+const indexedGear = computed(() => (build.value?.items || []).map((item, i) => ({ item, i })));
+const equipped = (slot) => indexedGear.value.filter((x) => x.item.slot === slot);
+const extraGear = computed(() => indexedGear.value.filter((x) => !bodySlots.includes(x.item.slot)));
 function inspectSlot(i) {
   const row = document.getElementById('gear-slot-' + i);
   if (row) {
@@ -135,8 +153,7 @@ const meta = ref(null),
   keyFilter = ref(''),
   order = ref('rank');
 const aspect = ref('');
-const pairSupport = ref(props.link?.support || '');
-if (props.link?.skill) skill.value = props.link.skill;
+
 const measured = ref(null);
 const heroes = computed(() => index.value?.heroes || []);
 const label = (id) => art.names[id] || pretty(id);
@@ -155,10 +172,15 @@ const gearNames = computed(() =>
     ...new Set(heroes.value.flatMap((h) => [...(h.worn || []), ...(h.bases || [])]).map(wornName)),
   ].sort(),
 );
+const pickRules = ref(
+  ['skill', 'support']
+    .filter((kind) => props.link?.[kind])
+    .map((kind) => ({ kind, id: props.link[kind], exclude: false })),
+);
 function reset() {
+  pickRules.value = [];
   query.value = '';
   aspect.value = '';
-  pairSupport.value = '';
   cls.value = '';
   skill.value = '';
   gem.value = '';
@@ -200,11 +222,10 @@ const skillRows = computed(() =>
 );
 const shortDps = (n) =>
   new Intl.NumberFormat(locale.value, { notation: 'compact', maximumFractionDigits: 2 }).format(n);
-const filteredHeroes = computed(() =>
+const baseHeroes = computed(() =>
   heroes.value.filter(
     (h) =>
       (!aspect.value || h.class + '/' + h.ascendancy === aspect.value) &&
-      (!pairSupport.value || (h.has_build && h.main_supports?.includes(pairSupport.value))) &&
       (!cls.value || h.class === cls.value) &&
       (!skill.value || h.main_skill === skill.value) &&
       (!gem.value || (h.gems || [h.main_skill, ...(h.main_supports || [])]).includes(gem.value)) &&
@@ -220,6 +241,20 @@ const filteredHeroes = computed(() =>
         .includes(query.value.trim().toLowerCase()),
   ),
 );
+const facetIndex = computed(() => new Map(heroes.value.map((h) => [h.hero, buildFacets(h)])));
+const filteredHeroes = computed(() =>
+  pickRules.value.length
+    ? baseHeroes.value.filter((h) => {
+        const f = facetIndex.value.get(h.hero);
+        return f && matchesPicks(f, pickRules.value);
+      })
+    : baseHeroes.value,
+);
+const cohort = computed(() =>
+  filteredHeroes.value.map((h) => facetIndex.value.get(h.hero)).filter(Boolean),
+);
+const pickLabel = (kind, id) => (kind === 'item' ? wornName(id) : label(id));
+watch(pickRules, () => (page.value = 0));
 const list = computed(() => [...filteredHeroes.value].sort(compareHeroes));
 const visibleHeroes = computed(() => list.value.slice(page.value * 50, (page.value + 1) * 50));
 const gearValues = useLadderValues(
@@ -229,7 +264,7 @@ const gearValues = useLadderValues(
   () => props.catalog.exchange,
   loadBuild,
 );
-watch([cls, skill, gem, gear, keyFilter, order, aspect, pairSupport], () => (page.value = 0));
+watch([cls, skill, gem, gear, keyFilter, order, aspect], () => (page.value = 0));
 function icon(kind, id) {
   const sheet = art[kind],
     i = kind === 'class' ? sheet.order.indexOf(id) : sheet.idx[id];
@@ -442,9 +477,15 @@ defineExpose({ stepBack });
           ]"
         /><button @click="reset">{{ t('Сбросить фильтры') }}</button
         ><button v-if="aspect" @click="aspect = ''">{{ label(aspect) }} ×</button
-        ><button v-if="pairSupport" @click="pairSupport = ''">{{ label(pairSupport) }} ×</button
         ><button v-if="keyFilter" @click="keyFilter = ''">{{ label(keyFilter) }} ×</button>
       </div>
+      <LadderPicks
+        v-if="index"
+        :profiles="cohort"
+        :rules="pickRules"
+        :label-for="pickLabel"
+        @change="pickRules = $event"
+      />
       <p>{{ t('Персонажи') }} · {{ list.length }}</p>
       <p v-if="index && !list.length && !error" class="nohits">
         {{ t('Нет совпадений') }}
@@ -617,19 +658,58 @@ defineExpose({ stepBack });
           </section>
         </div>
         <h2>{{ t('Экипировка') }}</h2>
-        <div class="equipment-slots">
-          <button
-            v-for="(item, i) in build.items"
-            :key="i"
-            @click="inspectSlot(i)"
-            :title="name(item)"
-          >
-            <img
-              v-if="itemIcon(item.base, item.unique)"
-              :src="itemIcon(item.base, item.unique)"
-              alt=""
-            /><span>{{ pretty(item.slot) }}</span>
-          </button>
+        <div class="loadout">
+          <div class="paperdoll">
+            <div
+              v-for="slot in bodySlots"
+              :key="slot"
+              class="gear-cell"
+              :style="{ gridArea: slot }"
+            >
+              <small>{{ pretty(slot) }}</small><button
+                v-for="{ item, i } in equipped(slot)"
+                :key="i"
+                @click="inspectSlot(i)"
+                :title="name(item)"
+              >
+                <img
+                  v-if="itemIcon(item.base, item.unique || '')"
+                  :src="itemIcon(item.base, item.unique || '')"
+                  alt=""
+                /><span>{{ name(item) }}</span
+                ><SlotPrice :estimate="estimates[i]" />
+              </button>
+              <span v-if="!equipped(slot).length">—</span>
+            </div>
+          </div>
+          <aside class="accessories">
+            <h3>{{ t('Персонаж') }}</h3>
+            <dl class="profile-numbers">
+              <dt>{{ t('Уровень') }}</dt>
+              <dd>{{ hero.level }}</dd>
+              <dt>Rupture</dt>
+              <dd>{{ hero.rupture_level }}</dd>
+              <dt>Guardian DPS</dt>
+              <dd>
+                {{ hero.guardian_dps_median == null ? '—' : shortDps(hero.guardian_dps_median) }}
+              </dd>
+              <dt>Sim DPS</dt>
+              <dd>{{ hero.sim_dps == null ? '—' : shortDps(hero.sim_dps) }}</dd>
+            </dl>
+            <h3>
+              {{ locale === 'ru' ? 'Идолы, руны и другие слоты' : 'Idols, runes & other slots' }}
+            </h3>
+            <button
+              v-for="{ item, i } in extraGear"
+              :key="i"
+              @click="inspectSlot(i)"
+              :title="name(item)"
+            >
+              <img :src="itemIcon(item.base, item.unique || '') || './tray.png'" alt="" />{{
+                name(item)
+              }}<SlotPrice :estimate="estimates[i]" />
+            </button>
+          </aside>
         </div>
         <details v-for="(item, i) in build.items" :id="'gear-slot-' + i" :key="hero.hero + i">
           <summary>
@@ -671,15 +751,17 @@ defineExpose({ stepBack });
           >
             {{ wiki('base', item.base).title }} · Wiki ↗
           </button>
-          <p v-for="line in catalog.implicits?.[item.base]" class="implicit">{{ line }}</p>
-          <p v-for="(a, j) in item.affixes">
-            {{ estimates[i]?.mods[j] || pretty(a.id) + ' · ' + a.value }}
-          </p>
-          <div class="comparables" v-if="estimates[i]">
-            <h3>
+          <div class="affix-panel">
+            <p v-for="line in catalog.implicits?.[item.base]" class="implicit">{{ line }}</p>
+            <p v-for="(a, j) in item.affixes">
+              {{ estimates[i]?.mods[j] || pretty(a.id) + ' · ' + a.value }}
+            </p>
+          </div>
+          <details class="comparables" v-if="estimates[i]">
+            <summary>
               {{ t('Похожие лоты') }} · {{ estimates[i].offers.length }} /
               {{ estimates[i].available }}
-            </h3>
+            </summary>
             <p v-if="!estimates[i].available">{{ t('Нет лотов той же базы и редкости') }}</p>
             <details v-for="o in estimates[i].offers" :key="o.id">
               <summary>
@@ -704,7 +786,7 @@ defineExpose({ stepBack });
                 <span>{{ estimates[i].mods[m.index] }}</span> → <b>{{ m.text }}</b>
               </p>
             </details>
-          </div>
+          </details>
         </details>
         <h2>
           {{ t('Навыки') }} <small>{{ skillRows.length }}</small>
@@ -1270,5 +1352,95 @@ summary {
 }
 .conduit span {
   color: #a6b7c5;
+}
+</style>
+
+<style scoped>
+.loadout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(190px, 1fr);
+  gap: 12px;
+  margin: 12px 0 20px;
+}
+.paperdoll {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas: 'MainHand Helm OffHand' 'MainHand Chest OffHand' 'Ring1 Gloves Ring2' 'Amulet Boots Belt';
+  gap: 5px;
+}
+.gear-cell,
+.accessories {
+  border: 1px solid #364a56;
+  border-radius: 6px;
+  background: #1b2933;
+  padding: 8px;
+}
+.gear-cell {
+  display: grid;
+  align-content: center;
+  text-align: center;
+}
+.gear-cell small {
+  color: #a6bbc5;
+}
+.gear-cell button {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  background: transparent;
+  color: #ebce9e;
+}
+.gear-cell img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+.gear-cell:is([style*='MainHand'], [style*='OffHand']) img {
+  width: 62px;
+  height: 72px;
+}
+.profile-numbers {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  margin: 6px 0 16px;
+}
+.profile-numbers dd {
+  margin: 0;
+  color: #a6e2cb;
+  text-align: right;
+}
+.accessories button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  background: transparent;
+  border-bottom: 1px solid #344650;
+  padding: 4px;
+}
+.accessories img {
+  width: 27px;
+  height: 27px;
+  object-fit: contain;
+}
+.affix-panel {
+  padding: 8px 12px;
+  border-left: 2px solid #8aaca7;
+  background: #192731;
+  margin: 8px 0;
+}
+.comparables > summary {
+  cursor: pointer;
+  color: #a7decb;
+}
+.loadout button:hover {
+  background: #29413e;
+}
+@media (max-width: 720px) {
+  .loadout {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

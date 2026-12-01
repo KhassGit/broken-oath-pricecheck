@@ -20,6 +20,17 @@ const baseStats = computed(() => {
   }
   return stats;
 });
+const displayStats = computed(() => {
+  if (props.entry.category === 'bases') return baseStats.value;
+  const stats = { ...props.entry.stats };
+  if (stats.SpellMin != null && stats.SpellMax != null) {
+    const range = stats.SpellMin + '–' + stats.SpellMax;
+    delete stats.SpellMin;
+    delete stats.SpellMax;
+    return { SpellDamage: range, ...stats };
+  }
+  return stats;
+});
 defineEmits(['read', 'builds', 'tag']);
 const msg = (t) => translate(t, locale.value);
 const labels = {
@@ -36,6 +47,7 @@ const labels = {
   ManaCost: 'Base mana cost|Базовая стоимость маны',
   WeaponKinds: 'Weapons|Оружие',
   ExcludeTags: 'Excluded tags|Исключённые теги',
+  SpellDamage: 'Base spell damage|Базовый урон чар|基础法术伤害|기본 주문 피해',
   SpellMin: 'Base spell damage (min)|Базовый урон чар (мин.)',
   SpellMax: 'Base spell damage (max)|Базовый урон чар (макс.)',
   Effectiveness: 'Weapon damage multiplier|Множитель урона оружия',
@@ -95,8 +107,8 @@ const labels = {
         ></template
       >
     </div>
-    <dl v-if="Object.keys(entry.category === 'bases' ? baseStats : entry.stats || {}).length">
-      <div v-for="(value, key) in entry.category === 'bases' ? baseStats : entry.stats" :key="key">
+    <dl :class="{ gemStats: entry.category === 'gems' }" v-if="Object.keys(displayStats).length">
+      <div v-for="(value, key) in displayStats" :key="key">
         <dt>{{ msg(labels[key] || key) }}</dt>
         <dd>{{ Array.isArray(value) ? value.join(', ') : value }}</dd>
       </div>
@@ -237,5 +249,30 @@ const labels = {
 .implicits p {
   margin: 4px 0;
   color: #c3d9eb;
+}
+</style>
+
+<style scoped>
+.entry dl.gemStats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0 18px;
+  background: transparent;
+  margin: 14px 0;
+}
+.entry dl.gemStats > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #344854;
+  border-radius: 0;
+}
+.gemStats dd {
+  color: #a7dfcc;
+  text-align: right;
 }
 </style>

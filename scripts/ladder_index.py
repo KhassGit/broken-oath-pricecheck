@@ -35,10 +35,20 @@ def index(folder):
         if not hero.get("has_build"):
             return hero
         old = cached.get(hero["hero"], {})
-        if old.get("updated_at") == hero.get("updated_at") and "gear_keys" in old:
+        if old.get("updated_at") == hero.get("updated_at") and "skill_links" in old:
             return dict(
                 hero,
-                **{k: old[k] for k in ("worn", "bases", "gems", "keys", "gear_keys")},
+                **{
+                    k: old[k]
+                    for k in (
+                        "worn",
+                        "bases",
+                        "gems",
+                        "keys",
+                        "gear_keys",
+                        "skill_links",
+                    )
+                },
             )
         try:
             build = read(hero["build"])["build"]
@@ -55,6 +65,24 @@ def index(folder):
         }
         return dict(
             hero,
+            skill_links={
+                skill: sorted(
+                    {
+                        support
+                        for row in build["skills"]
+                        if row["skill"] == skill
+                        for support in row.get("supports", [])
+                        if support and support.lower() not in ("hidden", "none")
+                    }
+                )
+                for skill in {
+                    row["skill"]
+                    for row in build["skills"]
+                    if row.get("skill")
+                    and row["skill"].lower() not in ("hidden", "none")
+                    and (not used or row["skill"] in used)
+                }
+            },
             gear_keys=[
                 [i["base"].lower(), (i.get("unique") or "").lower(), i["rarity"]]
                 for i in build["items"]

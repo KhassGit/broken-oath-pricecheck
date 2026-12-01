@@ -69,6 +69,8 @@ Click the starting item in the Forge to choose a base. In Cube practice, click a
 
 Ladder profiles chart damage by skill and show the effects of allocated keystones and ascendancy choices.
 
+In Ladder, select skills, linked supports and equipment to recalculate pick rates across matching indexed builds. Use ⊘ to exclude a choice. Character profiles show the estimated price in each occupied slot. Select a slot to inspect its modifiers and expand comparable offers. [Build combinations](docs/ladder-combinations.png) · [Equipment layout](docs/ladder-loadout.png)
+
 ## Player guides
 
 | Guide | What you can do |
