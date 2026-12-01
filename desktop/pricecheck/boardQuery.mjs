@@ -70,17 +70,22 @@ export function buildBoardQuery({
     if (m.axes.slice(1).some((a) => !a.disabled)) partial = true;
   }
   for (const g of statGroups) {
+    if (g.disabled) continue;
     if (g.type === 'AND')
       for (const r of g.rules) {
+        if (r.disabled) continue;
         if (
           !r.ids?.some((id) => id.startsWith('rune:')) &&
+          !r.origin &&
+          !r.implicit &&
+          r.side !== 'Riven' &&
           !r.requiresDefence &&
           r.slotIndex == null
         )
           term(r.label, r.min, r.max);
         partial = true;
       }
-    else if (g.rules.length) partial = true;
+    else if (g.rules.some((r) => !r.disabled)) partial = true;
   }
   return { terms, partial };
 }

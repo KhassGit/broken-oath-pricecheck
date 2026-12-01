@@ -22,6 +22,7 @@ for (const line of `
 Помогает улучшать распознавание: отправляются случайный ID установки, версия и число успешных и неудачных проверок. Без скриншотов и названий предметов.|Helps improve recognition by sharing a random installation ID, version and counts of successful and failed checks. Screenshots and item names stay on your device.|发送随机安装标识、版本和识别成功及失败次数以改进识别。截图和物品名称保留在本地。|인식 개선을 위해 임의 설치 ID, 버전, 성공 및 실패 횟수를 보냅니다. 스크린샷과 아이템 이름은 기기에만 저장됩니다.
 Гнёзда для рун|Rune sockets|符文插槽|룬 소켓
 Любое количество|Any count|任意数量|모든 수량
+Номер Vow виден на предмете. В рыночных лотах его нет.|Vow slots appear on copied items. Market listings do not report them.|誓约槽位可在复制的物品中查看，市场挂单不提供该信息。|복사한 아이템에는 서약 슬롯이 표시되지만 거래 매물에는 제공되지 않습니다.
 Назад|Back|返回|뒤로
 Разделы|Sections|栏目|섹션
 Настройки HUD|HUD settings|HUD 设置|HUD 설정

@@ -288,11 +288,19 @@ def load_catalog():
             }
         except (OSError, ValueError, KeyError, TypeError):
             pass
+    origin_ids = collections.defaultdict(set)
+    for row in market[1]:
+        for mid, origins in (row[12] if len(row) > 12 else {}).items():
+            for origin in origins:
+                origin_ids[origin].add(
+                    f"{row[1]}/{mid}" if mid.startswith("unique:") else mid
+                )
     emit(
         "catalog",
         tierDefs=tier_defs,
         sigils=sigils,
         socketRunes=SOCKET_RUNES,
+        originIds={key: sorted(ids) for key, ids in origin_ids.items()},
         affixStats={
             mid: [mod.get("Stat"), mod.get("Mode"), mod.get("Tags", [])]
             for mid, affix in AFFIX_DEFS.items()
@@ -479,6 +487,7 @@ def item(
                 row[9] if len(row) > 9 else None,
                 listing_ranks(row),
                 row[10] if len(row) > 10 else None,
+                row[12] if len(row) > 12 else {},
             ]
         )
     for name, ids in catalog.items():
@@ -850,6 +859,7 @@ def main():
                             [row[9][0]] if len(row) > 9 else None,
                             listing_ranks(row),
                             row[10] if len(row) > 10 else None,
+                            row[12] if len(row) > 12 else {},
                         ]
                     )
                 emit("search-rows", rows=rows, date=market[0])

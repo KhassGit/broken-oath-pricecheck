@@ -265,6 +265,7 @@ export function usePriceSearch() {
         groups: statGroups.value,
         baseFilters: catalog.value.baseFilters,
         implicitBases: matchingImplicitBases.value,
+        implicits: catalog.value.implicits,
         eligibleBase,
       },
     ),

@@ -103,3 +103,17 @@ test('socket capacity, socketed runes and native affixes are independent', () =>
     [socketed],
   );
 });
+
+test('origin filters apply to the selected affix and can be temporarily disabled', () => {
+  const ordinary = [...rare, 1, {}];
+  const crafted = [...rare, 1, { damage: ['Crafted'] }];
+  const rule = { ids: ['damage'], origin: 'Crafted', min: '', max: '', tier: '' };
+  const group = { type: 'AND', rules: [rule] };
+  const lots = [ordinary, crafted];
+  assert.deepEqual(filterListings(lots, { ...defaults, groups: [group] }), [crafted]);
+  rule.disabled = true;
+  assert.deepEqual(filterListings(lots, { ...defaults, groups: [group] }), lots);
+  rule.disabled = false;
+  group.disabled = true;
+  assert.deepEqual(filterListings(lots, { ...defaults, groups: [group] }), lots);
+});

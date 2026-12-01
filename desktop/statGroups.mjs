@@ -2,19 +2,35 @@ function inRange(value, rule) {
   return (rule.min === '' || value >= rule.min) && (rule.max === '' || value <= rule.max);
 }
 
-export function matchesStatGroups(affixes, groups, ranks = {}, defences = [], slots = null) {
+export function matchesStatGroups(
+  affixes,
+  groups,
+  ranks = {},
+  defences = [],
+  slots = null,
+  origins = {},
+  implicits = [],
+) {
   return groups.every((group) => {
-    if (!group.rules.length) return true;
+    if (group.disabled || !group.rules.some((rule) => !rule.disabled)) return true;
     let count = 0;
     let sum = 0;
     for (const rule of group.rules) {
+      if (rule.disabled) continue;
       const present =
         !rule.requiresDefence || defences.includes(rule.requiresDefence)
-          ? rule.ids.filter((id) => Object.hasOwn(affixes, id))
+          ? rule.ids.filter(
+              (id) =>
+                Object.hasOwn(affixes, id) &&
+                (!rule.origin || origins[id.split('/').pop()]?.includes(rule.origin)),
+            )
           : [];
       const slot = slots?.[rule.slotIndex];
-      const rolls =
-        rule.slotIndex != null
+      const rolls = rule.implicit
+        ? implicits.includes(rule.implicit)
+          ? [Number.parseFloat(rule.implicit) || 1]
+          : []
+        : rule.slotIndex != null
           ? Number.isInteger(slot)
             ? [slot]
             : []

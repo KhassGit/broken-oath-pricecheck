@@ -7,7 +7,20 @@ const emit = defineEmits(['pick']);
 const query = ref(''),
   active = ref(false),
   kind = ref('');
-const types = ['Prefix', 'Suffix', 'Unique', 'Mythic', 'Rune', 'Pseudo', 'Other'];
+const types = [
+  'Prefix',
+  'Suffix',
+  'Implicit',
+  'Unique',
+  'Mythic',
+  'Rune',
+  'Crafted',
+  'Oath',
+  'Scar',
+  'Riven',
+  'Vow',
+  'Pseudo',
+];
 const cursor = ref(0),
   list = ref(null);
 const results = computed(() =>
@@ -26,6 +39,7 @@ const results = computed(() =>
     .sort(
       (a, b) =>
         b.score - a.score ||
+        types.indexOf(a.option.side) - types.indexOf(b.option.side) ||
         a.option.label.length - b.option.label.length ||
         a.option.label.localeCompare(b.option.label),
     )
@@ -72,7 +86,7 @@ function choose(o) {
       ><div class="kinds">
         <button
           :key="k"
-          v-for="k in ['', ...types.filter((x) => options.some((o) => o.side === x))]"
+          v-for="k in ['', ...types, ...(options.some((o) => o.side === 'Other') ? ['Other'] : [])]"
           :aria-pressed="kind === k"
           @click="kind = k"
         >
@@ -80,20 +94,23 @@ function choose(o) {
         </button>
       </div>
       <div class="options" ref="list" role="listbox">
-        <button
-          v-for="(o, i) in results"
-          :key="o.key"
-          role="option"
-          :aria-selected="cursor === i"
-          @click="choose(o)"
-        >
-          <small>{{ t(o.side) }}</small><span
-            >{{ o.label
-            }}<small v-if="o.side === 'Rune' && o.aliases?.length">
-              · {{ [...new Set(o.aliases)].join(' / ') }}</small
-            ></span
-          ></button
-        ><small v-if="!results.length">{{ t('Совпадений нет') }}</small>
+        <template v-for="(o, i) in results" :key="o.key">
+          <strong v-if="!kind && (!i || results[i - 1].side !== o.side)" class="category-title">{{
+            t(o.side)
+          }}</strong>
+          <button role="option" :aria-selected="cursor === i" @click="choose(o)">
+            <small>{{ t(o.side) }}</small><span
+              >{{ o.label
+              }}<small v-if="o.side === 'Rune' && o.aliases?.length">
+                · {{ [...new Set(o.aliases)].join(' / ') }}</small
+              ></span
+            >
+          </button></template
+        ><small v-if="!results.length">{{
+          kind === 'Vow'
+            ? t('Номер Vow виден на предмете. В рыночных лотах его нет.')
+            : t('Совпадений нет')
+        }}</small>
       </div></template
     >
   </div>
@@ -171,5 +188,12 @@ function choose(o) {
 }
 .finder input:focus-visible {
   outline: 1px solid #9bcbb9;
+}
+</style>
+<style scoped>
+.category-title {
+  color: #b7cacb;
+  background: #15202a;
+  border-bottom: 1px solid #344652;
 }
 </style>

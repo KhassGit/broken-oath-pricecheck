@@ -71,6 +71,8 @@ export function filterListings(rows, options) {
         tiers,
         options.baseFilters?.[base]?.[1],
         openSlots,
+        row[12],
+        options.implicits?.[base],
       ) &&
       options.modifiers.every((mod) =>
         mod.ids.some((id) => affixes[id] && filterRolls(mod, affixes[id])),
