@@ -527,9 +527,8 @@
 }
 
 .search-workspace .filter-branches {
-  margin: 3px 4px 4px 10px;
-  padding-left: 5px;
-  border-left: 1px solid #354653;
+  margin: 0 6px 4px;
+  padding-left: 0;
 }
 .search-workspace .filter-branches > .base-controls {
   margin: 0;
@@ -548,16 +547,22 @@
 
 .search-workspace .filter-branches .base-scope,
 .search-workspace .filter-branches .levelrange {
-  margin: 3px 6px;
+  margin: 2px 0 4px;
 }
 .search-workspace .filter-branches .base-scope > label,
 .search-workspace .filter-branches .socket-filter {
   min-height: 24px;
+  padding-inline: 6px;
+  background: transparent;
+  font-size: 12px;
+  color: #b7cbd3;
 }
 .search-workspace .filter-branches .range-pair input,
 .search-workspace .filter-branches :deep(.choice-trigger) {
   min-height: 24px;
   padding-block: 2px;
+  font-size: 12px;
+  color: #dce5eb;
 }
 .search-workspace .filter-branches .numeric-scope {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
@@ -568,8 +573,16 @@
 
 .search-workspace .range-pair input {
   border: 1px solid #354653;
-  background: #19242e;
-  color: inherit;
-  padding-inline: 5px;
+  background: #22303c;
+  color: #dce5eb;
+  padding-inline: 6px;
   font: inherit;
+}
+
+.search-workspace .range-pair input::placeholder {
+  color: #a1afbb;
+  opacity: 1;
+}
+.search-workspace .filter-tree > summary {
+  padding: 5px 8px;
 }
