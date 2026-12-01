@@ -44,11 +44,6 @@ function reveal(window) {
 }
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
-  app.on('second-instance', () => {
-    if (win) {
-      reveal(win);
-    }
-  });
   app.whenReady().then(() => {
     let farmSample = () => null;
     const recordScan = require('./personal/usage.cjs').startUsage(app, ipcMain, testMode, () =>
@@ -303,7 +298,7 @@ else {
     win.on('blur', () => {
       if (!app.isQuitting && !compactBounds) win.hide();
     });
-    win.once('ready-to-show', () => (testMode ? win.showInactive() : win.show()));
+    if (testMode) win.once('ready-to-show', () => win.showInactive());
     function send(data) {
       if (!win.isDestroyed()) win.webContents.send('overlay-data', data);
     }
@@ -523,6 +518,8 @@ else {
         win.focus();
       }
     });
+    app.on('second-instance', () => (testMode ? showOverlay() : openSection('home')));
+    if (!testMode) openSection('home');
     win.on('closed', () => app.quit());
   });
   app.on('before-quit', () => {
