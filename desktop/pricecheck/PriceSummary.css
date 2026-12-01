@@ -12,7 +12,8 @@
   gap: 6px;
   padding: 0;
   color: #f2dcaa;
-  font-size: 14px;
+  font-size: 20px;
+  font-weight: 600;
 }
 .quote-summary .startingprice strong {
   font-size: 28px;
@@ -52,7 +53,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 3px 12px;
-  padding: 8px 10px;
+  padding: 8px 12px;
   background: #1a2934;
   border-radius: 5px;
   border-left: 2px solid #8bcdb7;
@@ -68,23 +69,24 @@
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
-  color: #dfece7;
-  font-size: 14px;
+  color: #eff8f4;
+  font-size: 20px;
+  font-weight: 600;
 }
-.offer-amount span {
+.offer-amount > span:not(.equivalent) {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 7px;
 }
 .offer-amount b {
-  font-size: 22px;
+  font-size: 36px;
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
-  color: #c0edd9;
+  color: #c8ffe6;
 }
 .offer-amount img {
-  width: 20px;
-  height: 20px;
+  width: 31px;
+  height: 31px;
   object-fit: contain;
 }
 .offer-amount em {
