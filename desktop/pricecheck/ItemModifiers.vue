@@ -17,9 +17,10 @@ function toggle(m) {
 </script>
 <template>
   <div
-    v-for="[key, line] in implicitRows"
+    v-for="[key, line, origin] in implicitRows"
     :key="'implicit:' + key"
     class="mod implicit-mod"
+    :data-origin="origin"
     :class="{ on: enabledImplicits.includes(key) }"
   >
     <button
@@ -31,13 +32,14 @@ function toggle(m) {
       <i>{{ enabledImplicits.includes(key) ? '✓' : '' }}</i><span>{{
         line.replace(/^[\s•♦◆·]+/, '')
       }}</span
-      ><small class="affixside">{{ t('IMPLICIT') }}</small>
+      ><small class="affixside">{{ origin || t('IMPLICIT') }}</small>
     </button>
   </div>
   <div
     v-for="m in visibleMods"
     :key="m.label"
     class="mod"
+    :data-side="m.side"
     :class="{ on: m.axes.some((a) => !a.disabled) }"
   >
     <button

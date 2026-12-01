@@ -3,7 +3,7 @@ import { useSavedSearches } from './useSavedSearches';
 import { useItemScope } from './useItemScope';
 import { useOfferPrices } from './useOfferPrices';
 import { slotRules } from './slotRules.mjs';
-import { filterListings, implicitKey } from './listingFilters.mjs';
+import { filterListings, implicitKey, itemImplicitRows } from './listingFilters.mjs';
 import { buildBoardQuery } from './boardQuery.mjs';
 import { createScanHandler } from './scanEvents';
 export function usePriceSearch() {
@@ -209,13 +209,19 @@ export function usePriceSearch() {
   );
   const enabledImplicits = ref([]);
   const implicitRows = computed(() => {
-    const lines = [
-      ...(catalog.value.implicits?.[item.value?.base] || []),
-      ...(item.value?.implicit || []),
-    ];
-    return [...new Map(lines.map((text) => [implicitKey(text), text])).entries()].filter(
-      ([key]) => key,
+    const base = item.value?.base || '';
+    const catalogLines = catalog.value.implicits || {};
+    const rows = itemImplicitRows(catalogLines[base], item.value?.implicit);
+    if (!base.startsWith('ct_')) return rows;
+    const original = Object.keys(catalogLines)
+      .filter((id) => !id.startsWith('ct_') && base.endsWith('_' + id))
+      .sort((a, b) => b.length - a.length)[0];
+    if (!original) return rows;
+    const ordinary = new Set(catalogLines[original].map(implicitKey));
+    const special = new Set(
+      (catalogLines[base] || []).map(implicitKey).filter((k) => !ordinary.has(k)),
     );
+    return rows.map(([key, text]) => [key, text, special.has(key) ? 'Core Touched' : '']);
   });
   const matchingImplicitBases = computed(() => {
     if (!enabledImplicits.value.length) return null;

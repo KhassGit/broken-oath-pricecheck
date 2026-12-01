@@ -20,3 +20,17 @@
 .implicit-mod .affixside {
   color: #91a9bb;
 }
+
+.mod[data-side='Prefix'] .affixside {
+  color: #a4c7e0;
+}
+.mod[data-side='Suffix'] .affixside {
+  color: #c9b8df;
+}
+.implicit-mod[data-origin='Core Touched'] .affixside {
+  color: #ffbf94;
+  background: #482e26;
+  border-radius: 3px;
+  padding: 1px 5px;
+  white-space: nowrap;
+}

@@ -65,3 +65,23 @@ test('NOT excludes items matching a stat alongside the rarity filter', () => {
     without,
   ]);
 });
+
+test('Core Touched metadata and OCR fragments do not become extra implicits', async () => {
+  const { itemImplicitRows } = await import('../pricecheck/listingFilters.mjs');
+  const trap = 'Traps set each other off at 40% increased distance';
+  const extra = '+12 to maximum Life';
+  const rows = itemImplicitRows(
+    [trap],
+    [
+      'Traps set each other off at',
+      'increased distance',
+      'Core Touched: drops only in the Core. A',
+      'rare base with one extra implicit',
+      extra,
+    ],
+  );
+  assert.deepEqual(
+    rows.map(([, line]) => line),
+    [trap, extra],
+  );
+});
