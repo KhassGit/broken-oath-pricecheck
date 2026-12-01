@@ -30,6 +30,11 @@ const pairs = computed(() =>
     .filter((r) => r.skill !== 'hidden' && r.support !== 'hidden')
     .sort((a, b) => b.heroes - a.heroes),
 );
+const skillUsers = computed(() => meta.value?.skills?.find((s) => s.id === props.skill)?.heroes);
+const share = (n) =>
+  new Intl.NumberFormat(locale.value, { style: 'percent', maximumFractionDigits: 1 }).format(
+    n / skillUsers.value,
+  );
 const wearers = computed(
   () => index.value?.heroes?.filter((h) => h.worn?.includes(props.unique)) || [],
 );
@@ -82,6 +87,9 @@ const other = (r) =>
             other(r)?.name || (skill ? r.support : r.skill)
           }}</button
         ><button @click="$emit('builds', { skill: r.skill, support: r.support })">
+          <b v-if="skillUsers && r.heroes <= skillUsers" :title="r.heroes + ' / ' + skillUsers">{{
+            share(r.heroes)
+          }}</b>
           {{ r.heroes }} · {{ ru ? 'Билды' : 'Builds' }} →
         </button>
       </div>
