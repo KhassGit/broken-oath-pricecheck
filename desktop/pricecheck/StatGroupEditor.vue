@@ -24,23 +24,48 @@ function addGroup(type = 'AND') {
   expandedGroup.value = id;
   const group = { id, type, min: 1, max: '', query: '', rules: [] };
   statGroups.value.push(group);
-  return group;
+  return statGroups.value.at(-1);
+}
+function runeEffects(id) {
+  const effects = props.catalog.socketRunes?.[id.slice(5)]?.effects;
+  if (!effects) return [];
+  const tags = props.catalog.baseTags?.[props.searchBase];
+  if (tags) return effects[tags.includes('Weapon') ? 'Weapon' : 'Armour'] || [];
+  return Object.entries(effects).flatMap(([kind, lines]) =>
+    lines.map((line) => kind + ' · ' + line),
+  );
 }
 const finderOptions = computed(() =>
   props.mods
     .flatMap((m) => {
       const sides = new Map();
       for (const id of m.ids) {
-        const side = id.includes('/unique:') ? 'Unique' : props.item?.modTypes?.[id] || 'Other';
+        const side = id.startsWith('rune:')
+          ? 'Rune'
+          : id.includes('/unique:')
+            ? 'Unique'
+            : props.item?.modTypes?.[id] || 'Other';
         if (!sides.has(side)) sides.set(side, []);
         sides.get(side).push(id);
       }
-      return [...sides].map(([side, ids]) => ({
-        key: side + '|' + m.label,
-        label: m.label,
-        side,
-        ids,
-      }));
+      const riven = m.ids.filter((id) => id.startsWith('riven95_'));
+      const variants = Object.entries(props.catalog.originIds || {}).flatMap(([origin, allIds]) => {
+        const ids = m.ids.filter((id) => allIds.includes(id));
+        return ids.length
+          ? [{ key: origin + '|' + m.label, side: origin, origin, label: m.label, ids }]
+          : [];
+      });
+      if (riven.length)
+        variants.push({ key: 'Riven|' + m.label, side: 'Riven', label: m.label, ids: riven });
+      return variants.concat(
+        [...sides].map(([side, ids]) => ({
+          key: side + '|' + m.label,
+          label: m.label,
+          aliases: side === 'Rune' ? runeEffects(ids[0]) : [],
+          side,
+          ids,
+        })),
+      );
     })
     .concat(
       [
@@ -54,6 +79,51 @@ const finderOptions = computed(() =>
         },
       ],
       slotRules,
+      ...[true, false].map((extra) => ({
+        key: extra ? 'unique-extra' : 'unique-native',
+        label: extra
+          ? 'Unique with extra affixes (possible Vow)'
+          : 'Unique with native affixes only',
+        aliases: extra ? ['vow', 'обет'] : ['nonvow', 'non-vow', 'без обета'],
+        side: 'Pseudo',
+        ids: [],
+        extraAffixes: extra,
+      })),
+      ['Fire', 'Cold', 'Lightning', 'Poison', 'Elemental'].map((element) => ({
+        key: 'pseudo-resist-' + element,
+        label: element + ' resistance from explicit affixes',
+        side: 'Pseudo',
+        aliases: ['total resistance', 'сопротивление', element],
+        ids: [],
+        sumWeights: Object.fromEntries(
+          Object.entries(props.catalog.affixStats || {})
+            .filter(
+              ([, [stat, mode, tags]]) =>
+                stat === 'Resist' &&
+                mode === 'Flat' &&
+                (element === 'Elemental'
+                  ? tags.some((t) => ['Fire', 'Cold', 'Lightning', 'Elemental'].includes(t))
+                  : tags.includes(element) || (element !== 'Poison' && tags.includes('Elemental'))),
+            )
+            .map(([id, [, , tags]]) => [
+              id,
+              element === 'Elemental' && tags.includes('Elemental') ? 3 : 1,
+            ]),
+        ),
+      })),
+      [
+        ...new Set(
+          Object.entries(props.catalog.implicits || {})
+            .filter(([base]) => !props.searchBase || base === props.searchBase)
+            .flatMap(([, lines]) => lines),
+        ),
+      ].map((implicit) => ({
+        key: 'Implicit|' + implicit,
+        label: implicit,
+        side: 'Implicit',
+        implicit,
+        ids: [],
+      })),
     )
     .sort((a, b) => a.label.localeCompare(b.label)),
 );
@@ -149,8 +219,19 @@ const groupHelp = {
         @update:model-value="addGroup"
       />
     </div>
-    <section class="statgroup" v-for="(g, index) in statGroups" :key="g.id">
+    <section
+      class="statgroup"
+      v-for="(g, index) in statGroups"
+      :key="g.id"
+      :class="{ muted: g.disabled }"
+    >
       <header>
+        <input
+          type="checkbox"
+          :checked="!g.disabled"
+          @change="g.disabled = !g.disabled"
+          :aria-label="t('Группа модов') + ' ' + (index + 1)"
+        />
         <button
           class="foldgroup"
           :aria-expanded="expandedGroup === g.id"
@@ -192,7 +273,13 @@ const groupHelp = {
           /></label>
         </div>
         <div class="statrule" v-for="(r, i) in g.rules" :key="r.key">
-          <div class="rule-name">
+          <div class="rule-name" :class="{ muted: r.disabled }">
+            <input
+              type="checkbox"
+              :checked="!r.disabled"
+              @change="r.disabled = !r.disabled"
+              :aria-label="r.label"
+            />
             <small>{{ t(r.side) }}</small><strong>{{ r.label }}</strong
             ><button :aria-label="t('Удалить')" @click="g.rules.splice(i, 1)">×</button>
           </div>
@@ -217,7 +304,6 @@ const groupHelp = {
           </div>
         </div>
         <ModFinder
-          v-if="g.id !== defaultGroup?.id"
           @focusin="expandSearch"
           :options="finderOptions"
           :rules="g.rules"

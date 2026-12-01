@@ -150,14 +150,39 @@ export function useSavedSearches(catalog, item, slotRules, searchBase, activeQue
       removeListing(id);
       return;
     }
-    const { title, source, rarity, ilvl, mods, rolls, sides, tiers, origins, family, implicit } =
-      item.value;
+    const {
+      title,
+      source,
+      rarity,
+      ilvl,
+      mods,
+      rolls,
+      sides,
+      tiers,
+      origins,
+      family,
+      implicit,
+      socketInfo,
+    } = item.value;
     const entry = {
       id,
       title:
         source === 'trade' ? catalog.value.bases[searchBase.value] || t('Поиск предметов') : title,
       query: activeQuery.value,
-      card: { title, source, rarity, ilvl, mods, rolls, sides, tiers, origins, family, implicit },
+      card: {
+        title,
+        source,
+        rarity,
+        ilvl,
+        mods,
+        rolls,
+        sides,
+        tiers,
+        origins,
+        family,
+        implicit,
+        socketInfo,
+      },
     };
     favorites.value.unshift(JSON.parse(JSON.stringify(entry)));
     localStorage.setItem(favoritesKey, JSON.stringify(favorites.value));

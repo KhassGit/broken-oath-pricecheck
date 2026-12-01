@@ -100,7 +100,7 @@ function open() {
         </button>
       </nav>
     </header>
-    <button class="series" @click="open" :title="t('Открыть в рынке')">
+    <button class="series" @click="open" :aria-label="t('Открыть в рынке')">
       <template v-if="points.length">
         <span class="values"
           ><b

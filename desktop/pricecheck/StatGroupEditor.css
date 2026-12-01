@@ -203,3 +203,18 @@
     min-width: 7em;
   }
 }
+.statgroup input[type='checkbox'] {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  accent-color: #9de0c9;
+}
+.statgroup.muted .statrule,
+.rule-name.muted {
+  opacity: 0.62;
+}
+.statgroup .statrule {
+  border-width: 0 0 1px;
+  border-radius: 0;
+  padding-block: 4px;
+}

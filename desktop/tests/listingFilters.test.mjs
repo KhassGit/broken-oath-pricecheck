@@ -85,3 +85,35 @@ test('Core Touched metadata and OCR fragments do not become extra implicits', as
     [trap, extra],
   );
 });
+
+test('socket capacity, socketed runes and native affixes are independent', () => {
+  const socketed = [...rare, 2];
+  socketed[3] = { 'rune:othala': [2, 0], gems: [2, 0] };
+  const empty = [...rare, 2];
+  const zero = [...rare, 0];
+  const lots = [rare, socketed, empty, zero];
+  assert.deepEqual(filterListings(lots, { ...defaults, sockets: '0' }), [zero]);
+  assert.deepEqual(filterListings(lots, { ...defaults, sockets: '2' }), [socketed, empty]);
+  assert.deepEqual(
+    filterListings(lots, {
+      ...defaults,
+      sockets: '2',
+      modifiers: [{ label: 'X × Othala', ids: ['rune:othala'], axes: [{ value: 2 }] }],
+    }),
+    [socketed],
+  );
+});
+
+test('origin filters apply to the selected affix and can be temporarily disabled', () => {
+  const ordinary = [...rare, 1, {}];
+  const crafted = [...rare, 1, { damage: ['Crafted'] }];
+  const rule = { ids: ['damage'], origin: 'Crafted', min: '', max: '', tier: '' };
+  const group = { type: 'AND', rules: [rule] };
+  const lots = [ordinary, crafted];
+  assert.deepEqual(filterListings(lots, { ...defaults, groups: [group] }), [crafted]);
+  rule.disabled = true;
+  assert.deepEqual(filterListings(lots, { ...defaults, groups: [group] }), lots);
+  rule.disabled = false;
+  group.disabled = true;
+  assert.deepEqual(filterListings(lots, { ...defaults, groups: [group] }), lots);
+});

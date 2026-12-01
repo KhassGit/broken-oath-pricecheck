@@ -44,3 +44,12 @@
   font-size: 10px;
   white-space: nowrap;
 }
+
+.mod[data-side='Rune'] .affixside,
+.rune-effects {
+  color: #96dfcb;
+}
+.rune-effects {
+  display: block;
+  font-size: 0.85em;
+}

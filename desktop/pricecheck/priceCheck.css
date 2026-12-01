@@ -436,3 +436,92 @@
   overflow: visible;
   scrollbar-gutter: auto;
 }
+
+.search-workspace .base-controls,
+.search-workspace .base-controls > summary,
+.search-workspace :deep(.statgroup),
+.search-workspace :deep(.options) {
+  border-radius: 2px;
+}
+.search-workspace :deep(input),
+.search-workspace :deep(.choice-trigger),
+.search-workspace :deep(.kinds button),
+.search-workspace :deep(.options button),
+.search-workspace :deep(.foldgroup) {
+  border-radius: 1px;
+}
+.search-workspace :deep(.finder input:focus-visible) {
+  outline: 1px solid #9de0c9;
+  outline-offset: 0;
+}
+:global(body:has(.search-workspace) .choice-panel),
+:global(body:has(.search-workspace) .choice-panel button),
+:global(body:has(.search-workspace) .choice-panel input) {
+  border-radius: 1px;
+}
+
+.search-workspace .base-controls {
+  container-type: inline-size;
+}
+.search-workspace .base-scope {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 2px;
+}
+.search-workspace .base-scope > label,
+.search-workspace .base-scope > .socket-filter {
+  display: grid;
+  grid-template-columns: minmax(74px, 0.75fr) minmax(0, 1.25fr);
+  align-items: center;
+  position: relative;
+  min-height: 30px;
+  padding-left: 8px;
+  background: #19242e;
+}
+.search-workspace .base-scope :deep(.choice-trigger) {
+  width: 100%;
+  border-color: #354653;
+  background: #22303c;
+}
+.search-workspace :deep(.statgroup header),
+.search-workspace :deep(.statgroup .statrule) {
+  border-radius: 0;
+}
+.search-workspace :deep(.mod-heading h2) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.search-workspace :deep(.mod-heading h2::after) {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: #354653;
+}
+
+.search-workspace .base-scope .socket-toggle,
+.range-pair,
+.scan-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.socket-toggle input {
+  margin: 0;
+}
+.range-pair input {
+  width: 0;
+  min-width: 0;
+  flex: 1;
+}
+.search-workspace .base-controls + .base-controls {
+  margin-top: 3px;
+}
+.search-workspace .scan-state {
+  padding: 12px;
+  border-left: 2px solid #85c9b8;
+  background: #1c2933;
+}
+.scan-state > span {
+  font-size: 1.3em;
+}

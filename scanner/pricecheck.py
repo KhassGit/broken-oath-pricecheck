@@ -95,6 +95,23 @@ def compact(x):
                 for a in it.get("affixes", [])
             ],
         ],
+        it.get("sockets"),
+        it.get("runes") or [],
+        {
+            a["affixId"].lower(): tags
+            for a in it.get("affixes", [])
+            if (
+                tags := [
+                    name
+                    for key, name in (
+                        ("bCrafted", "Crafted"),
+                        ("bOath83", "Oath"),
+                        ("bScar93", "Scar"),
+                    )
+                    if a.get(key)
+                ]
+            )
+        },
     ]
 
 
@@ -108,7 +125,7 @@ def download(cache):
     if (
         cache
         and cache[0] == idx["generated_at"]
-        and (not cache[1] or len(cache[1][0]) >= 10)
+        and (not cache[1] or len(cache[1][0]) >= 13)
     ):
         return cache
     with concurrent.futures.ThreadPoolExecutor(6) as workers:

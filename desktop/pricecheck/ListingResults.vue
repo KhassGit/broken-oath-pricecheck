@@ -192,7 +192,10 @@ function inspectLot(row, event) {
           <AffixBadge kind="Implicit" /> {{ line }}
         </div>
         <div v-for="(mod, n) in lotTip.card.mods" :key="n" class="lot-affix">
-          <span>{{ mod.text }}</span><AffixBadge :kind="mod.kind" /><b>{{ mod.rank }}</b>
+          <span>{{ mod.text }}</span><span
+            ><AffixBadge v-for="origin in mod.origins" :key="origin" :kind="origin" /><AffixBadge
+              :kind="mod.kind" /></span
+          ><b>{{ mod.rank }}</b>
         </div>
         <footer>{{ t('Продавец') }} · {{ lotTip.card.seller }}</footer>
       </aside></Teleport

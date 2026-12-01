@@ -10,6 +10,7 @@ export function scannedModifiers(data, current) {
       label,
       ids,
       vals,
+      runeEffects: data.socketInfo?.effects?.[label.replace(/^X × /, '').toLowerCase()],
       origin:
         data.origins?.[label] ||
         (data.tiers?.[label]?.[0] === 'T0' && ids.some((id) => id.startsWith('riven95_'))

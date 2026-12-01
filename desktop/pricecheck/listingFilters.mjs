@@ -52,6 +52,18 @@ export function itemImplicitRows(catalogLines = [], scannedLines = []) {
 export function filterListings(rows, options) {
   return rows.filter((row) => {
     const [base, uniqueId, rarity, affixes, , , level, , openSlots, , tiers] = row;
+    for (const [key, range] of Object.entries(options.ranges || {})) {
+      if (!range.min && !range.max) continue;
+      const value = options.baseFilters?.[base]?.[2]?.[key];
+      if (
+        !Number.isFinite(value) ||
+        (range.min && value < Number(range.min)) ||
+        (range.max && value > Number(range.max))
+      )
+        return false;
+    }
+    if (options.sockets != null && options.sockets !== '' && row[11] !== Number(options.sockets))
+      return false;
     if (options.implicitBases && !options.implicitBases.has(base)) return false;
     if (!options.eligibleBase(base)) return false;
     if (options.uniqueId) {
@@ -69,6 +81,9 @@ export function filterListings(rows, options) {
         tiers,
         options.baseFilters?.[base]?.[1],
         openSlots,
+        row[12],
+        options.implicits?.[base],
+        uniqueId,
       ) &&
       options.modifiers.every((mod) =>
         mod.ids.some((id) => affixes[id] && filterRolls(mod, affixes[id])),

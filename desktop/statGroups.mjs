@@ -2,31 +2,67 @@ function inRange(value, rule) {
   return (rule.min === '' || value >= rule.min) && (rule.max === '' || value <= rule.max);
 }
 
-export function matchesStatGroups(affixes, groups, ranks = {}, defences = [], slots = null) {
+export function matchesStatGroups(
+  affixes,
+  groups,
+  ranks = {},
+  defences = [],
+  slots = null,
+  origins = {},
+  implicits = [],
+  uniqueId = null,
+) {
   return groups.every((group) => {
-    if (!group.rules.length) return true;
+    if (group.disabled || !group.rules.some((rule) => !rule.disabled)) return true;
     let count = 0;
     let sum = 0;
     for (const rule of group.rules) {
+      if (rule.disabled) continue;
       const present =
         !rule.requiresDefence || defences.includes(rule.requiresDefence)
-          ? rule.ids.filter((id) => Object.hasOwn(affixes, id))
+          ? rule.ids.filter(
+              (id) =>
+                Object.hasOwn(affixes, id) &&
+                (!rule.origin || origins[id.split('/').pop()]?.includes(rule.origin)),
+            )
           : [];
       const slot = slots?.[rule.slotIndex];
+      const contributions =
+        rule.sumWeights &&
+        Object.entries(affixes)
+          .filter(([id]) => rule.sumWeights[id])
+          .map(([id, values]) => values[0] * rule.sumWeights[id]);
+      const nativePrefix = uniqueId + '/unique:';
+      const hasNative = uniqueId && Object.keys(affixes).some((id) => id.startsWith(nativePrefix));
+      const extra =
+        hasNative &&
+        Object.keys(affixes).some((id) => !id.startsWith(nativePrefix) && !id.startsWith('rune:'));
       const rolls =
-        rule.slotIndex != null
-          ? Number.isInteger(slot)
-            ? [slot]
+        typeof rule.extraAffixes === 'boolean'
+          ? hasNative && rule.extraAffixes === extra
+            ? [1]
             : []
-          : present
-              .filter(
-                (id) =>
-                  rule.tier == null ||
-                  rule.tier === '' ||
-                  id.startsWith('riven95_') ||
-                  (Number.isInteger(ranks[id]) && ranks[id] <= rule.tier),
-              )
-              .map((id) => affixes[id][0]);
+          : contributions
+            ? contributions.length
+              ? [contributions.reduce((sum, value) => sum + value, 0)]
+              : []
+            : rule.implicit
+              ? implicits.includes(rule.implicit)
+                ? [Number.parseFloat(rule.implicit) || 1]
+                : []
+              : rule.slotIndex != null
+                ? Number.isInteger(slot)
+                  ? [slot]
+                  : []
+                : present
+                    .filter(
+                      (id) =>
+                        rule.tier == null ||
+                        rule.tier === '' ||
+                        id.startsWith('riven95_') ||
+                        (Number.isInteger(ranks[id]) && ranks[id] <= rule.tier),
+                    )
+                    .map((id) => affixes[id][0]);
       if (group.type === 'WEIGHTED SUM') {
         const scores = rolls.filter(Number.isFinite).map((value) => value * rule.weight);
         if (scores.length) sum += Math.max(...scores);

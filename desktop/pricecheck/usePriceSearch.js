@@ -16,6 +16,22 @@ export function usePriceSearch() {
     currency = ref('');
   const mods = ref([]);
   const statGroups = ref([]);
+  const sockets = ref('');
+  const ranges = ref({});
+  const rememberedSockets = ref('');
+  function selectSockets(count) {
+    rememberedSockets.value = count;
+    sockets.value = count;
+  }
+  function toggleSockets(enabled) {
+    sockets.value = enabled
+      ? String(
+          rememberedSockets.value !== ''
+            ? rememberedSockets.value
+            : (item.value?.socketInfo?.count ?? 1),
+        )
+      : '';
+  }
 
   const startTrade = () => window.oath.control('trade-search');
   const gamePreview = ref(false),
@@ -40,6 +56,7 @@ export function usePriceSearch() {
       enabledImplicits: enabledImplicits.value,
       slotFilter: slotFilter.value,
       defenceFilter: defenceFilter.value,
+      sockets: sockets.value,
       levelMin: levelMin.value,
       levelMax: levelMax.value,
       currency: currency.value,
@@ -48,7 +65,7 @@ export function usePriceSearch() {
       statGroups: statGroups.value,
     });
     gameMods.value = terms.join(', ');
-    localConditions.value = partial;
+    localConditions.value = partial || Object.values(ranges.value).some((r) => r.min || r.max);
     gamePreview.value = true;
     status.value = '';
     if (
@@ -110,11 +127,13 @@ export function usePriceSearch() {
         exact: exactUnique.value,
         rarity: searchRarity.value,
         currency: currency.value,
+        ...(sockets.value !== '' ? { sockets: sockets.value } : {}),
         min: levelMin.value,
         max: levelMax.value,
         ...(enabledImplicits.value.length ? { implicits: [...enabledImplicits.value] } : {}),
         mods: selected.value.map(({ label, ids, axes }) => ({ label, ids, axes })),
         groups: statGroups.value,
+        ranges: ranges.value,
       },
   );
   const {
@@ -150,6 +169,8 @@ export function usePriceSearch() {
     exactUnique.value = query.exact;
     searchRarity.value = query.rarity;
     currency.value = query.currency;
+    ranges.value = JSON.parse(JSON.stringify(query.ranges || {}));
+    selectSockets(query.sockets ?? '');
     levelMin.value = query.min;
     levelMax.value = query.max;
     statGroups.value = JSON.parse(JSON.stringify(query.groups));
@@ -186,6 +207,8 @@ export function usePriceSearch() {
       : '';
     defenceFilter.value = '';
     searchBase.value = data.base;
+    ranges.value = {};
+    selectSockets('');
     levelMin.value = '';
     levelMax.value = '';
     exactUnique.value = Boolean(data.uid);
@@ -253,12 +276,15 @@ export function usePriceSearch() {
         base: searchBase.value,
         uniqueId: exactUnique.value ? item.value?.uid : '',
         rarity: searchRarity.value,
+        sockets: sockets.value,
         minLevel: levelMin.value,
         maxLevel: levelMax.value,
         modifiers: selected.value,
         groups: statGroups.value,
+        ranges: ranges.value,
         baseFilters: catalog.value.baseFilters,
         implicitBases: matchingImplicitBases.value,
+        implicits: catalog.value.implicits,
         eligibleBase,
       },
     ),
@@ -272,6 +298,8 @@ export function usePriceSearch() {
     slotFilter.value = '';
     defenceFilter.value = '';
     searchBase.value = item.value?.base;
+    ranges.value = {};
+    selectSockets('');
     levelMin.value = '';
     levelMax.value = '';
     currency.value = '';
@@ -294,6 +322,10 @@ export function usePriceSearch() {
     resetForItem,
   });
   return {
+    sockets,
+    ranges,
+    selectSockets,
+    toggleSockets,
     searchBase,
     wideRows,
     slotFilter,

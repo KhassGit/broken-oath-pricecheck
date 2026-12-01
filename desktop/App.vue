@@ -1,4 +1,5 @@
 <script setup>
+import { baseStatSections } from './pricecheck/baseStats.mjs';
 import ScanReport from './pricecheck/ScanReport.vue';
 import WindowGlyph from './WindowGlyph.vue';
 import SectionNav from './SectionNav.vue';
@@ -54,6 +55,10 @@ const {
   baseChoices,
   setBaseFilter,
   changeBase,
+  sockets,
+  selectSockets,
+  toggleSockets,
+  ranges,
   levelMin,
   levelMax,
   searchRarity,
@@ -221,12 +226,14 @@ onMounted(() => {
         {{ t('Предложения') }} <b>{{ display.length }}</b> ↓</button
       ><button
         v-if="
+          Object.values(ranges).some((r) => r.min || r.max) ||
           slotFilter ||
           defenceFilter ||
           statGroups.length ||
           searchBase !== item.base ||
           selectedCount ||
           currency ||
+          sockets !== '' ||
           levelMin ||
           levelMax ||
           searchRarity
@@ -280,7 +287,11 @@ onMounted(() => {
             <li v-if="!choices.length">{{ t('Совпадений нет') }}</li>
           </ul>
         </div>
-        <p v-if="status && !gamePreview" class="status">{{ message(status) }}</p>
+        <div v-if="status && !gamePreview" class="status scan-state" role="status">
+          <span aria-hidden="true">{{ status === 'Распознаю предмет…' ? '⌕' : 'ⓘ' }}</span>{{
+            message(status)
+          }}
+        </div>
         <ScanReport v-if="reportScan" :key="reportScan" :scan="reportScan" />
         <div class="columns">
           <section v-if="item" class="left" ref="filterSection" tabindex="-1">
@@ -343,6 +354,56 @@ onMounted(() => {
                     ]"
                 /></label>
               </div>
+            </details>
+            <details class="base-controls">
+              <summary>
+                <strong>{{ t('Гнёзда для рун') }}</strong><span>{{ sockets }}</span>
+              </summary>
+              <div class="base-scope">
+                <div class="socket-filter">
+                  <label class="socket-toggle"
+                    ><input
+                      type="checkbox"
+                      :checked="sockets !== ''"
+                      @change="toggleSockets($event.target.checked)"
+                    /><span>{{ t('Гнёзда для рун') }}</span></label
+                  >
+                  <SearchChoice
+                    :model-value="sockets"
+                    @update:model-value="selectSockets"
+                    :label="t('Гнёзда для рун')"
+                    :options="[
+                      { value: '', label: t('Любое количество') },
+                      ...[0, 1, 2, 3, 4].map((n) => ({ value: String(n), label: String(n) })),
+                    ]"
+                  />
+                </div>
+              </div>
+            </details>
+            <details v-for="section in baseStatSections" :key="section.title" class="base-controls">
+              <summary>
+                <strong>{{ t(section.title) }}</strong>
+              </summary>
+              <div class="base-scope">
+                <label v-for="[key, name] in section.fields" :key="key"
+                  ><span>{{ t(name) }}</span
+                  ><span class="range-pair"
+                    ><input
+                      v-for="end in ['min', 'max']"
+                      :key="end"
+                      type="number"
+                      step="any"
+                      :placeholder="t(end === 'min' ? 'От' : 'До')"
+                      :aria-label="t(name) + ' ' + t(end === 'min' ? 'От' : 'До')"
+                      :value="ranges[key]?.[end]"
+                      @input="ranges[key] = { ...ranges[key], [end]: $event.target.value }" /></span
+                ></label>
+              </div>
+            </details>
+            <details class="base-controls">
+              <summary>
+                <strong>{{ t('Item level') }}</strong>
+              </summary>
               <div class="levelrange">
                 <span>{{ t('Item level') }}</span><input
                   type="number"

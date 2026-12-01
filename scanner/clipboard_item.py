@@ -6,7 +6,7 @@ import re
 import time
 
 
-def parse_item(text, bases, uniques, intrinsic, slots, primal_ids=()):
+def parse_item(text, bases, uniques, intrinsic, slots, primal_ids=(), flavours=None):
     if not text or len(text) > 32768 or "\0" in text:
         return
     lines = [line.strip() for line in text.splitlines() if line.strip()]
@@ -106,7 +106,7 @@ def parse_item(text, bases, uniques, intrinsic, slots, primal_ids=()):
     mod_blocks = []
     for section in sections[1:]:
         rows = section.strip().splitlines()
-        if not rows:
+        if not rows or (uid and flavours and " ".join(rows) == flavours.get(uid)):
             continue
         if re.match(
             r"^(Sockets?:|Forge Potential\b|Crafted:|Runes give\b)", rows[0], re.I
