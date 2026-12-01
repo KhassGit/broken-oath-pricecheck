@@ -770,7 +770,12 @@ defineExpose({ stepBack });
             </div>
           </section>
         </div>
-        <CharacterTree :build="build" :key="hero.hero" /> </template
+        <CharacterTree
+          :hero-class="hero.class"
+          :icon="icon"
+          :build="build"
+          :key="hero.hero"
+        /> </template
     ></template>
     <p v-if="error">
       {{ t('Не удалось загрузить историю') }}

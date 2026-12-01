@@ -63,6 +63,8 @@ Open **Wiki** for searchable **item bases**, **skill and support gems**, **sigil
 
 In the simulators, rolled modifiers appear below the action buttons so you can repeat a craft in place.
 
+Ladder profiles chart damage by skill and show the effects of allocated keystones and ascendancy choices.
+
 ## Player guides
 
 | Guide | What you can do |
