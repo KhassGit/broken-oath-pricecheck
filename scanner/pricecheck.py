@@ -568,7 +568,7 @@ def item_lines(lines, index, image=None, base="", body_left=None, warnings=None)
     explicit = []
     implicit = []
     body = []
-    intrinsic = {norm(v) for v in BASE_IMPLICITS.get(base, [])}
+    intrinsic = {norm(v): v for v in BASE_IMPLICITS.get(base, [])}
     for s in reading_order(lines):
         x, y = pos(s["x"]), pos(s["y"])
         if not (top < y < stop and -35 <= x - left <= 110):
@@ -662,6 +662,13 @@ def item_lines(lines, index, image=None, base="", body_left=None, warnings=None)
         ):
             blue = True
         canonical = norm(text)
+        if canonical not in intrinsic:
+            for candidate in intrinsic:
+                pattern = r"\s+".join(map(re.escape, candidate.split()))
+                if re.fullmatch(split_word_pattern(pattern), canonical):
+                    canonical = candidate
+                    text = intrinsic[candidate]
+                    break
         if canonical in intrinsic and not any(
             re.search(r"\bT\d\b", v) for v in explicit
         ):
@@ -670,7 +677,7 @@ def item_lines(lines, index, image=None, base="", body_left=None, warnings=None)
             # Rune affixes and the implicit share the same blue lettering.
             blue = canonical in intrinsic
         if blue:
-            intrinsic.discard(canonical)
+            intrinsic.pop(canonical, None)
         if not blue and not re.search(r"\bT\d\b", text):
             closest = min(tier_marks, key=lambda pair: abs(pair[0] - y), default=None)
             if closest and abs(closest[0] - y) <= 8:
@@ -789,37 +796,35 @@ def riven_templates():
 
 
 @lru_cache(maxsize=1)
-def modifier_words():
+def catalog_word_pairs():
     names = [
         *LABEL.values(),
         *(name for unique in UNIQUE.values() for name in unique[2]),
     ]
-    return set(re.findall(r"[a-z]{3,}", " ".join(names).lower()))
+    names.extend(line for lines in BASE_IMPLICITS.values() for line in lines)
+    pairs = set()
+    for name in names:
+        pairs.update(re.findall(r"(?=\b([a-z]+)[ \t]+([a-z]+)\b)", name.lower()))
+    return pairs
 
 
-def join_split_words(line):
-    words = modifier_words()
+@lru_cache(maxsize=4096)
+def split_word_pattern(pattern):
+    def allow_internal_spaces(match):
+        word = match[0]
+        if not word.isalpha() or len(word) < 2:
+            return word
+        # A known two-word phrase must retain its meaning, e.g. "on hit".
+        protected = [
+            re.escape(word[:i]) + r"[ \t]+" + re.escape(word[i:]) + r"\b"
+            for i in range(1, len(word))
+            if (word[:i], word[i:]) in catalog_word_pairs()
+        ]
+        guard = "(?!" + "|".join(protected) + ")" if protected else ""
+        return guard + r"[ \t]*".join(word)
 
-    # Restrict joins to letters on this OCR line. Numbers, signs and tiers stay intact.
-    def repair(match):
-        parts = match[0].split()
-        result = []
-        i = 0
-        while i < len(parts):
-            for count in range(min(3, len(parts) - i), 1, -1):
-                joined = "".join(parts[i : i + count])
-                if joined in words and any(
-                    part not in words for part in parts[i : i + count]
-                ):
-                    result.append(joined)
-                    i += count
-                    break
-            else:
-                result.append(parts[i])
-                i += 1
-        return " ".join(result)
-
-    return re.sub(r"[a-z]+(?:[ \t]+[a-z]+)+", repair, line)
+    # Keep regex escapes, number captures and named boundaries intact.
+    return re.sub(r"\\.|\[[^\]]*\]|[a-z]+", allow_internal_spaces, pattern)
 
 
 def detected_rolls(lines, available, tiers=None, origins=None):
@@ -836,15 +841,15 @@ def detected_rolls(lines, available, tiers=None, origins=None):
             line,
             flags=re.I,
         )
-        line = join_split_words(fold_ocr(line).lower().replace("+", " "))
-        line = re.sub(r"\bi\s+ncreased\b", "increased", line)
+        line = fold_ocr(line).lower().replace("+", " ")
+        line = re.sub(r"(?<=[a-z])-(?=[a-z])", " ", line)
         line = re.sub(r"\bdarnage\b", "damage", line)
         line = re.sub(r"(?<!\d)[.,]|[.,](?!\d)", " ", line)
         line = re.sub(r"[^a-z0-9., -]", " ", line).strip()
         offsets.append(length)
         clean.append(line)
         length += len(line) + 1
-    text = " ".join(clean)
+    text = "\n".join(clean)
     # Windows OCR can render a numeric roll such as 10 as IO. Interpret
     # lookalikes only where the catalogue explicitly expects a number.
     numbers = r"([+-]?[0-9oil]+(?:[.,][0-9oil]+)?)"
@@ -888,6 +893,8 @@ def detected_rolls(lines, available, tiers=None, origins=None):
                 + r"\s+to\s+maximum\s+traps\s+for\s+each\s+trap\s+skill\b"
             )
         matched = re.search(pattern, text)
+        if not matched:
+            matched = re.search(split_word_pattern(pattern), text)
         if matched:
             if tiers is not None:
                 start = bisect_right(offsets, matched.start()) - 1
