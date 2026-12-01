@@ -117,3 +117,7 @@ Use `--tooltip-file=<path>` for screenshot replay, or `--test-windows` for UI te
 Reports identify the expected item or modifier, the detected base, matched rolls and the OCR lines inside the selected tooltip. Compare the attached PNG with those lines first. A missing or split word points to OCR preprocessing. A correctly transcribed line with a missing or incorrect roll points to matching.
 
 To replay the image on Windows, run the packaged application with `--tooltip-file="C:\path\to\tooltip.png"`. Add a regression to `scripts/check_comparison_cards.py` for the expected base, unique or modifier. If the crop omits the header or a second equipped card affected the result, ask for a wider crop before changing matching rules.
+
+## Reviewing a Broken Oath update
+
+From the repository root, run `python scripts/check_game_patch.py "C:/path/to/BrokenOath/Data"`. The report lists added, changed and removed input tables and the affected features. A difference returns exit code 1. Compare the new game data with the bundled Wiki, drop sources, crafting recipes, prices and ladder calculations. Check renamed identifiers and links as well as added and removed entries. Run the relevant exporters and verify representative pages in the packaged app. Once the affected data has been reviewed and updated, rerun with `--record` and commit the new baseline with the changes. The baseline tracks table changes; it does not regenerate the Wiki or validate hand-written descriptions.
