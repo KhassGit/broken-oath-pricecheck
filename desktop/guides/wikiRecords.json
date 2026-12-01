@@ -733,6 +733,65 @@
     ]
   },
   {
+    "id": "equipment-socket-guide",
+    "category": "materials",
+    "group": "uses",
+    "recipe": "Equipment sockets by slot",
+    "title": "Rune sockets by equipment slot|Гнёзда для рун по слотам экипировки",
+    "imageSrc": "./market-art/i_rune_gebo_r64.webp",
+    "keys": "сокеты гнезда дырки руны dwarf dwarven sockets socket boring oathmark shard runehold rivenhold",
+    "headers": [
+      "Equipment slot|Слот",
+      "Normal|Обычный",
+      "Magic|Магический",
+      "Rare|Редкий",
+      "Dwarven|Дворф-руна",
+      "Recipe|Рецепт"
+    ],
+    "rows": [
+      [
+        "One-handed weapon (either hand)|Одноручное оружие (любая рука)",
+        "3",
+        "2 → 3",
+        "1 → 2",
+        "—",
+        "Runesmith's Base / Socket / Oathmark"
+      ],
+      [
+        "Two-handed weapon, including bows|Двуручное оружие, включая луки",
+        "4",
+        "2 → 3",
+        "1 → 2",
+        "—",
+        "Runesmith's Base / Socket / Oathmark"
+      ],
+      ["Shield|Щит", "3", "2 → 3", "1 → 2", "—", "Runesmith's Base / Socket / Oathmark"],
+      ["Helmet|Шлем", "3", "2 → 3", "1 → 2", "—", "Runesmith's Base / Socket / Oathmark"],
+      ["Body armour|Нагрудник", "4", "2 → 3", "1 → 2", "—", "Runesmith's Base / Socket / Oathmark"],
+      ["Tome|Том", "3", "—", "—", "—", "Runesmith's Base"],
+      ["Ring (each)|Кольцо (каждое)", "—", "—", "—", "1", "Rivenhold"],
+      ["Belt|Пояс", "—", "—", "—", "1", "Rivenhold"],
+      ["Boots|Ботинки", "—", "—", "—", "1", "Rivenhold"],
+      ["Gloves|Перчатки", "—", "—", "—", "—", "—"],
+      ["Amulet|Амулет", "—", "—", "—", "—", "—"],
+      ["Quiver|Колчан", "—", "—", "—", "—", "—"],
+      ["Idol|Идол", "—", "—", "—", "—", "—"],
+      ["Dwarven rune (equipment slot)|Дворф-руна (слот экипировки)", "—", "—", "—", "—", "—"]
+    ],
+    "headings": [
+      "Reading the limits|Как читать лимиты",
+      "Normal bases|Обычные базы",
+      "Magic and rare gear|Магические и редкие предметы",
+      "Dwarven runes|Дворф-руны"
+    ],
+    "paragraphs": [
+      "The first three counts are ordinary sockets by item rarity. The arrow shows the standard limit and the total with one extra socket. A dash means these recipes do not add a socket. Unique items are outside these recipes.|Первые три числа — гнёзда для обычных рун по редкости предмета. Стрелка показывает обычный лимит и итог с одним дополнительным гнездом. Прочерк означает, что этими рецептами гнездо добавить нельзя. Для уникальных предметов эти рецепты не подходят.",
+      "On an eligible white base, ML 30+, use Runesmith's Base in the Cube with two identical tier I runes for the maximum in the Normal column. Runesmith's Count uses three identical tier I runes for exactly three sockets.|На подходящей белой базе ML 30+ рецепт куба Runesmith's Base с двумя одинаковыми рунами I тира даёт максимум из колонки «Обычный». Runesmith's Count с тремя одинаковыми рунами I тира даёт ровно три гнезда.",
+      "Use Socket at the Forge (2 Glyph Shards) or Socket Boring in the Cube (any rune + any jewel) for one socket up to the standard limit. For one extra use Oathmark Shard at the Forge (3 shards). On a rare base the Cube also offers Oathmark (tier V+ rune + Radiant jewel).|До обычного лимита добавляйте по одному гнезду через Socket в кузнице (2 Glyph Shards) или Socket Boring в кубе (любая руна + любой самоцвет). Сверх лимита кузница добавляет одно гнездо через Oathmark Shard за 3 осколка. Для редкой базы есть также Oathmark в кубе: руна V тира или выше + самоцвет Radiant.",
+      "Rivenhold at the Forge costs 24 Rivenstones for one Dwarven Rune Socket on a rare ring, belt or boots. This socket accepts a Dwarven Rune. The separate Dwarven Rune equipment slot holds the rune directly.|Rivenhold в кузнице за 24 Rivenstones добавляет одно гнездо под дворф-руну на редком кольце, поясе или ботинках. В отдельный слот экипировки для дворф-руны она вставляется напрямую."
+    ]
+  },
+  {
     "id": "oathwords",
     "category": "materials",
     "group": "uses",

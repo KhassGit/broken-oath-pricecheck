@@ -26,7 +26,7 @@ const descriptions = {
   oathshard:
     'Три Oathmark Shard добавляют магическому или редкому предмету одно гнездо сверх обычного лимита.',
   rivenstone:
-    'Один Rivenstone повышает выбранный мод T1 до T0 (Riven), если у мода есть версия T0. Расход Forge Potential — 0.',
+    'Rivenstone повышает подходящий выпавший мод T1 до T0 (Riven). Стоимость зависит от строки. Расход Forge Potential — 0.',
   core_ember:
     'Материал Core Rupture для крафтов IV ступени в Skyforge. Также нужен для добавления строки редкому идолу через Idol Filling.',
 };
