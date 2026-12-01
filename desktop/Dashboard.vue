@@ -67,10 +67,22 @@ const links = [
         }}</span>
         <MarketSparkline
           v-if="estimate.points.length"
+          smooth
           :points="estimate.points"
           currency="Rivenstone"
           :locale="locale"
         />
+        <span v-if="estimate.points.length" class="farm-axis"
+          ><span v-for="point in [estimate.points[0], estimate.points.at(-1)]"
+            >{{
+              new Date(point[0] * 86400000).toLocaleTimeString(locale, {
+                hour: '2-digit',
+                minute: '2-digit',
+              })
+            }}
+            · {{ format(point[1]) }} Rivenstone</span
+          ></span
+        >
         <span v-if="estimate.total != null" class="raw"
           >{{ t('Подобрано на картах') }} ·
           {{ format(farm ? farm.coins.gloomsilver?.gain || 0 : null) }} Gloomsilver</span
@@ -192,7 +204,7 @@ small {
   color: #bfced6;
 }
 .farm :deep(svg) {
-  height: 30px;
+  height: 52px;
   width: 100%;
 }
 .raw {
@@ -233,5 +245,12 @@ small {
   .summary {
     grid-template-columns: 1fr;
   }
+}
+.farm-axis {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11px;
 }
 </style>

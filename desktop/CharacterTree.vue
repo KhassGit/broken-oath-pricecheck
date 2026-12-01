@@ -40,16 +40,6 @@ const ascNodes = computed(() => {
     (n) => ids.has(n.Id) && ['Keystone', 'WarCrown', 'WardCrown', 'Notable'].includes(n.Kind),
   );
 });
-const skillDamage = computed(() =>
-  Object.entries(props.build.skill_damage || {})
-    .filter(([, v]) => Number.isFinite(v) && v > 0)
-    .sort((a, b) => b[1] - a[1]),
-);
-const readable = (id) => id.replaceAll('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-const amount = (value) =>
-  new Intl.NumberFormat(locale.value, { notation: 'compact', maximumFractionDigits: 2 }).format(
-    value,
-  );
 onMounted(load);
 const active = computed(() => new Set(props.build.passive_nodes || []));
 const byId = computed(() => new Map(nodes.value.map((n) => [n.Id, n])));
@@ -84,14 +74,6 @@ const matches = (n) =>
     <h2>
       {{ t('Пассивы') }} <small>{{ active.size }}</small>
     </h2>
-    <section v-if="skillDamage.length" class="damage">
-      <h3>{{ locale === 'ru' ? 'Урон по умениям' : 'Damage by skill' }}</h3>
-      <div v-for="[id, value] in skillDamage" :key="id" class="skill-row">
-        <i :style="icon('gem', id)" aria-hidden="true"></i><span>{{ readable(id) }}</span>
-        <meter min="0" :max="skillDamage[0][1]" :value="value" :aria-label="readable(id)"></meter>
-        <b :title="value.toLocaleString(locale)">{{ amount(value) }}</b>
-      </div>
-    </section>
     <div class="layout" :class="{ enlarged }">
       <div v-if="nodes.length" class="map">
         <svg :viewBox="bounds" role="img" :aria-label="t('Пассивы')">

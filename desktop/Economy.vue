@@ -165,14 +165,20 @@ const uniqueIndex = computed(
         .map(([uid, [name, base]]) => [name, [base, uid]]),
     ),
 );
-function openWikiUnique([base, uid], article) {
+function openWikiUnique([base, uid, rarity = 'Unique'], article) {
   guideEntry.value = article;
-  category.value = 'Уники';
+  category.value = uid ? 'Уники' : 'Все предметы';
   tab.value = 'market';
-  const matches = current.value.filter((row) => row[1] === uid);
+  const matches = current.value.filter((row) =>
+    uid
+      ? row[1] === uid
+      : row[0]?.toLowerCase() === base?.toLowerCase() &&
+        !row[1] &&
+        row[2]?.toLowerCase() === rarity?.toLowerCase(),
+  );
   openLots(
     matches.find((row) => row[4] === currency.value) ||
-      matches[0] || [base, uid, 'Unique', '', currency.value],
+      matches[0] || [base, uid, rarity, '', currency.value],
   );
 }
 function openLots(row) {

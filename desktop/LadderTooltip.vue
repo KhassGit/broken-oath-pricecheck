@@ -62,8 +62,10 @@ defineExpose({ close, show });
         </div>
       </header>
       <p v-if="entry.desc">{{ entry.desc }}</p>
-      <div v-for="line in entry.imp" class="mod">
-        {{ line.text ?? line }} <AffixBadge v-for="tag in line.tags" :key="tag" :kind="tag" />
+      <div v-for="line in entry.imp" class="tooltip-mod">
+        <span>{{ line.text ?? line }}</span><span class="badges"
+          ><AffixBadge v-for="tag in line.tags" :key="tag" :kind="tag"
+        /></span>
       </div>
       <small v-if="entry.usage">{{ entry.usage }}</small>
     </aside></Teleport
@@ -107,11 +109,25 @@ defineExpose({ close, show });
   color: #ffb773;
 }
 .lad-tip p,
-.mod {
+.tooltip-mod {
   margin: 8px 0 0;
   line-height: 1.45;
 }
-.mod {
+.tooltip-mod {
   color: #b4cfed;
+}
+.tooltip-mod {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  justify-content: space-between;
+  border-top: 1px solid #30404b;
+  padding-top: 5px;
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 3px;
 }
 </style>
