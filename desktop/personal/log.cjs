@@ -69,6 +69,15 @@ async function ingest(file, state) {
           line,
         );
       if (own) session.hero = { name: own[1].trim(), role: own[2] };
+      const saved =
+        /LogBrokenOath: Display: Save: ([^\r\n]{1,48}) level \d+, \d+ items, \d+ passives, \d+ gold written/.exec(
+          line,
+        );
+      if (saved && session.hero?.name !== saved[1].trim()) session.hero = { name: saved[1].trim() };
+      const charFile = /SaveWrite\d+: ([a-z0-9_]+)\/BO_Char_[a-f0-9]{32} \d+ bytes written/i.exec(
+        line,
+      );
+      if (charFile) session.characterFolder = charFile[1];
       const stash = /SaveWrite\d+: ([a-z0-9_]+\/BO_Stash_[a-z0-9_-]+) \d+ bytes written/i.exec(
         line,
       );

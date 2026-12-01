@@ -73,13 +73,15 @@ async function startTracker(area, preview = false, market = () => null, register
       const session = state.sessions[state.current];
       if (!session?.hero) return;
       const hero = { ...session.hero };
-      if (session.stashFile) {
-        const folder = path.join(dir, '../SaveGames', path.dirname(session.stashFile));
-        hero.build = await require('./characterBuild.cjs')
-          .characterBuild(folder, hero)
+      const folder =
+        session.characterFolder || (session.stashFile && path.dirname(session.stashFile));
+      if (folder) {
+        const profile = await require('./characterBuild.cjs')
+          .characterBuild(path.join(dir, '../SaveGames', folder), hero)
           .catch(() => undefined);
+        if (profile?.role) return profile;
       }
-      return hero;
+      return hero.role ? hero : undefined;
     },
   );
   function snapshot() {
