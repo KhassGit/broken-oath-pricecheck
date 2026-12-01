@@ -16,6 +16,7 @@ export function buildFacets(hero) {
         valid,
       ),
     ),
+    unique: new Set(hero.gear_keys.map(([, unique]) => unique).filter(valid)),
     item: new Set(
       hero.gear_keys.flatMap(([base, unique]) => [valid(unique) ? unique : base]).filter(valid),
     ),

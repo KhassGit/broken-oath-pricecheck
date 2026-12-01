@@ -69,7 +69,7 @@ Click the starting item in the Forge to choose a base. In Cube practice, click a
 
 Ladder profiles chart damage by skill and show the effects of allocated keystones and ascendancy choices.
 
-In Ladder, select skills, linked supports and equipment to recalculate pick rates across matching indexed builds. Use ⊘ to exclude a choice. Excluded rows stay red in their lists. Click ⊘ again to include them in the sample. Character profiles show the estimated price in each occupied slot. Select a slot to inspect its modifiers and expand comparable offers. [Build combinations](docs/ladder-combinations.png) · [Equipment layout](docs/ladder-loadout.png)
+In Ladder, use the sidebar beside the character table to select skills, linked supports, uniques and equipment to recalculate pick rates across matching indexed builds. Use ⊘ to exclude a choice. Excluded rows stay red in their lists. Click ⊘ again to include them in the sample. Hover a choice to inspect its gem or item. Click a column heading to sort the matching characters. Slot estimates switch to Rivenstone at the current exchange rate. Select a slot to inspect its modifiers and expand comparable offers. [Build combinations](docs/ladder-combinations.png) · [Equipment layout](docs/ladder-loadout.png)
 
 ## Player guides
 

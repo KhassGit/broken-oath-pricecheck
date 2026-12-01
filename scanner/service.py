@@ -251,6 +251,7 @@ def load_catalog():
     emit(
         "catalog",
         tierDefs=tier_defs,
+        modTypes={mid: a.get("Type") for mid, a in AFFIX_DEFS.items()},
         baseTags={k: sorted(v) for k, v in BASE_TAGS.items()},
         uniqueMods={
             uid: [search_template(line) for line in value[2] if line]

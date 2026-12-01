@@ -1,0 +1,114 @@
+<script setup>
+import { ref, nextTick, onMounted, onUnmounted } from 'vue';
+import EntryArt from './guides/EntryArt.vue';
+const entry = ref(null),
+  box = ref(null),
+  position = ref({});
+function close() {
+  entry.value = null;
+}
+async function show(target, data) {
+  if (!data) {
+    close();
+    return;
+  }
+  entry.value = data;
+  await nextTick();
+  if (!box.value || !target.isConnected) {
+    close();
+    return;
+  }
+  const a = target.getBoundingClientRect(),
+    b = box.value.getBoundingClientRect();
+  const left =
+    a.right + b.width + 10 <= innerWidth ? a.right + 6 : Math.max(4, a.left - b.width - 6);
+  position.value = {
+    left: left + 'px',
+    top: Math.max(4, Math.min(a.top, innerHeight - b.height - 4)) + 'px',
+  };
+}
+function escape(e) {
+  if (e.key === 'Escape') close();
+}
+onMounted(() => {
+  window.addEventListener('keydown', escape);
+  window.addEventListener('scroll', close, true);
+  window.addEventListener('resize', close);
+});
+onUnmounted(() => {
+  window.removeEventListener('keydown', escape);
+  window.removeEventListener('scroll', close, true);
+  window.removeEventListener('resize', close);
+});
+defineExpose({ close, show });
+</script>
+<template>
+  <Teleport to="body"
+    ><aside
+      v-if="entry"
+      ref="box"
+      class="lad-tip"
+      :class="{ unique: entry.unique }"
+      :style="position"
+      role="tooltip"
+    >
+      <header>
+        <EntryArt v-if="entry.imageSrc || entry.sprite != null" :entry="entry" />
+        <div>
+          <strong>{{ entry.title }}</strong><small>{{
+            entry.kind || entry.tags?.join(' · ')
+          }}</small>
+        </div>
+      </header>
+      <p v-if="entry.desc">{{ entry.desc }}</p>
+      <div v-for="line in entry.imp" class="mod">{{ line }}</div>
+      <small v-if="entry.usage">{{ entry.usage }}</small>
+    </aside></Teleport
+  >
+</template>
+<style scoped>
+.lad-tip {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  width: min(310px, 90vw);
+  box-sizing: border-box;
+  max-height: 96vh;
+  overflow: hidden;
+  padding: 14px;
+  background: #14222c;
+  color: #dae6ed;
+  border: 1px solid #55786f;
+  border-radius: 6px;
+  box-shadow: 0 6px 22px #0008;
+  font-size: 14px;
+}
+.lad-tip header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #a6e2d2;
+}
+.lad-tip strong,
+.lad-tip small {
+  display: block;
+}
+.lad-tip small {
+  color: #a6b8c5;
+  margin-top: 4px;
+}
+.lad-tip.unique {
+  border-color: #9c7248;
+}
+.lad-tip.unique strong {
+  color: #ffb773;
+}
+.lad-tip p,
+.mod {
+  margin: 8px 0 0;
+  line-height: 1.45;
+}
+.mod {
+  color: #b4cfed;
+}
+</style>

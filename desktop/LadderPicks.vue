@@ -1,16 +1,25 @@
 <script setup>
 import { computed, ref } from 'vue';
+import LadderTooltip from './LadderTooltip.vue';
 import { locale } from './locale';
 import { pickCounts } from './pickRates.mjs';
-const props = defineProps(['profiles', 'rules', 'labelFor']);
+const props = defineProps(['profiles', 'rules', 'labelFor', 'previewFor']);
 const emit = defineEmits(['change']);
 const ru = computed(() => locale.value === 'ru');
 const search = ref('');
-const kinds = ['skill', 'support', 'item'];
+const tooltip = ref(null);
+function preview(e, kind, id, n) {
+  tooltip.value.show(e.currentTarget, {
+    ...props.previewFor(kind, id),
+    title: props.labelFor(kind, id),
+    usage: n + ' / ' + props.profiles.length + ' · ' + rate(n),
+  });
+}
+const kinds = ['skill', 'support', 'unique', 'item'];
 const titles = computed(() =>
   ru.value
-    ? ['Умения', 'Связанные саппорты', 'Экипировка']
-    : ['Skills', 'Linked supports', 'Equipment'],
+    ? ['Умения', 'Связанные саппорты', 'Уники', 'Экипировка']
+    : ['Skills', 'Linked supports', 'Uniques', 'Equipment'],
 );
 const included = computed(() => props.rules.filter((r) => !r.exclude));
 function excluded(kind, id) {
@@ -37,6 +46,7 @@ const rate = (n) =>
     props.profiles.length ? n / props.profiles.length : 0,
   );
 function toggle(kind, id, exclude) {
+  tooltip.value?.close();
   const prev = props.rules.find((r) => r.kind === kind && r.id === id);
   const next = props.rules.filter((r) => r !== prev);
   if (prev?.exclude !== exclude)
@@ -76,7 +86,10 @@ function toggle(kind, id, exclude) {
             <button
               :style="{ '--fill': (profiles.length ? (100 * n) / profiles.length : 0) + '%' }"
               @click="toggle(kind, id, false)"
-              :title="labelFor(kind, id) + ' · ' + n + ' / ' + profiles.length"
+              @mouseenter="preview($event, kind, id, n)"
+              @mouseleave="tooltip.close()"
+              @focus="preview($event, kind, id, n)"
+              @blur="tooltip.close()"
               :aria-pressed="rules.some((r) => r.kind === kind && r.id === id && !r.exclude)"
             >
               <span>{{ labelFor(kind, id) }}</span><b>{{ rate(n) }}</b></button
@@ -109,6 +122,7 @@ function toggle(kind, id, exclude) {
       </section>
     </div>
   </section>
+  <LadderTooltip ref="tooltip" />
 </template>
 <style scoped>
 .pick-panel {
@@ -185,5 +199,56 @@ function toggle(kind, id, exclude) {
 }
 .pick.excluded button[aria-pressed='true'] {
   outline-color: #de838a;
+}
+.pick-panel {
+  margin: 0;
+  padding: 12px;
+}
+.pick-panel header input {
+  width: 100%;
+  margin: 3px 0;
+  padding: 6px 8px;
+  background: #12202a;
+  border: 1px solid #405662;
+  border-radius: 4px;
+  color: inherit;
+}
+.facets {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.pick button:first-child {
+  padding: 5px 6px;
+  background:
+    linear-gradient(to right, #659e91 var(--fill), transparent var(--fill)) left bottom/100% 2px
+      no-repeat,
+    #202f39;
+}
+.pick button:last-child {
+  padding: 0 5px;
+  color: #a9bcc7;
+}
+.pick.excluded button {
+  background: #503038;
+}
+.pick-panel,
+.facets > section,
+.scroll {
+  min-width: 0;
+}
+.pick-panel {
+  box-sizing: border-box;
+}
+.pick-panel header input {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.facets > section + section {
+  padding-top: 8px;
+  border-top: 1px solid #354752;
+}
+.pick button:first-child span {
+  flex: 1;
 }
 </style>
