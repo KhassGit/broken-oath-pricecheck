@@ -13,6 +13,7 @@ const cards = computed(() =>
   })),
 );
 const silver = computed(() => income(props.sessions, props.book, 'gloomsilver'));
+const silverFallback = computed(() => cards.value[0].total === null && silver.value.total !== null);
 const fmt = (n) =>
   n === null
     ? '—'
@@ -24,7 +25,10 @@ const fmt = (n) =>
 <template>
   <div class="farm-charts" :class="{ compact }">
     <section v-for="c in cards" :key="c.id" :class="c.id">
-      <header>
+      <header v-if="c.id === 'rivenstone' && silverFallback">
+        <img :src="coinIcon('gloomsilver')" alt="" />Gloomsilver
+      </header>
+      <header v-else>
         <img :src="coinIcon(c.id)" alt="" />{{
           c.id === 'rivenstone'
             ? ru
@@ -33,23 +37,26 @@ const fmt = (n) =>
             : coinName(c.id)
         }}
       </header>
-      <strong>{{ fmt(c.total) }}</strong>
-      <small>{{ fmt(c.perHour) }} {{ ru ? 'в час' : '/ hour' }}</small>
+      <strong>{{ fmt(c.id === 'rivenstone' && silverFallback ? silver.total : c.total) }}</strong>
+      <small v-if="c.perHour !== null">{{ fmt(c.perHour) }} {{ ru ? 'в час' : '/ hour' }}</small>
+      <small v-if="c.id === 'rivenstone' && silver.perHour !== null" class="silver-hour"
+        ><img :src="coinIcon('gloomsilver')" alt="" />{{ fmt(silver.perHour) }}
+        {{ ru ? 'серебра/ч' : 'silver/h' }}</small
+      >
       <MarketSparkline
-        v-if="c.points.length"
+        v-if="c.id === 'rivenstone' && silverFallback && silver.points.length"
+        :points="silver.points"
+        currency="Gloomsilver"
+        :locale="locale"
+      />
+      <MarketSparkline
+        v-else-if="c.points.length"
         :points="c.points"
         :currency="coinName(c.id)"
         :locale="locale"
       />
-      <div v-else class="empty"></div>
     </section>
   </div>
-  <small class="quote"
-    >{{ ru ? 'Подобрано Gloomsilver' : 'Gloomsilver picked up' }} · {{ fmt(silver.total) }} ({{
-      fmt(silver.perHour)
-    }}
-    {{ ru ? 'в час' : '/ hour' }})</small
-  >
   <small class="quote exchange"
     >{{ ru ? 'Покупка 1 Rivenstone' : 'Buy 1 Rivenstone' }} ·
     {{
@@ -100,7 +107,8 @@ header {
   color: var(--accent);
   white-space: nowrap;
 }
-header img {
+header img,
+.silver-hour img {
   width: 1em;
   height: 1em;
 }
@@ -112,6 +120,12 @@ strong {
 }
 small {
   color: #bacbd6;
+}
+.silver-hour {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  color: #c5d6ef;
 }
 .missing {
   font-size: 0.77em;
