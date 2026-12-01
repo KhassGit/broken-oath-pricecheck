@@ -149,6 +149,27 @@ const sideName = (s) =>
             )
           }}
         </p>
+        <p>
+          <strong>{{ pct(chance) }}</strong>
+          {{ msg('for a single target line|на одинокий целевой мод|单条目标词缀|목표 옵션 한 줄') }}
+        </p>
+        <button class="ui-primary" :disabled="!canRoll || history.length > 0" @click="simulate(1)">
+          {{ msg('Roll once|Крутить|模拟一次|한 번 굴리기') }}
+        </button>
+        <button :disabled="!canRoll || history.length > 0" @click="simulate(1000)">× 1 000</button>
+        <button :disabled="!canRoll || history.length > 0" @click="simulate(1000, true)">
+          {{
+            msg(
+              'Until target (max 1,000)|До цели (до 1 000)|直到命中（最多1000次）|목표까지 (최대 1,000회)',
+            )
+          }}
+        </button>
+        <button :disabled="!result.length" @click="reset">
+          {{ msg('Reset|Сбросить|重置|초기화') }}
+        </button>
+        <p aria-live="polite">
+          {{ msg('Target hits|Попадания в цель|命中目标|목표 적중') }} · {{ hits }} / {{ runs }}
+        </p>
         <div class="item">
           <img :src="'./market-art/' + base.icon + '.webp'" :alt="base.name" />
           <div>
@@ -166,25 +187,6 @@ const sideName = (s) =>
             </li>
           </ul>
         </div>
-        <p>
-          <strong>{{ pct(chance) }}</strong>
-          {{ msg('for a single target line|на одинокий целевой мод|单条目标词缀|목표 옵션 한 줄') }}
-        </p>
-        <button class="ui-primary" :disabled="!canRoll || history.length > 0" @click="simulate(1)">
-          {{ msg('Roll once|Крутить|模拟一次|한 번 굴리기') }}
-        </button>
-        <button :disabled="!canRoll || history.length > 0" @click="simulate(1000)">× 1 000</button>
-        <button :disabled="!canRoll || history.length > 0" @click="simulate(1000, true)">
-          {{
-            msg(
-              'Until target (max 1,000)|До цели (до 1 000)|直到命中（最多1000次）|목표까지 (최대 1,000회)',
-            )
-          }}
-        </button>
-        <button v-if="result.length" @click="reset">{{ msg('Reset|Сбросить|重置|초기화') }}</button>
-        <p aria-live="polite">
-          {{ msg('Target hits|Попадания в цель|命中目标|목표 적중') }} · {{ hits }} / {{ runs }}
-        </p>
       </div>
     </div>
     <IdolRoute

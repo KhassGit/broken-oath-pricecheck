@@ -190,7 +190,7 @@ function changeBase(id) {
               detail: r.category === 'forge' ? 'Forge' : 'Cube',
             }))
           " /></label
-      ><button v-if="item.steps.length" @click="undoStep">
+      ><button :disabled="!item.steps.length" @click="undoStep">
         {{ msg('Undo step|Отменить шаг') }}</button
       ><button
         @click="
@@ -280,37 +280,6 @@ function changeBase(id) {
         :limit="item.rarity === 'Magic' ? 2 : 6"
       />
     </details>
-    <h2>{{ msg('Current item|Текущий предмет') }}</h2>
-    <section class="result">
-      <strong>{{ base.name }} · {{ item.rarity }} · ilvl {{ item.level }}</strong>
-      <div>
-        Forge Potential <b>{{ item.potential }}</b> · Grade {{ item.grade }} · Quality
-        {{ item.quality }}% · Sockets {{ item.sockets }}
-      </div>
-      <div v-if="unique" v-for="(l, i) in unique.lines">
-        {{ l.label.replace('X', item.values[i][0]).replace('Y', item.values[i][1]) }}
-      </div>
-      <div v-if="item.rows.length" class="affix-columns">
-        <section v-for="side in ['Prefix', 'Suffix']" :key="side">
-          <h3>{{ side === 'Prefix' ? msg('Prefixes|Префиксы') : msg('Suffixes|Суффиксы') }}</h3>
-          <component
-            v-for="r in item.rows.filter((row) => row.side === side)"
-            :key="r.id"
-            :is="needsLine ? 'button' : 'div'"
-            class="affix-line"
-            :aria-pressed="needsLine ? selected === r.id : undefined"
-            @click="needsLine && (selected = r.id)"
-          >
-            <b>T{{ r.tier }}</b> · {{ formatLine(r) }}
-            {{ r.crafted ? msg(' · Crafted| · Крафт') : '' }}
-            {{ r.vow ? ' · Vow ' + r.vow + (r.vow === 2 ? ' · 85%' : '') : '' }}
-          </component>
-        </section>
-      </div>
-      <div v-if="item.products">{{ item.products.join(' · ') }}</div>
-      <div v-if="item.runeHold">Dwarven Rune Socket</div>
-      <div v-if="item.sealed || item.destroyed">{{ item.destroyed ? 'Destroyed' : 'Unsworn' }}</div>
-    </section>
     <div class="fields">
       <label v-if="needsLine && item.rows.length"
         >{{ msg('Modifier to change|Изменяемый мод')
@@ -424,6 +393,37 @@ function changeBase(id) {
         ><output>{{ odds }}</output>
       </div>
     </details>
+    <h2>{{ msg('Current item|Текущий предмет') }}</h2>
+    <section class="result">
+      <strong>{{ base.name }} · {{ item.rarity }} · ilvl {{ item.level }}</strong>
+      <div>
+        Forge Potential <b>{{ item.potential }}</b> · Grade {{ item.grade }} · Quality
+        {{ item.quality }}% · Sockets {{ item.sockets }}
+      </div>
+      <div v-if="unique" v-for="(l, i) in unique.lines">
+        {{ l.label.replace('X', item.values[i][0]).replace('Y', item.values[i][1]) }}
+      </div>
+      <div v-if="item.rows.length" class="affix-columns">
+        <section v-for="side in ['Prefix', 'Suffix']" :key="side">
+          <h3>{{ side === 'Prefix' ? msg('Prefixes|Префиксы') : msg('Suffixes|Суффиксы') }}</h3>
+          <component
+            v-for="r in item.rows.filter((row) => row.side === side)"
+            :key="r.id"
+            :is="needsLine ? 'button' : 'div'"
+            class="affix-line"
+            :aria-pressed="needsLine ? selected === r.id : undefined"
+            @click="needsLine && (selected = r.id)"
+          >
+            <b>T{{ r.tier }}</b> · {{ formatLine(r) }}
+            {{ r.crafted ? msg(' · Crafted| · Крафт') : '' }}
+            {{ r.vow ? ' · Vow ' + r.vow + (r.vow === 2 ? ' · 85%' : '') : '' }}
+          </component>
+        </section>
+      </div>
+      <div v-if="item.products">{{ item.products.join(' · ') }}</div>
+      <div v-if="item.runeHold">Dwarven Rune Socket</div>
+      <div v-if="item.sealed || item.destroyed">{{ item.destroyed ? 'Destroyed' : 'Unsworn' }}</div>
+    </section>
     <details v-if="item.steps.length">
       <summary>
         {{ msg('Materials and step history|Материалы и история шагов') }} · {{ item.steps.length }}
