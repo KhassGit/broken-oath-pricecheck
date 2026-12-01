@@ -56,7 +56,7 @@ Open **Wiki** for searchable **item bases**, **skill and support gems**, **sigil
 
 In **Wiki → Map activities**, look up The Wound, Warding Circle or Dwarven Dust Vein. [Map activity cards](docs/wiki-activity-icons.png) use individual icons; open a card for its in-game screenshots. See the [gold chest](docs/wiki-gold-chest.png) recorded by a player. Compare the Vow and Frenzy shrine bonuses in their illustrated entries. The [illustrated Wound guide](docs/wiki-map-activities.png) shows when to deepen the encounter and when to collect its reward.
 
-Open a skill or support gem for SC Trade pair counts and matching Ladder builds. Unique Market cards link to main skills used by wearers. Ladder profiles show Guardian wins, losses and median kill time when measured. The Wiki includes a bestiary, defence layers and searchable flask modifier pools by vessel and source.
+Open a skill or support gem for SC Trade pair counts and matching Ladder builds. Unique Market cards link to main skills used by wearers. Ladder profiles show Guardian wins, losses and median kill time when measured. Open gems, supports, triggered skills and equipment bases from a [character profile](docs/ladder-character-profile.png) to read their Wiki entries. The profile also shows the allocated passive tree. Forge groups prefixes and suffixes, and the Cube shows ingredients in a four-column tray. The Wiki includes a bestiary, defence layers and searchable flask modifier pools by vessel and source.
 
 ## Player guides
 
