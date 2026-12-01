@@ -282,6 +282,13 @@ onMounted(() => {
     .then((value) => (meta.value = value))
     .catch(() => {});
 });
+function stepBack() {
+  if (!hero.value) return false;
+  hero.value = null;
+  build.value = null;
+  return true;
+}
+defineExpose({ stepBack });
 </script>
 <template>
   <article class="ladder">

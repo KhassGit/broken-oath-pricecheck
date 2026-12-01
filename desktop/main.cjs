@@ -279,7 +279,7 @@ else {
       if (worker?.stdin.writable)
         worker.stdin.write(JSON.stringify({ type: 'trade-search' }) + '\n');
     }
-    tray.on('click', showOverlay);
+    tray.on('click', () => openSection('home'));
     win.on('blur', () => {
       if (!app.isQuitting && !compactBounds) win.hide();
     });
@@ -312,9 +312,16 @@ else {
         worker.stdin.write(JSON.stringify({ type: action }) + '\n');
       if (_.sender === win.webContents && ['wide-search', 'compact-search'].includes(action))
         searchWindow(action === 'wide-search');
+      if (action === 'search-back' && _.sender === win.webContents) {
+        searchWindow(false);
+        win.hide();
+        if (marketWindow && !marketWindow.isDestroyed()) reveal(marketWindow);
+        else openSection('home');
+      }
       if (action === 'trade-search') startTrade();
       if (action === 'github')
         shell.openExternal('https://github.com/KhassGit/broken-oath-pricecheck');
+      if (action === 'home') openSection('home');
       if (action === 'market') openSection('market');
       if (action === 'ladder') openSection('ladder');
       if (action === 'hide') win.hide();

@@ -16,6 +16,22 @@ watch(
 );
 const messages = {};
 for (const line of `
+Назад|Back|返回|뒤로
+Разделы|Sections|栏目|섹션
+Главная|Home|主页|홈
+Фарм за сессию|Session farm|本次刷图收益|세션 파밍
+Подобрано на картах|Picked up in maps|地图拾取|지도 획득량
+Покупка 1 Rivenstone|Buy 1 Rivenstone|购买 1 Rivenstone|Rivenstone 1개 구매
+Нет предложений за Gloomsilver|No offers for Gloomsilver|没有以 Gloomsilver 出售的报价|Gloomsilver 판매 매물 없음
+Оценённая часть|Priced portion|已估价部分|가격 확인분
+Нет данных|No data|暂无数据|데이터 없음
+За час|Per hour|每小时|시간당
+Сравнить цены и лоты|Compare prices and listings|比较价格与挂单|가격과 매물 비교
+Подобрать базу и моды|Find a base and modifiers|查找基底和词缀|베이스 및 옵션 검색
+Найти сборку персонажа|Explore character builds|浏览角色构筑|캐릭터 빌드 탐색
+Рецепты и симуляторы|Recipes and simulators|配方和模拟器|레시피 및 시뮬레이터
+Настроить игровой HUD|Configure the in-game HUD|设置游戏 HUD|게임 HUD 설정
+Посмотреть источники уников|Find unique drop sources|查找独特物品来源|고유 아이템 획득처 찾기
 Обычный уник|Non-Primal|非原初|일반 고유
 Гайды по крафту|Craft guides|制作指南|제작 가이드
 Неуникальные|Non-unique|非独特|고유 제외

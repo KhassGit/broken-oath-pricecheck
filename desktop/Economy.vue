@@ -1,4 +1,5 @@
 <script setup>
+import Dashboard from './Dashboard.vue';
 import PersonalStats from './personal/PersonalStats.vue';
 import UpdateBanner from './UpdateBanner.vue';
 import uniqueDrops from './uniqueDrops.json';
@@ -24,13 +25,17 @@ import Settings from './Settings.vue';
 import { itemIcon, coinIcon, coinName, currencyList } from './marketArt';
 const readyVersion = ref('');
 const hover = ref(null),
-  tab = ref('market'),
+  tab = ref('home'),
   worn = ref(''),
   appraisal = ref(null);
 watch(
   [tab, locale],
   () => {
-    document.title = t(tab.value === 'ladder' ? 'Ладдер' : 'Рынок') + ' · Oath Pricecheck';
+    document.title =
+      t(
+        { home: 'Главная', ladder: 'Ладдер', guides: 'Гайды по крафту', hud: 'HUD' }[tab.value] ||
+          'Рынок',
+      ) + ' · Oath Pricecheck';
   },
   { immediate: true },
 );
@@ -41,6 +46,37 @@ function hold() {
 function leave() {
   hold();
   closeTimer = setTimeout(() => (hover.value = null), 260);
+}
+const navLinks = [
+  ['home', 'Главная', 'tray.png'],
+  ['market', 'Рынок', 'currency/gloomsilver.png'],
+  ['search', 'Поиск предметов', 'market-art/i_wpn_u_overclock_coil.webp'],
+  ['guides', 'Гайды по крафту', 'currency/forgeheart.png'],
+  ['ladder', 'Ладдер', 'ladder-art/rank.svg'],
+  ['hud', 'HUD', 'currency/gold.png'],
+];
+function navigate(id) {
+  hover.value = null;
+  if (id === 'home' || id === 'market') tab.value = id;
+  else fromDashboard(id);
+}
+function fromDashboard(id) {
+  if (id === 'search') return startTrade();
+  if (id === 'ladder') return goLadder();
+  if (id === 'guides' || id === 'hud') {
+    guideEntry.value = null;
+    tab.value = id;
+    return;
+  }
+  back();
+  resetFilters();
+  category.value = {
+    market: 'Все предметы',
+    currency: 'Валюты',
+    bosses: 'Дроп боссов',
+    stats: 'personal',
+  }[id];
+  tab.value = 'market';
 }
 function goLadder(uid = '') {
   hover.value = null;
@@ -188,6 +224,35 @@ const categoryIcons = {
   'Уникальные украшения': 'market-art/i_jwl_rune_ring.webp',
   'Вторая рука': 'market-art/i_wpn_kite_shield.webp',
 };
+const guidePanel = ref(null),
+  ladderPanel = ref(null);
+const trail = [];
+const route = computed(() => [
+  tab.value,
+  tab.value === 'market' ? category.value : null,
+  tab.value === 'market' ? detail.value : null,
+]);
+let restoring = false;
+watch(route, (next, previous) => {
+  if (!restoring && next.some((part, i) => part !== previous[i])) {
+    trail.push(previous);
+    if (trail.length > 100) trail.shift();
+  }
+  restoring = false;
+});
+function previousPage() {
+  if (tab.value === 'guides' && guidePanel.value?.stepBack()) return;
+  if (tab.value === 'ladder' && ladderPanel.value?.stepBack()) return;
+  const [section, cat, item] = trail.pop() || ['home'];
+  restoring = true;
+  hover.value = null;
+  tab.value = section;
+  if (section === 'market') {
+    category.value = cat;
+    if (item) openLots(item);
+    else back();
+  }
+}
 const dates = computed(() => Object.keys(data.value).sort());
 const last = computed(() => dates.value.at(-1));
 const current = computed(() => data.value[last.value]?.rows || []);
@@ -395,7 +460,10 @@ onMounted(() => {
   window.oath.listen((d) => {
     if (d.kind === 'update') readyVersion.value = d.action === 'install' ? d.version : '';
     if (d.kind === 'section') {
-      if (d.section === 'ladder') goLadder();
+      if (d.section === 'home') {
+        hover.value = null;
+        tab.value = 'home';
+      } else if (d.section === 'ladder') goLadder();
       else {
         tab.value = 'market';
         back();
@@ -435,37 +503,44 @@ onMounted(() => {
 </script>
 <template>
   <main class="economy" :class="{ 'update-ready': readyVersion }">
-    <header>
-      <img title="Oath Pricecheck" src="/tray.png" alt="" />Oath Pricecheck <b>SC Trade</b
-      ><button class="tab" @click="startTrade">⌕ {{ t('Поиск предметов') }}</button
-      ><button class="tab" :aria-pressed="tab === 'market'" @click="tab = 'market'">
-        {{ t('Рынок') }}</button
-      ><button class="tab" :aria-pressed="tab === 'ladder'" @click="goLadder()">
-        {{ t('Ладдер') }}</button
-      ><button
-        class="tab"
-        :aria-pressed="tab === 'guides'"
-        @click="
-          hover = null;
-          guideEntry = null;
-          tab = 'guides';
-        "
+    <header class="window-bar">
+      <button
+        class="nav-back"
+        :disabled="tab === 'home'"
+        :title="t('Назад')"
+        :aria-label="t('Назад')"
+        @click="previousPage"
       >
-        {{ t('Гайды по крафту') }}</button
-      ><button
-        class="tab"
-        :aria-pressed="tab === 'hud'"
-        @click="
-          hover = null;
-          tab = 'hud';
-        "
+        ←
+      </button>
+      <span class="brand"
+        ><img src="/tray.png" alt="" />Oath Pricecheck <small>SC Trade</small></span
       >
-        HUD</button
-      ><Settings /><button @click="closeMarket" :title="t('Закрыть')">×</button>
+      <nav class="section-nav" :aria-label="t('Разделы')">
+        <button
+          v-for="[id, label, icon] in navLinks"
+          :key="id"
+          class="tab"
+          :aria-current="id === tab ? 'page' : undefined"
+          @click="navigate(id)"
+        >
+          <img :src="'./' + icon" alt="" />{{ t(label) }}
+        </button>
+      </nav>
+      <Settings /><button
+        class="close-window"
+        @click="closeMarket"
+        :aria-label="t('Закрыть')"
+        :title="t('Закрыть')"
+      >
+        ×
+      </button>
     </header>
     <UpdateBanner v-if="readyVersion" :version="readyVersion" class="market-update" />
+    <Dashboard v-if="tab === 'home'" :catalog="catalog" @open="fromDashboard" />
     <section v-if="tab === 'hud'" style="grid-column: 1/-1"><PersonalStats setup-hud /></section>
-    <CraftGuides :initial-guide="guideEntry" v-if="tab === 'guides'" /><Ladder
+    <CraftGuides ref="guidePanel" :initial-guide="guideEntry" v-if="tab === 'guides'" /><Ladder
+      ref="ladderPanel"
       v-if="tab === 'ladder'"
       :catalog="catalog"
       :worn="worn"
@@ -1398,6 +1473,84 @@ aside {
 .identity:focus-visible {
   outline: 2px solid #76cbb7;
   outline-offset: -2px;
+}
+.window-bar .brand,
+.section-nav,
+.section-nav .tab {
+  display: flex;
+  align-items: center;
+}
+.brand {
+  gap: 8px;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.brand small {
+  color: #b5c5d3;
+  font-weight: 400;
+}
+.section-nav {
+  margin-left: auto;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  -webkit-app-region: no-drag;
+}
+.section-nav .tab {
+  gap: 5px;
+  flex: none;
+  white-space: nowrap;
+  padding: 6px 9px;
+  background: transparent;
+  color: #c7d4df;
+}
+.section-nav .tab img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+.section-nav .tab:hover,
+.section-nav .tab:focus-visible {
+  background: #34495a;
+}
+.section-nav .tab[aria-current='page'] {
+  color: #c4f6e5;
+  background: #274642;
+  box-shadow: inset 0 -2px #87dbbc;
+}
+.close-window {
+  -webkit-app-region: no-drag;
+}
+@media (max-width: 940px) {
+  .economy {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .economy.update-ready {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .window-bar {
+    flex-wrap: wrap;
+    gap: 2px 6px;
+    padding: 4px 10px;
+  }
+  .brand {
+    margin-right: auto;
+  }
+  .section-nav {
+    order: 1;
+    width: 100%;
+    margin: 0;
+  }
+}
+.nav-back {
+  -webkit-app-region: no-drag;
+  border-radius: 5px;
+  color: #d5eee7;
+  padding: 2px 8px;
+}
+.nav-back:disabled {
+  opacity: 0.35;
 }
 </style>
 

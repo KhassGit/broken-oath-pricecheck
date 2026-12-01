@@ -49,6 +49,15 @@ function browse(cat = '', sub = '') {
   group.value = sub;
   article.value = null;
 }
+function stepBack() {
+  if (article.value) article.value = null;
+  else if (group.value) browse(category.value);
+  else if (category.value) browse();
+  else if (mode.value !== 'database') switchMode('database');
+  else return false;
+  return true;
+}
+defineExpose({ stepBack });
 function read(guide) {
   article.value = guide;
   nextTick(() => content.value?.focus());

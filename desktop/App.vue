@@ -15,6 +15,7 @@ import './vendor/installed-theme.css';
 import Settings from './Settings.vue';
 import { locale, t, message } from './locale';
 const windowLadder = () => window.oath.control('ladder');
+const searchBack = () => window.oath.control('search-back');
 const openMarket = () => window.oath.control('market');
 
 const showConversions = ref(localStorage.getItem('price-conversions') === 'on');
@@ -128,6 +129,9 @@ onMounted(() => {
 <template>
   <main class="shell" :class="{ wide: wideSearch }">
     <header class="aw-titlebar">
+      <button v-if="wideSearch" :title="t('Назад')" :aria-label="t('Назад')" @click="searchBack">
+        ←
+      </button>
       <img
         title="Oath Pricecheck"
         src="/tray.png"
