@@ -290,9 +290,22 @@ function changeBase(id) {
       <div v-if="unique" v-for="(l, i) in unique.lines">
         {{ l.label.replace('X', item.values[i][0]).replace('Y', item.values[i][1]) }}
       </div>
-      <div v-for="r in item.rows" :key="r.id">
-        T{{ r.tier }} · {{ formatLine(r) }} {{ r.crafted ? ' · Crafted' : '' }}
-        {{ r.vow ? ' · Vow ' + r.vow + (r.vow === 2 ? ' · 85%' : '') : '' }}
+      <div v-if="item.rows.length" class="affix-columns">
+        <section v-for="side in ['Prefix', 'Suffix']" :key="side">
+          <h3>{{ side === 'Prefix' ? msg('Prefixes|Префиксы') : msg('Suffixes|Суффиксы') }}</h3>
+          <component
+            v-for="r in item.rows.filter((row) => row.side === side)"
+            :key="r.id"
+            :is="needsLine ? 'button' : 'div'"
+            class="affix-line"
+            :aria-pressed="needsLine ? selected === r.id : undefined"
+            @click="needsLine && (selected = r.id)"
+          >
+            <b>T{{ r.tier }}</b> · {{ formatLine(r) }}
+            {{ r.crafted ? msg(' · Crafted| · Крафт') : '' }}
+            {{ r.vow ? ' · Vow ' + r.vow + (r.vow === 2 ? ' · 85%' : '') : '' }}
+          </component>
+        </section>
       </div>
       <div v-if="item.products">{{ item.products.join(' · ') }}</div>
       <div v-if="item.runeHold">Dwarven Rune Socket</div>
@@ -454,6 +467,28 @@ function changeBase(id) {
 .bench button:disabled {
   opacity: 0.5;
 }
+.affix-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: 12px;
+}
+.affix-columns h3 {
+  font-size: 13px;
+  color: #a6c8c0;
+}
+.affix-line {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 5px 0;
+}
+.affix-line b {
+  color: #ebc27f;
+}
+.bench .affix-line[aria-pressed='true'] {
+  border-color: #8ad6be;
+  background: #27463f;
+}
 .result {
   padding: 12px;
   background: #141e28;
@@ -491,6 +526,28 @@ function changeBase(id) {
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
+}
+.affix-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: 12px;
+}
+.affix-columns h3 {
+  font-size: 13px;
+  color: #a6c8c0;
+}
+.affix-line {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 5px 0;
+}
+.affix-line b {
+  color: #ebc27f;
+}
+.bench .affix-line[aria-pressed='true'] {
+  border-color: #8ad6be;
+  background: #27463f;
 }
 .result {
   border-left: 3px solid #8bc6ac;
