@@ -55,6 +55,42 @@ import {
   cubeRecords,
 } from './guides/craftingDatabase.js';
 import { itemIcon } from './marketArt';
+import cubeItems from './guides/cubeItems.json';
+import LadderTooltip from './LadderTooltip.vue';
+const rewardTip = ref(null);
+const uniqueByName = new Map(
+  cubeItems.uniques.filter((item) => !item.id.endsWith('_primal')).map((item) => [item.name, item]),
+);
+const baseById = new Map(cubeItems.bases.map((base) => [base.id, base]));
+function rewardItem(name) {
+  const item = uniqueByName.get(name);
+  return item ? [item.base, item.id] : props.uniqueIndex?.get(name);
+}
+function showReward(event, name) {
+  const [base, uid] = rewardItem(name);
+  const item = uniqueByName.get(name);
+  const info = baseById.get(base);
+  rewardTip.value.show(event.currentTarget, {
+    title: name,
+    unique: true,
+    imageSrc: itemIcon(base, uid),
+    kind: msg('Unique|Уникальный предмет') + ' · ' + (info?.name || base),
+    imp: [
+      ...(info?.implicit || []).map((text) => ({ text, tags: ['Implicit'] })),
+      ...(item?.lines || []).map((line) => ({
+        text: line.label.replace(
+          /\bX\b/g,
+          String(line.lo === line.hi ? line.lo : line.lo + '–' + line.hi),
+        ),
+        tags: ['Unique'],
+      })),
+    ],
+  });
+}
+function openReward(name) {
+  rewardTip.value.close();
+  emit('open-unique', rewardItem(name), article.value);
+}
 import EntryArt from './guides/EntryArt.vue';
 import GameEntry from './guides/GameEntry.vue';
 import ForgeReference from './guides/ForgeReference.vue';
@@ -463,27 +499,6 @@ watch([article, category, group, query], () => {
                 </div>
               </dl>
             </template>
-            <section v-else-if="article.uniqueRewards" class="unique-rewards">
-              <h2>{{ msg('Unique drops|Уникальные награды|独特掉落|고유 드롭') }}</h2>
-              <div class="reward-links">
-                <button
-                  v-for="[name, source] in article.rows"
-                  :key="name"
-                  :disabled="!uniqueIndex?.has(name)"
-                  @click="emit('open-unique', uniqueIndex.get(name), article)"
-                >
-                  <img
-                    v-if="uniqueIndex?.has(name)"
-                    :src="itemIcon(...uniqueIndex.get(name))"
-                    alt=""
-                  />
-                  <span
-                    ><strong>{{ name }}</strong
-                    ><small>{{ msg(article.headers[1]) }} · {{ msg(source) }}</small></span
-                  ><b aria-hidden="true">›</b>
-                </button>
-              </div>
-            </section>
             <div
               v-else-if="article.rows"
               class="loot-scroll"
@@ -504,7 +519,19 @@ watch([article, category, group, query], () => {
                         alt=""
                         :src="'./' + sigilRewardArt[row[0]]"
                       />
-                      <CraftKeywords :text="msg(v)" :current="article" @read="follow" />
+                      <button
+                        v-if="i === 0 && rewardItem(v)"
+                        type="button"
+                        class="unique-drop"
+                        @mouseenter="showReward($event, v)"
+                        @focus="showReward($event, v)"
+                        @mouseleave="rewardTip.close()"
+                        @blur="rewardTip.close()"
+                        @click="openReward(v)"
+                      >
+                        <img alt="" :src="itemIcon(...rewardItem(v))" /><span>{{ v }}</span>
+                      </button>
+                      <CraftKeywords v-else :text="msg(v)" :current="article" @read="follow" />
                     </td>
                   </tr>
                 </tbody>
@@ -647,6 +674,7 @@ watch([article, category, group, query], () => {
         </div></template
       >
     </section>
+    <LadderTooltip ref="rewardTip" />
   </div>
 </template>
 <style scoped>
@@ -934,39 +962,28 @@ watch([article, category, group, query], () => {
   background: #20313b;
   border-left: 2px solid #78bca7;
 }
-.reward-links {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: 8px;
-}
-.reward-links button {
-  display: flex;
-  text-align: left;
+.unique-drop {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px;
-  border: 1px solid #354952;
-  border-radius: 6px;
-  background: #1b2b36;
+  gap: 0.55rem;
+  text-align: start;
+  background: transparent;
+  color: #efb16e;
 }
-.reward-links button:hover,
-.reward-links button:focus-visible {
-  background: #294039;
+.unique-drop span {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
-.reward-links img {
-  width: 32px;
-  height: 32px;
+.unique-drop img {
+  width: 28px;
+  height: 28px;
   object-fit: contain;
 }
-.reward-links small {
-  display: block;
-  color: #b3c2ca;
-  margin-top: 3px;
+.unique-drop:hover,
+.unique-drop:focus-visible {
+  background: #2a3840;
 }
-.reward-links b {
-  margin-left: auto;
-  color: #99ddc1;
-}
+
 .reading-notes h3 img {
   width: 22px;
   height: 22px;
