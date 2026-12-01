@@ -186,6 +186,53 @@ function parseMap(farm, line, time) {
 }
 // Keep whole-Rift counters independently of the rolling event preview.
 function recordMap(farm, line, time) {
+  if (line.includes('SoldName') && line.includes(': sale ')) {
+    delete farm.pendingPayout;
+    const sale = /SoldName\d+: sale ([a-f0-9-]{36}) named '(.+)' \(from listing\)/i.exec(line);
+    farm.pendingSale = sale && { id: sale[1], name: sale[2], at: time(line) };
+  } else if (farm.pendingSale && line.includes('ToastLog: Info ')) {
+    const sale = farm.pendingSale;
+    delete farm.pendingSale;
+    const paid =
+      /ToastLog: Info (.+), \+([\d,]+) (Gloomsilver|Rivenstone|Gold) is already in your gold \|/i.exec(
+        line,
+      );
+    const at = time(line);
+    const amount = paid && Number(paid[2].replaceAll(',', ''));
+    if (
+      paid &&
+      paid[1] === sale.name &&
+      at != null &&
+      sale.at != null &&
+      at >= sale.at &&
+      at - sale.at <= 5000 &&
+      Number.isSafeInteger(amount) &&
+      amount > 0
+    ) {
+      farm.pendingPayout = { id: sale.id, coin: paid[3].toLowerCase(), amount, at };
+    }
+  }
+  if (farm.pendingPayout) {
+    const sale = farm.pendingPayout;
+    const at = time(line);
+    if (at !== null && (at < sale.at || at - sale.at > 1000)) delete farm.pendingPayout;
+    else if (at !== null) {
+      const claim = /Market: claimed 1 deliveries \(\+(\d+) gold\), 0 already paid/.exec(line);
+      if (claim) sale.claimed = true;
+      const pouch = /Pouch\d+: (rivenstone|gloomsilver) (\d+) -> (\d+) \(\+(\d+)\)/.exec(line);
+      if (
+        sale.claimed &&
+        ((pouch &&
+          pouch[1] === sale.coin &&
+          +pouch[4] === sale.amount &&
+          +pouch[3] - +pouch[2] === sale.amount) ||
+          (claim && sale.coin === 'gold' && +claim[1] === sale.amount))
+      ) {
+        (farm.marketSales ||= {})[sale.id] ||= { coin: sale.coin, amount: sale.amount, at };
+        delete farm.pendingPayout;
+      }
+    }
+  }
   const before = farm.open;
   parseMap(farm, line, time);
   if (before == null && farm.open != null) {

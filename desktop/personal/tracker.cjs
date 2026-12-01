@@ -174,6 +174,7 @@ async function startTracker(area, preview = false, market = () => null, register
           farm: s.farm && {
             coins: s.farm.coins,
             goldComparison: s.farm.goldComparison,
+            marketSales: s.farm.marketSales,
             lastItem: s.farm.lastItem,
             minutes: s.farm.minutes,
             start: s.farm.start,
@@ -372,6 +373,7 @@ async function startTracker(area, preview = false, market = () => null, register
         : 0.5,
       showGraphs: value.showGraphs !== false,
       showQuote: value.showQuote !== false,
+      showMarketIncome: value.showMarketIncome === true,
       offerAlerts: value.offerAlerts !== false,
       scale: Math.max(0.7, Math.min(2, Number(value.scale) || 1)),
       opacity: Math.max(0.3, Math.min(1, Number(value.opacity) || 0.88)),

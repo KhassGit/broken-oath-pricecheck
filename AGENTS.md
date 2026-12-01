@@ -25,3 +25,5 @@ Use a per-run temporary directory for packaged QA and preview copies. Shut down 
 When changing catalogue cards or detail screens, connect displayed tags and categories to matching results where a destination exists. Check the visible filter, keyboard activation, and the return path to the originating entry.
 
 When Broken Oath updates, run the game-table comparison documented in CONTRIBUTING.md. Review the affected Wiki and tool data against the installed patch before recording the new baseline.
+
+For HUD, market, or telemetry changes, define exactly what each number measures, its authoritative source, and its start/reset/end boundaries before implementing it. Compare game and HUD values for the same player, currency and interval. Distinguish the time of a wallet transaction from a later notification, claim or telemetry upload. Replay available logs and add a regression case for delayed, duplicate or out-of-period events when they could change the result. Report gaps in evidence explicitly.
