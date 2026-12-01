@@ -51,6 +51,11 @@ async function toggle() {
   await nextTick();
   input.value?.focus({ preventScroll: true });
 }
+defineExpose({
+  openPicker: () => {
+    if (!open.value) toggle();
+  },
+});
 function close() {
   open.value = false;
   trigger.value?.focus({ preventScroll: true });

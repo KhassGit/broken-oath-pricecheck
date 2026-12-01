@@ -4,19 +4,34 @@ import { locale } from '../locale';
 defineProps({ entries: { type: Array, required: true }, recipe: String });
 function art(entry) {
   if (entry.icon) return entry.icon;
-  const name = entry.name.toLowerCase();
+  const name = (entry.name || '').toLowerCase();
+
   if (name.includes('rune')) return './market-art/i_rune_gebo_r64.webp';
   return coinIcon(name.replaceAll(' ', '_'));
 }
 </script>
 <template>
   <div class="cube-tray">
-    <div class="slots" aria-hidden="true">
-      <div v-for="(entry, i) in entries" :key="i" class="slot full" :title="entry.name">
-        <img v-if="art(entry)" :src="art(entry)" alt="" /><span v-else>{{ i + 1 }}</span
+    <div class="cube-grid">
+      <component
+        v-for="(entry, i) in entries"
+        :key="i"
+        :is="entry.choose ? 'button' : 'div'"
+        class="cube-cell full"
+        :title="
+          entry.choose ? (locale === 'ru' ? 'Выбрать · ' : 'Choose · ') + entry.name : entry.name
+        "
+        :aria-label="entry.name"
+        @click="entry.choose?.()"
+      >
+        <img v-if="art(entry)" :src="art(entry)" alt="" /><span
+          v-else
+          class="material-glyph"
+          aria-hidden="true"
+          >◆</span
         ><b v-if="entry.count > 1">×{{ entry.count }}</b>
-      </div>
-      <div v-for="i in Math.max(0, 12 - entries.length)" :key="'empty' + i" class="slot"></div>
+      </component>
+      <div v-for="i in Math.max(0, 12 - entries.length)" :key="'empty' + i" class="cube-cell"></div>
     </div>
     <div class="readout">
       <small>{{ locale === 'ru' ? 'Рецепт куба' : 'Cube recipe' }}</small>
@@ -42,17 +57,26 @@ function art(entry) {
   border-radius: 7px;
   margin: 12px 0;
 }
-.slots {
+.cube-grid {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
   width: min(100%, 208px);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 3px;
   padding: 4px;
   background: #14191c;
   border: 1px solid #695b41;
   border-radius: 5px;
 }
-.slot {
+.cube-cell {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
   position: relative;
   display: grid;
   place-items: center;
@@ -61,16 +85,29 @@ function art(entry) {
   border: 1px solid #3c4141;
   color: #e5cc98;
 }
-.slot.full {
+.cube-cell.full {
   border-color: #947d52;
   background: #233831;
 }
-.slot img {
+.cube-grid button:hover,
+.cube-grid button:focus-visible {
+  outline: 2px solid #abdcca;
+  outline-offset: -2px;
+  cursor: pointer;
+}
+.cube-cell img {
+  position: absolute;
+  inset: 9%;
   width: 82%;
   height: 82%;
   object-fit: contain;
 }
-.slot b {
+.material-glyph {
+  color: #bfb2ee;
+  font-size: 1.6em;
+  text-shadow: 0 2px 3px #101822;
+}
+.cube-cell b {
   position: absolute;
   right: 0;
   bottom: 0;

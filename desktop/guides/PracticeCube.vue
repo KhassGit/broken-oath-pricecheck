@@ -9,6 +9,9 @@ import { practices } from './practice.mjs';
 import { fits, poolsFor, simulateCraft } from './cubeCraft.mjs';
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
+const itemPicker = ref(null),
+  donorPicker = ref(null),
+  materialPickers = new Map();
 const props = defineProps({ guide: Object });
 const recipe = props.guide.recipe,
   groups = practices[recipe];
@@ -228,13 +231,26 @@ function measure() {
       :recipe="recipe"
       :entries="[
         ...(!materialOnly
-          ? [{ name: unique?.name || base.name, icon: itemIcon(base.id, unique?.id) }]
+          ? [
+              {
+                name: unique?.name || base.name,
+                icon: itemIcon(base.id, unique?.id),
+                choose: () => itemPicker?.openPicker(),
+              },
+            ]
           : []),
         ...(hasDonor && bases.get(donorId)
-          ? [{ name: bases.get(donorId).name, icon: itemIcon(donorId) }]
+          ? [
+              {
+                name: bases.get(donorId).name,
+                icon: itemIcon(donorId),
+                choose: () => donorPicker?.openPicker(),
+              },
+            ]
           : []),
         ...materials.map((g, i) => ({
           name: ingredients[i],
+          choose: () => materialPickers.get(i)?.openPicker(),
           count: vow && vowNumber === 2 && g.runes ? 3 : g.count,
           icon: g.runes ? './market-art/i_rune_gebo_r64.webp' : '',
         })),
@@ -243,7 +259,10 @@ function measure() {
     <div class="setup">
       <label v-if="!materialOnly"
         >{{ msg('Item|Предмет')
-        }}<SearchChoice v-model="selected" :options="options(red ? redOptions : allowed)"
+        }}<SearchChoice
+          ref="itemPicker"
+          v-model="selected"
+          :options="options(red ? redOptions : allowed)"
       /></label>
       <label v-if="!materialOnly"
         >ilvl<input type="number" v-model.number="level" min="1" max="100"
@@ -262,7 +281,8 @@ function measure() {
         </select></label
       >
       <label v-if="hasDonor"
-        >{{ msg('Donor|Донор') }}<SearchChoice v-model="donorId" :options="options(donorBases)"
+        >{{ msg('Donor|Донор')
+        }}<SearchChoice ref="donorPicker" v-model="donorId" :options="options(donorBases)"
       /></label>
       <label v-if="mark"
         >Core Touched<SearchChoice v-model="markId" :options="options(marks)"
@@ -271,9 +291,12 @@ function measure() {
         >{{ vow && vowNumber === 2 && g.runes ? 3 : g.count }} ×
         {{ g.jewels ? msg('Jewel|Самоцвет') : g.runes ? msg('Rune|Руна') : 'Core Ember'
         }}<SearchChoice
+          :ref="(el) => (el ? materialPickers.set(i, el) : materialPickers.delete(i))"
           v-model="ingredients[i]"
           :options="
-            options(vow && vowNumber === 2 && g.runes ? g.list.filter((x) => x.tier >= 6) : g.list)
+            (vow && vowNumber === 2 && g.runes ? g.list.filter((x) => x.tier >= 6) : g.list).map(
+              (x) => ({ value: x.name, label: x.name }),
+            )
           "
       /></label>
     </div>
