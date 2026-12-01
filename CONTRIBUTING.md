@@ -92,6 +92,8 @@ In Codex, ask the skill installer for the named skill. The repository's pull-req
 
 ### Where to make a change
 
+The clipboard price-check path lives in `scanner/clipboard_item.py`. Run `python scripts/check_clipboard_items.py` with the game catalog installed. The fixture is a real English export. Catalog-wide cases generate headers to check identity resolution. For live QA, hover an item and press Ctrl+D, then try changing focus, locked clipboard access, an unsupported export, and a previous item still in the clipboard. An unrecognised export must open manual item selection without taking a screenshot.
+
 Start in `desktop/pricecheck/scanEvents.js` for scanner messages, `scanResult.mjs` for roll conversion, `usePriceSearch.js` for active search state, `desktop/pricecheck/useItemScope.js` for base filters, `useOfferPrices.js` for prices, `useSavedSearches.js` for favorites and `boardQuery.mjs` for the in-game search string. The saved-search panel owns its markup and styles. App.vue connects those workflows to the desktop window.
 
 For crafting guides, edit the category records in `desktop/guides/`. The catalog handles search and navigation data. GuideArticle renders a recipe. Add coverage for search changes in `desktop/tests/`. Keep component, state and pure calculation boundaries explicit when extending a feature. See [the repository rules](AGENTS.md) for review expectations.
@@ -114,7 +116,7 @@ Use `--tooltip-file=<path>` for screenshot replay, or `--test-windows` for UI te
 
 ### Reproduce a reported scan
 
-Reports identify the expected item or modifier, the detected base, matched rolls and the OCR lines inside the selected tooltip. Compare the attached PNG with those lines first. A missing or split word points to OCR preprocessing. A correctly transcribed line with a missing or incorrect roll points to matching.
+Clipboard reports identify the expected item or modifier, detected base and matched rolls. Reproduce parser issues with an item export and compare each modifier section against the emitted item.
 
 To replay the image on Windows, run the packaged application with `--tooltip-file="C:\path\to\tooltip.png"`. Add a regression to `scripts/check_comparison_cards.py` for the expected base, unique or modifier. If the crop omits the header or a second equipped card affected the result, ask for a wider crop before changing matching rules.
 

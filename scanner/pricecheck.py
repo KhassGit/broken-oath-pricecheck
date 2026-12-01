@@ -827,7 +827,48 @@ def split_word_pattern(pattern):
     return re.sub(r"\\.|\[[^\]]*\]|[a-z]+", allow_internal_spaces, pattern)
 
 
-def detected_rolls(lines, available, tiers=None, origins=None):
+@lru_cache(maxsize=4096)
+def roll_pattern(name, display, ocr):
+    numbers = (
+        r"([+-]?[0-9oil]+(?:[.,][0-9oil]+)?)" if ocr else r"([+-]?\d+(?:[.,]\d+)?)"
+    )
+    plural = re.search(r"\{n\}\|plural\(one=(\w+),other=(\w+)\)", display, re.I)
+    if plural:
+        display = (
+            display[: plural.start()] + "pluralword" + display[plural.end() :]
+        ).partition(" (")[0]
+    template = re.sub(r"[^a-z0-9 ]", " ", display.lower())
+    tokens = template.split()
+    if not any(t in ("x", "y") for t in tokens):
+        return None
+    pattern = (
+        r"(?<!\w)"
+        + r"\s+".join(numbers if t in ("x", "y") else re.escape(t) for t in tokens)
+        + r"\b"
+    )
+    if plural:
+        singular, multiple = (re.escape(word.lower()) for word in plural.groups())
+        pattern = pattern.replace("pluralword", f"(?:{singular}|{multiple})")
+    if tokens[:4] == ["adds", "x", "to", "y"]:
+        if tokens[-2:] == ["attack", "damage"]:
+            pattern = pattern.replace(
+                r"attack\s+damage", r"(?:attack\s+damage|damage\s+to\s+attacks)"
+            )
+        elif tokens[-1] == "damage":
+            pattern += r"(?!\s+to\s+attacks\b)"
+    if name.startswith("+X Afterimages on Melee Attacks"):
+        pattern = r"\b" + numbers + r"\s+afterimages?\s+on\s+melee\s+attacks\b"
+    # The compact idol tooltip omits the skill explanation and minion cap.
+    if name.startswith("+X to maximum Skeleton Warriors ("):
+        pattern = r"\b" + numbers + r"\s+to\s+maximum\s+skeleton\s+warriors\b"
+    if name.startswith("+X to maximum Traps for each Trap skill ("):
+        pattern = (
+            r"\b" + numbers + r"\s+to\s+maximum\s+traps\s+for\s+each\s+trap\s+skill\b"
+        )
+    return re.compile(pattern)
+
+
+def detected_rolls(lines, available, tiers=None, origins=None, *, ocr=True):
     # Collapse wrapped lines after removing the tier annotation and its ranges.
     clean = []
     offsets = []
@@ -841,7 +882,7 @@ def detected_rolls(lines, available, tiers=None, origins=None):
             line,
             flags=re.I,
         )
-        line = fold_ocr(line).lower().replace("+", " ")
+        line = (fold_ocr(line) if ocr else line).lower().replace("+", " ")
         line = re.sub(r"(?<=[a-z])-(?=[a-z])", " ", line)
         line = re.sub(r"\bdarnage\b", "damage", line)
         line = re.sub(r"(?<!\d)[.,]|[.,](?!\d)", " ", line)
@@ -852,49 +893,15 @@ def detected_rolls(lines, available, tiers=None, origins=None):
     text = "\n".join(clean)
     # Windows OCR can render a numeric roll such as 10 as IO. Interpret
     # lookalikes only where the catalogue explicitly expects a number.
-    numbers = r"([+-]?[0-9oil]+(?:[.,][0-9oil]+)?)"
     digits = str.maketrans({"i": "1", "l": "1", "o": "0", ",": "."})
     results = {}
     for name in available:
-        display = PLURAL_TEMPLATES.get(name, name)
-        plural = re.search(r"\{n\}\|plural\(one=(\w+),other=(\w+)\)", display, re.I)
-        if plural:
-            display = (
-                display[: plural.start()] + "pluralword" + display[plural.end() :]
-            ).partition(" (")[0]
-        template = re.sub(r"[^a-z0-9 ]", " ", display.lower())
-        tokens = template.split()
-        if not any(t in ("x", "y") for t in tokens):
+        compiled = roll_pattern(name, PLURAL_TEMPLATES.get(name, name), ocr)
+        if compiled is None:
             continue
-        pattern = (
-            r"(?<!\w)"
-            + r"\s+".join(numbers if t in ("x", "y") else re.escape(t) for t in tokens)
-            + r"\b"
-        )
-        if plural:
-            singular, multiple = (re.escape(word.lower()) for word in plural.groups())
-            pattern = pattern.replace("pluralword", f"(?:{singular}|{multiple})")
-        if tokens[:4] == ["adds", "x", "to", "y"]:
-            if tokens[-2:] == ["attack", "damage"]:
-                pattern = pattern.replace(
-                    r"attack\s+damage", r"(?:attack\s+damage|damage\s+to\s+attacks)"
-                )
-            elif tokens[-1] == "damage":
-                pattern += r"(?!\s+to\s+attacks\b)"
-        if name.startswith("+X Afterimages on Melee Attacks"):
-            pattern = r"\b" + numbers + r"\s+afterimages?\s+on\s+melee\s+attacks\b"
-        # The compact idol tooltip omits the skill explanation and minion cap.
-        if name.startswith("+X to maximum Skeleton Warriors ("):
-            pattern = r"\b" + numbers + r"\s+to\s+maximum\s+skeleton\s+warriors\b"
-        if name.startswith("+X to maximum Traps for each Trap skill ("):
-            pattern = (
-                r"\b"
-                + numbers
-                + r"\s+to\s+maximum\s+traps\s+for\s+each\s+trap\s+skill\b"
-            )
-        matched = re.search(pattern, text)
-        if not matched:
-            matched = re.search(split_word_pattern(pattern), text)
+        matched = compiled.search(text)
+        if not matched and ocr:
+            matched = re.search(split_word_pattern(compiled.pattern), text)
         if matched:
             if tiers is not None:
                 start = bisect_right(offsets, matched.start()) - 1
@@ -907,7 +914,9 @@ def detected_rolls(lines, available, tiers=None, origins=None):
                         if vow:
                             origins[name] = "Vow " + vow[1]
                         elif re.search(
-                            r"\bCrafted\s*(?:[·•|:-]\s*)?(?:T[0-9])?\s*$", raw, re.I
+                            r"\bCrafted\s*(?:[·•|:-]\s*)?(?:T[0-9])?\s*\)?\s*$",
+                            raw,
+                            re.I,
                         ):
                             origins[name] = "Crafted"
                 for raw in lines[start : end + 1]:

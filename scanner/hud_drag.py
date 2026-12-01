@@ -4,6 +4,7 @@ import ctypes
 from ctypes import wintypes
 
 window = 0
+price_window = 0
 
 
 def watch(emit):
@@ -13,11 +14,32 @@ def watch(emit):
     )
     user.CallNextHookEx.restype = ctypes.c_ssize_t
     user.SetWindowsHookExW.restype = wintypes.HANDLE
+    user.WindowFromPoint.argtypes = [wintypes.POINT]
+    user.WindowFromPoint.restype = wintypes.HWND
+    user.GetAncestor.argtypes = [wintypes.HWND, wintypes.UINT]
+    user.GetAncestor.restype = wintypes.HWND
+    user.GetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
     dragging = False
 
     @callback_type
     def mouse(code, msg, data):
         nonlocal dragging
+        if (
+            code == 0
+            and msg == 0x201
+            and price_window
+            and user.IsWindowVisible(price_window)
+        ):
+            point = ctypes.cast(data, ctypes.POINTER(wintypes.POINT)).contents
+            target = user.GetAncestor(user.WindowFromPoint(point), 2)
+            title = ctypes.create_unicode_buffer(128)
+            if (
+                target
+                and target != price_window
+                and user.GetWindowTextW(target, title, len(title))
+                and title.value.casefold() == "broken oath"
+            ):
+                emit("game-click")
         if code == 0 and msg in (0x207, 0x208):
             point = ctypes.cast(data, ctypes.POINTER(wintypes.POINT)).contents
             rect = wintypes.RECT()

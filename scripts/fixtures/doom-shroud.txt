@@ -1,0 +1,26 @@
+Doom Shroud
+Seraph Mail  ·  Rare Chest
+FLAWLESS RARE  ·  its rolled lines count 22% more
+Base Grade: 63, 105% of the base
+Quality: +20%
+Armour: 1,876
+Energy Shield: 519
+Armour from: base 302 · Grade 105% · 360 added · +177% increased (Quality 20%)
+Energy Shield from: base 87 · Grade 105% · 96 added · +177% increased (Quality 20%)
+--------
++8% to all Elemental Resistances
+--------
+157% increased Armour and Energy Shield
++96 to maximum Energy Shield (this item only)
++360 to Armour
++59 to Strength
++49 to Intelligence  (crafted)
++52% to Lightning Resistance
+--------
+Sockets: Othala · Othala
++1% to all maximum Elemental Resistances  (Othala in this socket: 50% effect)
++1% to all maximum Elemental Resistances  (Othala in this socket: 50% effect)
+Runes give half value in magic, rare or red items; Oathwords form only in white items
+Crafted: 45 steps
+--------
+Forge Potential  20 / 64

@@ -8,8 +8,8 @@ Check what sellers are asking for a drop without leaving **Broken Oath**. Track 
 
 ## Quick start
 
-1. Install oath.tools and launch Broken Oath. Use English game tooltips and the English Windows OCR language pack.
-2. Hover an item and press **Ctrl+D**. Select a modifier to narrow the listings. Modifier labels identify Core Touched and Gnome Made implicits, unique item mods, and confirmed Riven tiers. Vow and Crafted labels follow the tooltip. Prefix and suffix labels use different colours. [Modifier labels](docs/modifier-origins.png)
+1. Install oath.tools and launch Broken Oath. Use English item descriptions.
+2. Hover an item and press **Ctrl+D**. The scanner requests a fresh item copy from Broken Oath. Select a modifier to narrow the listings. Modifier labels identify Core Touched and Gnome Made implicits, unique item mods, and confirmed Riven tiers. Vow and Crafted labels follow the tooltip. Prefix and suffix labels use different colours. [Modifier labels](docs/modifier-origins.png)
 3. Press **Ctrl+Shift+H** for the farm HUD. Click the tray icon for the dashboard.
 
 **Other shortcuts:** **Ctrl+Shift+F** starts a fresh search, **Ctrl+Shift+D** reopens price check, and **Esc** hides it. In **Settings → Shortcuts**, you can also bind Home, Wiki and HUD settings. Use a function key on its own or a key combination.
@@ -82,13 +82,13 @@ The Ladder opens with class icons and their share of the snapshot. Select a clas
 <details>
 <summary>How tooltip recognition works</summary>
 
-Price check hides its window before capture and retries an unreadable tooltip at up to 2× magnification. Visible tier badges take priority over roll estimates. OCR also tolerates extra spaces inside modifier words on gear, idols and Dwarven runes. Check flagged rows before searching. [Idol tooltip example](docs/idol-word-recognition.png)
+Ctrl+D asks the foreground game to copy the hovered item. This replaces the clipboard with the game’s item text. Only a fresh game-owned copy is read. Socket bonuses and crafting metadata are excluded from affix search. If the export is unavailable or ambiguous, hover and retry or choose the base manually. The hotkey does not capture the screen. [Idol tooltip example](docs/idol-word-recognition.png)
 
 [Zoomed rune](docs/zoom-retry.png) · [Wrapped idol modifier](docs/idol-skeleton-check.png) · [Unique identification](docs/stormglass-check.png)
 
 </details>
 
-For an incorrect price check, choose **Report a scan issue**, select the tooltip and describe the expected item or modifier. Paste the copied crop into the GitHub draft. The draft includes the app version, OCR text from the selection and matched rolls. [Example report](docs/scan-report.png)
+For an incorrect price check, choose **Report a scan issue** and describe the expected item or modifier. The GitHub draft includes the detected base and matched rolls.
 
 On Windows, the hub uses software rendering and waits for its first frame before appearing over the game. If its renderer stops responding, the app attempts to reload the hub.
 
@@ -112,7 +112,7 @@ With Usage statistics enabled, the HUD automatically reports per-Rift Gloomsilve
 
 The Wiki and crafting tools include build 101 data. On Windows they also read supported tables from your installed game when the main window opens. Returning to the window after a game patch refreshes the data. New crafting operations require simulator support before they can be executed.
 
-- Windows 10/11 x64 with English Windows OCR. Screenshots are processed locally. The app discovers game data in Steam libraries. Set `BROKEN_OATH_ITEMS` to your `BrokenOath/Data/Items` directory for a custom installation. The HUD reads logs and character saves from `%LOCALAPPDATA%/BrokenOath/Saved`, independently of the Steam library. If the game writes them elsewhere, set `BROKEN_OATH_SAVED` to the folder containing `Logs` and `SaveGames`, then restart oath.tools.
+- Windows 10/11 x64. Item text is processed locally. The app discovers game data in Steam libraries. Set `BROKEN_OATH_ITEMS` to your `BrokenOath/Data/Items` directory for a custom installation. The HUD reads logs and character saves from `%LOCALAPPDATA%/BrokenOath/Saved`, independently of the Steam library. If the game writes them elsewhere, set `BROKEN_OATH_SAVED` to the folder containing `Logs` and `SaveGames`, then restart oath.tools.
 - The market feed is checked about every five minutes. Market opens on a 24-hour view. Open an item for its artwork, median and minimum price history, and listings. The API may cap its snapshot. All prices refer to active asking prices. Ladder equipment is indexed hourly and individual builds are fetched when opened. [Broken Oath public API](https://api.playbrokenoath.com/)
 - Market cache is stored in `%LOCALAPPDATA%/BrokenOathPricecheck`. The installer bundles common game artwork. Additional catalogue images may be fetched from Broken Oath Builder.
 - To improve oath.tools, telemetry is on by default and includes feature use, scan counts, farm rates and character profiles (name, class and build). Turn it off in **Settings → Usage statistics**.

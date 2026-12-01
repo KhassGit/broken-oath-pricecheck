@@ -123,7 +123,7 @@ function receive(data) {
   }
   if (
     data.kind === 'unreadable' ||
-    (data.kind === 'item' && data.source === 'ocr' && !data.background)
+    (data.kind === 'item' && ['ocr', 'clipboard'].includes(data.source) && !data.background)
   ) {
     reportScan.value = {
       title: data.title,
@@ -281,7 +281,7 @@ onMounted(() => {
           </ul>
         </div>
         <p v-if="status && !gamePreview" class="status">{{ message(status) }}</p>
-        <ScanReport v-if="reportScan" :key="reportScan" :scan="reportScan" :evidence="evidence" />
+        <ScanReport v-if="reportScan" :key="reportScan" :scan="reportScan" />
         <div class="columns">
           <section v-if="item" class="left" ref="filterSection" tabindex="-1">
             <div v-if="item.uid" class="scope" :aria-label="t('Область поиска')">
