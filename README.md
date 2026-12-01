@@ -52,7 +52,7 @@ The settings gear shows the installed version, update status and a button to che
 
 ## Wiki and crafting
 
-Click a tag on a Wiki entry to browse its category by that exact tag. Select a highlighted keyword to open its Codex article. Use Back to return to the passage you were reading.
+Click a tag on a Wiki entry to browse its category by that exact tag. Vow gems show their skill mechanic, and keyword links in gem descriptions open the skill definition. Select a highlighted keyword to open its Codex article. Use Back to return to the passage you were reading.
 
 Open **Wiki** for searchable **item bases**, **skill and support gems**, **sigils**, and **drop mechanics**. Look up a weapon to check its requirements, open a skill to inspect its supports, or follow a unique reward from a mechanic to its Market page.
 
