@@ -52,7 +52,10 @@ function toggle(m) {
       <i>{{ m.axes.some((a) => !a.disabled) ? '✓' : '' }}</i><span
         ><ModifierText
           :text="m.label.replace(/\bX\b/g, '#').replace(/\bY\b/g, String(m.vals[1] ?? 'Y'))"
-          :roll="m.vals[0]" /></span
+          :roll="m.vals[0]"
+        /><small v-if="m.runeEffects?.length" class="rune-effects">{{
+          m.runeEffects.join(' · ')
+        }}</small></span
       ><small v-if="m.origin" class="origin-label">{{ m.origin }}</small
       ><small v-if="m.side" class="affixside">{{ t(m.side) }}</small
       ><small

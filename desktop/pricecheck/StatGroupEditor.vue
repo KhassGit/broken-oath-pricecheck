@@ -26,18 +26,32 @@ function addGroup(type = 'AND') {
   statGroups.value.push(group);
   return group;
 }
+function runeEffects(id) {
+  const effects = props.catalog.socketRunes?.[id.slice(5)]?.effects;
+  if (!effects) return [];
+  const tags = props.catalog.baseTags?.[props.searchBase];
+  if (tags) return effects[tags.includes('Weapon') ? 'Weapon' : 'Armour'] || [];
+  return Object.entries(effects).flatMap(([kind, lines]) =>
+    lines.map((line) => kind + ' · ' + line),
+  );
+}
 const finderOptions = computed(() =>
   props.mods
     .flatMap((m) => {
       const sides = new Map();
       for (const id of m.ids) {
-        const side = id.includes('/unique:') ? 'Unique' : props.item?.modTypes?.[id] || 'Other';
+        const side = id.startsWith('rune:')
+          ? 'Rune'
+          : id.includes('/unique:')
+            ? 'Unique'
+            : props.item?.modTypes?.[id] || 'Other';
         if (!sides.has(side)) sides.set(side, []);
         sides.get(side).push(id);
       }
       return [...sides].map(([side, ids]) => ({
         key: side + '|' + m.label,
         label: m.label,
+        aliases: side === 'Rune' ? runeEffects(ids[0]) : [],
         side,
         ids,
       }));

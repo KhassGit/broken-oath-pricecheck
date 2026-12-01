@@ -27,6 +27,8 @@ from comparison_cards import hovered_item_lines
 from zoom_ocr import enlarged_tooltip_lines
 from catalog import (
     item_dir,
+    SOCKET_RUNES,
+    UNIQUE_FLAVOUR,
     render_mod,
     search_template,
     display_number,
@@ -93,8 +95,13 @@ def listing_card(row):
             {
                 "text": mod_text(row[1], mid, [v, v2]),
                 "kind": mod_kind(mid),
+                "origins": row[12].get(mid, []) if len(row) > 12 else [],
                 "rank": f"T{number}" if number is not None else "",
             }
+        )
+    for key, values in listing_runes(row).items():
+        mods.append(
+            {"text": f"{values[0]} × {SOCKET_RUNES[key[5:]]['name']}", "kind": "Rune"}
         )
     return dict(
         id=listing_id,
@@ -285,6 +292,7 @@ def load_catalog():
         "catalog",
         tierDefs=tier_defs,
         sigils=sigils,
+        socketRunes=SOCKET_RUNES,
         affixStats={
             mid: [mod.get("Stat"), mod.get("Mode"), mod.get("Tags", [])]
             for mid, affix in AFFIX_DEFS.items()
@@ -357,6 +365,38 @@ def tier_ranges(base, ids, values, ilvl, mark):
     return [mark, ""] if mark else None
 
 
+def listing_runes(row):
+    return {
+        "rune:" + k: [n, 0]
+        for k, n in collections.Counter(
+            key.casefold()
+            for key in (row[11] if len(row) > 11 else [])
+            if isinstance(key, str)
+        ).items()
+        if k in SOCKET_RUNES
+    }
+
+
+def clipboard_sockets(text):
+    header = re.search(r"(?im)^Sockets?:[ \t]*(.*)$", text or "")
+    if not header:
+        return None
+    names = [name.strip().casefold() for name in header[1].split("·")]
+    counts = collections.Counter(names)
+    effects = collections.defaultdict(list)
+    for line in text[header.end() :].strip().splitlines():
+        if line.startswith("---"):
+            break
+        match = re.fullmatch(r"(.+?)\s+\((.+?) in this socket:.*\)", line.strip(), re.I)
+        if match:
+            effects[match[2].casefold()].append(match[1].strip())
+    return {
+        "count": sum(bool(name) for name in names),
+        "counts": dict(counts),
+        "effects": dict(effects),
+    }
+
+
 def item(
     base,
     uid,
@@ -367,10 +407,22 @@ def item(
     source,
     ilvl=None,
     warnings=None,
+    socket_info=None,
     background=False,
 ):
     global current
-    current = (base, uid, rarity, title, lines, implicits, source, ilvl, warnings)
+    current = (
+        base,
+        uid,
+        rarity,
+        title,
+        lines,
+        implicits,
+        source,
+        ilvl,
+        warnings,
+        socket_info,
+    )
     rows = [r for r in market[1] if not base or base == r[0] or (uid and uid == r[1])]
     catalog = collections.defaultdict(set)
 
@@ -418,6 +470,7 @@ def item(
             if name:
                 groups[name].add(key)
             affixes[key] = values
+        affixes.update(listing_runes(row))
         scoped_rows.append(
             [
                 *row[:3],
@@ -425,6 +478,7 @@ def item(
                 *row[4:9],
                 row[9] if len(row) > 9 else None,
                 listing_ranks(row),
+                row[10] if len(row) > 10 else None,
             ]
         )
     for name, ids in catalog.items():
@@ -454,13 +508,23 @@ def item(
         sides = {AFFIX_DEFS.get(mid, {}).get("Type") for mid in ids}
         return sides.pop() if len(sides) == 1 else None
 
+    for key, rune in SOCKET_RUNES.items():
+        name = rune["name"]
+        label = "X × " + name
+        groups[label].add("rune:" + key)
+        if socket_info and name.casefold() in socket_info["counts"]:
+            rolls[label] = [socket_info["counts"][name.casefold()]]
     tags = BASE_TAGS.get(base, set())
     emit(
         "item",
         rankCounts={mid: len(a.get("Tiers", [])) for mid, a in AFFIX_DEFS.items()},
         modTypes={mid: a.get("Type") for mid, a in AFFIX_DEFS.items()},
         origins=origins,
-        sides={k: side(ids) for k, ids in groups.items()},
+        sides={
+            k: ("Rune" if any(mid.startswith("rune:") for mid in ids) else side(ids))
+            for k, ids in groups.items()
+        },
+        socketInfo=socket_info,
         family=next(
             (
                 label
@@ -519,10 +583,11 @@ def capture():
         BASE_IMPLICITS,
         BASE_FILTERS,
         p.PRIMAL_UNIQUES,
+        UNIQUE_FLAVOUR,
     )
     emit("scanning", x=point.x, y=point.y)
     if copied:
-        item(*copied)
+        item(*copied, socket_info=clipboard_sockets(text))
     else:
         emit(
             "unreadable",
@@ -776,6 +841,7 @@ def main():
                         (f"{row[1]}/{key}" if key.startswith("unique:") else key): value
                         for key, value in row[3].items()
                     }
+                    mods.update(listing_runes(row))
                     rows.append(
                         [
                             *row[:3],
@@ -783,6 +849,7 @@ def main():
                             *row[4:9],
                             [row[9][0]] if len(row) > 9 else None,
                             listing_ranks(row),
+                            row[10] if len(row) > 10 else None,
                         ]
                     )
                 emit("search-rows", rows=rows, date=market[0])

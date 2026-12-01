@@ -5,6 +5,7 @@ export function buildBoardQuery({
   enabledImplicits,
   slotFilter,
   defenceFilter,
+  sockets,
   levelMin,
   levelMax,
   currency,
@@ -15,6 +16,7 @@ export function buildBoardQuery({
   const terms = [];
   const availableLabels = mods.map((mod) => mod.label.toLowerCase());
   let partial = Boolean(
+    (sockets != null && sockets !== '') ||
     enabledImplicits.length ||
     slotFilter ||
     defenceFilter ||
@@ -54,6 +56,10 @@ export function buildBoardQuery({
     else terms.push(!hasMin || min < 0 ? word : word + ' ' + min + '+');
   }
   for (const m of selected) {
+    if (m.ids?.some((id) => id.startsWith('rune:'))) {
+      partial = true;
+      continue;
+    }
     const axis = m.axes[0];
     if (isDamageRange(m.label) && m.axes.length === 1) {
       term(m.label, null, null);
@@ -66,7 +72,12 @@ export function buildBoardQuery({
   for (const g of statGroups) {
     if (g.type === 'AND')
       for (const r of g.rules) {
-        if (!r.requiresDefence && r.slotIndex == null) term(r.label, r.min, r.max);
+        if (
+          !r.ids?.some((id) => id.startsWith('rune:')) &&
+          !r.requiresDefence &&
+          r.slotIndex == null
+        )
+          term(r.label, r.min, r.max);
         partial = true;
       }
     else if (g.rules.length) partial = true;

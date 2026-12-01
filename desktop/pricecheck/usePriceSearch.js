@@ -16,6 +16,7 @@ export function usePriceSearch() {
     currency = ref('');
   const mods = ref([]);
   const statGroups = ref([]);
+  const sockets = ref('');
 
   const startTrade = () => window.oath.control('trade-search');
   const gamePreview = ref(false),
@@ -40,6 +41,7 @@ export function usePriceSearch() {
       enabledImplicits: enabledImplicits.value,
       slotFilter: slotFilter.value,
       defenceFilter: defenceFilter.value,
+      sockets: sockets.value,
       levelMin: levelMin.value,
       levelMax: levelMax.value,
       currency: currency.value,
@@ -110,6 +112,7 @@ export function usePriceSearch() {
         exact: exactUnique.value,
         rarity: searchRarity.value,
         currency: currency.value,
+        ...(sockets.value !== '' ? { sockets: sockets.value } : {}),
         min: levelMin.value,
         max: levelMax.value,
         ...(enabledImplicits.value.length ? { implicits: [...enabledImplicits.value] } : {}),
@@ -150,6 +153,7 @@ export function usePriceSearch() {
     exactUnique.value = query.exact;
     searchRarity.value = query.rarity;
     currency.value = query.currency;
+    sockets.value = query.sockets ?? '';
     levelMin.value = query.min;
     levelMax.value = query.max;
     statGroups.value = JSON.parse(JSON.stringify(query.groups));
@@ -186,6 +190,7 @@ export function usePriceSearch() {
       : '';
     defenceFilter.value = '';
     searchBase.value = data.base;
+    sockets.value = '';
     levelMin.value = '';
     levelMax.value = '';
     exactUnique.value = Boolean(data.uid);
@@ -253,6 +258,7 @@ export function usePriceSearch() {
         base: searchBase.value,
         uniqueId: exactUnique.value ? item.value?.uid : '',
         rarity: searchRarity.value,
+        sockets: sockets.value,
         minLevel: levelMin.value,
         maxLevel: levelMax.value,
         modifiers: selected.value,
@@ -272,6 +278,7 @@ export function usePriceSearch() {
     slotFilter.value = '';
     defenceFilter.value = '';
     searchBase.value = item.value?.base;
+    sockets.value = '';
     levelMin.value = '';
     levelMax.value = '';
     currency.value = '';
@@ -294,6 +301,7 @@ export function usePriceSearch() {
     resetForItem,
   });
   return {
+    sockets,
     searchBase,
     wideRows,
     slotFilter,

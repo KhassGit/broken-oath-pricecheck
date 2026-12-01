@@ -7,7 +7,7 @@ const emit = defineEmits(['pick']);
 const query = ref(''),
   active = ref(false),
   kind = ref('');
-const types = ['Prefix', 'Suffix', 'Unique', 'Mythic', 'Pseudo', 'Other'];
+const types = ['Prefix', 'Suffix', 'Unique', 'Mythic', 'Rune', 'Pseudo', 'Other'];
 const cursor = ref(0),
   list = ref(null);
 const results = computed(() =>
@@ -87,7 +87,12 @@ function choose(o) {
           :aria-selected="cursor === i"
           @click="choose(o)"
         >
-          <small>{{ t(o.side) }}</small><span>{{ o.label }}</span></button
+          <small>{{ t(o.side) }}</small><span
+            >{{ o.label
+            }}<small v-if="o.side === 'Rune' && o.aliases?.length">
+              · {{ [...new Set(o.aliases)].join(' / ') }}</small
+            ></span
+          ></button
         ><small v-if="!results.length">{{ t('Совпадений нет') }}</small>
       </div></template
     >

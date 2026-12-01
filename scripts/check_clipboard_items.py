@@ -81,7 +81,8 @@ class ClipboardItems(unittest.TestCase):
             service.capture()
             event = send.call_args.kwargs
             self.assertEqual(event["source"], "clipboard")
-            self.assertEqual(len(event["rolls"]), 6)
+            self.assertEqual(event["rolls"]["X × Othala"], [2])
+            self.assertEqual(len(event["rolls"]), 7)
             self.assertEqual(event["origins"]["+X to Intelligence"], "Crafted")
             self.assertNotIn("es_global", event["mods"]["+X to maximum Energy Shield"])
             for _ in range(2):
@@ -132,6 +133,26 @@ class ClipboardItems(unittest.TestCase):
         self.assertEqual(event["origins"]["+X to maximum Energy Shield"], "Vow 1")
         self.assertEqual(event["rolls"]["+X to maximum Energy Shield"], ["49"])
         self.assertEqual(event["origins"]["+X to Intelligence"], "Vow 2")
+
+    def test_socket_effects_are_separate_from_native_affixes(self):
+        from unittest.mock import patch
+        import service
+
+        text = (Path(__file__).parent / "fixtures/sorrow-bite.txt").read_text(
+            encoding="utf-8"
+        )
+        with patch.object(service, "emit") as send:
+            service.item(*parse(text), socket_info=service.clipboard_sockets(text))
+        event = send.call_args.kwargs
+        self.assertEqual(event["socketInfo"]["count"], 2)
+        self.assertEqual(
+            event["socketInfo"]["effects"]["othala"],
+            ["+0.5 to Level of all Skill Gems"] * 2,
+        )
+        self.assertEqual(event["rolls"]["+X to Level of all Skill Gems"], ["2"])
+        self.assertEqual(event["rolls"]["X × Othala"], [2])
+        self.assertEqual(event["sides"]["X × Othala"], "Rune")
+        self.assertEqual(event["origins"]["+X to Intelligence"], "Crafted")
 
     def test_invalid_export(self):
         for text in ("", "copied chat", "Title\nUnknown · Rare Chest", "x" * 32769):

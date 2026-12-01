@@ -1,0 +1,26 @@
+Sorrow Bite
+Void Wand  ·  Rare
+Base Grade: 96 Truesworn, 123% of the base
+Physical Damage: 47-86
+Attacks per Second: 1.49
+Critical Strike Chance: 9.0%
+DPS 99
+Physical Damage from: base 38-70 · Grade 123%
+--------
+37% increased Spell Damage  · adds
+--------
+66% increased Poison Damage  · adds
+35% increased Lightning Damage  · adds
++2 to Level of all Skill Gems
++30 to Strength
+24% increased effect of your Curses
++41 to Intelligence  (crafted)
+--------
+Sockets: Othala · Othala
++0.5 to Level of all Skill Gems  (Othala in this socket: 50% effect)
++0.5 to Level of all Skill Gems  (Othala in this socket: 50% effect)
+Othala x2 here: +1 gem levels. All your gem levels add up, then round (a half rounds up)
+Runes give half value in magic, rare or red items; Oathwords form only in white items
+Crafted: 18 steps
+--------
+Forge Potential  9 / 44

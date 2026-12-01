@@ -52,6 +52,8 @@ export function itemImplicitRows(catalogLines = [], scannedLines = []) {
 export function filterListings(rows, options) {
   return rows.filter((row) => {
     const [base, uniqueId, rarity, affixes, , , level, , openSlots, , tiers] = row;
+    if (options.sockets != null && options.sockets !== '' && row[11] !== Number(options.sockets))
+      return false;
     if (options.implicitBases && !options.implicitBases.has(base)) return false;
     if (!options.eligibleBase(base)) return false;
     if (options.uniqueId) {

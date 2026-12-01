@@ -54,6 +54,7 @@ const {
   baseChoices,
   setBaseFilter,
   changeBase,
+  sockets,
   levelMin,
   levelMax,
   searchRarity,
@@ -227,6 +228,7 @@ onMounted(() => {
           searchBase !== item.base ||
           selectedCount ||
           currency ||
+          sockets !== '' ||
           levelMin ||
           levelMax ||
           searchRarity
@@ -343,6 +345,18 @@ onMounted(() => {
                     ]"
                 /></label>
               </div>
+              <label
+                >{{ t('Гнёзда для рун')
+                }}<small v-if="item.socketInfo?.count"> · {{ item.socketInfo.count }}</small>
+                <SearchChoice
+                  v-model="sockets"
+                  :label="t('Гнёзда для рун')"
+                  :options="[
+                    { value: '', label: t('Любое количество') },
+                    ...[0, 1, 2, 3, 4].map((n) => ({ value: String(n), label: String(n) })),
+                  ]"
+                />
+              </label>
               <div class="levelrange">
                 <span>{{ t('Item level') }}</span><input
                   type="number"

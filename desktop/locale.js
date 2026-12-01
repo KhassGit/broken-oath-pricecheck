@@ -20,6 +20,8 @@ for (const line of `
 Показывать мой игровой ник и класс в статистике разработчика|Show my character name and class in developer statistics|在开发者统计中显示我的角色名和职业|개발자 통계에 내 캐릭터 이름과 직업 표시
 Статистика использования|Usage statistics|使用统计|사용 통계
 Помогает улучшать распознавание: отправляются случайный ID установки, версия и число успешных и неудачных проверок. Без скриншотов и названий предметов.|Helps improve recognition by sharing a random installation ID, version and counts of successful and failed checks. Screenshots and item names stay on your device.|发送随机安装标识、版本和识别成功及失败次数以改进识别。截图和物品名称保留在本地。|인식 개선을 위해 임의 설치 ID, 버전, 성공 및 실패 횟수를 보냅니다. 스크린샷과 아이템 이름은 기기에만 저장됩니다.
+Гнёзда для рун|Rune sockets|符文插槽|룬 소켓
+Любое количество|Any count|任意数量|모든 수량
 Назад|Back|返回|뒤로
 Разделы|Sections|栏目|섹션
 Настройки HUD|HUD settings|HUD 设置|HUD 설정
@@ -295,6 +297,7 @@ API ограничил выдачу. На рынке могут быть дру�
   messages[ru] = { ru, en, zh, ko };
 }
 Object.assign(messages, {
+  Rune: { ru: 'Руна', en: 'Rune', zh: '符文', ko: '룬' },
   Prefix: { ru: 'Префикс', en: 'Prefix', zh: '前缀', ko: '접두사' },
   Suffix: { ru: 'Суффикс', en: 'Suffix', zh: '后缀', ko: '접미사' },
 });
