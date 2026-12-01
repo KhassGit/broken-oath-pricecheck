@@ -18,6 +18,17 @@ export function rivenRate(coin, book) {
     silver = 1 / book.gloomsilver.goldAsk;
   return silver > 0 ? silver / riven : null;
 }
+export function hudFarms(sessions) {
+  const reset = sessions.reduce(
+    (latest, s) => Math.max(latest, s.hudFarm?.start ?? -Infinity),
+    -Infinity,
+  );
+  return sessions.flatMap((s) => {
+    const farm = s.hudFarm || s.farm;
+    if (!Number.isFinite(farm?.start) || farm.start < reset) return [];
+    return [farm];
+  });
+}
 export function income(sessions, book, pickupCurrency = null) {
   const rateFor = (id) => (pickupCurrency ? Number(id === pickupCurrency) : rivenRate(id, book));
   let total = 0,

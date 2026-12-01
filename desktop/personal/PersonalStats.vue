@@ -3,6 +3,7 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { coinIcon, coinName, currencyList } from '../marketArt';
 import UpdateBanner from '../UpdateBanner.vue';
 import FarmCharts from './FarmCharts.vue';
+import { hudFarms } from './income.mjs';
 import IncomeChart from './IncomeChart.vue';
 import { locale } from '../locale';
 const props = defineProps({ setupHud: Boolean });
@@ -91,9 +92,11 @@ const sessions = computed(() =>
   ),
 );
 const selected = computed(() =>
-  hud || props.setupHud || source.value === 'map'
-    ? sessions.value.map((s) => ((hud || props.setupHud) && s.hudFarm) || s.farm).filter(Boolean)
-    : sessions.value,
+  hud || props.setupHud
+    ? hudFarms(data.value?.sessions || [])
+    : source.value === 'map'
+      ? sessions.value.map((s) => s.farm).filter(Boolean)
+      : sessions.value,
 );
 const lastItem = computed(
   () =>
@@ -199,7 +202,7 @@ const fmt = (n) => n.toLocaleString(locale.value);
         </select></label
       >
       <div v-if="setupHud" class="session-actions">
-        <h2>{{ tr('Current session', 'Текущая сессия') }}</h2>
+        <h2>{{ tr('Since last HUD reset', 'С последнего сброса HUD') }}</h2>
         <div class="reset-actions">
           <button v-if="!confirmReset" @click="confirmReset = true">
             {{ tr('Reset HUD stats', 'Сбросить статистику HUD') }}

@@ -87,10 +87,10 @@ async function startTracker(area, preview = false, market = () => null, register
   function snapshot() {
     return {
       sessions: Object.entries(state.sessions)
-        .filter(([, s]) => s.date)
+        .filter(([, s]) => s.date || Number.isFinite(s.start))
         .map(([id, s]) => ({
           id,
-          date: s.date,
+          date: s.date || new Date(s.start).toISOString().slice(0, 10),
           hudFarm: s.hudFarm && {
             ...s.hudFarm,
             end: s.hudFarm.open != null ? s.end : s.hudFarm.end,
