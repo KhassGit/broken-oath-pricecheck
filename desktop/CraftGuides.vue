@@ -265,19 +265,32 @@ watch([article, category, group, query], () => {
           </button>
         </div>
         <div
-          v-if="mode === 'cube' && article.recipe === 'Restring'"
+          v-if="
+            mode === 'cube' &&
+            (article.recipe === 'Restring' ||
+              (article.category !== 'cube' &&
+                sessionRecipes.some((r) => r.category === 'cube' && r.recipe === article.recipe)))
+          "
           class="tool-tabs"
           role="group"
           :aria-label="msg('Simulator|Симулятор')"
         >
           <button :aria-pressed="idolMode === 'idol'" @click="idolMode = 'idol'">
-            {{ msg('Roll an idol|Подбор идола') }}
+            {{
+              article.recipe === 'Restring'
+                ? msg('Roll an idol|Подбор идола')
+                : msg('Try recipe|Попробовать рецепт')
+            }}
           </button>
           <button :aria-pressed="idolMode === 'session'" @click="idolMode = 'session'">
             {{ msg('Crafting session|Цепочка крафта') }}
           </button>
         </div>
-        <CraftSession v-if="mode === 'forge'" :guide="article" :recipes="sessionRecipes" />
+        <CraftSession
+          v-if="mode === 'forge'"
+          :guide="article"
+          :recipes="sessionRecipes.filter((r) => r.category === 'forge')"
+        />
         <template v-else-if="mode === 'cube'"
           ><SigilSession
             v-if="['SigilBind', 'OathBind'].includes(article.op)"
@@ -289,11 +302,18 @@ watch([article, category, group, query], () => {
             :guide="
               sessionRecipes.find((r) => r.category === 'cube' && r.recipe === article.recipe)
             "
-            v-show="article.recipe !== 'Restring' || idolMode === 'session'"
-            :recipes="sessionRecipes" /><IdolSimulator
+            v-show="
+              (article.recipe !== 'Restring' && article.category === 'cube') ||
+              idolMode === 'session'
+            "
+            :recipes="sessionRecipes.filter((r) => r.category === 'cube')" /><IdolSimulator
             v-if="article.recipe === 'Restring'"
             v-show="idolMode === 'idol'" /><PracticeCube
-            v-if="article.category !== 'cube'"
+            v-if="article.category !== 'cube' && article.recipe !== 'Restring'"
+            v-show="
+              idolMode !== 'session' ||
+              !sessionRecipes.some((r) => r.category === 'cube' && r.recipe === article.recipe)
+            "
             :key="article.recipe"
             :guide="article"
         /></template>
