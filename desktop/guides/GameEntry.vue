@@ -5,10 +5,24 @@ import { locale } from '../locale';
 import { translate } from './catalog.mjs';
 import FlaskPool from './FlaskPool.vue';
 import { defences } from './combatEntries';
-defineProps({ entry: Object });
+import { computed } from 'vue';
+const props = defineProps({ entry: Object });
+const requirements = new Set(['Level', 'ReqStr', 'ReqDex', 'ReqInt']);
+const baseStats = computed(() => {
+  const stats = { ...props.entry.stats };
+  for (const key of requirements) delete stats[key];
+  if (stats.DamageMin != null && stats.DamageMax != null) {
+    const damage = stats.DamageMin + '–' + stats.DamageMax;
+    delete stats.DamageMin;
+    delete stats.DamageMax;
+    return { Damage: damage, ...stats };
+  }
+  return stats;
+});
 defineEmits(['read', 'builds']);
 const msg = (t) => translate(t, locale.value);
 const labels = {
+  Damage: 'Damage|Урон|伤害|피해',
   Level: 'Required level|Требуемый уровень',
   DamageMin: 'Minimum damage|Минимальный урон',
   DamageMax: 'Maximum damage|Максимальный урон',
@@ -31,7 +45,7 @@ const labels = {
 };
 </script>
 <template>
-  <article class="entry">
+  <article class="entry" :class="{ base: entry.category === 'bases' }">
     <header>
       <EntryArt :entry="entry" />
       <div>
@@ -51,10 +65,27 @@ const labels = {
       {{ msg('Requires any tag|Нужен один из тегов') }}
     </h3>
     <div class="tags">
-      <span v-for="tag in entry.tags" :key="tag">{{ tag }}</span>
+      <span v-for="tag in entry.tags" :key="tag" :class="{ special: tag === 'CoreTouched' }">{{
+        tag.replace(/([a-z])([A-Z])/g, '$1 $2')
+      }}</span>
     </div>
-    <dl v-if="Object.keys(entry.stats || {}).length">
-      <div v-for="(value, key) in entry.stats" :key="key">
+    <div
+      v-if="
+        entry.category === 'bases' &&
+        Object.keys(entry.stats || {}).some((k) => requirements.has(k))
+      "
+      class="requirements"
+    >
+      <strong>{{ msg('Requirements|Требования|需求|요구 사항') }}</strong>
+      <template v-for="key in requirements" :key="key"
+        ><span v-if="entry.stats[key] != null"
+          >{{ msg(labels[key]).replace(/^(Required |Требуемый |Требуется )/i, '') }}
+          <b>{{ entry.stats[key] }}</b></span
+        ></template
+      >
+    </div>
+    <dl v-if="Object.keys(entry.category === 'bases' ? baseStats : entry.stats || {}).length">
+      <div v-for="(value, key) in entry.category === 'bases' ? baseStats : entry.stats" :key="key">
         <dt>{{ msg(labels[key] || key) }}</dt>
         <dd>{{ Array.isArray(value) ? value.join(', ') : value }}</dd>
       </div>
@@ -63,7 +94,7 @@ const labels = {
       <h3>{{ msg('Home classes|Родные классы') }}</h3>
       {{ entry.home.join(' · ') }}
     </section>
-    <section v-if="entry.imp?.length">
+    <section class="implicits" v-if="entry.imp?.length">
       <h3>{{ msg('Implicit modifiers|Встроенные модификаторы') }}</h3>
       <p v-for="line in entry.imp" :key="line">{{ line }}</p>
     </section>
@@ -139,5 +170,53 @@ const labels = {
 }
 .entry h3 {
   margin: 0 0 7px;
+}
+.entry header {
+  margin-bottom: 14px;
+}
+.base header .entry-art {
+  box-sizing: border-box;
+  padding: 6px;
+  width: 64px;
+  height: 64px;
+  border: 1px solid #605642;
+  border-radius: 8px;
+  background: #1a2228;
+}
+.tags .special {
+  color: #f3c489;
+  background: #46382c;
+}
+.requirements {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 16px 0;
+  color: #b9c9d2;
+}
+.requirements b {
+  color: #eaf1f3;
+}
+.entry dl {
+  background: transparent;
+  gap: 6px;
+}
+.entry dl div {
+  border: 1px solid #324854;
+  border-radius: 6px;
+}
+.entry dd {
+  color: #c7eadd;
+  font-size: 17px;
+}
+.implicits {
+  border-left: 2px solid #729ba7;
+  padding: 8px 14px;
+  background: #182630;
+}
+.implicits p {
+  margin: 4px 0;
+  color: #c3d9eb;
 }
 </style>

@@ -171,20 +171,42 @@ watch([article, category, group, query], () => {
       <h2>{{ t('Вики') }}</h2>
 
       <button
-        v-for="(label, id) in modes"
-        :key="id"
-        :aria-pressed="mode === id"
-        @click="switchMode(id)"
+        :aria-pressed="mode === 'database' && !category && !article"
+        @click="switchMode('database')"
       >
-        <img :src="navArt[id]" alt="" />{{ msg(label) }}
+        <img :src="navArt.database" alt="" />{{ msg('All articles|Все статьи|全部条目|전체 문서')
+        }}<small>{{ database.length }}</small>
       </button>
-      <hr />
-      <button :aria-pressed="!category" @click="browse()">
-        <img :src="'./currency/gold.png'" alt="" />{{ msg('All entries|Все записи|全部|모두') }}
-        <small>{{ guides.length }}</small>
+      <div class="sim-tools">
+        <small>{{ msg('Simulators|Симуляторы|模拟器|시뮬레이터') }}</small>
+        <div>
+          <button
+            v-for="id in ['forge', 'cube']"
+            :key="id"
+            :aria-pressed="mode === id"
+            @click="switchMode(id)"
+          >
+            <img :src="navArt[id]" alt="" />{{ msg(categories[id]) }}
+          </button>
+        </div>
+      </div>
+      <button v-if="mode !== 'database' && (category || article)" @click="browse()">
+        ← {{ msg('All recipes|Все рецепты|全部配方|모든 레시피') }}
       </button>
-      <section v-for="shelf in sections" :key="shelf.title" class="wiki-shelf">
-        <h3>{{ msg(shelf.title) }}</h3>
+      <section
+        v-for="shelf in mode === 'database'
+          ? sections
+          : [{ title: mode, ids: sections.flatMap((s) => s.ids) }]"
+        :key="shelf.title"
+        class="wiki-shelf"
+      >
+        <h3>
+          {{
+            mode === 'database'
+              ? msg(shelf.title)
+              : msg('Recipe filters|Фильтры рецептов|配方筛选|레시피 필터')
+          }}
+        </h3>
         <div v-for="key in shelf.ids" :key="key" class="branch">
           <button
             :aria-expanded="category === key"
@@ -464,6 +486,18 @@ watch([article, category, group, query], () => {
   </div>
 </template>
 <style scoped>
+.sim-tools {
+  padding: 9px 0;
+  border-bottom: 1px solid #354955;
+}
+.sim-tools > small {
+  color: #a7bac7;
+}
+.sim-tools > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+}
 .wiki-shelf h3 {
   margin: 16px 8px 4px;
   color: #a6c2ce;
