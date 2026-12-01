@@ -1,6 +1,6 @@
 {
   "name": "oath-pricecheck",
-  "version": "1.4.140",
+  "version": "1.4.141",
   "main": "main.cjs",
   "private": true,
   "scripts": {

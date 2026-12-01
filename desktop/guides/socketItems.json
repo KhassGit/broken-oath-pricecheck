@@ -1,0 +1,1145 @@
+[
+  {
+    "id": "socket-fe",
+    "title": "Fe",
+    "group": "runes",
+    "imageSrc": "./wiki-runes/fe.svg",
+    "rows": [
+      ["Tier|Тир", "1"],
+      ["Level|Уровень", "38"],
+      ["Weight|Вес", "100"],
+      ["Weapon|Оружие", "10% increased Rarity of Items found"],
+      ["Armour|Броня", "10% increased Gold found"],
+      ["Upgrade|Улучшение", "Ur"]
+    ]
+  },
+  {
+    "id": "socket-ur",
+    "title": "Ur",
+    "group": "runes",
+    "imageSrc": "./wiki-runes/ur.svg",
+    "rows": [
+      ["Tier|Тир", "1"],
+      ["Level|Уровень", "38"],
+      ["Weight|Вес", "100"],
+      ["Weapon|Оружие", "26% increased Physical Damage"],
+      ["Armour|Броня", "+52 to maximum Life"],
+      ["Upgrade|Улучшение", "Thurs"]
+    ]
+  },
+  {
+    "id": "socket-thurs",
+    "title": "Thurs",
+    "group": "runes",
+    "imageSrc": "./wiki-runes/thurs.svg",
+    "rows": [
+      ["Tier|Тир", "1"],
+      ["Level|Уровень", "38"],
+      ["Weight|Вес", "100"],
+      ["Weapon|Оружие", "26% increased Lightning Damage"],
+      ["Armour|Броня", "25 Flat Lightning Resist"],
+      ["Upgrade|Улучшение", "As"]
+    ]
+  },
+  {
+    "id": "socket-as",
+    "title": "As",
+    "group": "runes",
+    "imageSrc": "./market-art/i_rune_as_r64.webp",
+    "rows": [
+      ["Tier|Тир", "1"],
+      ["Level|Уровень", "38"],
+      ["Weight|Вес", "100"],
+      ["Weapon|Оружие", "18% increased Cast Speed"],
+      ["Armour|Броня", "+44 to maximum Mana"],
+      ["Upgrade|Улучшение", "Reid"]
+    ]
+  },
+  {
+    "id": "socket-reid",
+    "title": "Reid",
+    "group": "runes",
+    "imageSrc": "./wiki-runes/reid.svg",
+    "rows": [
+      ["Tier|Тир", "1"],
+      ["Level|Уровень", "38"],
+      ["Weight|Вес", "100"],
+      ["Weapon|Оружие", "9% increased Attack Attack Speed"],
+      ["Armour|Броня", "4% increased Movement Speed"],
+      ["Upgrade|Улучшение", "Kaun"]
+    ]
+  },
+  {
+    "id": "socket-kaun",
+    "title": "Kaun",
+    "group": "runes",
+    "imageSrc": "./wiki-runes/kaun.svg",
+    "rows": [
+      ["Tier|Тир", "1"],
+      ["Level|Уровень", "38"],
+      ["Weight|Вес", "100"],
+      ["Weapon|Оружие", "26% increased Fire Damage"],
+      ["Armour|Броня", "25 Flat Fire Resist"],
+      ["Upgrade|Улучшение", "Hagal"]
+    ]
+  },
+  {
+    "id": "socket-hagal",
+    "title": "Hagal",
+    "group": "runes",
+    "imageSrc": "./wiki-runes/hagal.svg",
+    "rows": [
+      ["Tier|Тир", "2"],
+      ["Level|Уровень", "45"],
+      ["Weight|Вес", "36"],
+      ["Weapon|Оружие", "35% increased Cold Damage"],
+      ["Armour|Броня", "28 Flat Cold Resist"],
+      ["Upgrade|Улучшение", "Naud"]
+    ]
+  },
+  {
+    "id": "socket-naud",
+    "title": "Naud",
+    "group": "runes",
+    "imageSrc": "./wiki-runes/naud.svg",
+    "rows": [
+      ["Tier|Тир", "2"],
+      ["Level|Уровень", "45"],
+      ["Weight|Вес", "36"],
+      ["Weapon|Оружие", "Gain 24 Life per enemy killed"],
+      ["Armour|Броня", "Regenerate 14 Life per second"],
+      ["Upgrade|Улучшение", "Isa"]
+    ]
+  },
+  {
+    "id": "socket-isa",
+    "title": "Isa",
+    "group": "runes",
+    "imageSrc": "./wiki-runes/isa.svg",
+    "rows": [
+      ["Tier|Тир", "2"],
+      ["Level|Уровень", "45"],
+      ["Weight|Вес", "36"],
+      ["Weapon|Оружие", "+22% to Critical Strike Multiplier with  Skills"],
+      ["Armour|Броня", "+42 to maximum Energy Shield"],
+      ["Upgrade|Улучшение", "Ar"]
+    ]
+  },
+  {
+    "id": "socket-ar",
+    "title": "Ar",
+    "group": "runes",
+    "imageSrc": "./wiki-runes/ar.svg",
+    "rows": [
+      ["Tier|Тир", "2"],
+      ["Level|Уровень", "45"],
+      ["Weight|Вес", "36"],
+      ["Weapon|Оружие", "Gain 7 Mana per enemy killed"],
+      ["Armour|Броня", "54% increased Mana Regeneration Rate"],
+      ["Upgrade|Улучшение", "Sol"]
+    ]
+  },
+  {
+    "id": "socket-sol",
+    "title": "Sol",
+    "group": "runes",
+    "imageSrc": "./wiki-runes/sol.svg",
+    "rows": [
+      ["Tier|Тир", "2"],
+      ["Level|Уровень", "45"],
+      ["Weight|Вес", "36"],
+      ["Weapon|Оружие", "22% increased Critical Strike Chance with  Skills"],
+      ["Armour|Броня", "+13% to all Elemental Resistances"],
+      ["Upgrade|Улучшение", "Tyr"]
+    ]
+  },
+  {
+    "id": "socket-tyr",
+    "title": "Tyr",
+    "group": "runes",
+    "imageSrc": "./wiki-runes/tyr.svg",
+    "rows": [
+      ["Tier|Тир", "2"],
+      ["Level|Уровень", "45"],
+      ["Weight|Вес", "36"],
+      ["Weapon|Оружие", "28% increased  Damage"],
+      ["Armour|Броня", "74% increased Defences"],
+      ["Upgrade|Улучшение", "Bjarkan"]
+    ]
+  },
+  {
+    "id": "socket-bjarkan",
+    "title": "Bjarkan",
+    "group": "runes",
+    "imageSrc": "./wiki-runes/bjarkan.svg",
+    "rows": [
+      ["Tier|Тир", "3"],
+      ["Level|Уровень", "60"],
+      ["Weight|Вес", "17.8"],
+      ["Weapon|Оружие", "0.4% of  Damage Leeched as Life"],
+      ["Armour|Броня", "5% increased maximum Life"],
+      ["Upgrade|Улучшение", "Madr"]
+    ]
+  },
+  {
+    "id": "socket-madr",
+    "title": "Madr",
+    "group": "runes",
+    "imageSrc": "./market-art/i_rune_madr_r64.webp",
+    "rows": [
+      ["Tier|Тир", "3"],
+      ["Level|Уровень", "60"],
+      ["Weight|Вес", "17.8"],
+      ["Weapon|Оружие", "+22 to all Attributes"],
+      ["Armour|Броня", "+22 to all Attributes"],
+      ["Upgrade|Улучшение", "Logr"]
+    ]
+  },
+  {
+    "id": "socket-logr",
+    "title": "Logr",
+    "group": "runes",
+    "imageSrc": "./wiki-runes/logr.svg",
+    "rows": [
+      ["Tier|Тир", "3"],
+      ["Level|Уровень", "60"],
+      ["Weight|Вес", "17.8"],
+      ["Weapon|Оружие", "-10% increased Mana Cost of  Skills"],
+      ["Armour|Броня", "33 Flat Poison Resist"],
+      ["Upgrade|Улучшение", "Yr"]
+    ]
+  },
+  {
+    "id": "socket-yr",
+    "title": "Yr",
+    "group": "runes",
+    "imageSrc": "./wiki-runes/yr.svg",
+    "rows": [
+      ["Tier|Тир", "3"],
+      ["Level|Уровень", "60"],
+      ["Weight|Вес", "17.8"],
+      ["Weapon|Оружие", "44% increased Projectile Damage"],
+      ["Armour|Броня", "+3% Chance to Block"],
+      ["Upgrade|Улучшение", "Wunjo"]
+    ]
+  },
+  {
+    "id": "socket-wunjo",
+    "title": "Wunjo",
+    "group": "runes",
+    "imageSrc": "./market-art/i_rune_wunjo_r64.webp",
+    "rows": [
+      ["Tier|Тир", "3"],
+      ["Level|Уровень", "60"],
+      ["Weight|Вес", "17.8"],
+      ["Weapon|Оружие", " Skills have 12% increased Area of Effect"],
+      ["Armour|Броня", "Minions deal 48% increased Damage"],
+      ["Upgrade|Улучшение", "Ehwaz"]
+    ]
+  },
+  {
+    "id": "socket-ehwaz",
+    "title": "Ehwaz",
+    "group": "runes",
+    "imageSrc": "./market-art/i_rune_ehwaz_r64.webp",
+    "rows": [
+      ["Tier|Тир", "4"],
+      ["Level|Уровень", "70"],
+      ["Weight|Вес", "4.45"],
+      ["Weapon|Оружие", "15% increased Attack Attack Speed, 10% increased Cast Speed"],
+      ["Armour|Броня", "8% increased Movement Speed"],
+      ["Upgrade|Улучшение", "Othala"]
+    ]
+  },
+  {
+    "id": "socket-othala",
+    "title": "Othala",
+    "group": "runes",
+    "imageSrc": "./market-art/i_rune_othala_r64.webp",
+    "rows": [
+      ["Tier|Тир", "4"],
+      ["Level|Уровень", "70"],
+      ["Weight|Вес", "4.45"],
+      ["Weapon|Оружие", "+1 to Level of all Skill Gems"],
+      ["Armour|Броня", "+2% to all maximum Elemental Resistances"],
+      ["Upgrade|Улучшение", "Dagaz"]
+    ]
+  },
+  {
+    "id": "socket-dagaz",
+    "title": "Dagaz",
+    "group": "runes",
+    "imageSrc": "./market-art/i_rune_dagaz_r64.webp",
+    "rows": [
+      ["Tier|Тир", "4"],
+      ["Level|Уровень", "70"],
+      ["Weight|Вес", "4.45"],
+      ["Weapon|Оружие", "43% increased  Damage"],
+      ["Armour|Броня", "8% increased maximum Life"]
+    ]
+  },
+  {
+    "id": "socket-gebo",
+    "title": "Gebo",
+    "group": "runes",
+    "imageSrc": "./market-art/i_rune_gebo_r64.webp",
+    "rows": [
+      ["Tier|Тир", "5"],
+      ["Level|Уровень", "70"],
+      ["Weight|Вес", "3.0"],
+      ["Weapon|Оружие", "43% increased  Damage, 10% increased Rarity of Items found"],
+      ["Armour|Броня", "+18% to all Elemental Resistances, +30 to maximum Life"]
+    ]
+  },
+  {
+    "id": "socket-perthro",
+    "title": "Perthro",
+    "group": "runes",
+    "imageSrc": "./market-art/i_rune_perthro_r64.webp",
+    "rows": [
+      ["Tier|Тир", "5"],
+      ["Level|Уровень", "70"],
+      ["Weight|Вес", "3.0"],
+      [
+        "Weapon|Оружие",
+        "32% increased Critical Strike Chance with  Skills, +12% to Critical Strike Multiplier with  Skills"
+      ],
+      ["Armour|Броня", "15% increased Rarity of Items found, 4% increased maximum Life"]
+    ]
+  },
+  {
+    "id": "socket-algiz",
+    "title": "Algiz",
+    "group": "runes",
+    "imageSrc": "./market-art/i_rune_algiz_r64.webp",
+    "rows": [
+      ["Tier|Тир", "5"],
+      ["Level|Уровень", "70"],
+      ["Weight|Вес", "3.0"],
+      [
+        "Weapon|Оружие",
+        " Skills have 15% increased Area of Effect, 0.3% of  Damage Leeched as Life"
+      ],
+      ["Armour|Броня", "8% increased maximum Life, +3% Chance to Block"]
+    ]
+  },
+  {
+    "id": "socket-ingwaz",
+    "title": "Ingwaz",
+    "group": "runes",
+    "imageSrc": "./market-art/i_rune_ingwaz_r64.webp",
+    "rows": [
+      ["Tier|Тир", "5"],
+      ["Level|Уровень", "70"],
+      ["Weight|Вес", "3.0"],
+      ["Weapon|Оружие", "Minions deal 58% increased Damage, 8% increased Cast Speed"],
+      ["Armour|Броня", "+26 to all Attributes, Minions have 15% increased maximum Life"]
+    ]
+  },
+  {
+    "id": "socket-jera",
+    "title": "Jera",
+    "group": "runes",
+    "imageSrc": "./market-art/i_rune_jera_r64.webp",
+    "rows": [
+      ["Tier|Тир", "6"],
+      ["Level|Уровень", "84"],
+      ["Weight|Вес", "0"],
+      ["Weapon|Оружие", "-12% increased Cooldown of  Skills"],
+      [
+        "Armour|Броня",
+        "Winter and Wayward Orbs, Sparks, Ballistas, Totems, Traps and Grave Call last 20% longer"
+      ]
+    ]
+  },
+  {
+    "id": "socket-eihwaz",
+    "title": "Eihwaz",
+    "group": "runes",
+    "imageSrc": "./market-art/i_rune_eihwaz_r64.webp",
+    "rows": [
+      ["Tier|Тир", "6"],
+      ["Level|Уровень", "84"],
+      ["Weight|Вес", "0"],
+      ["Weapon|Оружие", "Minions deal 70% increased Damage"],
+      ["Armour|Броня", "Minions have 38% increased maximum Life"]
+    ]
+  },
+  {
+    "id": "socket-ior",
+    "title": "Ior",
+    "group": "runes",
+    "imageSrc": "./market-art/i_rune_ior_r64.webp",
+    "rows": [
+      ["Tier|Тир", "6"],
+      ["Level|Уровень", "84"],
+      ["Weight|Вес", "0"],
+      ["Weapon|Оружие", "Chains 1 additional 1|plural(one=time,other=times)"],
+      ["Armour|Броня", "43 Flat Poison Resist"]
+    ]
+  },
+  {
+    "id": "socket-ear",
+    "title": "Ear",
+    "group": "runes",
+    "imageSrc": "./market-art/i_rune_ear_r64.webp",
+    "rows": [
+      ["Tier|Тир", "6"],
+      ["Level|Уровень", "84"],
+      ["Weight|Вес", "0"],
+      ["Weapon|Оружие", "42% increased  Damage"],
+      ["Armour|Броня", "12% increased maximum Life"]
+    ]
+  },
+  {
+    "id": "socket-cweorth",
+    "title": "Cweorth",
+    "group": "runes",
+    "imageSrc": "./market-art/i_rune_cweorth_r64.webp",
+    "rows": [
+      ["Tier|Тир", "6"],
+      ["Level|Уровень", "84"],
+      ["Weight|Вес", "0"],
+      ["Weapon|Оружие", "65% increased Fire Damage"],
+      ["Armour|Броня", "43 Flat Fire Resist"]
+    ]
+  },
+  {
+    "id": "socket-calc",
+    "title": "Calc",
+    "group": "runes",
+    "imageSrc": "./market-art/i_rune_calc_r64.webp",
+    "rows": [
+      ["Tier|Тир", "6"],
+      ["Level|Уровень", "84"],
+      ["Weight|Вес", "0"],
+      ["Weapon|Оружие", "1% of  Damage Leeched as Life"],
+      ["Armour|Броня", "Regenerate 40 Life per second"]
+    ]
+  },
+  {
+    "id": "socket-stan",
+    "title": "Stan",
+    "group": "runes",
+    "imageSrc": "./market-art/i_rune_stan_r64.webp",
+    "rows": [
+      ["Tier|Тир", "6"],
+      ["Level|Уровень", "84"],
+      ["Weight|Вес", "0"],
+      ["Weapon|Оружие", "60% increased Totem Damage, 60% increased Trap Damage"],
+      ["Armour|Броня", "106% increased Defences"]
+    ]
+  },
+  {
+    "id": "socket-gar",
+    "title": "Gar",
+    "group": "runes",
+    "imageSrc": "./market-art/i_rune_gar_r64.webp",
+    "rows": [
+      ["Tier|Тир", "6"],
+      ["Level|Уровень", "84"],
+      ["Weight|Вес", "0"],
+      ["Weapon|Оружие", "65% increased Projectile Damage"],
+      ["Armour|Броня", "+5% Chance to Block"]
+    ]
+  },
+  {
+    "id": "socket-ac",
+    "title": "Ac",
+    "group": "runes",
+    "imageSrc": "./market-art/i_rune_ac_r64.webp",
+    "rows": [
+      ["Tier|Тир", "6"],
+      ["Level|Уровень", "84"],
+      ["Weight|Вес", "0"],
+      ["Weapon|Оружие", "27% increased Area of Effect"],
+      ["Armour|Броня", "+46 to Strength"]
+    ]
+  },
+  {
+    "id": "socket-aesc",
+    "title": "Aesc",
+    "group": "runes",
+    "imageSrc": "./market-art/i_rune_aesc_r64.webp",
+    "rows": [
+      ["Tier|Тир", "6"],
+      ["Level|Уровень", "84"],
+      ["Weight|Вес", "0"],
+      ["Weapon|Оружие", "65% increased Lightning Damage"],
+      ["Armour|Броня", "+80 to maximum Energy Shield"]
+    ]
+  },
+  {
+    "id": "socket-nyd",
+    "title": "Nyd",
+    "group": "runes",
+    "imageSrc": "./market-art/i_rune_nyd_r64.webp",
+    "rows": [
+      ["Tier|Тир", "6"],
+      ["Level|Уровень", "84"],
+      ["Weight|Вес", "0"],
+      ["Weapon|Оружие", "+22% Entropy Multiplier with  Skills"],
+      ["Armour|Броня", "43 Flat Poison Resist"]
+    ]
+  },
+  {
+    "id": "socket-jw_ember_1",
+    "title": "Rough Ember Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_ember_1.webp",
+    "rows": [
+      ["Tier|Тир", "1"],
+      ["Level|Уровень", "16"],
+      ["Weight|Вес", "100"],
+      ["Weapon|Оружие", "3% increased Fire Damage"],
+      ["Armour|Броня", "3% increased Fire Damage"],
+      ["Upgrade|Улучшение", "Cut Ember Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_ember_2",
+    "title": "Cut Ember Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_ember_2.webp",
+    "rows": [
+      ["Tier|Тир", "2"],
+      ["Level|Уровень", "25"],
+      ["Weight|Вес", "104.0"],
+      ["Weapon|Оружие", "6% increased Fire Damage"],
+      ["Armour|Броня", "6% increased Fire Damage"],
+      ["Upgrade|Улучшение", "Faceted Ember Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_ember_3",
+    "title": "Faceted Ember Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_ember_3.webp",
+    "rows": [
+      ["Tier|Тир", "3"],
+      ["Level|Уровень", "45"],
+      ["Weight|Вес", "21.36"],
+      ["Weapon|Оружие", "10% increased Fire Damage"],
+      ["Armour|Броня", "10% increased Fire Damage"],
+      ["Upgrade|Улучшение", "Radiant Ember Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_ember_4",
+    "title": "Radiant Ember Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_ember_4.webp",
+    "rows": [
+      ["Tier|Тир", "4"],
+      ["Level|Уровень", "65"],
+      ["Weight|Вес", "3.56"],
+      ["Weapon|Оружие", "13% increased Fire Damage"],
+      ["Armour|Броня", "13% increased Fire Damage"]
+    ]
+  },
+  {
+    "id": "socket-jw_frost_1",
+    "title": "Rough Frost Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_frost_1.webp",
+    "rows": [
+      ["Tier|Тир", "1"],
+      ["Level|Уровень", "16"],
+      ["Weight|Вес", "100"],
+      ["Weapon|Оружие", "3% increased Cold Damage"],
+      ["Armour|Броня", "3% increased Cold Damage"],
+      ["Upgrade|Улучшение", "Cut Frost Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_frost_2",
+    "title": "Cut Frost Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_frost_2.webp",
+    "rows": [
+      ["Tier|Тир", "2"],
+      ["Level|Уровень", "25"],
+      ["Weight|Вес", "104.0"],
+      ["Weapon|Оружие", "6% increased Cold Damage"],
+      ["Armour|Броня", "6% increased Cold Damage"],
+      ["Upgrade|Улучшение", "Faceted Frost Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_frost_3",
+    "title": "Faceted Frost Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_frost_3.webp",
+    "rows": [
+      ["Tier|Тир", "3"],
+      ["Level|Уровень", "45"],
+      ["Weight|Вес", "21.36"],
+      ["Weapon|Оружие", "10% increased Cold Damage"],
+      ["Armour|Броня", "10% increased Cold Damage"],
+      ["Upgrade|Улучшение", "Radiant Frost Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_frost_4",
+    "title": "Radiant Frost Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_frost_4.webp",
+    "rows": [
+      ["Tier|Тир", "4"],
+      ["Level|Уровень", "65"],
+      ["Weight|Вес", "3.56"],
+      ["Weapon|Оружие", "13% increased Cold Damage"],
+      ["Armour|Броня", "13% increased Cold Damage"]
+    ]
+  },
+  {
+    "id": "socket-jw_storm_1",
+    "title": "Rough Storm Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_storm_1.webp",
+    "rows": [
+      ["Tier|Тир", "1"],
+      ["Level|Уровень", "16"],
+      ["Weight|Вес", "100"],
+      ["Weapon|Оружие", "3% increased Lightning Damage"],
+      ["Armour|Броня", "3% increased Lightning Damage"],
+      ["Upgrade|Улучшение", "Cut Storm Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_storm_2",
+    "title": "Cut Storm Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_storm_2.webp",
+    "rows": [
+      ["Tier|Тир", "2"],
+      ["Level|Уровень", "25"],
+      ["Weight|Вес", "104.0"],
+      ["Weapon|Оружие", "6% increased Lightning Damage"],
+      ["Armour|Броня", "6% increased Lightning Damage"],
+      ["Upgrade|Улучшение", "Faceted Storm Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_storm_3",
+    "title": "Faceted Storm Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_storm_3.webp",
+    "rows": [
+      ["Tier|Тир", "3"],
+      ["Level|Уровень", "45"],
+      ["Weight|Вес", "21.36"],
+      ["Weapon|Оружие", "10% increased Lightning Damage"],
+      ["Armour|Броня", "10% increased Lightning Damage"],
+      ["Upgrade|Улучшение", "Radiant Storm Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_storm_4",
+    "title": "Radiant Storm Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_storm_4.webp",
+    "rows": [
+      ["Tier|Тир", "4"],
+      ["Level|Уровень", "65"],
+      ["Weight|Вес", "3.56"],
+      ["Weapon|Оружие", "13% increased Lightning Damage"],
+      ["Armour|Броня", "13% increased Lightning Damage"]
+    ]
+  },
+  {
+    "id": "socket-jw_might_1",
+    "title": "Rough Might Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_might_1.webp",
+    "rows": [
+      ["Tier|Тир", "1"],
+      ["Level|Уровень", "16"],
+      ["Weight|Вес", "100"],
+      ["Weapon|Оружие", "3% increased Physical Damage"],
+      ["Armour|Броня", "3% increased Physical Damage"],
+      ["Upgrade|Улучшение", "Cut Might Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_might_2",
+    "title": "Cut Might Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_might_2.webp",
+    "rows": [
+      ["Tier|Тир", "2"],
+      ["Level|Уровень", "25"],
+      ["Weight|Вес", "104.0"],
+      ["Weapon|Оружие", "6% increased Physical Damage"],
+      ["Armour|Броня", "6% increased Physical Damage"],
+      ["Upgrade|Улучшение", "Faceted Might Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_might_3",
+    "title": "Faceted Might Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_might_3.webp",
+    "rows": [
+      ["Tier|Тир", "3"],
+      ["Level|Уровень", "45"],
+      ["Weight|Вес", "21.36"],
+      ["Weapon|Оружие", "10% increased Physical Damage"],
+      ["Armour|Броня", "10% increased Physical Damage"],
+      ["Upgrade|Улучшение", "Radiant Might Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_might_4",
+    "title": "Radiant Might Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_might_4.webp",
+    "rows": [
+      ["Tier|Тир", "4"],
+      ["Level|Уровень", "65"],
+      ["Weight|Вес", "3.56"],
+      ["Weapon|Оружие", "13% increased Physical Damage"],
+      ["Armour|Броня", "13% increased Physical Damage"]
+    ]
+  },
+  {
+    "id": "socket-jw_legion_1",
+    "title": "Rough Legion Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_legion_1.webp",
+    "rows": [
+      ["Tier|Тир", "1"],
+      ["Level|Уровень", "16"],
+      ["Weight|Вес", "100"],
+      ["Weapon|Оружие", "Minions deal 3% increased Damage"],
+      ["Armour|Броня", "Minions deal 3% increased Damage"],
+      ["Upgrade|Улучшение", "Cut Legion Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_legion_2",
+    "title": "Cut Legion Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_legion_2.webp",
+    "rows": [
+      ["Tier|Тир", "2"],
+      ["Level|Уровень", "25"],
+      ["Weight|Вес", "104.0"],
+      ["Weapon|Оружие", "Minions deal 6% increased Damage"],
+      ["Armour|Броня", "Minions deal 6% increased Damage"],
+      ["Upgrade|Улучшение", "Faceted Legion Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_legion_3",
+    "title": "Faceted Legion Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_legion_3.webp",
+    "rows": [
+      ["Tier|Тир", "3"],
+      ["Level|Уровень", "45"],
+      ["Weight|Вес", "21.36"],
+      ["Weapon|Оружие", "Minions deal 10% increased Damage"],
+      ["Armour|Броня", "Minions deal 10% increased Damage"],
+      ["Upgrade|Улучшение", "Radiant Legion Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_legion_4",
+    "title": "Radiant Legion Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_legion_4.webp",
+    "rows": [
+      ["Tier|Тир", "4"],
+      ["Level|Уровень", "65"],
+      ["Weight|Вес", "3.56"],
+      ["Weapon|Оружие", "Minions deal 13% increased Damage"],
+      ["Armour|Броня", "Minions deal 13% increased Damage"]
+    ]
+  },
+  {
+    "id": "socket-jw_vigor_1",
+    "title": "Rough Vigor Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_vigor_1.webp",
+    "rows": [
+      ["Tier|Тир", "1"],
+      ["Level|Уровень", "16"],
+      ["Weight|Вес", "100"],
+      ["Weapon|Оружие", "+5 to maximum Life"],
+      ["Armour|Броня", "+5 to maximum Life"],
+      ["Upgrade|Улучшение", "Cut Vigor Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_vigor_2",
+    "title": "Cut Vigor Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_vigor_2.webp",
+    "rows": [
+      ["Tier|Тир", "2"],
+      ["Level|Уровень", "25"],
+      ["Weight|Вес", "104.0"],
+      ["Weapon|Оружие", "+10 to maximum Life"],
+      ["Armour|Броня", "+10 to maximum Life"],
+      ["Upgrade|Улучшение", "Faceted Vigor Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_vigor_3",
+    "title": "Faceted Vigor Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_vigor_3.webp",
+    "rows": [
+      ["Tier|Тир", "3"],
+      ["Level|Уровень", "45"],
+      ["Weight|Вес", "21.36"],
+      ["Weapon|Оружие", "+16 to maximum Life"],
+      ["Armour|Броня", "+16 to maximum Life"],
+      ["Upgrade|Улучшение", "Radiant Vigor Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_vigor_4",
+    "title": "Radiant Vigor Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_vigor_4.webp",
+    "rows": [
+      ["Tier|Тир", "4"],
+      ["Level|Уровень", "65"],
+      ["Weight|Вес", "3.56"],
+      ["Weapon|Оружие", "+21 to maximum Life"],
+      ["Armour|Броня", "+21 to maximum Life"]
+    ]
+  },
+  {
+    "id": "socket-jw_ward_1",
+    "title": "Rough Ward Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_ward_1.webp",
+    "rows": [
+      ["Tier|Тир", "1"],
+      ["Level|Уровень", "16"],
+      ["Weight|Вес", "100"],
+      ["Weapon|Оружие", "+2% to all Elemental Resistances"],
+      ["Armour|Броня", "+2% to all Elemental Resistances"],
+      ["Upgrade|Улучшение", "Cut Ward Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_ward_2",
+    "title": "Cut Ward Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_ward_2.webp",
+    "rows": [
+      ["Tier|Тир", "2"],
+      ["Level|Уровень", "25"],
+      ["Weight|Вес", "104.0"],
+      ["Weapon|Оружие", "+3% to all Elemental Resistances"],
+      ["Armour|Броня", "+3% to all Elemental Resistances"],
+      ["Upgrade|Улучшение", "Faceted Ward Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_ward_3",
+    "title": "Faceted Ward Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_ward_3.webp",
+    "rows": [
+      ["Tier|Тир", "3"],
+      ["Level|Уровень", "45"],
+      ["Weight|Вес", "21.36"],
+      ["Weapon|Оружие", "+4% to all Elemental Resistances"],
+      ["Armour|Броня", "+4% to all Elemental Resistances"],
+      ["Upgrade|Улучшение", "Radiant Ward Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_ward_4",
+    "title": "Radiant Ward Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_ward_4.webp",
+    "rows": [
+      ["Tier|Тир", "4"],
+      ["Level|Уровень", "65"],
+      ["Weight|Вес", "3.56"],
+      ["Weapon|Оружие", "+5% to all Elemental Resistances"],
+      ["Armour|Броня", "+5% to all Elemental Resistances"]
+    ]
+  },
+  {
+    "id": "socket-jw_swift_1",
+    "title": "Rough Swift Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_swift_1.webp",
+    "rows": [
+      ["Tier|Тир", "1"],
+      ["Level|Уровень", "16"],
+      ["Weight|Вес", "100"],
+      ["Weapon|Оружие", "2% increased Attack Attack Speed"],
+      ["Armour|Броня", "2% increased Attack Attack Speed"],
+      ["Upgrade|Улучшение", "Cut Swift Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_swift_2",
+    "title": "Cut Swift Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_swift_2.webp",
+    "rows": [
+      ["Tier|Тир", "2"],
+      ["Level|Уровень", "25"],
+      ["Weight|Вес", "104.0"],
+      ["Weapon|Оружие", "3% increased Attack Attack Speed"],
+      ["Armour|Броня", "3% increased Attack Attack Speed"],
+      ["Upgrade|Улучшение", "Faceted Swift Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_swift_3",
+    "title": "Faceted Swift Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_swift_3.webp",
+    "rows": [
+      ["Tier|Тир", "3"],
+      ["Level|Уровень", "45"],
+      ["Weight|Вес", "21.36"],
+      ["Weapon|Оружие", "4% increased Attack Attack Speed"],
+      ["Armour|Броня", "4% increased Attack Attack Speed"],
+      ["Upgrade|Улучшение", "Radiant Swift Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_swift_4",
+    "title": "Radiant Swift Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_swift_4.webp",
+    "rows": [
+      ["Tier|Тир", "4"],
+      ["Level|Уровень", "65"],
+      ["Weight|Вес", "3.56"],
+      ["Weapon|Оружие", "5% increased Attack Attack Speed"],
+      ["Armour|Броня", "5% increased Attack Attack Speed"]
+    ]
+  },
+  {
+    "id": "socket-jw_mind_1",
+    "title": "Rough Mind Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_mind_1.webp",
+    "rows": [
+      ["Tier|Тир", "1"],
+      ["Level|Уровень", "16"],
+      ["Weight|Вес", "100"],
+      ["Weapon|Оружие", "2% increased Cast Speed"],
+      ["Armour|Броня", "2% increased Cast Speed"],
+      ["Upgrade|Улучшение", "Cut Mind Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_mind_2",
+    "title": "Cut Mind Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_mind_2.webp",
+    "rows": [
+      ["Tier|Тир", "2"],
+      ["Level|Уровень", "25"],
+      ["Weight|Вес", "104.0"],
+      ["Weapon|Оружие", "3% increased Cast Speed"],
+      ["Armour|Броня", "3% increased Cast Speed"],
+      ["Upgrade|Улучшение", "Faceted Mind Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_mind_3",
+    "title": "Faceted Mind Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_mind_3.webp",
+    "rows": [
+      ["Tier|Тир", "3"],
+      ["Level|Уровень", "45"],
+      ["Weight|Вес", "21.36"],
+      ["Weapon|Оружие", "4% increased Cast Speed"],
+      ["Armour|Броня", "4% increased Cast Speed"],
+      ["Upgrade|Улучшение", "Radiant Mind Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_mind_4",
+    "title": "Radiant Mind Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_mind_4.webp",
+    "rows": [
+      ["Tier|Тир", "4"],
+      ["Level|Уровень", "65"],
+      ["Weight|Вес", "3.56"],
+      ["Weapon|Оружие", "5% increased Cast Speed"],
+      ["Armour|Броня", "5% increased Cast Speed"]
+    ]
+  },
+  {
+    "id": "socket-jw_keen_1",
+    "title": "Rough Keen Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_keen_1.webp",
+    "rows": [
+      ["Tier|Тир", "1"],
+      ["Level|Уровень", "16"],
+      ["Weight|Вес", "100"],
+      ["Weapon|Оружие", "3% increased Critical Strike Chance with  Skills"],
+      ["Armour|Броня", "3% increased Critical Strike Chance with  Skills"],
+      ["Upgrade|Улучшение", "Cut Keen Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_keen_2",
+    "title": "Cut Keen Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_keen_2.webp",
+    "rows": [
+      ["Tier|Тир", "2"],
+      ["Level|Уровень", "25"],
+      ["Weight|Вес", "104.0"],
+      ["Weapon|Оружие", "4% increased Critical Strike Chance with  Skills"],
+      ["Armour|Броня", "4% increased Critical Strike Chance with  Skills"],
+      ["Upgrade|Улучшение", "Faceted Keen Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_keen_3",
+    "title": "Faceted Keen Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_keen_3.webp",
+    "rows": [
+      ["Tier|Тир", "3"],
+      ["Level|Уровень", "45"],
+      ["Weight|Вес", "21.36"],
+      ["Weapon|Оружие", "6% increased Critical Strike Chance with  Skills"],
+      ["Armour|Броня", "6% increased Critical Strike Chance with  Skills"],
+      ["Upgrade|Улучшение", "Radiant Keen Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_keen_4",
+    "title": "Radiant Keen Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_keen_4.webp",
+    "rows": [
+      ["Tier|Тир", "4"],
+      ["Level|Уровень", "65"],
+      ["Weight|Вес", "3.56"],
+      ["Weapon|Оружие", "8% increased Critical Strike Chance with  Skills"],
+      ["Armour|Броня", "8% increased Critical Strike Chance with  Skills"]
+    ]
+  },
+  {
+    "id": "socket-jw_well_1",
+    "title": "Rough Wellspring Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_well_1.webp",
+    "rows": [
+      ["Tier|Тир", "1"],
+      ["Level|Уровень", "16"],
+      ["Weight|Вес", "100"],
+      ["Weapon|Оружие", "5% increased Mana Regeneration Rate"],
+      ["Armour|Броня", "5% increased Mana Regeneration Rate"],
+      ["Upgrade|Улучшение", "Cut Wellspring Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_well_2",
+    "title": "Cut Wellspring Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_well_2.webp",
+    "rows": [
+      ["Tier|Тир", "2"],
+      ["Level|Уровень", "25"],
+      ["Weight|Вес", "104.0"],
+      ["Weapon|Оружие", "9% increased Mana Regeneration Rate"],
+      ["Armour|Броня", "9% increased Mana Regeneration Rate"],
+      ["Upgrade|Улучшение", "Faceted Wellspring Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_well_3",
+    "title": "Faceted Wellspring Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_well_3.webp",
+    "rows": [
+      ["Tier|Тир", "3"],
+      ["Level|Уровень", "45"],
+      ["Weight|Вес", "21.36"],
+      ["Weapon|Оружие", "14% increased Mana Regeneration Rate"],
+      ["Armour|Броня", "14% increased Mana Regeneration Rate"],
+      ["Upgrade|Улучшение", "Radiant Wellspring Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_well_4",
+    "title": "Radiant Wellspring Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_well_4.webp",
+    "rows": [
+      ["Tier|Тир", "4"],
+      ["Level|Уровень", "65"],
+      ["Weight|Вес", "3.56"],
+      ["Weapon|Оружие", "18% increased Mana Regeneration Rate"],
+      ["Armour|Броня", "18% increased Mana Regeneration Rate"]
+    ]
+  },
+  {
+    "id": "socket-jw_prism_1",
+    "title": "Rough Prism Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_prism_1.webp",
+    "rows": [
+      ["Tier|Тир", "1"],
+      ["Level|Уровень", "999"],
+      ["Weight|Вес", "0"],
+      ["Weapon|Оружие", "3% increased Elemental Damage"],
+      ["Armour|Броня", "3% increased Elemental Damage"],
+      ["Upgrade|Улучшение", "Cut Prism Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_prism_2",
+    "title": "Cut Prism Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_prism_2.webp",
+    "rows": [
+      ["Tier|Тир", "2"],
+      ["Level|Уровень", "999"],
+      ["Weight|Вес", "0"],
+      ["Weapon|Оружие", "5% increased Elemental Damage"],
+      ["Armour|Броня", "5% increased Elemental Damage"],
+      ["Upgrade|Улучшение", "Faceted Prism Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_prism_3",
+    "title": "Faceted Prism Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_prism_3.webp",
+    "rows": [
+      ["Tier|Тир", "3"],
+      ["Level|Уровень", "999"],
+      ["Weight|Вес", "0"],
+      ["Weapon|Оружие", "8% increased Elemental Damage"],
+      ["Armour|Броня", "8% increased Elemental Damage"],
+      ["Upgrade|Улучшение", "Radiant Prism Jewel"]
+    ]
+  },
+  {
+    "id": "socket-jw_prism_4",
+    "title": "Radiant Prism Jewel",
+    "group": "jewels",
+    "imageSrc": "./items/rune_jw_prism_4.webp",
+    "rows": [
+      ["Tier|Тир", "4"],
+      ["Level|Уровень", "999"],
+      ["Weight|Вес", "0"],
+      ["Weapon|Оружие", "11% increased Elemental Damage"],
+      ["Armour|Броня", "11% increased Elemental Damage"]
+    ]
+  }
+]

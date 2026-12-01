@@ -19,6 +19,9 @@ export const categories = {
   gear: 'Equipment|Экипировка|装备|장비',
 };
 export const groups = {
+  runes: 'Runes|Руны|符文|룬',
+  jewels: 'Jewels|Самоцветы|珠宝|주얼',
+  dwarfRunes: 'Dwarven runes|Дворфийские руны|矮人符文|드워프 룬',
   glossary: 'Keywords|Ключевые слова|关键词|키워드',
   ...indexGroups,
   Life: 'Life|Здоровье|生命|생명력',

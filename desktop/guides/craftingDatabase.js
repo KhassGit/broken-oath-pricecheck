@@ -1,3 +1,6 @@
+import sockets from './socketItems.json';
+import cubeItems from './cubeItems.json';
+import uniqueDrops from '../uniqueDrops.json';
 import codex from './codex.json';
 import { combatEntries } from './combatEntries';
 import { gameEntries } from './gameIndex';
@@ -45,9 +48,67 @@ export const database = [
   ...lootGuides,
   ...wikiRecords,
   ...mapActivities,
+  ...[
+    ...sockets,
+    ...cubeItems.uniques
+      .filter((u) => u.base === 'dwarven_rune')
+      .map((u) => ({
+        id: u.id,
+        title: u.name,
+        group: 'dwarfRunes',
+        imageSrc: './market-art/p_u_' + u.id + '.webp',
+        rows: [
+          ['Level|Уровень', String(u.level)],
+          ...u.lines.map((m) => [
+            m.label,
+            [m.lo, m.hi].filter((v, i, a) => i === 0 || v !== a[0]).join('–'),
+          ]),
+        ],
+      })),
+  ].map((s) => ({
+    ...s,
+    category: 'materials',
+    recipe: s.title,
+    paragraphs: [],
+    headers: ['Property|Свойство', 'Value|Значение'],
+    keys: s.id,
+  })),
   ...gameEntries,
   ...combatEntries,
 ];
+const norm = (text) => text.trim().toLowerCase().replace(/^the /, '');
+export const dropSourcePages = new Map();
+for (const drop of Object.values(uniqueDrops)) {
+  for (const source of drop.sources) {
+    const name = source.split(' · ')[0];
+    if (dropSourcePages.has(name)) continue;
+    let page = database.find((g) => g.title.split('|').some((t) => norm(t) === norm(name)));
+    if (!page) {
+      const rows = wikiRecords
+        .find((r) => r.id === 'boss-drops')
+        .rows.filter(([, s]) => s.split(' · ')[0] === name);
+      page = {
+        id: 'drop-source-' + norm(name),
+        category: 'loot',
+        group: 'sources',
+        title: name,
+        recipe: name,
+        paragraphs: [],
+        headers: ['Item|Предмет', 'Source|Источник'],
+        rows: rows.length
+          ? rows
+          : Object.entries(uniqueDrops).flatMap(([id, d]) =>
+              d.sources
+                .filter((s) => s.split(' · ')[0] === name)
+                .map((s) => [cubeItems.uniques.find((u) => u.id === id)?.name || id, s]),
+            ),
+        imageSrc: './mechanics/boss.webp',
+      };
+      database.push(page);
+    }
+    dropSourcePages.set(name, page);
+  }
+}
 export function recordFor(entry) {
   return (
     database.find(

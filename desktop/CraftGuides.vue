@@ -1,4 +1,16 @@
 <script setup>
+const sigilRewardArt = {
+  Plenty: 'wiki-events/observed-gold-chest.webp',
+  Fortune: 'currency/sunstone.png',
+  Horde: 'mechanics/world.webp',
+  Champions: 'mechanics/boss.webp',
+  Insight: 'wiki-events/shrine-of-the-vow.webp',
+  Avarice: 'currency/gold.png',
+  Augury: 'currency/rune.png',
+  Hoard: 'currency/oathsteel.png',
+  'Core Sigil': 'mechanics/core.webp',
+  'Robo Sigil': 'mechanics/gnomes.webp',
+};
 import { computed, ref, watch, nextTick } from 'vue';
 import { locale, t } from './locale';
 import WikiHome from './guides/WikiHome.vue';
@@ -454,6 +466,12 @@ watch([article, category, group, query], () => {
                 <tbody>
                   <tr v-for="row in article.rows" :key="row[0]">
                     <td v-for="(v, i) in row" :key="i">
+                      <img
+                        v-if="i === 0 && article.id === 'rupture-sigils' && sigilRewardArt[row[0]]"
+                        class="reward-art"
+                        alt=""
+                        :src="'./' + sigilRewardArt[row[0]]"
+                      />
                       <CraftKeywords :text="msg(v)" :current="article" @read="follow" />
                     </td>
                   </tr>
@@ -548,7 +566,7 @@ watch([article, category, group, query], () => {
           }}<template v-if="selectedTag">
             · {{ selectedTag.replace(/([a-z])([A-Z])/g, '$1 $2') }}</template
           >
-          <small>{{ results.length }}</small>
+          <small class="result-count">{{ results.length }}</small>
         </h1>
         <button v-if="selectedTag" class="back" @click="stepBack()">
           ←
@@ -598,6 +616,17 @@ watch([article, category, group, query], () => {
   </div>
 </template>
 <style scoped>
+.result-count {
+  margin-inline-start: 0.55em;
+  font-variant-numeric: tabular-nums;
+}
+.reward-art {
+  width: 23px;
+  height: 23px;
+  object-fit: contain;
+  vertical-align: middle;
+  margin-inline-end: 8px;
+}
 .sim-tools {
   padding: 9px 0;
   border-bottom: 1px solid #354955;

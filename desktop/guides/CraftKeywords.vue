@@ -1,5 +1,5 @@
 <script>
-import { database } from './craftingDatabase.js';
+import { database, dropSourcePages } from './craftingDatabase.js';
 const map = new Map();
 for (const g of database) {
   for (const raw of [...(g.aliases || []), ...g.title.split('|'), g.reference ? null : g.recipe]) {
@@ -15,6 +15,11 @@ for (const g of database) {
   }
 }
 for (const [word, target] of map) if (!target) map.delete(word);
+for (const [source, entry] of dropSourcePages) {
+  map.set(source.toLowerCase(), entry);
+  const alias = source.replace(/^The /i, '').toLowerCase();
+  if (!map.has(alias)) map.set(alias, entry);
+}
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const pattern = new RegExp(
   '(?<![\\p{L}\\p{N}_])(' +
@@ -63,7 +68,8 @@ button.keyword {
   color: #a6ddcc;
   font: inherit;
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
   cursor: pointer;
 }
 </style>

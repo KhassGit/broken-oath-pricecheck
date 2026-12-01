@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { locale } from '../locale';
+import AffixBadge from '../AffixBadge.vue';
 import { vessels } from './combatEntries';
 const props = defineProps({ entry: Object });
 const ru = computed(() => locale.value === 'ru');
@@ -89,12 +90,14 @@ const effect = (m, t) => m.Text.replaceAll('{v}', t.Value).replaceAll('{v2}', t.
         <h3>{{ kind }} · {{ rows.filter((m) => m.Kind === kind).length }}</h3>
         <details v-for="m in rows.filter((x) => x.Kind === kind)" :key="m.Id">
           <summary>
-            <strong>{{ m.Name }}</strong> · {{ effect(m, m.Tiers.at(-1)) }}
+            <strong>{{ m.Name }}</strong> <AffixBadge :kind="m.Kind" /><span class="mod-effect">{{
+              effect(m, m.Tiers.at(-1))
+            }}</span>
           </summary>
           <p v-if="m.Weight">{{ ru ? 'Вес в пуле' : 'Roll weight' }} · {{ m.Weight }}</p>
           <p v-if="m.Material">{{ ru ? 'Материал' : 'Material' }} · {{ m.Material }}</p>
           <div v-for="tier in m.Tiers">
-            T{{ tier.Tier }} · RL {{ tier.MinRL }} · {{ effect(m, tier) }}
+            <AffixBadge :kind="'T' + tier.Tier" /> · RL {{ tier.MinRL }} · {{ effect(m, tier) }}
           </div>
         </details>
       </section></template
@@ -122,10 +125,18 @@ const effect = (m, t) => m.Text.replaceAll('{v}', t.Value).replaceAll('{v2}', t.
 }
 .pool details {
   padding: 8px 10px;
-  border-bottom: 1px solid #354955;
+  border: 1px solid #354955;
+  background: #192832;
+  border-radius: 5px;
+  margin-block: 5px;
 }
 .pool summary {
   cursor: pointer;
+}
+.mod-effect {
+  display: block;
+  margin: 4px 0 0 1em;
+  color: #c2d5dd;
 }
 .pool summary strong {
   color: #edd29b;
