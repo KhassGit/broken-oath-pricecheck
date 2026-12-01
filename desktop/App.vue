@@ -1,4 +1,5 @@
 <script setup>
+import SectionNav from './SectionNav.vue';
 import UpdateBanner from './UpdateBanner.vue';
 import ItemCard from './pricecheck/ItemCard.vue';
 import PriceSummary from './pricecheck/PriceSummary.vue';
@@ -14,10 +15,15 @@ import { ref, onMounted } from 'vue';
 import './vendor/installed-theme.css';
 import Settings from './Settings.vue';
 import { locale, t, message } from './locale';
-const windowLadder = () => window.oath.control('ladder');
+function navigateSection(id) {
+  if (id === 'search') {
+    if (!wideSearch.value) window.oath.control('wide-search');
+    return;
+  }
+  window.oath.control(id);
+}
 const openHome = () => window.oath.control('home');
 const searchBack = () => window.oath.control('search-back');
-const openMarket = () => window.oath.control('market');
 
 const showConversions = ref(localStorage.getItem('price-conversions') === 'on');
 function toggleConversions() {
@@ -141,20 +147,9 @@ onMounted(() => {
       </button>
       <button class="brand-home" :title="t('Главная')" :aria-label="t('Главная')" @click="openHome">
         <img src="/tray.png" width="18" height="18" alt="" /><strong>oath.tools</strong></button
-      ><span class="realm">SC Trade</span
-      ><button class="openmarket" :aria-label="t('Рынок')" :title="t('Рынок')" @click="openMarket">
-        <span class="market-bars" aria-hidden="true"><i></i><i></i><i></i></span
-        ><span class="nav-label">{{ t('Рынок') }}</span></button
-      ><button
-        :aria-label="t('Ладдер')"
-        :title="t('Ладдер')"
-        class="ladder-shortcut"
-        @click="windowLadder"
-      >
-        <img src="/ladder-art/rank.svg" alt="" /><span class="nav-label">{{
-          t('Ладдер')
-        }}</span></button
-      ><button
+      ><span class="realm">SC Trade</span>
+      <SectionNav active="search" @navigate="navigateSection" />
+      <button
         class="favorite-trigger"
         :title="favoriteLabel"
         :aria-label="favoriteLabel"

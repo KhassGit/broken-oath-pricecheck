@@ -323,7 +323,7 @@ else {
       if (action === 'github') shell.openExternal('https://github.com/KhassGit/oath.tools');
       if (action === 'home') openSection('home');
       if (action === 'market') openSection('market');
-      if (action === 'ladder') openSection('ladder');
+      if (['ladder', 'guides', 'hud'].includes(action)) openSection(action);
       if (action === 'hide') win.hide();
       if (action === 'close') win.hide();
     });

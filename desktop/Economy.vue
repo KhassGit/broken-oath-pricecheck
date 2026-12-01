@@ -1,4 +1,5 @@
 <script setup>
+import SectionNav from './SectionNav.vue';
 import Dashboard from './Dashboard.vue';
 import PersonalStats from './personal/PersonalStats.vue';
 import UpdateBanner from './UpdateBanner.vue';
@@ -47,14 +48,6 @@ function leave() {
   hold();
   closeTimer = setTimeout(() => (hover.value = null), 260);
 }
-const navLinks = [
-  ['home', 'Главная', 'tray.png'],
-  ['market', 'Рынок', 'currency/gloomsilver.png'],
-  ['search', 'Поиск предметов', 'market-art/i_wpn_u_overclock_coil.webp'],
-  ['guides', 'Гайды по крафту', 'currency/forgeheart.png'],
-  ['ladder', 'Ладдер', 'ladder-art/rank.svg'],
-  ['hud', 'HUD', 'currency/gold.png'],
-];
 function navigate(id) {
   hover.value = null;
   if (id === 'home' || id === 'market') tab.value = id;
@@ -463,7 +456,7 @@ onMounted(() => {
       if (d.section === 'home') {
         hover.value = null;
         tab.value = 'home';
-      } else if (d.section === 'ladder') goLadder();
+      } else if (['ladder', 'guides', 'hud'].includes(d.section)) navigate(d.section);
       else {
         tab.value = 'market';
         back();
@@ -514,17 +507,7 @@ onMounted(() => {
         ←
       </button>
       <span class="brand"><img src="/tray.png" alt="" />oath.tools <small>SC Trade</small></span>
-      <nav class="section-nav" :aria-label="t('Разделы')">
-        <button
-          v-for="[id, label, icon] in navLinks"
-          :key="id"
-          class="tab"
-          :aria-current="id === tab ? 'page' : undefined"
-          @click="navigate(id)"
-        >
-          <img :src="'./' + icon" alt="" />{{ t(label) }}
-        </button>
-      </nav>
+      <SectionNav :active="tab" @navigate="navigate" />
       <Settings /><button
         class="close-window"
         @click="closeMarket"

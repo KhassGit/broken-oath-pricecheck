@@ -182,7 +182,8 @@
 }
 
 .shell .aw-titlebar {
-  gap: 5px;
+  background: #253344;
+  gap: 4px;
   padding: 0 8px;
   white-space: nowrap;
 }
