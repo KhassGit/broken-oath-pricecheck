@@ -86,7 +86,7 @@ const fmt = (n) =>
           ? fmt(book.rivenstone.buy) + ' Gloomsilver'
           : ru
             ? 'нет лотов за Gloomsilver'
-            : 'no Gloomsilver ask'
+            : 'No sellers for Gloomsilver in snapshot'
       }}</span
     >
   </div>

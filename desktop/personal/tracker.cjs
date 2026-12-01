@@ -1,8 +1,8 @@
-const { app, BrowserWindow, ipcMain, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, Notification } = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { ingest } = require('./log.cjs');
-const { checkSavedWallet } = require('./savedWallet.cjs');
+const { checkSavedWallet, readBalances } = require('./savedWallet.cjs');
 const { credit } = require('./mapFarm.cjs');
 const defaults = {
   enabled: false,
@@ -71,6 +71,7 @@ async function startTracker(area, preview = false, market = () => null) {
           },
           complete: s.timelineOffset === s.offset,
         })),
+      valuablePickups: market()?.valuablePickups || {},
       pickupNames: Object.fromEntries(
         Object.values(state.sessions).flatMap((s) =>
           [s.farm?.lastItem, s.hudFarm?.lastItem]
@@ -234,6 +235,7 @@ async function startTracker(area, preview = false, market = () => null) {
     value = { ...state.settings, ...value };
     state.settings = {
       enabled: value.enabled === true,
+      offerAlerts: value.offerAlerts !== false,
       scale: Math.max(0.7, Math.min(2, Number(value.scale) || 1)),
       opacity: Math.max(0.3, Math.min(1, Number(value.opacity) || 0.88)),
       offsetX: Number(value.offsetX) || 0,
@@ -260,6 +262,34 @@ async function startTracker(area, preview = false, market = () => null) {
     await save();
     configure();
   });
+  async function checkOffers(active) {
+    const catalog = market();
+    if (!active?.stashFile || !catalog?.rivenOffers || state.offerWatch?.date === catalog.date)
+      return false;
+    const previous = state.offerWatch;
+    const offers = catalog.rivenOffers;
+    const seen = new Set(previous?.ids || []);
+    const fresh = offers.filter((o) => !seen.has(o.id));
+    if (previous && fresh.length && state.settings.offerAlerts !== false && !preview) {
+      const file = path.join(dir, '../SaveGames', active.stashFile + '.sav');
+      const balance = readBalances(await fs.readFile(file))?.gloomsilver;
+      if (balance == null) return false;
+      const best = fresh
+        .filter((o) => o.cost <= balance)
+        .sort((a, b) => a.cost / a.count - b.cost / b.count)[0];
+      if (best && Notification.isSupported()) {
+        new Notification({
+          title: 'Rivenstone · ' + best.seller,
+          body: best.count + ' Rivenstone · ' + best.cost + ' Gloomsilver',
+        }).show();
+      }
+    }
+    state.offerWatch = {
+      date: catalog.date,
+      ids: [...new Set([...seen, ...offers.map((o) => o.id)])].slice(-20000),
+    };
+    return true;
+  }
   async function tick() {
     let changed = false,
       catchup = false;
@@ -293,6 +323,7 @@ async function startTracker(area, preview = false, market = () => null) {
       )
         changed =
           (await checkSavedWallet(path.join(dir, '../SaveGames'), active, credit)) || changed;
+      changed = (await checkOffers(active)) || changed;
       status = files.length ? 'Reading local game logs' : 'Waiting for game log';
       catchup = changed;
     } catch (e) {

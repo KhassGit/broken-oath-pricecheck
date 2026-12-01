@@ -11,6 +11,7 @@ const {
 const { spawn } = require('node:child_process');
 const readline = require('node:readline');
 const path = require('node:path');
+if (process.platform === 'win32') app.setAppUserModelId('dev.khassgit.oathpricecheck');
 const windowIcon = path.join(__dirname, 'dist/oath.ico');
 let marketWindow, tray, win, worker, latestCatalog, latestItem;
 const replay = process.argv.find((s) => s.startsWith('--tooltip-file='));

@@ -12,6 +12,7 @@ import collections
 import ctypes
 from ctypes import wintypes
 from PIL import ImageGrab
+from hud_market import hud_market
 import hud_drag
 import pricecheck as p
 from currency_quotes import exchange_rates, silver_price
@@ -256,6 +257,7 @@ def load_catalog():
         baseHints=BASE_HINTS,
         baseFilters=BASE_FILTERS,
         exchange=book,
+        **hud_market(market[1], book),
         samples=samples,
         implicits=BASE_IMPLICITS,
         bases=p.BASE,

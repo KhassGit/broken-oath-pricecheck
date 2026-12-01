@@ -61,6 +61,9 @@ const lastItem = computed(
       .filter(Boolean)
       .sort((a, b) => b.at - a.at)[0],
 );
+const valuable = computed(
+  () => !lastItem.value?.shard && data.value?.valuablePickups?.[lastItem.value?.id],
+);
 const totals = computed(() => {
   const out = {};
   for (const session of selected.value) {
@@ -99,11 +102,17 @@ const fmt = (n) => n.toLocaleString(locale.value);
     :style="{ fontSize: 13 * settings.scale + 'px' }"
   >
     <b>{{ tr('Map pickups', 'Фарм на картах') }}</b>
-    <div v-if="lastItem" class="last-item">
-      <small>{{ tr('Last item', 'Последний предмет') }}</small>
+    <div v-if="lastItem" class="last-item" :class="{ valuable }">
+      <small>{{
+        valuable ? tr('Valuable drop', 'Ценная находка') : tr('Last item', 'Последний предмет')
+      }}</small>
       {{ data.pickupNames?.[lastItem.id] || lastItem.id
       }}{{ lastItem.shard ? tr(' shard', ' · осколок') : ''
-      }}<span v-if="lastItem.roll != null"> · {{ lastItem.roll }}%</span>
+      }}<span v-if="lastItem.roll != null"> · {{ tr('Roll', 'Ролл') }} {{ lastItem.roll }}%</span>
+      <strong v-if="valuable" class="pickup-price"
+        ><img :src="coinIcon('rivenstone')" alt="" />{{ tr('Market from', 'На рынке от') }}
+        {{ fmt(valuable) }} Rivenstone</strong
+      >
     </div>
     <FarmCharts compact :sessions="selected" :book="data.exchange || {}" />
     <div class="coin-line" v-for="id in settings.coins" :key="id">
@@ -187,6 +196,18 @@ const fmt = (n) => n.toLocaleString(locale.value);
             @change="change('enabled', $event.target.checked)"
           />
           {{ tr('Show session gains over the game', 'Показывать доход поверх игры') }}</label
+        >
+        <label
+          ><input
+            type="checkbox"
+            :checked="settings.offerAlerts !== false"
+            @change="change('offerAlerts', $event.target.checked)"
+          />{{
+            tr(
+              'Notify about new affordable Rivenstone offers',
+              'Уведомлять о новых доступных предложениях Rivenstone',
+            )
+          }}</label
         >
         <div class="layout">
           <label
@@ -324,6 +345,22 @@ select {
   line-height: 1.3;
   margin: 0.3em 0;
   overflow-wrap: anywhere;
+}
+.last-item.valuable {
+  padding: 0.4em 0.6em;
+  background: linear-gradient(110deg, #493522, #24272b);
+  border-left: 3px solid #ffc56c;
+  border-radius: 4px;
+  color: #ffe2aa;
+}
+.pickup-price {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+}
+.pickup-price img {
+  width: 1em;
+  height: 1em;
 }
 .last-item small {
   color: #acbdc7;
