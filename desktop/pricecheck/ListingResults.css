@@ -53,6 +53,7 @@
 }
 
 .listings .table-stripped {
+  table-layout: fixed;
   border-spacing: 0;
   width: 100%;
   font-variant-numeric: tabular-nums;
@@ -142,4 +143,14 @@
   font-size: 10px;
   line-height: 1.15;
   vertical-align: middle;
+}
+
+.listings .rate-note {
+  float: right;
+  font-weight: 400;
+  color: #a6bbc5;
+  font-size: 10px;
+}
+.listings td {
+  overflow-wrap: anywhere;
 }

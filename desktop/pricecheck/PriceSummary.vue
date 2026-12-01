@@ -42,13 +42,13 @@ const fmt = (n) => Number(n.toFixed(2)).toLocaleString(locale.value);
             coinName(coin)
           }}</span
         >
+        <PriceEquivalent
+          v-if="showConversions"
+          :book="exchange || {}"
+          :prices="offer[4]"
+          :count="offer[7]"
+        />
       </div>
-      <PriceEquivalent
-        v-if="showConversions"
-        :book="exchange || {}"
-        :prices="offer[4]"
-        :count="offer[7]"
-      />
       <div class="offer-seller">
         {{ t('Продавец') }} <strong>{{ offer[5] }}</strong>
       </div>
