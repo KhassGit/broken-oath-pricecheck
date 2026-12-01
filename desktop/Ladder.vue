@@ -2,6 +2,7 @@
 import { useLadderValues, compareGearValues } from './pricecheck/useLadderValues.mjs';
 import { leagueMeta, leagueIndex } from './leagueData';
 import { gameEntries } from './guides/gameIndex';
+import SlotPrice from './SlotPrice.vue';
 import LadderPicks from './LadderPicks.vue';
 import { buildFacets, matchesPicks } from './pickRates.mjs';
 import CharacterTree from './CharacterTree.vue';
@@ -675,7 +676,8 @@ defineExpose({ stepBack });
                   v-if="itemIcon(item.base, item.unique || '')"
                   :src="itemIcon(item.base, item.unique || '')"
                   alt=""
-                /><span>{{ name(item) }}</span>
+                /><span>{{ name(item) }}</span
+                ><SlotPrice :estimate="estimates[i]" />
               </button>
               <span v-if="!equipped(slot).length">—</span>
             </div>
@@ -705,7 +707,7 @@ defineExpose({ stepBack });
             >
               <img :src="itemIcon(item.base, item.unique || '') || './tray.png'" alt="" />{{
                 name(item)
-              }}
+              }}<SlotPrice :estimate="estimates[i]" />
             </button>
           </aside>
         </div>
