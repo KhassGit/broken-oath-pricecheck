@@ -23,7 +23,7 @@ watch(
         :alt="item.title"
         referrerpolicy="no-referrer"
         @error="failedArt = artUrl"
-      /><img title="Oath Pricecheck" v-else src="/tray.png" alt="" />
+      /><img title="oath.tools" v-else src="/tray.png" alt="" />
     </div>
     <div class="identity filter-name">
       <h1>

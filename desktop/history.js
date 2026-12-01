@@ -1,7 +1,7 @@
 let cached,
   expires = 0,
   pending;
-const root = 'https://raw.githubusercontent.com/KhassGit/broken-oath-pricecheck/market-history/';
+const root = 'https://raw.githubusercontent.com/KhassGit/oath.tools/market-history/';
 async function read(name) {
   const response = await fetch(root + name, {
     cache: 'no-cache',

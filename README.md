@@ -1,8 +1,8 @@
-# Oath Pricecheck — Broken Oath Trade Overlay
+# oath.tools — Broken Oath Trade Overlay
 
-Check an item's price, search active SC Trade listings and explore ladder builds in a Windows overlay for **Broken Oath**.
+An independent Windows companion for **Broken Oath**. Price gear, explore the market and build ladder, simulate crafts, and track your farm in game.
 
-**[Download for Windows x64](https://github.com/KhassGit/broken-oath-pricecheck/releases/latest/download/OathPricecheck-Setup.exe)** · [Portable ZIP and checksums](https://github.com/KhassGit/broken-oath-pricecheck/releases/latest) · [Report a bug](https://github.com/KhassGit/broken-oath-pricecheck/issues)
+**[Download for Windows x64](https://github.com/KhassGit/oath.tools/releases/latest/download/oath.tools-Setup.exe)** · [Portable ZIP and checksums](https://github.com/KhassGit/oath.tools/releases/latest) · [Report a bug](https://github.com/KhassGit/oath.tools/issues)
 
 ## Quick start
 
@@ -52,3 +52,7 @@ Price check flags unresolved tier rows. The Ladder table now shows approximate e
 Click Gear value in Ladder to rank the full filtered roster by Rivenstone estimate. Ctrl+D selects the scanned item's equipment type.
 Ctrl+D also recognizes a unique when the left edge covers the initial letter of its name and rarity, provided its base confirms the match.
 Ctrl+D hides the price-check overlay before capturing the next tooltip.
+
+## License and credits
+
+oath.tools code is available under the [MIT License](LICENSE). Third-party code, fonts, game artwork and data retain their respective licenses and ownership. See [sources and credits](SOURCES.md).

@@ -35,7 +35,7 @@ watch(
       t(
         { home: 'Главная', ladder: 'Ладдер', guides: 'Гайды по крафту', hud: 'HUD' }[tab.value] ||
           'Рынок',
-      ) + ' · Oath Pricecheck';
+      ) + ' · oath.tools';
   },
   { immediate: true },
 );
@@ -513,9 +513,7 @@ onMounted(() => {
       >
         ←
       </button>
-      <span class="brand"
-        ><img src="/tray.png" alt="" />Oath Pricecheck <small>SC Trade</small></span
-      >
+      <span class="brand"><img src="/tray.png" alt="" />oath.tools <small>SC Trade</small></span>
       <nav class="section-nav" :aria-label="t('Разделы')">
         <button
           v-for="[id, label, icon] in navLinks"

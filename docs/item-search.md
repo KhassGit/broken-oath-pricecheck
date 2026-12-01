@@ -20,7 +20,7 @@ Hover a seller's row to inspect its item, base, implicits, rolls and available t
 
 ## Search from scratch
 
-Press **Ctrl+Shift+F** or open **Item search** from Market or the tray. Filters and live listings appear side by side. Adding a stat group expands a compact price check in place. **Compact view** keeps the current filters. Compact Price Check hides when the game regains focus. Wide Search, Market and Ladder stay open until you close them. Switch back from the game using the Oath Pricecheck icon on the Windows taskbar. Its previews identify Item Search and the active Market or Ladder tab.
+Press **Ctrl+Shift+F** or open **Item search** from Market or the tray. Filters and live listings appear side by side. Adding a stat group expands a compact price check in place. **Compact view** keeps the current filters. Compact Price Check hides when the game regains focus. Wide Search, Market and Ladder stay open until you close them. Switch back from the game using the oath.tools icon on the Windows taskbar. Its previews identify Item Search and the active Market or Ladder tab.
 
 ![Modifier filters and live listings in wide search](wide-search.png)
 

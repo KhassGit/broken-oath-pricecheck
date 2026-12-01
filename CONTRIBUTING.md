@@ -1,6 +1,6 @@
-# Contributing to Oath Pricecheck
+# Contributing to oath.tools
 
-Bug reports, translations, documentation and code contributions are welcome. [Open an issue](https://github.com/KhassGit/broken-oath-pricecheck/issues) for a bug or suggestion. For code changes, fork the repository, create a branch, test the change and [open a pull request](https://github.com/KhassGit/broken-oath-pricecheck/pulls). For a UI change, include a screenshot in English and describe how you tested it.
+Bug reports, translations, documentation and code contributions are welcome. [Open an issue](https://github.com/KhassGit/oath.tools/issues) for a bug or suggestion. For code changes, fork the repository, create a branch, test the change and [open a pull request](https://github.com/KhassGit/oath.tools/pulls). For a UI change, include a screenshot in English and describe how you tested it.
 
 ## Where to make a change
 
@@ -20,7 +20,7 @@ Bug reports, translations, documentation and code contributions are welcome. [Op
 1. Fork the project on GitHub, clone your fork, and create a branch with `git switch -c my-change`.
 2. Make one focused change. For example, a translation correction can be made in the GitHub file editor or locally. Describe how to see the correction in the application.
 3. For code changes, run the checks below from the repository root. The renderer build and Python checks can run without installing Broken Oath.
-4. Commit and push your branch with `git push -u origin my-change`. Open a pull request against `KhassGit/broken-oath-pricecheck:main`. A maintainer reviews the change and handles merging and releases.
+4. Commit and push your branch with `git push -u origin my-change`. Open a pull request against `KhassGit/oath.tools:main`. A maintainer reviews the change and handles merging and releases.
 
 ## Local checks
 

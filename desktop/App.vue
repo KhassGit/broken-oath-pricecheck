@@ -105,7 +105,7 @@ function jump(section) {
 function receive(data) {
   if (data.kind === 'search-layout') {
     wideSearch.value = data.wide;
-    document.title = data.wide ? t('Поиск предметов') + ' · Oath Pricecheck' : 'Oath Pricecheck';
+    document.title = data.wide ? t('Поиск предметов') + ' · oath.tools' : 'oath.tools';
     offersSection.value?.clearTip();
     return;
   }
@@ -140,9 +140,7 @@ onMounted(() => {
         ←
       </button>
       <button class="brand-home" :title="t('Главная')" :aria-label="t('Главная')" @click="openHome">
-        <img src="/tray.png" width="18" height="18" alt="" /><strong
-          >Oath Pricecheck</strong
-        ></button
+        <img src="/tray.png" width="18" height="18" alt="" /><strong>oath.tools</strong></button
       ><span class="realm">SC Trade</span
       ><button class="openmarket" :aria-label="t('Рынок')" :title="t('Рынок')" @click="openMarket">
         <span class="market-bars" aria-hidden="true"><i></i><i></i><i></i></span

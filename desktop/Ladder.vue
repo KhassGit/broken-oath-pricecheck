@@ -30,7 +30,7 @@ async function load() {
   error.value = false;
   try {
     index.value = await json(
-      'https://raw.githubusercontent.com/KhassGit/broken-oath-pricecheck/market-history/ladder.json',
+      'https://raw.githubusercontent.com/KhassGit/oath.tools/market-history/ladder.json',
     );
   } catch {
     error.value = true;

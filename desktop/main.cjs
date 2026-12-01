@@ -152,7 +152,7 @@ else {
       fs.writeFileSync(settingsPath + '.tmp', JSON.stringify(bindings));
       fs.renameSync(settingsPath + '.tmp', settingsPath);
       captureKey();
-      tray.setToolTip('Oath Pricecheck' + (bindings.capture ? ' · ' + bindings.capture : ''));
+      tray.setToolTip('oath.tools' + (bindings.capture ? ' · ' + bindings.capture : ''));
       return { ...bindings };
     });
     let target;
@@ -200,7 +200,7 @@ else {
       openMarket();
     }
     tray = new Tray(path.join(__dirname, 'dist/tray.png'));
-    tray.setToolTip('Oath Pricecheck' + (bindings.capture ? ' · ' + bindings.capture : ''));
+    tray.setToolTip('oath.tools' + (bindings.capture ? ' · ' + bindings.capture : ''));
     const trayLabels = {
       ru: ['Открыть прайсчек', 'Рынок', 'Ладдер', 'Скрыть окно', 'Выход'],
       en: ['Open price check', 'Market', 'Ladder', 'Hide window', 'Quit'],
@@ -319,8 +319,7 @@ else {
         else openSection('home');
       }
       if (action === 'trade-search') startTrade();
-      if (action === 'github')
-        shell.openExternal('https://github.com/KhassGit/broken-oath-pricecheck');
+      if (action === 'github') shell.openExternal('https://github.com/KhassGit/oath.tools');
       if (action === 'home') openSection('home');
       if (action === 'market') openSection('market');
       if (action === 'ladder') openSection('ladder');

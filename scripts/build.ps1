@@ -4,7 +4,7 @@ $root=Split-Path $PSScriptRoot
 $build=Join-Path $root 'build'
 $release=Join-Path $root 'release'
 $stage=Join-Path $build ('stage-'+[guid]::NewGuid().ToString('N'))
-$app=Join-Path $stage 'OathPricecheck'
+$app=Join-Path $stage 'oath.tools'
 New-Item -ItemType Directory -Force $build,$release,$app|Out-Null
 function Check {if($LASTEXITCODE -ne 0){throw "Build command exited with $LASTEXITCODE"}}
 $version='45.4.1'
@@ -16,11 +16,11 @@ Invoke-WebRequest "$url/SHASUMS256.txt" -OutFile $checks
 $line=Get-Content $checks|Where-Object {$_ -match ('\s\*?'+[regex]::Escape($archive)+'$')}|Select-Object -First 1
 if(!$line -or (Get-FileHash $ElectronZip -Algorithm SHA256).Hash -ne $line.Split(' ')[0]){throw 'Electron archive checksum mismatch'}
 Expand-Archive -LiteralPath $ElectronZip -DestinationPath $app
-Rename-Item "$app/electron.exe" 'OathPricecheck.exe'
+Rename-Item "$app/electron.exe" 'oath.tools.exe'
 Push-Location "$root/desktop"
 try{npm ci --ignore-scripts --no-audit --no-fund;Check;npm run build;Check}finally{Pop-Location}
 Push-Location "$root/desktop"
-try { node -e "require('rcedit')(process.argv[1],{icon:'public/oath.ico'}).catch(e=>{console.error(e);process.exit(1)})" "$app/OathPricecheck.exe";Check } finally { Pop-Location }
+try { node -e "require('rcedit')(process.argv[1],{icon:'public/oath.ico','version-string':{ProductName:'oath.tools',FileDescription:'oath.tools',OriginalFilename:'oath.tools.exe',InternalName:'oath.tools'}}).catch(e=>{console.error(e);process.exit(1)})" "$app/oath.tools.exe";Check } finally { Pop-Location }
 Push-Location "$root/desktop"
 try { & ./node_modules/.bin/esbuild.cmd updater-source.cjs --bundle --platform=node --external:electron --outfile=dist/updater.cjs;Check }finally{Pop-Location}
 $ui=Join-Path $app 'resources/app'
@@ -44,9 +44,9 @@ foreach($dist in (Get-ChildItem $site -Directory |Where-Object Name -Match '^(pi
  Get-ChildItem $dist.FullName|Where-Object Name -Match '^(LICENSE|COPYING)'|Copy-Item -Destination $target -Recurse
 }
 Copy-Item "$root/LICENSE","$root/README.md","$root/SOURCES.md" $app
-$zip=Join-Path $release 'OathPricecheck-Windows-x64.zip'
-& tar.exe -a -cf $zip -C $stage OathPricecheck;Check
-(Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()+'  OathPricecheck-Windows-x64.zip'|Set-Content (Join-Path $release 'SHA256SUMS.txt') -Encoding ascii
+$zip=Join-Path $release 'oath.tools-Windows-x64.zip'
+& tar.exe -a -cf $zip -C $stage oath.tools;Check
+(Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()+'  oath.tools-Windows-x64.zip'|Set-Content (Join-Path $release 'SHA256SUMS.txt') -Encoding ascii
 Write-Output $zip
 
 Push-Location "$root/desktop"
@@ -54,7 +54,7 @@ try {
   & ./node_modules/.bin/electron-builder.cmd --win nsis --x64 --prepackaged $app --publish never
   Check
 } finally {Pop-Location}
-(Get-FileHash "$release/OathPricecheck-Setup.exe" -Algorithm SHA256).Hash.ToLower()+'  OathPricecheck-Setup.exe'|Add-Content "$release/SHA256SUMS.txt" -Encoding ascii
+(Get-FileHash "$release/oath.tools-Setup.exe" -Algorithm SHA256).Hash.ToLower()+'  oath.tools-Setup.exe'|Add-Content "$release/SHA256SUMS.txt" -Encoding ascii
 # Remove only the staging directory created by this successful run.
 $stagePath=(Resolve-Path -LiteralPath $stage).Path
 if ((Split-Path -Parent $stagePath) -ne (Resolve-Path -LiteralPath $build).Path -or
