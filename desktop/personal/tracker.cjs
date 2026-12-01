@@ -59,7 +59,7 @@ async function startTracker(area, preview = false, market = () => null, register
       });
     return write;
   }
-  const { income } = await import('./income.mjs');
+  const { income, hudFarms } = await import('./income.mjs');
   registerFarm(
     async () => {
       const current = state.sessions[state.current];
@@ -67,12 +67,17 @@ async function startTracker(area, preview = false, market = () => null, register
       const log = await fs.stat(activeLog);
       const at = Math.trunc(log.mtimeMs);
       if (Date.now() - at > 86400000) return null;
-      const farm = snapshot().sessions.find((s) => s.id === state.current)?.farm;
-      if (!farm?.complete || !farm.duration) return null;
-      const priced = income([farm], market()?.exchange || {});
-      const silverHour = ((farm.coins.gloomsilver?.gain || 0) * 3600000) / farm.duration;
-      const gold = farm.coins.gold?.gain || 0;
-      const riven = farm.coins.rivenstone?.gain || 0;
+      const farms = hudFarms(snapshot().sessions);
+      const duration = farms.reduce((n, f) => n + f.duration, 0);
+      if (!duration || !farms.every((f) => f.complete)) return null;
+      const priced = income(farms, market()?.exchange || {});
+      const coins = {};
+      for (const farm of farms)
+        for (const [id, coin] of Object.entries(farm.coins))
+          coins[id] = (coins[id] || 0) + coin.gain;
+      const silverHour = ((coins.gloomsilver || 0) * 3600000) / duration;
+      const gold = coins.gold || 0,
+        riven = coins.rivenstone || 0;
       return {
         currencies: Object.fromEntries(
           [
@@ -80,18 +85,18 @@ async function startTracker(area, preview = false, market = () => null, register
               'gloomsilver',
               'rivenstone',
               ...(state.settings.coins || []),
-              ...Object.keys(farm.coins),
+              ...Object.keys(coins),
             ]),
           ]
             .filter((id) => /^[a-z][a-z0-9_]{0,39}$/.test(id))
             .slice(0, 64)
-            .map((id) => [id, farm.coins[id]?.gain || 0]),
+            .map((id) => [id, coins[id] || 0]),
         ),
-        duration: farm.duration,
+        duration,
         gold,
-        goldHour: (gold * 3600000) / farm.duration,
+        goldHour: (gold * 3600000) / duration,
         riven,
-        rivenHour: (riven * 3600000) / farm.duration,
+        rivenHour: (riven * 3600000) / duration,
         silverHour,
         rate: priced.perHour,
         partial: priced.missing.length > 0,
@@ -115,6 +120,14 @@ async function startTracker(area, preview = false, market = () => null, register
     () => {
       const current = state.sessions[state.current];
       const farm = current?.hudFarm || current?.farm;
+      const farms = hudFarms(snapshot().sessions);
+      const gold = { at: 0, earned: 0, pickups: 0, intervals: 0, hud: 0 };
+      for (const f of farms) {
+        gold.hud += f.coins.gold?.gain || 0;
+        if (!f.goldComparison) continue;
+        for (const k of ['earned', 'pickups', 'intervals']) gold[k] += f.goldComparison[k];
+        gold.at = Math.max(gold.at, f.goldComparison.at);
+      }
       return {
         at: Date.now(),
         state: !current
@@ -124,7 +137,7 @@ async function startTracker(area, preview = false, market = () => null, register
             : farm?.open != null
               ? 'rift'
               : 'outside',
-        gold: farm?.goldComparison && { ...farm.goldComparison, hud: farm.coins.gold?.gain || 0 },
+        gold: gold.intervals ? gold : undefined,
         events: Object.values(state.sessions)
           .flatMap((s) => s.farm?.currencyEvents || [])
           .filter(([at]) => at >= Date.now() - 7 * 86400000)
@@ -156,6 +169,7 @@ async function startTracker(area, preview = false, market = () => null, register
           minutes: s.minutes,
           farm: s.farm && {
             coins: s.farm.coins,
+            goldComparison: s.farm.goldComparison,
             lastItem: s.farm.lastItem,
             minutes: s.farm.minutes,
             start: s.farm.start,
@@ -306,6 +320,7 @@ async function startTracker(area, preview = false, market = () => null, register
     configure();
     save().catch(console.error);
   });
+  ipcMain.handle('hud-log-preview', () => require('./walletSample.cjs').walletSample(activeLog));
   ipcMain.handle('personal-stats', () => ({
     ...snapshot(),
     displays: screen.getAllDisplays().map((d) => ({ id: d.id, name: d.label || String(d.id) })),
