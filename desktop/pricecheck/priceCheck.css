@@ -601,3 +601,10 @@
   min-width: 8em;
   padding-inline: 8px;
 }
+
+.search-window {
+  user-select: none;
+}
+.search-window :is(input, textarea, [contenteditable='true']) {
+  user-select: text;
+}

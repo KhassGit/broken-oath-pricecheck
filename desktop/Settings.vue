@@ -13,6 +13,10 @@ const windowControl = (action) => window.oath.control(action);
 const windowGit = () => window.oath.control('github');
 const reportBug = () => window.oath.control('issues');
 const usage = ref(false);
+const pinMain = ref(true);
+async function changePin(event) {
+  pinMain.value = await window.oath.mainWindowOnTop(event.target.checked);
+}
 async function changeUsage(event) {
   usage.value = await window.oath.usageSetting(event.target.checked);
 }
@@ -32,6 +36,7 @@ async function toggle() {
   editing.value = '';
   error.value = '';
   if (open.value) {
+    pinMain.value = await window.oath.mainWindowOnTop();
     keys.value = await window.oath.bindings();
     usage.value = await window.oath.usageSetting();
   }
@@ -110,6 +115,11 @@ function record(e, action) {
       <label
         ><input type="checkbox" :checked="usage" @change="changeUsage" />{{
           t('Статистика использования')
+        }}</label
+      >
+      <label
+        ><input type="checkbox" :checked="pinMain" @change="changePin" />{{
+          t('Основное окно поверх всех окон')
         }}</label
       >
       <b>{{ t('Горячие клавиши') }}</b>

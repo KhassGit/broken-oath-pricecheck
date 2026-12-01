@@ -1,5 +1,5 @@
 <script setup>
-import { coinName } from './marketArt';
+import { coinIcon, coinName } from './marketArt';
 import { baseStatSections } from './pricecheck/baseStats.mjs';
 import ScanReport from './pricecheck/ScanReport.vue';
 import WindowGlyph from './WindowGlyph.vue';
@@ -35,6 +35,46 @@ function toggleConversions() {
   localStorage.setItem('price-conversions', showConversions.value ? 'on' : 'off');
 }
 
+let drag;
+let suppressClick = false;
+function beginWindowDrag(e) {
+  suppressClick = false;
+  drag = null;
+  if (
+    e.button !== 0 ||
+    e.pointerType !== 'mouse' ||
+    e.target.closest(
+      'input:not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable=true],[role=slider]',
+    )
+  )
+    return;
+  const rect = e.target.getBoundingClientRect();
+  if (
+    e.target.clientWidth &&
+    e.target.offsetWidth > e.target.clientWidth + 3 &&
+    e.clientX >= rect.left + e.target.clientLeft + e.target.clientWidth
+  )
+    return;
+  drag = { x: e.screenX, y: e.screenY, left: window.screenX, top: window.screenY };
+}
+function moveWindowDrag(e) {
+  if (!drag || !(e.buttons & 1)) {
+    drag = null;
+    return;
+  }
+  const dx = e.screenX - drag.x,
+    dy = e.screenY - drag.y;
+  if (!suppressClick && Math.hypot(dx, dy) < 5) return;
+  if (!suppressClick) e.currentTarget.setPointerCapture(e.pointerId);
+  suppressClick = true;
+  window.oath.moveSearchWindow(drag.left + dx, drag.top + dy);
+}
+function guardDragClick(e) {
+  if (!suppressClick || !e.detail) return;
+  suppressClick = false;
+  e.preventDefault();
+  e.stopPropagation();
+}
 const wideSearch = ref(false);
 const windowLayout = () => window.oath.control(wideSearch.value ? 'compact-search' : 'wide-search');
 // Re-enable once the Sales Board integration is ready for players.
@@ -173,7 +213,16 @@ onMounted(() => {
 });
 </script>
 <template>
-  <main class="shell" :class="{ wide: wideSearch }">
+  <main
+    class="shell search-window"
+    :class="{ wide: wideSearch }"
+    @pointerdown.capture="beginWindowDrag"
+    @pointermove.capture="moveWindowDrag"
+    @pointerup.capture="drag = null"
+    @pointercancel="drag = null"
+    @click.capture="guardDragClick"
+    @dragstart.prevent
+  >
     <header class="aw-titlebar">
       <button
         class="ui-back"
@@ -332,8 +381,16 @@ onMounted(() => {
                       ><SearchChoice
                         v-model="currency"
                         :options="[
-                          { value: '', label: t('Эквивалент Gloomsilver') },
-                          ...coins.map((id) => ({ value: id, label: coinName(id) })),
+                          {
+                            value: '',
+                            label: t('Эквивалент Gloomsilver'),
+                            icon: coinIcon('gloomsilver'),
+                          },
+                          ...coins.map((id) => ({
+                            value: id,
+                            label: coinName(id),
+                            icon: coinIcon(id),
+                          })),
                         ]"
                     /></label>
                     <label
