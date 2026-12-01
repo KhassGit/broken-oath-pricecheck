@@ -204,3 +204,16 @@ test('silver buys Rivenstone at the lowest seller ask, with no reverse-quote fal
   assert.equal(rivenRate('gloomsilver', { rivenstone: { buy: null, sell: 25, rate: 25 } }), null);
   assert.equal(rivenRate('rivenstone', {}), 1);
 });
+
+test('HUD preserves pickups across new logs until an explicit reset', async () => {
+  const { hudFarms } = await import('../personal/income.mjs');
+  const previous = { farm: { start: 10 }, hudFarm: { start: 30 } };
+  const next = { farm: { start: 40 } };
+  const empty = { farm: { coins: {} } };
+  assert.deepEqual(hudFarms([{ farm: { start: 1 } }, previous, empty, next]), [
+    previous.hudFarm,
+    next.farm,
+  ]);
+  next.hudFarm = { start: 50 };
+  assert.deepEqual(hudFarms([next, empty, previous]), [next.hudFarm]);
+});
