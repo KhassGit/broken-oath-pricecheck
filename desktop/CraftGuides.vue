@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch, nextTick } from 'vue';
 import { locale, t } from './locale';
+import WikiHome from './guides/WikiHome.vue';
 import BasePreview from './guides/BasePreview.vue';
 import { categories, groups, findGuides, translate } from './guides/catalog.mjs';
 import {
@@ -219,7 +220,7 @@ watch([article, category, group, query], () => {
         :aria-pressed="mode === 'database' && !category && !article"
         @click="switchMode('database')"
       >
-        <img :src="navArt.database" alt="" />{{ msg('All articles|Все статьи|全部条目|전체 문서')
+        <img :src="navArt.database" alt="" />{{ msg('Wiki home|Главная вики|百科首页|위키 홈')
         }}<small>{{ database.length }}</small>
       </button>
       <div class="sim-tools">
@@ -523,6 +524,19 @@ watch([article, category, group, query], () => {
           </nav>
         </template></template
       >
+      <WikiHome
+        v-else-if="mode === 'database' && !category && !query.trim()"
+        :entries="database"
+        :sections="sections"
+        :art="navArt"
+        @browse="browse"
+        @tag="
+          (tag) => {
+            browse('gems');
+            selectedTag = tag;
+          }
+        "
+      />
       <template v-else
         ><h1>
           {{ msg(groups[group] || categories[category] || all)
@@ -532,7 +546,14 @@ watch([article, category, group, query], () => {
           <small>{{ results.length }}</small>
         </h1>
         <button v-if="selectedTag" class="back" @click="stepBack()">
-          ← {{ msg('Back to entry|К статье|返回条目|항목으로') }}
+          ←
+          {{
+            msg(
+              tagHistory.length
+                ? 'Back to entry|К статье|返回条目|항목으로'
+                : 'Wiki home|Главная вики|百科首页|위키 홈',
+            )
+          }}
         </button>
         <div class="cards">
           <button
