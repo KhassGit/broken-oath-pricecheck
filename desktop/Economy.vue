@@ -163,7 +163,7 @@ const uniqueIndex = computed(
         .map(([uid, [name, base]]) => [name, [base, uid]]),
     ),
 );
-function openWikiUnique([base, uid, rarity = 'Unique'], article) {
+function openWikiUnique([base, uid, rarity = 'Unique', , quoteCurrency], article) {
   guideEntry.value = article;
   category.value = uid ? 'Уники' : 'Все предметы';
   tab.value = 'market';
@@ -175,7 +175,7 @@ function openWikiUnique([base, uid, rarity = 'Unique'], article) {
         row[2]?.toLowerCase() === rarity?.toLowerCase(),
   );
   openLots(
-    matches.find((row) => row[4] === currency.value) ||
+    matches.find((row) => row[4] === (quoteCurrency || currency.value)) ||
       matches[0] || [base, uid, rarity, '', currency.value],
   );
 }
@@ -598,6 +598,7 @@ onMounted(() => {
     <CraftGuides
       ref="guidePanel"
       :unique-index="uniqueIndex"
+      :market-rows="current"
       @builds="linkedBuilds"
       @open-unique="openWikiUnique"
       :initial-guide="guideEntry"

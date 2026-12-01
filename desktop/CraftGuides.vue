@@ -54,7 +54,43 @@ import {
   recordFor,
   cubeRecords,
 } from './guides/craftingDatabase.js';
-import { itemIcon } from './marketArt';
+import { itemIcon, coinName } from './marketArt';
+import cubeItems from './guides/cubeItems.json';
+import LadderTooltip from './LadderTooltip.vue';
+const rewardTip = ref(null);
+const uniqueByName = new Map(
+  cubeItems.uniques.filter((item) => !item.id.endsWith('_primal')).map((item) => [item.name, item]),
+);
+const baseById = new Map(cubeItems.bases.map((base) => [base.id, base]));
+function rewardItem(name) {
+  const item = uniqueByName.get(name);
+  return item ? [item.base, item.id] : props.uniqueIndex?.get(name);
+}
+function showReward(event, name) {
+  const [base, uid] = rewardItem(name);
+  const item = uniqueByName.get(name);
+  const info = baseById.get(base);
+  rewardTip.value.show(event.currentTarget, {
+    title: name,
+    unique: true,
+    imageSrc: itemIcon(base, uid),
+    kind: msg('Unique|Уникальный предмет') + ' · ' + (info?.name || base),
+    imp: [
+      ...(info?.implicit || []).map((text) => ({ text, tags: ['Implicit'] })),
+      ...(item?.lines || []).map((line) => ({
+        text: line.label.replace(
+          /\bX\b/g,
+          String(line.lo === line.hi ? line.lo : line.lo + '–' + line.hi),
+        ),
+        tags: ['Unique'],
+      })),
+    ],
+  });
+}
+function openReward(name) {
+  rewardTip.value.close();
+  emit('open-unique', rewardItem(name), article.value);
+}
 import EntryArt from './guides/EntryArt.vue';
 import GameEntry from './guides/GameEntry.vue';
 import ForgeReference from './guides/ForgeReference.vue';
@@ -78,8 +114,38 @@ const rewardArt = {
   Red: 'mechanics/boss.webp',
   Core: 'mechanics/core.webp',
 };
-const props = defineProps({ initialGuide: Object, uniqueIndex: Map });
+const props = defineProps({ initialGuide: Object, uniqueIndex: Map, marketRows: Array });
 const emit = defineEmits(['open-unique', 'builds']);
+const marketPrices = computed(() => {
+  const prices = new Map();
+  for (const row of props.marketRows || []) {
+    if (!(row[5] > 0 && row[7] > 0)) continue;
+    const key = row[1] ? 'unique:' + row[1] : 'base:' + row[0];
+    const previous = prices.get(key);
+    if (!previous || row[7] > previous[7]) prices.set(key, row);
+  }
+  return prices;
+});
+function priceFor(record) {
+  if (typeof record === 'string') {
+    const item = rewardItem(record);
+    return item && marketPrices.value.get('unique:' + item[1]);
+  }
+  if (!record || !['materials', 'bases', 'currency', 'gems'].includes(record.category)) return;
+  if (record.group === 'dwarfRunes') return marketPrices.value.get('unique:' + record.id);
+  return marketPrices.value.get('base:' + String(record.id).replace(/^socket-/, ''));
+}
+function priceText(row) {
+  return (
+    msg('Median|Медиана') +
+    ' · ' +
+    new Intl.NumberFormat(locale.value, { maximumSignificantDigits: 4 }).format(row[5]) +
+    ' ' +
+    coinName(row[4]) +
+    (row[1] ? '' : ' · ' + t(row[2]))
+  );
+}
+const articlePrice = computed(() => priceFor(article.value));
 const noteIcons = [
   'mechanics/world.webp',
   'mechanics/boss.webp',
@@ -348,6 +414,13 @@ watch([article, category, group, query], () => {
           ><button v-if="mode !== 'database'" class="back" @click="openRecord(article)">
             {{ msg('Database entry|Карточка в базе|资料|데이터베이스 항목') }} ›
           </button>
+          <button
+            v-if="articlePrice"
+            class="back wiki-price"
+            @click="emit('open-unique', articlePrice, article)"
+          >
+            {{ priceText(articlePrice) }} ↗
+          </button>
         </div>
         <div
           v-if="
@@ -463,27 +536,6 @@ watch([article, category, group, query], () => {
                 </div>
               </dl>
             </template>
-            <section v-else-if="article.uniqueRewards" class="unique-rewards">
-              <h2>{{ msg('Unique drops|Уникальные награды|独特掉落|고유 드롭') }}</h2>
-              <div class="reward-links">
-                <button
-                  v-for="[name, source] in article.rows"
-                  :key="name"
-                  :disabled="!uniqueIndex?.has(name)"
-                  @click="emit('open-unique', uniqueIndex.get(name), article)"
-                >
-                  <img
-                    v-if="uniqueIndex?.has(name)"
-                    :src="itemIcon(...uniqueIndex.get(name))"
-                    alt=""
-                  />
-                  <span
-                    ><strong>{{ name }}</strong
-                    ><small>{{ msg(article.headers[1]) }} · {{ msg(source) }}</small></span
-                  ><b aria-hidden="true">›</b>
-                </button>
-              </div>
-            </section>
             <div
               v-else-if="article.rows"
               class="loot-scroll"
@@ -504,7 +556,22 @@ watch([article, category, group, query], () => {
                         alt=""
                         :src="'./' + sigilRewardArt[row[0]]"
                       />
-                      <CraftKeywords :text="msg(v)" :current="article" @read="follow" />
+                      <button
+                        v-if="i === 0 && rewardItem(v)"
+                        type="button"
+                        class="unique-drop"
+                        @mouseenter="showReward($event, v)"
+                        @focus="showReward($event, v)"
+                        @mouseleave="rewardTip.close()"
+                        @blur="rewardTip.close()"
+                        @click="openReward(v)"
+                      >
+                        <img alt="" :src="itemIcon(...rewardItem(v))" /><span>{{ v }}</span
+                        ><small v-if="priceFor(v)" class="wiki-price">{{
+                          priceText(priceFor(v))
+                        }}</small>
+                      </button>
+                      <CraftKeywords v-else :text="msg(v)" :current="article" @read="follow" />
                     </td>
                   </tr>
                 </tbody>
@@ -620,6 +687,7 @@ watch([article, category, group, query], () => {
             <EntryArt :entry="g" /><span
               ><small>{{ msg(categories[g.category]) }} · {{ msg(groups[g.group]) }}</small
               ><strong>{{ msg(g.title) }}</strong
+              ><small v-if="priceFor(g)" class="wiki-price">{{ priceText(priceFor(g)) }}</small
               ><BasePreview v-if="g.category === 'bases'" :entry="g" /><template v-else
                 ><span v-for="line in previewLines(g)" :key="line" class="card-effect">{{
                   line
@@ -647,6 +715,7 @@ watch([article, category, group, query], () => {
         </div></template
       >
     </section>
+    <LadderTooltip ref="rewardTip" />
   </div>
 </template>
 <style scoped>
@@ -934,39 +1003,28 @@ watch([article, category, group, query], () => {
   background: #20313b;
   border-left: 2px solid #78bca7;
 }
-.reward-links {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: 8px;
-}
-.reward-links button {
-  display: flex;
-  text-align: left;
+.unique-drop {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px;
-  border: 1px solid #354952;
-  border-radius: 6px;
-  background: #1b2b36;
+  gap: 0.55rem;
+  text-align: start;
+  background: transparent;
+  color: #efb16e;
 }
-.reward-links button:hover,
-.reward-links button:focus-visible {
-  background: #294039;
+.unique-drop span {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
-.reward-links img {
-  width: 32px;
-  height: 32px;
+.unique-drop img {
+  width: 28px;
+  height: 28px;
   object-fit: contain;
 }
-.reward-links small {
-  display: block;
-  color: #b3c2ca;
-  margin-top: 3px;
+.unique-drop:hover,
+.unique-drop:focus-visible {
+  background: #2a3840;
 }
-.reward-links b {
-  margin-left: auto;
-  color: #99ddc1;
-}
+
 .reading-notes h3 img {
   width: 22px;
   height: 22px;
