@@ -172,6 +172,14 @@ Ctrl+D занят другим приложением.|Ctrl+D is in use by anoth
 Нет наблюдений|No observations|暂无数据|관측값 없음
 Для улучшения приложения отправляются открытия разделов, счётчики проверок, фарм, ник и класс персонажа.|Helps improve oath.tools by sharing feature usage, scan counts, farm rates, character name and class.|分享功能使用情况、识别次数、收益、角色名及职业，帮助改进应用。|기능 사용량, 인식 횟수, 파밍 수익, 캐릭터 이름과 직업을 공유해 앱 개선을 돕습니다.
 Настройки|Settings|设置|설정
+Ошибка распознавания?|Report a scan issue|报告识别问题|인식 오류 신고
+Загрузка снимка…|Loading capture…|正在加载截图…|캡처 불러오는 중…
+Нет снимка. Повтори сканирование в игре.|No capture available. Scan the item again in game.|没有截图。请在游戏中重新扫描。|게임에서 아이템을 다시 스캔하세요.
+Выдели подсказку предмета на снимке.|Drag around the item tooltip.|拖动以选中物品提示。|아이템 설명을 드래그하여 선택하세요.
+Какой предмет или мод должен был определиться?|Which item or modifier should this have matched?|应识别出哪个物品或词缀？|어떤 아이템이나 속성이 인식되어야 하나요?
+Выделенная область скопируется. Вставь её в черновик GitHub перед публикацией.|The selected image will be copied. Paste it into the GitHub draft before posting.|所选区域将被复制。发布前请粘贴到 GitHub 草稿中。|선택한 이미지가 복사됩니다. 게시하기 전에 GitHub 초안에 붙여넣으세요.
+Скопировать снимок и открыть черновик|Copy image and open draft|复制图片并打开草稿|이미지 복사 및 초안 열기
+Не удалось открыть отчёт. Попробуй ещё раз.|Could not open the report. Try again.|无法打开报告。请重试。|신고서를 열 수 없습니다. 다시 시도하세요.
 Сообщить об ошибке|Report a bug|报告问题|버그 신고
 Язык|Language|语言|언어
 Рынок|Market|市场|시장

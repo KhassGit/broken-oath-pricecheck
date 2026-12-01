@@ -1,5 +1,7 @@
 """Local IPC for the Electron overlay. stdout contains JSON messages only."""
 
+import base64
+import io
 import json
 import sys
 import re
@@ -34,6 +36,7 @@ stop = threading.Event()
 market = p.read_cache()
 last_check = 0
 current = None
+last_capture = None
 
 
 def emit(kind, **data):
@@ -431,6 +434,8 @@ def item(
 
 
 def capture():
+    global last_capture
+    last_capture = None
     point = wintypes.POINT()
     p.user.GetCursorPos(ctypes.byref(point))
     if not p.foreground_game():
@@ -455,12 +460,17 @@ def capture():
 
 
 def scan(path, image, cursor):
+    global last_capture
     first_rows = p.recognize(path)
+    if image is not None:
+        last_capture = (image.copy(), first_rows)
     lines = hovered_item_lines(first_rows)
     choices = p.candidates(lines, cursor)
     if not choices and image is not None:
         lines = enlarged_tooltip_lines(image, first_rows, p.recognize)
         choices = p.candidates(lines, cursor)
+    if image is not None:
+        last_capture = (last_capture[0], lines or first_rows)
     if not choices:
         emit(
             "unreadable",
@@ -643,6 +653,21 @@ def main():
             ):
                 pending_capture = None
                 capture()
+            if k == "command" and v.get("type") == "scan-evidence":
+                if last_capture:
+                    img, rows = last_capture
+                    buffer = io.BytesIO()
+                    img.save(buffer, format="PNG")
+                    emit(
+                        "scan-evidence",
+                        image=base64.b64encode(buffer.getvalue()).decode("ascii"),
+                        rows=[
+                            dict(x=p.pos(r["x"]), y=p.pos(r["y"]), text=r["text"])
+                            for r in rows
+                        ],
+                    )
+                else:
+                    emit("scan-evidence")
             if k == "market":
                 refreshing = False
                 market = v

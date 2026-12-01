@@ -320,10 +320,36 @@ else {
       if (latestCatalog) send(latestCatalog);
       if (latestItem) send(latestItem);
     });
+    ipcMain.handle('ocr-report', async (event, report) => {
+      if (
+        event.sender !== win.webContents ||
+        typeof report?.body !== 'string' ||
+        report.body.length > 4200 ||
+        typeof report.image !== 'string' ||
+        !report.image.startsWith('data:image/png;base64,') ||
+        report.image.length > 32000000
+      )
+        throw Error('Invalid report');
+      const { nativeImage, clipboard } = require('electron');
+      const image = nativeImage.createFromDataURL(report.image);
+      if (image.isEmpty()) throw Error('Empty image');
+      clipboard.writeImage(image);
+      const url = new URL('https://github.com/KhassGit/oath.tools/issues/new');
+      url.searchParams.set(
+        'title',
+        'Price check OCR · ' + String(report.title || 'Unrecognized item').slice(0, 90),
+      );
+      url.searchParams.set('body', 'oath.tools ' + app.getVersion() + '\n' + report.body);
+      await shell.openExternal(url.href);
+    });
     ipcMain.on('overlay-control', (_, action) => {
       if (['check', 'download', 'install'].includes(action)) updates(action);
       if (typeof action === 'string' && action.startsWith('lang-')) applyLanguage(action.slice(5));
-      if (action === 'search-rows' && _.sender === win.webContents && worker?.stdin.writable)
+      if (
+        ['scan-evidence', 'search-rows'].includes(action) &&
+        _.sender === win.webContents &&
+        worker?.stdin.writable
+      )
         worker.stdin.write(JSON.stringify({ type: action }) + '\n');
       if (_.sender === win.webContents && ['wide-search', 'compact-search'].includes(action))
         searchWindow(action === 'wide-search');

@@ -1,5 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('oath', {
+  reportScan: (data) => ipcRenderer.invoke('ocr-report', data),
   previewOfferSound: () => ipcRenderer.invoke('preview-offer-sound'),
   onOfferSound: (callback) => ipcRenderer.on('offer-sound', (_, volume) => callback(volume)),
   usageView: (section) => ipcRenderer.send('usage-view', section),

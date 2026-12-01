@@ -1,4 +1,5 @@
 <script setup>
+import ScanReport from './pricecheck/ScanReport.vue';
 import WindowGlyph from './WindowGlyph.vue';
 import SectionNav from './SectionNav.vue';
 import UpdateBanner from './UpdateBanner.vue';
@@ -109,7 +110,28 @@ function jump(section) {
   section?.scrollIntoView({ block: 'start' });
   section?.focus({ preventScroll: true });
 }
+const reportScan = ref(null);
+const evidence = ref(null);
 function receive(data) {
+  if (data.kind === 'scan-evidence') {
+    evidence.value = data;
+    return;
+  }
+  if (data.kind === 'scanning' || (data.kind === 'item' && !data.background)) {
+    reportScan.value = null;
+    evidence.value = null;
+  }
+  if (
+    data.kind === 'unreadable' ||
+    (data.kind === 'item' && data.source === 'ocr' && !data.background)
+  ) {
+    reportScan.value = {
+      title: data.title,
+      base: data.base,
+      rolls: data.rolls,
+      warnings: data.scanWarnings,
+    };
+  }
   if (data.kind === 'search-layout') {
     wideSearch.value = data.wide;
     document.title = data.wide ? t('Поиск предметов') + ' · oath.tools' : 'oath.tools';
@@ -259,6 +281,7 @@ onMounted(() => {
           </ul>
         </div>
         <p v-if="status && !gamePreview" class="status">{{ message(status) }}</p>
+        <ScanReport v-if="reportScan" :key="reportScan" :scan="reportScan" :evidence="evidence" />
         <div class="columns">
           <section v-if="item" class="left" ref="filterSection" tabindex="-1">
             <div v-if="item.uid" class="scope" :aria-label="t('Область поиска')">
