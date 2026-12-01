@@ -19,6 +19,8 @@ An independent Windows companion for **Broken Oath**. Price gear, explore the ma
 
 [Support oath.tools on Patreon](https://www.patreon.com/c/oathtools) · Optional contributions help maintain tooltip recognition and market data through game updates.
 
+Open **Home → GitHub** for source and issues, or **Home → Support development** for the project Patreon.
+
 ## Quick start
 
 1. Run the installer and open Broken Oath. Item recognition requires English game tooltips and the English Windows OCR language pack. If the first read cannot identify the item, Ctrl+D automatically retries the same capture at up to 2× magnification. [Reduced-size rune replay](docs/zoom-retry.png). Compact idol tooltips can be matched to the full market modifier, including the [maximum Skeleton Warriors prefix](docs/idol-skeleton-check.png). For unique equipment, an exact base can confirm a title with a one-character OCR error, or an exact title can confirm a damaged base. [Packaged example](docs/stormglass-check.png). Price check also reads the centered headers on [unique Dwarven Runes](docs/grave-rot-check.png).
