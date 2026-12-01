@@ -13,38 +13,58 @@ An independent Windows companion for **Broken Oath**. Price gear, explore the ma
 
 ![Broken Oath Tools showing a price check, market prices and the farm HUD](docs/showcase/broken-oath-tools.png)
 
-**Price a drop.** Hover an item and press **Ctrl+D**. Compare asking prices for the same base or unique, then narrow the listings by modifier and tier.
-
-**Track a run.** Press **Ctrl+Shift+H** to see your personal currency pickups and hourly rate while you play. In co-op, the HUD tracks your character. Trade proceeds stay separate from map income.
-
-The dashboard footer links directly to the source code and issue tracker on **GitHub**.
-
-Price check shares the dashboard navigation. Compact windows show icons with tooltips. [Wide price-check header](docs/price-check-navigation.png).
-
 ## Quick start
 
-1. Run the installer and open Broken Oath. Item recognition requires English game tooltips and the English Windows OCR language pack. If the first read cannot identify the item, Ctrl+D automatically retries the same capture at up to 2× magnification. [Reduced-size rune replay](docs/zoom-retry.png). Compact idol tooltips can be matched to the full market modifier, including the [maximum Skeleton Warriors prefix](docs/idol-skeleton-check.png). For unique equipment, an exact base can confirm a title with a one-character OCR error, or an exact title can confirm a damaged base. [Packaged example](docs/stormglass-check.png). Price check also reads the centered headers on [unique Dwarven Runes](docs/grave-rot-check.png).
-2. Hover an item and press **Ctrl+D** to see asking prices. Select a modifier to narrow the listings immediately.
-3. Press **Ctrl+Shift+F** to start a fresh search or **Ctrl+Shift+D** to reopen the overlay. **Esc** hides the compact price check. Change the shortcuts and interface language in **Settings**.
+1. Install oath.tools and launch Broken Oath. Use English game tooltips and the English Windows OCR language pack.
+2. Hover an item and press **Ctrl+D**. Select a modifier to narrow the listings.
+3. Press **Ctrl+Shift+H** for the farm HUD. Click the tray icon for the dashboard.
 
-Search modifiers directly from the Modifiers panel. Picking a stat adds a required AND rule with editable bounds. The experimental in-game market action is hidden.
+**Other shortcuts:** **Ctrl+Shift+F** starts a fresh search, **Ctrl+Shift+D** reopens price check, and **Esc** hides it. Customize these in **Settings**.
 
-Price check and ladder valuations use posted currency exchange offers from the current market snapshot.
+### Find a price or a drop source
 
-Home displays the local date, raw Gloomsilver when a session cannot be converted, and the Rivenstone purchase ask or indicative market rate. Compact Grand Idols support wrapped trap-cap modifiers.
+| To check | Open | What to look for |
+| --- | --- | --- |
+| An item under your cursor | **Ctrl+D** | Comparable listings and a price-history curve under the first offer. Wrapped trap-cap modifiers on Grand Idols are supported. |
+| A boss or zone | **Market → Drops & mechanics** | Filter by source across bosses, The Core, Ancient Catacombs, Gnome Realms, Tundra Desert, Oathborn and world drops. |
+| The cost of a build | **Ladder** | Gear valuations use posted exchange offers from the market snapshot. |
 
-Click the tray icon or the price-check title to open Home. Selected controls use a mint underline, keyboard focus uses an outline, and craft actions share a filled button. View session farm income and the current Rivenstone purchase quote, then jump to search, crafting, boss drops, ladder or HUD settings. [Dashboard](docs/dashboard.png).
+Click the tray icon or the price-check title to open **Home**. It shows the local date, session farm and Rivenstone purchase quote. If conversion is unavailable, you can still see the raw Gloomsilver total. [Dashboard](docs/dashboard.png) · [Price history](docs/compact-history.png)
 
-Market → Personal stats tracks pouch changes, cumulative Rivenstone income and income per hour using current market quotes. Switch between map pickups and all wallet movements. Use **Ctrl+Shift+H** in game or open the **HUD** tab to toggle a translucent click-through HUD with per-currency visibility, monitor, corner, opacity and scale controls. Hold the middle mouse button on the HUD and drag to save its position. A highlighted Rivenstone row below the charts shows the cheapest posted Gloomsilver ask per Rivenstone. Without a seller, silver stays unpriced in the Rivenstone estimate. The primary chart shows total priced income in Rivenstone. The same card identifies silver per hour as included in the estimate or outside it. A partial estimate covers only currencies with a quote. When the total cannot be priced, it shows raw silver pickups and their graph. Gold retains its own pickup chart. Reset the HUD counters to begin a new farm interval while keeping session history. Look for the kite shield beside Off hand and the illustrated icons for each drop source. Browse the third sidebar group, **Market → Drops & mechanics**, for boss drops, The Core, Ancient Catacombs, Gnome Realms, Tundra Desert, Oathborn and world drops. Filter by boss or zone. Showing the HUD raises it above the game while keeping keyboard focus in Broken Oath. New profiles place the HUD on the left below the party list. Existing profiles can select **Left, below party** in HUD settings. HUD settings include desktop notifications for new Rivenstone packs affordable with the saved Gloomsilver balance. Market snapshots are checked about every five minutes. Exact unique drops with a comparable floor of at least five Rivenstone and two sellers receive a highlighted market estimate. The HUD shows the latest named item pickup, including revealed uniques, pet-collected runes and red shards. Gloomsilver and Rivenstone pickups can also be confirmed by increases in the active saved wallet between map snapshots. In co-op the tracker reconciles personal currency drops from the host with local pouch increases during the Rift and deducts pickups already counted. The map rate uses confirmed currency pickups divided by time spent in Rifts. The HUD tab shows the available shortcut, which you can change in Settings. History and HUD settings stay in your application profile across updates. [Personal stats](docs/personal-stats.png). Ctrl+D shows a history sparkline beneath the first offer. [Price history](docs/compact-history.png).
+### Track a farming session
+
+- **Show the HUD.** Press **Ctrl+Shift+H** in game. The overlay passes clicks through. Hold the middle mouse button to move it. Change the shortcut in **Settings**.
+- **Read your rate.** Map income uses confirmed currency pickups divided by time spent in Rifts. In co-op, the tracker reconciles your drops with your pouch and removes duplicates. **Market → Personal stats** also lets you inspect all wallet movements. [Personal stats](docs/personal-stats.png)
+- **Read the estimate.** The Rivenstone equivalent covers currencies with a market quote. Silver uses the posted cost of buying Rivenstone. Raw currency charts show what you actually picked up.
+- **Start a new interval.** Use **Reset HUD stats** beside the session charts. Session history is retained.
+
+### Customize the HUD
+
+| Setting | What it changes |
+| --- | --- |
+| HUD currencies | Drag currencies between **Available** and **Shown on HUD**. Drag up or down to reorder their charts. Restore defaults to return to Gold, Rivenstone and Gloomsilver. |
+| Display and placement | Adjust scale, opacity, monitor and position. The default position is on the left below the party list. |
+| Rivenstone alerts | Get notified when a new offer fits your saved Gloomsilver balance. Adjust the alert volume and preview its sound here. Market snapshots are checked about every five minutes. |
+
+The HUD highlights the latest named pickup. An exact unique with a comparable floor of at least five Rivenstone and two sellers gets a market estimate. Your HUD settings and session history persist across updates.
 
 ## Player guides
 
 | Guide | What you can do |
 | --- | --- |
-| [Price check and item search](docs/item-search.md) | Recognize wrapped names and bases from the hovered tooltip, identify Primal variants in price checks and individual listings, compare wrapped red Riven T0 rolls on hybrid bases, attack-damage ranges and rune rolls, read visible tier badges, filter by tier or open affixes, and save a search. |
-| [Crafting library](docs/idol-crafting.md) | Simulate a Restring → Family Infusing → Awakening idol craft with tier odds, configure a donor for a selected unique and estimate crafting outcomes, open crafting recipes from Market currency tooltips, carry a custom item between Forge and Cube recipes, track materials and remaining Forge Potential, or search by recipe name and material. |
-| [Market and currencies](docs/market.md) | Find uniques by modifier, check drop sources, inspect listings and compare currency prices and trends. |
-| [Ladder and build valuations](docs/ladder.md) | Find builds by skill or gear, sort by Sim DPS and compare equipment with priced listings. |
+| [Price check and item search](docs/item-search.md) | Compare Primal variants, filter by roll and tier, and review unreadable modifiers. |
+| [Crafting library](docs/idol-crafting.md) | Choose a base, follow a Forge or Cube recipe, and track odds, materials and Forge Potential. |
+| [Market and currencies](docs/market.md) | Look up boss drops, exchange offers and 24-hour price history. |
+| [Ladder and build valuations](docs/ladder.md) | Filter builds by skill and sort the roster by estimated gear value. |
+
+<details>
+<summary>How tooltip recognition works</summary>
+
+Price check hides its window before capture and retries an unreadable tooltip at up to 2× magnification. Visible tier badges take priority over roll estimates. Check flagged rows before searching.
+
+[Zoomed rune](docs/zoom-retry.png) · [Wrapped idol modifier](docs/idol-skeleton-check.png) · [Unique identification](docs/stormglass-check.png)
+
+</details>
 
 ## Data and compatibility
 
@@ -61,18 +81,6 @@ Players and developers are welcome to contribute fixes, translations, recipes an
 [Contributing and building from source](CONTRIBUTING.md) · [Sources and licenses](SOURCES.md) · [MIT license](LICENSE)
 
 All original application code, UI adaptations, documentation and packaging were generated by OpenAI Codex at KhassGit’s direction. The project uses components from Awakened PoE Trade. Game artwork belongs to its respective owners.
-
-The [idol crafting guide](docs/idol-crafting.md) includes whole-chain odds for Restring, Family Infusing and Awakening.
-Market tooltips show unique drop weights and known Guardian or chase sources.
-Currencies also show the lowest direct gold price per unit when a gold listing is available.
-
-Downloaded updates appear above the item or Market view. Select **Restart now** to install immediately, or exit the app to install later.
-Price check highlights T0 in red, T1 in gold and lower tiers in steel. Wrapped magic idol names and coloured numeric rolls are recognized.
-
-Price check flags unresolved tier rows. The Ladder table now shows approximate equipment values in Rivenstones with pricing coverage.
-Click Gear value in Ladder to rank the full filtered roster by Rivenstone estimate. Ctrl+D selects the scanned item's equipment type.
-Ctrl+D also recognizes a unique when the left edge covers the initial letter of its name and rarity, provided its base confirms the match.
-Ctrl+D hides the price-check overlay before capturing the next tooltip.
 
 ## License and credits
 
