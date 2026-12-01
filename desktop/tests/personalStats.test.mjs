@@ -239,3 +239,22 @@ test('solo Rift rewards before telemetry count once and town wallet updates are 
   run('UXQ r60: Dragonling grabs gloomsilver:1 gold - pickup_gold');
   assert.equal(farm.coins.gloomsilver.gain, 3);
 });
+
+test('HUD diagnostics retain reasons for silver and Rivenstone without inflating confirmed gains', () => {
+  const farm = mapFarm.newMap();
+  const run = (text) => mapFarm.recordMap(farm, text, () => 12345);
+  run('Pouch79: gloomsilver 10 -> 12 (+2)');
+  run('TelLevel72: zone_enter L_Zone_Rift');
+  run('Pouch79: rivenstone 0 -> 1 (+1)');
+  run('COOP: my drop 8 gloomsilver:1 from the host');
+  run('UXQ r60: Dragonling grabs gloomsilver:1 gold - pickup_gold');
+  run('Pouch79: gloomsilver 12 -> 13 (+1)');
+  assert.deepEqual(
+    farm.currencyEvents.map((row) => row[3]),
+    ['outside', 'unmatched', 'offer', 'pickup', 'already'],
+  );
+  assert.equal(farm.coins.gloomsilver.gain, 1);
+  assert.equal(farm.coins.rivenstone, undefined);
+  for (let i = 0; i < 30; i++) run('Pouch79: rivenstone 0 -> 1 (+1)');
+  assert.equal(farm.currencyEvents.length, 24);
+});

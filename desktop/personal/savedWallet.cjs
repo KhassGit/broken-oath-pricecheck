@@ -65,6 +65,7 @@ async function checkSavedWallet(dir, session, credit) {
       const pending = farm.coop?.[id];
       if (add > 0 && pending && add <= pending.offered - pending.picked) {
         credit(farm, session.end, id, add);
+        require('./mapFarm.cjs').trace(farm, session.end, id, add, 'save');
         pending.picked += add;
         const hud = session.hudFarm,
           interval = hud?.coop?.[id];

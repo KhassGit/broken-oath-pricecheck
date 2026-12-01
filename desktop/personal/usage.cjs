@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
-function startUsage(app, ipcMain, testMode, readFarm, readHero) {
+function startUsage(app, ipcMain, testMode, readFarm, readHero, readHud) {
   const file = path.join(app.getPath('userData'), 'usage.json');
   let state = { enabled: true };
   try {
@@ -61,7 +61,12 @@ function startUsage(app, ipcMain, testMode, readFarm, readHero) {
         save();
       }
       const farm = await Promise.resolve(readFarm()).catch(() => null);
-      const hero = state.shareHero === false ? null : await readHero();
+      const hero =
+        state.shareHero === false
+          ? null
+          : await Promise.resolve()
+              .then(readHero)
+              .catch(() => undefined);
       const response = await fetch(url, {
         method: 'POST',
         redirect: 'error',
@@ -73,6 +78,7 @@ function startUsage(app, ipcMain, testMode, readFarm, readHero) {
           views: state.views || {},
           hero,
           farm,
+          hud: readHud?.(),
         }),
         signal: controller.signal,
       });
