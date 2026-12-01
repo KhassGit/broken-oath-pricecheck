@@ -41,6 +41,8 @@ const labels = {
   Effectiveness: 'Weapon damage multiplier|Множитель урона оружия',
   CastTime: 'Cast time (s)|Время применения (с)',
   Cooldown: 'Cooldown (s)|Перезарядка (с)',
+  Delivery: 'Skill mechanic|Механика умения|技能机制|스킬 방식',
+  Attribute: 'Attribute|Атрибут|属性|능력치',
   DamageType: 'Damage type|Тип урона',
   EnergyShield: 'Energy shield|Энергетический щит',
 };

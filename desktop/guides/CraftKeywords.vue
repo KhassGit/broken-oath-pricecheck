@@ -2,7 +2,7 @@
 import { database } from './craftingDatabase.js';
 const map = new Map();
 for (const g of database) {
-  for (const raw of [...(g.aliases || []), ...g.title.split('|'), g.recipe]) {
+  for (const raw of [...(g.aliases || []), ...g.title.split('|'), g.reference ? null : g.recipe]) {
     const word = raw?.trim().toLowerCase();
     if (
       !word ||
@@ -11,8 +11,10 @@ for (const g of database) {
     )
       continue;
     if (!map.has(word)) map.set(word, g);
+    else if (map.get(word) !== g && map.get(word)?.category !== 'codex') map.set(word, null);
   }
 }
+for (const [word, target] of map) if (!target) map.delete(word);
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const pattern = new RegExp(
   '(?<![\\p{L}\\p{N}_])(' +
@@ -30,7 +32,13 @@ const props = defineProps({ text: String, current: Object });
 defineEmits(['read']);
 const segments = computed(() =>
   (props.text || '').split(pattern).map((text, i) => {
-    const to = i % 2 ? map.get(text.toLowerCase()) : null;
+    const word = text.toLowerCase();
+    const to =
+      i % 2
+        ? props.current?.category === 'gems' && ['vow', 'vows'].includes(word)
+          ? map.get('vow skills')
+          : map.get(word)
+        : null;
     return { text, to: to === props.current ? null : to };
   }),
 );
