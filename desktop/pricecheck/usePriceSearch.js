@@ -17,6 +17,7 @@ export function usePriceSearch() {
   const mods = ref([]);
   const statGroups = ref([]);
   const sockets = ref('');
+  const ranges = ref({});
   const rememberedSockets = ref('');
   function selectSockets(count) {
     rememberedSockets.value = count;
@@ -64,7 +65,7 @@ export function usePriceSearch() {
       statGroups: statGroups.value,
     });
     gameMods.value = terms.join(', ');
-    localConditions.value = partial;
+    localConditions.value = partial || Object.values(ranges.value).some((r) => r.min || r.max);
     gamePreview.value = true;
     status.value = '';
     if (
@@ -132,6 +133,7 @@ export function usePriceSearch() {
         ...(enabledImplicits.value.length ? { implicits: [...enabledImplicits.value] } : {}),
         mods: selected.value.map(({ label, ids, axes }) => ({ label, ids, axes })),
         groups: statGroups.value,
+        ranges: ranges.value,
       },
   );
   const {
@@ -167,6 +169,7 @@ export function usePriceSearch() {
     exactUnique.value = query.exact;
     searchRarity.value = query.rarity;
     currency.value = query.currency;
+    ranges.value = JSON.parse(JSON.stringify(query.ranges || {}));
     selectSockets(query.sockets ?? '');
     levelMin.value = query.min;
     levelMax.value = query.max;
@@ -204,6 +207,7 @@ export function usePriceSearch() {
       : '';
     defenceFilter.value = '';
     searchBase.value = data.base;
+    ranges.value = {};
     selectSockets('');
     levelMin.value = '';
     levelMax.value = '';
@@ -277,6 +281,7 @@ export function usePriceSearch() {
         maxLevel: levelMax.value,
         modifiers: selected.value,
         groups: statGroups.value,
+        ranges: ranges.value,
         baseFilters: catalog.value.baseFilters,
         implicitBases: matchingImplicitBases.value,
         implicits: catalog.value.implicits,
@@ -293,6 +298,7 @@ export function usePriceSearch() {
     slotFilter.value = '';
     defenceFilter.value = '';
     searchBase.value = item.value?.base;
+    ranges.value = {};
     selectSockets('');
     levelMin.value = '';
     levelMax.value = '';
@@ -317,6 +323,7 @@ export function usePriceSearch() {
   });
   return {
     sockets,
+    ranges,
     selectSockets,
     toggleSockets,
     searchBase,

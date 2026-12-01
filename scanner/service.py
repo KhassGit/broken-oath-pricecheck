@@ -370,6 +370,12 @@ def tier_ranges(base, ids, values, ilvl, mark):
     if len(possible) == 1:
         number, limits = possible.pop()
         return [mark or "≈" + number, limits]
+    if possible:
+        ranks = sorted({rank for rank, _ in possible}, key=lambda rank: int(rank[1:]))
+        return [
+            mark or "≈" + "/".join(ranks),
+            " / ".join(sorted({limits for _, limits in possible})),
+        ]
     return [mark, ""] if mark else None
 
 

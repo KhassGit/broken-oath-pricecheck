@@ -76,6 +76,8 @@ export function buildBoardQuery({
         if (r.disabled) continue;
         if (
           !r.ids?.some((id) => id.startsWith('rune:')) &&
+          r.extraAffixes == null &&
+          !r.sumWeights &&
           !r.origin &&
           !r.implicit &&
           r.side !== 'Riven' &&

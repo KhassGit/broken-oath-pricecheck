@@ -468,7 +468,8 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 2px;
 }
-.search-workspace .base-scope > label {
+.search-workspace .base-scope > label,
+.search-workspace .base-scope > .socket-filter {
   display: grid;
   grid-template-columns: minmax(74px, 0.75fr) minmax(0, 1.25fr);
   align-items: center;
@@ -496,4 +497,31 @@
   height: 1px;
   flex: 1;
   background: #354653;
+}
+
+.search-workspace .base-scope .socket-toggle,
+.range-pair,
+.scan-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.socket-toggle input {
+  margin: 0;
+}
+.range-pair input {
+  width: 0;
+  min-width: 0;
+  flex: 1;
+}
+.search-workspace .base-controls + .base-controls {
+  margin-top: 3px;
+}
+.search-workspace .scan-state {
+  padding: 12px;
+  border-left: 2px solid #85c9b8;
+  background: #1c2933;
+}
+.scan-state > span {
+  font-size: 1.3em;
 }

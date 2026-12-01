@@ -9,6 +9,7 @@ const props = defineProps({
   large: Boolean,
 });
 const selected = ref(null);
+const cursorX = ref(0);
 const width = computed(() => (props.large ? 720 : 100));
 const height = computed(() => (props.large ? 128 : 26));
 const prices = computed(() => props.points.map(([, price]) => price));
@@ -113,6 +114,7 @@ function price(value) {
 function move(event) {
   const box = event.currentTarget.getBoundingClientRect();
   const x = (width.value * (event.clientX - box.left)) / box.width;
+  cursorX.value = Math.max(0, Math.min(width.value, x));
   selected.value = chart.value.reduce(
     (best, p, i, a) => (Math.abs(p.x - x) < Math.abs(a[best].x - x) ? i : best),
     0,
@@ -172,8 +174,8 @@ function move(event) {
       </template>
       <line
         v-if="active"
-        :x1="active.x"
-        :x2="active.x"
+        :x1="cursorX"
+        :x2="cursorX"
         y1="0"
         :y2="height"
         stroke="#adc2d1"

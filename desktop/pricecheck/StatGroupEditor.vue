@@ -79,6 +79,38 @@ const finderOptions = computed(() =>
         },
       ],
       slotRules,
+      ...[true, false].map((extra) => ({
+        key: extra ? 'unique-extra' : 'unique-native',
+        label: extra
+          ? 'Unique with extra affixes (possible Vow)'
+          : 'Unique with native affixes only',
+        aliases: extra ? ['vow', 'обет'] : ['nonvow', 'non-vow', 'без обета'],
+        side: 'Pseudo',
+        ids: [],
+        extraAffixes: extra,
+      })),
+      ['Fire', 'Cold', 'Lightning', 'Poison', 'Elemental'].map((element) => ({
+        key: 'pseudo-resist-' + element,
+        label: element + ' resistance from explicit affixes',
+        side: 'Pseudo',
+        aliases: ['total resistance', 'сопротивление', element],
+        ids: [],
+        sumWeights: Object.fromEntries(
+          Object.entries(props.catalog.affixStats || {})
+            .filter(
+              ([, [stat, mode, tags]]) =>
+                stat === 'Resist' &&
+                mode === 'Flat' &&
+                (element === 'Elemental'
+                  ? tags.some((t) => ['Fire', 'Cold', 'Lightning', 'Elemental'].includes(t))
+                  : tags.includes(element) || (element !== 'Poison' && tags.includes('Elemental'))),
+            )
+            .map(([id, [, , tags]]) => [
+              id,
+              element === 'Elemental' && tags.includes('Elemental') ? 3 : 1,
+            ]),
+        ),
+      })),
       [
         ...new Set(
           Object.entries(props.catalog.implicits || {})

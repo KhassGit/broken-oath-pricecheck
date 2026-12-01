@@ -148,7 +148,31 @@ def load():
             for key in ("Armour", "Evasion", "EnergyShield")
             if b.get(key, 0) > 0 or key in b.get("Tags", [])
         ]
-        BASE_FILTERS[b["Id"].lower()] = [b.get("Slot", ""), defences]
+        stats_map = {
+            key: b[key]
+            for key in (
+                "DamageMin",
+                "DamageMax",
+                "AttacksPerSecond",
+                "Crit",
+                "Armour",
+                "EnergyShield",
+                "Evasion",
+                "Block",
+                "Level",
+                "ReqStr",
+                "ReqDex",
+                "ReqInt",
+            )
+            if key in b
+        }
+        if all(
+            key in stats_map for key in ("DamageMin", "DamageMax", "AttacksPerSecond")
+        ):
+            stats_map["DPS"] = (
+                (b["DamageMin"] + b["DamageMax"]) * b["AttacksPerSecond"] / 2
+            )
+        BASE_FILTERS[b["Id"].lower()] = [b.get("Slot", ""), defences, stats_map]
         stats = "/".join(
             stat.upper() for stat in ("Int", "Str", "Dex") if b.get("Req" + stat, 0) > 0
         )

@@ -298,6 +298,14 @@ API ограничил выдачу. На рынке могут быть дру�
   messages[ru] = { ru, en, zh, ko };
 }
 Object.assign(messages, {
+  'Weapon base': { ru: 'База оружия' },
+  'Armour base': { ru: 'База брони' },
+  'Base requirements': { ru: 'Требования базы' },
+  'Minimum damage': { ru: 'Минимальный урон' },
+  'Maximum damage': { ru: 'Максимальный урон' },
+  'Base DPS': { ru: 'Базовый DPS' },
+  'Critical chance (%)': { ru: 'Шанс крита (%)' },
+  'Required level': { ru: 'Требуемый уровень' },
   Rune: { ru: 'Руна', en: 'Rune', zh: '符文', ko: '룬' },
   Prefix: { ru: 'Префикс', en: 'Prefix', zh: '前缀', ko: '접두사' },
   Suffix: { ru: 'Суффикс', en: 'Suffix', zh: '后缀', ko: '접미사' },
