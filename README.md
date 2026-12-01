@@ -14,7 +14,7 @@ Check what sellers are asking for a drop without leaving **Broken Oath**. Track 
 
 **Other shortcuts:** **Ctrl+Shift+F** starts a fresh search, **Ctrl+Shift+D** reopens price check, and **Esc** hides it. In **Settings → Shortcuts**, you can also bind Home, Wiki and HUD settings. Use a function key on its own or a key combination.
 
-The Ladder can sort indexed builds by estimated EHP. Open a character for the simulator’s offensive and defensive breakdown. Farm estimates can also use direct Rivenstone or gold pack offers when silver quotes are missing.
+Use **EHP ≥** above the Ladder table to set a minimum estimated effective health pool. Click the EHP column to sort matching builds. Open a character for the simulator’s offensive and defensive breakdown. Farm estimates can also use direct Rivenstone or gold pack offers when silver quotes are missing.
 
 ### Find a price or a drop source
 
@@ -46,6 +46,8 @@ The HUD highlights the latest named pickup. An exact unique with a comparable fl
 The settings gear shows the installed version, update status and a button to check GitHub from every main view.
 
 ## Wiki and crafting
+
+Browse individual runes, jewels and Dwarven runes under **Runes & jewels**. Underlined drop sources open their Wiki pages. Flask modifiers use the same affix badges as price check.
 
 [Wiki home](docs/wiki-home.png) links directly to map encounters, item references and crafting simulators. Drops & farming takes you to boss drops, the world drop pool, Rupture Sigils, gold and experience farming, and drop rates. Codex entries use topic-specific game art. The Catacombs entry links to the Dust vein, destinations and repeat rewards.
 

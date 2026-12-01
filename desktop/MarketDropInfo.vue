@@ -1,4 +1,6 @@
 <script setup>
+import { dropSourcePages } from './guides/craftingDatabase';
+defineEmits(['read']);
 import { t } from './locale';
 defineProps({ dropInfo: Object });
 </script>
@@ -10,7 +12,13 @@ defineProps({ dropInfo: Object });
         >{{ t('Вес выпадения') }} {{ dropInfo.weight }}</template
       ></small
     ><small v-for="source in dropInfo.sources" :key="source"
-      >{{ t('Источник') }} · {{ source }}</small
+      >{{ t('Источник') }} ·
+      <button
+        class="source-link"
+        @click.stop="$emit('read', dropSourcePages.get(source.split(' · ')[0]))"
+      >
+        {{ source.split(' · ')[0] }} ↗</button
+      >{{ source.slice(source.split(' · ')[0].length) }}</small
     >
     <small v-if="dropInfo.pool === 'World'">{{ t('Общий пул выпадения') }}</small>
     <small v-if="dropInfo.favoured">
@@ -23,6 +31,16 @@ defineProps({ dropInfo: Object });
   </div>
 </template>
 <style scoped>
+.source-link {
+  color: #a6ddcc;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  border: 0;
+}
 .drop-info {
   display: grid;
   gap: 3px;

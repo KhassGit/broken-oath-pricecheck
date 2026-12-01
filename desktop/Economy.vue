@@ -765,11 +765,10 @@ onMounted(() => {
             @click="openCurrencyRecipe(baseArticles.get(detail[0]))"
           >
             {{ baseArticles.get(detail[0]).title }} · Wiki ↗</button
-          ><MarketDropInfo :drop-info="uniqueDrops[detail[1]]" /><LeagueUsage
-            v-if="detail[1]"
-            :unique="detail[1]"
-            @builds="linkedBuilds"
-          />
+          ><MarketDropInfo
+            @read="openCurrencyRecipe"
+            :drop-info="uniqueDrops[detail[1]]"
+          /><LeagueUsage v-if="detail[1]" :unique="detail[1]" @builds="linkedBuilds" />
           <button class="wearers" v-if="detail[1]" @click="goLadder(detail[1])">
             {{ t('Кто носит') }} →
           </button>
@@ -1057,7 +1056,7 @@ onMounted(() => {
         @click="openCurrencyRecipe(baseArticles.get(hover.row[0]))"
       >
         {{ baseArticles.get(hover.row[0]).title }} · Wiki ↗</button
-      ><MarketDropInfo :drop-info="dropInfo" />
+      ><MarketDropInfo @read="openCurrencyRecipe" :drop-info="dropInfo" />
       <div v-if="catalog.implicits?.[hover.row[0]]?.length" class="tipbase">
         <p v-for="line in catalog.implicits[hover.row[0]]">
           <template v-for="[part, hit] in fragments(line)"

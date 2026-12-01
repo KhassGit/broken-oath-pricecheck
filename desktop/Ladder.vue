@@ -138,6 +138,8 @@ async function load() {
         covered: heroes.filter((h) => Array.isArray(h.gear_keys)).length,
       };
     }
+    if (hero.value)
+      hero.value = index.value.heroes.find((h) => h.hero === hero.value.hero) || hero.value;
   } catch {
     error.value = true;
   }
@@ -225,12 +227,14 @@ const pickRules = ref(
     .map((kind) => ({ kind, id: props.link[kind], exclude: false })),
 );
 function reset() {
+  minEhp.value = '';
   pickRules.value = [];
   query.value = '';
   cls.value = '';
   sortBy('rank', false);
   if (props.worn) emit('clear');
 }
+const minEhp = ref('');
 const ascending = ref(true);
 const columns = computed(() => [
   ['rank', '#'],
@@ -278,6 +282,7 @@ const shortDps = (n) =>
 const baseHeroes = computed(() =>
   heroes.value.filter(
     (h) =>
+      (minEhp.value === '' || (h.ehp != null && h.ehp >= minEhp.value)) &&
       (!cls.value || h.class === cls.value) &&
       (!props.worn || h.worn?.includes(props.worn)) &&
       [h.hero, h.class, h.ascendancy, label(h.main_skill), h.rank]
@@ -365,7 +370,7 @@ const gearValues = useLadderValues(
   () => props.catalog.exchange,
   loadBuild,
 );
-watch([cls, query, order], () => (page.value = 0));
+watch([cls, query, order, minEhp], () => (page.value = 0));
 function icon(kind, id) {
   const sheet = art[kind],
     i = kind === 'class' ? sheet.order.indexOf(id) : sheet.idx[id];
@@ -556,7 +561,18 @@ defineExpose({ stepBack });
               v-model="query"
               :placeholder="t('Класс, навык или ID героя')"
               :aria-label="t('Класс, навык или ID героя')"
-            /><button v-if="cls || query || pickRules.length || worn" @click="reset">
+            />
+            <label class="ehp-filter"
+              >EHP ≥
+              <input
+                type="number"
+                min="0"
+                step="any"
+                v-model.number="minEhp"
+                placeholder="0"
+                :aria-label="locale === 'ru' ? 'Минимальный EHP' : 'Minimum EHP'"
+            /></label>
+            <button v-if="cls || query || minEhp !== '' || pickRules.length || worn" @click="reset">
               {{ t('Сбросить фильтры') }}
             </button>
           </header>
@@ -995,6 +1011,15 @@ defineExpose({ stepBack });
   </article>
 </template>
 <style scoped>
+.ehp-filter {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  white-space: nowrap;
+}
+.ehp-filter input {
+  width: 8ch;
+}
 .sim-group {
   border-top: 1px solid #344957;
   padding: 8px 0;
@@ -1292,6 +1317,15 @@ summary {
 </style>
 
 <style scoped>
+.ehp-filter {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  white-space: nowrap;
+}
+.ehp-filter input {
+  width: 8ch;
+}
 .sim-group {
   border-top: 1px solid #344957;
   padding: 8px 0;
@@ -1423,6 +1457,15 @@ summary {
 </style>
 
 <style scoped>
+.ehp-filter {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  white-space: nowrap;
+}
+.ehp-filter input {
+  width: 8ch;
+}
 .sim-group {
   border-top: 1px solid #344957;
   padding: 8px 0;
@@ -1559,6 +1602,15 @@ summary {
 </style>
 
 <style scoped>
+.ehp-filter {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  white-space: nowrap;
+}
+.ehp-filter input {
+  width: 8ch;
+}
 .sim-group {
   border-top: 1px solid #344957;
   padding: 8px 0;
@@ -1699,6 +1751,15 @@ summary {
 </style>
 
 <style scoped>
+.ehp-filter {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  white-space: nowrap;
+}
+.ehp-filter input {
+  width: 8ch;
+}
 .sim-group {
   border-top: 1px solid #344957;
   padding: 8px 0;
