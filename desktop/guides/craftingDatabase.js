@@ -38,7 +38,6 @@ export const database = [
     group: 'glossary',
     recipe: e.title.split('|')[0],
     keys: (e.aliases || []).join(' '),
-    imageSrc: './currency/oathshard.png',
   })),
   ...currencyGuides,
   ...forgeGuides,

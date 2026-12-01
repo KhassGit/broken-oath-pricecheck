@@ -463,13 +463,24 @@ watch([article, category, group, query], () => {
           </article>
           <article v-else-if="article.category === 'codex'" class="record loot-record">
             <header class="record-title">
-              <img :src="article.imageSrc" alt="" />
+              <EntryArt :entry="article" />
               <h1>{{ msg(article.title) }}</h1>
             </header>
             <section v-for="[heading, body] in article.notes" :key="heading">
               <h3>{{ msg(heading) }}</h3>
               <p><CraftKeywords :text="msg(body)" :current="article" @read="follow" /></p>
             </section>
+
+            <div v-if="activityLinks.length" class="codex-links">
+              <button v-for="entry in activityLinks" :key="entry.id" @click="follow(entry)">
+                <img
+                  v-if="entry.photos?.length"
+                  :src="entry.photos[0].src"
+                  :alt="msg(entry.photos[0].caption)"
+                  class="codex-photo"
+                /><EntryArt v-else :entry="entry" /> <span>{{ msg(entry.title) }}</span><b>›</b>
+              </button>
+            </div>
           </article>
           <ForgeReference v-else-if="article.imageSrc" :guide="article" @read="follow" />
           <article v-else class="record">
@@ -526,16 +537,10 @@ watch([article, category, group, query], () => {
       >
       <WikiHome
         v-else-if="mode === 'database' && !category && !query.trim()"
-        :entries="database"
-        :sections="sections"
         :art="navArt"
         @browse="browse"
-        @tag="
-          (tag) => {
-            browse('gems');
-            selectedTag = tag;
-          }
-        "
+        @article="read"
+        @simulate="switchMode"
       />
       <template v-else
         ><h1>
@@ -983,5 +988,36 @@ watch([article, category, group, query], () => {
 .subnav .subgroup-icon {
   width: 18px;
   height: 18px;
+}
+</style>
+
+<style scoped>
+.codex-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+.codex-links button {
+  background: #20333e;
+  border: 1px solid #354c58;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 8px;
+  padding: 8px;
+}
+.codex-links b {
+  margin-left: auto;
+  color: #99cfbd;
+}
+.codex-photo {
+  width: 72px;
+  height: 48px;
+  object-fit: cover;
+}
+.codex-links button:hover {
+  background: #29443f;
 }
 </style>

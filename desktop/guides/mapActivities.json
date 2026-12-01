@@ -75,7 +75,8 @@
         "caption": "389 Dust in this vein; the pouch is already full|В этой жиле 389 пыли, но сумка уже полна|矿脉有389粉尘，粉尘袋已满|광맥에 가루 389개, 주머니는 가득 찬 상태"
       }
     ],
-    "related": ["catacomb-destinations", "catacomb-rates"]
+    "related": ["catacomb-destinations", "catacomb-rates"],
+    "aliases": ["Dust", "Dwarven Dust", "дворфийская пыль"]
   },
   {
     "id": "observed-gold-chest",
@@ -154,7 +155,7 @@
     "title": "Ancient Obelisk|Древний обелиск",
     "recipe": "Ancient Obelisk",
     "keys": "Ancient Obelisk Древний обелиск",
-    "imageSrc": "./mechanics/world.webp",
+    "imageSrc": "./mechanics/catacombs.webp",
     "photos": [],
     "headings": ["In the Rupture|На карте", "Sigil omen|Модификатор сигила"],
     "paragraphs": [
@@ -170,7 +171,7 @@
     "title": "Broken Seals|Сломанные печати",
     "recipe": "Broken Seals",
     "keys": "Broken Seals Сломанные печати",
-    "imageSrc": "./mechanics/world.webp",
+    "imageSrc": "./currency/deepstone.png",
     "photos": [],
     "headings": ["In the Rupture|На карте", "Sigil omen|Модификатор сигила"],
     "paragraphs": [
@@ -186,7 +187,7 @@
     "title": "Oath-Courier|Курьер клятвы",
     "recipe": "Oath-Courier",
     "keys": "Oath-Courier Курьер клятвы",
-    "imageSrc": "./mechanics/world.webp",
+    "imageSrc": "./currency/oathshard.png",
     "photos": [],
     "headings": ["In the Rupture|На карте", "Sigil omen|Модификатор сигила"],
     "paragraphs": [
@@ -202,7 +203,7 @@
     "title": "Cursed Hoard|Проклятый клад",
     "recipe": "Cursed Hoard",
     "keys": "Cursed Hoard Проклятый клад",
-    "imageSrc": "./mechanics/world.webp",
+    "imageSrc": "./wiki-events/observed-gold-chest.webp",
     "photos": [],
     "headings": ["In the Rupture|На карте", "Sigil omen|Модификатор сигила"],
     "paragraphs": [
@@ -218,7 +219,7 @@
     "title": "Dark Wager|Тёмное пари",
     "recipe": "Dark Wager",
     "keys": "Dark Wager Тёмное пари",
-    "imageSrc": "./mechanics/world.webp",
+    "imageSrc": "./currency/scar.png",
     "photos": [],
     "headings": ["In the Rupture|На карте"],
     "paragraphs": [
@@ -233,7 +234,7 @@
     "title": "Oathbreaker's Bounty|Награда клятвопреступника",
     "recipe": "Oathbreaker's Bounty",
     "keys": "Oathbreaker's Bounty Награда клятвопреступника",
-    "imageSrc": "./mechanics/world.webp",
+    "imageSrc": "./mechanics/oathborn.webp",
     "photos": [],
     "headings": ["In the Rupture|На карте"],
     "paragraphs": [
@@ -248,7 +249,7 @@
     "title": "Hobb the Ember Pedlar|Торговец Хобб",
     "recipe": "Hobb the Ember Pedlar",
     "keys": "Hobb the Ember Pedlar Торговец Хобб",
-    "imageSrc": "./mechanics/world.webp",
+    "imageSrc": "./currency/ember.png",
     "photos": [],
     "headings": ["In the Rupture|На карте"],
     "paragraphs": [
