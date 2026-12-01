@@ -15,6 +15,27 @@ Bug reports, translations, documentation and code contributions are welcome. [Op
 | Windows shortcuts, tray or window behavior | [main.cjs](desktop/main.cjs). The renderer calls it through [preload.cjs](desktop/preload.cjs). |
 | Player instructions | [docs](docs/) and the player guide links in the README |
 
+## Contributing to the Wiki
+
+Choose the entry a player would search for. Update its existing record when a patch changes the same item, skill or encounter. Keep its ID so links from Market and other Wiki pages still work.
+
+- **Find the source record.** Search the English in-game name or item ID in [desktop/guides](desktop/guides/). Map encounters live in [mapActivities.json](desktop/guides/mapActivities.json). For generated entries, update the source or generator identified in the file. Follow a neighbouring record for category, translations and artwork.
+- **Write for the player.** For an encounter, explain where to find it, what to do and what rewards to expect. For a recipe, give the inputs, cost and result. Link the relevant sigil, boss, item or Market page when it helps the reader act.
+- **Show the evidence.** Cite the patch note, or give the game build, data file and record ID in the PR. A tooltip screenshot can establish its displayed bonus. For a drop-rate claim, give the roll conditions and denominator. Label player observations as observations.
+- **Check the entry.** Supply English, Russian, Chinese and Korean in the order used by its neighbours. Use the game icon where available. Frame map activity photos at 544 × 272 and keep the tooltip readable. Open the entry from its category and from search, then follow its links. Run the renderer checks below for changes to app data.
+
+### Version history
+
+Keep the article body accurate for the current game. When a patch changes a mechanic, include a **Version history** row in the article contribution and its source in the PR. Use the Broken Oath patch or build from the evidence. Keep spelling fixes, translations and changes to oath.tools in the Git diff.
+
+| Version | Changes |
+| --- | --- |
+| *Game patch or build* | *What changed for the player, with the old and new values when known. Link the patch note or identify the relevant game-data record.* |
+
+Put the newest version first. Group changes from the same patch in one row and keep older rows when updating the article. Give a separately identified hotfix its own row. If only the current value is documented, update the body and state which build you checked in the PR. Add a dated history row once the patch that introduced the change can be identified.
+
+For an in-app entry whose renderer has no history section yet, include the table in the PR description so reviewers can verify and preserve the evidence. Markdown guides can carry the table directly under **Version history**.
+
 ## First pull request
 
 1. Fork the project on GitHub, clone your fork, and create a branch with `git switch -c my-change`.
