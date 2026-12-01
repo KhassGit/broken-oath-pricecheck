@@ -600,6 +600,7 @@ onMounted(() => {
       v-if="tab === 'ladder' || profileArticle"
       v-show="tab === 'ladder'"
       @wiki="openProfileArticle"
+      @market="openWikiUnique($event, null)"
       :catalog="catalog"
       :worn="worn"
       :link="ladderLink"

@@ -5,7 +5,7 @@ import LadderTooltip from './LadderTooltip.vue';
 import { locale } from './locale';
 import { pickCounts } from './pickRates.mjs';
 const props = defineProps(['profiles', 'rules', 'labelFor', 'previewFor']);
-const emit = defineEmits(['change']);
+const emit = defineEmits(['change', 'wiki', 'market']);
 const ru = computed(() => locale.value === 'ru');
 const search = ref('');
 const tooltip = ref(null);
@@ -75,9 +75,21 @@ function toggle(kind, id, exclude) {
       />
     </header>
     <div v-if="included.length" class="picks">
-      <button v-for="r in included" :key="r.kind + r.id" @click="toggle(r.kind, r.id, r.exclude)">
-        {{ r.exclude ? '−' : '+' }} {{ labelFor(r.kind, r.id) }} ×
-      </button>
+      <div class="pick-actions" v-for="r in included" :key="r.kind + r.id">
+        <button @click="toggle(r.kind, r.id, false)">{{ labelFor(r.kind, r.id) }} ×</button>
+        <button
+          v-if="previewFor(r.kind, r.id)?.category"
+          @click="emit('wiki', previewFor(r.kind, r.id).wiki || previewFor(r.kind, r.id))"
+        >
+          Wiki ↗
+        </button>
+        <button
+          v-if="previewFor(r.kind, r.id)?.market"
+          @click="emit('market', previewFor(r.kind, r.id).market)"
+        >
+          Market ↗
+        </button>
+      </div>
     </div>
     <div class="facets">
       <section v-for="(kind, i) in kinds" :key="kind">
