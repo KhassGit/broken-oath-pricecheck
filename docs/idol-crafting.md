@@ -1,12 +1,14 @@
 # Crafting library
 
-Open **Market → Craft guides** to browse 14 offline recipes. Choose **Idols**, **Equipment**, **Uniques & Vows** or **Runes & jewels**, then a crafting goal. Search within the selection by material, recipe name or desired result. For example, search for **Rough** under **All guides**. Open a card for ingredients and steps. **← Results** returns to the same search.
+Open **Craft guides** in the public installer or **Wiki** in the development build. Search by recipe, ingredient or intended result. Select **Forge simulator** or **Cube simulator** to practise a recipe.
+
+1. Choose a base and set its rarity and modifiers.
+2. Select a recipe and inspect its ingredients and expected effect.
+3. Apply the step in the simulator. Check the resulting item before spending materials in game.
 
 ![Crafting library](guide-library.png)
 
-Open **Market → Craft guides** and choose what you want to change. The guides work offline. Open **Settler Wagon → Cube** in the game and check the recipe preview before transmuting.
-
-![Craft guides in the Market window](craft-guides.png)
+## Idol recipes
 
 | Goal | Recipe | Inputs and outcome |
 | --- | --- | --- |
