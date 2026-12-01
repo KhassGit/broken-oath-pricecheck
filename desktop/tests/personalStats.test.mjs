@@ -122,6 +122,15 @@ test('personal map drops require a matching pouch credit and exclude earlier pet
   assert.equal(f.coins.gloomsilver.gain, 2);
 });
 
+test('a solo pet pickup cannot consume a later co-op wallet confirmation', () => {
+  const farm = mapFarm.newMap();
+  const run = (line) => mapFarm.recordMap(farm, line, () => 1000);
+  run('TelLevel72: zone_enter L_Zone_Rift');
+  run('UXQ r60: Dragonling grabs gloomsilver:3 gold - pickup_gold');
+  run('COOP: my drop 8 gloomsilver:2 from the host');
+  run('Pouch79: gloomsilver 3 -> 5 (+2)');
+  assert.equal(farm.coins.gloomsilver.gain, 5);
+});
 test('split wallet updates preserve outstanding silver drops across spending', () => {
   const farm = mapFarm.newMap();
   const run = (line) => mapFarm.recordMap(farm, line, () => 1000);
