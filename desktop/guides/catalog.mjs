@@ -1,5 +1,7 @@
 import { indexGroups } from './indexGroups.mjs';
 export const categories = {
+  flasks: 'Flasks & brews|Фласки и варка|药剂|플라스크',
+  bestiary: 'Bestiary & defences|Монстры и защита|怪物与防御|몬스터와 방어',
   gems: 'Gems & supports|Гемы и саппорты|技能与辅助宝石|스킬 및 보조 젬',
   bases: 'Item bases|Базы предметов|物品基底|아이템 베이스',
   sigils: 'Sigils|Сигилы|印记|인장',
@@ -17,6 +19,12 @@ export const categories = {
 };
 export const groups = {
   ...indexGroups,
+  Life: 'Life|Здоровье|生命|생명력',
+  Mana: 'Mana|Мана|魔力|마나',
+  Utility: 'Utility|Утилити|功能|유틸리티',
+  monsters: 'Monsters|Монстры|怪物|몬스터',
+  monsterMods: 'Monster modifiers|Моды монстров|怪物词缀|몬스터 속성',
+  defences: 'Defence layers|Слои защиты|防御层|방어',
   sources: 'Drop pools|Пулы выпадения|掉落池|드롭 풀',
   ruptures: 'Ruptures|Разломы|裂隙|균열',
   guardians: 'Guardians|Стражи|守卫|수호자',

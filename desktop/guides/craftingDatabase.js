@@ -1,3 +1,4 @@
+import { combatEntries } from './combatEntries';
 import { gameEntries } from './gameIndex';
 import mapActivities from './mapActivities.json';
 import wikiRecords from './wikiRecords.json';
@@ -37,6 +38,7 @@ export const database = [
   ...wikiRecords,
   ...mapActivities,
   ...gameEntries,
+  ...combatEntries,
 ];
 export function recordFor(entry) {
   return (

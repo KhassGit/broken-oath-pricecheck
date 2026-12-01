@@ -158,7 +158,11 @@ onMounted(() => {
         @click="favoritesOpen = !favoritesOpen"
       >
         ★</button
-      ><Settings /><button class="aw-close" :title="t('Закрыть')" @click="windowClose">
+      ><Settings :update-state="updateState" /><button
+        class="aw-close"
+        :title="t('Закрыть')"
+        @click="windowClose"
+      >
         <WindowGlyph close />
       </button>
     </header>

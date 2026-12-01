@@ -1,10 +1,12 @@
 <script setup>
+import LeagueUsage from '../LeagueUsage.vue';
 import EntryArt from './EntryArt.vue';
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
-import { supportById } from './gameIndex';
+import FlaskPool from './FlaskPool.vue';
+import { defences } from './combatEntries';
 defineProps({ entry: Object });
-defineEmits(['read']);
+defineEmits(['read', 'builds']);
 const msg = (t) => translate(t, locale.value);
 const labels = {
   Level: 'Required level|Требуемый уровень',
@@ -34,8 +36,12 @@ const labels = {
       <EntryArt :entry="entry" />
       <div>
         <small>{{
-          entry.kind ||
-          msg(entry.group === 'support' ? 'Support gem|Гем поддержки' : 'Skill gem|Активный гем')
+          entry.gameBuild
+            ? 'Broken Oath · Build ' + entry.gameBuild
+            : entry.kind ||
+              msg(
+                entry.group === 'support' ? 'Support gem|Гем поддержки' : 'Skill gem|Активный гем',
+              )
         }}</small>
         <h1>{{ entry.name }}</h1>
       </div>
@@ -47,7 +53,7 @@ const labels = {
     <div class="tags">
       <span v-for="tag in entry.tags" :key="tag">{{ tag }}</span>
     </div>
-    <dl>
+    <dl v-if="Object.keys(entry.stats || {}).length">
       <div v-for="(value, key) in entry.stats" :key="key">
         <dt>{{ msg(labels[key] || key) }}</dt>
         <dd>{{ Array.isArray(value) ? value.join(', ') : value }}</dd>
@@ -61,18 +67,26 @@ const labels = {
       <h3>{{ msg('Implicit modifiers|Встроенные модификаторы') }}</h3>
       <p v-for="line in entry.imp" :key="line">{{ line }}</p>
     </section>
-    <section v-if="entry.links?.length">
-      <h3>{{ msg('Supports used in ladder builds|Саппорты из билдов ладдера') }}</h3>
-      <div class="tags">
-        <button
-          v-for="id in entry.links.filter((id) => supportById.has(id))"
-          :key="id"
-          @click="$emit('read', supportById.get(id))"
-        >
-          {{ supportById.get(id).title }} ›
-        </button>
+    <FlaskPool v-if="entry.pool" :entry="entry" :key="entry.id" />
+    <section v-if="entry.attacks?.length">
+      <h3>{{ msg('Attacks|Атаки') }}</h3>
+      <div v-for="a in entry.attacks">
+        {{ a.Kind }} · ×{{ a.Damage ?? '—' }} · {{ a.Cooldown ?? '—' }} s
       </div>
     </section>
+    <section v-if="entry.defenceLinks">
+      <h3>{{ msg('Defences|Защита') }}</h3>
+      <div class="tags">
+        <button v-for="d in defences" @click="$emit('read', d)">{{ d.title }} ›</button>
+      </div>
+    </section>
+    <LeagueUsage
+      v-if="entry.category === 'gems'"
+      :skill="entry.group === 'active' ? entry.id : undefined"
+      :support="entry.group === 'support' ? entry.id : undefined"
+      @read="$emit('read', $event)"
+      @builds="$emit('builds', $event)"
+    />
   </article>
 </template>
 <style scoped>

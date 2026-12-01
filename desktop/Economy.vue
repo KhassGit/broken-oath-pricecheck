@@ -33,9 +33,13 @@ function openCurrencyRecipe(guide) {
 }
 import CraftGuides from './CraftGuides.vue';
 import Ladder from './Ladder.vue';
+import LeagueUsage from './LeagueUsage.vue';
 import Settings from './Settings.vue';
 import { itemIcon, coinIcon, coinName, currencyList } from './marketArt';
-const readyVersion = ref('');
+const updateState = ref({ message: 'Проверить GitHub', action: 'check' });
+const readyVersion = computed(() =>
+  updateState.value.action === 'install' ? updateState.value.version : '',
+);
 const hover = ref(null),
   tab = ref('home'),
   worn = ref(''),
@@ -80,7 +84,14 @@ function fromDashboard(id) {
   }[id];
   tab.value = 'market';
 }
+const ladderLink = ref(null);
+function linkedBuilds(link) {
+  if (link.from) guideEntry.value = link.from;
+  goLadder(link.unique || '');
+  ladderLink.value = link;
+}
 function goLadder(uid = '') {
+  ladderLink.value = null;
   hover.value = null;
   worn.value = uid;
   tab.value = 'ladder';
@@ -486,7 +497,7 @@ async function load(background = false) {
 }
 onMounted(() => {
   window.oath.listen((d) => {
-    if (d.kind === 'update') readyVersion.value = d.action === 'install' ? d.version : '';
+    if (d.kind === 'update') updateState.value = d;
     if (d.kind === 'section') {
       if (d.section === 'home') {
         hover.value = null;
@@ -543,7 +554,7 @@ onMounted(() => {
       </button>
       <span class="brand"><img src="/tray.png" alt="" />oath.tools <small>SC Trade</small></span>
       <SectionNav :active="tab" @navigate="navigate" />
-      <Settings /><button
+      <Settings :update-state="updateState" /><button
         class="close-window"
         @click="closeMarket"
         :aria-label="t('Закрыть')"
@@ -558,6 +569,7 @@ onMounted(() => {
     <CraftGuides
       ref="guidePanel"
       :unique-index="uniqueIndex"
+      @builds="linkedBuilds"
       @open-unique="openWikiUnique"
       :initial-guide="guideEntry"
       v-if="tab === 'guides'"
@@ -566,6 +578,7 @@ onMounted(() => {
       v-if="tab === 'ladder'"
       :catalog="catalog"
       :worn="worn"
+      :link="ladderLink"
       :appraisal="appraisal"
       :history-data="data"
       @clear="worn = ''"
@@ -714,7 +727,11 @@ onMounted(() => {
           :points="history.get(key(detail)) || []"
           v-model:days="days"
         >
-          <MarketDropInfo :drop-info="uniqueDrops[detail[1]]" />
+          <MarketDropInfo :drop-info="uniqueDrops[detail[1]]" /><LeagueUsage
+            v-if="detail[1]"
+            :unique="detail[1]"
+            @builds="linkedBuilds"
+          />
           <button class="wearers" v-if="detail[1]" @click="goLadder(detail[1])">
             {{ t('Кто носит') }} →
           </button>
