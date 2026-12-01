@@ -22,3 +22,23 @@ test('one vote per profile and only supports linked to the selected skill', () =
   );
   assert.equal(buildFacets({}), null);
 });
+
+test('main and other skill votes follow the DPS skill of each character', () => {
+  const snapshot = {
+    gear_keys: [],
+    main_skill: 'slam',
+    skill_links: { slam: ['area'], bolt: ['cold'], dash: ['speed'] },
+  };
+  const simulated = buildFacets({ ...snapshot, sim_skill: 'bolt', sim_dps: 120 });
+  const reported = buildFacets(snapshot);
+  assert.deepEqual(pickCounts([simulated, reported], 'main'), [
+    ['bolt', 1],
+    ['slam', 1],
+  ]);
+  assert.deepEqual([...simulated.other], ['slam', 'dash']);
+  assert.deepEqual(
+    pickCounts([simulated], 'support', [{ kind: 'main', id: 'bolt', exclude: false }]),
+    [['cold', 1]],
+  );
+  assert.equal(matchesPicks(reported, [{ kind: 'other', id: 'slam', exclude: false }]), false);
+});

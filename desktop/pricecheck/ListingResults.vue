@@ -1,4 +1,5 @@
 <script setup>
+import AffixBadge from '../AffixBadge.vue';
 import { computed, ref, shallowRef, onBeforeUnmount } from 'vue';
 import { itemIcon, coinIcon, coinName } from '../marketArt';
 import SearchChoice from '../SearchChoice.vue';
@@ -161,7 +162,8 @@ function inspectLot(row, event) {
     <Teleport to="body"
       ><aside
         v-if="lotTip?.card"
-        class="listing-card"
+        class="listing-card oath-item-tip"
+        :data-rarity="lotTip.row[2]?.toLowerCase()"
         role="tooltip"
         tabindex="0"
         :style="lotTip.style"
@@ -187,10 +189,10 @@ function inspectLot(row, event) {
           </div>
         </header>
         <div v-for="line in catalog.implicits?.[lotTip.row[0]]" class="lot-implicit">
-          {{ line }}
+          <AffixBadge kind="Implicit" /> {{ line }}
         </div>
         <div v-for="(mod, n) in lotTip.card.mods" :key="n" class="lot-affix">
-          {{ mod.text }}<b>{{ mod.rank }}</b>
+          <span>{{ mod.text }}</span><AffixBadge :kind="mod.kind" /><b>{{ mod.rank }}</b>
         </div>
         <footer>{{ t('Продавец') }} · {{ lotTip.card.seller }}</footer>
       </aside></Teleport

@@ -1,4 +1,5 @@
 <script setup>
+import AffixBadge from './AffixBadge.vue';
 import { ref, nextTick, onMounted, onUnmounted } from 'vue';
 import EntryArt from './guides/EntryArt.vue';
 const entry = ref(null),
@@ -61,7 +62,9 @@ defineExpose({ close, show });
         </div>
       </header>
       <p v-if="entry.desc">{{ entry.desc }}</p>
-      <div v-for="line in entry.imp" class="mod">{{ line }}</div>
+      <div v-for="line in entry.imp" class="mod">
+        {{ line.text ?? line }} <AffixBadge v-for="tag in line.tags" :key="tag" :kind="tag" />
+      </div>
       <small v-if="entry.usage">{{ entry.usage }}</small>
     </aside></Teleport
   >

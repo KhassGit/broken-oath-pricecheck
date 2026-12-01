@@ -276,19 +276,22 @@ function gearPreview(e, item, i) {
     if (a.id.startsWith('riven95_')) tag.push('T0');
     else if (!a.id.startsWith('unique:') && Number.isInteger(a.tier) && a.tier >= 0)
       tag.push('T' + (a.tier + 1));
-    return [estimates.value?.[i]?.mods?.[j] || pretty(a.id) + ' · ' + a.value, ...tag].join(' · ');
+    return { text: estimates.value?.[i]?.mods?.[j] || pretty(a.id) + ' · ' + a.value, tags: tag };
   });
   gearTip.value.show(e.currentTarget, {
     title: name(item),
     kind: [item.rarity, item.slot, 'ilvl ' + item.item_level].join(' · '),
     unique: !!item.unique,
     imageSrc: itemIcon(item.base, item.unique || ''),
-    imp: [...(props.catalog.implicits?.[item.base] || []).map((s) => 'Implicit · ' + s), ...mods],
+    imp: [
+      ...(props.catalog.implicits?.[item.base] || []).map((text) => ({ text, tags: ['Implicit'] })),
+      ...mods,
+    ],
   });
 }
 function pickPreview(kind, id) {
-  if (kind === 'skill' || kind === 'support')
-    return wiki(kind === 'skill' ? 'active' : 'support', id);
+  if (['skill', 'main', 'other', 'support'].includes(kind))
+    return wiki(kind === 'support' ? 'support' : 'active', id);
   const unique = props.catalog.uniques?.[id];
   const base = wiki('base', unique?.[1] || id);
   if (!unique) return base;
@@ -298,8 +301,11 @@ function pickPreview(kind, id) {
     kind: 'Unique · ' + (base?.title || wornName(unique[1])),
     imageSrc: itemIcon(unique[1], id),
     imp: [
-      ...(base?.imp || []),
-      ...(props.catalog.uniqueMods?.[id] || []).map((line) => line.replace(/\{[a-z0-9]+\}/gi, '#')),
+      ...(base?.imp || []).map((text) => ({ text, tags: ['Implicit'] })),
+      ...(props.catalog.uniqueMods?.[id] || []).map((line) => ({
+        text: line.replace(/\{[a-z0-9]+\}/gi, '#'),
+        tags: ['Unique'],
+      })),
     ],
     unique: true,
   };
@@ -331,26 +337,16 @@ function icon(kind, id) {
       '%',
   };
 }
-const groups = computed(() => {
-  const m = meta.value;
-  if (!m) return [];
-  return [
-    ['Классы', m.classes, 'class'],
-    ['Основные навыки', m.main_skills, 'skill'],
-    ['Уники', m.uniques, 'unique'],
-    ['Глубина по навыку', m.main_skills.slice(0, 5), 'depth'],
-    ['Ключевые пассивы', m.keystones, 'key'],
-  ];
-});
-function applyMeta(type, r) {
-  if (type === 'class') cls.value = r.id;
-  else if (type === 'unique') gear.value = wornName(r.id);
-  else if (type === 'key') keyFilter.value = r.id;
-  else {
-    skill.value = r.skill;
-    if (type === 'depth') order.value = 'rupture_level';
-  }
-}
+const classShares = computed(() =>
+  art.class.order
+    .map((id) => ({
+      id,
+      share: heroes.value.length
+        ? (100 * heroes.value.filter((h) => h.class === id).length) / heroes.value.length
+        : 0,
+    }))
+    .sort((a, b) => b.share - a.share),
+);
 const historical = computed(() => {
   const found = new Map(),
     cutoff = new Date();
@@ -422,78 +418,23 @@ defineExpose({ stepBack });
       <button v-if="worn" @click="$emit('clear')">
         {{ t('Кто носит') }} · {{ catalog.uniques[worn]?.[0] || pretty(worn) }} ×
       </button>
-      <details class="lad-meta" v-if="groups.length">
-        <summary>{{ t('Мета') }} · {{ meta.window_days }} {{ t('дн.') }}</summary>
-        <div class="metrics">
-          <section v-for="[heading, rows, type] in groups">
-            <h3>{{ t(heading) }}</h3>
-            <button
-              v-for="r in rows.slice(0, 8)"
-              @click="applyMeta(type, r)"
-              :title="type === 'unique' ? wornName(r.id) : label(r.skill || r.id)"
-            >
-              <i
-                v-if="type === 'class' || r.skill"
-                :style="icon(type === 'class' ? 'class' : 'gem', r.skill || r.id)"
-              ></i
-              ><img
-                v-if="type === 'unique' && itemIcon('', r.id)"
-                :src="itemIcon('', r.id)"
-                alt=""
-              /><span>{{ type === 'unique' ? wornName(r.id) : label(r.skill || r.id) }}</span
-              ><b>{{ type === 'depth' ? 'RL ' + r.best_rupture_level : r.share + '%' }}</b>
-            </button>
-          </section>
-        </div>
-      </details>
-      <details v-if="meta" class="meta-extra">
-        <summary>
-          {{
-            locale === 'ru'
-              ? 'Специализации, пассивы и уровни Разлома'
-              : 'Ascendancies, notables and Rupture levels'
-          }}
-        </summary>
-        <div class="metrics meta-grid">
-          <section
-            v-for="[heading, rows] in [
-              ['Ascendancy', meta.ascendancies],
-              ['Notables', meta.notables],
-            ]"
+      <details class="lad-meta" open>
+        <summary>{{ t('Классы') }} · {{ cls || t('Все классы') }}</summary>
+        <div class="class-portraits">
+          <button
+            v-for="c in classShares"
+            :key="c.id"
+            :aria-pressed="cls === c.id"
+            @click="
+              cls = cls === c.id ? '' : c.id;
+              aspect = '';
+            "
           >
-            <h3>{{ heading }}</h3>
-            <template v-for="r in rows?.filter((x) => x.id !== 'hidden').slice(0, 10)" :key="r.id"
-              ><button
-                v-if="heading === 'Ascendancy'"
-                :aria-pressed="aspect === r.id"
-                @click="
-                  aspect = aspect === r.id ? '' : r.id;
-                  cls = '';
-                "
-              >
-                <i :style="icon('class', r.id.split('/')[0])"></i><span>{{ label(r.id) }}</span
-                ><b>{{ r.share }}%</b>
-              </button>
-              <div v-else>{{ label(r.id) }} · {{ r.share }}%</div></template
-            >
-          </section>
-          <section>
-            <h3>Rupture Level</h3>
-            <div v-for="(n, lo) in meta.rupture_level_bands">
-              RL {{ lo }}–{{ Number(lo) + 24 }} · {{ fmt(n) }}
-            </div>
-          </section>
+            <i :style="icon('class', c.id)"></i><strong>{{ c.id }}</strong
+            ><small>{{ fmt(c.share) }}%</small>
+          </button>
         </div>
       </details>
-      <div class="class-tabs">
-        <button :aria-pressed="!cls" @click="cls = ''">{{ t('Все классы') }}</button><button
-          v-for="c in art.class.order"
-          :aria-pressed="cls === c"
-          @click="cls = c"
-        >
-          <i :style="icon('class', c)"></i>{{ c }}
-        </button>
-      </div>
       <div class="lad-filters">
         <input v-model="query" :placeholder="t('Класс, навык или ID героя')" /><SearchChoice
           v-model="skill"
@@ -1561,5 +1502,49 @@ summary {
 }
 .build-results td {
   padding: 8px 6px;
+}
+.lad-meta > summary::after,
+.meta-extra > summary::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  flex: none;
+  margin: 0 6px 0 auto;
+  border-right: 2px solid #a6d7cd;
+  border-bottom: 2px solid #a6d7cd;
+  transform: rotate(-45deg);
+}
+.lad-meta[open] > summary::after,
+.meta-extra[open] > summary::after {
+  transform: rotate(45deg);
+}
+.class-portraits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr));
+  gap: 6px;
+  padding: 4px 0 8px;
+}
+.ladder .class-portraits button {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  grid-template-rows: auto auto;
+  text-align: left;
+  align-items: center;
+  column-gap: 7px;
+  padding: 8px;
+  background: #1a2934;
+  border: 1px solid #374b58;
+}
+.class-portraits i {
+  grid-row: span 2;
+  width: 36px;
+  height: 36px;
+}
+.class-portraits strong {
+  font-size: 12px;
+}
+.ladder .class-portraits button[aria-pressed='true'] {
+  border-color: #89d5bf;
+  background: #29433f;
 }
 </style>
