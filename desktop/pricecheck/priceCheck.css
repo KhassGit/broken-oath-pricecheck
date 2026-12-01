@@ -586,3 +586,9 @@
 .search-workspace .filter-tree > summary {
   padding: 5px 8px;
 }
+
+.search-workspace .range-pair input::-webkit-inner-spin-button,
+.search-workspace .range-pair input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
