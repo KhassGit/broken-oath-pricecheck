@@ -1,3 +1,15 @@
+function trace(farm, at, coin, amount, reason) {
+  if (
+    !['gloomsilver', 'rivenstone'].includes(coin) ||
+    !Number.isSafeInteger(amount) ||
+    amount <= 0 ||
+    !Number.isSafeInteger(at)
+  )
+    return;
+  const rows = (farm.currencyEvents ||= []);
+  rows.push([at, coin, amount, reason]);
+  if (rows.length > 24) rows.shift();
+}
 function credit(farm, at, coin, amount) {
   (farm.coins[coin] ||= { gain: 0, spent: 0 }).gain += amount;
   const bucket = (farm.minutes[Math.floor(at / 60000)] ||= {});
@@ -21,7 +33,12 @@ function recordMap(farm, line, time) {
     }
     return;
   }
-  if (farm.open == null) return;
+  if (farm.open == null) {
+    const wallet = /Pouch\d+: (gloomsilver|rivenstone) (\d+) -> (\d+) \(\+(\d+)\)/.exec(line);
+    if (wallet && +wallet[3] - wallet[2] === +wallet[4])
+      trace(farm, time(line), wallet[1], +wallet[4], 'outside');
+    return;
+  }
   // Equipment reveals and inventory tokens have no currency quantity or market quote.
   const item =
     /Reveal\d+: picked up ([a-z0-9_]+) Roll (\d+)%/.exec(line) ||
@@ -44,6 +61,7 @@ function recordMap(farm, line, time) {
       +amount > 0
     ) {
       credit(farm, at, coin, +amount);
+      trace(farm, at, coin, +amount, 'gift');
     }
     return;
   }
@@ -55,23 +73,31 @@ function recordMap(farm, line, time) {
     const entry = (round[coin] ||= { offered: 0, picked: 0 });
     entry.picked = Math.min(entry.picked, entry.offered);
     entry.offered += Number(offer[1] || offer[3]);
+    trace(farm, time(line), coin, Number(offer[1] || offer[3]), 'offer');
     return;
   }
   const wallet = /Pouch\d+: ([a-z0-9_]+) (\d+) -> (\d+) \(([+-]\d+)\)/.exec(line);
   if (wallet) {
     const [, coin, before, after, change] = wallet;
     const entry = farm.coop?.[coin];
-    if (!entry || !Object.hasOwn(farm.coop, coin)) return;
+
     const delta = Number(change);
     const at = time(line);
     if (at === null || Number(after) - Number(before) !== delta || delta <= 0) return;
+    if (!entry || !Object.hasOwn(farm.coop, coin)) {
+      trace(farm, at, coin, delta, 'unmatched');
+      return;
+    }
     if (delta > entry.offered) {
       // A mixed wallet update cannot establish which offers were collected.
+      trace(farm, at, coin, delta, 'mixed');
       delete farm.coop[coin];
       return;
     }
     const alreadyCounted = Math.min(delta, entry.picked);
     if (delta > alreadyCounted) credit(farm, at, coin, delta - alreadyCounted);
+    if (delta > alreadyCounted) trace(farm, at, coin, delta - alreadyCounted, 'confirmed');
+    if (alreadyCounted) trace(farm, at, coin, alreadyCounted, 'already');
     entry.offered -= delta;
     entry.picked -= alreadyCounted;
     if (entry.offered === 0) delete farm.coop[coin];
@@ -96,9 +122,10 @@ function recordMap(farm, line, time) {
   }
   const entry = farm.coop?.[coin];
   if (entry) entry.picked = Math.min(entry.offered, entry.picked + amount);
+  trace(farm, at, coin, amount, 'pickup');
   credit(farm, at, coin, amount);
 }
 function newMap() {
   return { coins: {}, minutes: {}, duration: 0 };
 }
-module.exports = { recordMap, newMap, credit };
+module.exports = { recordMap, newMap, credit, trace };

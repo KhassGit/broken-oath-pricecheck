@@ -49,6 +49,7 @@ if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.whenReady().then(() => {
     require('./wiki-data.cjs').registerWikiData(ipcMain);
+    let readHud = () => undefined;
     let farmSample = () => null;
     let heroSample = () => undefined;
     const recordScan = require('./personal/usage.cjs').startUsage(
@@ -57,13 +58,15 @@ else {
       testMode,
       () => farmSample(),
       () => heroSample(),
+      () => readHud(),
     );
     require('./personal/tracker.cjs')
       .startTracker(
         windowArea,
         testMode,
         () => latestCatalog,
-        (read, readHero) => {
+        (read, readHero, diagnostics) => {
+          readHud = diagnostics;
           farmSample = read;
           heroSample = readHero;
         },

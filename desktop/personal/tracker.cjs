@@ -112,6 +112,25 @@ async function startTracker(area, preview = false, market = () => null, register
       }
       return hero.role ? hero : undefined;
     },
+    () => {
+      const current = state.sessions[state.current];
+      const farm = current?.hudFarm || current?.farm;
+      return {
+        at: Date.now(),
+        state: !current
+          ? 'waiting'
+          : current.mapOffset !== current.offset
+            ? 'catchup'
+            : farm?.open != null
+              ? 'rift'
+              : 'outside',
+        events: Object.values(state.sessions)
+          .flatMap((s) => s.farm?.currencyEvents || [])
+          .filter(([at]) => at >= Date.now() - 7 * 86400000)
+          .sort((a, b) => a[0] - b[0])
+          .slice(-24),
+      };
+    },
   );
   function snapshot() {
     return {
