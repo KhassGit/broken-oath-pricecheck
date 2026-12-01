@@ -28,6 +28,14 @@ from catalog import load, search_template, BASE_IMPLICITS, AFFIX_DEFS, PRIMAL_UN
 
 BASE, UNIQUE, LABEL = load()
 PLURAL_TEMPLATES = {search_template(v): v for v in LABEL.values() if "|plural(" in v}
+PLURAL_TEMPLATES.update(
+    {
+        search_template(mod): mod
+        for _, _, mods in UNIQUE.values()
+        for mod in mods
+        if "|plural(" in mod
+    }
+)
 user = ctypes.windll.user32
 user.GetForegroundWindow.restype = wintypes.HWND
 
@@ -837,7 +845,8 @@ def roll_pattern(name, display, ocr):
         display = (
             display[: plural.start()] + "pluralword" + display[plural.end() :]
         ).partition(" (")[0]
-    template = re.sub(r"[^a-z0-9 ]", " ", display.lower())
+    template = re.sub(r"(?<!\d)[.,]|[.,](?!\d)", " ", display.lower())
+    template = re.sub(r"[^a-z0-9., ]", " ", template)
     tokens = template.split()
     if not any(t in ("x", "y") for t in tokens):
         return None
@@ -857,10 +866,10 @@ def roll_pattern(name, display, ocr):
         elif tokens[-1] == "damage":
             pattern += r"(?!\s+to\s+attacks\b)"
     if name.startswith("+X Afterimages on Melee Attacks"):
-        pattern = r"\b" + numbers + r"\s+afterimages?\s+on\s+melee\s+attacks\b"
+        pattern = r"(?<!\w)" + numbers + r"\s+afterimages?\s+on\s+melee\s+attacks\b"
     # The compact idol tooltip omits the skill explanation and minion cap.
     if name.startswith("+X to maximum Skeleton Warriors ("):
-        pattern = r"\b" + numbers + r"\s+to\s+maximum\s+skeleton\s+warriors\b"
+        pattern = r"(?<!\w)" + numbers + r"\s+to\s+maximum\s+skeleton\s+warriors\b"
     if name.startswith("+X to maximum Traps for each Trap skill ("):
         pattern = (
             r"\b" + numbers + r"\s+to\s+maximum\s+traps\s+for\s+each\s+trap\s+skill\b"

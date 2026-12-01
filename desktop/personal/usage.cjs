@@ -21,6 +21,7 @@ function startUsage(app, ipcMain, testMode, readFarm, readHero, readHud) {
       if (!enabled) {
         controller?.abort();
         delete state.scans;
+        delete state.failures;
         delete state.views;
       }
       save();
@@ -86,6 +87,22 @@ function startUsage(app, ipcMain, testMode, readFarm, readHero, readHud) {
           : await Promise.resolve()
               .then(readHero)
               .catch(() => undefined);
+      if (state.failures)
+        state.failures = state.failures.filter((x) => x.at > Date.now() - 7 * 86400000);
+      const pending = state.failures?.[0];
+      if (pending && state.enabled) {
+        const receipt = await fetch(url, {
+          method: 'POST',
+          redirect: 'error',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: state.id, version: pending.version, scanFailure: pending }),
+          signal: controller.signal,
+        });
+        if (receipt.ok && state.failures?.[0]?.key === pending.key) {
+          state.failures.shift();
+          save();
+        }
+      }
       const response = await fetch(url, {
         method: 'POST',
         redirect: 'error',
@@ -114,9 +131,29 @@ function startUsage(app, ipcMain, testMode, readFarm, readHero, readHud) {
   }
   setTimeout(send, 20000).unref();
   setInterval(send, 300000).unref();
-  return (success) => {
+  return (success, data) => {
     if (!state.enabled) return;
     const day = Math.floor(Date.now() / 86400000);
+    if (!success) {
+      const reason = ['focus', 'format', 'copy'].includes(data?.reason) ? data.reason : 'unknown';
+      const text =
+        reason === 'format' && typeof data.export === 'string' ? data.export.slice(0, 32768) : '';
+      state.failures ??= [];
+      if (
+        !state.failures.some(
+          (x) => x.reason === reason && x.text === text && x.version === app.getVersion(),
+        )
+      ) {
+        state.failures.push({
+          key: randomUUID(),
+          at: Date.now(),
+          version: app.getVersion(),
+          reason,
+          text,
+        });
+        state.failures = state.failures.slice(-32);
+      }
+    }
     const counts = (buckets()[day] ??= [0, 0]);
     const index = success ? 0 : 1;
     counts[index] = Math.min(100000, counts[index] + 1);

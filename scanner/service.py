@@ -486,12 +486,17 @@ def capture():
     p.user.GetCursorPos(ctypes.byref(point))
     if not p.foreground_game():
         emit("scanning", x=point.x, y=point.y)
-        emit("unreadable", message="Наведи курсор на предмет в Broken Oath.")
+        emit(
+            "unreadable",
+            reason="focus",
+            message="Наведи курсор на предмет в Broken Oath.",
+        )
         return
     from clipboard_item import fresh_text, parse_item
 
+    text = fresh_text(p.user, p.capture_binding)
     copied = parse_item(
-        fresh_text(p.user, p.capture_binding),
+        text,
         p.BASE,
         p.UNIQUE,
         BASE_IMPLICITS,
@@ -504,6 +509,14 @@ def capture():
     else:
         emit(
             "unreadable",
+            reason="format" if text else "copy",
+            export=text
+            if text
+            and re.search(
+                r"(?im)^(Rarity:|[^\n]{1,120}\s*·\s*(Normal|Magic|Rare|Unique)\b|Sockets:|Forge Potential)",
+                text,
+            )
+            else None,
             message="Игра не передала распознаваемый предмет. Наведи курсор и повтори проверку.",
         )
 
