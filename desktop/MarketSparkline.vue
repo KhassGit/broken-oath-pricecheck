@@ -150,7 +150,9 @@ function move(event) {
         stroke-linejoin="round"
       />
       <circle
-        v-for="(p, i) in smooth ? [] : chart"
+        v-for="(p, i) in smooth
+          ? segments.filter((group) => group.length === 1).map((group) => group[0])
+          : chart"
         :key="p.day"
         :cx="p.x"
         :cy="p.y"
