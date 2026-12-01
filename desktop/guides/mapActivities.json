@@ -116,5 +116,25 @@
       }
     ],
     "related": ["shrine-of-the-vow"]
+  },
+  {
+    "id": "observed-gold-chest",
+    "category": "activities",
+    "group": "ruptures",
+    "title": "Chest with gold|Сундук с золотом|装有金币的宝箱|금화가 든 상자",
+    "recipe": "Gold",
+    "keys": "chest treasure gold сундук золото клад",
+    "imageSrc": "./wiki-events/gold-chest.png",
+    "headings": ["Observed reward|Что выпало|观察到的奖励|확인된 보상"],
+    "paragraphs": [
+      "A player opened this chest and received gold. Its in-game name and payout range are unknown.|Игрок открыл этот сундук и получил золото. Игровое название и диапазон награды пока неизвестны.|玩家打开这个宝箱后获得了金币。游戏内名称与奖励范围尚未确认。|플레이어가 이 상자를 열어 금화를 얻었습니다. 게임 내 명칭과 보상 범위는 아직 확인되지 않았습니다."
+    ],
+    "photos": [
+      {
+        "src": "./wiki-events/gold-chest.png",
+        "caption": "The chest after opening|Сундук после открытия|打开后的宝箱|개봉한 상자"
+      }
+    ],
+    "related": []
   }
 ]
