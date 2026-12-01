@@ -258,3 +258,32 @@ test('HUD diagnostics retain reasons for silver and Rivenstone without inflating
   for (let i = 0; i < 30; i++) run('Pouch79: rivenstone 0 -> 1 (+1)');
   assert.equal(farm.currencyEvents.length, 24);
 });
+
+test('gold wallet audits replace provisional pickups once, including bonuses and spending', () => {
+  const f = mapFarm.newMap();
+  let at = 60000;
+  const run = (line) => mapFarm.recordMap(f, line, () => at);
+  const audit = (earned, spent = 0, id = 'ABCD') =>
+    run(
+      `Wallet75: save Test (id ${id}) - wallet at bind 100, earned ${earned}, spent ${spent} -> want ${100 + earned - spent}, wallet ${100 + earned - spent}, hero ${100 + earned - spent} (AUDIT OK)`,
+    );
+  run('TelLevel72: zone_enter L_Zone_Rift');
+  audit(0);
+  run('UXQ r60: Dragonling grabs 90 gold - pickup_gold');
+  audit(200, 20);
+  audit(200, 20);
+  at += 60000;
+  run('UXQ r60: Dragonling grabs 100 gold - pickup_gold');
+  audit(220, 20);
+  assert.equal(f.coins.gold.gain, 220);
+  assert.equal(f.minutes[2].gold, 20);
+  assert.equal(f.goldComparison.pickups, 190);
+  assert.equal(f.goldComparison.earned, 220);
+  audit(5000, 0, 'FFFF');
+  assert.equal(f.coins.gold.gain, 220);
+  run('Telemetry: zone_exit Rift reason leave');
+  audit(8000);
+  run('TelLevel72: zone_enter L_Zone_Rift');
+  audit(9000);
+  assert.equal(f.coins.gold.gain, 220);
+});
