@@ -4,7 +4,7 @@
 
 Open **Ladder** to explore public SC Trade characters. Select a hero to inspect equipment, linked skills, gem levels, passives and ascendancy. **Open in Builder** opens the character planner in your browser with that hero's gear, skills and tree loaded. From a unique item's market listings, choose **Who wears it** to see matching heroes and their main skills.
 
-![Ladder character with item and build valuations](ladder-profile.png)
+![Ladder character with item and build valuations](ladder-character-profile.png)
 
 ## Equipment valuation
 
