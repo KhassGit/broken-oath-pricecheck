@@ -270,65 +270,71 @@ onMounted(() => {
                 {{ t('По базе') }} · {{ currentBase }}
               </button>
             </div>
-            <div class="base-scope">
-              <label
-                >{{ t('Тип предмета')
-                }}<SearchChoice
-                  :model-value="slotFilter"
-                  @update:model-value="(v) => setBaseFilter('slot', v)"
-                  :options="[
-                    { value: '', label: t('Все слоты') },
-                    ...Object.entries(slotLabels).map(([value, key]) => ({ value, label: t(key) })),
-                  ]" /></label
-              ><label
-                >{{ t('Защита базы')
-                }}<SearchChoice
-                  :model-value="defenceFilter"
-                  @update:model-value="(v) => setBaseFilter('defence', v)"
-                  :options="defenceOptions" /></label
-              ><label
-                >{{ t('База поиска') }}
-                <SearchChoice
-                  :model-value="searchBase"
-                  @update:model-value="changeBase"
-                  :options="[
-                    { value: '', label: t('Любая база') },
-                    ...baseChoices.map(([id, name]) => ({
-                      value: id,
-                      label: name,
-                      detail: catalog.baseHints?.[id],
-                    })),
-                  ]" /></label
-              ><label v-if="!exactUnique"
-                >{{ t('Редкость') }}
-                <SearchChoice
-                  v-model="searchRarity"
-                  @update:model-value="currency = ''"
-                  :options="[
-                    { value: '', label: t('Любая редкость') },
-                    ...['Non-unique', ...ordinaryRarities, 'Unique'].map((r) => ({
-                      value: r,
-                      label: t(r === 'Non-unique' ? 'Неуникальные' : r),
-                    })),
-                  ]"
-              /></label>
-            </div>
-            <div class="levelrange">
-              <span>{{ t('Item level') }}</span><input
-                type="number"
-                min="1"
-                v-model="levelMin"
-                :placeholder="t('От')"
-                :aria-label="t('Минимальный item level')"
-              /><span>–</span
-              ><input
-                type="number"
-                min="1"
-                v-model="levelMax"
-                :placeholder="t('До')"
-                :aria-label="t('Максимальный item level')"
-              />
-            </div>
+            <details class="base-controls" :open="wideSearch">
+              <summary>{{ t('База поиска') }} · {{ currentBase }}</summary>
+              <div class="base-scope">
+                <label
+                  >{{ t('Тип предмета')
+                  }}<SearchChoice
+                    :model-value="slotFilter"
+                    @update:model-value="(v) => setBaseFilter('slot', v)"
+                    :options="[
+                      { value: '', label: t('Все слоты') },
+                      ...Object.entries(slotLabels).map(([value, key]) => ({
+                        value,
+                        label: t(key),
+                      })),
+                    ]" /></label
+                ><label
+                  >{{ t('Защита базы')
+                  }}<SearchChoice
+                    :model-value="defenceFilter"
+                    @update:model-value="(v) => setBaseFilter('defence', v)"
+                    :options="defenceOptions" /></label
+                ><label
+                  >{{ t('База поиска') }}
+                  <SearchChoice
+                    :model-value="searchBase"
+                    @update:model-value="changeBase"
+                    :options="[
+                      { value: '', label: t('Любая база') },
+                      ...baseChoices.map(([id, name]) => ({
+                        value: id,
+                        label: name,
+                        detail: catalog.baseHints?.[id],
+                      })),
+                    ]" /></label
+                ><label v-if="!exactUnique"
+                  >{{ t('Редкость') }}
+                  <SearchChoice
+                    v-model="searchRarity"
+                    @update:model-value="currency = ''"
+                    :options="[
+                      { value: '', label: t('Любая редкость') },
+                      ...['Non-unique', ...ordinaryRarities, 'Unique'].map((r) => ({
+                        value: r,
+                        label: t(r === 'Non-unique' ? 'Неуникальные' : r),
+                      })),
+                    ]"
+                /></label>
+              </div>
+              <div class="levelrange">
+                <span>{{ t('Item level') }}</span><input
+                  type="number"
+                  min="1"
+                  v-model="levelMin"
+                  :placeholder="t('От')"
+                  :aria-label="t('Минимальный item level')"
+                /><span>–</span
+                ><input
+                  type="number"
+                  min="1"
+                  v-model="levelMax"
+                  :placeholder="t('До')"
+                  :aria-label="t('Максимальный item level')"
+                />
+              </div>
+            </details>
             <div class="mod-heading">
               <h2>
                 {{ t('Модификаторы') }}

@@ -43,6 +43,10 @@ const points = computed(() => {
   }
   return pts;
 });
+const extent = computed(() => {
+  const prices = points.value.map((p) => p.price);
+  return prices.length ? [Math.max(...prices), Math.min(...prices)] : [];
+});
 function open() {
   window.oath.trend({
     base: p.item.base,
@@ -76,15 +80,21 @@ function open() {
             v-if="coinIcon(unit)"
             :src="coinIcon(unit)"
             :alt="coinName(unit)"
-        /></b>
+          />
+          {{ coinName(unit) }}</b
+        >
         ↗</span
-      ><MarketSparkline
-        v-if="points.length"
-        :points="points.map((v) => [Date.parse(v.date) / 86400000, v.price])"
-        :currency="coinName(unit)"
-        :locale="locale"
-      />
-      <small v-if="!points.length">{{ t(status || 'Нет наблюдений') }}</small>
+      ><span class="plot" v-if="points.length"
+        ><span class="axis"
+          ><span>{{ extent[0].toLocaleString(locale) }}</span
+          ><span v-if="extent[0] !== extent[1]">{{ extent[1].toLocaleString(locale) }}</span></span
+        ><MarketSparkline
+          v-if="points.length"
+          :points="points.map((v) => [Date.parse(v.date) / 86400000, v.price])"
+          :currency="coinName(unit)"
+          :locale="locale"
+        /> </span
+      ><small v-if="!points.length">{{ t(status || 'Нет наблюдений') }}</small>
     </button>
     <div>
       <button v-for="n in [1, 7, 30]" :aria-pressed="days === n" @click="days = n">
@@ -140,5 +150,45 @@ function open() {
 .trend [aria-pressed='true'] {
   background: #24463f;
   color: #b3e8d5;
+}
+.trend {
+  position: relative;
+  display: block;
+}
+.series {
+  width: 100%;
+  display: grid;
+  gap: 4px;
+}
+.series > span:first-child {
+  padding-right: 135px;
+}
+.trend > div {
+  position: absolute;
+  right: 4px;
+  top: 2px;
+}
+.series .plot {
+  display: grid;
+  align-items: stretch;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+}
+.axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+  color: #c2d8d0;
+}
+.axis:has(:only-child) {
+  justify-content: center;
+}
+.series .plot :deep(svg) {
+  height: 38px;
+  width: 100%;
+}
+.plot :deep(circle) {
+  r: 1;
 }
 </style>

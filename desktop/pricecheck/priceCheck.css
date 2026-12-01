@@ -371,3 +371,22 @@
 }
 @media (min-width: 740px) {
 }
+
+.base-controls > summary {
+  cursor: pointer;
+  color: #aec4ce;
+  padding: 5px 0;
+}
+.shell:not(.wide) .search-workspace {
+  display: block;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+.shell:not(.wide) .search-workspace > .scrollbody,
+.shell:not(.wide) .search-workspace > .listings {
+  height: auto;
+  max-height: none;
+  min-height: 0;
+  overflow: visible;
+  scrollbar-gutter: auto;
+}
