@@ -30,26 +30,6 @@ jobs:
             gh release view "$TAG" --json body --jq .body | sed '/<!-- vt:start -->/,/<!-- vt:end -->/d' > notes
             { cat notes; echo; echo '<!-- vt:start -->'; echo '## VirusTotal'; echo; cat results; echo '<!-- vt:end -->'; } > updated
             gh release edit "$TAG" --notes-file updated
-            if [[ $(gh release view --json tagName --jq .tagName) == "$TAG" ]]; then
-              gh api "repos/$GH_REPO/contents/README.md" > source.json
-              jq -r .content source.json | base64 -d > original
-              {
-                echo '<!-- vt:start -->'
-                echo "**VirusTotal · $TAG**"
-                echo
-                cat results
-                echo '<!-- vt:end -->'
-              } > section
-              grep -Fxq '<!-- vt:start -->' original
-              grep -Fxq '<!-- vt:end -->' original
-              sed '/<!-- vt:start -->/,/<!-- vt:end -->/{ /<!-- vt:start -->/r section
-                d
-              }' original > readme
-              if ! cmp -s original readme; then
-                jq -n --arg sha "$(jq -r .sha source.json)" --arg message "Update VirusTotal results for $TAG" --rawfile content readme '{sha:$sha,message:$message,content:($content|@base64)}' |
-                  gh api --method PUT "repos/$GH_REPO/contents/README.md" --input - >/dev/null
-              fi
-            fi
           }
           assets=(oath.tools-Setup.exe oath.tools-Windows-x64.zip)
           gh release download "$TAG" -p 'oath.tools-Setup.exe' -p 'oath.tools-Windows-x64.zip' -p SHA256SUMS.txt
@@ -64,6 +44,11 @@ jobs:
             echo "::error::Configure the VT_API_KEY Actions secret and rerun this job."
             exit 1
           fi
+          report_failure() {
+            sed -i 's/Scan pending/Scan incomplete · check the Actions run/' results
+            publish
+          }
+          trap report_failure ERR
           publish
           for file in "${assets[@]}"; do
             api=https://www.virustotal.com/api/v3

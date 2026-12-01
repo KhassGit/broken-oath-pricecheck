@@ -4,12 +4,7 @@ Check what sellers are asking for a drop without leaving **Broken Oath**. Track 
 
 **[Download for Windows x64](https://github.com/KhassGit/oath.tools/releases/latest/download/oath.tools-Setup.exe)** · [Portable ZIP and checksums](https://github.com/KhassGit/oath.tools/releases/latest) · [VirusTotal scan results](https://github.com/KhassGit/oath.tools/releases/latest#virustotal) · [Report a bug](https://github.com/KhassGit/oath.tools/issues)
 
-<!-- vt:start -->
-**Archived VirusTotal results · v1.4.106**
-
-- **oath.tools-Setup.exe** · 0 malicious · 0 suspicious · 53 engines returned a verdict · [Full report](https://www.virustotal.com/gui/file/9c72af08e5772d3a5238dfb5ed281e47b6c6427dbf1b6d058b1e53f361af1b8e)
-- **oath.tools-Windows-x64.zip** · 0 malicious · 0 suspicious · 63 engines returned a verdict · [Full report](https://www.virustotal.com/gui/file/037ed2768bf7f44c0a85f3ecfdc5543ef9370a15011659192cff9ea8baeedc56)
-<!-- vt:end -->
+[VirusTotal reports for the latest Windows downloads](https://github.com/KhassGit/oath.tools/releases/latest#virustotal)
 
 ![Price check with unit price, price history and listings, alongside the Farm HUD, Market, Wiki and Ladder](docs/showcase/broken-oath-tools.png)
 
