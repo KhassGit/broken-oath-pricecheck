@@ -15,6 +15,7 @@ import './vendor/installed-theme.css';
 import Settings from './Settings.vue';
 import { locale, t, message } from './locale';
 const windowLadder = () => window.oath.control('ladder');
+const openHome = () => window.oath.control('home');
 const searchBack = () => window.oath.control('search-back');
 const openMarket = () => window.oath.control('market');
 
@@ -129,16 +130,20 @@ onMounted(() => {
 <template>
   <main class="shell" :class="{ wide: wideSearch }">
     <header class="aw-titlebar">
-      <button v-if="wideSearch" :title="t('Назад')" :aria-label="t('Назад')" @click="searchBack">
+      <button
+        class="ui-back"
+        v-if="wideSearch"
+        :title="t('Назад')"
+        :aria-label="t('Назад')"
+        @click="searchBack"
+      >
         ←
       </button>
-      <img
-        title="Oath Pricecheck"
-        src="/tray.png"
-        width="18"
-        height="18"
-        alt="Oath Pricecheck"
-      /><strong>Oath Pricecheck</strong><span class="realm">SC Trade</span
+      <button class="brand-home" :title="t('Главная')" :aria-label="t('Главная')" @click="openHome">
+        <img src="/tray.png" width="18" height="18" alt="" /><strong
+          >Oath Pricecheck</strong
+        ></button
+      ><span class="realm">SC Trade</span
       ><button class="openmarket" :aria-label="t('Рынок')" :title="t('Рынок')" @click="openMarket">
         <span class="market-bars" aria-hidden="true"><i></i><i></i><i></i></span
         ><span class="nav-label">{{ t('Рынок') }}</span></button

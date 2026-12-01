@@ -94,7 +94,7 @@ function apply() {
         }}
       </p>
     </details>
-    <button :disabled="!outcomes.length" @click="apply">
+    <button class="ui-primary" :disabled="!outcomes.length" @click="apply">
       {{ msg('Apply recipe|Применить рецепт') }}
     </button>
     <p aria-live="polite">{{ last }}</p>

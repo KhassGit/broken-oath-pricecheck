@@ -117,7 +117,7 @@ function apply() {
       >
     </div>
     <p>Forge Potential · {{ [...new Set(guide.potential)].join('–') }}</p>
-    <button :disabled="!ready" @click="apply">
+    <button class="ui-primary" :disabled="!ready" @click="apply">
       {{ msg('Simulate|Симулировать|模拟|시뮬레이션') }}
     </button>
     <p aria-live="polite">{{ result }}</p>

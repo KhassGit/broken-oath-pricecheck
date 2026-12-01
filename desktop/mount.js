@@ -6,6 +6,7 @@ import { locale } from './locale';
 import { watch } from 'vue';
 import App from './App.vue';
 import './overlay.css';
+import './controls.css';
 const i18n = createI18n({
   legacy: false,
   locale: locale.value,

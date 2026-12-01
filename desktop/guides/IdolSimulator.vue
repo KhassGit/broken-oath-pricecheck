@@ -162,7 +162,7 @@ const sideName = (s) =>
           <strong>{{ pct(chance) }}</strong>
           {{ msg('for a single target line|на одинокий целевой мод|单条目标词缀|목표 옵션 한 줄') }}
         </p>
-        <button :disabled="!canRoll || history.length > 0" @click="simulate(1)">
+        <button class="ui-primary" :disabled="!canRoll || history.length > 0" @click="simulate(1)">
           {{ msg('Roll once|Крутить|模拟一次|한 번 굴리기') }}
         </button>
         <button :disabled="!canRoll || history.length > 0" @click="simulate(1000)">× 1 000</button>

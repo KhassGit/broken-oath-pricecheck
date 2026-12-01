@@ -684,7 +684,7 @@ onMounted(() => {
           </tbody>
         </table></template
       ><template v-else-if="detail"
-        ><button class="return" @click="back">‹ {{ t('Рынок') }}</button>
+        ><button class="return" @click="back">← {{ t('Рынок') }}</button>
         <MarketItemCard
           :row="detail"
           :name="name(detail)"

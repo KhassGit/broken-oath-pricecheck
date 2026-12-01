@@ -1,0 +1,69 @@
+:root {
+  --ui-control: #23313e;
+  --ui-border: #415363;
+  --ui-corner: 6px;
+  --ui-selected: #294940;
+  --ui-selected-text: #c4f6df;
+  --ui-focus: #90dfc2;
+  --ui-primary: #b0e4cd;
+  --ui-on-primary: #122a24;
+  --ui-link: #b0d7e8;
+}
+#app :is(button, input, select, summary, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+#app :is(button, input, select):disabled {
+  cursor: default;
+  opacity: 0.52;
+}
+#app
+  :is(
+    button[aria-current='page'],
+    button[aria-pressed='true'],
+    button[aria-selected='true'],
+    aside button.active
+  ) {
+  background-color: var(--ui-selected);
+  color: var(--ui-selected-text);
+  box-shadow: inset 0 -2px var(--ui-focus);
+}
+#app :is(.ui-primary, .game-primary):enabled {
+  background: var(--ui-primary);
+  color: var(--ui-on-primary);
+  border: 1px solid transparent;
+  border-radius: var(--ui-corner);
+  font-weight: 600;
+}
+#app :is(.ui-primary, .game-primary):enabled:hover {
+  background: #cff3e1;
+}
+#app :is(.return, .back, .nav-back, .ui-back) {
+  color: var(--ui-link);
+}
+#app :is(.settings-panel, .choice-panel) {
+  background-color: var(--ui-control);
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px #0007;
+}
+#app :is(select, input[type='checkbox'], input[type='range']) {
+  accent-color: var(--ui-focus);
+}
+#app .ui-danger {
+  color: #ffd0c9;
+  border: 1px solid #ac655d;
+  border-radius: var(--ui-corner);
+}
+#app .brand-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+}
+#app :is(.farm-charts, .coin-line, .personal table, .economy td, .ladder td) {
+  font-variant-numeric: tabular-nums;
+}

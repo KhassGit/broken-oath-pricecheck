@@ -256,7 +256,7 @@ function changeBase(id) {
         · Forge Potential {{ recipe.potential.join('–') }}</template
       >
     </p>
-    <button :disabled="!!preview" @click="apply">
+    <button class="ui-primary" :disabled="!!preview" @click="apply">
       {{ msg('Apply to item|Применить к предмету') }}</button><small aria-live="polite">{{
       preview
     }}</small>

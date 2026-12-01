@@ -81,7 +81,7 @@ const pct = (n, d) =>
         <option v-for="m in lastPool" :key="m.id" :value="m.id">+ {{ m.name }}</option>
       </select></label
     >
-    <button :disabled="!second" @click="run">
+    <button class="ui-primary" :disabled="!second" @click="run">
       {{
         msg('Simulate 10,000 chains|Смоделировать 10 000 цепочек|模拟 10000 次|경로 10000회 모의')
       }}

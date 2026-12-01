@@ -62,7 +62,7 @@ function apply() {
       Tier weights unknown. This practice roll samples the eligible tiers equally.
     </p>
     <p>Recipe cost · {{ binding ? '3 sigils + 1 red rune' : '1 sigil + 2 red runes' }}</p>
-    <button :disabled="!possible.length" @click="apply">Apply recipe</button>
+    <button class="ui-primary" :disabled="!possible.length" @click="apply">Apply recipe</button>
     <button :disabled="!log.length" @click="log.pop()">Undo</button>
     <p v-if="log.length">Red runes spent · {{ log.reduce((n, r) => n + r.runes, 0) }}</p>
     <ol>

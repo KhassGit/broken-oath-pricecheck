@@ -254,9 +254,8 @@ const fmt = (n) => n.toLocaleString(locale.value);
               'Начать отсчёт с нуля? История сессии сохранится.',
             )
           }}</span>
-          <button @click="resetStats">{{ tr('Reset', 'Сбросить') }}</button><button
-            @click="confirmReset = false"
-          >
+          <button class="ui-danger" @click="resetStats">
+            {{ tr('Reset', 'Сбросить') }}</button><button @click="confirmReset = false">
             {{ tr('Cancel', 'Отмена') }}
           </button></template
         >

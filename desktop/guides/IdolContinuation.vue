@@ -90,7 +90,7 @@ function apply() {
         )
       }}
     </p>
-    <button :disabled="!pool.length" @click="apply">
+    <button class="ui-primary" :disabled="!pool.length" @click="apply">
       {{ infuse ? 'Family Infusing → Magic' : 'Awakening → Rare' }}
     </button>
   </section>

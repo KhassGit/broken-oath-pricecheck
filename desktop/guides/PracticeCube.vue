@@ -299,7 +299,7 @@ function measure() {
       :mods="donorMods"
     />
     <p>{{ msg(guide.outcome) }}</p>
-    <button :disabled="!ready" @click="trial">
+    <button class="ui-primary" :disabled="!ready" @click="trial">
       {{ msg('Simulate craft|Симулировать крафт') }}
     </button>
     <div v-if="result" class="preview" aria-live="polite">
