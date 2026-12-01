@@ -19,7 +19,7 @@ export const baseStatSections = [
     ],
   },
   {
-    title: 'Base requirements',
+    title: 'Requirements',
     fields: [
       ['Level', 'Required level'],
       ['ReqStr', 'Strength'],
