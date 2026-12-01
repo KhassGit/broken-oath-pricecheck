@@ -54,7 +54,8 @@ import {
   recordFor,
   cubeRecords,
 } from './guides/craftingDatabase.js';
-import { itemIcon, coinName } from './marketArt';
+import WikiPrice from './guides/WikiPrice.vue';
+import { itemIcon } from './marketArt';
 import cubeItems from './guides/cubeItems.json';
 import LadderTooltip from './LadderTooltip.vue';
 const rewardTip = ref(null);
@@ -114,7 +115,12 @@ const rewardArt = {
   Red: 'mechanics/boss.webp',
   Core: 'mechanics/core.webp',
 };
-const props = defineProps({ initialGuide: Object, uniqueIndex: Map, marketRows: Array });
+const props = defineProps({
+  initialGuide: Object,
+  uniqueIndex: Map,
+  marketRows: Array,
+  exchange: Object,
+});
 const emit = defineEmits(['open-unique', 'builds']);
 const marketPrices = computed(() => {
   const prices = new Map();
@@ -134,16 +140,6 @@ function priceFor(record) {
   if (!record || !['materials', 'bases', 'currency', 'gems'].includes(record.category)) return;
   if (record.group === 'dwarfRunes') return marketPrices.value.get('unique:' + record.id);
   return marketPrices.value.get('base:' + String(record.id).replace(/^socket-/, ''));
-}
-function priceText(row) {
-  return (
-    msg('Median|Медиана') +
-    ' · ' +
-    new Intl.NumberFormat(locale.value, { maximumSignificantDigits: 4 }).format(row[5]) +
-    ' ' +
-    coinName(row[4]) +
-    (row[1] ? '' : ' · ' + t(row[2]))
-  );
 }
 const articlePrice = computed(() => priceFor(article.value));
 const noteIcons = [
@@ -419,7 +415,7 @@ watch([article, category, group, query], () => {
             class="back wiki-price"
             @click="emit('open-unique', articlePrice, article)"
           >
-            {{ priceText(articlePrice) }} ↗
+            <WikiPrice :row="articlePrice" :exchange="exchange" /> ↗
           </button>
         </div>
         <div
@@ -567,9 +563,9 @@ watch([article, category, group, query], () => {
                         @click="openReward(v)"
                       >
                         <img alt="" :src="itemIcon(...rewardItem(v))" /><span>{{ v }}</span
-                        ><small v-if="priceFor(v)" class="wiki-price">{{
-                          priceText(priceFor(v))
-                        }}</small>
+                        ><small v-if="priceFor(v)" class="wiki-price"
+                          ><WikiPrice :row="priceFor(v)" :exchange="exchange"
+                        /></small>
                       </button>
                       <CraftKeywords v-else :text="msg(v)" :current="article" @read="follow" />
                     </td>
@@ -687,7 +683,8 @@ watch([article, category, group, query], () => {
             <EntryArt :entry="g" /><span
               ><small>{{ msg(categories[g.category]) }} · {{ msg(groups[g.group]) }}</small
               ><strong>{{ msg(g.title) }}</strong
-              ><small v-if="priceFor(g)" class="wiki-price">{{ priceText(priceFor(g)) }}</small
+              ><small v-if="priceFor(g)" class="wiki-price"
+                ><WikiPrice :row="priceFor(g)" :exchange="exchange" /></small
               ><BasePreview v-if="g.category === 'bases'" :entry="g" /><template v-else
                 ><span v-for="line in previewLines(g)" :key="line" class="card-effect">{{
                   line

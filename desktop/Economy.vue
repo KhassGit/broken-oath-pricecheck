@@ -599,6 +599,7 @@ onMounted(() => {
       ref="guidePanel"
       :unique-index="uniqueIndex"
       :market-rows="current"
+      :exchange="catalog.exchange"
       @builds="linkedBuilds"
       @open-unique="openWikiUnique"
       :initial-guide="guideEntry"
