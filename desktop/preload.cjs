@@ -1,5 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('oath', {
+  moveSearchWindow: (x, y) => ipcRenderer.send('move-search-window', x, y),
   copyBuildLink: (id) => ipcRenderer.invoke('copy-build-link', id),
   reloadWiki: () => ipcRenderer.send('reload-wiki'),
   wikiPatchChanged: () => ipcRenderer.invoke('wiki-patch-changed'),
@@ -14,6 +15,7 @@ contextBridge.exposeInMainWorld('oath', {
   },
   onOfferSound: (callback) => ipcRenderer.on('offer-sound', (_, volume) => callback(volume)),
   usageView: (section) => ipcRenderer.send('usage-view', section),
+  mainWindowOnTop: (enabled) => ipcRenderer.invoke('main-window-on-top', enabled),
   usageSetting: (enabled) => ipcRenderer.invoke('usage-setting', enabled),
   onHudSettings: (callback) => {
     const listener = () => callback();

@@ -277,6 +277,23 @@ else {
     });
     let target;
     let hubReady = false;
+    const pinPath = path.join(app.getPath('userData'), 'main-window-on-top.txt');
+    let pinMain = true;
+    try {
+      pinMain = fs.readFileSync(pinPath, 'utf8').trim() !== 'false';
+    } catch (error) {
+      if (error.code !== 'ENOENT') console.error('Cannot read main window setting', error);
+    }
+    ipcMain.handle('main-window-on-top', (event, enabled) => {
+      if (event.sender !== win.webContents && event.sender !== marketWindow?.webContents) return;
+      if (typeof enabled === 'boolean' && enabled !== pinMain) {
+        fs.writeFileSync(pinPath + '.tmp', String(enabled));
+        fs.renameSync(pinPath + '.tmp', pinPath);
+        pinMain = enabled;
+        marketWindow?.setAlwaysOnTop(enabled);
+      }
+      return pinMain;
+    });
     function openMarket() {
       if (marketWindow && !marketWindow.isDestroyed()) {
         if (hubReady) reveal(marketWindow);
@@ -299,7 +316,7 @@ else {
         skipTaskbar: false,
         frame: false,
         fullscreenable: false,
-        alwaysOnTop: true,
+        alwaysOnTop: pinMain,
         backgroundColor: '#141923',
         webPreferences: {
           preload: path.join(__dirname, 'preload.cjs'),
@@ -494,6 +511,10 @@ else {
       );
       url.searchParams.set('body', 'oath.tools ' + app.getVersion() + '\n' + report.body);
       await shell.openExternal(url.href);
+    });
+    ipcMain.on('move-search-window', (event, x, y) => {
+      if (event.sender === win.webContents && Number.isFinite(x) && Number.isFinite(y))
+        win.setPosition(Math.round(x), Math.round(y));
     });
     ipcMain.on('overlay-control', (_, action) => {
       if (['check', 'download', 'install'].includes(action)) updates(action);
