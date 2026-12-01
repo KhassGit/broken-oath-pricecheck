@@ -52,7 +52,7 @@ The HUD highlights the latest named pickup. An exact unique with a comparable fl
 
 Open **Wiki** for searchable **item bases**, **skill and support gems**, **sigils**, and **drop mechanics**. Look up a weapon to check its requirements, open a skill to inspect its supports, or follow a unique reward from a mechanic to its Market page.
 
-In **Wiki → Map activities**, look up The Wound, Warding Circle or Dwarven Dust Vein. See the [gold chest](docs/wiki-gold-chest.png) recorded by a player. Compare the Vow and Frenzy shrine bonuses in their illustrated entries. The [illustrated Wound guide](docs/wiki-map-activities.png) shows when to deepen the encounter and when to collect its reward.
+In **Wiki → Map activities**, look up The Wound, Warding Circle or Dwarven Dust Vein. [Map activity cards](docs/wiki-activity-icons.png) use individual icons; open a card for its in-game screenshots. See the [gold chest](docs/wiki-gold-chest.png) recorded by a player. Compare the Vow and Frenzy shrine bonuses in their illustrated entries. The [illustrated Wound guide](docs/wiki-map-activities.png) shows when to deepen the encounter and when to collect its reward.
 
 ## Player guides
 
@@ -75,7 +75,7 @@ Price check hides its window before capture and retries an unreadable tooltip at
 ## Data and compatibility
 
 - Windows 10/11 x64 with English Windows OCR. Screenshots are processed locally. The app discovers game data in Steam libraries. Set `BROKEN_OATH_ITEMS` to your `BrokenOath/Data/Items` directory for a custom installation.
-- The market feed is checked about every five minutes. Market opens on a 24-hour view. Open an item for its artwork, median and minimum price history, and listings. The API may cap its snapshot. All prices refer to active asking prices. Ladder equipment is indexed hourly and individual builds are fetched when opened. [Broken Oath public API](https://playbrokenoath.com/api)
+- The market feed is checked about every five minutes. Market opens on a 24-hour view. Open an item for its artwork, median and minimum price history, and listings. The API may cap its snapshot. All prices refer to active asking prices. Ladder equipment is indexed hourly and individual builds are fetched when opened. [Broken Oath public API](https://api.playbrokenoath.com/)
 - Market cache is stored in `%LOCALAPPDATA%/BrokenOathPricecheck`. The installer bundles common game artwork. Additional catalogue images may be fetched from Broken Oath Builder.
 
 ## Contribute

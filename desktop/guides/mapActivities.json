@@ -6,7 +6,7 @@
     "title": "The Wound|Рана|裂伤|상처",
     "recipe": "The Wound",
     "keys": "stitch deepen bleed clot рана круг камень углубить закрыть",
-    "imageSrc": "./mechanics/oathborn.webp",
+    "imageSrc": "./wiki-events/the-wound.webp",
     "headings": [
       "Start a wave|Как запустить|开始波次|웨이브 시작",
       "Deepen or Stitch?|Продолжить или забрать?|深入还是缝合？|계속할까, 마칠까?",
@@ -36,7 +36,7 @@
     "title": "Warding Circle|Защитный круг|守护法阵|수호진",
     "recipe": "Warding Circle",
     "keys": "ward crystal кристалл круг Seren Ward-Breaker Bulwark",
-    "imageSrc": "./mechanics/core.webp",
+    "imageSrc": "./wiki-events/warding-circle.webp",
     "headings": [
       "Charge the ward|Как зарядить круг|为法阵充能|수호진 충전",
       "Final encounter|Кто появится в конце|最终敌人|마지막 적"
@@ -60,7 +60,7 @@
     "title": "Dwarven Dust Vein|Дворфийская пыльная жила|矮人粉尘矿脉|드워프 가루 광맥",
     "recipe": "Dwarven Dust Vein",
     "keys": "пыль сумка жила кошель катакомбы dust pouch full",
-    "imageSrc": "./mechanics/catacombs.webp",
+    "imageSrc": "./wiki-events/dust-vein.webp",
     "headings": [
       "Collect Dust|Как собрать пыль|收集粉尘|가루 수집",
       "Pouch full?|Сумка полна?|粉尘袋已满？|주머니가 가득 찼나요?"
@@ -84,7 +84,7 @@
     "title": "Shrine of the Vow|Святилище обета|誓约神龛|서약의 성소",
     "recipe": "Shrine of the Vow",
     "keys": "shrine vow items experience xp обет алтарь святилище опыт",
-    "imageSrc": "./wiki-events/shrine-vow.png",
+    "imageSrc": "./wiki-events/shrine-of-the-vow.webp",
     "headings": ["Activate the shrine|Как активировать|激活神龛|성소 활성화"],
     "paragraphs": [
       "Click the shrine. The tooltip in this encounter shows +40% items and +50% experience.|Нажми на святилище. В этом Разломе подсказка показывает +40% к количеству предметов и +50% к опыту.|点击神龛。图中的提示显示物品数量 +40%，经验 +50%。|성소를 클릭하세요. 화면에 표시된 보너스는 아이템 수량 +40%, 경험치 +50%입니다."
@@ -104,7 +104,7 @@
     "title": "Shrine of Frenzy|Святилище неистовства|狂乱神龛|광란의 성소",
     "recipe": "Shrine of Frenzy",
     "keys": "shrine frenzy attack cast speed святилище урон неистовство",
-    "imageSrc": "./wiki-events/shrine-frenzy.png",
+    "imageSrc": "./wiki-events/shrine-of-frenzy.webp",
     "headings": ["Activate the shrine|Как активировать|激活神龛|성소 활성화"],
     "paragraphs": [
       "Click the shrine for 20% increased damage and 15% increased attack and cast speed.|Нажми на святилище, чтобы получить +20% к урону и +15% к скорости атаки и сотворения чар.|点击神龛获得伤害提高20%，攻击与施法速度提高15%。|성소를 클릭하면 피해가 20%, 공격 및 시전 속도가 15% 증가합니다."
@@ -124,7 +124,7 @@
     "title": "Chest with gold|Сундук с золотом|装有金币的宝箱|금화가 든 상자",
     "recipe": "Gold",
     "keys": "chest treasure gold сундук золото клад",
-    "imageSrc": "./wiki-events/gold-chest.png",
+    "imageSrc": "./wiki-events/observed-gold-chest.webp",
     "headings": ["Observed reward|Что выпало|观察到的奖励|확인된 보상"],
     "paragraphs": [
       "A player opened this chest and received gold. Its in-game name and payout range are unknown.|Игрок открыл этот сундук и получил золото. Игровое название и диапазон награды пока неизвестны.|玩家打开这个宝箱后获得了金币。游戏内名称与奖励范围尚未确认。|플레이어가 이 상자를 열어 금화를 얻었습니다. 게임 내 명칭과 보상 범위는 아직 확인되지 않았습니다."

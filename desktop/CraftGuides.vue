@@ -79,6 +79,14 @@ const category = ref(''),
   group = ref(''),
   query = ref(''),
   article = ref(props.initialGuide ? recordFor(props.initialGuide) : null);
+const subgroups = computed(() => {
+  const firstEntries = new Map();
+  for (const entry of guides.value) {
+    if (entry.category === category.value && !firstEntries.has(entry.group))
+      firstEntries.set(entry.group, entry);
+  }
+  return firstEntries;
+});
 const relatedArticle = computed(
   () => article.value?.relatedGuide && database.find((g) => g.id === article.value.relatedGuide),
 );
@@ -164,12 +172,12 @@ watch([article, category, group, query], () => {
         </button>
         <div v-if="category === key" class="subnav">
           <button
-            v-for="sub in new Set(guides.filter((g) => g.category === key).map((g) => g.group))"
+            v-for="[sub, entry] in subgroups"
             :key="sub"
             :aria-pressed="group === sub"
             @click="browse(key, sub)"
           >
-            {{ msg(groups[sub]) }}
+            <EntryArt class="subgroup-icon" :entry="entry" />{{ msg(groups[sub]) }}
           </button>
         </div>
       </div>
@@ -793,5 +801,9 @@ watch([article, category, group, query], () => {
 }
 .guide-nav {
   padding-bottom: 24px;
+}
+.subnav .subgroup-icon {
+  width: 18px;
+  height: 18px;
 }
 </style>
