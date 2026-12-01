@@ -307,6 +307,19 @@ function measure() {
     <button class="ui-primary" :disabled="!ready" @click="trial">
       {{ msg('Simulate craft|Симулировать крафт') }}
     </button>
+    <div class="setup">
+      <label
+        >{{ msg('Target for probability estimate|Цель для оценки шанса')
+        }}<SearchChoice
+          v-model="target"
+          :options="targetOptions"
+          :placeholder="msg('Choose result|Выбери результат')"
+      /></label>
+      <label v-if="!materialOnly">Min<input type="number" v-model.number="targetRoll" /></label
+      ><button :disabled="!ready || !target" @click="measure">
+        {{ msg('Estimate · 1,000 trials|Оценить · 1 000 попыток') }}</button
+      ><output>{{ odds }}</output>
+    </div>
     <div v-if="result" class="preview" aria-live="polite">
       <strong>{{ unique?.name ?? (materialOnly ? guide.recipe : base.name) }}</strong>
       <p v-if="result.error">
@@ -321,19 +334,6 @@ function measure() {
         {{ l.rank != null ? 'T' + l.rank + ' · ' : '' }}{{ l.text }}
       </div>
       <b>{{ result.extra }}</b>
-    </div>
-    <div class="setup">
-      <label
-        >{{ msg('Target for probability estimate|Цель для оценки шанса')
-        }}<SearchChoice
-          v-model="target"
-          :options="targetOptions"
-          :placeholder="msg('Choose result|Выбери результат')"
-      /></label>
-      <label v-if="!materialOnly">Min<input type="number" v-model.number="targetRoll" /></label
-      ><button :disabled="!ready || !target" @click="measure">
-        {{ msg('Estimate · 1,000 trials|Оценить · 1 000 попыток') }}</button
-      ><output>{{ odds }}</output>
     </div>
   </section>
 </template>
