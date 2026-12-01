@@ -1,6 +1,7 @@
 <script setup>
 import { useLadderValues, compareGearValues } from './pricecheck/useLadderValues.mjs';
 import { leagueMeta, leagueIndex } from './leagueData';
+import CharacterTree from './CharacterTree.vue';
 import SearchChoice from './SearchChoice.vue';
 import PriceEquivalent from './PriceEquivalent.vue';
 import { computed, onMounted, ref, watch } from 'vue';
@@ -26,6 +27,14 @@ async function json(url) {
   const response = await fetch(url, { signal: AbortSignal.timeout(20000) });
   if (!response.ok) throw Error(response.status);
   return response.json();
+}
+function inspectSlot(i) {
+  const row = document.getElementById('gear-slot-' + i);
+  if (row) {
+    row.open = true;
+    row.scrollIntoView({ block: 'nearest' });
+    row.querySelector('summary')?.focus({ preventScroll: true });
+  }
 }
 async function load() {
   error.value = false;
@@ -172,7 +181,14 @@ function compareHeroes(a, b) {
   return (field === 'sim_dps' && ascendingSim.value ? -diff : diff) || a.rank - b.rank;
 }
 const skillRows = computed(() =>
-  (build.value?.skills || []).filter((s) => s.skill && s.skill !== 'hidden'),
+  (build.value?.skills || [])
+    .filter((s) => s.skill && s.skill !== 'hidden')
+    .sort(
+      (a, b) =>
+        Number(b.skill === hero.value?.main_skill) - Number(a.skill === hero.value?.main_skill) ||
+        (b.supports?.filter((x) => x && x !== 'hidden' && x !== 'None').length || 0) -
+          (a.supports?.filter((x) => x && x !== 'hidden' && x !== 'None').length || 0),
+    ),
 );
 const shortDps = (n) =>
   new Intl.NumberFormat(locale.value, { notation: 'compact', maximumFractionDigits: 2 }).format(n);
@@ -515,7 +531,26 @@ defineExpose({ stepBack });
       >
         ‹ {{ t('Персонажи') }}
       </button>
-      <h1>#{{ hero.rank }} {{ hero.class }} · {{ hero.ascendancy }}</h1>
+      <header class="character-head">
+        <i :style="icon('class', hero.class)"></i>
+        <div>
+          <small>SC Trade · #{{ hero.rank }}</small>
+          <h1>
+            {{ hero.class }} <span v-if="hero.ascendancy">· {{ hero.ascendancy }}</span>
+          </h1>
+          <span>{{ t('Уровень') }} {{ hero.level }} · RL {{ hero.rupture_level }}</span>
+        </div>
+        <div class="headline-stats">
+          <span
+            >Guardian DPS
+            <b>{{
+              hero.guardian_dps_median != null ? shortDps(hero.guardian_dps_median) : '—'
+            }}</b></span
+          ><span
+            >Sim DPS <b>{{ hero.sim_dps != null ? shortDps(hero.sim_dps) : '—' }}</b></span
+          >
+        </div>
+      </header>
       <section v-if="build && measured" class="battle-stats">
         <strong
           >{{ locale === 'ru' ? 'Бои со Стражем' : 'Guardian fights' }} · {{ measured.window_days }}
@@ -533,7 +568,7 @@ defineExpose({ stepBack });
           {{ measured.guardian_kill_seconds_median ?? '—' }} s
         </p>
       </section>
-      <p>RL {{ hero.rupture_level }} · {{ hero.hero }} · {{ pretty(hero.main_skill) }}</p>
+
       <template v-if="build"
         ><button class="openbuilder" @click="openBuilder">{{ t('Открыть в билдере') }} ↗</button>
         <div class="valuations">
@@ -574,7 +609,21 @@ defineExpose({ stepBack });
           </section>
         </div>
         <h2>{{ t('Экипировка') }}</h2>
-        <details v-for="(item, i) in build.items" :key="hero.hero + i">
+        <div class="equipment-slots">
+          <button
+            v-for="(item, i) in build.items"
+            :key="i"
+            @click="inspectSlot(i)"
+            :title="name(item)"
+          >
+            <img
+              v-if="itemIcon(item.base, item.unique)"
+              :src="itemIcon(item.base, item.unique)"
+              alt=""
+            /><span>{{ pretty(item.slot) }}</span>
+          </button>
+        </div>
+        <details v-for="(item, i) in build.items" :id="'gear-slot-' + i" :key="hero.hero + i">
           <summary>
             <img
               v-if="itemIcon(item.base, item.unique || '')"
@@ -652,6 +701,9 @@ defineExpose({ stepBack });
             class="skill-card"
             :class="{ primary: s.skill === hero.main_skill }"
           >
+            <small v-if="s.skill === hero.main_skill" class="main-label">{{
+              locale === 'ru' ? 'Основное умение' : 'Main skill'
+            }}</small>
             <div class="skill-heading">
               <i v-if="icon('gem', s.skill)" :style="icon('gem', s.skill)"></i
               ><b>{{ label(s.skill) }}</b
@@ -685,13 +737,8 @@ defineExpose({ stepBack });
             </div>
           </section>
         </div>
-        <details>
-          <summary>{{ t('Пассивы') }} · {{ build.passive_nodes.length }}</summary>
-          <p>{{ build.passive_nodes.map(pretty).join(' · ') }}</p>
-          <p>{{ build.ascendancy?.nodes?.map(pretty).join(' · ') }}</p>
-        </details>
-      </template></template
-    >
+        <CharacterTree :build="build" :key="hero.hero" /> </template
+    ></template>
     <p v-if="error">
       {{ t('Не удалось загрузить историю') }}
       <button @click="hero ? open(hero) : load()">{{ t('Повторить') }}</button>
@@ -700,6 +747,63 @@ defineExpose({ stepBack });
   </article>
 </template>
 <style scoped>
+.character-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: #20313b;
+  border: 1px solid #39515c;
+  padding: 16px;
+  border-radius: 8px;
+}
+.character-head i {
+  width: 48px;
+  height: 48px;
+}
+.character-head h1 {
+  margin: 2px 0;
+}
+.headline-stats {
+  margin-left: auto;
+  display: flex;
+  gap: 16px;
+}
+.headline-stats b {
+  display: block;
+  color: #a6e2cb;
+}
+.equipment-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+.equipment-slots button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 62px;
+  background: #202e39;
+}
+.equipment-slots img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+.main-label {
+  color: #97dec3;
+}
+.skill-grid {
+  align-items: start;
+}
+.supports {
+  display: grid !important;
+  grid-template-columns: 1fr;
+}
+.supports span {
+  background: transparent !important;
+}
 .value-coin {
   width: 15px;
   height: 15px;
