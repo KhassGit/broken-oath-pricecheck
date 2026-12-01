@@ -9,7 +9,6 @@ import LadderPicks from './LadderPicks.vue';
 import { buildFacets, matchesPicks } from './pickRates.mjs';
 import CharacterTree from './CharacterTree.vue';
 
-import PriceEquivalent from './PriceEquivalent.vue';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import art from './ladderArt.json';
 import { locale, t } from './locale';
@@ -50,15 +49,19 @@ const bodySlots = [
 ];
 const indexedGear = computed(() => (build.value?.items || []).map((item, i) => ({ item, i })));
 const equipped = (slot) => indexedGear.value.filter((x) => x.item.slot === slot);
+const occupiedSlots = computed(() => bodySlots.filter((slot) => equipped(slot).length));
+const sparse = computed(() => occupiedSlots.value.length < 6);
+const skillDamage = computed(() =>
+  Object.entries(build.value?.skill_damage || {})
+    .filter(([, v]) => Number.isFinite(v) && v > 0)
+    .sort((a, b) => b[1] - a[1]),
+);
+const readable = (id) => id.replaceAll('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+const amount = (value) =>
+  new Intl.NumberFormat(locale.value, { notation: 'compact', maximumFractionDigits: 2 }).format(
+    value,
+  );
 const extraGear = computed(() => indexedGear.value.filter((x) => !bodySlots.includes(x.item.slot)));
-function inspectSlot(i) {
-  const row = document.getElementById('gear-slot-' + i);
-  if (row) {
-    row.open = true;
-    row.scrollIntoView({ block: 'nearest' });
-    row.querySelector('summary')?.focus({ preventScroll: true });
-  }
-}
 async function load() {
   error.value = false;
   try {
@@ -347,6 +350,11 @@ const estimates = computed(() => {
     return estimate.price == null && old ? { ...estimate, ...old } : estimate;
   });
 });
+const byPrice = ref(false);
+const gearByPrice = computed(() => {
+  const value = (i) => estimates.value[i]?.price ?? estimates.value[i]?.approx ?? -1;
+  return [...indexedGear.value].sort((a, b) => value(b.i) - value(a.i) || a.i - b.i);
+});
 const priced = computed(() => estimates.value.filter((x) => x.price != null));
 const total = computed(() => priced.value.reduce((sum, x) => sum + x.price, 0));
 const approximated = computed(() =>
@@ -565,6 +573,43 @@ defineExpose({ stepBack });
           </h1>
           <span>{{ t('Уровень') }} {{ hero.level }} · RL {{ hero.rupture_level }}</span>
         </div>
+        <div v-if="build" class="valuations">
+          <section
+            v-for="card in [
+              { key: 'strict', title: 'По точным совпадениям', sum: total, count: priced.length },
+              {
+                key: 'estimate',
+                title: 'С учётом аналогов',
+                sum: combined,
+                count: priced.length + approximated.length,
+              },
+            ]"
+            :key="card.key"
+            class="valuation"
+            :class="card.key"
+          >
+            <header>{{ t(card.title) }}</header>
+            <div class="valuation-price">
+              <b
+                ><small v-if="card.key === 'estimate' && card.count">≈</small
+                >{{ card.count ? fmt(card.sum) : '—' }}
+                <img :src="coinIcon('gloomsilver')" alt="Gloomsilver" title="Gloomsilver" /></b
+              ><span v-if="card.count && catalog.exchange?.rivenstone?.rate"
+                >{{ fmt(card.sum / catalog.exchange.rivenstone.rate) }}
+                <img :src="coinIcon('rivenstone')" alt="Rivenstone" title="Rivenstone"
+              /></span>
+            </div>
+            <div class="coverage">
+              <span>{{ t('Оценено') }}</span><strong
+                >{{ card.count }} / {{ build.items.length }}</strong
+              ><progress
+                :value="card.count"
+                :max="build.items.length || 1"
+                :aria-label="t('Оценено')"
+              />
+            </div>
+          </section>
+        </div>
         <div class="headline-stats">
           <span
             >Guardian DPS
@@ -606,51 +651,31 @@ defineExpose({ stepBack });
       </section>
 
       <template v-if="build"
-        ><div class="valuations">
-          <section
-            v-for="card in [
-              { key: 'strict', title: 'По точным совпадениям', sum: total, count: priced.length },
-              {
-                key: 'estimate',
-                title: 'С учётом аналогов',
-                sum: combined,
-                count: priced.length + approximated.length,
-              },
-            ]"
-            :key="card.key"
-            class="valuation"
-            :class="card.key"
-          >
-            <header>{{ t(card.title) }}</header>
-            <div class="valuation-price">
-              <b
-                ><small v-if="card.key === 'estimate' && card.count">≈</small
-                >{{ card.count ? fmt(card.sum) : '—' }}
-                <img :src="coinIcon('gloomsilver')" alt="Gloomsilver" title="Gloomsilver" /></b
-              ><span v-if="card.count && catalog.exchange?.rivenstone?.rate"
-                >{{ fmt(card.sum / catalog.exchange.rivenstone.rate) }}
-                <img :src="coinIcon('rivenstone')" alt="Rivenstone" title="Rivenstone"
-              /></span>
-            </div>
-            <div class="coverage">
-              <span>{{ t('Оценено') }}</span><strong
-                >{{ card.count }} / {{ build.items.length }}</strong
-              ><progress
-                :value="card.count"
-                :max="build.items.length || 1"
-                :aria-label="t('Оценено')"
-              />
-            </div>
-          </section>
+        ><div class="equipment-heading">
+          <h2>{{ t('Экипировка') }}</h2>
+          <button :aria-pressed="byPrice" @click="byPrice = !byPrice">
+            {{
+              byPrice
+                ? locale === 'ru'
+                  ? 'По слотам'
+                  : 'Show slots'
+                : locale === 'ru'
+                  ? 'По стоимости ↓'
+                  : 'Highest value first ↓'
+            }}
+          </button>
         </div>
-        <h2>{{ t('Экипировка') }}</h2>
         <div class="loadout">
-          <div class="paperdoll">
+          <div v-if="!byPrice" class="paperdoll" :class="{ sparse }">
+            <small v-if="sparse" class="snapshot-note"
+              >{{ locale === 'ru' ? 'Основные слоты в снимке' : 'Gear slots in snapshot' }} ·
+              {{ occupiedSlots.length }} / {{ bodySlots.length }}</small
+            >
             <div
-              v-for="slot in bodySlots"
+              v-for="slot in sparse ? occupiedSlots : bodySlots"
               :key="slot"
               class="gear-cell"
-              :style="{ gridArea: slot }"
+              :style="{ gridArea: sparse ? undefined : slot }"
               :data-slot="slot"
               :data-rarity="equipped(slot)[0]?.item.rarity?.toLowerCase()"
             >
@@ -660,7 +685,7 @@ defineExpose({ stepBack });
                 :style="frameSize(item)"
                 @click="
                   gearTip.close();
-                  inspectSlot(i);
+                  emit('market', [item.base, item.unique || '', item.rarity]);
                 "
                 @mouseenter="gearPreview($event, item, i)"
                 @focus="gearPreview($event, item, i)"
@@ -678,6 +703,24 @@ defineExpose({ stepBack });
               <span v-if="!equipped(slot).length">—</span>
             </div>
           </div>
+          <div v-else class="accessories gear-ranked">
+            <button
+              v-for="{ item, i } in gearByPrice"
+              :key="i"
+              @click="
+                gearTip.close();
+                emit('market', [item.base, item.unique || '', item.rarity]);
+              "
+              @mouseenter="gearPreview($event, item, i)"
+              @focus="gearPreview($event, item, i)"
+              @mouseleave="gearTip.close()"
+              @blur="gearTip.close()"
+            >
+              <img :src="itemIcon(item.base, item.unique || '') || './tray.png'" alt="" />{{
+                name(item)
+              }}<SlotPrice :estimate="estimates[i]" :rate="catalog.exchange?.rivenstone?.rate" />
+            </button>
+          </div>
           <aside class="accessories">
             <h3>{{ t('Персонаж') }}</h3>
             <dl class="profile-numbers">
@@ -692,104 +735,42 @@ defineExpose({ stepBack });
               <dt>Sim DPS</dt>
               <dd>{{ hero.sim_dps == null ? '—' : shortDps(hero.sim_dps) }}</dd>
             </dl>
-            <h3>
-              {{ locale === 'ru' ? 'Идолы, руны и другие слоты' : 'Idols, runes & other slots' }}
-            </h3>
-            <button
-              v-for="{ item, i } in extraGear"
-              :key="i"
-              @click="
-                gearTip.close();
-                inspectSlot(i);
-              "
-              @mouseenter="gearPreview($event, item, i)"
-              @focus="gearPreview($event, item, i)"
-              @mouseleave="gearTip.close()"
-              @blur="gearTip.close()"
-            >
-              <img :src="itemIcon(item.base, item.unique || '') || './tray.png'" alt="" />{{
-                name(item)
-              }}<SlotPrice :estimate="estimates[i]" :rate="catalog.exchange?.rivenstone?.rate" />
-            </button>
+            <section v-if="skillDamage.length" class="damage">
+              <h3>{{ locale === 'ru' ? 'Урон по умениям' : 'Damage by skill' }}</h3>
+              <div v-for="[id, value] in skillDamage" :key="id" class="skill-row">
+                <i :style="icon('gem', id)" aria-hidden="true"></i><span>{{ readable(id) }}</span>
+                <meter
+                  min="0"
+                  :max="skillDamage[0][1]"
+                  :value="value"
+                  :aria-label="readable(id)"
+                ></meter>
+                <b :title="value.toLocaleString(locale)">{{ amount(value) }}</b>
+              </div>
+            </section>
+            <template v-if="!byPrice">
+              <h3>
+                {{ locale === 'ru' ? 'Идолы, руны и другие слоты' : 'Idols, runes & other slots' }}
+              </h3>
+              <button
+                v-for="{ item, i } in extraGear"
+                :key="i"
+                @click="
+                  gearTip.close();
+                  emit('market', [item.base, item.unique || '', item.rarity]);
+                "
+                @mouseenter="gearPreview($event, item, i)"
+                @focus="gearPreview($event, item, i)"
+                @mouseleave="gearTip.close()"
+                @blur="gearTip.close()"
+              >
+                <img :src="itemIcon(item.base, item.unique || '') || './tray.png'" alt="" />{{
+                  name(item)
+                }}<SlotPrice :estimate="estimates[i]" :rate="catalog.exchange?.rivenstone?.rate" />
+              </button>
+            </template>
           </aside>
         </div>
-        <details v-for="(item, i) in build.items" :id="'gear-slot-' + i" :key="hero.hero + i">
-          <summary>
-            <img
-              v-if="itemIcon(item.base, item.unique || '')"
-              :src="itemIcon(item.base, item.unique || '')"
-              alt=""
-            /><span
-              >{{ name(item) }} <small>{{ item.slot }} · ilvl {{ item.item_level }}</small></span
-            ><strong class="gearprice" v-if="estimates[i]?.price != null"
-              >{{ fmt(estimates[i].price) }}
-              <img :src="coinIcon('gloomsilver')" alt="Gloomsilver" title="Gloomsilver" />
-              <PriceEquivalent
-                :book="catalog.exchange"
-                :prices="{ gloomsilver: estimates[i].price }" /></strong
-            ><strong v-else-if="estimates[i]?.approx != null" class="gearprice"
-              >≈ {{ fmt(estimates[i].approx) }}
-              <img
-                :title="coinName('gloomsilver')"
-                :src="coinIcon('gloomsilver')"
-                alt="Gloomsilver" />
-              <PriceEquivalent
-                :book="catalog.exchange"
-                :prices="{ gloomsilver: estimates[i].approx }" /></strong
-            ><strong v-else>—</strong
-            ><small v-if="estimates[i]?.approx != null"
-              ><template v-if="estimates[i].historyDay"
-                >{{ t('Из истории') }} · {{ estimates[i].historyDay }}</template
-              ><template v-else>{{
-                t(estimates[i].baseOnly ? 'Только база' : 'По аналогам')
-              }}</template>
-              · {{ estimates[i].approxN }}</small
-            ><small v-else>{{ t('Лотов') }} · {{ estimates[i]?.n ?? '…' }}</small>
-          </summary>
-          <button
-            v-if="wiki('base', item.base)"
-            class="wiki-link"
-            @click="emit('wiki', wiki('base', item.base))"
-          >
-            {{ wiki('base', item.base).title }} · Wiki ↗
-          </button>
-          <div class="affix-panel">
-            <p v-for="line in catalog.implicits?.[item.base]" class="implicit">{{ line }}</p>
-            <p v-for="(a, j) in item.affixes">
-              {{ estimates[i]?.mods[j] || pretty(a.id) + ' · ' + a.value }}
-            </p>
-          </div>
-          <details class="comparables" v-if="estimates[i]">
-            <summary>
-              {{ t('Похожие лоты') }} · {{ estimates[i].offers.length }} /
-              {{ estimates[i].available }}
-            </summary>
-            <p v-if="!estimates[i].available">{{ t('Нет лотов той же базы и редкости') }}</p>
-            <details v-for="o in estimates[i].offers" :key="o.id">
-              <summary>
-                <span
-                  >{{ o.title }} <small>{{ o.seller }}</small></span
-                ><small
-                  >{{ t(o.strict ? 'Входит в оценку' : 'Сравнение') }} · {{ o.matches.length }}/{{
-                    item.affixes.length
-                  }}</small
-                ><b class="gearprice" v-for="([c, n], j) in Object.entries(o.prices)"
-                  >{{ j ? '+ ' : '' }}{{ fmt(n) }}
-                  <img
-                    v-if="coinIcon(c)"
-                    :src="coinIcon(c)"
-                    :alt="coinName(c)"
-                    :title="coinName(c)"
-                  /><template v-else>{{ coinName(c) }}</template></b
-                ><PriceEquivalent :book="catalog.exchange" :prices="o.prices" />
-              </summary>
-              <p v-if="!o.matches.length">{{ t('Совпадает только база и редкость') }}</p>
-              <p v-for="m in o.matches" :key="m.index">
-                <span>{{ estimates[i].mods[m.index] }}</span> → <b>{{ m.text }}</b>
-              </p>
-            </details>
-          </details>
-        </details>
         <h2>
           {{ t('Навыки') }} <small>{{ skillRows.length }}</small>
         </h2>
@@ -928,16 +909,6 @@ defineExpose({ stepBack });
 }
 .main-label {
   color: #97dec3;
-}
-.skill-grid {
-  align-items: start;
-}
-.supports {
-  display: grid !important;
-  grid-template-columns: 1fr;
-}
-.supports span {
-  background: transparent !important;
 }
 .value-coin {
   width: 15px;
@@ -1117,6 +1088,50 @@ summary {
 .metrics button[aria-pressed='true'] {
   background: #32534e;
 }
+.paperdoll.sparse {
+  grid-template-areas: none;
+  grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+  align-content: start;
+  align-self: start;
+  padding: 12px;
+}
+.snapshot-note {
+  grid-column: 1/-1;
+  color: #a6bbc5;
+}
+.skill-row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 2px 6px;
+  align-items: center;
+  margin: 6px 0;
+}
+.skill-row i {
+  width: 22px;
+  height: 22px;
+  grid-row: span 2;
+}
+.skill-row meter {
+  width: 100%;
+  height: 6px;
+  grid-row: 2;
+  grid-column: 2/-1;
+}
+.skill-row b {
+  color: #a8e0cd;
+}
+.equipment-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0;
+}
+.gear-ranked {
+  align-self: start;
+}
+.gear-ranked .slot-price {
+  margin-left: auto;
+}
 </style>
 
 <style scoped>
@@ -1192,26 +1207,67 @@ summary {
 .metrics button:hover {
   background: #334750;
 }
+.paperdoll.sparse {
+  grid-template-areas: none;
+  grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+  align-content: start;
+  align-self: start;
+  padding: 12px;
+}
+.snapshot-note {
+  grid-column: 1/-1;
+  color: #a6bbc5;
+}
+.skill-row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 2px 6px;
+  align-items: center;
+  margin: 6px 0;
+}
+.skill-row i {
+  width: 22px;
+  height: 22px;
+  grid-row: span 2;
+}
+.skill-row meter {
+  width: 100%;
+  height: 6px;
+  grid-row: 2;
+  grid-column: 2/-1;
+}
+.skill-row b {
+  color: #a8e0cd;
+}
+.equipment-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0;
+}
+.gear-ranked {
+  align-self: start;
+}
+.gear-ranked .slot-price {
+  margin-left: auto;
+}
 </style>
 
 <style scoped>
 .valuations {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
-  gap: 10px;
-  margin: 8px 0 12px;
+  display: flex;
+  flex: 1 1 270px;
+  gap: clamp(10px, 2vw, 24px);
+  flex-wrap: wrap;
 }
 .valuation {
-  --tone: #97c7da;
-  padding: 12px 16px;
-  background: #202c37;
-  border: 1px solid #364857;
-  border-radius: 8px;
+  --tone: #a6c2d0;
+  flex: 1 1 120px;
+  border-inline-start: 1px solid #40525c;
+  padding-inline-start: 12px;
 }
 .valuation.estimate {
   --tone: #9ed7bb;
-  background: #20332f;
-  border-color: #38594c;
 }
 .valuation header {
   color: var(--tone);
@@ -1234,7 +1290,7 @@ summary {
   white-space: nowrap;
 }
 .valuation-price b {
-  font-size: 24px;
+  font-size: 19px;
   line-height: 1.2;
   color: #f2f4f7;
 }
@@ -1274,6 +1330,50 @@ summary {
 }
 .coverage progress::-webkit-progress-value {
   background: var(--tone);
+}
+.paperdoll.sparse {
+  grid-template-areas: none;
+  grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+  align-content: start;
+  align-self: start;
+  padding: 12px;
+}
+.snapshot-note {
+  grid-column: 1/-1;
+  color: #a6bbc5;
+}
+.skill-row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 2px 6px;
+  align-items: center;
+  margin: 6px 0;
+}
+.skill-row i {
+  width: 22px;
+  height: 22px;
+  grid-row: span 2;
+}
+.skill-row meter {
+  width: 100%;
+  height: 6px;
+  grid-row: 2;
+  grid-column: 2/-1;
+}
+.skill-row b {
+  color: #a8e0cd;
+}
+.equipment-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0;
+}
+.gear-ranked {
+  align-self: start;
+}
+.gear-ranked .slot-price {
+  margin-left: auto;
 }
 </style>
 
@@ -1339,6 +1439,10 @@ summary {
   border-radius: 4px;
   font-size: 12px;
 }
+.supports .wiki-link {
+  background: transparent;
+  padding: 2px;
+}
 .supports img,
 .conduit i {
   width: 18px;
@@ -1354,6 +1458,50 @@ summary {
 }
 .conduit span {
   color: #a6b7c5;
+}
+.paperdoll.sparse {
+  grid-template-areas: none;
+  grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+  align-content: start;
+  align-self: start;
+  padding: 12px;
+}
+.snapshot-note {
+  grid-column: 1/-1;
+  color: #a6bbc5;
+}
+.skill-row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 2px 6px;
+  align-items: center;
+  margin: 6px 0;
+}
+.skill-row i {
+  width: 22px;
+  height: 22px;
+  grid-row: span 2;
+}
+.skill-row meter {
+  width: 100%;
+  height: 6px;
+  grid-row: 2;
+  grid-column: 2/-1;
+}
+.skill-row b {
+  color: #a8e0cd;
+}
+.equipment-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0;
+}
+.gear-ranked {
+  align-self: start;
+}
+.gear-ranked .slot-price {
+  margin-left: auto;
 }
 </style>
 
@@ -1678,5 +1826,49 @@ summary {
 }
 .loadout {
   container-type: inline-size;
+}
+.paperdoll.sparse {
+  grid-template-areas: none;
+  grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+  align-content: start;
+  align-self: start;
+  padding: 12px;
+}
+.snapshot-note {
+  grid-column: 1/-1;
+  color: #a6bbc5;
+}
+.skill-row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 2px 6px;
+  align-items: center;
+  margin: 6px 0;
+}
+.skill-row i {
+  width: 22px;
+  height: 22px;
+  grid-row: span 2;
+}
+.skill-row meter {
+  width: 100%;
+  height: 6px;
+  grid-row: 2;
+  grid-column: 2/-1;
+}
+.skill-row b {
+  color: #a8e0cd;
+}
+.equipment-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0;
+}
+.gear-ranked {
+  align-self: start;
+}
+.gear-ranked .slot-price {
+  margin-left: auto;
 }
 </style>
