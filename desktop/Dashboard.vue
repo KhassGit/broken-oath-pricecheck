@@ -37,7 +37,7 @@ const silver = computed(() => farm.value?.coins.gloomsilver?.gain ?? 0);
 const links = [
   ['market', 'Рынок', 'Сравнить цены и лоты', 'currency/gloomsilver.png'],
   ['search', 'Поиск предметов', 'Подобрать базу и моды', 'market-art/i_wpn_u_overclock_coil.webp'],
-  ['guides', 'Гайды по крафту', 'Рецепты и симуляторы', 'currency/forgeheart.png'],
+  ['guides', 'Вики', 'Крафт, механики и боссы', 'currency/forgeheart.png'],
   ['ladder', 'Ладдер', 'Найти сборку персонажа', 'ladder-art/rank.svg'],
   ['bosses', 'Дроп боссов', 'Посмотреть источники уников', 'mechanics/boss.webp'],
   ['hud', 'HUD', 'Настроить игровой HUD', 'tray.png'],
@@ -106,9 +106,9 @@ const links = [
         ><i>›</i>
       </button>
     </nav>
-    <footer>
-      <button @click="openGitHub">GitHub ↗</button>
-    </footer>
+    <button class="project-link" @click="openGitHub">
+      GitHub <span aria-hidden="true">↗</span>
+    </button>
   </div>
 </template>
 <style scoped>
@@ -218,15 +218,16 @@ nav span {
 small {
   font-size: 0.84em;
 }
-footer {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 20px;
-}
-.dashboard footer button {
+.dashboard .project-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin-top: 16px;
   padding: 6px 12px;
-  font-size: 0.9em;
+  font: inherit;
+  color: #bfced6;
+  background: transparent;
 }
 @media (max-width: 640px) {
   .summary {

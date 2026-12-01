@@ -600,3 +600,18 @@ footer button {
   color: #e7cca0;
   background: #28252a;
 }
+
+.settings > button:first-child,
+.window-bar .close-window,
+.aw-titlebar .aw-close {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  align-self: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  line-height: 1;
+  vertical-align: middle;
+}

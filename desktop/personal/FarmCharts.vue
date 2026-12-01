@@ -4,13 +4,22 @@ import { income } from './income.mjs';
 import { coinIcon, coinName } from '../marketArt';
 import { locale } from '../locale';
 import MarketSparkline from '../MarketSparkline.vue';
-const props = defineProps({ sessions: Array, book: Object, compact: Boolean });
+const props = defineProps({
+  sessions: Array,
+  book: Object,
+  coins: Array,
+  hideQuote: Boolean,
+  compact: Boolean,
+});
 const ru = computed(() => locale.value === 'ru');
 const cards = computed(() =>
   ['rivenstone', 'gold'].map((id) => ({
     id,
     ...income(props.sessions, props.book, id === 'rivenstone' ? null : id),
   })),
+);
+const pickups = computed(() =>
+  (props.coins || []).map((id) => ({ id, ...income(props.sessions, props.book, id) })),
 );
 const silver = computed(() => income(props.sessions, props.book, 'gloomsilver'));
 const silverFallback = computed(() => cards.value[0].total === null && silver.value.total !== null);
@@ -27,56 +36,84 @@ const silverLabel = computed(() =>
       ? 'Вне оценки'
       : 'Outside estimate',
 );
-const fmt = (n) =>
+const fmt = (n, compactFrom = 100000) =>
   n === null
     ? '—'
     : n.toLocaleString(locale.value, {
-        notation: n >= 100000 ? 'compact' : 'standard',
+        notation: n >= compactFrom ? 'compact' : 'standard',
         maximumFractionDigits: n >= 1000 ? 1 : 2,
       });
 </script>
 <template>
-  <div class="farm-charts" :class="{ compact }">
-    <section v-for="c in cards" :key="c.id" :class="c.id">
-      <header v-if="c.id === 'rivenstone' && silverFallback">
-        <img :src="coinIcon('gloomsilver')" alt="" />Gloomsilver
-      </header>
-      <header v-else>
-        <img :src="coinIcon(c.id)" alt="" />{{
-          c.id === 'rivenstone' ? estimateLabel : coinName(c.id)
-        }}
-      </header>
-      <strong
-        ><span v-if="c.id === 'rivenstone' && !silverFallback && c.total !== null" class="approx"
-          >≈ </span
-        >{{ fmt(c.id === 'rivenstone' && silverFallback ? silver.total : c.total)
-        }}<span v-if="c.id === 'rivenstone' && !silverFallback && c.total !== null" class="unit">
-          Rivenstone</span
-        ></strong
-      >
-      <small v-if="c.perHour !== null">{{ fmt(c.perHour) }} {{ ru ? 'в час' : '/ hour' }}</small>
-      <small v-if="c.id === 'rivenstone' && silver.perHour !== null" class="silver-hour"
-        ><span v-if="!silverFallback" class="silver-label">{{ silverLabel }}</span
-        ><span class="silver-value"
-          ><img :src="coinIcon('gloomsilver')" alt="" />{{ fmt(silver.perHour) }}
-          {{ ru ? 'серебра/ч' : 'silver/h' }}</span
-        ></small
-      >
-      <MarketSparkline
-        v-if="c.id === 'rivenstone' && silverFallback && silver.points.length"
-        :points="silver.points"
-        currency="Gloomsilver"
-        :locale="locale"
-      />
-      <MarketSparkline
-        v-else-if="c.points.length"
-        :points="c.points"
-        :currency="coinName(c.id)"
-        :locale="locale"
-      />
-    </section>
+  <div
+    class="farm-charts"
+    :class="{
+      compact,
+      single: coins?.length === 1,
+      threeColumns: compact && [3, 5, 6].includes(pickups.length),
+    }"
+  >
+    <template v-if="coins"
+      ><section v-for="c in pickups" :key="c.id" :class="c.id">
+        <header>
+          <img v-if="coinIcon(c.id)" :src="coinIcon(c.id)" alt="" />{{ coinName(c.id) }}
+        </header>
+        <strong>{{
+          fmt(c.total, compact ? (c.id === 'gold' ? 1000000 : Infinity) : 100000)
+        }}</strong><small>{{ fmt(c.perHour) }} {{ ru ? 'в час' : '/ hour' }}</small>
+        <MarketSparkline
+          smooth
+          v-if="c.points.length"
+          :points="c.points"
+          :currency="coinName(c.id)"
+          :locale="locale"
+        /></section></template
+    ><template v-else>
+      <section v-for="c in cards" :key="c.id" :class="c.id">
+        <header v-if="c.id === 'rivenstone' && silverFallback">
+          <img :src="coinIcon('gloomsilver')" alt="" />Gloomsilver
+        </header>
+        <header v-else>
+          <img :src="coinIcon(c.id)" alt="" />{{
+            c.id === 'rivenstone' ? estimateLabel : coinName(c.id)
+          }}
+        </header>
+        <strong
+          ><span v-if="c.id === 'rivenstone' && !silverFallback && c.total !== null" class="approx"
+            >≈ </span
+          >{{ fmt(c.id === 'rivenstone' && silverFallback ? silver.total : c.total)
+          }}<span v-if="c.id === 'rivenstone' && !silverFallback && c.total !== null" class="unit">
+            Rivenstone</span
+          ></strong
+        >
+        <small v-if="c.perHour !== null">{{ fmt(c.perHour) }} {{ ru ? 'в час' : '/ hour' }}</small>
+        <small v-if="c.id === 'rivenstone' && silver.perHour !== null" class="silver-hour"
+          ><span v-if="!silverFallback" class="silver-label">{{ silverLabel }}</span
+          ><span class="silver-value"
+            ><img :src="coinIcon('gloomsilver')" alt="" />{{ fmt(silver.perHour) }}
+            {{ ru ? 'серебра/ч' : 'silver/h' }}</span
+          ></small
+        >
+        <MarketSparkline
+          smooth
+          v-if="c.id === 'rivenstone' && silverFallback && silver.points.length"
+          :points="silver.points"
+          currency="Gloomsilver"
+          :locale="locale"
+        />
+        <MarketSparkline
+          smooth
+          v-else-if="c.points.length"
+          :points="c.points"
+          :currency="coinName(c.id)"
+          :locale="locale"
+        /></section
+    ></template>
   </div>
-  <div class="quote exchange">
+  <small v-if="coins && cards[0].total !== null"
+    >{{ estimateLabel }} · ≈ {{ fmt(cards[0].perHour) }} Rivenstone/{{ ru ? 'ч' : 'h' }}</small
+  >
+  <div v-if="!hideQuote" class="quote exchange">
     <img :src="coinIcon('rivenstone')" alt="" /><span class="exchange-label">{{
       ru ? 'Покупка 1 Rivenstone' : 'Buy 1 Rivenstone'
     }}</span
@@ -86,7 +123,7 @@ const fmt = (n) =>
           ? fmt(book.rivenstone.buy) + ' Gloomsilver'
           : ru
             ? 'нет лотов за Gloomsilver'
-            : 'No sellers for Gloomsilver in snapshot'
+            : 'No Gloomsilver offers'
       }}</span
     >
   </div>
@@ -100,10 +137,9 @@ const fmt = (n) =>
   align-items: center;
   gap: 0.4em;
   flex-wrap: wrap;
-  padding: 0.35em 0.5em;
-  border-left: 2px solid #e8c477;
-  background: #192a33;
-  border-radius: 3px;
+  padding: 0.4em 0 0.15em;
+  border-top: 1px solid #536069;
+  background: transparent;
   color: #bbcbd4;
   font-size: 0.94em;
 }
@@ -117,7 +153,7 @@ const fmt = (n) =>
 }
 .farm-charts {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5em;
   margin: 0.4em 0;
 }
@@ -130,6 +166,21 @@ section {
   padding: 0.38em 0.5em;
   display: grid;
   gap: 0.12em;
+}
+.farm-charts.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.farm-charts.threeColumns {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.compact section {
+  border: 1px solid #35454e;
+  border-top: 2px solid var(--accent);
+  grid-template-rows: auto auto auto 1.5em;
+}
+.compact .spark {
+  align-self: end;
+  min-width: 0;
 }
 .gold {
   --accent: #efc575;

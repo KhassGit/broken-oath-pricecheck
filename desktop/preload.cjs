@@ -1,5 +1,15 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('oath', {
+  previewOfferSound: () => ipcRenderer.invoke('preview-offer-sound'),
+  onOfferSound: (callback) => ipcRenderer.on('offer-sound', (_, volume) => callback(volume)),
+  usageView: (section) => ipcRenderer.send('usage-view', section),
+  usageHero: (value) => ipcRenderer.invoke('usage-hero', value),
+  usageSetting: (enabled) => ipcRenderer.invoke('usage-setting', enabled),
+  onHudSettings: (callback) => {
+    const listener = () => callback();
+    ipcRenderer.on('hud-settings-updated', listener);
+    return () => ipcRenderer.removeListener('hud-settings-updated', listener);
+  },
   hudHeight: (height) => ipcRenderer.send('hud-height', height),
   resetHudStats: () => ipcRenderer.invoke('reset-hud-stats'),
   stats: () => ipcRenderer.invoke('personal-stats'),

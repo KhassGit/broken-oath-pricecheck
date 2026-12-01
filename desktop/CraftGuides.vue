@@ -12,6 +12,9 @@ import {
   recordFor,
   cubeRecords,
 } from './guides/craftingDatabase.js';
+import { itemIcon } from './marketArt';
+import EntryArt from './guides/EntryArt.vue';
+import GameEntry from './guides/GameEntry.vue';
 import ForgeReference from './guides/ForgeReference.vue';
 import GuideArticle from './guides/GuideArticle.vue';
 import CraftKeywords from './guides/CraftKeywords.vue';
@@ -20,8 +23,30 @@ import CraftSession from './guides/CraftSession.vue';
 import IdolSimulator from './guides/IdolSimulator.vue';
 import SigilSession from './guides/SigilSession.vue';
 import PracticeCube from './guides/PracticeCube.vue';
-const props = defineProps({ initialGuide: Object });
+const rewardArt = {
+  Gold: 'currency/gold.png',
+  Idols: 'market-art/i_idol_pebble.webp',
+  Runes: 'market-art/i_rune_gebo_r64.webp',
+  Weapons: 'market-art/i_ct_duel_sword1h_9.webp',
+  Armour: 'market-art/i_arm_brigandine_3_helm.webp',
+  Jewellery: 'market-art/i_jwl_citrine_amulet.webp',
+  Jewels: 'currency/sunstone.png',
+  Resources: 'currency/whetstone.png',
+  'Dust Hoard': 'mechanics/catacombs.webp',
+  Red: 'mechanics/boss.webp',
+  Core: 'mechanics/core.webp',
+};
+const props = defineProps({ initialGuide: Object, uniqueIndex: Map });
+const emit = defineEmits(['open-unique']);
+const noteIcons = [
+  'mechanics/world.webp',
+  'mechanics/boss.webp',
+  'currency/oathshard.png',
+  'mechanics/core.webp',
+];
 const mode = ref('database');
+const idolMode = ref('idol');
+
 const modes = {
   database: 'Database|База знаний|资料库|데이터베이스',
   forge: 'Forge simulator|Симулятор кузницы|熔炉模拟器|대장간 시뮬레이터',
@@ -30,6 +55,22 @@ const modes = {
 const guides = computed(() =>
   mode.value === 'database' ? database : mode.value === 'forge' ? forgeLabs : cubeWorkshops,
 );
+const navArt = {
+  database: 'tray.png',
+  gems: 'currency/sunstone.png',
+  bases: 'market-art/i_arm_brigandine_3_helm.webp',
+  sigils: 'currency/oathshard.png',
+  cube: 'market-art/i_rune_gebo_r64.webp',
+  forge: 'currency/forgeheart.png',
+  currency: 'currency/gloomsilver.png',
+  mechanics: 'mechanics/oathborn.webp',
+  bosses: 'mechanics/boss.webp',
+  loot: 'mechanics/catacombs.webp',
+  idols: 'market-art/i_idol_pebble.webp',
+  gear: 'market-art/i_arm_brigandine_3_helm.webp',
+  uniques: 'mechanics/core.webp',
+  materials: 'currency/ember.png',
+};
 const sections = computed(() =>
   Object.entries(categories).filter(([id]) => guides.value.some((g) => g.category === id)),
 );
@@ -37,10 +78,17 @@ const category = ref(''),
   group = ref(''),
   query = ref(''),
   article = ref(props.initialGuide ? recordFor(props.initialGuide) : null);
+const relatedArticle = computed(
+  () => article.value?.relatedGuide && database.find((g) => g.id === article.value.relatedGuide),
+);
 const searchInput = ref(null),
   content = ref(null);
 const msg = (text) => translate(text, locale.value);
 const results = computed(() => findGuides(guides.value, category.value, group.value, query.value));
+const limit = ref(48);
+watch([category, group, query, mode], () => {
+  limit.value = 48;
+});
 const all = computed(() => modes[mode.value]);
 const search =
   'Search by task, recipe or material|Поиск по задаче, рецепту или материалу|搜索任务、配方或材料|목표, 레시피 또는 재료 검색';
@@ -59,6 +107,7 @@ function stepBack() {
 }
 defineExpose({ stepBack });
 function read(guide) {
+  idolMode.value = 'idol';
   article.value = guide;
   nextTick(() => content.value?.focus());
 }
@@ -82,19 +131,21 @@ watch([article, category, group, query], () => {
 </script>
 <template>
   <div class="guide-library">
-    <aside class="guide-nav" :aria-label="t('Гайды по крафту')">
-      <h2>{{ t('Гайды по крафту') }}</h2>
+    <aside class="guide-nav" :aria-label="t('Вики')">
+      <h2>{{ t('Вики') }}</h2>
+      <small class="nav-group">{{ msg('Crafting|Крафт') }}</small>
       <button
         v-for="(label, id) in modes"
         :key="id"
         :aria-pressed="mode === id"
         @click="switchMode(id)"
       >
-        {{ msg(label) }}
+        <img :src="navArt[id]" alt="" />{{ msg(label) }}
       </button>
       <hr />
       <button :aria-pressed="!category" @click="browse()">
-        {{ msg('All entries|Все записи|全部|모두') }} <small>{{ guides.length }}</small>
+        <img :src="'./currency/gold.png'" alt="" />{{ msg('All entries|Все записи|全部|모두') }}
+        <small>{{ guides.length }}</small>
       </button>
       <div v-for="[key, label] in sections" :key="key" class="branch">
         <button
@@ -102,7 +153,8 @@ watch([article, category, group, query], () => {
           :aria-pressed="category === key && !group"
           @click="browse(key)"
         >
-          {{ msg(label) }} <small>{{ guides.filter((g) => g.category === key).length }}</small>
+          <img :src="navArt[key]" alt="" />{{ msg(label) }}
+          <small>{{ guides.filter((g) => g.category === key).length }}</small>
         </button>
         <div v-if="category === key" class="subnav">
           <button
@@ -139,15 +191,30 @@ watch([article, category, group, query], () => {
             {{ msg(groups[article?.group || group]) }}
           </button></template
         ><template v-if="article"
-          ><span>›</span><span aria-current="page">{{ article.recipe }}</span></template
+          ><span>›</span><span aria-current="page">{{ msg(article.title) }}</span></template
         >
       </nav>
       <template v-if="article"
-        ><button class="back" @click="article = null">
-          ← {{ msg('Results|К списку|返回列表|목록으로') }}</button
-        ><button v-if="mode !== 'database'" class="back" @click="openRecord(article)">
-          {{ msg('Database entry|Карточка в базе|资料|데이터베이스 항목') }} ›
-        </button>
+        ><div class="article-actions">
+          <button class="back" @click="article = null">
+            ← {{ msg('Results|К списку|返回列表|목록으로') }}</button
+          ><button v-if="mode !== 'database'" class="back" @click="openRecord(article)">
+            {{ msg('Database entry|Карточка в базе|资料|데이터베이스 항목') }} ›
+          </button>
+        </div>
+        <div
+          v-if="mode === 'cube' && article.recipe === 'Restring'"
+          class="tool-tabs"
+          role="group"
+          :aria-label="msg('Simulator|Симулятор')"
+        >
+          <button :aria-pressed="idolMode === 'idol'" @click="idolMode = 'idol'">
+            {{ msg('Roll an idol|Подбор идола') }}
+          </button>
+          <button :aria-pressed="idolMode === 'session'" @click="idolMode = 'session'">
+            {{ msg('Crafting session|Цепочка крафта') }}
+          </button>
+        </div>
         <CraftSession v-if="mode === 'forge'" :guide="article" :recipes="sessionRecipes" />
         <template v-else-if="mode === 'cube'"
           ><SigilSession
@@ -160,8 +227,10 @@ watch([article, category, group, query], () => {
             :guide="
               sessionRecipes.find((r) => r.category === 'cube' && r.recipe === article.recipe)
             "
+            v-show="article.recipe !== 'Restring' || idolMode === 'session'"
             :recipes="sessionRecipes" /><IdolSimulator
-            v-if="article.recipe === 'Restring'" /><PracticeCube
+            v-if="article.recipe === 'Restring'"
+            v-show="idolMode === 'idol'" /><PracticeCube
             v-if="article.category !== 'cube'"
             :key="article.recipe"
             :guide="article"
@@ -174,25 +243,104 @@ watch([article, category, group, query], () => {
           >
             {{ msg(modes[article.category === 'forge' ? 'forge' : 'cube']) }} ›
           </button>
-          <ForgeReference v-if="article.imageSrc" :guide="article" @read="openRecord" />
+          <GameEntry v-if="article.reference" :entry="article" @read="read" />
+          <article v-else-if="article.rows && article.headers" class="record loot-record">
+            <header class="record-title">
+              <img :src="article.imageSrc" alt="" />
+              <h1>{{ msg(article.title) }}</h1>
+            </header>
+            <div v-if="article.paragraphs.length" class="reading-notes">
+              <section v-for="(line, index) in article.paragraphs" :key="line">
+                <h3>
+                  <img :src="noteIcons[index % noteIcons.length]" alt="" />{{
+                    msg(article.headings[index])
+                  }}
+                </h3>
+                <p>{{ msg(line) }}</p>
+              </section>
+            </div>
+            <button v-if="relatedArticle" class="back" @click="read(relatedArticle)">
+              {{ msg(relatedArticle.title) }} ›
+            </button>
+            <template v-if="article.id === 'catacomb-destinations'">
+              <h2>{{ msg('Boss rewards|Награды босса|首领奖励|보스 보상') }}</h2>
+              <dl class="reward-grid">
+                <div v-for="[node, reward] in article.rows" :key="node">
+                  <dt><img alt="" :src="'./' + rewardArt[node]" />{{ node }}</dt>
+                  <dd>{{ msg(reward) }}</dd>
+                </div>
+              </dl>
+            </template>
+            <section v-else-if="article.uniqueRewards" class="unique-rewards">
+              <h2>{{ msg('Unique drops|Уникальные награды|独特掉落|고유 드롭') }}</h2>
+              <div class="reward-links">
+                <button
+                  v-for="[name, source] in article.rows"
+                  :key="name"
+                  :disabled="!uniqueIndex?.has(name)"
+                  @click="emit('open-unique', uniqueIndex.get(name), article)"
+                >
+                  <img
+                    v-if="uniqueIndex?.has(name)"
+                    :src="itemIcon(...uniqueIndex.get(name))"
+                    alt=""
+                  />
+                  <span
+                    ><strong>{{ name }}</strong
+                    ><small>{{ msg(article.headers[1]) }} · {{ msg(source) }}</small></span
+                  ><b aria-hidden="true">›</b>
+                </button>
+              </div>
+            </section>
+            <div v-else class="loot-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th v-for="h in article.headers" :key="h" scope="col">{{ msg(h) }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="row in article.rows" :key="row[0]">
+                    <td v-for="(v, i) in row" :key="i">{{ msg(v) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+          <ForgeReference v-else-if="article.imageSrc" :guide="article" @read="openRecord" />
           <article v-else class="record">
-            <h1>{{ msg(article.title) }}</h1>
-            <p>{{ article.family }} · {{ article.recipe }}</p>
-            <h3>{{ msg('Ingredients|Ингредиенты|材料|재료') }}</h3>
-            <p>
-              <CraftKeywords :text="article.ingredients" :current="article" @read="openRecord" />
-            </p>
-            <h3>{{ msg('Result|Результат|结果|결과') }}</h3>
-            <p><CraftKeywords :text="article.outcome" :current="article" @read="openRecord" /></p>
-            <p v-if="article.keeps">
-              {{ msg('Keeps|Сохраняется|保留|유지') }} ·
-              <CraftKeywords :text="article.keeps" :current="article" @read="openRecord" />
-            </p>
-            <p v-if="article.uses">
-              {{ msg('Consumes|Расходуется|消耗|소모') }} ·
-              <CraftKeywords :text="article.uses" :current="article" @read="openRecord" />
-            </p>
-            <GuideArticle v-if="article.lab" :guide="article.lab" reference-only />
+            <header class="record-title">
+              <img :src="'./market-art/' + article.icon + '.webp'" alt="" />
+              <div>
+                <small>{{ article.family }} · {{ article.recipe }}</small>
+                <h1>{{ msg(article.title) }}</h1>
+              </div>
+            </header>
+            <div class="recipe-facts">
+              <section
+                v-for="[key, label] in [
+                  ['ingredients', 'Ingredients|Ингредиенты|材料|재료'],
+                  ['outcome', 'Result|Результат|结果|결과'],
+                  ['keeps', 'Keeps|Сохраняется|保留|유지'],
+                  ['uses', 'Consumes|Расходуется|消耗|소모'],
+                ].filter(([key]) => article[key])"
+                :key="key"
+                :class="key"
+              >
+                <h3>{{ msg(label) }}</h3>
+                <p>
+                  <CraftKeywords
+                    :text="msg(article.lab?.[key] || article[key])"
+                    :current="article"
+                    @read="openRecord"
+                  />
+                </p>
+              </section>
+            </div>
+            <details v-if="article.lab">
+              <summary>{{ msg('Step by step|Пошаговая инструкция|步骤|단계별 안내') }}</summary>
+              <GuideArticle :guide="article.lab" reference-only />
+            </details>
           </article>
           <nav class="crumbs" v-if="article.category !== 'currency'">
             <button v-for="c in currenciesFor(article)" :key="c.id" @click="openRecord(c)">
@@ -220,17 +368,20 @@ watch([article, category, group, query], () => {
         <div class="cards">
           <button
             class="guide-card"
-            v-for="g in results"
-            :key="g.category + g.recipe"
+            v-for="g in results.slice(0, limit)"
+            :key="g.category + g.group + (g.id || g.recipe)"
             @click="read(g)"
           >
-            <img :src="g.imageSrc || './market-art/' + g.icon + '.webp'" alt="" /><span
+            <EntryArt :entry="g" /><span
               ><small>{{ msg(categories[g.category]) }} · {{ msg(groups[g.group]) }}</small
               ><strong>{{ msg(g.title) }}</strong
               ><span>{{ g.recipe }}</span></span
             ><b aria-hidden="true">›</b>
           </button>
         </div>
+        <button v-if="results.length > limit" class="back" @click="limit += 48">
+          {{ msg('Show more|Показать ещё') }} · {{ results.length - limit }}
+        </button>
         <div v-if="!results.length" class="empty-result">
           {{
             msg('No matching guides|Подходящих гайдов нет|没有匹配指南|일치하는 가이드가 없습니다')
@@ -250,6 +401,20 @@ watch([article, category, group, query], () => {
   </div>
 </template>
 <style scoped>
+.loot-scroll {
+  overflow-x: auto;
+}
+.loot-record table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.loot-record th,
+.loot-record td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid #354450;
+}
+
 .guide-library {
   grid-column: 1/-1;
   min-height: 0;
@@ -379,5 +544,205 @@ watch([article, category, group, query], () => {
 .empty-result button {
   display: block;
   margin-top: 10px;
+}
+
+.article-actions,
+.tool-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.back,
+.tool-tabs button {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border: 1px solid #405461;
+  border-radius: 6px;
+  background: #1e303b;
+}
+.tool-tabs [aria-pressed='true'] {
+  background: #29483f;
+  color: #b9eedc;
+  border-color: #76b9a2;
+}
+.guide-content :deep(article),
+.record {
+  line-height: 1.55;
+}
+.guide-content :deep(article p) {
+  max-width: 76ch;
+  margin: 8px 0 16px;
+}
+.record,
+.guide-content :deep(.reference) {
+  padding: clamp(14px, 2vw, 24px);
+  background: #192732;
+  border: 1px solid #364a57;
+  border-radius: 8px;
+  max-width: 960px;
+}
+.record-title {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.record-title img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+.record-title h1 {
+  margin: 0;
+}
+.reading-notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+  margin: 0 0 20px;
+}
+.reading-notes section {
+  padding: 12px 16px;
+  background: #20313b;
+  border-left: 2px solid #78bca7;
+}
+.reward-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 8px;
+}
+.reward-links button {
+  display: flex;
+  text-align: left;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid #354952;
+  border-radius: 6px;
+  background: #1b2b36;
+}
+.reward-links button:hover,
+.reward-links button:focus-visible {
+  background: #294039;
+}
+.reward-links img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+.reward-links small {
+  display: block;
+  color: #b3c2ca;
+  margin-top: 3px;
+}
+.reward-links b {
+  margin-left: auto;
+  color: #99ddc1;
+}
+.reading-notes h3 img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+.reading-notes h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #aedbc9;
+  font-size: 15px;
+}
+.reading-notes section p {
+  margin: 5px 0 0;
+}
+.loot-record th {
+  background: #273846;
+  color: #bdcbd5;
+}
+.loot-record tbody tr:nth-child(even) {
+  background: #1e2d38;
+}
+.loot-record td:first-child {
+  color: #ebd5a5;
+  font-weight: 600;
+}
+.guide-content :deep(summary) {
+  cursor: pointer;
+  color: #afdfcf;
+  padding: 7px 0;
+}
+.guide-content :deep(fieldset) {
+  min-width: 0;
+  border-color: #405360;
+  border-radius: 6px;
+  padding: 12px;
+}
+.reward-grid,
+.recipe-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.reward-grid > div,
+.recipe-facts section {
+  border: 1px solid #384d59;
+  border-radius: 6px;
+  padding: 13px;
+  background: #20313c;
+}
+.reward-grid dt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #edcf96;
+  font-weight: 650;
+}
+.reward-grid img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.reward-grid dd {
+  margin: 8px 0 0;
+  color: #e5edf1;
+  font-variant-numeric: tabular-nums;
+}
+.recipe-facts section h3 {
+  margin: 0;
+  color: #b5ccdb;
+  font-size: 14px;
+}
+.recipe-facts section p {
+  margin: 6px 0 0;
+}
+.recipe-facts .outcome {
+  border-top: 2px solid #8bc7ad;
+}
+.recipe-facts .uses {
+  border-top: 2px solid #c09b65;
+}
+.guide-nav button {
+  justify-content: flex-start;
+  gap: 8px;
+}
+.guide-nav button img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  flex: none;
+}
+.guide-nav button small {
+  margin-left: auto;
+}
+.nav-group {
+  display: block;
+  color: #a6bbc9;
+  margin: 6px 10px;
+}
+.guide-nav {
+  padding-bottom: 24px;
 }
 </style>

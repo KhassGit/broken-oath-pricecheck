@@ -1,4 +1,5 @@
 <script setup>
+import CubeTray from './CubeTray.vue';
 import { computed, ref, watch } from 'vue';
 import runes from './runeLadder.json';
 import data from './cubeItems.json';
@@ -37,10 +38,9 @@ const input = computed(() => inputs.value.find((x) => x.name === name.value));
 const outcomes = computed(() =>
   materialOutcomes(recipe.value, input.value, runes, data.jewels, chosen.value),
 );
-function apply() {
+const materialBill = computed(() => {
   const r = recipe.value;
-  const out = outcomes.value[Math.floor(Math.random() * outcomes.value.length)];
-  if (!out) return;
+  if (!input.value) return {};
   const ingredients =
     r.op === 'RuneSet'
       ? Object.fromEntries(runes.filter((x) => x.tier === 1).map((x) => [x.name, 1]))
@@ -56,7 +56,13 @@ function apply() {
         : { [name.value]: r.op === 'JewelSplit' ? 1 : r.rules.Count || 1 };
   if (r.rules.Jewels) ingredients['Jewel · tier ≥ ' + r.rules.JewelTier] = r.rules.Jewels;
   if (r.rules.Runes) ingredients['Rune · tier ≥ ' + r.rules.RuneTier] = r.rules.Runes;
-  for (const [id, n] of Object.entries(ingredients)) {
+  return ingredients;
+});
+function apply() {
+  const r = recipe.value;
+  const out = outcomes.value[Math.floor(Math.random() * outcomes.value.length)];
+  if (!out) return;
+  for (const [id, n] of Object.entries(materialBill.value)) {
     const used = Math.min(n, stock.value[id] || 0);
     stock.value[id] = (stock.value[id] || 0) - used;
     if (n > used) spent.value[id] = (spent.value[id] || 0) + n - used;
@@ -70,7 +76,10 @@ function apply() {
 </script>
 <template>
   <article class="mat">
-    <h1>{{ msg('Material crafting|Крафт материалов') }}</h1>
+    <CubeTray
+      :recipe="recipe.recipe"
+      :entries="Object.entries(materialBill).map(([name, count]) => ({ name, count }))"
+    />
     <SearchChoice
       v-model="selected"
       :options="recipes.map((r) => ({ value: r.id, label: r.recipe }))"

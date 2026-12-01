@@ -50,7 +50,7 @@ The HUD highlights the latest named pickup. An exact unique with a comparable fl
 
 ## Wiki and crafting
 
-The expanded Wiki in the development build adds searchable **item bases**, **skill and support gems**, **sigils**, and **drop mechanics**. Look up a weapon to check its requirements, open a skill to inspect its supports, or follow a unique reward from a mechanic to its Market page. The current public installer labels the library **Craft guides**.
+Open **Wiki** for searchable **item bases**, **skill and support gems**, **sigils**, and **drop mechanics**. Look up a weapon to check its requirements, open a skill to inspect its supports, or follow a unique reward from a mechanic to its Market page.
 
 ## Player guides
 

@@ -6,7 +6,7 @@ const navLinks = [
   ['home', 'Главная', 'tray.png'],
   ['market', 'Рынок', 'currency/gloomsilver.png'],
   ['search', 'Поиск предметов', 'market-art/i_wpn_u_overclock_coil.webp'],
-  ['guides', 'Гайды по крафту', 'currency/forgeheart.png'],
+  ['guides', 'Вики', 'currency/forgeheart.png'],
   ['ladder', 'Ладдер', 'ladder-art/rank.svg'],
   ['hud', 'HUD', 'currency/gold.png'],
 ];
@@ -44,7 +44,7 @@ const navLinks = [
   flex: none;
   white-space: nowrap;
   padding: 6px 9px;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 4px;
   background: transparent;
   color: #c7d4df;
@@ -59,10 +59,15 @@ const navLinks = [
 .section-nav .tab:focus-visible {
   background: #34495a;
 }
-.section-nav .tab[aria-current='page'] {
+#app .section-nav .tab[aria-current='page'] {
   color: #c4f6e5;
   background: #274642;
-  box-shadow: inset 0 -2px #87dbbc;
+  border-color: #527b70;
+  box-shadow: none;
+}
+#app .section-nav .tab:focus-visible {
+  outline: 2px solid #a2e8ce;
+  outline-offset: -3px;
 }
 @media (max-width: 850px) {
   .shell .tab span {

@@ -1,3 +1,6 @@
+import { gameEntries } from './gameIndex';
+import wikiRecords from './wikiRecords.json';
+import { lootGuides } from './lootGuides.js';
 import idols from './idols.json';
 import equipment from './equipment.json';
 import uniques from './uniques.json';
@@ -25,7 +28,14 @@ export const cubeRecords = records.map((r) => {
     lab,
   };
 });
-export const database = [...currencyGuides, ...forgeGuides, ...cubeRecords];
+export const database = [
+  ...currencyGuides,
+  ...forgeGuides,
+  ...cubeRecords,
+  ...lootGuides,
+  ...wikiRecords,
+  ...gameEntries,
+];
 export function recordFor(entry) {
   return (
     database.find(

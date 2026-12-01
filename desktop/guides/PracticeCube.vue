@@ -1,4 +1,5 @@
 <script setup>
+import CubeTray from './CubeTray.vue';
 import { computed, ref, watch } from 'vue';
 import SearchChoice from '../SearchChoice.vue';
 import DonorEditor from './DonorEditor.vue';
@@ -223,18 +224,22 @@ function measure() {
 </script>
 <template>
   <section class="practice">
-    <header>
-      <img
-        :src="
-          (materialOnly ? '' : itemIcon(base.id, unique?.id)) ||
-          './market-art/' + guide.icon + '.webp'
-        "
-        alt=""
-        width="44"
-        height="44"
-      />
-      <strong>{{ guide.recipe }}</strong>
-    </header>
+    <CubeTray
+      :recipe="recipe"
+      :entries="[
+        ...(!materialOnly
+          ? [{ name: unique?.name || base.name, icon: itemIcon(base.id, unique?.id) }]
+          : []),
+        ...(hasDonor && bases.get(donorId)
+          ? [{ name: bases.get(donorId).name, icon: itemIcon(donorId) }]
+          : []),
+        ...materials.map((g, i) => ({
+          name: ingredients[i],
+          count: vow && vowNumber === 2 && g.runes ? 3 : g.count,
+          icon: g.runes ? './market-art/i_rune_gebo_r64.webp' : '',
+        })),
+      ]"
+    />
     <div class="setup">
       <label v-if="!materialOnly"
         >{{ msg('Item|Предмет')

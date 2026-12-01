@@ -1,7 +1,13 @@
 <script setup>
 import { t } from './locale';
 import { computed, ref, useId } from 'vue';
-const props = defineProps({ points: Array, currency: String, locale: String, large: Boolean });
+const props = defineProps({
+  points: Array,
+  currency: String,
+  locale: String,
+  smooth: Boolean,
+  large: Boolean,
+});
 const selected = ref(null);
 const width = computed(() => (props.large ? 720 : 100));
 const height = computed(() => (props.large ? 128 : 26));
@@ -42,6 +48,16 @@ function curve(points, axis) {
   return points
     .map((p, i) => {
       if (!i) return 'M' + p.x + ' ' + p[axis];
+      if (props.smooth) {
+        const prev = points[i - 1];
+        const slope = (a, b) => (b.x === a.x ? 0 : (b[axis] - a[axis]) / (b.x - a.x));
+        const tangent = (a, b) => (a * b <= 0 ? 0 : (2 * a * b) / (a + b));
+        const m = slope(prev, p);
+        const left = i > 1 ? tangent(slope(points[i - 2], prev), m) : m;
+        const right = i + 1 < points.length ? tangent(m, slope(p, points[i + 1])) : m;
+        const step = (p.x - prev.x) / 3;
+        return `C${prev.x + step} ${prev[axis] + step * left} ${p.x - step} ${p[axis] - step * right} ${p.x} ${p[axis]}`;
+      }
       const prev = points[i - 1],
         dx = (p.x - prev.x) * 0.35;
       return (
@@ -128,13 +144,13 @@ function move(event) {
         :d="path('y')"
         fill="none"
         :stroke="large ? '#80d8ba' : stroke"
-        stroke-width="2"
+        :stroke-width="smooth ? 1.6 : 2"
         stroke-linecap="round"
         vector-effect="non-scaling-stroke"
         stroke-linejoin="round"
       />
       <circle
-        v-for="(p, i) in chart"
+        v-for="(p, i) in smooth ? [] : chart"
         :key="p.day"
         :cx="p.x"
         :cy="p.y"
@@ -161,7 +177,7 @@ function move(event) {
         stroke="#adc2d1"
         stroke-dasharray="2 4"
       />
-      <g v-if="active">
+      <g v-if="active && !smooth">
         <circle :cx="active.x" :cy="active.y" r="5.5" fill="#c6ffeb" opacity=".22" />
         <circle :cx="active.x" :cy="active.y" r="2.8" fill="#ecfff9" stroke="#233f39" />
       </g>

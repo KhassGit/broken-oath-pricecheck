@@ -1,5 +1,5 @@
 <script setup>
-import SearchChoice from './SearchChoice.vue';
+import WindowGlyph from './WindowGlyph.vue';
 import { ref } from 'vue';
 import { locale, languages, t } from './locale';
 const open = ref(false),
@@ -7,6 +7,12 @@ const open = ref(false),
   keys = ref({}),
   error = ref('');
 const windowGit = () => window.oath.control('github');
+const reportBug = () => window.oath.control('issues');
+const usage = ref(false);
+
+async function changeUsage(event) {
+  usage.value = await window.oath.usageSetting(event.target.checked);
+}
 const labels = {
   capture: 'Проверить предмет',
   overlay: 'Открыть прайсчек',
@@ -19,7 +25,10 @@ async function toggle() {
   open.value = !open.value;
   editing.value = '';
   error.value = '';
-  if (open.value) keys.value = await window.oath.bindings();
+  if (open.value) {
+    keys.value = await window.oath.bindings();
+    usage.value = await window.oath.usageSetting();
+  }
 }
 async function save(action, key) {
   const result = await window.oath.bindings({ action, key });
@@ -67,17 +76,32 @@ function record(e, action) {
       :aria-expanded="open"
       @click="toggle"
     >
-      ⚙
+      <WindowGlyph />
     </button>
     <div v-if="open" class="settings-panel">
       <label
         >{{ t('Язык') }}
-        <SearchChoice
-          v-model="locale"
-          :options="[
-            ...Object.entries(languages).map(([id, name]) => ({ value: id, label: name })),
-          ]"
-      /></label>
+        <select v-model="locale">
+          <option v-for="(name, id) in languages" :key="id" :value="id">{{ name }}</option>
+        </select></label
+      >
+      <label
+        :title="
+          t(
+            'Для улучшения приложения отправляются открытия разделов, счётчики проверок, фарм, ник и класс персонажа.',
+          )
+        "
+        ><input
+          type="checkbox"
+          :aria-description="
+            t(
+              'Для улучшения приложения отправляются открытия разделов, счётчики проверок, фарм, ник и класс персонажа.',
+            )
+          "
+          :checked="usage"
+          @change="changeUsage"
+        />{{ t('Статистика использования') }}</label
+      >
       <b>{{ t('Горячие клавиши') }}</b>
       <div v-for="(name, id) in labels" :key="id" class="binding">
         <span>{{ t(name) }}</span><button
@@ -95,12 +119,15 @@ function record(e, action) {
       <small v-if="error" role="alert">{{ error }}</small><button class="repo" @click="windowGit">
         GitHub ↗
       </button>
+      <button class="repo" @click="reportBug">{{ t('Сообщить об ошибке') }} ↗</button>
     </div>
   </div>
 </template>
 
 <style scoped>
 .settings {
+  display: inline-flex;
+  align-items: center;
   position: relative;
   -webkit-app-region: no-drag;
 }
@@ -109,12 +136,12 @@ function record(e, action) {
   right: 0;
   top: 100%;
   z-index: 30;
-  width: min(290px, 80vw);
+  width: min(352px, calc(100vw - 32px));
   max-height: 75vh;
   overflow: auto;
   background: #202c39;
   color: #e2eaf4;
-  padding: 12px;
+  padding: 16px;
   border: 1px solid #46586a;
   border-radius: 8px;
   box-shadow: 0 8px 24px #0008;
@@ -140,7 +167,7 @@ function record(e, action) {
 .settings-panel button {
   font: inherit;
 }
-.settings-panel small {
+.settings-panel [role='alert'] {
   color: #ffb7a8;
 }
 .repo {

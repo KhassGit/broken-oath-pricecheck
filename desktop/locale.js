@@ -16,6 +16,10 @@ watch(
 );
 const messages = {};
 for (const line of `
+Телеметрия для поддержки и улучшения функционала|Telemetry to maintain and improve features|用于维护和改进功能的遥测|기능 유지 및 개선을 위한 통계
+Показывать мой игровой ник и класс в статистике разработчика|Show my character name and class in developer statistics|在开发者统计中显示我的角色名和职业|개발자 통계에 내 캐릭터 이름과 직업 표시
+Статистика использования|Usage statistics|使用统计|사용 통계
+Помогает улучшать распознавание: отправляются случайный ID установки, версия и число успешных и неудачных проверок. Без скриншотов и названий предметов.|Helps improve recognition by sharing a random installation ID, version and counts of successful and failed checks. Screenshots and item names stay on your device.|发送随机安装标识、版本和识别成功及失败次数以改进识别。截图和物品名称保留在本地。|인식 개선을 위해 임의 설치 ID, 버전, 성공 및 실패 횟수를 보냅니다. 스크린샷과 아이템 이름은 기기에만 저장됩니다.
 Назад|Back|返回|뒤로
 Разделы|Sections|栏目|섹션
 Главная|Home|主页|홈
@@ -34,7 +38,8 @@ for (const line of `
 Настроить игровой HUD|Configure the in-game HUD|设置游戏 HUD|게임 HUD 설정
 Посмотреть источники уников|Find unique drop sources|查找独特物品来源|고유 아이템 획득처 찾기
 Обычный уник|Non-Primal|非原初|일반 고유
-Гайды по крафту|Craft guides|制作指南|제작 가이드
+Вики|Wiki|百科|위키
+Крафт, механики и боссы|Crafting, mechanics and bosses|制作、机制和首领|제작, 메커니즘과 보스
 Неуникальные|Non-unique|非独特|고유 제외
 Поиск предметов|Item search|物品搜索|아이템 검색
 Группа модов|Stat group|词缀组|옵션 그룹
@@ -164,7 +169,9 @@ Ctrl+D занят другим приложением.|Ctrl+D is in use by anoth
 Выгрузка сменилась во время загрузки. Повтори позже.|Market data changed during the download. Try again later.|下载期间市场数据已变化，请稍后重试。|다운로드 중 시장 데이터가 변경되었습니다. 나중에 다시 시도하세요.
 Открыть в рынке|Open in market|在市场中打开|시장에서 열기
 Нет наблюдений|No observations|暂无数据|관측값 없음
+Для улучшения приложения отправляются открытия разделов, счётчики проверок, фарм, ник и класс персонажа.|Helps improve oath.tools by sharing feature usage, scan counts, farm rates, character name and class.|分享功能使用情况、识别次数、收益、角色名及职业，帮助改进应用。|기능 사용량, 인식 횟수, 파밍 수익, 캐릭터 이름과 직업을 공유해 앱 개선을 돕습니다.
 Настройки|Settings|设置|설정
+Сообщить об ошибке|Report a bug|报告问题|버그 신고
 Язык|Language|语言|언어
 Рынок|Market|市场|시장
 Открыть прайсчек|Open price check|打开估价|가격 확인 열기

@@ -37,6 +37,12 @@ def main():
     assert not pricecheck.detected_rolls(
         ["+1 to maximum Skeleton Mages T1"], [skeleton]
     )
+    bow = "Projectile Bow Skills fire X additional Projectiles"
+    for count, noun in [(1, "Projectile"), (2, "Projectiles")]:
+        marks = {}
+        lines = [f"Projectile Bow Skills fire {count}", f"additional {noun} T1"]
+        assert pricecheck.detected_rolls(lines, [bow], marks) == {bow: [str(count)]}
+        assert marks[bow][0] == "T1"
     trap_fixture = Path(__file__).parent / "fixtures" / "snare-idol.png"
     with Image.open(trap_fixture) as image:
         service.scan(trap_fixture.resolve(), image, (1000, 56))

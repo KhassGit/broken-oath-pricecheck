@@ -7,6 +7,29 @@ import { watch } from 'vue';
 import App from './App.vue';
 import './overlay.css';
 import './controls.css';
+let alertAudio;
+window.oath.onOfferSound(async (volume) => {
+  if (!volume) return;
+  alertAudio ??= new AudioContext();
+  await alertAudio.resume();
+  const now = alertAudio.currentTime;
+  for (const [delay, frequency] of [
+    [0, 660],
+    [0.12, 880],
+  ]) {
+    const tone = alertAudio.createOscillator(),
+      gain = alertAudio.createGain(),
+      start = now + delay;
+    tone.frequency.value = frequency;
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(volume * 0.15, start + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.24);
+    tone.connect(gain);
+    gain.connect(alertAudio.destination);
+    tone.start(start);
+    tone.stop(start + 0.25);
+  }
+});
 const i18n = createI18n({
   legacy: false,
   locale: locale.value,

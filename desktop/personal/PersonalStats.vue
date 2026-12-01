@@ -21,7 +21,7 @@ watch(panel, (element, previous, onCleanup) => {
   observer.observe(element);
   onCleanup(() => observer.disconnect());
 });
-let timer;
+let timer, stopHudUpdates;
 async function refresh() {
   try {
     data.value = await window.oath.stats();
@@ -34,13 +34,53 @@ onMounted(() => {
   window.oath.bindings().then((v) => (shortcut.value = v.hud || ''));
   refresh();
   timer = setInterval(refresh, 2000);
-  if (hud) document.body.classList.add('hud-body');
+  if (hud) {
+    document.body.classList.add('hud-body');
+    stopHudUpdates = window.oath.onHudSettings(refresh);
+  }
 });
-onUnmounted(() => clearInterval(timer));
+onUnmounted(() => {
+  clearInterval(timer);
+  stopHudUpdates?.();
+});
 const settings = computed(() => data.value?.settings);
 async function change(key, value) {
   await window.oath.setHud({ [key]: value });
   await refresh();
+}
+const dragged = ref(null),
+  marker = ref(null);
+function startDrag(e, id) {
+  dragged.value = id;
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', id);
+}
+function dragOver(e, selectedGroup, id = null) {
+  const from = dragged.value,
+    coins = settings.value.coins;
+  if (!from || (selectedGroup ? !coins.includes(from) && coins.length >= 8 : !coins.includes(from)))
+    return;
+  e.preventDefault();
+  e.stopPropagation();
+  const box = e.currentTarget.getBoundingClientRect();
+  marker.value = { selectedGroup, id, after: id && e.clientY > box.top + box.height / 2 };
+}
+function endDrag() {
+  dragged.value = null;
+  marker.value = null;
+}
+function drop(e, selectedGroup, id = null) {
+  dragOver(e, selectedGroup, id);
+  if (!e.defaultPrevented) return;
+  const from = dragged.value,
+    after = marker.value.after,
+    old = settings.value.coins;
+  endDrag();
+  if (from === id) return;
+  const coins = old.filter((c) => c !== from);
+  if (selectedGroup) coins.splice(id ? coins.indexOf(id) + Number(after) : coins.length, 0, from);
+  if (coins.length !== old.length || coins.some((c, i) => c !== old[i]))
+    return change('coins', coins);
 }
 const sessions = computed(() =>
   (data.value?.sessions || []).filter((s) =>
@@ -84,7 +124,7 @@ const corners = computed(() => ({
   'bottom-right': tr('Bottom right', 'Снизу справа'),
 }));
 async function windowPosition() {
-  await window.oath.setHud({ corner: 'left-below-party', display: 0 });
+  await window.oath.setHud({ corner: 'left-below-party', display: 0, offsetX: 0, offsetY: 0 });
   await refresh();
 }
 const confirmReset = ref(false);
@@ -92,6 +132,7 @@ async function resetStats() {
   if (await window.oath.resetHudStats()) await refresh();
   confirmReset.value = false;
 }
+const windowPreview = () => window.oath.previewOfferSound();
 const fmt = (n) => n.toLocaleString(locale.value);
 </script>
 <template>
@@ -101,7 +142,11 @@ const fmt = (n) => n.toLocaleString(locale.value);
     ref="panel"
     :style="{ fontSize: 13 * settings.scale + 'px' }"
   >
-    <b>{{ tr('Map pickups', 'Фарм на картах') }}</b>
+    <div class="hud-heading">
+      <b>{{ tr('Map pickups', 'Фарм на картах') }}</b><small>{{
+        tr('Hold middle mouse to drag', 'Зажми колёсико и перетащи')
+      }}</small>
+    </div>
     <div v-if="lastItem" class="last-item" :class="{ valuable }">
       <small>{{
         valuable ? tr('Valuable drop', 'Ценная находка') : tr('Last item', 'Последний предмет')
@@ -114,11 +159,13 @@ const fmt = (n) => n.toLocaleString(locale.value);
         {{ fmt(valuable) }} Rivenstone</strong
       >
     </div>
-    <FarmCharts compact :sessions="selected" :book="data.exchange || {}" />
-    <div class="coin-line" v-for="id in settings.coins" :key="id">
-      <span><img v-if="coinIcon(id)" :src="coinIcon(id)" />{{ coinName(id) }}</span
-      ><strong>{{ fmt(totals[id]?.gain || 0) }}</strong>
-    </div>
+    <FarmCharts
+      :hide-quote="settings.showQuote === false"
+      :coins="settings.coins"
+      compact
+      :sessions="selected"
+      :book="data.exchange || {}"
+    />
   </div>
   <div v-else-if="!hud" class="personal">
     <h1>{{ setupHud ? 'HUD' : tr('Personal stats', 'Личная статистика') }}</h1>
@@ -149,6 +196,26 @@ const fmt = (n) => n.toLocaleString(locale.value);
           </option>
         </select></label
       >
+      <div v-if="setupHud" class="session-actions">
+        <h2>{{ tr('Current session', 'Текущая сессия') }}</h2>
+        <div class="reset-actions">
+          <button v-if="!confirmReset" @click="confirmReset = true">
+            {{ tr('Reset HUD stats', 'Сбросить статистику HUD') }}
+          </button>
+          <template v-else
+            ><span>{{
+              tr(
+                'Start counting from zero? Session history is kept.',
+                'Начать отсчёт с нуля? История сессии сохранится.',
+              )
+            }}</span>
+            <button class="ui-danger" @click="resetStats">
+              {{ tr('Reset', 'Сбросить') }}</button><button @click="confirmReset = false">
+              {{ tr('Cancel', 'Отмена') }}
+            </button></template
+          >
+        </div>
+      </div>
       <p v-if="setupHud || source === 'map'">
         {{
           tr(
@@ -158,6 +225,8 @@ const fmt = (n) => n.toLocaleString(locale.value);
         }}
       </p>
       <FarmCharts
+        :hide-quote="setupHud && settings.showQuote === false"
+        :coins="setupHud ? settings.coins : undefined"
         v-if="setupHud || source === 'map'"
         :sessions="selected"
         :book="data.exchange || {}"
@@ -179,7 +248,9 @@ const fmt = (n) => n.toLocaleString(locale.value);
         </thead>
         <tbody>
           <tr v-for="(c, id) in totals" :key="id">
-            <td><img v-if="coinIcon(id)" :src="coinIcon(id)" />{{ coinName(id) }}</td>
+            <td>
+              <img draggable="false" v-if="coinIcon(id)" :src="coinIcon(id)" />{{ coinName(id) }}
+            </td>
             <td>{{ fmt(c.gain) }}</td>
             <td v-if="source === 'wallet'">{{ fmt(c.spent) }}</td>
             <td v-if="source === 'wallet'">{{ fmt(c.gain - c.spent) }}</td>
@@ -187,97 +258,171 @@ const fmt = (n) => n.toLocaleString(locale.value);
         </tbody>
       </table>
       <p v-if="!Object.keys(totals).length">{{ data.status }}</p>
-      <template v-if="setupHud"
-        ><h2>{{ tr('Display', 'Отображение') }}</h2>
-        <label
-          ><input
-            type="checkbox"
-            :checked="settings.enabled"
-            @change="change('enabled', $event.target.checked)"
-          />
-          {{ tr('Show session gains over the game', 'Показывать доход поверх игры') }}</label
-        >
-        <label
-          ><input
-            type="checkbox"
-            :checked="settings.offerAlerts !== false"
-            @change="change('offerAlerts', $event.target.checked)"
-          />{{
-            tr(
-              'Notify about new affordable Rivenstone offers',
-              'Уведомлять о новых доступных предложениях Rivenstone',
-            )
-          }}</label
-        >
-        <div class="layout">
+      <template v-if="setupHud">
+        <fieldset class="hud-card currency-picker">
+          <legend>{{ tr('HUD currencies', 'Валюты HUD') }}</legend>
+          <div class="currency-columns">
+            <div
+              v-for="selectedGroup in [true, false]"
+              :key="String(selectedGroup)"
+              @dragover="dragOver($event, selectedGroup)"
+              @drop="drop($event, selectedGroup)"
+              :class="{ 'drop-zone': marker?.selectedGroup === selectedGroup && !marker.id }"
+            >
+              <h3>
+                {{ selectedGroup ? tr('Shown on HUD', 'На HUD') : tr('Available', 'Доступные') }}
+                <small v-if="selectedGroup">{{ settings.coins.length }} / 8</small>
+              </h3>
+              <p v-if="selectedGroup && !settings.coins.length">
+                {{ tr('Choose a currency from the list', 'Выбери валюту из списка') }}
+              </p>
+              <ul>
+                <li
+                  v-for="id in selectedGroup
+                    ? settings.coins
+                    : currencyList(Object.keys(totals)).filter((c) => !settings.coins.includes(c))"
+                  :key="id"
+                  draggable="true"
+                  @dragstart="startDrag($event, id)"
+                  @dragend="endDrag"
+                  :class="{
+                    sortable: true,
+                    before: selectedGroup && marker?.id === id && !marker.after,
+                    after: selectedGroup && marker?.id === id && marker.after,
+                  }"
+                  @dragover="dragOver($event, selectedGroup, id)"
+                  @drop="drop($event, selectedGroup, id)"
+                >
+                  <span
+                    class="drag-handle"
+                    :title="tr('Drag to reorder', 'Перетащи для смены порядка')"
+                    >⠿</span
+                  >
+                  <button
+                    type="button"
+                    class="currency-row"
+                    :disabled="!selectedGroup && settings.coins.length >= 8"
+                    :aria-label="
+                      (selectedGroup ? tr('Remove', 'Убрать') : tr('Add', 'Добавить')) +
+                      ' ' +
+                      coinName(id)
+                    "
+                    @click="
+                      change(
+                        'coins',
+                        selectedGroup
+                          ? settings.coins.filter((c) => c !== id)
+                          : [...settings.coins, id],
+                      )
+                    "
+                  >
+                    <img draggable="false" v-if="coinIcon(id)" :src="coinIcon(id)" alt="" /><span
+                      v-else
+                      class="unknown-coin"
+                      aria-hidden="true"
+                      >◇</span
+                    ><span>{{ coinName(id) }}</span
+                    ><b aria-hidden="true">{{ selectedGroup ? '−' : '+' }}</b>
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <button type="button" class="restore-coins" @click="change('coins', data.defaultCoins)">
+            {{ tr('Restore default currencies', 'Вернуть валюты по умолчанию') }}
+          </button>
+        </fieldset>
+        <div class="hud-card">
+          <h2>{{ tr('Display', 'Отображение') }}</h2>
           <label
-            >{{ tr('Scale', 'Масштаб') }} {{ Math.round(settings.scale * 100) }}%
-            <input
-              type="range"
-              min=".7"
-              max="2"
-              step=".1"
-              :value="settings.scale"
-              @change="change('scale', +$event.target.value)" /></label
-          ><label
-            >{{ tr('Opacity', 'Непрозрачность') }} {{ Math.round(settings.opacity * 100) }}%
-            <input
-              type="range"
-              min=".3"
-              max="1"
-              step=".05"
-              :value="settings.opacity"
-              @change="change('opacity', +$event.target.value)" /></label
-          ><label
-            >{{ tr('Monitor', 'Монитор') }}
-            <select :value="settings.display" @change="change('display', +$event.target.value)">
-              <option :value="0">{{ tr('Automatic', 'Автоматически') }}</option>
-              <option v-for="d in data.displays" :value="d.id">{{ d.name }}</option>
-            </select></label
-          ><label
-            >{{ tr('Position', 'Положение') }}
-            <select :value="settings.corner" @change="change('corner', $event.target.value)">
-              <option v-for="(label, s) in corners" :key="s" :value="s">
-                {{ label }}
-              </option>
-            </select></label
-          >
-        </div>
-        <button @click="windowPosition">{{ tr('Reset position', 'Сбросить положение') }}</button>
-        <button v-if="!confirmReset" @click="confirmReset = true">
-          {{ tr('Reset HUD stats', 'Сбросить статистику HUD') }}
-        </button>
-        <template v-else
-          ><span>{{
-            tr(
-              'Start counting from zero? Session history is kept.',
-              'Начать отсчёт с нуля? История сессии сохранится.',
-            )
-          }}</span>
-          <button class="ui-danger" @click="resetStats">
-            {{ tr('Reset', 'Сбросить') }}</button><button @click="confirmReset = false">
-            {{ tr('Cancel', 'Отмена') }}
-          </button></template
-        >
-        <fieldset>
-          <legend>{{ tr('HUD currencies · up to 8', 'Валюты HUD · до 8') }}</legend>
-          <label v-for="id in currencyList(Object.keys(totals))"
             ><input
               type="checkbox"
-              :checked="settings.coins.includes(id)"
-              :disabled="settings.coins.length >= 8 && !settings.coins.includes(id)"
-              @change="
-                change(
-                  'coins',
-                  $event.target.checked
-                    ? [...settings.coins, id]
-                    : settings.coins.filter((c) => c !== id),
-                )
-              "
-            />{{ coinName(id) }}</label
+              :checked="settings.enabled"
+              @change="change('enabled', $event.target.checked)"
+            />
+            {{ tr('Show session gains over the game', 'Показывать доход поверх игры') }}</label
           >
-        </fieldset></template
-      ></template
+          <label
+            ><input
+              type="checkbox"
+              :checked="settings.showQuote !== false"
+              @change="change('showQuote', $event.target.checked)"
+            />{{
+              tr(
+                'Show Rivenstone purchase price on HUD',
+                'Показывать цену покупки Rivenstone в HUD',
+              )
+            }}</label
+          >
+          <label
+            ><input
+              type="checkbox"
+              :checked="settings.offerAlerts !== false"
+              @change="change('offerAlerts', $event.target.checked)"
+            />{{
+              tr(
+                'Notify about new affordable Rivenstone offers',
+                'Уведомлять о новых доступных предложениях Rivenstone',
+              )
+            }}</label
+          >
+          <div class="layout">
+            <label
+              >{{ tr('Rivenstone alert volume', 'Громкость уведомления Rivenstone') }} ·
+              {{ Math.round((settings.offerVolume ?? 0.5) * 100) }}%
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step=".05"
+                :value="settings.offerVolume ?? 0.5"
+                @change="change('offerVolume', +$event.target.value)"
+            /></label>
+            <button @click="windowPreview()">{{ tr('Preview sound', 'Прослушать') }}</button>
+          </div>
+          <div class="layout">
+            <label
+              >{{ tr('Scale', 'Масштаб') }} {{ Math.round(settings.scale * 100) }}%
+              <input
+                type="range"
+                min=".7"
+                max="2"
+                step=".1"
+                :value="settings.scale"
+                @change="change('scale', +$event.target.value)" /></label
+            ><label
+              >{{ tr('Opacity', 'Непрозрачность') }} {{ Math.round(settings.opacity * 100) }}%
+              <input
+                type="range"
+                min=".3"
+                max="1"
+                step=".05"
+                :value="settings.opacity"
+                @change="change('opacity', +$event.target.value)"
+            /></label>
+          </div>
+        </div>
+        <div class="hud-card">
+          <h2>{{ tr('Placement', 'Расположение') }}</h2>
+          <div class="layout">
+            <label
+              >{{ tr('Monitor', 'Монитор') }}
+              <select :value="settings.display" @change="change('display', +$event.target.value)">
+                <option :value="0">{{ tr('Automatic', 'Автоматически') }}</option>
+                <option v-for="d in data.displays" :value="d.id">{{ d.name }}</option>
+              </select></label
+            ><label
+              >{{ tr('Position', 'Положение') }}
+              <select :value="settings.corner" @change="change('corner', $event.target.value)">
+                <option v-for="(label, s) in corners" :key="s" :value="s">
+                  {{ label }}
+                </option>
+              </select></label
+            >
+          </div>
+          <button @click="windowPosition">{{ tr('Reset position', 'Сбросить положение') }}</button>
+        </div>
+      </template></template
     >
   </div>
 </template>
@@ -320,6 +465,155 @@ fieldset {
   border: 1px solid #405161;
   padding: 12px;
 }
+
+.hud-card {
+  display: block;
+  min-width: 0;
+  margin: 16px 0;
+  padding: 16px;
+  background: #1b2935;
+  border: 1px solid #354958;
+  border-radius: 10px;
+}
+.personal .hud-card h2,
+.session-actions h2 {
+  margin: 0;
+  font-size: 1.08rem;
+  color: #e4edf0;
+}
+.hud-card > label {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 34px;
+}
+.hud-card .layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 16px;
+  margin: 12px 0;
+}
+.layout input,
+.layout select {
+  width: 100%;
+  min-width: 0;
+}
+.session-actions,
+.reset-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.session-actions {
+  margin: 16px 0 8px;
+  justify-content: space-between;
+}
+.personal :is(.reset-actions, .hud-card) button {
+  border: 1px solid #4e6475;
+  border-radius: 6px;
+  background: #263846;
+  color: #e2ebef;
+  padding: 7px 12px;
+  min-height: 34px;
+  cursor: pointer;
+}
+.personal .reset-actions .ui-danger {
+  color: #ffd7cc;
+  border-color: #a56f63;
+  background: #453137;
+}
+.personal :is(.reset-actions, .hud-card) button:hover {
+  border-color: #9bdac5;
+}
+.personal :is(button, input, select):focus-visible {
+  outline: 2px solid #9bdac5;
+  outline-offset: 2px;
+}
+.currency-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 18px;
+}
+.drop-zone {
+  outline: 1px dashed #93dec2;
+  outline-offset: 3px;
+}
+.restore-coins {
+  margin-top: 12px;
+}
+.currency-columns h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 8px;
+  font-size: 1em;
+}
+.currency-columns h3 small {
+  color: #abdcca;
+  font-variant-numeric: tabular-nums;
+}
+.sortable {
+  display: flex;
+  align-items: center;
+}
+.sortable.before {
+  box-shadow: inset 0 2px #93dec2;
+}
+.sortable.after {
+  box-shadow: inset 0 -2px #93dec2;
+}
+.drag-handle {
+  cursor: grab;
+  color: #a4b9c9;
+  padding: 5px 8px;
+  user-select: none;
+}
+.drag-handle:active {
+  cursor: grabbing;
+}
+.currency-columns ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 300px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #52716e transparent;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+.personal .currency-picker .currency-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #354450;
+  border-radius: 0;
+  padding: 7px 8px;
+}
+.personal .currency-picker .currency-row:enabled:hover {
+  background: #294047;
+}
+.currency-row img,
+.unknown-coin {
+  width: 23px;
+  height: 23px;
+  object-fit: contain;
+  margin: 0;
+}
+.currency-row b {
+  margin-left: auto;
+  color: #a6d7c6;
+  font-size: 18px;
+}
+.hud-card legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
 select {
   color: inherit;
   background: #182531;
@@ -334,10 +628,6 @@ select {
   padding: 0.4em 0.8em;
   line-height: 1.6;
   font-variant-numeric: tabular-nums;
-}
-.personal-hud .coin-line {
-  display: flex;
-  justify-content: space-between;
 }
 .last-item {
   color: #ebc58b;
@@ -365,10 +655,6 @@ select {
   color: #acbdc7;
   margin-right: 0.45em;
 }
-.coin-line span {
-  display: inline-flex;
-  align-items: center;
-}
 .personal-hud b {
   color: #abdcca;
 }
@@ -381,5 +667,17 @@ select {
 :global(.hud-body #app) {
   background: transparent !important;
   border: none !important;
+}
+.hud-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5em;
+  flex-wrap: wrap;
+}
+.hud-heading small {
+  font-size: 0.77em;
+  color: #b4c3cd;
+  font-weight: 400;
 }
 </style>
