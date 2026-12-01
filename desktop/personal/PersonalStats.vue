@@ -165,6 +165,7 @@ const fmt = (n) => n.toLocaleString(locale.value);
       >
     </div>
     <FarmCharts
+      :hide-graphs="settings.showGraphs === false"
       :hide-quote="settings.showQuote === false"
       :coins="settings.coins"
       compact
@@ -230,6 +231,7 @@ const fmt = (n) => n.toLocaleString(locale.value);
         }}
       </p>
       <FarmCharts
+        :hide-graphs="setupHud && settings.showGraphs === false"
         :hide-quote="setupHud && settings.showQuote === false"
         :coins="setupHud ? settings.coins : undefined"
         v-if="setupHud || source === 'map'"
@@ -347,6 +349,14 @@ const fmt = (n) => n.toLocaleString(locale.value);
             />
             {{ tr('Show session gains over the game', 'Показывать доход поверх игры') }}</label
           >
+          <label>
+            <input
+              type="checkbox"
+              :checked="settings.showGraphs !== false"
+              @change="change('showGraphs', $event.target.checked)"
+            />
+            {{ tr('Show currency income charts', 'Показывать графики дохода валют') }}
+          </label>
           <label
             ><input
               type="checkbox"

@@ -9,6 +9,7 @@ const props = defineProps({
   book: Object,
   coins: Array,
   hideQuote: Boolean,
+  hideGraphs: Boolean,
   compact: Boolean,
 });
 const ru = computed(() => locale.value === 'ru');
@@ -49,6 +50,7 @@ const fmt = (n, compactFrom = 100000) =>
     class="farm-charts"
     :class="{
       compact,
+      hideGraphs,
       single: coins?.length === 1,
       threeColumns: compact && [3, 5, 6].includes(pickups.length),
     }"
@@ -63,7 +65,7 @@ const fmt = (n, compactFrom = 100000) =>
         }}</strong><small>{{ fmt(c.perHour) }} {{ ru ? 'в час' : '/ hour' }}</small>
         <MarketSparkline
           smooth
-          v-if="c.points.length"
+          v-if="!hideGraphs && c.points.length"
           :points="c.points"
           :currency="coinName(c.id)"
           :locale="locale"
@@ -177,6 +179,9 @@ section {
   border: 1px solid #35454e;
   border-top: 2px solid var(--accent);
   grid-template-rows: auto auto auto 1.5em;
+}
+.compact.hideGraphs section {
+  grid-template-rows: auto auto auto;
 }
 .compact .spark {
   align-self: end;

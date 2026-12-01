@@ -92,6 +92,8 @@ For an incorrect price check, choose **Report a scan issue**, select the tooltip
 
 On Windows, the hub uses software rendering and waits for its first frame before appearing over the game. If its renderer stops responding, the app attempts to reload the hub.
 
+In HUD display settings, turn off currency income charts for a compact view of totals and hourly rates. Cube recipe guides list ingredients separately from the result and materials consumed.
+
 ## Data and compatibility
 
 - Windows 10/11 x64 with English Windows OCR. Screenshots are processed locally. The app discovers game data in Steam libraries. Set `BROKEN_OATH_ITEMS` to your `BrokenOath/Data/Items` directory for a custom installation. The HUD reads logs and character saves from `%LOCALAPPDATA%/BrokenOath/Saved`, independently of the Steam library. If the game writes them elsewhere, set `BROKEN_OATH_SAVED` to the folder containing `Logs` and `SaveGames`, then restart oath.tools.

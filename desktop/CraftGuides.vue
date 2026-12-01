@@ -609,7 +609,7 @@ watch([article, category, group, query], () => {
             <header class="record-title">
               <img :src="'./market-art/' + article.icon + '.webp'" alt="" />
               <div>
-                <small>{{ article.family }} · {{ article.recipe }}</small>
+                <small>{{ article.family }}</small>
                 <h1>{{ msg(article.title) }}</h1>
               </div>
             </header>
@@ -625,7 +625,19 @@ watch([article, category, group, query], () => {
                 :class="key"
               >
                 <h3>{{ msg(label) }}</h3>
-                <p>
+                <ul
+                  v-if="
+                    key === 'ingredients' && msg(article.lab?.[key] || article[key]).includes(' + ')
+                  "
+                >
+                  <li
+                    v-for="(part, index) in msg(article.lab?.[key] || article[key]).split(' + ')"
+                    :key="index"
+                  >
+                    <CraftKeywords :text="part" :current="article" @read="follow" />
+                  </li>
+                </ul>
+                <p v-else>
                   <CraftKeywords
                     :text="msg(article.lab?.[key] || article[key])"
                     :current="article"
@@ -1099,6 +1111,19 @@ watch([article, category, group, query], () => {
   margin: 8px 0 0;
   color: #e5edf1;
   font-variant-numeric: tabular-nums;
+}
+.recipe-facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(245px, 42%)), 1fr));
+}
+.recipe-facts ul {
+  padding-inline-start: 1.15em;
+  margin: 6px 0 0;
+}
+.recipe-facts li + li {
+  margin-top: 4px;
+}
+.recipe-facts li::marker {
+  color: #86c3b0;
 }
 .recipe-facts section h3 {
   margin: 0;

@@ -13,10 +13,15 @@ const defaults = {
   coins: ['gold', 'rivenstone', 'gloomsilver'],
 };
 async function startTracker(area, preview = false, market = () => null, registerFarm = () => {}) {
-  const saved = path.resolve(
-    process.env.BROKEN_OATH_SAVED || path.join(process.env.LOCALAPPDATA, 'BrokenOath', 'Saved'),
-  );
-  const dir = path.join(saved, 'Logs');
+  const { probeGame, resolveGameFiles } = require('./gameFiles.cjs');
+  const override = process.env.BROKEN_OATH_SAVED;
+  let probe = {
+    local: process.env.LOCALAPPDATA || path.join(app.getPath('home'), 'AppData', 'Local'),
+  };
+  let saved,
+    activeLog,
+    dir,
+    nextProbe = 0;
   const file = path.join(app.getPath('userData'), 'personal-stats-v1.json');
   let state;
   try {
@@ -25,6 +30,20 @@ async function startTracker(area, preview = false, market = () => null, register
     if (e.code !== 'ENOENT') throw e;
     state = { sessions: {}, settings: { ...defaults } };
   }
+  async function locate(probeNow) {
+    if (probeNow && !override && Date.now() >= nextProbe) {
+      nextProbe = Date.now() + 60000;
+      probe = await probeGame().catch(() => probe);
+    }
+    const files = await resolveGameFiles(probe, state.gameFiles, override);
+    saved = files.saved;
+    activeLog = files.log;
+    dir = path.dirname(activeLog);
+    if (state.gameFiles?.log === activeLog && state.gameFiles.saved === saved) return false;
+    state.gameFiles = files;
+    return true;
+  }
+  await locate(false);
   let hud,
     status = 'Waiting for game log',
     timer,
@@ -45,7 +64,7 @@ async function startTracker(area, preview = false, market = () => null, register
     async () => {
       const current = state.sessions[state.current];
       if (!current?.farm) return null;
-      const log = await fs.stat(path.join(dir, 'BrokenOath.log'));
+      const log = await fs.stat(activeLog);
       const at = Math.trunc(log.mtimeMs);
       if (Date.now() - at > 86400000) return null;
       const farm = snapshot().sessions.find((s) => s.id === state.current)?.farm;
@@ -56,7 +75,14 @@ async function startTracker(area, preview = false, market = () => null, register
       const riven = farm.coins.rivenstone?.gain || 0;
       return {
         currencies: Object.fromEntries(
-          [...new Set([...(state.settings.coins || []), ...Object.keys(farm.coins)])]
+          [
+            ...new Set([
+              'gloomsilver',
+              'rivenstone',
+              ...(state.settings.coins || []),
+              ...Object.keys(farm.coins),
+            ]),
+          ]
             .filter((id) => /^[a-z][a-z0-9_]{0,39}$/.test(id))
             .slice(0, 64)
             .map((id) => [id, farm.coins[id]?.gain || 0]),
@@ -256,7 +282,7 @@ async function startTracker(area, preview = false, market = () => null, register
     const id = state.current;
     const session = state.sessions[id];
     if (!session) return false;
-    const fh = await fs.open(path.join(dir, 'BrokenOath.log'), 'r');
+    const fh = await fs.open(activeLog, 'r');
     try {
       const prefix = Buffer.alloc(512);
       if (
@@ -293,6 +319,7 @@ async function startTracker(area, preview = false, market = () => null, register
       offerVolume: Number.isFinite(value.offerVolume)
         ? Math.min(1, Math.max(0, value.offerVolume))
         : 0.5,
+      showGraphs: value.showGraphs !== false,
       showQuote: value.showQuote !== false,
       offerAlerts: value.offerAlerts !== false,
       scale: Math.max(0.7, Math.min(2, Number(value.scale) || 1)),
@@ -356,13 +383,16 @@ async function startTracker(area, preview = false, market = () => null, register
     let changed = false,
       catchup = false;
     try {
+      changed = await locate(true);
       const files = (await fs.readdir(dir))
-        .filter((n) => /^BrokenOath(?:-backup-[\d.-]+)?\.log$/.test(n))
+        .filter(
+          (n) => n === path.basename(activeLog) || /^BrokenOath-backup-[\d.-]+\.log$/i.test(n),
+        )
         .sort();
       for (const name of files) {
         const full = path.join(dir, name);
         changed = (await ingest(full, state)) || changed;
-        if (name === 'BrokenOath.log') {
+        if (full === activeLog) {
           const fh = await fs.open(full, 'r');
           try {
             const buf = Buffer.alloc(512);
@@ -379,10 +409,7 @@ async function startTracker(area, preview = false, market = () => null, register
         }
       }
       const active = state.sessions[state.current];
-      if (
-        active?.stashFile &&
-        active.offset >= (await fs.stat(path.join(dir, 'BrokenOath.log'))).size - 1
-      )
+      if (active?.stashFile && active.offset >= (await fs.stat(activeLog)).size - 1)
         changed =
           (await checkSavedWallet(path.join(saved, 'SaveGames'), active, credit)) || changed;
       changed = (await checkOffers(active)) || changed;
