@@ -93,3 +93,5 @@ All original application code, UI adaptations, documentation and packaging were 
 ## License and credits
 
 oath.tools code is available under the [MIT License](LICENSE). Third-party code, fonts, game artwork and data retain their respective licenses and ownership. See [sources and credits](SOURCES.md).
+
+The compact price check places the seller beside the unit price, with market history and listing prices below.

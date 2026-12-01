@@ -124,8 +124,8 @@ function open() {
   height: 14px;
 }
 .series :deep(svg) {
-  height: 31px;
-  width: clamp(72px, 23vw, 126px);
+  height: 36px;
+  width: clamp(85px, 26vw, 155px);
 }
 .trend > div {
   display: flex;
@@ -138,7 +138,7 @@ function open() {
   color: #aabac7;
 }
 .trend [aria-pressed='true'] {
-  background: #293e46;
+  background: #24463f;
   color: #b3e8d5;
 }
 </style>
