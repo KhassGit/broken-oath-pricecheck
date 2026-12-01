@@ -7,3 +7,4 @@
 *.json text eol=lf
 *.yml text eol=lf
 *.py text eol=lf
+desktop/pricecheck/AGENTS.md text eol=lf
