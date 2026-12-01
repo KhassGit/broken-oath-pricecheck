@@ -106,6 +106,8 @@ Use **Copy build link** on a Ladder character to share its current profile. Open
 
 ## Data and compatibility
 
+With Usage statistics enabled, the HUD automatically reports per-Rift Gloomsilver and Rivenstone wallet gains, HUD credits and discrepancy times. Optional diagnostic records are available at the bottom of HUD settings.
+
 The Wiki and crafting tools include build 101 data. On Windows they also read supported tables from your installed game when the main window opens. Returning to the window after a game patch refreshes the data. New crafting operations require simulator support before they can be executed.
 
 - Windows 10/11 x64 with English Windows OCR. Screenshots are processed locally. The app discovers game data in Steam libraries. Set `BROKEN_OATH_ITEMS` to your `BrokenOath/Data/Items` directory for a custom installation. The HUD reads logs and character saves from `%LOCALAPPDATA%/BrokenOath/Saved`, independently of the Steam library. If the game writes them elsewhere, set `BROKEN_OATH_SAVED` to the folder containing `Logs` and `SaveGames`, then restart oath.tools.
