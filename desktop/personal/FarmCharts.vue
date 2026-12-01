@@ -76,25 +76,44 @@ const fmt = (n) =>
       />
     </section>
   </div>
-  <small class="quote exchange"
-    >{{ ru ? 'Покупка 1 Rivenstone' : 'Buy 1 Rivenstone' }} ·
-    {{
-      book.rivenstone?.buy > 0
-        ? fmt(book.rivenstone.buy) + ' Gloomsilver'
-        : ru
-          ? 'нет лотов за Gloomsilver'
-          : 'no Gloomsilver ask'
-    }}</small
-  >
+  <div class="quote exchange">
+    <img :src="coinIcon('rivenstone')" alt="" /><span class="exchange-label">{{
+      ru ? 'Покупка 1 Rivenstone' : 'Buy 1 Rivenstone'
+    }}</span
+    ><span>
+      {{
+        book.rivenstone?.buy > 0
+          ? fmt(book.rivenstone.buy) + ' Gloomsilver'
+          : ru
+            ? 'нет лотов за Gloomsilver'
+            : 'no Gloomsilver ask'
+      }}</span
+    >
+  </div>
   <small v-if="cards[0].missing.length" class="missing"
     >{{ ru ? 'Без курса' : 'Unpriced' }} · {{ cards[0].missing.length }}</small
   >
 </template>
 <style scoped>
 .quote {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  flex-wrap: wrap;
+  padding: 0.35em 0.5em;
+  border-left: 2px solid #e8c477;
+  background: #192a33;
+  border-radius: 3px;
   color: #bbcbd4;
-  font-size: 0.8em;
+  font-size: 0.94em;
+}
+.exchange img {
+  width: 1.15em;
+  height: 1.15em;
+}
+.exchange-label {
+  font-weight: 700;
+  color: #f3d899;
 }
 .farm-charts {
   display: grid;
