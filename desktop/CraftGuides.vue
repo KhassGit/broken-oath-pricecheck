@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch, nextTick } from 'vue';
 import { locale, t } from './locale';
+import BasePreview from './guides/BasePreview.vue';
 import { categories, groups, findGuides, translate } from './guides/catalog.mjs';
 import {
   database,
@@ -460,7 +461,9 @@ watch([article, category, group, query], () => {
             <EntryArt :entry="g" /><span
               ><small>{{ msg(categories[g.category]) }} · {{ msg(groups[g.group]) }}</small
               ><strong>{{ msg(g.title) }}</strong
-              ><span>{{ g.recipe }}</span></span
+              ><BasePreview v-if="g.category === 'bases'" :entry="g" /><span v-else>{{
+                g.recipe
+              }}</span></span
             ><b aria-hidden="true">›</b>
           </button>
         </div>
