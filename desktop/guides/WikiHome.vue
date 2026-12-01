@@ -1,8 +1,7 @@
 <script setup>
-import { computed } from 'vue';
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
-import { lootGuides } from './lootGuides';
+import records from './wikiRecords.json';
 const encounterBackground =
   "linear-gradient(90deg,#172832 12%,#172832ed 42%,#17283220 100%),url('./wiki-events/warding-circle.png')";
 const props = defineProps(['art']);
@@ -15,8 +14,18 @@ const routes = [
   ['forge', 'Try a Forge craft|Попробовать крафт в кузнице|模拟锻造|대장간 제작 시도'],
   ['cube', 'Try a Cube recipe|Проверить рецепт куба|模拟魔方配方|큐브 조합 시도'],
 ];
-const rates = lootGuides.find((g) => g.id === 'catacomb-rates');
-const number = computed(() => new Intl.NumberFormat(locale.value));
+const farmRoutes = [
+  ['boss-drops', 'Find a boss drop|Найти дроп с босса|查找首领掉落|보스 드롭 찾기'],
+  [
+    'world',
+    'Check the world drop pool|Проверить мировой пул дропа|查看世界掉落池|월드 드롭 목록 보기',
+  ],
+  [
+    'rupture-sigils',
+    'Choose a Rupture Sigil|Выбрать сигил для Разлома|选择裂隙印记|균열 인장 고르기',
+  ],
+  ['tundra', 'Farm gold and experience|Фармить золото и опыт|获取金币与经验|골드와 경험치 획득'],
+].map(([id, label]) => ({ entry: records.find((record) => record.id === id), label }));
 </script>
 <template>
   <div class="field-guide">
@@ -52,32 +61,22 @@ const number = computed(() => new Intl.NumberFormat(locale.value));
           ><b>›</b>
         </button>
       </section>
-      <section class="depth">
-        <h2>
-          <img :src="props.art.loot" alt="" />{{
-            msg('Catacombs depth|Глубина катакомб|墓穴深度|지하묘지 깊이')
-          }}
-        </h2>
-        <p>
-          {{
-            msg(
-              'Item quantity bonus by map column|Бонус к количеству предметов по колонкам карты|各地图列的物品数量加成|지도 열별 아이템 수량 보너스',
-            )
-          }}
-        </p>
-        <div class="plot">
-          <div v-for="row in rates.rows" :key="row[0]">
-            <strong>+{{ number.format(parseInt(row[1])) }}%</strong
-            ><i :style="{ height: 2 + parseInt(row[1]) * 2 + 'px' }"></i><small>{{ row[0] }}</small>
-          </div>
-        </div>
-        <button class="read" @click="$emit('article', rates)">
-          {{
-            msg(
-              'See rewards and drop chances|Награды и шансы выпадения|查看奖励与掉率|보상 및 드롭 확률',
-            )
-          }}
-          →
+      <section class="farm-routes">
+        <h2>{{ msg('Drops & farming|Дроп и фарм|掉落与刷取|드롭과 파밍') }}</h2>
+        <button
+          v-for="{ entry, label } in farmRoutes"
+          :key="entry.id"
+          class="route"
+          @click="$emit('article', entry)"
+        >
+          <img :src="entry.imageSrc" alt="" /><span>{{ msg(label) }}</span
+          ><b>›</b>
+        </button>
+        <button class="route" @click="$emit('browse', 'loot')">
+          <img :src="props.art.loot" alt="" /><span>{{
+            msg('Look up drop rates|Посмотреть шансы выпадения|查看掉率|드롭 확률 보기')
+          }}</span
+          ><b>›</b>
         </button>
       </section>
     </div>
@@ -108,8 +107,7 @@ const number = computed(() => new Intl.NumberFormat(locale.value));
   gap: 8px;
   max-width: 75%;
 }
-.encounter small,
-.read {
+.encounter small {
   color: #9fe0c9;
 }
 .encounter strong {
@@ -117,8 +115,7 @@ const number = computed(() => new Intl.NumberFormat(locale.value));
   line-height: 1.12;
   color: #f5d399;
 }
-.encounter span span,
-.depth p {
+.encounter span span {
   color: #bccbd2;
 }
 .encounter b {
@@ -148,8 +145,7 @@ const number = computed(() => new Intl.NumberFormat(locale.value));
   border-bottom: 1px solid #30434e;
   padding: 10px 4px;
 }
-.route img,
-.depth h2 img {
+.route img {
   width: 24px;
   height: 24px;
   object-fit: contain;
@@ -158,47 +154,18 @@ const number = computed(() => new Intl.NumberFormat(locale.value));
   margin-left: auto;
   color: #8ab7ad;
 }
-.route:hover,
-.read:hover {
+.route:hover {
   background: #243c45;
 }
-.depth {
+.farm-routes {
   padding-left: 20px;
   border-left: 1px solid #364955;
-}
-.depth p {
-  font-size: 13px;
-  margin: 0;
-}
-.plot {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-  margin: 16px 0;
-}
-.plot div {
-  flex: 1;
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-}
-.plot i {
-  width: 75%;
-  background: linear-gradient(#94d9c2, #437d73);
-  border-radius: 3px 3px 0 0;
-}
-.plot small {
-  color: #acbdc7;
-}
-.read {
-  padding: 7px 0;
-  background: transparent;
 }
 .field-guide button:focus-visible {
   outline: 2px solid #91dfc6;
 }
 @media (max-width: 680px) {
-  .depth {
+  .farm-routes {
     padding: 0;
     border: 0;
   }

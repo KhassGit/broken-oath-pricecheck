@@ -12,17 +12,35 @@ const titles = computed(() =>
     ? ['Умения', 'Связанные саппорты', 'Экипировка']
     : ['Skills', 'Linked supports', 'Equipment'],
 );
+const included = computed(() => props.rules.filter((r) => !r.exclude));
+function excluded(kind, id) {
+  return props.rules.some((r) => r.kind === kind && r.id === id && r.exclude);
+}
 const lists = computed(() =>
-  Object.fromEntries(kinds.map((kind) => [kind, pickCounts(props.profiles, kind, props.rules)])),
+  Object.fromEntries(
+    kinds.map((kind) => {
+      const rows = pickCounts(props.profiles, kind, props.rules);
+      const pinned = props.rules
+        .filter((r) => r.kind === kind && (r.exclude || !rows.some(([id]) => id === r.id)))
+        .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+      for (const r of pinned) {
+        const existing = rows.findIndex(([id]) => id === r.id);
+        if (existing !== -1) rows.splice(existing, 1);
+        rows.splice(r.position ?? 0, 0, [r.id, 0]);
+      }
+      return [kind, rows];
+    }),
+  ),
 );
 const rate = (n) =>
   new Intl.NumberFormat(locale.value, { style: 'percent', maximumFractionDigits: 1 }).format(
-    n / props.profiles.length,
+    props.profiles.length ? n / props.profiles.length : 0,
   );
 function toggle(kind, id, exclude) {
   const prev = props.rules.find((r) => r.kind === kind && r.id === id);
   const next = props.rules.filter((r) => r !== prev);
-  if (prev?.exclude !== exclude) next.push({ kind, id, exclude });
+  if (prev?.exclude !== exclude)
+    next.push({ kind, id, exclude, position: lists.value[kind].findIndex(([key]) => key === id) });
   emit('change', next);
 }
 </script>
@@ -38,8 +56,8 @@ function toggle(kind, id, exclude) {
         :aria-label="ru ? 'Поиск по сочетаниям' : 'Search combinations'"
       />
     </header>
-    <div v-if="rules.length" class="picks">
-      <button v-for="r in rules" :key="r.kind + r.id" @click="toggle(r.kind, r.id, r.exclude)">
+    <div v-if="included.length" class="picks">
+      <button v-for="r in included" :key="r.kind + r.id" @click="toggle(r.kind, r.id, r.exclude)">
         {{ r.exclude ? '−' : '+' }} {{ labelFor(r.kind, r.id) }} ×
       </button>
     </div>
@@ -52,10 +70,11 @@ function toggle(kind, id, exclude) {
             v-for="[id, n] in lists[kind].filter(([id]) =>
               labelFor(kind, id).toLowerCase().includes(search.trim().toLowerCase()),
             )"
+            :class="{ excluded: excluded(kind, id) }"
             :key="id"
           >
             <button
-              :style="{ '--fill': (100 * n) / profiles.length + '%' }"
+              :style="{ '--fill': (profiles.length ? (100 * n) / profiles.length : 0) + '%' }"
               @click="toggle(kind, id, false)"
               :title="labelFor(kind, id) + ' · ' + n + ' / ' + profiles.length"
               :aria-pressed="rules.some((r) => r.kind === kind && r.id === id && !r.exclude)"
@@ -63,8 +82,25 @@ function toggle(kind, id, exclude) {
               <span>{{ labelFor(kind, id) }}</span><b>{{ rate(n) }}</b></button
             ><button
               @click="toggle(kind, id, true)"
-              :aria-label="(ru ? 'Исключить ' : 'Exclude ') + labelFor(kind, id)"
-              :title="ru ? 'Исключить' : 'Exclude'"
+              :aria-pressed="excluded(kind, id)"
+              :aria-label="
+                (excluded(kind, id)
+                  ? ru
+                    ? 'Снять исключение: '
+                    : 'Remove exclusion: '
+                  : ru
+                    ? 'Исключить '
+                    : 'Exclude ') + labelFor(kind, id)
+              "
+              :title="
+                excluded(kind, id)
+                  ? ru
+                    ? 'Снять исключение'
+                    : 'Remove exclusion'
+                  : ru
+                    ? 'Исключить'
+                    : 'Exclude'
+              "
             >
               ⊘
             </button>
@@ -139,5 +175,15 @@ function toggle(kind, id, exclude) {
 }
 .pick-panel h3 {
   margin: 12px 0 5px;
+}
+.pick.excluded button {
+  background: #503038;
+  color: #ffd2d4;
+}
+.pick.excluded b {
+  color: #ffb6bb;
+}
+.pick.excluded button[aria-pressed='true'] {
+  outline-color: #de838a;
 }
 </style>
