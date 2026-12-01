@@ -510,15 +510,15 @@ defineExpose({ stepBack });
           {{ showFilters ? '▴' : '▾' }}
         </button>
         <div v-if="index" id="ladder-pick-filters">
-        <LadderPicks
-          :profiles="cohort"
-          :rules="pickRules"
-          :label-for="pickLabel"
-          :preview-for="pickPreview"
-          @wiki="emit('wiki', $event)"
-          @market="emit('market', $event)"
-          @change="pickRules = $event"
-        />
+          <LadderPicks
+            :profiles="cohort"
+            :rules="pickRules"
+            :label-for="pickLabel"
+            :preview-for="pickPreview"
+            @wiki="emit('wiki', $event)"
+            @market="emit('market', $event)"
+            @change="pickRules = $event"
+          />
         </div>
         <section class="build-results">
           <header class="lad-filters result-tools">
