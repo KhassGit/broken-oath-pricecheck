@@ -29,6 +29,26 @@ export function implicitKey(line) {
     .trim();
 }
 
+export function itemImplicitRows(catalogLines = [], scannedLines = []) {
+  const rows = new Map();
+  const catalogKeys = catalogLines.map(implicitKey);
+  for (const line of [...catalogLines, ...scannedLines]) {
+    const key = implicitKey(line);
+    if (!key || /^core[ -]touched\s*:\s*drops only in the core\b/.test(key)) continue;
+    if (/^rare base with one extra implicit[.!]?$/.test(key)) continue;
+    rows.set(key, line);
+  }
+  for (const text of scannedLines) {
+    const key = implicitKey(text);
+    if (catalogKeys.includes(key)) continue;
+    // OCR can stop at a coloured roll or return just the wrapped continuation.
+    if (catalogKeys.some((full) => full.startsWith(key + ' ') || full.endsWith(' ' + key))) {
+      rows.delete(key);
+    }
+  }
+  return [...rows];
+}
+
 export function filterListings(rows, options) {
   return rows.filter((row) => {
     const [base, uniqueId, rarity, affixes, , , level, , openSlots, , tiers] = row;

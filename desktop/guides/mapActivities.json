@@ -76,5 +76,45 @@
       }
     ],
     "related": ["catacomb-destinations", "catacomb-rates"]
+  },
+  {
+    "id": "shrine-of-the-vow",
+    "category": "activities",
+    "group": "ruptures",
+    "title": "Shrine of the Vow|Святилище обета|誓约神龛|서약의 성소",
+    "recipe": "Shrine of the Vow",
+    "keys": "shrine vow items experience xp обет алтарь святилище опыт",
+    "imageSrc": "./wiki-events/shrine-vow.png",
+    "headings": ["Activate the shrine|Как активировать|激活神龛|성소 활성화"],
+    "paragraphs": [
+      "Click the shrine. The tooltip in this encounter shows +40% items and +50% experience.|Нажми на святилище. В этом Разломе подсказка показывает +40% к количеству предметов и +50% к опыту.|点击神龛。图中的提示显示物品数量 +40%，经验 +50%。|성소를 클릭하세요. 화면에 표시된 보너스는 아이템 수량 +40%, 경험치 +50%입니다."
+    ],
+    "photos": [
+      {
+        "src": "./wiki-events/shrine-vow.png",
+        "caption": "Bonuses shown before activation|Бонусы видны до активации|激活前显示的加成|활성화 전 표시되는 보너스"
+      }
+    ],
+    "related": []
+  },
+  {
+    "id": "shrine-of-frenzy",
+    "category": "activities",
+    "group": "ruptures",
+    "title": "Shrine of Frenzy|Святилище неистовства|狂乱神龛|광란의 성소",
+    "recipe": "Shrine of Frenzy",
+    "keys": "shrine frenzy attack cast speed святилище урон неистовство",
+    "imageSrc": "./wiki-events/shrine-frenzy.png",
+    "headings": ["Activate the shrine|Как активировать|激活神龛|성소 활성화"],
+    "paragraphs": [
+      "Click the shrine for 20% increased damage and 15% increased attack and cast speed.|Нажми на святилище, чтобы получить +20% к урону и +15% к скорости атаки и сотворения чар.|点击神龛获得伤害提高20%，攻击与施法速度提高15%。|성소를 클릭하면 피해가 20%, 공격 및 시전 속도가 15% 증가합니다."
+    ],
+    "photos": [
+      {
+        "src": "./wiki-events/shrine-frenzy.png",
+        "caption": "Bonuses shown before activation|Бонусы видны до активации|激活前显示的加成|활성화 전 표시되는 보너스"
+      }
+    ],
+    "related": ["shrine-of-the-vow"]
   }
 ]
