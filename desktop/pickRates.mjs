@@ -35,6 +35,7 @@ export function pickCounts(profiles, kind, rules = []) {
   const counts = new Map();
   for (const facets of profiles)
     for (const id of kind === 'support' ? linkedSupports(facets, rules) : facets[kind])
-      counts.set(id, (counts.get(id) || 0) + 1);
+      if (kind !== 'skill' || matchesPicks(facets, [...rules, { kind, id, exclude: false }]))
+        counts.set(id, (counts.get(id) || 0) + 1);
   return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }

@@ -153,8 +153,7 @@ const meta = ref(null),
   keyFilter = ref(''),
   order = ref('rank');
 const aspect = ref('');
-const pairSupport = ref(props.link?.support || '');
-if (props.link?.skill) skill.value = props.link.skill;
+
 const measured = ref(null);
 const heroes = computed(() => index.value?.heroes || []);
 const label = (id) => art.names[id] || pretty(id);
@@ -173,12 +172,15 @@ const gearNames = computed(() =>
     ...new Set(heroes.value.flatMap((h) => [...(h.worn || []), ...(h.bases || [])]).map(wornName)),
   ].sort(),
 );
-const pickRules = ref([]);
+const pickRules = ref(
+  ['skill', 'support']
+    .filter((kind) => props.link?.[kind])
+    .map((kind) => ({ kind, id: props.link[kind], exclude: false })),
+);
 function reset() {
   pickRules.value = [];
   query.value = '';
   aspect.value = '';
-  pairSupport.value = '';
   cls.value = '';
   skill.value = '';
   gem.value = '';
@@ -224,7 +226,6 @@ const baseHeroes = computed(() =>
   heroes.value.filter(
     (h) =>
       (!aspect.value || h.class + '/' + h.ascendancy === aspect.value) &&
-      (!pairSupport.value || (h.has_build && h.main_supports?.includes(pairSupport.value))) &&
       (!cls.value || h.class === cls.value) &&
       (!skill.value || h.main_skill === skill.value) &&
       (!gem.value || (h.gems || [h.main_skill, ...(h.main_supports || [])]).includes(gem.value)) &&
@@ -263,7 +264,7 @@ const gearValues = useLadderValues(
   () => props.catalog.exchange,
   loadBuild,
 );
-watch([cls, skill, gem, gear, keyFilter, order, aspect, pairSupport], () => (page.value = 0));
+watch([cls, skill, gem, gear, keyFilter, order, aspect], () => (page.value = 0));
 function icon(kind, id) {
   const sheet = art[kind],
     i = kind === 'class' ? sheet.order.indexOf(id) : sheet.idx[id];
@@ -476,7 +477,6 @@ defineExpose({ stepBack });
           ]"
         /><button @click="reset">{{ t('Сбросить фильтры') }}</button
         ><button v-if="aspect" @click="aspect = ''">{{ label(aspect) }} ×</button
-        ><button v-if="pairSupport" @click="pairSupport = ''">{{ label(pairSupport) }} ×</button
         ><button v-if="keyFilter" @click="keyFilter = ''">{{ label(keyFilter) }} ×</button>
       </div>
       <LadderPicks
