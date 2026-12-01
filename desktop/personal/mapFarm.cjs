@@ -6,6 +6,9 @@ function trace(farm, at, coin, amount, reason) {
     !Number.isSafeInteger(at)
   )
     return;
+  const wallet = ['confirmed', 'already', 'unmatched', 'mixed'].includes(reason) ? amount : 0;
+  const hud = ['confirmed', 'save', 'gift', 'pickup'].includes(reason) ? amount : 0;
+  if (wallet || hud) compareCurrency(farm, at, coin, wallet, hud);
   const rows = (farm.currencyEvents ||= []);
   rows.push([at, coin, amount, reason]);
   if (rows.length > 24) rows.shift();
@@ -66,7 +69,7 @@ function reconcileGold(farm, line, at) {
   }
   farm.walletAudit = { id: match[1], bind, earned, spent, at, minutes: {} };
 }
-function recordMap(farm, line, time) {
+function parseMap(farm, line, time) {
   const enter = /TelLevel\d+: zone_enter (\w+)/.exec(line);
   const zone = /Zone: SetZone '.+' \((rift|zone|town)\):/.exec(line);
   if (enter || zone || line.includes('Telemetry: zone_exit Rift reason')) {
@@ -180,6 +183,33 @@ function recordMap(farm, line, time) {
   if (entry) entry.picked = Math.min(entry.offered, entry.picked + amount);
   trace(farm, at, coin, amount, 'pickup');
   credit(farm, at, coin, amount);
+}
+// Keep whole-Rift counters independently of the rolling event preview.
+function recordMap(farm, line, time) {
+  const before = farm.open;
+  parseMap(farm, line, time);
+  if (before == null && farm.open != null) {
+    const runs = (farm.riftAudits ||= []);
+    runs.push({ start: farm.open, end: 0, coins: {} });
+    if (runs.length > 12) runs.shift();
+  } else if (before != null && farm.open == null) {
+    const run = farm.riftAudits?.at(-1);
+    if (run && !run.end) run.end = farm.end;
+  }
+}
+function compareCurrency(farm, at, coin, wallet, hud) {
+  const run = farm.riftAudits?.at(-1);
+  if (!run || run.end || farm.open !== run.start || !['gloomsilver', 'rivenstone'].includes(coin))
+    return;
+  const data = (run.coins[coin] ||= { wallet: 0, hud: 0, observations: 0, since: 0, first: 0 });
+  data.wallet += wallet;
+  data.hud += hud;
+  if (wallet) data.observations++;
+  if (data.wallet === data.hud) data.since = 0;
+  else {
+    data.since ||= at;
+    data.first ||= at;
+  }
 }
 function newMap() {
   return { coins: {}, minutes: {}, duration: 0 };

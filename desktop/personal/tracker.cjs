@@ -137,6 +137,10 @@ async function startTracker(area, preview = false, market = () => null, register
             : farm?.open != null
               ? 'rift'
               : 'outside',
+        rifts: Object.values(state.sessions)
+          .flatMap((s) => s.farm?.riftAudits || [])
+          .sort((a, b) => a.start - b.start)
+          .slice(-12),
         gold: gold.intervals ? gold : undefined,
         events: Object.values(state.sessions)
           .flatMap((s) => s.farm?.currencyEvents || [])

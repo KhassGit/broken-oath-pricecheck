@@ -299,34 +299,6 @@ const fmt = (n) => n.toLocaleString(locale.value);
       </table>
       <p v-if="!Object.keys(totals).length">{{ data.status }}</p>
       <template v-if="setupHud">
-        <section class="hud-card">
-          <h2>
-            {{
-              tr(
-                'Telemetry · Help improve calculations',
-                'Телеметрия · Помощь в улучшении расчётов',
-              )
-            }}
-          </h2>
-          <p>
-            {{
-              tr(
-                'After a discrepancy, preview recent wallet and pickup records. Send the preview to the private admin dashboard to help check the totals.',
-                'После расхождения откройте последние записи о кошельке и подборах. Для проверки можно отправить показанные строки в закрытую админку.',
-              )
-            }}
-          </p>
-          <button :disabled="sampleBusy" @click="previewLog">
-            {{ tr('Preview records', 'Посмотреть записи') }}
-          </button>
-          <template v-if="sample.length">
-            <pre class="sample-preview">{{ sample.join('\n') }}</pre>
-            <button :disabled="sampleBusy" @click="sendLog">
-              {{ tr('Send these records', 'Отправить эти записи') }}
-            </button></template
-          >
-          <small role="status">{{ sampleMessage }}</small>
-        </section>
         <div class="hud-card">
           <h2>{{ tr('HUD appearance', 'Внешний вид HUD') }}</h2>
           <label
@@ -522,11 +494,48 @@ const fmt = (n) => n.toLocaleString(locale.value);
           </div>
           <button @click="windowPosition">{{ tr('Reset position', 'Сбросить положение') }}</button>
         </div>
+        <section class="hud-card audit-settings">
+          <h2>{{ tr('Telemetry · HUD calculations', 'Телеметрия · Расчёты HUD') }}</h2>
+          <p>
+            {{
+              tr(
+                'With Usage statistics enabled, each Rift automatically reports wallet gains, HUD credits and the time they diverged.',
+                'При включённой статистике использования автоматически передаются начисления кошелька, зачёты HUD и время расхождения по каждому разлому.',
+              )
+            }}
+          </p>
+          <details>
+            <summary>{{ tr('Diagnostic records', 'Диагностические записи') }}</summary>
+            <button :disabled="sampleBusy" @click="previewLog">
+              {{ tr('Preview records', 'Посмотреть записи') }}
+            </button>
+            <template v-if="sample.length">
+              <pre class="sample-preview">{{ sample.join('\n') }}</pre>
+              <button :disabled="sampleBusy" @click="sendLog">
+                {{ tr('Send these records', 'Отправить эти записи') }}
+              </button></template
+            >
+            <small role="status">{{ sampleMessage }}</small>
+          </details>
+        </section>
       </template></template
     >
   </div>
 </template>
 <style scoped>
+.audit-settings p {
+  margin: 0;
+  color: var(--muted, #adc1cb);
+}
+.audit-settings details {
+  border-top: 1px solid #354550;
+  padding-top: 8px;
+}
+.audit-settings summary {
+  cursor: pointer;
+  color: #a9dacb;
+  padding: 4px 0;
+}
 .personal {
   max-width: 900px;
 }
