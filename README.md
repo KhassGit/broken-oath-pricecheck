@@ -7,7 +7,8 @@ An independent Windows companion for **Broken Oath**. Price gear, explore the ma
 <!-- vt:start -->
 **VirusTotal · v1.4.103**
 
-- **Windows installer and portable ZIP** · Awaiting first scan
+- **oath.tools-Setup.exe** · Scan pending
+- **oath.tools-Windows-x64.zip** · Scan pending
 <!-- vt:end -->
 
 ## Quick start
