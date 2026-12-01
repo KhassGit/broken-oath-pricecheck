@@ -35,7 +35,25 @@ def item_dir():
                 (lib / "steamapps/common").glob("Broken Oath*/BrokenOath/Data/Items")
             )
         )
-    return next((p for p in paths if (p / "item_bases.json").exists()), None)
+    valid = [p for p in paths if (p / "item_bases.json").is_file()]
+    if (
+        valid
+        and os.environ.get("BROKEN_OATH_ITEMS")
+        and valid[0] == Path(os.environ["BROKEN_OATH_ITEMS"])
+    ):
+        return valid[0]
+
+    def build(p):
+        try:
+            return int(
+                json.loads((p.parent / "Gameplay/changed_patch.json").read_bytes())[
+                    "patch"
+                ]
+            )
+        except (OSError, ValueError, TypeError, KeyError):
+            return 0
+
+    return max(valid, key=build, default=None)
 
 
 PRIMAL_UNIQUES = set()

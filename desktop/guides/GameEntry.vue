@@ -44,6 +44,8 @@ const labels = {
   ReqDex: 'Required Dexterity|Требуется ловкости',
   ReqInt: 'Required Intelligence|Требуется интеллекта',
   ManaMultiplier: 'Mana multiplier|Множитель маны',
+  GemwrightRL: 'Gemwright unlock (RL)|Покупка у ювелира (RL)',
+  SignatureBonus: 'Signature class bonus|Бонус классового умения',
   ManaCost: 'Base mana cost|Базовая стоимость маны',
   WeaponKinds: 'Weapons|Оружие',
   ExcludeTags: 'Excluded tags|Исключённые теги',

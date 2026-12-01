@@ -60,6 +60,16 @@
     "sprite": 12
   },
   {
+    "id": "codex-c30_Steps_22_Text",
+    "title": "Damage over time",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Poison, Ignite and Bleed tick on their own. Ticks are not hits, so on hit lines and leech skip them. Ailment and damage over time lines raise the ticks. Critical Strikes do not."
+      ]
+    ]
+  },
+  {
     "id": "codex-c30_death_bursts",
     "title": "Death bursts",
     "notes": [
@@ -91,6 +101,16 @@
       ]
     ],
     "imageSrc": "./market-art/i_ct_duel_sword1h_9.webp"
+  },
+  {
+    "id": "codex-c30_Steps_19_Text",
+    "title": "Increased and more",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Increased lines add into one bonus. More lines multiply, unless the line says it adds. 50% increased twice is x2, 50% more twice is x2.25. When damage stalls, look for a more line."
+      ]
+    ]
   },
   {
     "id": "codex-c30_Steps_20_Text",
@@ -175,7 +195,7 @@
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Link a spell here and it casts when this skill crits. A spell holding this gem with nothing linked casts itself when any of your skills crits, once per 0.3 s. A skill bar attack strikes again on any crit, once per 0.75 s, 58% less damage in all. All Cast on Crit share one 0.15 s clock. Triggered skills pay full mana, deal 25% less damage and must be on your skill bar. It never spends your last 20% of mana. On a totem or Ballista: its linked spell only, once per second."
+        "Link a spell and it casts whenever this skill crits. Link nothing and it fires off your skills' crits: a spell casts itself when another skill crits (once per 0.3 s), an attack strikes again (once per 0.75 s, 58% less damage in all). All Cast on Crit together fire at most once per 0.15 s. Triggered skills must be on your skill bar, pay full mana, deal 25% less damage and never spend your last 20% of mana. On a totem or Ballista: its linked spell only, once per second."
       ]
     ],
     "sprite": 33
@@ -330,7 +350,7 @@
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "You command 36 Minions at most. Extra maximum Minions past that make your minions hit harder."
+        "You command 36 Minions at most. With a full army, a kind you have none of takes the place of your oldest minion, so it can look like one kind removed another. Extra maximum Minions past that make your minions hit harder."
       ]
     ],
     "sprite": 48
@@ -399,7 +419,7 @@
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "A slotted Sigil adds one reward and one danger to a Rupture. Each death shatters the newest one. Sigils drop from Rupture Level 10; the first clear of each land in a band pays that land's own Sigil. Core Sigils wait in your Sigil Pouch: drop one on a map's Core bay."
+        "A slotted Sigil adds one reward and one danger to a Rupture. Each death shatters the newest one. Sigils drop from Rupture Level 10; the first clear of each land in a band pays that land's own Sigil. Core Sigils wait in your Sigil Pouch: drop one on a map card's Core slot, or click CORE under Run Again."
       ]
     ],
     "imageSrc": "./currency/oathshard.png",
@@ -442,6 +462,16 @@
     "related": ["rupture-sigils"]
   },
   {
+    "id": "codex-c30_feat30_red_sigils",
+    "title": "Red Oath Sigils",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "A red Oath Sigil carries a sure Promise, an Oath and a Burden. Slot it on a map card like any Sigil: it fills 2 slots, one per map. Die and it shatters first, its Promise lost. At the Cube, a Unique Sigil and two red runes make one."
+      ]
+    ]
+  },
+  {
     "id": "codex-c30_Steps_7_Text",
     "title": "The Catacombs",
     "notes": [
@@ -452,6 +482,16 @@
     ],
     "imageSrc": "./mechanics/catacombs.webp",
     "related": ["dust-vein", "catacomb-destinations", "catacomb-rates"]
+  },
+  {
+    "id": "codex-c30_feat30_red_shards",
+    "title": "Red Shards",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Guardians from Rupture Level 60 drop Red Shards, each of one red. Six Shards of one red bring its plain base to your bag. Open Edda's Forge: the base waits on the anvil, pick Oathbind (3 Oathsteel) and it becomes that red. Riven Bind rolls every line at its best. Your Shards are in the Stash Collection."
+      ]
+    ]
   },
   {
     "id": "codex-c30_hints_endgame_next28_Steps_0_Sub",
@@ -505,7 +545,7 @@
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "The Tundra Desert is a wave arena: each wave held pays more, with rare rolls and a red per Guardian wave passed. Stand in the gold ring at the break to bank it. From Rupture Level 150: 1.5x XP and 2.5x gold."
+        "The Tundra Desert is a wave arena: each wave held pays more, with rare rolls and a red per Guardian wave passed. Stand in the gold ring at the break to bank it. From Rupture Level 150: 2.5x gold."
       ]
     ],
     "imageSrc": "./mechanics/tundra.webp",
@@ -551,7 +591,7 @@
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Endgame: a Core run pays its jackpot more than 1 in 3, Catacombs chase reds grow each level (x1.5 at 150, x2 at 200), the Tundra Desert pays 1.5x XP and 2.5x gold. Run what pays your next piece."
+        "Endgame: a Core run pays its jackpot more than 1 in 3, Catacombs chase reds grow each level (x1.5 at 150, x2 at 200), the Tundra Desert pays 2.5x gold. Run what pays your next piece."
       ]
     ],
     "imageSrc": "./mechanics/oathborn.webp",
@@ -591,6 +631,26 @@
     "imageSrc": "./currency/rivenstone.png"
   },
   {
+    "id": "codex-c30_tw30c_after150",
+    "title": "Past Rupture Level 150",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Past Rupture Level 150, four jobs. Riven Tiers: clear each tier to open the next, rewards never cap. Pinnacle: Riven Guardians drop fragments, 3 of one boss open its fight from 170. Red Shards: 6 of one red and its base make that red at Edda's Forge. Catacombs: halls that never end, they farm runes. Hover NEXT STEP on the map to see which one you can do now."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_tw30c_atlas",
+    "title": "Riven Atlas points",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Atlas points come every 5 Rupture Levels from 80, 2 per Riven Lord tier you break, and 1 every 5 Riven Tiers. Spend them with ATLAS on any Riven map card, 1 to 3 points a node. Ten clusters, each about one job: Hunt, Spoils, Forge, Ink, Dust, Omen, Guardians, Lords, Deep, Climb. Pick the cluster of what you chase."
+      ]
+    ]
+  },
+  {
     "id": "codex-c30_hints_wagon_tabs91_Steps_0_Sub",
     "title": "Settler Wagon: its tabs",
     "notes": [
@@ -600,6 +660,16 @@
       ]
     ],
     "imageSrc": "./currency/cog.png"
+  },
+  {
+    "id": "codex-c30_gemwright_stock",
+    "title": "Gemwright: his gems",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "The Gemwright sells more gems as your Rupture Level rises; a grey gem shows the level he sells it from. Drops, trades and the Market give any gem at any level."
+      ]
+    ]
   },
   {
     "id": "codex-c30_cpp_EdHelp101",
@@ -717,7 +787,7 @@
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Idols in your idol grid add lines to your build. At the Cube, a magic idol and 2 Cut or finer jewels awaken into a rare idol; Idol Tempering rerolls every line of a magic or rare idol. A +1 count line (one more Spark, totem or minion) is a rare chase that adds with every other source."
+        "Idols in your idol grid add lines to your build. Idols reward builds: generic lines count for less, lines for one skill type or element count for more. At the Cube, a magic idol and 2 Cut or finer jewels awaken into a rare idol; Idol Tempering rerolls every line of a magic or rare idol. A +1 count line (one more Spark, totem or minion) is a rare chase that adds with every other source."
       ]
     ],
     "imageSrc": "./market-art/i_idol_pebble.webp"
@@ -790,6 +860,16 @@
     "related": ["rupture-sigils"]
   },
   {
+    "id": "codex-c30_hints_clarity_vows85_Steps_0_Sub",
+    "title": "Cube: Vows on reds",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "A hidden recipe feeds a red a rare's finest line. Its riddle is a ??? row in the book."
+      ]
+    ]
+  },
+  {
     "id": "codex-c30_Steps_5_Text",
     "title": "Runes and Oathwords",
     "notes": [
@@ -835,5 +915,465 @@
     ],
     "imageSrc": "./currency/rivenstone.png",
     "related": ["catacomb-rates"]
+  },
+  {
+    "id": "codex-c30_sell_salvage",
+    "title": "Selling and salvaging",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "At the Settler Wagon, right-click a bag item to sell it for gold. Anywhere else, Shift + right-click salvages it into materials; click again to confirm. SALVAGE ALL keeps unique, socketed and locked items. SORT tidies the bag."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_white_sockets",
+    "title": "Sockets on white items",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "The Forge cuts jewel sockets in magic or rare items. For a white item, Imbue it first to make it magic, and add sockets last: socketed items keep their rarity. From Rupture Level 30, white items can also drop with rune sockets."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_cube_recipes",
+    "title": "Cube: where the recipes are",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Open the Oathstone Cube and click RECIPES under Transmute: every recipe is there, and a click on one fills the Cube from your bag and stash. START HERE lists the steps in order. The first: a white weapon + 1 jewel, then Transmute."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_dragonling_passives",
+    "title": "Dragonling passives",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Press Y, or click the dragon square in your bag, to open your Dragonling. Each Dragon Rupture you clear gives it 1 Ascension point to spend on its passive tree."
+      ]
+    ]
+  },
+  {
+    "id": "codex-c30_support_gems",
+    "title": "Support gems",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Supports come from the 1-of-3 cards, from drops, and from the Gemwright: in the Settler Wagon's Gems tab, open COMMISSION: SUPPORTS and name one (double his table price). Link it in the skill's support slots."
+      ]
+    ]
+  },
+  {
+    "id": "codex-d1_sockets_how",
+    "title": "How to add sockets",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Imbue a white item to make it magic, then add a jewel socket in the Forge. A magic or rare item holds only a few: the Forge names the limit when it is full. White bases take rune sockets in the Runes tab instead."
+      ]
+    ]
+  },
+  {
+    "id": "codex-d1_white_bases",
+    "title": "Bases for Oathwords",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "An Oathword needs a white item with rune sockets. Carve them on any white base in the Runes tab. From Rupture Level 30, white items also drop with rune sockets already cut."
+      ]
+    ]
+  },
+  {
+    "id": "codex-d1_vows_how",
+    "title": "Vows on reds",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Feed a red a rare of its own slot in the Cube, with runes: the red copies the rare's finest line its base can roll. The first Vow takes 1 rune of Tier V or higher, then 3, 6, 9 red runes and up. Each Vow counts at a falling share: 100%, 85%, 70%, 60% and down. A Vow of the same kind as an earlier Vow replaces it. A red + 1 red rune removes its newest Vow, and the next Vow costs one step less."
+      ]
+    ]
+  },
+  {
+    "id": "codex-d1_white_no_mods",
+    "title": "White and rune-socketed items",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "A white item has no mod lines to pick: Imbue it first to make it magic. Items with rune sockets take no crafted mods; the Runes tab is where they grow."
+      ]
+    ]
+  },
+  {
+    "id": "codex-d1_rivenstone_how",
+    "title": "Rivenstone: what it needs",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "A Rivenstone turns one T1 line that has a Riven 0 into that Riven 0. Most cost 1; lines with a big lift, like gem levels, cost more. The Forge names what is missing."
+      ]
+    ]
+  },
+  {
+    "id": "codex-d1_salvage_sockets",
+    "title": "Why some items stay",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "SALVAGE ALL keeps unique, socketed and locked items. By hand, Shift + right-click salvages one; a locked item says so, and middle-click unlocks it."
+      ]
+    ]
+  },
+  {
+    "id": "codex-d1_quality_who",
+    "title": "Quality: who takes it",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Only white weapons and armour take Quality, and Core-touched ones up to rare. Magic, rare, unique and red items do not. Hone adds 1% a stroke to 10%, Oathsteel Hone to 20%, Skyforged Hone past 20%."
+      ]
+    ]
+  },
+  {
+    "id": "codex-d1_forge_where",
+    "title": "Forge: where each craft is",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Put an item on the anvil. Click a mod line to Upgrade, Replace or Remove it; click an empty line to Add a mod. Add socket and Hone are their own actions. A Rivenstone shows on a T1 line. The Oathstone is the Cube, not the Forge."
+      ]
+    ]
+  },
+  {
+    "id": "codex-d1_oathword_make",
+    "title": "Making an Oathword",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "There is no Make button. Set the right runes in order into a white item with sockets, in the Rune Codex at the Forge. The Oathwords screen lists the words you can spell."
+      ]
+    ]
+  },
+  {
+    "id": "codex-d1_gloom_idol",
+    "title": "Gloomsilver and idols",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Buy Gloomsilver and Oathsteel with gold in the Forge store. Crafts at the Cube take them from your pouch, so they never leave the Forge. Idol crafts in the Cube list their cost."
+      ]
+    ]
+  },
+  {
+    "id": "codex-d1_rune_find",
+    "title": "Runes: where they drop",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Monsters drop runes. A rune only drops from monsters of its level or higher, so Sol comes from level 45 and Gebo from level 70, and higher tiers are rarer. The Catacombs farm rune rolls."
+      ]
+    ]
+  },
+  {
+    "id": "codex-d1_red_grow",
+    "title": "Reds: how they grow",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "A red does not promote from rare items. Make one from 6 Red Shards at Edda's Forge, then strengthen it with Vows in the Cube. Riven Bind rolls every line at its best."
+      ]
+    ]
+  },
+  {
+    "id": "codex-d1_collection_view",
+    "title": "Collection tab",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "The Collection tab is a list of every red, found or not. It holds no items. Your reds stay in your bag or stash tabs."
+      ]
+    ]
+  },
+  {
+    "id": "codex-d1a4_move_mode",
+    "title": "Click or WASD movement",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Settings, Controls, Movement switches between Click to move and WASD. Under WASD the keys walk you and the mouse aims; the row shows where your skills sit. Movement skills can aim by your keys or by the mouse: see the row below it."
+      ]
+    ]
+  },
+  {
+    "id": "codex-d1m9_walk_release",
+    "title": "Letting go of a held walk",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Settings, Controls, Letting go of a held walk: Stop (the default) stops the hero when you let go of the button. Walk on keeps walking to the last spot you pointed at."
+      ]
+    ]
+  },
+  {
+    "id": "codex-d1ps_ui_size",
+    "title": "Bigger text and menus",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Settings, Graphics, Display: Interface size scales every menu and the HUD from 70% to 130%. Raise it when text is hard to read on a small screen or a laptop; lower it on a big 4K screen."
+      ]
+    ]
+  },
+  {
+    "id": "codex-d2_minion_feed",
+    "title": "Minions: what raises them",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Minions deal their own damage, not your weapon's. Your lines reach them when the line names Minions or only an element. Each 10 Intelligence adds more minion damage. Swapping your weapon does not change them."
+      ]
+    ]
+  },
+  {
+    "id": "codex-d2_woe_limit",
+    "title": "Woes: how many on an enemy",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "An enemy carries 2 different Woes, more with extra Woe nodes. A new cast Woe replaces the oldest. A Woebringer aura waits for room. The same Woe never stacks on itself."
+      ]
+    ]
+  },
+  {
+    "id": "codex-d1a4_vows_where",
+    "title": "Where to see Vows",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "A Vow is a line on the item itself, tagged like Vow 2 with its tier. Hold Alt on the item to read the full text and range."
+      ]
+    ]
+  },
+  {
+    "id": "codex-d1a4_alt_options",
+    "title": "Item card Alt options",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Alt on an item shows tiers, ranges and keyword rules. Settings has four toggles to change that: Keyword rules on Alt, Mod tiers without Alt, All mods without Alt, Socket notes without Alt."
+      ]
+    ]
+  },
+  {
+    "id": "codex-d2_effect_stats",
+    "title": "Vow, Herald and curse effect",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Each has its own effect stat. Vow effect strengthens Vows, Herald effect strengthens Heralds, curse effect strengthens Woes. One does not raise the others."
+      ]
+    ]
+  },
+  {
+    "id": "codex-d2_reserve_mana",
+    "title": "Mana kept aside",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Vows, Heralds, Woe auras, minions and toggles keep part of your mana aside while they are on. If the total would pass your whole mana, the next one will not start. Reservation Efficiency makes each hold less."
+      ]
+    ]
+  },
+  {
+    "id": "codex-d1a4_lists",
+    "title": "Recipe, rune, red lists",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Cube recipes: the book inside the Cube lists every one. Runes and Oathwords: the Rune Codex at the Forge. Reds: the Collection tab lists every red, found or not."
+      ]
+    ]
+  },
+  {
+    "id": "codex-d2_gem_attr",
+    "title": "Gem levels and attributes",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "A gem plays at the highest level your attributes allow. Each gem level asks for more Strength, Dexterity or Intelligence. Short on them, the gem stays at a lower level and keeps its experience until you have them."
+      ]
+    ]
+  },
+  {
+    "id": "codex-d2_hold_channel",
+    "title": "Holding beams and spins",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Hold the skill key to keep a beam or a spin going; letting go ends it. Clicking to move steers Cyclone and Storm Whirl, but it ends a beam like Drain Life, and the held key then needs a fresh press. Pressing another skill cuts in at once."
+      ]
+    ]
+  },
+  {
+    "id": "codex-d3_forge_stones",
+    "title": "Whetstone, Hone, Anneal, Temper",
+    "notes": [
+      [
+        "In-game guide|Игровой справочник",
+        "Ember Whetstone adds Quality to a weapon: +5% on a Normal item, +2% magic, +1% rare or unique, up to 20%. Hone re-rolls one mod's value inside its tier. Anneal raises one mod a tier and Oathsteel Temper raises your crafted mod a tier; neither reaches the best tier. Lightless Anneal does from Rupture Level 160, Skyforged Anneal always."
+      ]
+    ]
+  },
+  {
+    "id": "game-dragonling-aspects",
+    "title": "Dragonling aspects|Аспекты дракончика",
+    "notes": [
+      [
+        "Fire",
+        "20% increased Fire damage  ·  Your hits penetrate 6% Fire resistance  ·  +15% Fire resistance"
+      ],
+      [
+        "Lightning",
+        "20% increased Lightning damage  ·  Your hits penetrate 6% Lightning resistance  ·  +15% Lightning resistance"
+      ],
+      [
+        "Cold",
+        "20% increased Cold damage  ·  Your hits penetrate 6% Cold resistance  ·  +15% Cold resistance"
+      ],
+      [
+        "Arcane",
+        "12% increased damage  ·  25% increased critical strike chance  ·  12% increased maximum Mana"
+      ],
+      [
+        "Poison",
+        "20% increased Poison damage  ·  Gain 6% of Physical damage as extra Poison  ·  +20% Poison resistance"
+      ],
+      [
+        "Iron",
+        "20% increased Physical damage  ·  10% chance to cause Bleeding  ·  20% increased Armour"
+      ],
+      [
+        "Void",
+        "+20% Entropy Multiplier  ·  Implosions ignore 4% Chaos Resistance  ·  +20% Poison resistance"
+      ]
+    ]
+  },
+  {
+    "id": "game-rift-lessons",
+    "title": "Rupture progression|Прогресс в Разломах",
+    "notes": [
+      [
+        "RL 10 · Link your skill",
+        "Gate bosses every 10 levels: supports linked to your main skill and a real weapon beat them."
+      ],
+      ["RL 16 · Jewels", "A jewel in an item socket is free power: match it to your skill."],
+      [
+        "RL 20 · Your weapon",
+        "Swap your weapon the moment a drop shows more damage for your skill."
+      ],
+      [
+        "RL 25 · Risk for loot",
+        "Sigils: more danger, more loot. Read the map card before you enter."
+      ],
+      [
+        "RL 30 · The Cube",
+        "Gate 30 is the first real boss check: linked supports, a good weapon, capped resistances. Cube order: First crafts, bore sockets, Restring and Awakening, Reds, Oathsworn last."
+      ],
+      [
+        "RL 40 · Runes and Oathwords",
+        "Your first Oathword is the biggest step before the seal: collect runes, form the word your skill wants."
+      ],
+      [
+        "RL 50 · Resistances",
+        "From 55 resistances are cut in full: capped fire, cold and lightning, and a second damage type for Guardian Ward."
+      ],
+      [
+        "RL 60 · The Catacombs",
+        "Catacombs: the dwarven gate on a Rupture map. Farm runes and Dust for your crafts."
+      ],
+      [
+        "RL 70 · The Forge and the Core",
+        "Before 80: Forge your weapon's best line and wear item level gear from the Catacombs. Core Sigils drop from 80."
+      ],
+      [
+        "RL 80 · The first seal",
+        "The first seal (Lords at 80): monsters gain 5% life and 1.9% damage per level. More single target damage and item level 84 gear from the Catacombs and the Core."
+      ],
+      [
+        "RL 90 · Read the modifiers",
+        "Amber modifier rows on a map card are holes in your build: fix them or reroll."
+      ],
+      [
+        "RL 100 · The Tundra Desert",
+        "Tundra Desert: hold waves, bank at the gold ring, chase its own reds. 2.5x gold from Rupture Level 150."
+      ],
+      [
+        "RL 110 · Real defence",
+        "From 110 Guardians hit harder: armour or evasion plus life, not only resistances."
+      ],
+      [
+        "RL 120 · The Gnome Realms",
+        "Gnome Realms: Clockwork Cogs push the items you already wear further."
+      ],
+      [
+        "RL 130 · The second seal",
+        "The second seal (Lords at 130): monster life grows 8% per level, up from 5%. Answer it with Dwarven Runes (from 110), T0 crafts and Gnome quality."
+      ],
+      [
+        "RL 150 · The endgame",
+        "At 150 the endgame opens up: pick the content that pays the piece your build needs."
+      ],
+      [
+        "RL 170 · The Pinnacle",
+        "Pinnacle: the node above the Catacombs gate. 3 fragments of one boss open its fight. Guardians from 140 drop them."
+      ],
+      [
+        "RL 180 · The third seal",
+        "The third seal (Lords at 180): a finished engine, a chase red and Core crafts."
+      ],
+      [
+        "RL 200 · Riven Tier",
+        "Riven Tier: every 5 tiers up to 100, then every 10, banks an Atlas point for the Riven Atlas tree. Sigils and Riven modifiers make any tier richer: a juiced low tier can beat a plain high one."
+      ],
+      [
+        "RL 75 · Increased and more",
+        "Before the seal at 80: increased lines add up, each more line multiplies. If a Guardian outlasts you, find a support that says more."
+      ],
+      [
+        "RL 125 · Make it take more",
+        "From 125 a Guardian's last stand comes sooner: make it take more damage. Woes, Sentences, Marks, Shock and Brittle all add together, on bosses too."
+      ],
+      [
+        "RL 140 · Pinnacle Fragments",
+        "From 140 Riven Guardians drop Pinnacle Fragments, about 1 in 3. Keep them: 3 of one boss open its fight at 170."
+      ],
+      [
+        "RL 160 · Damage over time",
+        "At 160 fights run long and you dodge more: poison, ignite and bleed keep ticking while you move. Ailment and damage over time lines raise them."
+      ],
+      [
+        "RL 175 · Critical strikes",
+        "Before the third seal at 180: Critical Strike Chance without Multiplier, or the reverse, does little. Raise both. A Critical Strike makes the hit bigger, not its ailments."
+      ]
+    ]
+  },
+  {
+    "id": "game-campaign-zones",
+    "title": "Campaign zones|Зоны кампании",
+    "notes": [
+      ["Birchwood Vale", "Follow the trail through the woods"],
+      ["The Sunscar Oasis", "Defeat the Sunscar Colossus"]
+    ]
+  },
+  {
+    "id": "game-patch",
+    "title": "Game patch|Патч игры",
+    "notes": [
+      ["Skills|Умения", "Chain Lightning, Ember Bolt, Ember Spark, Rime Spark, Storm Spark"],
+      ["Supports|Поддержки", "Controlled Destruction, Orbit, Spell Echo"],
+      ["Passives|Пассивные умения", "Hasty Rot"]
+    ]
   }
 ]

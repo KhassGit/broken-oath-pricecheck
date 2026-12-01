@@ -9449,7 +9449,6 @@
       "name": "Cleave",
       "desc": "Your greatsword's mana skill. Cleave through every enemy in a wide arc in front of you.",
       "tags": ["Attack", "Melee", "Area"],
-      "home": ["Warrior", "Paladin"],
       "stats": {
         "Attribute": "Str",
         "WeaponKinds": [
@@ -9464,8 +9463,11 @@
         ],
         "DamageType": "Physical",
         "ManaCost": 7,
-        "Effectiveness": 1.89
+        "Delivery": "Melee",
+        "Effectiveness": 1.89,
+        "GemwrightRL": 15
       },
+      "home": ["Warrior", "Paladin"],
       "links": ["increased_area", "melee_physical", "maim", "added_fire", "concentrated"]
     },
     {
@@ -9473,16 +9475,18 @@
       "name": "Zap",
       "desc": "Your staff's mana spell. Lightning strikes the enemy from the sky, then chains to {Chains} more.",
       "tags": ["Spell", "Chain", "Lightning"],
-      "home": ["Mage", "Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Lightning",
         "ManaCost": 5,
-        "CastTime": 0.5,
-        "Chains": 1,
         "SpellMin": 9.65,
-        "SpellMax": 28.95
+        "SpellMax": 28.95,
+        "Delivery": "Chain",
+        "Chains": 1,
+        "CastTime": 0.5,
+        "GemwrightRL": 35
       },
+      "home": ["Mage", "Necromancer"],
       "links": [
         "added_lightning",
         "faster_casting",
@@ -9496,7 +9500,6 @@
       "name": "Ground Slam",
       "desc": "Slam the ground: a shockwave bursts out in a cone in front of you, damaging every enemy it reaches.",
       "tags": ["Attack", "Melee", "Slam", "Area"],
-      "home": ["Warrior", "Paladin"],
       "stats": {
         "Attribute": "Str",
         "WeaponKinds": [
@@ -9510,8 +9513,11 @@
         ],
         "DamageType": "Physical",
         "ManaCost": 7,
-        "Effectiveness": 6.9368
+        "Delivery": "Slam",
+        "Effectiveness": 6.9368,
+        "GemwrightRL": 1
       },
+      "home": ["Warrior", "Paladin"],
       "links": ["melee_physical", "increased_area", "maim", "added_fire", "afterimage"]
     },
     {
@@ -9519,7 +9525,6 @@
       "name": "Leap Slam",
       "desc": "Leap through the air to the target location and crash down, damaging enemies where you land.",
       "tags": ["Attack", "Melee", "Slam", "Area", "Movement"],
-      "home": ["Warrior", "Paladin"],
       "stats": {
         "Attribute": "Str",
         "WeaponKinds": [
@@ -9538,8 +9543,11 @@
         "DamageType": "Physical",
         "ManaCost": 7,
         "Cooldown": 0.9,
-        "Effectiveness": 2.898
+        "Delivery": "Leap",
+        "Effectiveness": 2.898,
+        "GemwrightRL": 1
       },
+      "home": ["Warrior", "Paladin"],
       "links": ["swift_step", "faster_attacks", "bloodbound", "increased_area", "maim"]
     },
     {
@@ -9547,15 +9555,17 @@
       "name": "Ember Bolt",
       "desc": "Hurl a ball of fire that explodes on impact, burning every enemy in the blast.",
       "tags": ["Spell", "Projectile", "Fire", "Area"],
-      "home": ["Mage", "Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Fire",
         "ManaCost": 6,
+        "SpellMin": 90.1264,
+        "SpellMax": 145.5798,
+        "Delivery": "Projectile",
         "CastTime": 0.52,
-        "SpellMin": 64.376,
-        "SpellMax": 103.9856
+        "GemwrightRL": 1
       },
+      "home": ["Mage", "Necromancer"],
       "links": [
         "faster_casting",
         "hunters_mark_support",
@@ -9569,15 +9579,17 @@
       "name": "Frost Nova",
       "desc": "Release a ring of frost around you, damaging and chilling every nearby enemy.",
       "tags": ["Spell", "Area", "Cold", "Nova"],
-      "home": ["Mage", "Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Cold",
         "ManaCost": 6,
-        "CastTime": 0.6,
         "SpellMin": 40.7484,
-        "SpellMax": 65.1974
+        "SpellMax": 65.1974,
+        "Delivery": "Nova",
+        "CastTime": 0.6,
+        "GemwrightRL": 1
       },
+      "home": ["Mage", "Necromancer"],
       "links": ["increased_area", "added_cold", "faster_casting", "spell_echo", "elemental_focus"]
     },
     {
@@ -9585,16 +9597,18 @@
       "name": "Chain Lightning",
       "desc": "Lightning leaps from your hand to the enemy you aim at (or the nearest one), then chains between up to {Chains} more, a tenth less on each jump. With no enemy left to jump to, each unused chain adds 7% of a hit to the last enemy.",
       "tags": ["Spell", "Chain", "Lightning"],
-      "home": ["Mage", "Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Lightning",
         "ManaCost": 9,
-        "CastTime": 0.65,
+        "SpellMin": 42.882,
+        "SpellMax": 142.947,
+        "Delivery": "Chain",
         "Chains": 4,
-        "SpellMin": 35.735,
-        "SpellMax": 119.1225
+        "CastTime": 0.65,
+        "GemwrightRL": 1
       },
+      "home": ["Mage", "Necromancer"],
       "links": ["elemental_focus", "spell_echo", "faster_casting", "deathblow", "added_lightning"]
     },
     {
@@ -9602,12 +9616,16 @@
       "name": "Vow of Clarity",
       "desc": "Swear a Vow that regenerates your mana. Break it for 4 seconds of free skills. Party members within 25 metres share it.",
       "tags": ["Spell", "Vow", "Aura"],
-      "home": ["Mage", "Necromancer", "Paladin"],
       "stats": {
         "Attribute": "Int",
+        "DamageType": "Physical",
+        "ManaCost": 0,
+        "Cooldown": 0,
+        "Delivery": "Vow",
         "CastTime": 0.4,
-        "Delivery": "Vow"
+        "GemwrightRL": 1
       },
+      "home": ["Mage", "Necromancer", "Paladin"],
       "links": [
         "economical_vow",
         "faster_casting",
@@ -9621,12 +9639,16 @@
       "name": "Vow of Vigor",
       "desc": "Swear a Vow that regenerates your life and gives mana on hit. Break it to heal a quarter of your life. Party members within 25 metres share it.",
       "tags": ["Spell", "Vow", "Aura"],
-      "home": ["Warrior", "Mage", "Necromancer", "Paladin"],
       "stats": {
         "Attribute": "Str",
+        "DamageType": "Physical",
+        "ManaCost": 0,
+        "Cooldown": 0,
+        "Delivery": "Vow",
         "CastTime": 0.4,
-        "Delivery": "Vow"
+        "GemwrightRL": 1
       },
+      "home": ["Warrior", "Mage", "Necromancer", "Paladin"],
       "links": [
         "economical_vow",
         "faster_casting",
@@ -9640,13 +9662,16 @@
       "name": "Woe of Withering",
       "desc": "Hold to lay a Woe on enemies under your cursor: they take more Poison damage and move slower, and one that dies passes the Woe to 2 enemies nearby. It grows while you hold.",
       "tags": ["Spell", "Woe", "Curse", "Area", "Duration", "Poison"],
-      "home": ["Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Poison",
         "ManaCost": 10,
-        "CastTime": 0.4
+        "Cooldown": 0,
+        "Delivery": "Woe",
+        "CastTime": 0.4,
+        "GemwrightRL": 15
       },
+      "home": ["Necromancer"],
       "links": ["deepened_woe", "lingering_woe", "increased_area", "woebringer", "woe_bearer"]
     },
     {
@@ -9654,16 +9679,18 @@
       "name": "Toll of Dread",
       "desc": "Ring a toll: enemies in the area take Poison damage, 10% more per Dread on their Woes (three or more Woes count as two), then lose those Woes. Your Sentence on a foe it hits ends and gives its charge.",
       "tags": ["Spell", "Area", "Poison"],
-      "home": ["Mage", "Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Poison",
         "ManaCost": 14,
-        "CastTime": 0.5,
-        "Cooldown": 1.0,
         "SpellMin": 31,
-        "SpellMax": 48
+        "SpellMax": 48,
+        "Cooldown": 1.0,
+        "Delivery": "Toll",
+        "CastTime": 0.5,
+        "GemwrightRL": 35
       },
+      "home": ["Mage", "Necromancer"],
       "links": [
         "toxic_focus",
         "concentrated",
@@ -9677,13 +9704,16 @@
       "name": "Death Sentence",
       "desc": "Sentence one enemy: it takes more damage from everything. When it dies you gain an Insight charge.",
       "tags": ["Spell", "Sentence", "Curse", "Duration"],
-      "home": ["Mage", "Necromancer", "Ranger", "Samurai"],
       "stats": {
         "Attribute": "Dex",
         "DamageType": "Physical",
         "ManaCost": 8,
-        "CastTime": 0.4
+        "Cooldown": 0,
+        "Delivery": "Sentence",
+        "CastTime": 0.4,
+        "GemwrightRL": 15
       },
+      "home": ["Mage", "Necromancer", "Ranger", "Samurai"],
       "links": ["pass_sentence", "cast_on_crit", "spell_echo", "faster_casting", "bloodbound"]
     },
     {
@@ -9691,14 +9721,16 @@
       "name": "Jarl's Roar",
       "desc": "A war cry that makes nearby enemies turn on you. You gain Resolve for each enemy it reaches: less physical damage taken and more elemental resistance.",
       "tags": ["Spell", "Cry", "Area"],
-      "home": ["Warrior", "Mage", "Necromancer", "Paladin"],
       "stats": {
         "Attribute": "Str",
         "DamageType": "Physical",
         "ManaCost": 8,
+        "Cooldown": 4.0,
+        "Delivery": "Cry",
         "CastTime": 0.4,
-        "Cooldown": 4.0
+        "GemwrightRL": 1
       },
+      "home": ["Warrior", "Mage", "Necromancer", "Paladin"],
       "links": ["defiant_roar", "increased_area", "cast_on_crit", "cast_when_hit", "bloodbound"]
     },
     {
@@ -9706,14 +9738,16 @@
       "name": "War Banner",
       "desc": "Plant a War Banner where you aim. Enemies near it take more damage, and every kill near it adds more. Use it again to move it.",
       "tags": ["Spell", "Banner", "Area"],
-      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "stats": {
         "Attribute": "Str",
         "DamageType": "Physical",
         "ManaCost": 8,
+        "Cooldown": 2.0,
+        "Delivery": "Banner",
         "CastTime": 0.35,
-        "Cooldown": 2.0
+        "GemwrightRL": 25
       },
+      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "links": [
         "rallying_standard",
         "increased_area",
@@ -9727,13 +9761,16 @@
       "name": "Woe of Cinders",
       "desc": "Hold to lay a Woe on enemies under your cursor: they lose Fire resistance and take more Fire damage. It grows while you hold.",
       "tags": ["Spell", "Woe", "Curse", "Area", "Duration", "Fire"],
-      "home": ["Mage"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Fire",
         "ManaCost": 10,
-        "CastTime": 0.4
+        "Cooldown": 0,
+        "Delivery": "Woe",
+        "CastTime": 0.4,
+        "GemwrightRL": 15
       },
+      "home": ["Mage"],
       "links": ["deepened_woe", "lingering_woe", "woe_bearer", "woebringer", "increased_area"]
     },
     {
@@ -9741,13 +9778,16 @@
       "name": "Woe of Rime",
       "desc": "Hold to lay a Woe on enemies under your cursor: they lose Cold resistance, take more Cold damage and move slower. It grows while you hold.",
       "tags": ["Spell", "Woe", "Curse", "Area", "Duration", "Cold"],
-      "home": ["Mage"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Cold",
         "ManaCost": 10,
-        "CastTime": 0.4
+        "Cooldown": 0,
+        "Delivery": "Woe",
+        "CastTime": 0.4,
+        "GemwrightRL": 25
       },
+      "home": ["Mage"],
       "links": ["deepened_woe", "woe_bearer", "lingering_woe", "increased_area", "woebringer"]
     },
     {
@@ -9755,13 +9795,16 @@
       "name": "Woe of Entropy",
       "desc": "Hold to lay a Woe on enemies under your cursor: they take more Chaos damage and Entropy on them implodes sooner. It grows while you hold.",
       "tags": ["Spell", "Woe", "Curse", "Area", "Duration", "Chaos"],
-      "home": ["Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Physical",
         "ManaCost": 10,
-        "CastTime": 0.4
+        "Cooldown": 0,
+        "Delivery": "Woe",
+        "CastTime": 0.4,
+        "GemwrightRL": 80
       },
+      "home": ["Necromancer"],
       "links": ["deepened_woe", "woe_bearer", "lingering_woe", "increased_area", "woebringer"]
     },
     {
@@ -9769,13 +9812,16 @@
       "name": "Woe of the Tempest",
       "desc": "Hold to lay a Woe on enemies under your cursor: they lose Lightning resistance and take more Lightning damage. It grows while you hold.",
       "tags": ["Spell", "Woe", "Curse", "Area", "Duration", "Lightning"],
-      "home": ["Mage"],
       "stats": {
         "Attribute": "Dex",
         "DamageType": "Lightning",
         "ManaCost": 10,
-        "CastTime": 0.4
+        "Cooldown": 0,
+        "Delivery": "Woe",
+        "CastTime": 0.4,
+        "GemwrightRL": 25
       },
+      "home": ["Mage"],
       "links": ["deepened_woe", "woe_bearer", "lingering_woe", "spell_echo", "increased_area"]
     },
     {
@@ -9783,13 +9829,16 @@
       "name": "Woe of Sundering",
       "desc": "Hold to lay a Woe on enemies under your cursor: they take more Physical damage. It grows while you hold.",
       "tags": ["Spell", "Woe", "Curse", "Area", "Duration", "Physical"],
-      "home": ["Necromancer"],
       "stats": {
         "Attribute": "Str",
         "DamageType": "Physical",
         "ManaCost": 10,
-        "CastTime": 0.4
+        "Cooldown": 0,
+        "Delivery": "Woe",
+        "CastTime": 0.4,
+        "GemwrightRL": 1
       },
+      "home": ["Necromancer"],
       "links": ["deepened_woe", "lingering_woe", "woe_bearer", "increased_area", "woebringer"]
     },
     {
@@ -9797,13 +9846,16 @@
       "name": "Woe of Faltering",
       "desc": "Hold to lay a Woe on enemies under your cursor: their hits deal less damage and they move slower. It grows while you hold.",
       "tags": ["Spell", "Woe", "Curse", "Area", "Duration"],
-      "home": ["Mage"],
       "stats": {
         "Attribute": "Str",
         "DamageType": "Physical",
         "ManaCost": 10,
-        "CastTime": 0.4
+        "Cooldown": 0,
+        "Delivery": "Woe",
+        "CastTime": 0.4,
+        "GemwrightRL": 1
       },
+      "home": ["Mage"],
       "links": ["woe_bearer", "deepened_woe", "lingering_woe", "spell_echo", "increased_area"]
     },
     {
@@ -9811,13 +9863,16 @@
       "name": "Herald of Embers",
       "desc": "Swear it: your hits deal extra Fire damage and kills burst into flame. Break it for a burst.",
       "tags": ["Spell", "Vow", "Aura", "Herald", "Fire"],
-      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Fire",
+        "ManaCost": 0,
+        "Cooldown": 0,
+        "Delivery": "Vow",
         "CastTime": 0.4,
-        "Delivery": "Vow"
+        "GemwrightRL": 15
       },
+      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "links": [
         "economical_vow",
         "ruinous_herald",
@@ -9831,13 +9886,16 @@
       "name": "Herald of Rime",
       "desc": "Swear it: your hits deal extra Cold damage and kills shatter, chilling foes nearby. Break it for a burst.",
       "tags": ["Spell", "Vow", "Aura", "Herald", "Cold"],
-      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "stats": {
         "Attribute": "Dex",
         "DamageType": "Cold",
+        "ManaCost": 0,
+        "Cooldown": 0,
+        "Delivery": "Vow",
         "CastTime": 0.4,
-        "Delivery": "Vow"
+        "GemwrightRL": 25
       },
+      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "links": ["economical_vow", "ruinous_herald", "wide_burst", "added_poison", "funeral_pyre"]
     },
     {
@@ -9845,13 +9903,16 @@
       "name": "Herald of Storms",
       "desc": "Swear it: your hits deal extra Lightning damage and kills arc to enemies nearby. Break it for a burst.",
       "tags": ["Spell", "Vow", "Aura", "Herald", "Lightning"],
-      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Lightning",
+        "ManaCost": 0,
+        "Cooldown": 0,
+        "Delivery": "Vow",
         "CastTime": 0.4,
-        "Delivery": "Vow"
+        "GemwrightRL": 50
       },
+      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "links": [
         "economical_vow",
         "ruinous_herald",
@@ -9865,13 +9926,16 @@
       "name": "Herald of Rot",
       "desc": "Swear it: your hits deal extra Poison damage and kills burst into rot. Break it for a burst.",
       "tags": ["Spell", "Vow", "Aura", "Herald", "Poison"],
-      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "stats": {
         "Attribute": "Dex",
         "DamageType": "Poison",
+        "ManaCost": 0,
+        "Cooldown": 0,
+        "Delivery": "Vow",
         "CastTime": 0.4,
-        "Delivery": "Vow"
+        "GemwrightRL": 35
       },
+      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "links": ["economical_vow", "ruinous_herald", "wide_burst", "funeral_pyre", "faster_casting"]
     },
     {
@@ -9879,12 +9943,16 @@
       "name": "Vow of the Bulwark",
       "desc": "Swear it for higher Fire, Cold, Lightning and Poison resistances. Party members within 25 metres share it. Break it for a burst.",
       "tags": ["Spell", "Vow", "Aura"],
-      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "stats": {
         "Attribute": "Int",
+        "DamageType": "Physical",
+        "ManaCost": 0,
+        "Cooldown": 0,
+        "Delivery": "Vow",
         "CastTime": 0.4,
-        "Delivery": "Vow"
+        "GemwrightRL": 1
       },
+      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "links": ["economical_vow", "faster_casting", "funeral_pyre", "gravesown", "added_lightning"]
     },
     {
@@ -9892,12 +9960,16 @@
       "name": "Vow of Iron",
       "desc": "Swear it for more Armour. Party members within 25 metres share it. Break it for a burst.",
       "tags": ["Spell", "Vow", "Aura"],
-      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "stats": {
         "Attribute": "Str",
+        "DamageType": "Physical",
+        "ManaCost": 0,
+        "Cooldown": 0,
+        "Delivery": "Vow",
         "CastTime": 0.4,
-        "Delivery": "Vow"
+        "GemwrightRL": 1
       },
+      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "links": ["economical_vow", "faster_casting"]
     },
     {
@@ -9905,12 +9977,16 @@
       "name": "Vow of the Wind",
       "desc": "Swear it for more Evasion. Party members within 25 metres share it. Break it for a burst.",
       "tags": ["Spell", "Vow", "Aura"],
-      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "stats": {
         "Attribute": "Dex",
+        "DamageType": "Physical",
+        "ManaCost": 0,
+        "Cooldown": 0,
+        "Delivery": "Vow",
         "CastTime": 0.4,
-        "Delivery": "Vow"
+        "GemwrightRL": 1
       },
+      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "links": [
         "economical_vow",
         "faster_casting",
@@ -9924,12 +10000,16 @@
       "name": "Vow of Warding",
       "desc": "Swear it for more Energy Shield and faster recharge. Party members within 25 metres share it. Break it for a burst.",
       "tags": ["Spell", "Vow", "Aura"],
-      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "stats": {
         "Attribute": "Int",
+        "DamageType": "Physical",
+        "ManaCost": 0,
+        "Cooldown": 0,
+        "Delivery": "Vow",
         "CastTime": 0.4,
-        "Delivery": "Vow"
+        "GemwrightRL": 80
       },
+      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "links": ["economical_vow", "faster_casting"]
     },
     {
@@ -9937,13 +10017,16 @@
       "name": "Sentence of Chains",
       "desc": "Sentence one enemy: it takes more Physical damage, deals less damage and moves slower. When it dies you gain a Resolve charge.",
       "tags": ["Spell", "Sentence", "Curse", "Duration"],
-      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "stats": {
         "Attribute": "Str",
         "DamageType": "Physical",
         "ManaCost": 8,
-        "CastTime": 0.4
+        "Cooldown": 0,
+        "Delivery": "Sentence",
+        "CastTime": 0.4,
+        "GemwrightRL": 1
       },
+      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "links": ["pass_sentence", "faster_casting", "bloodbound", "cast_on_crit", "cast_when_hit"]
     },
     {
@@ -9951,13 +10034,16 @@
       "name": "Sentence of Rot",
       "desc": "Sentence one enemy: it takes more damage from Bleed, Poison and Ignite. When it dies you gain an Insight charge.",
       "tags": ["Spell", "Sentence", "Curse", "Duration"],
-      "home": ["Necromancer"],
       "stats": {
         "Attribute": "Dex",
         "DamageType": "Physical",
         "ManaCost": 8,
-        "CastTime": 0.4
+        "Cooldown": 0,
+        "Delivery": "Sentence",
+        "CastTime": 0.4,
+        "GemwrightRL": 65
       },
+      "home": ["Necromancer"],
       "links": ["pass_sentence", "bloodbound", "spell_echo", "faster_casting", "cast_on_crit"]
     },
     {
@@ -9965,13 +10051,16 @@
       "name": "Sentence of Exposure",
       "desc": "Sentence one enemy: its Fire, Cold, Lightning and Poison resistances fall and it takes more elemental damage. When it dies you gain an Insight charge.",
       "tags": ["Spell", "Sentence", "Curse", "Duration"],
-      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Physical",
         "ManaCost": 8,
-        "CastTime": 0.4
+        "Cooldown": 0,
+        "Delivery": "Sentence",
+        "CastTime": 0.4,
+        "GemwrightRL": 50
       },
+      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "links": ["pass_sentence", "cast_on_crit", "spell_echo", "bloodbound", "faster_casting"]
     },
     {
@@ -9979,12 +10068,16 @@
       "name": "Vow of Zeal",
       "desc": "Swear it for faster Attack and Cast Speed. Party members within 25 metres share it. Break it for a burst.",
       "tags": ["Spell", "Vow", "Aura"],
-      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "stats": {
         "Attribute": "Str",
+        "DamageType": "Physical",
+        "ManaCost": 0,
+        "Cooldown": 0,
+        "Delivery": "Vow",
         "CastTime": 0.4,
-        "Delivery": "Vow"
+        "GemwrightRL": 80
       },
+      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "links": ["economical_vow", "gravesown"]
     },
     {
@@ -9992,12 +10085,16 @@
       "name": "Vow of Precision",
       "desc": "Swear it for higher Critical Strike Chance and Multiplier. Party members within 25 metres share it. Break it for a burst.",
       "tags": ["Spell", "Vow", "Aura"],
-      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "stats": {
         "Attribute": "Dex",
+        "DamageType": "Physical",
+        "ManaCost": 0,
+        "Cooldown": 0,
+        "Delivery": "Vow",
         "CastTime": 0.4,
-        "Delivery": "Vow"
+        "GemwrightRL": 65
       },
+      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "links": [
         "economical_vow",
         "contagion_flame",
@@ -10011,12 +10108,16 @@
       "name": "Vow of Judgement",
       "desc": "Swear it: your damage Penetrates Elemental Resistances. Party members within 25 metres share it. Break it for a burst.",
       "tags": ["Spell", "Vow", "Aura"],
-      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "stats": {
         "Attribute": "Int",
+        "DamageType": "Physical",
+        "ManaCost": 0,
+        "Cooldown": 0,
+        "Delivery": "Vow",
         "CastTime": 0.4,
-        "Delivery": "Vow"
+        "GemwrightRL": 65
       },
+      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "links": [
         "economical_vow",
         "faster_casting",
@@ -10030,13 +10131,16 @@
       "name": "Herald of Steel",
       "desc": "Swear it: your hits deal extra Physical damage and kills burst into steel shards. Break it for a burst.",
       "tags": ["Spell", "Vow", "Aura", "Herald", "Physical"],
-      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "stats": {
         "Attribute": "Str",
         "DamageType": "Physical",
+        "ManaCost": 0,
+        "Cooldown": 0,
+        "Delivery": "Vow",
         "CastTime": 0.4,
-        "Delivery": "Vow"
+        "GemwrightRL": 35
       },
+      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "links": ["economical_vow", "ruinous_herald", "wide_burst", "funeral_pyre", "contagion_flame"]
     },
     {
@@ -10044,16 +10148,18 @@
       "name": "Cinder Mites",
       "desc": "Summons Cinder Mites that scuttle at your heels and spit embers that Ignite the nearest enemy. Enemies never target them.",
       "tags": ["Spell", "Minion", "Companion", "Fire"],
-      "home": ["Mage", "Paladin"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Fire",
         "ManaCost": 10,
-        "CastTime": 0.45,
-        "Cooldown": 1.0,
         "SpellMin": 5.0,
-        "SpellMax": 15.0
+        "SpellMax": 15.0,
+        "Cooldown": 1.0,
+        "Delivery": "Summon",
+        "CastTime": 0.45,
+        "GemwrightRL": 35
       },
+      "home": ["Mage", "Paladin"],
       "links": [
         "bone_guard",
         "hunters_mark_support",
@@ -10067,16 +10173,18 @@
       "name": "Rime Sprites",
       "desc": "Summons Rime Sprites that drift at your shoulder and breathe frost that Chills nearby enemies. Enemies never target them.",
       "tags": ["Spell", "Minion", "Companion", "Cold", "Area"],
-      "home": ["Ranger", "Samurai"],
       "stats": {
         "Attribute": "Dex",
         "DamageType": "Cold",
         "ManaCost": 10,
-        "CastTime": 0.45,
-        "Cooldown": 1.0,
         "SpellMin": 4.0,
-        "SpellMax": 12.0
+        "SpellMax": 12.0,
+        "Cooldown": 1.0,
+        "Delivery": "Summon",
+        "CastTime": 0.45,
+        "GemwrightRL": 35
       },
+      "home": ["Ranger", "Samurai"],
       "links": ["bone_guard", "executioner", "increased_area", "minion_life", "minion_speed"]
     },
     {
@@ -10084,16 +10192,18 @@
       "name": "Brass Sentinels",
       "desc": "Summons Brass Sentinels, clockwork guards that arc lightning that Shocks the nearest enemy. Enemies never target them.",
       "tags": ["Spell", "Minion", "Companion", "Lightning"],
-      "home": ["Warrior", "Necromancer"],
       "stats": {
         "Attribute": "Str",
         "DamageType": "Lightning",
         "ManaCost": 10,
-        "CastTime": 0.45,
-        "Cooldown": 1.0,
         "SpellMin": 2.0,
-        "SpellMax": 18.0
+        "SpellMax": 18.0,
+        "Cooldown": 1.0,
+        "Delivery": "Summon",
+        "CastTime": 0.45,
+        "GemwrightRL": 35
       },
+      "home": ["Warrior", "Necromancer"],
       "links": [
         "bone_guard",
         "hunters_mark_support",
@@ -10107,12 +10217,16 @@
       "name": "Oath of the Fallen",
       "desc": "Swear it: every 5th kill near you raises a spirit, and each spirit gives 3% increased attack and cast speed and 1% reduced damage taken. Break it for 12% more attack and cast speed for 4 seconds.",
       "tags": ["Spell", "Vow", "Aura"],
-      "home": ["Paladin", "Warrior"],
       "stats": {
         "Attribute": "Str",
+        "DamageType": "Physical",
+        "ManaCost": 0,
+        "Cooldown": 0,
+        "Delivery": "Vow",
         "CastTime": 0.4,
-        "Delivery": "Vow"
+        "GemwrightRL": 35
       },
+      "home": ["Paladin", "Warrior"],
       "links": ["economical_vow", "faster_casting", "gravesown"]
     },
     {
@@ -10120,12 +10234,16 @@
       "name": "Elemental Echo",
       "desc": "Swear it: a kill, or a hit on a Rare or boss, leaves an echo granting 12% more damage of its element. Break it for 20% more damage for 4 seconds.",
       "tags": ["Spell", "Vow", "Aura"],
-      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "stats": {
         "Attribute": "Int",
+        "DamageType": "Physical",
+        "ManaCost": 0,
+        "Cooldown": 0,
+        "Delivery": "Vow",
         "CastTime": 0.4,
-        "Delivery": "Vow"
+        "GemwrightRL": 35
       },
+      "home": ["Warrior", "Mage", "Necromancer", "Paladin", "Ranger", "Samurai"],
       "links": ["economical_vow", "faster_casting", "contagion_flame", "gravesown", "funeral_pyre"]
     },
     {
@@ -10133,7 +10251,6 @@
       "name": "Ancestral Warrior",
       "desc": "Raise a carved warrior statue that slams the ground around it whenever enemies close in. You attack faster while you stand near it.",
       "tags": ["Attack", "Totem", "Melee", "Slam", "Area", "Duration"],
-      "home": ["Warrior", "Samurai"],
       "stats": {
         "Attribute": "Str",
         "WeaponKinds": [
@@ -10148,8 +10265,11 @@
         "DamageType": "Physical",
         "ManaCost": 14,
         "Cooldown": 1.0,
-        "Effectiveness": 4.8
+        "Delivery": "Totem",
+        "Effectiveness": 4.8,
+        "GemwrightRL": 35
       },
+      "home": ["Warrior", "Samurai"],
       "links": ["melee_physical", "maim", "multiple_totems", "ruthless", "brutality"]
     },
     {
@@ -10157,14 +10277,16 @@
       "name": "Horn of the Jarls",
       "desc": "Plant a war horn that calls nearby enemies onto it. While you stand near it you gain Resolve for each enemy it reached.",
       "tags": ["Spell", "Totem", "Area", "Duration"],
-      "home": ["Warrior", "Paladin"],
       "stats": {
         "Attribute": "Str",
         "DamageType": "Physical",
         "ManaCost": 16,
+        "Cooldown": 1.0,
+        "Delivery": "Totem",
         "CastTime": 0.5,
-        "Cooldown": 1.0
+        "GemwrightRL": 35
       },
+      "home": ["Warrior", "Paladin"],
       "links": [
         "increased_area",
         "multiple_totems",
@@ -10178,15 +10300,17 @@
       "name": "Storm Whirl",
       "desc": "Hold to spin in a lightning vortex toward the cursor, striking everything around you.",
       "tags": ["Spell", "Area", "Channelling", "Lightning", "Movement"],
-      "home": ["Mage", "Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Lightning",
         "ManaCost": 4,
-        "CastTime": 0.4,
         "SpellMin": 8.6016,
-        "SpellMax": 19.3536
+        "SpellMax": 19.3536,
+        "Delivery": "Spin",
+        "CastTime": 0.4,
+        "GemwrightRL": 1
       },
+      "home": ["Mage", "Necromancer"],
       "links": ["channel_conduit", "bloodbound", "elemental_focus", "ice_support", "living_storm"]
     },
     {
@@ -10194,16 +10318,18 @@
       "name": "Flame Dash",
       "desc": "Teleport toward the cursor, leaving a burning path. You cannot be hit for the first 0.25 seconds.",
       "tags": ["Spell", "Movement", "Fire", "Duration", "Area"],
-      "home": ["Mage", "Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Fire",
         "ManaCost": 8,
-        "CastTime": 0.3,
-        "Cooldown": 1.2,
         "SpellMin": 6,
-        "SpellMax": 10
+        "SpellMax": 10,
+        "Cooldown": 1.2,
+        "Delivery": "Blink",
+        "CastTime": 0.3,
+        "GemwrightRL": 1
       },
+      "home": ["Mage", "Necromancer"],
       "links": ["swift_step", "faster_casting", "bloodbound", "inspiration", "increased_area"]
     },
     {
@@ -10211,16 +10337,18 @@
       "name": "Winter Orb",
       "desc": "Call an orb of ice to your side that hurls icicles at nearby enemies, then shatters in a chilling blast.",
       "tags": ["Spell", "Cold", "Area", "Duration", "Orb", "Projectile"],
-      "home": ["Mage", "Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Cold",
         "ManaCost": 14,
-        "CastTime": 0.55,
-        "Cooldown": 1.0,
         "SpellMin": 3.434,
-        "SpellMax": 8.014
+        "SpellMax": 8.014,
+        "Cooldown": 1.0,
+        "Delivery": "Orb",
+        "CastTime": 0.55,
+        "GemwrightRL": 50
       },
+      "home": ["Mage", "Necromancer"],
       "links": ["unravel_support", "conjured_pair", "added_cold", "elemental_focus", "deathblow"]
     },
     {
@@ -10228,16 +10356,18 @@
       "name": "Storm Spark",
       "desc": "Throw sparks that latch onto an enemy and strike it with chaining lightning. They jump on when it dies.",
       "tags": ["Spell", "Lightning", "Brand", "Duration", "Chain"],
-      "home": ["Mage", "Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Lightning",
         "ManaCost": 10,
-        "CastTime": 0.5,
+        "SpellMin": 8.1397,
+        "SpellMax": 26.4537,
         "Cooldown": 1.0,
-        "SpellMin": 7.078,
-        "SpellMax": 23.0032
+        "Delivery": "Brand",
+        "CastTime": 0.5,
+        "GemwrightRL": 1
       },
+      "home": ["Mage", "Necromancer"],
       "links": ["elemental_focus", "added_lightning", "penetration", "deathblow", "added_cold"]
     },
     {
@@ -10245,16 +10375,18 @@
       "name": "Ember Spark",
       "desc": "Throw sparks that latch onto one enemy and burn it with heavy fire blows. They jump on when it dies.",
       "tags": ["Spell", "Fire", "Brand", "Duration"],
-      "home": ["Mage", "Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Fire",
         "ManaCost": 9,
-        "CastTime": 0.5,
+        "SpellMin": 19.8352,
+        "SpellMax": 60.9224,
         "Cooldown": 1.0,
-        "SpellMin": 17.248,
-        "SpellMax": 52.976
+        "Delivery": "Brand",
+        "CastTime": 0.5,
+        "GemwrightRL": 15
       },
+      "home": ["Mage", "Necromancer"],
       "links": [
         "elemental_focus",
         "added_fire",
@@ -10268,16 +10400,18 @@
       "name": "Rime Spark",
       "desc": "Throw sparks that latch onto an enemy and strike with chaining frost that chills the pack.",
       "tags": ["Spell", "Cold", "Brand", "Duration", "Chain"],
-      "home": ["Mage", "Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Cold",
         "ManaCost": 10,
-        "CastTime": 0.5,
+        "SpellMin": 7.728,
+        "SpellMax": 23.184,
         "Cooldown": 1.0,
-        "SpellMin": 6.72,
-        "SpellMax": 20.16
+        "Delivery": "Brand",
+        "CastTime": 0.5,
+        "GemwrightRL": 25
       },
+      "home": ["Mage", "Necromancer"],
       "links": ["elemental_focus", "added_cold", "deathblow", "spell_echo", "penetration"]
     },
     {
@@ -10285,16 +10419,18 @@
       "name": "Venom Spark",
       "desc": "Throw sparks that latch onto an enemy and strike it with chaining venom.",
       "tags": ["Spell", "Poison", "Brand", "Duration", "Chain"],
-      "home": ["Mage", "Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Poison",
         "ManaCost": 10,
-        "CastTime": 0.5,
-        "Cooldown": 1.0,
         "SpellMin": 4.62,
-        "SpellMax": 16.17
+        "SpellMax": 16.17,
+        "Cooldown": 1.0,
+        "Delivery": "Brand",
+        "CastTime": 0.5,
+        "GemwrightRL": 35
       },
+      "home": ["Mage", "Necromancer"],
       "links": [
         "toxic_focus",
         "venom_support",
@@ -10308,7 +10444,6 @@
       "name": "Thunderfall",
       "desc": "Strike three times with your weapon. The third blow calls lightning down on the enemies in front of you.",
       "tags": ["Attack", "Melee", "Area", "Lightning"],
-      "home": ["Mage"],
       "stats": {
         "Attribute": "Int",
         "WeaponKinds": [
@@ -10327,8 +10462,11 @@
         ],
         "DamageType": "Lightning",
         "ManaCost": 8,
-        "Effectiveness": 1.1286
+        "Delivery": "Melee",
+        "Effectiveness": 1.1286,
+        "GemwrightRL": 25
       },
+      "home": ["Mage"],
       "links": ["elemental_focus", "maim", "afterimage", "ice_support", "increased_area"]
     },
     {
@@ -10336,14 +10474,16 @@
       "name": "Glacial Shards",
       "desc": "Flick shards of ice from your weapon. Each bursts on the first enemy it hits and chills nearby foes.",
       "tags": ["Attack", "Projectile", "Area", "Cold"],
-      "home": ["Mage"],
       "stats": {
         "Attribute": "Int",
         "WeaponKinds": ["Wand", "Staff"],
         "DamageType": "Cold",
         "ManaCost": 6,
-        "Effectiveness": 5.9375
+        "Delivery": "Projectile",
+        "Effectiveness": 5.9375,
+        "GemwrightRL": 15
       },
+      "home": ["Mage"],
       "links": ["cast_on_crit", "rain_support", "added_cold", "elemental_focus", "honed_edge"]
     },
     {
@@ -10351,16 +10491,18 @@
       "name": "Wayward Orb",
       "desc": "Loose orbs that settle over enemies, pulse on everything near the host and leap on every third pulse. Spark lines apply to it, but its orbs keep their own limit.",
       "tags": ["Spell", "Physical", "Area", "Duration", "Brand"],
-      "home": ["Mage", "Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Physical",
         "ManaCost": 12,
-        "CastTime": 0.5,
-        "Cooldown": 1.0,
         "SpellMin": 4.1,
-        "SpellMax": 12.3
+        "SpellMax": 12.3,
+        "Cooldown": 1.0,
+        "Delivery": "Brand",
+        "CastTime": 0.5,
+        "GemwrightRL": 35
       },
+      "home": ["Mage", "Necromancer"],
       "links": ["concentrated", "faster_casting", "deep_wounds", "ice_support", "elemental_focus"]
     },
     {
@@ -10368,15 +10510,17 @@
       "name": "Living Orb",
       "desc": "Become a living orb and fly between enemy groups, bursting on each. You cannot be hit while you fly, if your last flight ended at least 1 second ago.",
       "tags": ["Spell", "Fire", "Area", "Chain"],
-      "home": ["Mage", "Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Fire",
         "ManaCost": 14,
-        "CastTime": 0.5,
         "SpellMin": 19.71,
-        "SpellMax": 59.13
+        "SpellMax": 59.13,
+        "Delivery": "Nova",
+        "CastTime": 0.5,
+        "GemwrightRL": 15
       },
+      "home": ["Mage", "Necromancer"],
       "links": ["swift_step", "faster_casting", "cast_on_crit", "zap_support", "bloodbound"]
     },
     {
@@ -10384,15 +10528,17 @@
       "name": "Death Coil",
       "desc": "Your scythe's mana skill. Hurl a grave-magic coil that seeks a foe and rots everything near it.",
       "tags": ["Spell", "Projectile", "Poison", "Area"],
-      "home": ["Mage", "Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Poison",
         "ManaCost": 7,
-        "CastTime": 0.5,
         "SpellMin": 26.775,
-        "SpellMax": 42.525
+        "SpellMax": 42.525,
+        "Delivery": "Projectile",
+        "CastTime": 0.5,
+        "GemwrightRL": 15
       },
+      "home": ["Mage", "Necromancer"],
       "links": ["toxic_focus", "spell_echo", "orbit", "deep_wounds", "faster_casting"]
     },
     {
@@ -10400,16 +10546,18 @@
       "name": "Summon Skeletons",
       "desc": "Raise skeleton warriors that follow you and fight until they fall. Gem levels raise the count.",
       "tags": ["Spell", "Minion", "Physical"],
-      "home": ["Mage", "Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Physical",
         "ManaCost": 8,
-        "CastTime": 0.45,
-        "Cooldown": 1.0,
         "SpellMin": 5,
-        "SpellMax": 8.75
+        "SpellMax": 8.75,
+        "Cooldown": 1.0,
+        "Delivery": "Summon",
+        "CastTime": 0.45,
+        "GemwrightRL": 1
       },
+      "home": ["Mage", "Necromancer"],
       "links": ["minion_damage", "minion_speed", "multistrike", "ravening_host", "venom_support"]
     },
     {
@@ -10417,16 +10565,18 @@
       "name": "Summon Skeletal Mage",
       "desc": "Raise skeletal mages that keep their distance and hurl dark bolts. Gem levels raise the count.",
       "tags": ["Spell", "Minion", "Projectile"],
-      "home": ["Mage", "Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Physical",
         "ManaCost": 14,
-        "CastTime": 0.45,
-        "Cooldown": 1.0,
         "SpellMin": 5.52,
-        "SpellMax": 11.04
+        "SpellMax": 11.04,
+        "Cooldown": 1.0,
+        "Delivery": "Summon",
+        "CastTime": 0.45,
+        "GemwrightRL": 1
       },
+      "home": ["Mage", "Necromancer"],
       "links": ["minion_damage", "minion_speed", "faster_casting", "venom_support", "added_poison"]
     },
     {
@@ -10434,16 +10584,18 @@
       "name": "Drain Life",
       "desc": "Hold to channel a beam onto the enemy under the cursor and rot it. The beam forks to 3 more enemies and heals you and your minions.",
       "tags": ["Spell", "Channelling", "Poison", "Chain"],
-      "home": ["Mage", "Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Poison",
         "ManaCost": 2,
-        "CastTime": 0.3,
-        "Chains": 3,
         "SpellMin": 9.0,
-        "SpellMax": 15.0
+        "SpellMax": 15.0,
+        "Delivery": "Beam",
+        "Chains": 3,
+        "CastTime": 0.3,
+        "GemwrightRL": 1
       },
+      "home": ["Mage", "Necromancer"],
       "links": [
         "channel_mastery",
         "toxic_focus",
@@ -10457,16 +10609,18 @@
       "name": "Vampire Dash",
       "desc": "Turn to mist and bats and reform toward the cursor, rotting the path. You cannot be hit for the first 0.25 seconds.",
       "tags": ["Spell", "Movement", "Poison", "Duration", "Area"],
-      "home": ["Mage", "Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Poison",
         "ManaCost": 7,
-        "CastTime": 0.25,
-        "Cooldown": 1.2,
         "SpellMin": 4,
-        "SpellMax": 7
+        "SpellMax": 7,
+        "Cooldown": 1.2,
+        "Delivery": "Blink",
+        "CastTime": 0.25,
+        "GemwrightRL": 1
       },
+      "home": ["Mage", "Necromancer"],
       "links": ["swift_step", "faster_casting", "bloodbound", "increased_area", "inspiration"]
     },
     {
@@ -10474,16 +10628,18 @@
       "name": "Grave Golem",
       "desc": "Raise a grave golem that takes hits. Near it, you regenerate up to 1% of your life a second, and it takes up to 15% of every hit you take. One Golem at a time (more with Legion of One or items); two of one kind lend one blessing.",
       "tags": ["Spell", "Minion", "Physical"],
-      "home": ["Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Physical",
         "ManaCost": 20,
-        "CastTime": 0.45,
-        "Cooldown": 2.0,
         "SpellMin": 9.936,
-        "SpellMax": 18.216
+        "SpellMax": 18.216,
+        "Cooldown": 2.0,
+        "Delivery": "Summon",
+        "CastTime": 0.45,
+        "GemwrightRL": 1
       },
+      "home": ["Necromancer"],
       "links": ["minion_damage", "minion_speed", "bone_guard", "minion_life", "multistrike"]
     },
     {
@@ -10491,16 +10647,18 @@
       "name": "Flame Golem",
       "desc": "Raise a flame golem that takes hits. Near it, your minions deal up to 12.5% more damage and slain foes burst for up to 6% of their life (counted up to Rupture Level 150). One Golem at a time (more with Legion of One or items); two of one kind lend one blessing.",
       "tags": ["Spell", "Minion", "Fire"],
-      "home": ["Necromancer"],
       "stats": {
         "Attribute": "Str",
         "DamageType": "Fire",
         "ManaCost": 20,
-        "CastTime": 0.45,
-        "Cooldown": 2.0,
         "SpellMin": 9.936,
-        "SpellMax": 18.216
+        "SpellMax": 18.216,
+        "Cooldown": 2.0,
+        "Delivery": "Summon",
+        "CastTime": 0.45,
+        "GemwrightRL": 25
       },
+      "home": ["Necromancer"],
       "links": ["minion_damage", "minion_speed", "bone_guard", "executioner", "faster_attacks"]
     },
     {
@@ -10508,16 +10666,18 @@
       "name": "Ice Golem",
       "desc": "Raise an ice golem that takes hits. Near it, you gain up to 31% more armour, and foes are Chilled up to 15% and deal up to 8% less damage (half on Guardians). One Golem at a time (more with Legion of One or items); two of one kind lend one blessing.",
       "tags": ["Spell", "Minion", "Cold"],
-      "home": ["Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Cold",
         "ManaCost": 20,
-        "CastTime": 0.45,
-        "Cooldown": 2.0,
         "SpellMin": 9.936,
-        "SpellMax": 18.216
+        "SpellMax": 18.216,
+        "Cooldown": 2.0,
+        "Delivery": "Summon",
+        "CastTime": 0.45,
+        "GemwrightRL": 50
       },
+      "home": ["Necromancer"],
       "links": ["bone_guard", "minion_life", "minion_speed", "faster_attacks", "minion_damage"]
     },
     {
@@ -10525,16 +10685,18 @@
       "name": "Storm Golem",
       "desc": "Raise a storm golem that takes hits. Near it, your minions move and attack up to 15% faster, and foes hit are Shocked to take up to 10% more damage. One Golem at a time (more with Legion of One or items); two of one kind lend one blessing.",
       "tags": ["Spell", "Minion", "Lightning"],
-      "home": ["Necromancer"],
       "stats": {
         "Attribute": "Dex",
         "DamageType": "Lightning",
         "ManaCost": 20,
-        "CastTime": 0.45,
-        "Cooldown": 2.0,
         "SpellMin": 9.936,
-        "SpellMax": 18.216
+        "SpellMax": 18.216,
+        "Cooldown": 2.0,
+        "Delivery": "Summon",
+        "CastTime": 0.45,
+        "GemwrightRL": 65
       },
+      "home": ["Necromancer"],
       "links": ["minion_speed", "minion_damage", "bone_guard", "minion_life", "faster_attacks"]
     },
     {
@@ -10542,16 +10704,18 @@
       "name": "Venom Golem",
       "desc": "Raise a venom golem that takes hits. Near it, foes take up to 7.5% more damage and hits on them gain up to +20% Poison chance. One Golem at a time (more with Legion of One or items); two of one kind lend one blessing.",
       "tags": ["Spell", "Minion", "Poison"],
-      "home": ["Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Poison",
         "ManaCost": 20,
-        "CastTime": 0.45,
-        "Cooldown": 2.0,
         "SpellMin": 9.936,
-        "SpellMax": 18.216
+        "SpellMax": 18.216,
+        "Cooldown": 2.0,
+        "Delivery": "Summon",
+        "CastTime": 0.45,
+        "GemwrightRL": 80
       },
+      "home": ["Necromancer"],
       "links": ["minion_speed", "minion_damage", "toxic_focus", "venom_support", "multistrike"]
     },
     {
@@ -10559,16 +10723,18 @@
       "name": "Raise Zombie",
       "desc": "Drag zombies out of the ground. They hit hard and every fourth blow slams the ground around their foe.",
       "tags": ["Spell", "Minion", "Physical"],
-      "home": ["Mage", "Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Physical",
         "ManaCost": 14,
-        "CastTime": 0.45,
-        "Cooldown": 1.0,
         "SpellMin": 9,
-        "SpellMax": 16.5
+        "SpellMax": 16.5,
+        "Cooldown": 1.0,
+        "Delivery": "Summon",
+        "CastTime": 0.45,
+        "GemwrightRL": 1
       },
+      "home": ["Mage", "Necromancer"],
       "links": ["minion_damage", "minion_speed", "multistrike", "faster_attacks", "venom_support"]
     },
     {
@@ -10576,14 +10742,18 @@
       "name": "Grave Call",
       "desc": "Call all your minions to your side. For 4 seconds they deal 30% more damage and act 20% faster.",
       "tags": ["Spell", "Duration"],
-      "home": ["Mage", "Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Physical",
         "ManaCost": 6,
+        "SpellMin": 0,
+        "SpellMax": 0,
+        "Cooldown": 2.0,
+        "Delivery": "Summon",
         "CastTime": 0.22,
-        "Cooldown": 2.0
+        "GemwrightRL": 15
       },
+      "home": ["Mage", "Necromancer"],
       "links": [
         "faster_casting",
         "cast_when_hit",
@@ -10597,16 +10767,18 @@
       "name": "Unholy Void",
       "desc": "Open a void around you that poisons enemies inside and slows them 10%. It drains you too, up to 0.9% life a second, less with Poison resistance. Press again to close it.",
       "tags": ["Spell", "Area", "Aura", "Poison"],
-      "home": ["Mage", "Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Poison",
         "ManaCost": 12,
-        "CastTime": 0.3,
-        "Cooldown": 0.5,
         "SpellMin": 9.5625,
-        "SpellMax": 15.9375
+        "SpellMax": 15.9375,
+        "Cooldown": 0.5,
+        "Delivery": "Aura",
+        "CastTime": 0.3,
+        "GemwrightRL": 15
       },
+      "home": ["Mage", "Necromancer"],
       "links": [
         "increased_area",
         "toxic_focus",
@@ -10620,7 +10792,6 @@
       "name": "Gravereap",
       "desc": "Sweep in a wide arc. Enemies it kills rise as Risen Thralls that fight for you. 40% of its physical damage becomes Poison.",
       "tags": ["Attack", "Melee", "Area", "Poison", "Duration"],
-      "home": ["Necromancer"],
       "stats": {
         "Attribute": "Int",
         "WeaponKinds": ["Scythe", "Dagger", "Wand"],
@@ -10628,8 +10799,11 @@
         "ManaCost": 8,
         "SpellMin": 4,
         "SpellMax": 7,
-        "Effectiveness": 2.015
+        "Delivery": "Melee",
+        "Effectiveness": 2.015,
+        "GemwrightRL": 15
       },
+      "home": ["Necromancer"],
       "links": ["added_poison", "venom_support", "faster_attacks", "multistrike", "increased_area"]
     },
     {
@@ -10637,14 +10811,16 @@
       "name": "Soul Rend",
       "desc": "Two heavy chops tear at the soul. Enemies hit take 10% more damage from your minions for 4 seconds.",
       "tags": ["Attack", "Melee", "Poison", "Duration"],
-      "home": ["Necromancer"],
       "stats": {
         "Attribute": "Int",
         "WeaponKinds": ["Scythe", "Dagger", "Wand"],
         "DamageType": "Poison",
         "ManaCost": 9,
-        "Effectiveness": 1.82
+        "Delivery": "Melee",
+        "Effectiveness": 1.82,
+        "GemwrightRL": 25
       },
+      "home": ["Necromancer"],
       "links": ["afterimage", "faster_attacks", "added_poison", "honed_edge", "melee_physical"]
     },
     {
@@ -10652,7 +10828,6 @@
       "name": "Marrow Lance",
       "desc": "Hurl a bone lance that pierces the line. Enemies it kills rise as Risen Casters that fight for you.",
       "tags": ["Attack", "Projectile", "Poison", "Physical", "Duration"],
-      "home": ["Necromancer"],
       "stats": {
         "Attribute": "Int",
         "WeaponKinds": ["Scythe", "Staff", "Wand", "Dagger"],
@@ -10660,8 +10835,11 @@
         "ManaCost": 8,
         "SpellMin": 4,
         "SpellMax": 7,
-        "Effectiveness": 2.76
+        "Delivery": "Projectile",
+        "Effectiveness": 2.76,
+        "GemwrightRL": 25
       },
+      "home": ["Necromancer"],
       "links": [
         "vicious_projectiles",
         "added_poison",
@@ -10675,15 +10853,17 @@
       "name": "Pyre Burst",
       "desc": "Set a fresh corpse near your aim ablaze. It bursts in fire, hitting every enemy around it.",
       "tags": ["Spell", "Fire", "Area", "Corpse"],
-      "home": ["Mage", "Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Fire",
         "ManaCost": 12,
-        "CastTime": 0.55,
         "SpellMin": 23.4,
-        "SpellMax": 35.1
+        "SpellMax": 35.1,
+        "Delivery": "CorpseBurst",
+        "CastTime": 0.55,
+        "GemwrightRL": 25
       },
+      "home": ["Mage", "Necromancer"],
       "links": [
         "spreading_pyre",
         "funeral_pyre",
@@ -10697,13 +10877,17 @@
       "name": "Gravefeast",
       "desc": "Hold to feed fresh corpses near your aim to your minions: each makes them deal 1% more damage and act 0.5% faster for 10 seconds, up to 10 corpses (20 at gem level 20).",
       "tags": ["Spell", "Minion", "Corpse", "Channelling", "Duration"],
-      "home": ["Necromancer"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Chaos",
         "ManaCost": 2,
-        "CastTime": 0.3
+        "SpellMin": 0,
+        "SpellMax": 0,
+        "Delivery": "CorpseFeast",
+        "CastTime": 0.3,
+        "GemwrightRL": 25
       },
+      "home": ["Necromancer"],
       "links": ["faster_casting", "channel_conduit", "channel_mastery", "inspiration", "bloodbound"]
     },
     {
@@ -10711,14 +10895,16 @@
       "name": "Holy Slash",
       "desc": "A wide sweep that leaves a crescent of holy light, striking every enemy in front of you.",
       "tags": ["Attack", "Melee", "Area", "Holy"],
-      "home": ["Warrior", "Paladin"],
       "stats": {
         "Attribute": "Str",
         "WeaponKinds": ["OneHandMace", "MaceShield", "OneHandSword", "TwoHandSword"],
         "DamageType": "Physical",
         "ManaCost": 7,
-        "Effectiveness": 6.37
+        "Delivery": "Melee",
+        "Effectiveness": 6.37,
+        "GemwrightRL": 1
       },
+      "home": ["Warrior", "Paladin"],
       "links": ["dawnbringer", "life_leech", "added_fire", "melee_splash", "siphon"]
     },
     {
@@ -10726,15 +10912,17 @@
       "name": "Judgement",
       "desc": "Holy bolts crash down on the target and the enemies nearest it, one after another. Counts as a Skyfall skill.",
       "tags": ["Spell", "Area", "Holy"],
-      "home": ["Paladin"],
       "stats": {
         "Attribute": "Str",
         "DamageType": "Physical",
         "ManaCost": 9,
-        "CastTime": 0.55,
         "SpellMin": 40.6233,
-        "SpellMax": 63.4711
+        "SpellMax": 63.4711,
+        "Delivery": "Skyfall",
+        "CastTime": 0.55,
+        "GemwrightRL": 1
       },
+      "home": ["Paladin"],
       "links": [
         "faster_casting",
         "added_fire",
@@ -10748,16 +10936,18 @@
       "name": "Orbiting Hammers",
       "desc": "Spectral hammers circle out through nearby enemies and back, smashing all they pass. Drains mana while on; press again to stop.",
       "tags": ["Spell", "Area", "Duration", "Orbit", "Projectile", "Physical", "Holy"],
-      "home": ["Paladin"],
       "stats": {
         "Attribute": "Str",
         "DamageType": "Physical",
         "ManaCost": 8,
-        "CastTime": 0.35,
-        "Cooldown": 0.5,
         "SpellMin": 12.7399,
-        "SpellMax": 22.2958
+        "SpellMax": 22.2958,
+        "Cooldown": 0.5,
+        "Delivery": "Orbit",
+        "CastTime": 0.35,
+        "GemwrightRL": 1
       },
+      "home": ["Paladin"],
       "links": [
         "cast_on_crit",
         "whirling_host",
@@ -10769,33 +10959,37 @@
     {
       "id": "hammerstorm",
       "name": "Hammerstorm",
-      "desc": "For 6 seconds your spinning hammers turn 20% faster, reach 35% farther, deal 10% more damage and gain 2 more hammers.",
+      "desc": "For 6 seconds your spinning hammers gain 2 more hammers, reach 35% farther and deal 10% more damage.",
       "tags": ["Spell", "Duration", "Holy"],
-      "home": ["Paladin"],
       "stats": {
         "Attribute": "Str",
         "DamageType": "Physical",
         "ManaCost": 8,
+        "Cooldown": 5.0,
+        "Delivery": "Empower",
         "CastTime": 0.25,
-        "Cooldown": 5.0
+        "GemwrightRL": 25
       },
+      "home": ["Paladin"],
       "links": ["faster_casting", "cast_on_crit", "unravel_support", "cast_when_hit", "bloodbound"]
     },
     {
       "id": "consecrated_ground",
       "name": "Consecrated Ground",
-      "desc": "Hallow the ground around you for 5 seconds. Enemies on it take the spell's damage twice a second, are slowed 15%, take 20% more damage and have +8% chance to be crit (both half for other classes). You regenerate 2% life a second on it.",
+      "desc": "Hallow the ground around you for 5 seconds. Enemies on it take the spell's damage twice a second, are slowed 15%, take 20% more damage and have +8% chance to be crit (both half for other classes). You regenerate 2% life a second on it. Hallowed ground never stacks: the strongest counts.",
       "tags": ["Spell", "Area", "Duration", "Holy"],
-      "home": ["Paladin"],
       "stats": {
         "Attribute": "Str",
         "DamageType": "Physical",
         "ManaCost": 9,
-        "CastTime": 0.45,
-        "Cooldown": 3.0,
         "SpellMin": 3.45,
-        "SpellMax": 5.75
+        "SpellMax": 5.75,
+        "Cooldown": 3.0,
+        "Delivery": "Ground",
+        "CastTime": 0.45,
+        "GemwrightRL": 1
       },
+      "home": ["Paladin"],
       "links": [
         "increased_area",
         "cast_on_crit",
@@ -10809,7 +11003,6 @@
       "name": "Holy Charge",
       "desc": "Charge behind your shield and stun the first enemy in your path. The ground where you stop burns with holy light for 2 seconds: enemies on it take 35% of the hit twice a second and are slowed 15%. You regenerate 2% life a second on it.",
       "tags": ["Attack", "Melee", "Movement", "Holy", "Shield", "Area", "Duration"],
-      "home": ["Paladin"],
       "stats": {
         "Attribute": "Str",
         "WeaponKinds": [
@@ -10824,8 +11017,11 @@
         "DamageType": "Physical",
         "ManaCost": 8,
         "Cooldown": 1.2,
-        "Effectiveness": 1.18
+        "Delivery": "Charge",
+        "Effectiveness": 1.18,
+        "GemwrightRL": 1
       },
+      "home": ["Paladin"],
       "links": ["swift_step", "faster_attacks", "inspiration", "rimewake", "increased_area"]
     },
     {
@@ -10833,33 +11029,38 @@
       "name": "Holy Elemental",
       "desc": "Call down a Holy Elemental of living light that fights at your side. Near it you gain +6% chance to Block and regenerate 0.5% of your life a second.",
       "tags": ["Spell", "Minion", "Area", "Holy"],
-      "home": ["Mage", "Necromancer", "Paladin"],
       "stats": {
         "Attribute": "Str",
         "DamageType": "Physical",
         "ManaCost": 15,
-        "CastTime": 0.45,
-        "Cooldown": 1.5,
         "SpellMin": 6,
-        "SpellMax": 11
+        "SpellMax": 11,
+        "Cooldown": 1.5,
+        "Delivery": "Summon",
+        "CastTime": 0.45,
+        "GemwrightRL": 1,
+        "SignatureBonus": "Paladin · +20%"
       },
+      "home": ["Mage", "Necromancer", "Paladin"],
       "links": ["minion_damage", "minion_speed", "multistrike", "ravening_host", "faster_attacks"]
     },
     {
       "id": "pyre_of_faith",
       "name": "Pyre of Faith",
-      "desc": "Holy fire burns enemies around you for damage that grows with your maximum life. It burns you too, up to 6% life a second, less with Fire resistance. Press again to put it out.",
+      "desc": "Holy fire burns enemies around you for damage that grows with your maximum life. It never Ignites. It burns you too, up to 6% life a second, less with Fire resistance. Press again to put it out.",
       "tags": ["Spell", "Area", "Aura", "Fire", "Holy"],
-      "home": ["Mage", "Necromancer", "Paladin"],
       "stats": {
         "Attribute": "Str",
         "DamageType": "Fire",
         "ManaCost": 14,
-        "CastTime": 0.3,
-        "Cooldown": 0.5,
         "SpellMin": 10.391,
-        "SpellMax": 18.1843
+        "SpellMax": 18.1843,
+        "Cooldown": 0.5,
+        "Delivery": "Aura",
+        "CastTime": 0.3,
+        "GemwrightRL": 15
       },
+      "home": ["Mage", "Necromancer", "Paladin"],
       "links": [
         "increased_area",
         "elemental_focus",
@@ -10871,9 +11072,8 @@
     {
       "id": "hallowed_slam",
       "name": "Hallowed Slam",
-      "desc": "Slam the ground in front of you and hallow it for 3 seconds: enemies on it take 30% of the slam twice a second, are slowed 10% and take 8% more damage (half for other classes). You regenerate 1% life a second on it.",
+      "desc": "Slam the ground in front of you and hallow it for 3 seconds: enemies on it take 30% of the slam twice a second, are slowed 10% and take 8% more damage (half for other classes). You regenerate 1% life a second on it. Hallowed ground never stacks: the strongest counts.",
       "tags": ["Attack", "Melee", "Slam", "Area", "Holy", "Duration"],
-      "home": ["Paladin"],
       "stats": {
         "Attribute": "Str",
         "WeaponKinds": [
@@ -10886,8 +11086,11 @@
         ],
         "DamageType": "Physical",
         "ManaCost": 10,
-        "Effectiveness": 5.145
+        "Delivery": "Slam",
+        "Effectiveness": 5.145,
+        "GemwrightRL": 15
       },
+      "home": ["Paladin"],
       "links": [
         "melee_physical",
         "brutality",
@@ -10901,7 +11104,6 @@
       "name": "Shield Throw",
       "desc": "Hurl your shield at the enemy in front of you. It rings off the first enemy into the next, a little weaker at every leap.",
       "tags": ["Attack", "Projectile", "Shield", "Chain", "Holy", "Physical"],
-      "home": ["Paladin"],
       "stats": {
         "Attribute": "Str",
         "WeaponKinds": [
@@ -10915,9 +11117,12 @@
         ],
         "DamageType": "Physical",
         "ManaCost": 9,
+        "Delivery": "Projectile",
         "Chains": 3,
-        "Effectiveness": 6.2531
+        "Effectiveness": 6.2531,
+        "GemwrightRL": 35
       },
+      "home": ["Paladin"],
       "links": ["rampart_strike", "sanctified_support", "chain", "orbit", "vicious_projectiles"]
     },
     {
@@ -10925,14 +11130,16 @@
       "name": "Piercing Shot",
       "desc": "Draw the bow to its full and loose a heavy arrow that pierces every enemy in its path.",
       "tags": ["Attack", "Projectile", "Bow"],
-      "home": ["Ranger", "Samurai"],
       "stats": {
         "Attribute": "Dex",
         "WeaponKinds": ["Bow"],
         "DamageType": "Physical",
         "ManaCost": 7,
-        "Effectiveness": 6.3196
+        "Delivery": "Projectile",
+        "Effectiveness": 6.3196,
+        "GemwrightRL": 25
       },
+      "home": ["Ranger", "Samurai"],
       "links": ["faster_attacks", "added_lightning", "added_cold", "elemental_focus", "deathblow"]
     },
     {
@@ -10940,14 +11147,16 @@
       "name": "Split Shot",
       "desc": "Loose a fan of {Projectiles} arrows. Each enemy is struck by one arrow. One more arrow at gem levels 8 and 16.",
       "tags": ["Attack", "Projectile", "Bow"],
-      "home": ["Ranger"],
       "stats": {
         "Attribute": "Dex",
         "WeaponKinds": ["Bow"],
         "DamageType": "Physical",
         "ManaCost": 6,
-        "Effectiveness": 4.1334
+        "Delivery": "Projectile",
+        "Effectiveness": 4.1334,
+        "GemwrightRL": 1
       },
+      "home": ["Ranger"],
       "links": [
         "faster_attacks",
         "added_lightning",
@@ -10961,15 +11170,17 @@
       "name": "Rain of Arrows",
       "desc": "Fire a volley into the sky that rains down on the target area, striking every enemy inside three times.",
       "tags": ["Attack", "Area", "Bow", "Rain"],
-      "home": ["Ranger"],
       "stats": {
         "Attribute": "Dex",
         "WeaponKinds": ["Bow"],
         "DamageType": "Physical",
         "ManaCost": 10,
         "Cooldown": 0.6,
-        "Effectiveness": 2.2963
+        "Delivery": "Rain",
+        "Effectiveness": 2.2963,
+        "GemwrightRL": 1
       },
+      "home": ["Ranger"],
       "links": ["cast_on_crit", "elemental_focus", "executioner", "added_lightning", "shatter"]
     },
     {
@@ -10977,15 +11188,17 @@
       "name": "Wind Vault",
       "desc": "Vault on a gust of wind, shoving nearby enemies away on landing and loosing three arrows at the nearest. You cannot be hit for the first 0.25 seconds.",
       "tags": ["Attack", "Movement", "Bow", "Area"],
-      "home": ["Ranger"],
       "stats": {
         "Attribute": "Dex",
         "WeaponKinds": ["Bow"],
         "DamageType": "Physical",
         "ManaCost": 6,
         "Cooldown": 1.2,
-        "Effectiveness": 1.0
+        "Delivery": "Dash",
+        "Effectiveness": 1.0,
+        "GemwrightRL": 1
       },
+      "home": ["Ranger"],
       "links": ["swift_step", "faster_attacks", "increased_area", "inspiration", "rimewake"]
     },
     {
@@ -10993,15 +11206,17 @@
       "name": "Lightning Arrow",
       "desc": "Loose an arrow charged with lightning. When it strikes, lightning leaps to more enemies, a little weaker on each jump.",
       "tags": ["Attack", "Projectile", "Bow", "Lightning", "Chain"],
-      "home": ["Ranger"],
       "stats": {
         "Attribute": "Dex",
         "WeaponKinds": ["Bow"],
         "DamageType": "Lightning",
         "ManaCost": 6,
+        "Delivery": "Projectile",
         "Chains": 3,
-        "Effectiveness": 2.0532
+        "Effectiveness": 2.0532,
+        "GemwrightRL": 1
       },
+      "home": ["Ranger"],
       "links": ["added_lightning", "elemental_focus", "deathblow", "bloodbound", "added_cold"]
     },
     {
@@ -11009,15 +11224,17 @@
       "name": "Ballista",
       "desc": "Plant a ballista that fires heavy bolts at the nearest enemy for 10 seconds. With Chain or Fork linked it chains or forks instead of piercing.",
       "tags": ["Attack", "Totem", "Projectile", "Duration", "Bow"],
-      "home": ["Ranger"],
       "stats": {
         "Attribute": "Dex",
         "WeaponKinds": ["Bow"],
         "DamageType": "Physical",
         "ManaCost": 12,
         "Cooldown": 0.6,
-        "Effectiveness": 2.5053
+        "Delivery": "Totem",
+        "Effectiveness": 2.5053,
+        "GemwrightRL": 1
       },
+      "home": ["Ranger"],
       "links": [
         "multiple_totems",
         "added_lightning",
@@ -11031,14 +11248,16 @@
       "name": "Caustic Arrow",
       "desc": "Loose a rotten arrow that bursts into a caustic cloud where it strikes, poisoning every enemy inside.",
       "tags": ["Attack", "Projectile", "Area", "Bow", "Poison", "Duration"],
-      "home": ["Ranger"],
       "stats": {
         "Attribute": "Dex",
         "WeaponKinds": ["Bow"],
         "DamageType": "Poison",
         "ManaCost": 7,
-        "Effectiveness": 3.1911
+        "Delivery": "Projectile",
+        "Effectiveness": 3.1911,
+        "GemwrightRL": 15
       },
+      "home": ["Ranger"],
       "links": ["faster_attacks", "venom_support", "deep_wounds", "concentrated", "added_lightning"]
     },
     {
@@ -11046,14 +11265,16 @@
       "name": "Fuse Arrow",
       "desc": "Loose an arrow with a burning fuse. It bursts in fire where it strikes, hitting every enemy around the target.",
       "tags": ["Attack", "Projectile", "Area", "Bow", "Fire"],
-      "home": ["Ranger"],
       "stats": {
         "Attribute": "Dex",
         "WeaponKinds": ["Bow"],
         "DamageType": "Fire",
         "ManaCost": 7,
-        "Effectiveness": 4.5
+        "Delivery": "Projectile",
+        "Effectiveness": 4.5,
+        "GemwrightRL": 15
       },
+      "home": ["Ranger"],
       "links": ["arrow_totem", "concentrated", "focused_volley", "elemental_focus", "deep_wounds"]
     },
     {
@@ -11061,14 +11282,16 @@
       "name": "Hoarfrost Volley",
       "desc": "Loose a close cone of frost arrows that chill what they hit.",
       "tags": ["Attack", "Projectile", "Bow", "Cold"],
-      "home": ["Ranger"],
       "stats": {
         "Attribute": "Dex",
         "WeaponKinds": ["Bow"],
         "DamageType": "Cold",
         "ManaCost": 7,
-        "Effectiveness": 3.4
+        "Delivery": "Projectile",
+        "Effectiveness": 3.4,
+        "GemwrightRL": 25
       },
+      "home": ["Ranger"],
       "links": ["added_cold", "elemental_focus", "faster_attacks", "added_lightning", "deathblow"]
     },
     {
@@ -11076,14 +11299,16 @@
       "name": "Flurry",
       "desc": "Five quick cuts in front of you. The last is a heavy finisher that throws enemies back.",
       "tags": ["Attack", "Melee", "Area"],
-      "home": ["Samurai"],
       "stats": {
         "Attribute": "Dex",
         "WeaponKinds": ["OneHandSword", "Dagger", "Claw", "Fist", "DualBlades", "TwoHandSword"],
         "DamageType": "Physical",
         "ManaCost": 6,
-        "Effectiveness": 1.0005
+        "Delivery": "Melee",
+        "Effectiveness": 1.0005,
+        "GemwrightRL": 15
       },
+      "home": ["Samurai"],
       "links": ["melee_physical", "faster_attacks", "maim", "ruthless", "deathblow"]
     },
     {
@@ -11091,15 +11316,17 @@
       "name": "Iaido Thrust",
       "desc": "Dash through enemies toward the cursor, cutting and marking them. Sheathe bursts the marks. You cannot be hit for the first 0.2 seconds.",
       "tags": ["Attack", "Melee", "Movement", "Area"],
-      "home": ["Samurai"],
       "stats": {
         "Attribute": "Dex",
         "WeaponKinds": ["OneHandSword", "Dagger", "Claw", "Fist", "DualBlades", "TwoHandSword"],
         "DamageType": "Physical",
         "ManaCost": 7,
         "Cooldown": 1.2,
-        "Effectiveness": 3.9803
+        "Delivery": "Charge",
+        "Effectiveness": 3.9803,
+        "GemwrightRL": 1
       },
+      "home": ["Samurai"],
       "links": ["swift_step", "faster_attacks", "melee_physical", "inspiration", "increased_area"]
     },
     {
@@ -11107,14 +11334,16 @@
       "name": "Crescent Slash",
       "desc": "A heavy cross cut with both blades. The cut flies on as a crescent wave that slices through every enemy on its line.",
       "tags": ["Attack", "Melee", "Projectile"],
-      "home": ["Ranger", "Samurai"],
       "stats": {
         "Attribute": "Dex",
         "WeaponKinds": ["OneHandSword", "Dagger", "Claw", "Fist", "DualBlades", "TwoHandSword"],
         "DamageType": "Physical",
         "ManaCost": 9,
-        "Effectiveness": 2.7518
+        "Delivery": "Melee",
+        "Effectiveness": 2.7518,
+        "GemwrightRL": 1
       },
+      "home": ["Ranger", "Samurai"],
       "links": [
         "multiple_projectiles",
         "melee_physical",
@@ -11128,7 +11357,6 @@
       "name": "Shuriken Fan",
       "desc": "Flick a fan of {Projectiles} spinning shuriken. Each one pierces {Pierce} enemies.",
       "tags": ["Attack", "Projectile"],
-      "home": ["Ranger", "Samurai"],
       "stats": {
         "Attribute": "Dex",
         "WeaponKinds": [
@@ -11143,8 +11371,11 @@
         ],
         "DamageType": "Physical",
         "ManaCost": 5,
-        "Effectiveness": 39.5003
+        "Delivery": "Projectile",
+        "Effectiveness": 39.5003,
+        "GemwrightRL": 1
       },
+      "home": ["Ranger", "Samurai"],
       "links": [
         "faster_attacks",
         "honed_edge",
@@ -11158,7 +11389,6 @@
       "name": "Blade Vortex",
       "desc": "Spectral blades circle you, sweeping out into the pack and back. Every basic attack that lands adds a blade.",
       "tags": ["Attack", "Area", "Duration", "Orbit"],
-      "home": ["Samurai"],
       "stats": {
         "Attribute": "Dex",
         "WeaponKinds": [
@@ -11174,8 +11404,11 @@
         "DamageType": "Physical",
         "ManaCost": 8,
         "Cooldown": 0.5,
-        "Effectiveness": 1.7077
+        "Delivery": "Orbit",
+        "Effectiveness": 1.7077,
+        "GemwrightRL": 1
       },
+      "home": ["Samurai"],
       "links": ["cast_on_crit", "maim", "life_leech", "increased_area", "added_lightning"]
     },
     {
@@ -11183,14 +11416,16 @@
       "name": "Thousand Cuts",
       "desc": "Fly from group to group five times, cutting everything near each one. You cannot be hit while you fly, if your last flight ended at least 1 second ago.",
       "tags": ["Attack", "Melee", "Area"],
-      "home": ["Samurai"],
       "stats": {
         "Attribute": "Dex",
         "WeaponKinds": ["OneHandSword", "Dagger", "Claw", "Fist", "DualBlades", "TwoHandSword"],
         "DamageType": "Physical",
         "ManaCost": 9,
-        "Effectiveness": 1.0626
+        "Delivery": "Melee",
+        "Effectiveness": 1.0626,
+        "GemwrightRL": 15
       },
+      "home": ["Samurai"],
       "links": ["melee_physical", "honed_edge", "concentrated", "deathblow", "added_cold"]
     },
     {
@@ -11198,15 +11433,17 @@
       "name": "Sheathe",
       "desc": "Burst every enemy Iaido Thrust has marked, nearest first. A new cut adds 25% of its hit to a mark, other hits 8%.",
       "tags": ["Attack", "Melee", "Area"],
-      "home": ["Samurai"],
       "stats": {
         "Attribute": "Dex",
         "WeaponKinds": ["OneHandSword", "Dagger", "Claw", "Fist", "DualBlades", "TwoHandSword"],
         "DamageType": "Physical",
         "ManaCost": 5,
         "Cooldown": 0.7,
-        "Effectiveness": 0.9
+        "Delivery": "Sheathe",
+        "Effectiveness": 0.9,
+        "GemwrightRL": 1
       },
+      "home": ["Samurai"],
       "links": ["melee_physical", "executioner", "multistrike", "cast_on_crit", "added_lightning"]
     },
     {
@@ -11214,14 +11451,16 @@
       "name": "Viper Fang",
       "desc": "Three quick poisoned stabs at the enemy in front of you. Every stab lays a stack of poison that keeps eating at the enemy.",
       "tags": ["Attack", "Melee", "Poison", "Duration"],
-      "home": ["Samurai"],
       "stats": {
         "Attribute": "Dex",
         "WeaponKinds": ["OneHandSword", "Dagger", "Claw", "Fist", "DualBlades", "Scythe"],
         "DamageType": "Poison",
         "ManaCost": 5,
-        "Effectiveness": 2.55
+        "Delivery": "Melee",
+        "Effectiveness": 2.55,
+        "GemwrightRL": 1
       },
+      "home": ["Samurai"],
       "links": ["cast_on_crit", "added_poison", "added_cold", "ironclad_fury", "added_lightning"]
     },
     {
@@ -11229,7 +11468,6 @@
       "name": "Moonfall",
       "desc": "Leap to the cursor and strike with both blades. As you sheathe them, every enemy you struck is cut again for half the damage.",
       "tags": ["Attack", "Melee", "Slam", "Area", "Movement"],
-      "home": ["Samurai"],
       "stats": {
         "Attribute": "Dex",
         "WeaponKinds": [
@@ -11248,8 +11486,11 @@
         "DamageType": "Physical",
         "ManaCost": 8,
         "Cooldown": 0.9,
-        "Effectiveness": 3.4
+        "Delivery": "Leap",
+        "Effectiveness": 3.4,
+        "GemwrightRL": 1
       },
+      "home": ["Samurai"],
       "links": ["swift_step", "faster_attacks", "melee_physical", "increased_area", "maim"]
     },
     {
@@ -11257,7 +11498,6 @@
       "name": "Cyclone",
       "desc": "Hold to spin toward the cursor through enemies, cutting everything around you. Costs mana while you spin.",
       "tags": ["Attack", "Melee", "Area", "Channelling", "Movement"],
-      "home": ["Warrior", "Paladin"],
       "stats": {
         "Attribute": "Str",
         "WeaponKinds": [
@@ -11272,8 +11512,11 @@
         ],
         "DamageType": "Physical",
         "ManaCost": 3,
-        "Effectiveness": 1.3059
+        "Delivery": "Spin",
+        "Effectiveness": 1.3059,
+        "GemwrightRL": 1
       },
+      "home": ["Warrior", "Paladin"],
       "links": ["channel_mastery", "swift_step", "zap_support", "concentrated", "faster_attacks"]
     },
     {
@@ -11281,7 +11524,6 @@
       "name": "Shield Charge",
       "desc": "Charge toward the cursor behind your shield, ploughing through enemies, and burst on arrival. Each enemy the burst hits gives back mana.",
       "tags": ["Attack", "Melee", "Movement", "Shield", "Area"],
-      "home": ["Warrior", "Paladin"],
       "stats": {
         "Attribute": "Str",
         "WeaponKinds": [
@@ -11296,8 +11538,11 @@
         "DamageType": "Physical",
         "ManaCost": 7,
         "Cooldown": 1.2,
-        "Effectiveness": 2.0
+        "Delivery": "Charge",
+        "Effectiveness": 2.0,
+        "GemwrightRL": 1
       },
+      "home": ["Warrior", "Paladin"],
       "links": ["swift_step", "faster_attacks", "rampart_strike", "bloodbound", "gather_fury"]
     },
     {
@@ -11305,7 +11550,6 @@
       "name": "Earthshatter",
       "desc": "Slam a fissure into the ground toward the cursor. Enemies it kills leave a rock spike that shatters a moment later.",
       "tags": ["Attack", "Melee", "Slam", "Area"],
-      "home": ["Warrior", "Paladin"],
       "stats": {
         "Attribute": "Str",
         "WeaponKinds": [
@@ -11320,8 +11564,11 @@
         "DamageType": "Physical",
         "ManaCost": 10,
         "Cooldown": 1.2,
-        "Effectiveness": 5.8963
+        "Delivery": "Slam",
+        "Effectiveness": 5.8963,
+        "GemwrightRL": 1
       },
+      "home": ["Warrior", "Paladin"],
       "links": ["melee_physical", "brutality", "rend", "ruthless", "maim"]
     },
     {
@@ -11329,14 +11576,16 @@
       "name": "Rending Slam",
       "desc": "Slam a two-handed weapon down: a shockwave runs toward the cursor, hitting every enemy on its line. Adds 4% of your maximum life to its base damage.",
       "tags": ["Attack", "Melee", "Slam", "Area", "Physical"],
-      "home": ["Warrior", "Paladin"],
       "stats": {
         "Attribute": "Str",
         "WeaponKinds": ["TwoHandSword", "Staff", "Scythe"],
         "DamageType": "Physical",
         "ManaCost": 8,
-        "Effectiveness": 2.7
+        "Delivery": "Slam",
+        "Effectiveness": 2.7,
+        "GemwrightRL": 15
       },
+      "home": ["Warrior", "Paladin"],
       "links": ["melee_physical", "ruthless", "faster_attacks", "concentrated", "brutality"]
     },
     {
@@ -11344,7 +11593,6 @@
       "name": "Wheeling Axe",
       "desc": "Hurl a spinning axe toward the cursor. It cuts through every enemy in its path, then wheels back and cuts them again.",
       "tags": ["Attack", "Projectile", "Physical"],
-      "home": ["Warrior"],
       "stats": {
         "Attribute": "Str",
         "WeaponKinds": [
@@ -11358,8 +11606,11 @@
         ],
         "DamageType": "Physical",
         "ManaCost": 6,
-        "Effectiveness": 6.4
+        "Delivery": "Projectile",
+        "Effectiveness": 6.4,
+        "GemwrightRL": 1
       },
+      "home": ["Warrior"],
       "links": ["cast_on_crit", "rain_support", "zap_support", "elemental_focus", "ironclad_fury"]
     }
   ],
@@ -11372,7 +11623,8 @@
       "stats": {
         "Attribute": "Dex",
         "Level": 1,
-        "ManaMultiplier": 1.1
+        "ManaMultiplier": 1.1,
+        "GemwrightRL": 1
       }
     },
     {
@@ -11383,7 +11635,8 @@
       "stats": {
         "Attribute": "Dex",
         "Level": 1,
-        "ManaMultiplier": 1.2
+        "ManaMultiplier": 1.2,
+        "GemwrightRL": 1
       }
     },
     {
@@ -11394,7 +11647,8 @@
       "stats": {
         "Attribute": "Int",
         "Level": 1,
-        "ManaMultiplier": 1.1
+        "ManaMultiplier": 1.1,
+        "GemwrightRL": 1
       }
     },
     {
@@ -11405,7 +11659,8 @@
       "stats": {
         "Attribute": "Int",
         "Level": 8,
-        "ManaMultiplier": 1.2
+        "ManaMultiplier": 1.2,
+        "GemwrightRL": 8
       }
     },
     {
@@ -11416,7 +11671,8 @@
       "stats": {
         "Attribute": "Dex",
         "Level": 1,
-        "ManaMultiplier": 1.1
+        "ManaMultiplier": 1.1,
+        "GemwrightRL": 1
       }
     },
     {
@@ -11428,7 +11684,8 @@
         "Attribute": "Int",
         "Level": 1,
         "ManaMultiplier": 1.2,
-        "ExcludeTags": ["Minion"]
+        "ExcludeTags": ["Minion"],
+        "GemwrightRL": 1
       }
     },
     {
@@ -11439,7 +11696,8 @@
       "stats": {
         "Attribute": "Str",
         "Level": 1,
-        "ManaMultiplier": 1.1
+        "ManaMultiplier": 1.1,
+        "GemwrightRL": 1
       }
     },
     {
@@ -11450,7 +11708,8 @@
       "stats": {
         "Attribute": "Int",
         "Level": 10,
-        "ManaMultiplier": 1.15
+        "ManaMultiplier": 1.15,
+        "GemwrightRL": 1
       }
     },
     {
@@ -11461,7 +11720,8 @@
       "stats": {
         "Attribute": "Int",
         "Level": 10,
-        "ManaMultiplier": 1.15
+        "ManaMultiplier": 1.15,
+        "GemwrightRL": 10
       }
     },
     {
@@ -11472,7 +11732,8 @@
       "stats": {
         "Attribute": "Int",
         "Level": 4,
-        "ManaMultiplier": 1.15
+        "ManaMultiplier": 1.15,
+        "GemwrightRL": 1
       }
     },
     {
@@ -11483,7 +11744,8 @@
       "stats": {
         "Attribute": "Dex",
         "Level": 4,
-        "ManaMultiplier": 1.1
+        "ManaMultiplier": 1.1,
+        "GemwrightRL": 1
       }
     },
     {
@@ -11494,7 +11756,8 @@
       "stats": {
         "Attribute": "Int",
         "Level": 18,
-        "ManaMultiplier": 1.15
+        "ManaMultiplier": 1.15,
+        "GemwrightRL": 1
       }
     },
     {
@@ -11505,7 +11768,8 @@
       "stats": {
         "Attribute": "Str",
         "Level": 4,
-        "ManaMultiplier": 1.1
+        "ManaMultiplier": 1.1,
+        "GemwrightRL": 1
       }
     },
     {
@@ -11516,7 +11780,8 @@
       "stats": {
         "Attribute": "Str",
         "Level": 12,
-        "ManaMultiplier": 1.15
+        "ManaMultiplier": 1.15,
+        "GemwrightRL": 1
       }
     },
     {
@@ -11527,19 +11792,21 @@
       "stats": {
         "Attribute": "Dex",
         "Level": 8,
-        "ManaMultiplier": 1.1
+        "ManaMultiplier": 1.1,
+        "GemwrightRL": 1
       }
     },
     {
       "id": "spell_echo",
       "name": "Spell Echo",
-      "desc": "Repeats the spell once: 15% less damage, 10% less cast speed. Curses: 20% stronger. Channels: an extra pulse every 2nd tick at 90% damage. War cry: Resolve lasts 1 s longer. Sparks: one more Spark instead. Never repeats dashes, Vows, toggles or triggered spells. Stacks with repeats from gear and the tree; the smaller source's repeats deal 50% less damage.",
+      "desc": "Repeats the spell once: 25% less damage, 10% less cast speed. Curses: 20% stronger. Channels: an extra pulse every 2nd tick at 90% damage. War cry: Resolve lasts 1 s longer. Sparks: one more Spark instead. Never repeats dashes, Vows, toggles or triggered spells. Stacks with repeats from gear and the tree; the smaller source's repeats deal 50% less damage.",
       "tags": ["Spell"],
       "stats": {
         "Attribute": "Int",
         "Level": 24,
         "ManaMultiplier": 1.25,
-        "ExcludeTags": ["Aura", "Channelling"]
+        "ExcludeTags": ["Aura", "Channelling"],
+        "GemwrightRL": 24
       }
     },
     {
@@ -11550,18 +11817,20 @@
       "stats": {
         "Attribute": "Str",
         "Level": 1,
-        "ManaMultiplier": 1.15
+        "ManaMultiplier": 1.15,
+        "GemwrightRL": 1
       }
     },
     {
       "id": "controlled_destruction",
       "name": "Controlled Destruction",
-      "desc": "15% more spell damage and 30% increased spell damage. Critical Strikes with the supported skill deal no extra damage, so take it off skills that crit often.",
+      "desc": "15% more damage with spell hits (not their Poison, Ignite or Bleed) and 30% increased spell damage. Critical Strikes with the supported skill deal no extra damage, so take it off skills that crit often.",
       "tags": ["Spell"],
       "stats": {
         "Attribute": "Int",
         "Level": 6,
-        "ManaMultiplier": 1.15
+        "ManaMultiplier": 1.15,
+        "GemwrightRL": 1
       }
     },
     {
@@ -11573,7 +11842,8 @@
         "Attribute": "Str",
         "Level": 8,
         "ManaMultiplier": 1.1,
-        "ExcludeTags": ["Vow"]
+        "ExcludeTags": ["Vow"],
+        "GemwrightRL": 8
       }
     },
     {
@@ -11585,7 +11855,8 @@
         "Attribute": "Str",
         "Level": 6,
         "ManaMultiplier": 1.1,
-        "ExcludeTags": ["Vow", "Minion"]
+        "ExcludeTags": ["Vow", "Minion"],
+        "GemwrightRL": 6
       }
     },
     {
@@ -11597,7 +11868,8 @@
         "Attribute": "Int",
         "Level": 6,
         "ManaMultiplier": 1.05,
-        "ExcludeTags": ["Vow"]
+        "ExcludeTags": ["Vow"],
+        "GemwrightRL": 6
       }
     },
     {
@@ -11608,7 +11880,8 @@
       "stats": {
         "Attribute": "Int",
         "Level": 10,
-        "ManaMultiplier": 1.0
+        "ManaMultiplier": 1.0,
+        "GemwrightRL": 10
       }
     },
     {
@@ -11619,7 +11892,8 @@
       "stats": {
         "Attribute": "Dex",
         "Level": 8,
-        "ManaMultiplier": 1.0
+        "ManaMultiplier": 1.0,
+        "GemwrightRL": 8
       }
     },
     {
@@ -11631,7 +11905,8 @@
         "Attribute": "Dex",
         "Level": 8,
         "ManaMultiplier": 1.05,
-        "ExcludeTags": ["Minion"]
+        "ExcludeTags": ["Minion"],
+        "GemwrightRL": 8
       }
     },
     {
@@ -11643,7 +11918,8 @@
         "Attribute": "Str",
         "Level": 6,
         "ManaMultiplier": 1.05,
-        "ExcludeTags": ["Minion", "Vow"]
+        "ExcludeTags": ["Minion", "Vow"],
+        "GemwrightRL": 6
       }
     },
     {
@@ -11667,7 +11943,8 @@
         "Attribute": "Dex",
         "Level": 6,
         "ManaMultiplier": 1.05,
-        "ExcludeTags": ["Minion", "Vow"]
+        "ExcludeTags": ["Minion", "Vow"],
+        "GemwrightRL": 6
       }
     },
     {
@@ -11679,7 +11956,8 @@
         "Attribute": "Int",
         "Level": 6,
         "ManaMultiplier": 1.05,
-        "ExcludeTags": ["Minion", "Vow", "Herald", "Woe", "Sentence", "Cry", "Aura"]
+        "ExcludeTags": ["Minion", "Vow", "Herald", "Woe", "Sentence", "Cry", "Aura"],
+        "GemwrightRL": 6
       }
     },
     {
@@ -11690,7 +11968,8 @@
       "stats": {
         "Attribute": "Int",
         "Level": 10,
-        "ManaMultiplier": 1.0
+        "ManaMultiplier": 1.0,
+        "GemwrightRL": 10
       }
     },
     {
@@ -11702,7 +11981,8 @@
         "Attribute": "Int",
         "Level": 8,
         "ManaMultiplier": 1.25,
-        "ExcludeTags": ["Channelling", "Movement", "Minion", "Totem", "Attack", "Aura"]
+        "ExcludeTags": ["Channelling", "Movement", "Minion", "Totem", "Attack", "Aura"],
+        "GemwrightRL": 8
       }
     },
     {
@@ -11714,7 +11994,8 @@
         "Attribute": "Dex",
         "Level": 8,
         "ManaMultiplier": 1.25,
-        "ExcludeTags": ["Channelling", "Movement", "Minion", "Totem", "Spell", "Aura", "Rain"]
+        "ExcludeTags": ["Channelling", "Movement", "Minion", "Totem", "Spell", "Aura", "Rain"],
+        "GemwrightRL": 8
       }
     },
     {
@@ -11725,7 +12006,8 @@
       "stats": {
         "Attribute": "Str",
         "Level": 8,
-        "ManaMultiplier": 1.2
+        "ManaMultiplier": 1.2,
+        "GemwrightRL": 8
       }
     },
     {
@@ -11736,7 +12018,8 @@
       "stats": {
         "Attribute": "Str",
         "Level": 4,
-        "ManaMultiplier": 1.1
+        "ManaMultiplier": 1.1,
+        "GemwrightRL": 1
       }
     },
     {
@@ -11747,7 +12030,8 @@
       "stats": {
         "Attribute": "Dex",
         "Level": 4,
-        "ManaMultiplier": 1.15
+        "ManaMultiplier": 1.15,
+        "GemwrightRL": 4
       }
     },
     {
@@ -11758,7 +12042,8 @@
       "stats": {
         "Attribute": "Int",
         "Level": 1,
-        "ManaMultiplier": 1.15
+        "ManaMultiplier": 1.15,
+        "GemwrightRL": 1
       }
     },
     {
@@ -11769,7 +12054,8 @@
       "stats": {
         "Attribute": "Str",
         "Level": 1,
-        "ManaMultiplier": 1.15
+        "ManaMultiplier": 1.15,
+        "GemwrightRL": 1
       }
     },
     {
@@ -11780,7 +12066,8 @@
       "stats": {
         "Attribute": "Int",
         "Level": 1,
-        "ManaMultiplier": 1.15
+        "ManaMultiplier": 1.15,
+        "GemwrightRL": 1
       }
     },
     {
@@ -11791,7 +12078,8 @@
       "stats": {
         "Attribute": "Dex",
         "Level": 4,
-        "ManaMultiplier": 1.15
+        "ManaMultiplier": 1.15,
+        "GemwrightRL": 1
       }
     },
     {
@@ -11803,7 +12091,8 @@
         "Attribute": "Int",
         "Level": 6,
         "ManaMultiplier": 1.2,
-        "ExcludeTags": ["Channelling", "Minion", "Totem"]
+        "ExcludeTags": ["Channelling", "Minion", "Totem"],
+        "GemwrightRL": 6
       }
     },
     {
@@ -11815,7 +12104,8 @@
         "Attribute": "Dex",
         "Level": 8,
         "ManaMultiplier": 1.15,
-        "ExcludeTags": ["Channelling", "Minion", "Totem"]
+        "ExcludeTags": ["Channelling", "Minion", "Totem"],
+        "GemwrightRL": 8
       }
     },
     {
@@ -11826,7 +12116,8 @@
       "stats": {
         "Attribute": "Dex",
         "Level": 4,
-        "ManaMultiplier": 1.1
+        "ManaMultiplier": 1.1,
+        "GemwrightRL": 1
       }
     },
     {
@@ -11837,7 +12128,8 @@
       "stats": {
         "Attribute": "Int",
         "Level": 8,
-        "ManaMultiplier": 1.0
+        "ManaMultiplier": 1.0,
+        "GemwrightRL": 8
       }
     },
     {
@@ -11849,7 +12141,8 @@
         "Attribute": "Dex",
         "Level": 8,
         "ManaMultiplier": 1.125,
-        "ExcludeTags": ["Minion"]
+        "ExcludeTags": ["Minion"],
+        "GemwrightRL": 8
       }
     },
     {
@@ -11861,19 +12154,21 @@
         "Attribute": "Int",
         "Level": 10,
         "ManaMultiplier": 1.125,
-        "ExcludeTags": ["Minion"]
+        "ExcludeTags": ["Minion"],
+        "GemwrightRL": 10
       }
     },
     {
       "id": "orbit",
       "name": "Orbit",
-      "desc": "Projectiles circle you for 1.5 s, then each flies at the nearest enemy. Spells gain +1 projectile; attacks deal 50% less damage. Up to 24 circle at once. Repeat hits on one enemy from the same cast deal 95% less damage (attacks 97% less). Not for Orbiting Hammers or Winter Orb.",
+      "desc": "Projectiles circle you for 1.5 s, then each flies at the nearest enemy. Spells gain +1 projectile and deal 40% less damage; attacks deal 50% less damage. Up to 24 circle at once. Repeat hits on one enemy from the same cast deal 95% less damage (attacks 97% less). Not for Orbiting Hammers or Winter Orb.",
       "tags": ["Projectile"],
       "stats": {
         "Attribute": "Int",
         "Level": 6,
         "ManaMultiplier": 1.15,
-        "ExcludeTags": ["Channelling", "Minion", "Totem", "Movement", "Melee"]
+        "ExcludeTags": ["Channelling", "Minion", "Totem", "Movement", "Melee"],
+        "GemwrightRL": 6
       }
     },
     {
@@ -11884,7 +12179,8 @@
       "stats": {
         "Attribute": "Int",
         "Level": 4,
-        "ManaMultiplier": 1.0
+        "ManaMultiplier": 1.0,
+        "GemwrightRL": 4
       }
     },
     {
@@ -11895,7 +12191,8 @@
       "stats": {
         "Attribute": "Int",
         "Level": 1,
-        "ManaMultiplier": 1.15
+        "ManaMultiplier": 1.15,
+        "GemwrightRL": 1
       }
     },
     {
@@ -11906,7 +12203,8 @@
       "stats": {
         "Attribute": "Int",
         "Level": 4,
-        "ManaMultiplier": 1.15
+        "ManaMultiplier": 1.15,
+        "GemwrightRL": 1
       }
     },
     {
@@ -11917,7 +12215,8 @@
       "stats": {
         "Attribute": "Dex",
         "Level": 6,
-        "ManaMultiplier": 1.1
+        "ManaMultiplier": 1.1,
+        "GemwrightRL": 1
       }
     },
     {
@@ -11929,7 +12228,8 @@
         "Attribute": "Dex",
         "Level": 8,
         "ManaMultiplier": 1.15,
-        "ExcludeTags": ["Channelling"]
+        "ExcludeTags": ["Channelling"],
+        "GemwrightRL": 8
       }
     },
     {
@@ -11941,7 +12241,8 @@
         "Attribute": "Dex",
         "Level": 10,
         "ManaMultiplier": 1.25,
-        "ExcludeTags": ["Channelling", "Minion", "Movement", "Rain"]
+        "ExcludeTags": ["Channelling", "Minion", "Movement", "Rain"],
+        "GemwrightRL": 10
       }
     },
     {
@@ -11953,7 +12254,8 @@
         "Attribute": "Dex",
         "Level": 10,
         "ManaMultiplier": 1.15,
-        "ExcludeTags": ["Channelling", "Totem", "Minion", "Movement"]
+        "ExcludeTags": ["Channelling", "Totem", "Minion", "Movement"],
+        "GemwrightRL": 10
       }
     },
     {
@@ -11965,7 +12267,8 @@
         "Attribute": "Dex",
         "Level": 8,
         "ManaMultiplier": 1.2,
-        "ExcludeTags": ["Channelling", "Movement"]
+        "ExcludeTags": ["Channelling", "Movement"],
+        "GemwrightRL": 8
       }
     },
     {
@@ -11977,7 +12280,8 @@
         "Attribute": "Int",
         "Level": 12,
         "ManaMultiplier": 1.15,
-        "ExcludeTags": ["Aura"]
+        "ExcludeTags": ["Aura"],
+        "GemwrightRL": 12
       }
     },
     {
@@ -11989,7 +12293,8 @@
         "Attribute": "Int",
         "Level": 12,
         "ManaMultiplier": 1.15,
-        "ExcludeTags": ["Aura"]
+        "ExcludeTags": ["Aura"],
+        "GemwrightRL": 12
       }
     },
     {
@@ -12001,19 +12306,21 @@
         "Attribute": "Dex",
         "Level": 24,
         "ManaMultiplier": 1.2,
-        "ExcludeTags": ["Minion"]
+        "ExcludeTags": ["Minion"],
+        "GemwrightRL": 24
       }
     },
     {
       "id": "cast_on_crit",
       "name": "Cast on Crit",
-      "desc": "Link a spell and it casts whenever this skill crits. Link nothing and it fires off your skills' crits: a spell casts itself when another skill crits (once per 0.3 s), an attack strikes again (once per 0.75 s, 58% less damage in all). All Cast on Crit together fire at most once per 0.15 s. Triggered skills must be on your skill bar, pay full mana, deal 25% less damage and never spend your last 20% of mana. On a totem or Ballista: its linked spell only, once per second.",
+      "desc": "Link a spell and it casts whenever this skill crits. Link nothing and it fires off your skills' crits: a spell casts itself when another skill crits (once per 0.3 s), an attack strikes again (once per 0.75 s, 58% less damage in all; Cyclone instead hits every enemy around it again). All Cast on Crit together fire at most once per 0.15 s. Triggered skills must be on your skill bar, pay full mana, deal 25% less damage and never spend your last 20% of mana. On a totem or Ballista: its linked spell only, once per second. A Trap on the linked spell is ignored: it is cast as itself.",
       "tags": ["Attack", "Spell"],
       "stats": {
         "Attribute": "Dex",
         "Level": 16,
         "ManaMultiplier": 1.0,
-        "ExcludeTags": ["Totem", "Minion", "Vow", "Aura"]
+        "ExcludeTags": ["Totem", "Minion", "Vow", "Aura"],
+        "GemwrightRL": 16
       }
     },
     {
@@ -12025,7 +12332,8 @@
         "Attribute": "Str",
         "Level": 12,
         "ManaMultiplier": 1.0,
-        "ExcludeTags": ["Totem", "Minion", "Aura"]
+        "ExcludeTags": ["Totem", "Minion", "Aura"],
+        "GemwrightRL": 12
       }
     },
     {
@@ -12036,7 +12344,8 @@
       "stats": {
         "Attribute": "Int",
         "Level": 12,
-        "ManaMultiplier": 1.0
+        "ManaMultiplier": 1.0,
+        "GemwrightRL": 12
       }
     },
     {
@@ -12048,7 +12357,8 @@
         "Attribute": "Str",
         "Level": 1,
         "ManaMultiplier": 1.1,
-        "ExcludeTags": ["Minion"]
+        "ExcludeTags": ["Minion"],
+        "GemwrightRL": 1
       }
     },
     {
@@ -12060,7 +12370,8 @@
         "Attribute": "Int",
         "Level": 8,
         "ManaMultiplier": 1.15,
-        "ExcludeTags": ["Minion"]
+        "ExcludeTags": ["Minion"],
+        "GemwrightRL": 8
       }
     },
     {
@@ -12072,7 +12383,8 @@
         "Attribute": "Dex",
         "Level": 8,
         "ManaMultiplier": 1.15,
-        "ExcludeTags": ["Minion"]
+        "ExcludeTags": ["Minion"],
+        "GemwrightRL": 8
       }
     },
     {
@@ -12084,7 +12396,8 @@
         "Attribute": "Int",
         "Level": 8,
         "ManaMultiplier": 1.15,
-        "ExcludeTags": ["Minion"]
+        "ExcludeTags": ["Minion"],
+        "GemwrightRL": 8
       }
     },
     {
@@ -12096,7 +12409,8 @@
         "Attribute": "Dex",
         "Level": 8,
         "ManaMultiplier": 1.15,
-        "ExcludeTags": ["Minion"]
+        "ExcludeTags": ["Minion"],
+        "GemwrightRL": 8
       }
     },
     {
@@ -12108,7 +12422,8 @@
         "Attribute": "Str",
         "Level": 4,
         "ManaMultiplier": 1.15,
-        "ExcludeTags": ["Channelling"]
+        "ExcludeTags": ["Channelling"],
+        "GemwrightRL": 1
       }
     },
     {
@@ -12120,7 +12435,8 @@
         "Attribute": "Str",
         "Level": 12,
         "ManaMultiplier": 1.25,
-        "ExcludeTags": ["Channelling"]
+        "ExcludeTags": ["Channelling"],
+        "GemwrightRL": 12
       }
     },
     {
@@ -12131,7 +12447,8 @@
       "stats": {
         "Attribute": "Str",
         "Level": 1,
-        "ManaMultiplier": 1.1
+        "ManaMultiplier": 1.1,
+        "GemwrightRL": 1
       }
     },
     {
@@ -12143,7 +12460,8 @@
         "Attribute": "Str",
         "Level": 8,
         "ManaMultiplier": 1.15,
-        "ExcludeTags": ["Channelling"]
+        "ExcludeTags": ["Channelling"],
+        "GemwrightRL": 1
       }
     },
     {
@@ -12154,7 +12472,8 @@
       "stats": {
         "Attribute": "Dex",
         "Level": 18,
-        "ManaMultiplier": 1.15
+        "ManaMultiplier": 1.15,
+        "GemwrightRL": 18
       }
     },
     {
@@ -12166,7 +12485,8 @@
         "Attribute": "Dex",
         "Level": 8,
         "ManaMultiplier": 1.15,
-        "ExcludeTags": ["Minion"]
+        "ExcludeTags": ["Minion"],
+        "GemwrightRL": 8
       }
     },
     {
@@ -12177,7 +12497,8 @@
       "stats": {
         "Attribute": "Int",
         "Level": 1,
-        "ManaMultiplier": 1.1
+        "ManaMultiplier": 1.1,
+        "GemwrightRL": 1
       }
     },
     {
@@ -12189,7 +12510,8 @@
         "Attribute": "Dex",
         "Level": 14,
         "ManaMultiplier": 1.1,
-        "ExcludeTags": ["Channelling", "Totem", "Minion", "Movement"]
+        "ExcludeTags": ["Channelling", "Totem", "Minion", "Movement"],
+        "GemwrightRL": 14
       }
     },
     {
@@ -12200,7 +12522,8 @@
       "stats": {
         "Attribute": "Int",
         "Level": 8,
-        "ManaMultiplier": 1.1
+        "ManaMultiplier": 1.1,
+        "GemwrightRL": 8
       }
     },
     {
@@ -12212,7 +12535,8 @@
         "Attribute": "Int",
         "Level": 8,
         "ManaMultiplier": 1.1,
-        "ExcludeTags": ["Minion"]
+        "ExcludeTags": ["Minion"],
+        "GemwrightRL": 8
       }
     },
     {
@@ -12224,7 +12548,8 @@
         "Attribute": "Int",
         "Level": 4,
         "ManaMultiplier": 0.75,
-        "ExcludeTags": ["Vow"]
+        "ExcludeTags": ["Vow"],
+        "GemwrightRL": 4
       }
     },
     {
@@ -12235,7 +12560,8 @@
       "stats": {
         "Attribute": "Int",
         "Level": 8,
-        "ManaMultiplier": 1.0
+        "ManaMultiplier": 1.0,
+        "GemwrightRL": 8
       }
     },
     {
@@ -12246,7 +12572,8 @@
       "stats": {
         "Attribute": "Dex",
         "Level": 12,
-        "ManaMultiplier": 1.0
+        "ManaMultiplier": 1.0,
+        "GemwrightRL": 12
       }
     },
     {
@@ -12257,7 +12584,8 @@
       "stats": {
         "Attribute": "Int",
         "Level": 12,
-        "ManaMultiplier": 1.0
+        "ManaMultiplier": 1.0,
+        "GemwrightRL": 12
       }
     },
     {
@@ -12268,7 +12596,8 @@
       "stats": {
         "Attribute": "Int",
         "Level": 10,
-        "ManaMultiplier": 1.0
+        "ManaMultiplier": 1.0,
+        "GemwrightRL": 10
       }
     },
     {
@@ -12280,7 +12609,8 @@
         "Attribute": "Str",
         "Level": 14,
         "ManaMultiplier": 1.0,
-        "ExcludeTags": ["Spell"]
+        "ExcludeTags": ["Spell"],
+        "GemwrightRL": 14
       }
     },
     {
@@ -12292,7 +12622,8 @@
         "Attribute": "Str",
         "Level": 18,
         "ManaMultiplier": 1.0,
-        "ExcludeTags": ["Minion"]
+        "ExcludeTags": ["Minion"],
+        "GemwrightRL": 18
       }
     },
     {
@@ -12304,7 +12635,8 @@
         "Attribute": "Dex",
         "Level": 16,
         "ManaMultiplier": 1.0,
-        "ExcludeTags": ["Spell"]
+        "ExcludeTags": ["Spell"],
+        "GemwrightRL": 16
       }
     },
     {
@@ -12316,7 +12648,8 @@
         "Attribute": "Str",
         "Level": 12,
         "ManaMultiplier": 1.0,
-        "ExcludeTags": ["Minion", "Spell"]
+        "ExcludeTags": ["Minion", "Spell"],
+        "GemwrightRL": 12
       }
     },
     {
@@ -12327,7 +12660,8 @@
       "stats": {
         "Attribute": "Dex",
         "Level": 14,
-        "ManaMultiplier": 1.0
+        "ManaMultiplier": 1.0,
+        "GemwrightRL": 1
       }
     },
     {
@@ -12338,7 +12672,8 @@
       "stats": {
         "Attribute": "Int",
         "Level": 14,
-        "ManaMultiplier": 1.0
+        "ManaMultiplier": 1.0,
+        "GemwrightRL": 14
       }
     },
     {
@@ -12350,7 +12685,8 @@
         "Attribute": "Str",
         "Level": 12,
         "ManaMultiplier": 1.0,
-        "ExcludeTags": ["Spell"]
+        "ExcludeTags": ["Spell"],
+        "GemwrightRL": 12
       }
     },
     {
@@ -12361,7 +12697,8 @@
       "stats": {
         "Attribute": "Int",
         "Level": 16,
-        "ManaMultiplier": 1.0
+        "ManaMultiplier": 1.0,
+        "GemwrightRL": 16
       }
     },
     {
@@ -12373,7 +12710,8 @@
         "Attribute": "Str",
         "Level": 12,
         "ManaMultiplier": 1.0,
-        "ExcludeTags": ["Vow", "Herald"]
+        "ExcludeTags": ["Vow", "Herald"],
+        "GemwrightRL": 12
       }
     },
     {
@@ -12384,7 +12722,8 @@
       "stats": {
         "Attribute": "Int",
         "Level": 14,
-        "ManaMultiplier": 1.0
+        "ManaMultiplier": 1.0,
+        "GemwrightRL": 14
       }
     },
     {
@@ -12395,7 +12734,8 @@
       "stats": {
         "Attribute": "Str",
         "Level": 14,
-        "ManaMultiplier": 1.1
+        "ManaMultiplier": 1.1,
+        "GemwrightRL": 14
       }
     },
     {
@@ -12406,7 +12746,8 @@
       "stats": {
         "Attribute": "Str",
         "Level": 14,
-        "ManaMultiplier": 1.0
+        "ManaMultiplier": 1.0,
+        "GemwrightRL": 14
       }
     },
     {
@@ -12417,7 +12758,8 @@
       "stats": {
         "Attribute": "Dex",
         "Level": 14,
-        "ManaMultiplier": 1.0
+        "ManaMultiplier": 1.0,
+        "GemwrightRL": 14
       }
     },
     {
@@ -12428,7 +12770,8 @@
       "stats": {
         "Attribute": "Dex",
         "Level": 16,
-        "ManaMultiplier": 1.0
+        "ManaMultiplier": 1.0,
+        "GemwrightRL": 16
       }
     },
     {
@@ -12440,7 +12783,8 @@
         "Attribute": "Str",
         "Level": 12,
         "ManaMultiplier": 1.1,
-        "ExcludeTags": ["Minion", "Vow", "Herald", "Woe"]
+        "ExcludeTags": ["Minion", "Vow", "Herald", "Woe"],
+        "GemwrightRL": 12
       }
     },
     {
@@ -12452,7 +12796,8 @@
         "Attribute": "Int",
         "Level": 6,
         "ManaMultiplier": 1.05,
-        "ExcludeTags": ["Minion", "Vow"]
+        "ExcludeTags": ["Minion", "Vow"],
+        "GemwrightRL": 6
       }
     },
     {
@@ -12559,7 +12904,8 @@
         "Attribute": "Str",
         "Level": 16,
         "ManaMultiplier": 1.1,
-        "ExcludeTags": ["Channelling", "Minion", "Spell"]
+        "ExcludeTags": ["Channelling", "Minion", "Spell"],
+        "GemwrightRL": 16
       }
     },
     {
@@ -12571,7 +12917,8 @@
         "Attribute": "Int",
         "Level": 20,
         "ManaMultiplier": 1.1,
-        "ExcludeTags": ["Minion", "Vow", "Herald", "Woe", "Sentence", "Cry", "Aura", "Totem"]
+        "ExcludeTags": ["Minion", "Vow", "Herald", "Woe", "Sentence", "Cry", "Aura", "Totem"],
+        "GemwrightRL": 20
       }
     },
     {
@@ -12583,7 +12930,8 @@
         "Attribute": "Int",
         "Level": 18,
         "ManaMultiplier": 1.0,
-        "ExcludeTags": ["Minion", "Vow", "Herald", "Woe", "Sentence", "Cry", "Aura"]
+        "ExcludeTags": ["Minion", "Vow", "Herald", "Woe", "Sentence", "Cry", "Aura"],
+        "GemwrightRL": 18
       }
     },
     {
@@ -12595,7 +12943,8 @@
         "Attribute": "Dex",
         "Level": 12,
         "ManaMultiplier": 1.1,
-        "ExcludeTags": ["Channelling", "Minion"]
+        "ExcludeTags": ["Channelling", "Minion"],
+        "GemwrightRL": 12
       }
     },
     {
@@ -12607,7 +12956,8 @@
         "Attribute": "Str",
         "Level": 8,
         "ManaMultiplier": 1.1,
-        "ExcludeTags": ["Minion", "Totem"]
+        "ExcludeTags": ["Minion", "Totem"],
+        "GemwrightRL": 8
       }
     },
     {
@@ -12619,7 +12969,8 @@
         "Attribute": "Str",
         "Level": 12,
         "ManaMultiplier": 1.15,
-        "ExcludeTags": ["Minion", "Totem"]
+        "ExcludeTags": ["Minion", "Totem"],
+        "GemwrightRL": 12
       }
     },
     {

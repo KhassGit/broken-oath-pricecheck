@@ -1,5 +1,9 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('oath', {
+  copyBuildLink: (id) => ipcRenderer.invoke('copy-build-link', id),
+  reloadWiki: () => ipcRenderer.send('reload-wiki'),
+  wikiPatchChanged: () => ipcRenderer.invoke('wiki-patch-changed'),
+  installedWikiData: () => ipcRenderer.invoke('installed-wiki-data'),
   reportScan: (data) => ipcRenderer.invoke('ocr-report', data),
   previewOfferSound: () => ipcRenderer.invoke('preview-offer-sound'),
   onReadyUpdate: (callback) => {

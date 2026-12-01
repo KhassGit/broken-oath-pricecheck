@@ -526,6 +526,7 @@ onMounted(() => {
     if (d.kind === 'update') updateState.value = d;
     if (d.kind === 'section') {
       if (d.section === 'market' && d.item) openWikiUnique(d.item, null);
+      else if (d.section === 'ladder' && d.item?.hero) linkedBuilds({ hero: d.item.hero });
       else if (d.section === 'home') {
         hover.value = null;
         tab.value = 'home';
@@ -613,6 +614,7 @@ onMounted(() => {
       :catalog="catalog"
       :worn="worn"
       :link="ladderLink"
+      @shared-opened="ladderLink = null"
       :appraisal="appraisal"
       :history-data="data"
       @clear="worn = ''"

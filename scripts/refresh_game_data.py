@@ -1,0 +1,63 @@
+"""Refresh the bundled game-backed Wiki and simulator inputs from one installation."""
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+GUIDES = ROOT / "desktop/guides"
+sys.path.insert(0, str(ROOT / "scanner"))
+from wiki_data import project
+
+
+def save(name, value):
+    (GUIDES / name).write_text(
+        json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+
+def load(name):
+    return json.loads((GUIDES / name).read_bytes())
+
+
+def refresh(data):
+    result = project(data)
+    index = load("gameIndex.json")
+    index.update(gems=result["gems"], supports=result["supports"])
+    save("gameIndex.json", index)
+    combat = load("combatSnapshot.json")
+    combat.update(build=result["build"], monsters={"monsters": result["monsters"]})
+    save("combatSnapshot.json", combat)
+    records = load("wikiRecords.json")
+    next(r for r in records if r["id"] == "oathwords")["rows"] = result["words"]
+    save("wikiRecords.json", records)
+    save("forgeReference.json", result["forge"])
+    curated_notes = [
+        r
+        for r in load("codex.json")
+        if not r["id"].startswith("codex-c30_") and not r["id"].startswith("game-")
+    ]
+    old_notes = {r["id"]: r for r in load("codex.json")}
+    save(
+        "codex.json",
+        curated_notes + [{**old_notes.get(r["id"], {}), **r} for r in result["notes"]],
+    )
+    save("cubeItems.json", result["items"])
+    save("../uniqueDrops.json", result["drops"])
+    save("vowRules.json", result["vows"])
+    curated = {r["id"]: r for r in load("cubeReference.json")}
+    source = GUIDES / "cubeSource.json"
+    previous = {r["id"]: r for r in load(source.name)} if source.exists() else {}
+    for r in result["recipes"]:
+        entry = curated.setdefault(r["id"], r.copy())
+        for key in r:
+            if key in ("op", "rules", "family", "recipe") or (
+                key in previous.get(r["id"], {}) and r[key] != previous[r["id"]][key]
+            ):
+                entry[key] = r[key]
+    save("cubeReference.json", [curated[r["id"]] for r in result["recipes"]])
+    save("cubeSource.json", result["recipes"])
+
+
+if __name__ == "__main__":
+    refresh(Path(sys.argv[1]))

@@ -48,6 +48,7 @@ function reveal(window) {
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.whenReady().then(() => {
+    require('./wiki-data.cjs').registerWikiData(ipcMain);
     let farmSample = () => null;
     let heroSample = () => undefined;
     const recordScan = require('./personal/usage.cjs').startUsage(
@@ -178,6 +179,13 @@ else {
       captureKey();
       tray.setToolTip('oath.tools' + (bindings.capture ? ' · ' + bindings.capture : ''));
       return { ...bindings };
+    });
+    ipcMain.handle('copy-build-link', (_, id) => {
+      if (typeof id !== 'string' || !/^[a-f0-9]{16}$/.test(id)) throw Error('Invalid character ID');
+      require('electron').clipboard.writeText('oathtools://build/bt1-sc-trade/' + id);
+    });
+    ipcMain.on('reload-wiki', (event) => {
+      if (event.sender === marketWindow?.webContents) event.sender.reloadIgnoringCache();
     });
     let target;
     let hubReady = false;
@@ -611,8 +619,18 @@ else {
         win.focus();
       }
     });
-    app.on('second-instance', () => (testMode ? showOverlay() : openSection('home')));
-    if (!testMode) openSection('home');
+    const handleLaunch = (args) => {
+      const match = args
+        .map((arg) => /^oathtools:\/\/build\/bt1-sc-trade\/([a-f0-9]{16})\/?$/i.exec(arg))
+        .find(Boolean);
+      if (match) openSection('ladder', { hero: match[1].toLowerCase() });
+      else if (!testMode) openSection('home');
+      else showOverlay();
+    };
+    if (app.isPackaged && !testMode) app.setAsDefaultProtocolClient('oathtools');
+    app.on('second-instance', (_, args) => handleLaunch(args));
+    if (!testMode || process.argv.some((arg) => arg.startsWith('oathtools://')))
+      handleLaunch(process.argv);
     win.on('closed', () => app.quit());
   });
   let installOnQuit;

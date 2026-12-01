@@ -85,6 +85,7 @@
     {
       "id": "forge_life",
       "name": "Hearthblood",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds a crafted maximum Life prefix",
       "costs": [["ember", 2]],
@@ -93,13 +94,13 @@
       "v2cost": null,
       "v2rl": 1,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": ["life_large", "life"],
       "grade": 1
     },
     {
       "id": "forge_unmake",
       "name": "Unmake",
+      "kind": "RemoveCrafted",
       "group": "Mastery",
       "text": "Takes the crafted modifier off (the slot opens again)",
       "costs": [["rune", 1]],
@@ -108,13 +109,13 @@
       "v2cost": null,
       "v2rl": 1,
       "secret": false,
-      "kind": "RemoveCrafted",
       "affixes": [],
       "grade": 2
     },
     {
       "id": "forge_str",
       "name": "Ox Brand",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds a crafted Strength suffix",
       "costs": [
@@ -126,13 +127,13 @@
       "v2cost": ["ember", 2, "", 0],
       "v2rl": 1,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": ["str_flat"],
       "grade": 1
     },
     {
       "id": "forge_dex",
       "name": "Hart Brand",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds a crafted Dexterity suffix",
       "costs": [
@@ -144,13 +145,13 @@
       "v2cost": ["ember", 2, "", 0],
       "v2rl": 1,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": ["dex_flat"],
       "grade": 1
     },
     {
       "id": "forge_int",
       "name": "Owl Brand",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds a crafted Intelligence suffix",
       "costs": [
@@ -162,13 +163,13 @@
       "v2cost": ["ember", 2, "", 0],
       "v2rl": 1,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": ["int_flat"],
       "grade": 1
     },
     {
       "id": "forge_regen",
       "name": "Mossmend",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds crafted Life Regeneration (a suffix)",
       "costs": [
@@ -180,13 +181,13 @@
       "v2cost": ["ember", 3, "", 0],
       "v2rl": 1,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": ["life_regen"],
       "grade": 1
     },
     {
       "id": "forge_phys",
       "name": "Keen Edge",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds crafted physical damage (melee weapons and bows; attacks on rings, gloves, amulets, quivers, chests)",
       "costs": [
@@ -198,13 +199,13 @@
       "v2cost": null,
       "v2rl": 20,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": ["phys_added_local", "attack_added_phys"],
       "grade": 2
     },
     {
       "id": "forge_speed",
       "name": "Quickened Steel",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds crafted Attack or Cast Speed (melee weapons, bows, wands, staves, tomes, gloves, quivers, amulets)",
       "costs": [
@@ -216,7 +217,6 @@
       "v2cost": null,
       "v2rl": 20,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": [
         "attack_speed_local",
         "cast_speed",
@@ -229,6 +229,7 @@
     {
       "id": "forge_fire_res",
       "name": "Emberward",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds a crafted Fire Resistance suffix",
       "costs": [
@@ -240,13 +241,13 @@
       "v2cost": ["ember", 2, "", 0],
       "v2rl": 1,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": ["fire_res"],
       "grade": 1
     },
     {
       "id": "forge_fire_damage",
       "name": "Forgefire",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds crafted fire damage (added on any weapon or tome, increased on an amulet)",
       "costs": [
@@ -258,13 +259,13 @@
       "v2cost": null,
       "v2rl": 20,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": ["fire_added_local", "fire_spell_added", "fire_dmg_inc", "fire_spell_added_2h"],
       "grade": 2
     },
     {
       "id": "forge_crit",
       "name": "Hawk's Eye",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds a crafted Critical Strike Chance suffix",
       "costs": [
@@ -276,13 +277,13 @@
       "v2cost": null,
       "v2rl": 40,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": ["crit_local", "crit_global"],
       "grade": 2
     },
     {
       "id": "forge_move",
       "name": "Wayfarer's Stride",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds crafted Movement Speed to boots (a suffix)",
       "costs": [
@@ -294,13 +295,13 @@
       "v2cost": ["ember", 6, "", 0],
       "v2rl": 1,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": ["move_speed"],
       "grade": 2
     },
     {
       "id": "forge_cold_res",
       "name": "Rimeward",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds a crafted Cold Resistance suffix",
       "costs": [
@@ -312,13 +313,13 @@
       "v2cost": ["ember", 2, "", 0],
       "v2rl": 1,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": ["cold_res"],
       "grade": 1
     },
     {
       "id": "forge_defence",
       "name": "Frostplate",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds crafted defence to armour, a shield or a tome; energy shield to rings, amulets, belts",
       "costs": [
@@ -330,7 +331,6 @@
       "v2cost": ["ember", 3, "", 0],
       "v2rl": 1,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": [
         "armour_local",
         "evasion_local",
@@ -345,6 +345,7 @@
     {
       "id": "forge_es",
       "name": "Rimeweave",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds crafted flat energy shield to chests, gloves, boots, shields, tomes, rings, amulets, belts and energy shield helms (a prefix)",
       "costs": [
@@ -356,13 +357,13 @@
       "v2cost": ["ember", 3, "", 0],
       "v2rl": 1,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": ["es_local", "es_local_small", "es_global"],
       "grade": 1
     },
     {
       "id": "forge_cold_damage",
       "name": "Rimebite",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds crafted cold damage (added on any weapon or tome, increased on an amulet)",
       "costs": [
@@ -374,13 +375,13 @@
       "v2cost": null,
       "v2rl": 20,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": ["cold_added_local", "cold_spell_added", "cold_dmg_inc", "cold_spell_added_2h"],
       "grade": 2
     },
     {
       "id": "forge_reroll",
       "name": "Second Strike",
+      "kind": "RerollValues",
       "group": "Reforge",
       "text": "Re-rolls the values of every modifier, each inside its own tier",
       "costs": [
@@ -392,13 +393,13 @@
       "v2cost": null,
       "v2rl": 40,
       "secret": false,
-      "kind": "RerollValues",
       "affixes": [],
       "grade": 2
     },
     {
       "id": "forge_poison_res",
       "name": "Graveward",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds a crafted Poison Resistance suffix",
       "costs": [
@@ -410,13 +411,13 @@
       "v2cost": ["ember", 2, "", 0],
       "v2rl": 1,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": ["poison_res"],
       "grade": 1
     },
     {
       "id": "forge_spell",
       "name": "Spellcraft",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds crafted increased spell damage to a wand, a staff, a rune dagger or a tome (a prefix)",
       "costs": [
@@ -428,13 +429,13 @@
       "v2cost": null,
       "v2rl": 20,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": ["spell_inc", "spell_inc_2h"],
       "grade": 2
     },
     {
       "id": "forge_leech",
       "name": "Bloodbound",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds crafted life leech or life on kill to a weapon, gloves or a ring (a suffix, a prefix on rings)",
       "costs": [
@@ -446,13 +447,13 @@
       "v2cost": null,
       "v2rl": 20,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": ["life_leech", "life_on_kill", "ring_life_leech", "ring_life_on_kill"],
       "grade": 2
     },
     {
       "id": "forge_defence_inc",
       "name": "Deep Temper",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds crafted increased defences to armour, a shield or a tome (a prefix)",
       "costs": [
@@ -464,13 +465,13 @@
       "v2cost": null,
       "v2rl": 20,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": ["defence_inc"],
       "grade": 2
     },
     {
       "id": "forge_minion",
       "name": "Grave Brand",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds a crafted minion mod: damage (wands, staves, tomes, scythes), life (helms, chests, belts, shields, tomes), speed (gloves, boots, amulets)",
       "costs": [
@@ -482,13 +483,13 @@
       "v2cost": null,
       "v2rl": 20,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": ["minion_dmg", "minion_dmg_2h", "minion_life", "minion_speed"],
       "grade": 2
     },
     {
       "id": "forge_lightning_res",
       "name": "Stormward",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds a crafted Lightning Resistance suffix",
       "costs": [
@@ -500,13 +501,13 @@
       "v2cost": ["ember", 2, "", 0],
       "v2rl": 1,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": ["lightning_res"],
       "grade": 1
     },
     {
       "id": "forge_mana_regen",
       "name": "Fen Spring",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds crafted mana regeneration or mana on kill (a suffix)",
       "costs": [
@@ -518,13 +519,13 @@
       "v2cost": null,
       "v2rl": 20,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": ["mana_regen", "mana_on_kill"],
       "grade": 1
     },
     {
       "id": "forge_lightning_damage",
       "name": "Stormcall",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds crafted lightning damage (added on any weapon or tome, increased on an amulet)",
       "costs": [
@@ -536,7 +537,6 @@
       "v2cost": null,
       "v2rl": 20,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": [
         "lightning_added_local",
         "lightning_spell_added",
@@ -548,6 +548,7 @@
     {
       "id": "forge_mana",
       "name": "Wellspring",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds a crafted maximum Mana prefix",
       "costs": [["ember", 2]],
@@ -556,13 +557,13 @@
       "v2cost": null,
       "v2rl": 1,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": ["mana"],
       "grade": 1
     },
     {
       "id": "forge_imbue",
       "name": "Kindle",
+      "kind": "Imbue",
       "group": "Reforge",
       "text": "A plain item becomes magic, with one or two new mods",
       "costs": [["ember", 3]],
@@ -571,13 +572,13 @@
       "v2cost": null,
       "v2rl": 10,
       "secret": false,
-      "kind": "Imbue",
       "affixes": [],
       "grade": 1
     },
     {
       "id": "forge_reforge",
       "name": "Reforge",
+      "kind": "Reforge",
       "group": "Reforge",
       "text": "Every modifier rolls anew; the rarity stays (a crafted mod is lost)",
       "costs": [["rune", 2]],
@@ -586,13 +587,13 @@
       "v2cost": null,
       "v2rl": 20,
       "secret": false,
-      "kind": "Reforge",
       "affixes": [],
       "grade": 2
     },
     {
       "id": "forge_ascend",
       "name": "Crown of Steel",
+      "kind": "Ascend",
       "group": "Reforge",
       "text": "A magic item becomes rare: its mods stay and one more joins",
       "costs": [["rune", 3]],
@@ -601,13 +602,13 @@
       "v2cost": null,
       "v2rl": 20,
       "secret": false,
-      "kind": "Ascend",
       "affixes": [],
       "grade": 2
     },
     {
       "id": "forge_keep_prefixes",
       "name": "Prefix Ward",
+      "kind": "KeepPrefixes",
       "group": "Reforge",
       "text": "The prefixes stay; every suffix rolls anew",
       "costs": [["rune", 3]],
@@ -616,13 +617,13 @@
       "v2cost": null,
       "v2rl": 40,
       "secret": false,
-      "kind": "KeepPrefixes",
       "affixes": [],
       "grade": 2
     },
     {
       "id": "forge_keep_suffixes",
       "name": "Suffix Ward",
+      "kind": "KeepSuffixes",
       "group": "Reforge",
       "text": "The suffixes stay; every prefix rolls anew",
       "costs": [["rune", 3]],
@@ -631,13 +632,13 @@
       "v2cost": null,
       "v2rl": 40,
       "secret": false,
-      "kind": "KeepSuffixes",
       "affixes": [],
       "grade": 2
     },
     {
       "id": "forge_temper",
       "name": "Oathsteel Temper",
+      "kind": "Temper",
       "group": "Mastery",
       "text": "The crafted modifier rises one tier (never to the best tier)",
       "costs": [["oathsteel", 1]],
@@ -646,13 +647,13 @@
       "v2cost": null,
       "v2rl": 80,
       "secret": false,
-      "kind": "Temper",
       "affixes": [],
       "grade": 3
     },
     {
       "id": "forge_all_res",
       "name": "Oathward",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds crafted resistance to all elements to a ring or amulet (a suffix)",
       "costs": [["oathsteel", 1]],
@@ -661,13 +662,13 @@
       "v2cost": null,
       "v2rl": 80,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": ["all_res"],
       "grade": 3
     },
     {
       "id": "forge_crit_multi",
       "name": "Deathblow",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds a crafted Critical Strike damage line to a weapon or amulet (a suffix)",
       "costs": [["oathsteel", 1]],
@@ -676,13 +677,13 @@
       "v2cost": null,
       "v2rl": 80,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": ["crit_multi"],
       "grade": 3
     },
     {
       "id": "forge_area",
       "name": "Widening Glyph",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds crafted Area of Effect to a helm or amulet (a suffix)",
       "costs": [["oathsteel", 1]],
@@ -691,13 +692,13 @@
       "v2cost": null,
       "v2rl": 80,
       "secret": false,
-      "kind": "AddAffix",
       "affixes": ["area"],
       "grade": 3
     },
     {
       "id": "forge_bow_gems",
       "name": "Fletcher's Oath",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds a crafted +1 to Level of all Skill Gems to a bow (a prefix)",
       "costs": [["oathsteel", 2]],
@@ -706,13 +707,13 @@
       "v2cost": null,
       "v2rl": null,
       "secret": true,
-      "kind": "AddAffix",
       "affixes": ["skill_level_bow"],
       "grade": 3
     },
     {
       "id": "forge_unique",
       "name": "Vowkeeper's Blessing",
+      "kind": "RerollUnique",
       "group": "Mastery",
       "text": "A unique's values re-roll inside their ranges",
       "costs": [["oathsteel", 2]],
@@ -721,13 +722,13 @@
       "v2cost": null,
       "v2rl": 80,
       "secret": false,
-      "kind": "RerollUnique",
       "affixes": [],
       "grade": 3
     },
     {
       "id": "forge_hone",
       "name": "Whetstone",
+      "kind": "RerollMod",
       "group": "Reforge",
       "text": "Re-rolls the value of one chosen mod, inside its own tier",
       "costs": [["ember", 10]],
@@ -736,13 +737,13 @@
       "v2cost": null,
       "v2rl": 1,
       "secret": false,
-      "kind": "RerollMod",
       "affixes": [],
       "grade": 1
     },
     {
       "id": "forge_recast",
       "name": "Recast",
+      "kind": "ReplaceMod",
       "group": "Reforge",
       "text": "Replaces one chosen mod with a new one of the same kind (prefix or suffix)",
       "costs": [["rune", 1]],
@@ -751,13 +752,13 @@
       "v2cost": null,
       "v2rl": 5,
       "secret": false,
-      "kind": "ReplaceMod",
       "affixes": [],
       "grade": 2
     },
     {
       "id": "forge_quench",
       "name": "Deep Quench",
+      "kind": "RerollTiers",
       "group": "Mastery",
       "text": "Every mod rolls a new tier and value the item level allows (a crafted mod stays)",
       "costs": [["oathsteel", 1]],
@@ -766,13 +767,13 @@
       "v2cost": null,
       "v2rl": 60,
       "secret": false,
-      "kind": "RerollTiers",
       "affixes": [],
       "grade": 3
     },
     {
       "id": "forge_chisel",
       "name": "Chisel",
+      "kind": "RemoveMod",
       "group": "Reforge",
       "text": "Removes one chosen mod; its slot opens for a crafted one",
       "costs": [["rune", 1]],
@@ -781,13 +782,13 @@
       "v2cost": null,
       "v2rl": 1,
       "secret": false,
-      "kind": "RemoveMod",
       "affixes": [],
       "grade": 2
     },
     {
       "id": "forge_anneal",
       "name": "Anneal",
+      "kind": "UpgradeMod",
       "group": "Mastery",
       "text": "One chosen mod goes up a tier (never to the best tier)",
       "costs": [["oathsteel", 1]],
@@ -796,13 +797,13 @@
       "v2cost": null,
       "v2rl": 40,
       "secret": false,
-      "kind": "UpgradeMod",
       "affixes": [],
       "grade": 3
     },
     {
       "id": "forge_echo_add",
       "name": "Add",
+      "kind": "EchoAdd",
       "group": "Slots",
       "text": "A chosen mod joins an open slot at the lowest tier, paid with one of its Echoes",
       "costs": [["ember", 0]],
@@ -811,13 +812,13 @@
       "v2cost": null,
       "v2rl": null,
       "secret": false,
-      "kind": "EchoAdd",
       "affixes": [],
       "grade": 1
     },
     {
       "id": "forge_echo_temper",
       "name": "Temper up",
+      "kind": "EchoUpgrade",
       "group": "Slots",
       "text": "One chosen mod goes up a tier for one of its Echoes (never to the best tier). T3 and T2 also cost 1 land material",
       "costs": [["ember", 0]],
@@ -826,13 +827,13 @@
       "v2cost": null,
       "v2rl": null,
       "secret": false,
-      "kind": "EchoUpgrade",
       "affixes": [],
       "grade": 1
     },
     {
       "id": "forge_echo_reroll",
       "name": "Reroll value",
+      "kind": "EchoReroll",
       "group": "Slots",
       "text": "Re-rolls one chosen mod's value inside its tier",
       "costs": [["ember", 8]],
@@ -841,13 +842,13 @@
       "v2cost": null,
       "v2rl": null,
       "secret": false,
-      "kind": "EchoReroll",
       "affixes": [],
       "grade": 1
     },
     {
       "id": "forge_echo_remove",
       "name": "Remove",
+      "kind": "EchoRemove",
       "group": "Slots",
       "text": "Removes one chosen mod; its slot opens",
       "costs": [["rune", 1]],
@@ -856,13 +857,13 @@
       "v2cost": null,
       "v2rl": null,
       "secret": false,
-      "kind": "EchoRemove",
       "affixes": [],
       "grade": 2
     },
     {
       "id": "forge_socket",
       "name": "Socket",
+      "kind": "AddSocket",
       "group": "Reforge",
       "text": "Bores a jewel socket into a magic or rare weapon, body armour, helmet or shield (up to 2 on magic, 1 on rare)",
       "costs": [["rune", 2]],
@@ -871,13 +872,13 @@
       "v2cost": null,
       "v2rl": 1,
       "secret": false,
-      "kind": "AddSocket",
       "affixes": [],
       "grade": 2
     },
     {
       "id": "forge_sky_temper",
       "name": "Skyforged Temper",
+      "kind": "Temper",
       "group": "Mastery",
       "text": "The crafted modifier rises one tier, even to the best tier",
       "costs": [["core_ember", 1]],
@@ -886,13 +887,13 @@
       "v2cost": null,
       "v2rl": 100,
       "secret": false,
-      "kind": "Temper",
       "affixes": [],
       "grade": 4
     },
     {
       "id": "forge_sky_anneal",
       "name": "Skyforged Anneal",
+      "kind": "UpgradeMod",
       "group": "Mastery",
       "text": "One chosen mod goes up a tier, even to the best tier",
       "costs": [["core_ember", 1]],
@@ -901,13 +902,13 @@
       "v2cost": null,
       "v2rl": 100,
       "secret": false,
-      "kind": "UpgradeMod",
       "affixes": [],
       "grade": 4
     },
     {
       "id": "forge_hone_glyph",
       "name": "Hone",
+      "kind": "Hone",
       "group": "Slots",
       "text": "Quality +1% (to 10%): more of the item's own defences or physical damage",
       "costs": [["rune", 2]],
@@ -916,13 +917,13 @@
       "v2cost": null,
       "v2rl": 40,
       "secret": false,
-      "kind": "Hone",
       "affixes": [],
       "grade": 2
     },
     {
       "id": "forge_hone_steel",
       "name": "Oathsteel Hone",
+      "kind": "Hone",
       "group": "Slots",
       "text": "Quality +1% (from 10% to 20%)",
       "costs": [["oathsteel", 2]],
@@ -931,13 +932,13 @@
       "v2cost": null,
       "v2rl": 60,
       "secret": false,
-      "kind": "Hone",
       "affixes": [],
       "grade": 3
     },
     {
       "id": "forge_hone_ember",
       "name": "Skyforged Hone",
+      "kind": "Hone",
       "group": "Slots",
       "text": "Quality +1% past 20%: 3 Core Embers, 3 more for each point after",
       "costs": [["core_ember", 3]],
@@ -946,13 +947,13 @@
       "v2cost": null,
       "v2rl": 100,
       "secret": false,
-      "kind": "Hone",
       "affixes": [],
       "grade": 4
     },
     {
       "id": "forge_quality81_whet",
       "name": "Ember Whetstone",
+      "kind": "Hone",
       "group": "Slots",
       "text": "Weapon Quality: +5% on a white, +2% magic, +1% rare or unique, up to 20%",
       "costs": [["whetstone", 1]],
@@ -961,13 +962,13 @@
       "v2cost": null,
       "v2rl": 1,
       "secret": false,
-      "kind": "Hone",
       "affixes": [],
       "grade": 1
     },
     {
       "id": "forge_quality81_rivet",
       "name": "Ember Rivet",
+      "kind": "Hone",
       "group": "Slots",
       "text": "Armour Quality: +5% on a white, +2% magic, +1% rare or unique, up to 20%",
       "costs": [["rivet", 1]],
@@ -976,13 +977,13 @@
       "v2cost": null,
       "v2rl": 1,
       "secret": false,
-      "kind": "Hone",
       "affixes": [],
       "grade": 1
     },
     {
       "id": "forge_gloom_anneal",
       "name": "Lightless Anneal",
+      "kind": "UpgradeMod",
       "group": "Mastery",
       "text": "One chosen mod goes up a tier (to the best tier from Rupture Level 160)",
       "costs": [["gloomsilver", 3]],
@@ -991,13 +992,13 @@
       "v2cost": null,
       "v2rl": 100,
       "secret": false,
-      "kind": "UpgradeMod",
       "affixes": [],
       "grade": 3
     },
     {
       "id": "forge_unswear",
       "name": "Unswear",
+      "kind": "Unswear",
       "group": "Mastery",
       "text": "Unswear a rare, red or Oathword: 5% destroys it; Forge and Cube then cannot change it",
       "costs": [["oathcinder", 1]],
@@ -1006,13 +1007,13 @@
       "v2cost": null,
       "v2rl": 40,
       "secret": false,
-      "kind": "Unswear",
       "affixes": [],
       "grade": 3
     },
     {
       "id": "forge_heart",
       "name": "Forgeheart",
+      "kind": "Forgeheart",
       "group": "Mastery",
       "text": "Sets a Forgeheart into a magic or rare item: its Forge Potential grows by a quarter, for good",
       "costs": [["forgeheart", 1]],
@@ -1021,13 +1022,13 @@
       "v2cost": null,
       "v2rl": 40,
       "secret": false,
-      "kind": "Forgeheart",
       "affixes": [],
       "grade": 3
     },
     {
       "id": "forge_oathshard",
       "name": "Oathmark Shard",
+      "kind": "Oathshard",
       "group": "Mastery",
       "text": "Cut one jewel socket past the normal limit of a magic or rare item",
       "costs": [["oathshard", 3]],
@@ -1036,13 +1037,13 @@
       "v2cost": null,
       "v2rl": null,
       "secret": false,
-      "kind": "Oathshard",
       "affixes": [],
       "grade": 3
     },
     {
       "id": "forge_rivenstone",
       "name": "Rivenstone",
+      "kind": "UpgradeMod",
       "group": "Mastery",
       "text": "One chosen T1 mod becomes its Riven 0 (T0), one step above T1",
       "costs": [["rivenstone", 1]],
@@ -1051,13 +1052,13 @@
       "v2cost": null,
       "v2rl": null,
       "secret": false,
-      "kind": "UpgradeMod",
       "affixes": [],
       "grade": 3
     },
     {
       "id": "forge_runehold",
       "name": "Rivenhold",
+      "kind": "RuneHold",
       "group": "Mastery",
       "text": "Cut one Dwarven Rune Socket into a rare ring, belt or boots (24 Rivenstones)",
       "costs": [["rivenstone", 24]],
@@ -1066,13 +1067,13 @@
       "v2cost": null,
       "v2rl": null,
       "secret": false,
-      "kind": "RuneHold",
       "affixes": [],
       "grade": 3
     },
     {
       "id": "forge_oathbind",
       "name": "Oathbind",
+      "kind": "Bind",
       "group": "Mastery",
       "text": "Binds 6 Red Shards into their red on a plain (white) item of that red's base (3 Oathsteel)",
       "costs": [["oathsteel", 3]],
@@ -1081,13 +1082,13 @@
       "v2cost": null,
       "v2rl": null,
       "secret": false,
-      "kind": "Bind",
       "affixes": [],
       "grade": 3
     },
     {
       "id": "forge_rivenbind",
       "name": "Riven Bind",
+      "kind": "Bind",
       "group": "Mastery",
       "text": "Binds 6 Red Shards into their red, every line at its best roll, on a plain (white) item of that red's base (6 Rivenstones, 3 Oathsteel)",
       "costs": [
@@ -1099,13 +1100,13 @@
       "v2cost": null,
       "v2rl": null,
       "secret": false,
-      "kind": "Bind",
       "affixes": [],
       "grade": 3
     },
     {
       "id": "forge_redforge",
       "name": "Red Forge",
+      "kind": "Bind",
       "group": "Mastery",
       "text": "Forges a red from a plain (white) item of that red's base, item level at least the red's. Each Red Forge this league costs more",
       "costs": [
@@ -1117,13 +1118,13 @@
       "v2cost": null,
       "v2rl": null,
       "secret": false,
-      "kind": "Bind",
       "affixes": [],
       "grade": 3
     },
     {
       "id": "forge_gloom_gems",
       "name": "Gloomsight",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds +1 Level to all Skill Gems on an amulet, helm, tome, wand, staff or melee weapon (a prefix)",
       "costs": [["gloomsilver", 6]],
@@ -1132,13 +1133,13 @@
       "v2cost": null,
       "v2rl": null,
       "secret": true,
-      "kind": "AddAffix",
       "affixes": ["skill_level", "skill_level_2h"],
       "grade": 3
     },
     {
       "id": "forge_gloom_rot",
       "name": "Black Below Rot",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds a damage over time multiplier to a weapon, amulet, quiver or tome (a prefix)",
       "costs": [["gloomsilver", 4]],
@@ -1147,13 +1148,13 @@
       "v2cost": null,
       "v2rl": null,
       "secret": true,
-      "kind": "AddAffix",
       "affixes": ["dot_multi"],
       "grade": 3
     },
     {
       "id": "forge_gloom_ward",
       "name": "Abyssal Ward",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds physical damage taken as elemental to a chest, shield or helm (a suffix)",
       "costs": [["gloomsilver", 3]],
@@ -1162,13 +1163,13 @@
       "v2cost": null,
       "v2rl": null,
       "secret": true,
-      "kind": "AddAffix",
       "affixes": ["phys_as_elem"],
       "grade": 3
     },
     {
       "id": "forge_gloom_wick",
       "name": "Lampwick",
+      "kind": "AddAffix",
       "group": "Add",
       "text": "Adds crafted cooldown recovery to an amulet or a weapon (a suffix)",
       "costs": [["gloomsilver", 3]],
@@ -1177,7 +1178,6 @@
       "v2cost": null,
       "v2rl": null,
       "secret": true,
-      "kind": "AddAffix",
       "affixes": ["cooldown_recovery"],
       "grade": 3
     }

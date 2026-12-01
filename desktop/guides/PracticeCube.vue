@@ -1,4 +1,5 @@
 <script setup>
+import vowRules from './vowRules.json';
 import CubeTray from './CubeTray.vue';
 import { computed, ref, watch } from 'vue';
 import SearchChoice from '../SearchChoice.vue';
@@ -118,8 +119,7 @@ const materials = groups
 const ingredients = ref(materials.map((g) => g.list[0].name));
 watch(vowNumber, (n) => {
   const i = materials.findIndex((g) => g.runes);
-  if (i >= 0)
-    ingredients.value[i] = materials[i].list.find((x) => x.tier >= (n === 2 ? 6 : 5)).name;
+  if (i >= 0) ingredients.value[i] = materials[i].list.find((x) => x.tier >= (n > 1 ? 6 : 5)).name;
 });
 const inputs = computed(() =>
   materials.map((g, i) => g.list.find((x) => x.name === ingredients.value[i])),
@@ -251,7 +251,7 @@ function measure() {
         ...materials.map((g, i) => ({
           name: ingredients[i],
           choose: () => materialPickers.get(i)?.openPicker(),
-          count: vow && vowNumber === 2 && g.runes ? 3 : g.count,
+          count: vow && g.runes ? vowRules.Runes[vowNumber - 1] : g.count,
           icon: g.runes ? './market-art/i_rune_gebo_r64.webp' : '',
         })),
       ]"
@@ -276,8 +276,9 @@ function measure() {
       >
       <label v-if="vow"
         >Vow<select v-model.number="vowNumber">
-          <option :value="1">1 · 100%</option>
-          <option :value="2">2 · 85%</option>
+          <option v-for="(share, i) in vowRules.Shares" :key="i" :value="i + 1">
+            {{ i + 1 }} · {{ Math.round(share * 100) }}%
+          </option>
         </select></label
       >
       <label v-if="hasDonor"
@@ -288,13 +289,13 @@ function measure() {
         >Core Touched<SearchChoice v-model="markId" :options="options(marks)"
       /></label>
       <label v-for="(g, i) in materials" :key="i"
-        >{{ vow && vowNumber === 2 && g.runes ? 3 : g.count }} ×
+        >{{ vow && g.runes ? vowRules.Runes[vowNumber - 1] : g.count }} ×
         {{ g.jewels ? msg('Jewel|Самоцвет') : g.runes ? msg('Rune|Руна') : 'Core Ember'
         }}<SearchChoice
           :ref="(el) => (el ? materialPickers.set(i, el) : materialPickers.delete(i))"
           v-model="ingredients[i]"
           :options="
-            (vow && vowNumber === 2 && g.runes ? g.list.filter((x) => x.tier >= 6) : g.list).map(
+            (vow && vowNumber > 1 && g.runes ? g.list.filter((x) => x.tier >= 6) : g.list).map(
               (x) => ({ value: x.name, label: x.name }),
             )
           "

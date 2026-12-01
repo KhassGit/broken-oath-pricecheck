@@ -13,6 +13,13 @@ import time
 import collections
 import ctypes
 from ctypes import wintypes
+
+if __name__ == "__main__" and sys.argv[1:] == ["--wiki-data"]:
+    from wiki_data import installed
+
+    print(json.dumps(installed(), separators=(",", ":")))
+    sys.exit(0)
+
 from PIL import ImageGrab
 from hud_market import hud_market
 import hud_drag
