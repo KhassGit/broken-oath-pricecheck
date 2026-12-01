@@ -21,3 +21,10 @@ test('refresh preserves selected bounds while a fresh scan uses the new item rol
   assert.equal(fresh.axes[0].disabled, true);
   assert.deepEqual(fresh.tier, ['T0', '116–132']);
 });
+
+test('source labels distinguish observed tiers and Vows from candidate affix IDs', () => {
+  const data = { mods: { Life: ['life', 'riven95_life'] }, rolls: { Life: [100] } };
+  assert.equal(scannedModifiers(data, [])[0].origin, '');
+  assert.equal(scannedModifiers({ ...data, tiers: { Life: ['T0', ''] } }, [])[0].origin, 'Riven');
+  assert.equal(scannedModifiers({ ...data, origins: { Life: 'Vow 1' } }, [])[0].origin, 'Vow 1');
+});

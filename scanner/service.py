@@ -347,7 +347,10 @@ def item(
         for name in p.local_defence_labels(defences)
     }
     # Local defence rolls use the base's stat name on the tooltip and a shared ID in listings.
-    rolls = p.detected_rolls(lines, catalog.keys() | local_labels.keys(), marks)
+    origins = {}
+    rolls = p.detected_rolls(
+        lines, catalog.keys() | local_labels.keys(), marks, origins
+    )
     for name in rolls.keys() & local_labels.keys():
         catalog[name].update(local_labels[name])
     # Prefer the longest matching template ("Slam Skills have..." over generic area).
@@ -390,6 +393,7 @@ def item(
         "item",
         rankCounts={mid: len(a.get("Tiers", [])) for mid, a in AFFIX_DEFS.items()},
         modTypes={mid: a.get("Type") for mid, a in AFFIX_DEFS.items()},
+        origins=origins,
         sides={k: side(ids) for k, ids in groups.items()},
         family=next(
             (

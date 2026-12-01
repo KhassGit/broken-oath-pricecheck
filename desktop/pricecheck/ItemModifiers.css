@@ -34,3 +34,13 @@
   padding: 1px 5px;
   white-space: nowrap;
 }
+
+.implicit-mod[data-origin='Gnome Made'] .affixside,
+.origin-label {
+  color: #e5cf98;
+  background: #373429;
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-size: 10px;
+  white-space: nowrap;
+}

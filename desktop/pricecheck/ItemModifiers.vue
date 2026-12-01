@@ -53,6 +53,7 @@ function toggle(m) {
         ><ModifierText
           :text="m.label.replace(/\bX\b/g, '#').replace(/\bY\b/g, String(m.vals[1] ?? 'Y'))"
           :roll="m.vals[0]" /></span
+      ><small v-if="m.origin" class="origin-label">{{ m.origin }}</small
       ><small v-if="m.side" class="affixside">{{ t(m.side) }}</small
       ><small
         v-if="m.tier"
