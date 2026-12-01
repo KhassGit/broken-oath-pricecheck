@@ -263,6 +263,11 @@ def load_catalog():
     emit(
         "catalog",
         tierDefs=tier_defs,
+        affixStats={
+            mid: [mod.get("Stat"), mod.get("Mode"), mod.get("Tags", [])]
+            for mid, affix in AFFIX_DEFS.items()
+            if (mod := affix.get("Mod"))
+        },
         modTypes={mid: a.get("Type") for mid, a in AFFIX_DEFS.items()},
         baseTags={k: sorted(v) for k, v in BASE_TAGS.items()},
         uniqueMods={
