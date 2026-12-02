@@ -1,7 +1,7 @@
 <script setup>
 import './hudSection.css';
 import { visitDuration, visitEstimate, sigilName } from './visitSummary.mjs';
-import { computed, ref, nextTick, onMounted } from 'vue';
+import { computed, ref, nextTick, watch } from 'vue';
 import SearchChoice from '../SearchChoice.vue';
 import { locale } from '../locale';
 import drops from '../uniqueDrops.json';
@@ -55,13 +55,7 @@ function toggleSection(id) {
 }
 const visitsPanel = ref(null);
 const days = ref(props.targetVisit && Date.now() - props.targetVisit > 7 * 86400000 ? 0 : 7);
-if (props.targetVisit && !expanded.value.includes('visits')) expanded.value.push('visits');
-onMounted(() => {
-  if (props.targetVisit && visitsPanel.value) {
-    visitsPanel.value.querySelector('summary')?.focus({ preventScroll: true });
-    visitsPanel.value.scrollIntoView({ block: 'start' });
-  }
-});
+const highlightedExit = ref(null);
 
 const tr = (en, ru) => (locale.value === 'ru' ? ru : en);
 const endTime = (at) =>
@@ -188,14 +182,27 @@ const exits = computed(
   () =>
     new Map(runs.value.filter((r) => r.pickups?.start != null).map((r) => [r.pickups.start, r.at])),
 );
-async function jump(start) {
-  if (!exits.value.has(start)) return;
+function jump(start) {
+  if (exits.value.has(start)) revealVisit(exits.value.get(start));
+}
+async function revealVisit(at) {
+  highlightedExit.value = at;
   if (!expanded.value.includes('visits')) expanded.value.push('visits');
   await nextTick();
-  const cell = visitsPanel.value?.querySelector('[data-exit="' + exits.value.get(start) + '"]');
+  const cell = visitsPanel.value?.querySelector('[data-exit="' + at + '"]');
   cell?.focus({ preventScroll: true });
   cell?.scrollIntoView({ block: 'center' });
 }
+watch(
+  () =>
+    props.targetVisit && runs.value.some((r) => r.at === props.targetVisit)
+      ? props.targetVisit
+      : null,
+  (at) => {
+    if (at != null) revealVisit(at);
+  },
+  { immediate: true, flush: 'post' },
+);
 const coinFilter = ref('');
 const coinRows = computed(() =>
   runs.value.flatMap((r) =>
@@ -542,7 +549,13 @@ const redRows = computed(() => {
             :identify="(r) => r.at"
             :value="visitValue"
             ><template #default="{ row: r }"
-              ><td :data-exit="r.at" tabindex="-1">{{ endTime(r.at) }}</td>
+              ><td
+                :data-exit="r.at"
+                :data-highlighted="highlightedExit === r.at || undefined"
+                tabindex="-1"
+              >
+                {{ endTime(r.at) }}
+              </td>
               <td>
                 {{ mapLabel(r.pickups?.zone) || '—' }}
                 <small>{{
@@ -696,6 +709,18 @@ const redRows = computed(() => {
   </section>
 </template>
 <style scoped>
+.rows :deep(tr:has(> td[data-highlighted]) > td) {
+  background: #294c4c;
+  box-shadow:
+    inset 0 1px #78b9ad,
+    inset 0 -1px #78b9ad;
+}
+.rows :deep(tr:has(> td[data-highlighted]) > td:first-child) {
+  box-shadow:
+    inset 3px 0 #9ae3cc,
+    inset 0 1px #78b9ad,
+    inset 0 -1px #78b9ad;
+}
 .gold-cell {
   display: inline-flex;
   align-items: center;
