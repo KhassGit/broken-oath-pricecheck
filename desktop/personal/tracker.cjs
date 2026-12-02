@@ -105,13 +105,18 @@ async function startTracker(area, preview = false, market = () => null, register
         for (const r of s.visits || []) {
           if (r.at - r.seconds * 1000 < reset || !r.pickups) continue;
           loot.observed++;
-          loot.sigils += r.pickups.sigils;
-          loot.core += r.pickups.core;
-          for (const [id, n] of Object.entries(r.pickups.items || {})) {
-            if (uniqueData?.[id]) loot.unique += n;
-            if (require('../uniqueDrops.json')[id]?.flags?.includes('Chase')) loot.chase += n;
-          }
         }
+      for (const event of sessions.flatMap((s) => s.lootEvents || [])) {
+        if (event.at < reset) continue;
+        if (event.type === 'sigil') loot.sigils += event.n;
+        if (event.type === 'core') loot.core += event.n;
+        if (event.type === 'item' && uniqueData?.[event.id]) loot.unique += event.n;
+        if (
+          event.type === 'item' &&
+          require('../uniqueDrops.json')[event.id]?.flags?.includes('Chase')
+        )
+          loot.chase += event.n;
+      }
       for (const report of sessions.flatMap((s) => s.clearReports || [])) {
         if (report.at < reset) continue;
         loot.clearReports++;
@@ -200,6 +205,7 @@ async function startTracker(area, preview = false, market = () => null, register
           date: s.date || new Date(s.start).toISOString().slice(0, 10),
           visits: s.visits,
           clearReports: s.clearReports,
+          lootEvents: s.lootEvents,
           hudFarm: s.hudFarm && {
             ...s.hudFarm,
             end: s.hudFarm.open != null ? s.end : s.hudFarm.end,

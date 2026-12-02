@@ -18,6 +18,9 @@ test('pair the Rift exit clock across a millisecond boundary and count only obse
   assert.deepEqual(session.visits[0].pickups, {
     sigilNames: { 'Sigil of Hoard · IV': 1 },
     start: 0,
+    usedCount: 0,
+    coins: {},
+    valuedItems: { 'Core Sigil': 1 },
     sigils: 1,
     core: 1,
     reveals: 0,

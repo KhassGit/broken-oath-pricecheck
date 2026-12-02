@@ -16,6 +16,7 @@ import LadderTooltip from '../LadderTooltip.vue';
 import SlotPrice from '../SlotPrice.vue';
 import EntryArt from '../guides/EntryArt.vue';
 import { uniqueTooltip } from '../guides/uniqueTooltip';
+import runCatalog from './runCatalog.json';
 import { quoteIsFresh } from './lootEstimate.mjs';
 const props = defineProps({ sessions: Array, quotes: Object, date: String });
 const tip = ref(null);
@@ -115,14 +116,24 @@ const summary = computed(() => {
     seconds += r.seconds;
     if (!r.pickups) continue;
     covered++;
-    sigils += r.pickups.sigils;
-    core += r.pickups.core;
-    for (const [name, n] of Object.entries(r.pickups.sigilNames || {}))
-      sigilNames.set(name, (sigilNames.get(name) || 0) + n);
-
-    for (const [id, n] of Object.entries(r.pickups.items || {})) {
-      items.set(id, (items.get(id) || 0) + n);
-      last.set(id, Math.max(last.get(id) || 0, r.pickups.lastPickupAt?.[id] || r.at));
+  }
+  const cutoff = days.value ? Date.now() - days.value * 86400000 : 0;
+  for (const e of props.sessions.flatMap((s) => s.lootEvents || [])) {
+    if (
+      e.at < cutoff ||
+      (zoneFilter.value && e.zone !== zoneFilter.value) ||
+      (contentFilter.value && riftContent(e) !== contentFilter.value)
+    )
+      continue;
+    covered ||= 1;
+    if (e.type === 'sigil') {
+      sigils += e.n;
+      sigilNames.set(e.id, (sigilNames.get(e.id) || 0) + e.n);
+    }
+    if (e.type === 'core') core += e.n;
+    if (e.type === 'item') {
+      items.set(e.id, (items.get(e.id) || 0) + e.n);
+      last.set(e.id, Math.max(e.at, last.get(e.id) || 0));
     }
   }
   return {
@@ -148,10 +159,6 @@ const itemGroups = computed(() => [
     rows: summary.value.items.filter(([id]) => drops[id]?.flags?.includes('Chase')),
   },
 ]);
-const outcome = (r) =>
-  ({ clear: tr('Cleared', 'Зачищен'), leave: tr('Left', 'Выход'), death: tr('Death', 'Смерть') })[
-    r
-  ] || r;
 const sigRows = computed(() => {
   const list = summary.value.sigilNames.map(([name, count]) => ({ name, count }));
   const unknown = summary.value.sigils - list.reduce((n, r) => n + r.count, 0);
@@ -164,15 +171,58 @@ const sigRows = computed(() => {
 });
 const visitCols = [
   ['at', 'Exit', 'Выход', '17%'],
-  ['zone', 'Map', 'Карта', '34%'],
+  ['zone', 'Map', 'Карта', '24%'],
   ['seconds', 'Duration', 'Время'],
-  ['reason', 'Outcome', 'Итог'],
-  ['sigils', 'Sigils picked up', 'Подобрано сигилов'],
-  ['core', 'Core Sigils picked up', 'Подобрано Core-сигилов'],
+  ['atlas', 'Atlas', 'Атлас'],
+  ['used', 'Sigils used', 'Сигилы захода'],
+  ['coreVariant', 'Core', 'Ядро'],
+  ['profit', 'Loot value', 'Оценка добычи'],
 ];
+function sigilName(id) {
+  const [base, tier, ...mods] = id.split('.');
+  const name =
+    Object.keys(sigilIcons).find((k) => sigilIcons[k] === base + '_1' || sigilIcons[k] === base) ||
+    base;
+  return {
+    name,
+    text: [name, tier, ...mods.map((m) => runCatalog.downsides[m] || m)]
+      .filter(Boolean)
+      .join(' · '),
+  };
+}
+const estimates = computed(
+  () =>
+    new Map(
+      runs.value.map((r) => {
+        let value = 0,
+          priced = 0,
+          unknown = 0;
+        for (const [kind, amounts] of [
+          ['coins', r.pickups?.coins],
+          ['items', r.pickups?.valuedItems],
+        ]) {
+          for (const [id, n] of Object.entries(amounts || {})) {
+            const rate =
+              kind === 'coins' && id === 'rivenstone'
+                ? 1
+                : quoteIsFresh(props.date)
+                  ? props.quotes?.[kind]?.[id]?.rate
+                  : null;
+            if (rate > 0) {
+              priced++;
+              value += rate * (kind === 'coins' ? n.gain : n);
+            } else unknown++;
+          }
+        }
+        return [r, { value: priced ? value : null, unknown }];
+      }),
+    ),
+);
 function visitValue(r, k) {
   if (k === 'zone') return mapLabel(r.pickups?.zone);
-  if (k === 'reason') return outcome(r.reason);
+  if (k === 'profit') return estimates.value.get(r)?.value;
+  if (k === 'atlas') return r.pickups?.atlasNodes?.join(',');
+  if (k === 'used') return r.pickups?.usedSigils?.length ?? r.pickups?.usedCount;
   return r[k] ?? r.pickups?.[k];
 }
 function itemValue([id, n], k) {
@@ -390,23 +440,54 @@ const redRows = computed(() => {
                   }}
                 </p>
               </details>
-              <small v-if="r.pickups?.atlasSpent != null">
-                {{ tr('Atlas points spent', 'Потрачено очков Атласа') }} —
-                {{ r.pickups.atlasSpent }}
-              </small>
             </td>
             <td>{{ elapsed(r.seconds) }}</td>
-            <td>{{ outcome(r.reason) }}</td>
-            <td
-              :title="
-                Object.entries(r.pickups?.sigilNames || {})
-                  .map(([name, n]) => name + ' ×' + n)
-                  .join('\n')
-              "
-            >
-              {{ r.pickups?.sigils ?? '—' }}
+            <td>
+              <details v-if="r.pickups?.atlasNodes?.length">
+                <summary>{{ tr('Nodes', 'Узлы') }} · {{ r.pickups.atlasNodes.length }}</summary>
+                <div v-for="id in r.pickups.atlasNodes" :key="id">
+                  {{ runCatalog.nodes[id] || id }}
+                </div>
+                <small
+                  >{{ tr('Last recorded', 'Последняя запись') }} ·
+                  {{ endTime(r.pickups.atlasAt) }}</small
+                >
+              </details>
+              <span v-else>—</span>
             </td>
-            <td>{{ r.pickups?.core ?? '—' }}</td>
+            <td>
+              <div
+                v-for="id in [...new Set(r.pickups?.usedSigils || [])]"
+                :key="id"
+                :title="sigilName(id).text"
+              >
+                <img
+                  v-if="sigilIcon(sigilName(id).name)"
+                  :src="sigilIcon(sigilName(id).name)"
+                  width="16"
+                  height="16"
+                  alt=""
+                />
+                {{ sigilName(id).name }} {{ id.split('.')[1] }} ×{{
+                  r.pickups.usedSigils.filter((s) => s === id).length
+                }}
+              </div>
+              <span v-if="!r.pickups?.usedSigils?.length">{{ r.pickups?.usedCount ?? '—' }}</span>
+            </td>
+            <td>
+              {{
+                r.pickups?.coreVariant?.replace(/^core_/, '').replaceAll('_', ' ') ||
+                (r.pickups?.corePressure ? 'Core' : '—')
+              }}<small v-if="r.pickups?.corePressure"
+                >{{ tr('Pressure', 'Давление') }} {{ r.pickups.corePressure.pressure }}</small
+              >
+            </td>
+            <td>
+              <SlotPrice :riven="estimates.get(r)?.value ?? null" /><small
+                v-if="estimates.get(r)?.unknown"
+                >{{ tr('Unpriced', 'Без цены') }} · {{ estimates.get(r).unknown }}</small
+              >
+            </td>
           </HudDataTable>
         </div>
       </details>

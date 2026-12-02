@@ -278,7 +278,7 @@ else {
     let target;
     let hubReady = false;
     const pinPath = path.join(app.getPath('userData'), 'main-window-on-top.txt');
-    let pinMain = true;
+    let pinMain = false;
     try {
       pinMain = fs.readFileSync(pinPath, 'utf8').trim() !== 'false';
     } catch (error) {
@@ -291,6 +291,7 @@ else {
         fs.renameSync(pinPath + '.tmp', pinPath);
         pinMain = enabled;
         marketWindow?.setAlwaysOnTop(enabled);
+        if (compactBounds) win.setAlwaysOnTop(enabled);
       }
       return pinMain;
     });
@@ -444,6 +445,7 @@ else {
         compactBounds = null;
       }
       win.setSkipTaskbar(!wide);
+      win.setAlwaysOnTop(wide ? pinMain : true, wide ? 'normal' : 'screen-saver');
       captureKey();
       send({ kind: 'search-layout', wide });
     }

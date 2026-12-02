@@ -1,7 +1,27 @@
+const { newMap, recordMap } = require('./mapFarm.cjs');
 const BEGIN = /LogBrokenOath: Display: SigTel\d+: Rift start slotted /;
 const EXIT = /LogBrokenOath: Telemetry: zone_exit (\w+) reason (\w+)/;
 const CLOCK = /LogBrokenOath: Telemetry: zone_exit clock .* wall_s (\d+)/;
 function recordVisit(session, line, time) {
+  if (session.visit && !session.exit && !line.includes('zone_exit ')) {
+    const farm = (session.visitFarm ||= { ...newMap(), open: session.visit.start });
+    recordMap(farm, line, time);
+  }
+  const account = /AtlasAcct\d+: (.*?) bound in league (\S+)/.exec(line);
+  if (account && session.atlasOwner !== account[1] + ':' + account[2]) {
+    delete session.lastAtlas;
+    session.atlasOwner = account[1] + ':' + account[2];
+  }
+  const atlas = /Display: RivenAtlas\d+: map RL \d+ RT -?\d+ nodes (.*?) ->/.exec(line);
+  if (atlas) {
+    session.lastAtlas = {
+      nodes: atlas[1]
+        .split(',')
+        .map((s) => s.trim())
+        .filter((s) => /^[a-z0-9_]+$/.test(s)),
+      at: time(line),
+    };
+  }
   const enter = /LogBrokenOath: Display: TelLevel\d+: zone_enter (\w+)/.exec(line);
   const zone = /LogBrokenOath: Display: Zone: SetZone '(.+)' \(rift\):/.exec(line);
   const pick = /Display: MapPick\d+: (\w+) (\w+) RL (\d+) band (\d+) /.exec(line);
@@ -16,6 +36,7 @@ function recordVisit(session, line, time) {
     line,
   );
   if (entry) {
+    delete session.visitFarm;
     session.visit = {
       start: time(line),
       sigils: 0,
@@ -23,6 +44,7 @@ function recordVisit(session, line, time) {
       reveals: 0,
       zone: entry[1],
       level: Number(entry[3]),
+      ...(entry[2].startsWith('core_') ? { coreVariant: entry[2] } : {}),
     };
     if (session.pendingMap?.level === session.visit.level)
       Object.assign(session.visit, session.pendingMap);
@@ -33,11 +55,22 @@ function recordVisit(session, line, time) {
   if (enter && enter[1] !== 'L_Zone_Rift') {
     delete session.pendingMap;
     delete session.visit;
+    delete session.visitFarm;
     delete session.exit;
     return;
   }
   if (BEGIN.test(line) || enter || zone) {
     session.visit ??= { start: time(line), sigils: 0, core: 0, reveals: 0 };
+    if (BEGIN.test(line))
+      session.visit.usedCount = Number(line.match(/Rift start slotted (\d+)/)?.[1] ?? 0);
+    if (
+      session.lastAtlas &&
+      !session.visit.atlasNodes &&
+      session.lastAtlas.at <= session.visit.start
+    ) {
+      session.visit.atlasNodes = session.lastAtlas.nodes;
+      session.visit.atlasAt = session.lastAtlas.at;
+    }
     if (zone) session.visit.zone = zone[1];
     delete session.exit;
     return;
@@ -46,7 +79,10 @@ function recordVisit(session, line, time) {
     const exit = EXIT.exec(line);
     if (exit) {
       session.exit = exit[1] === 'Rift' ? { at: time(line), reason: exit[2] } : null;
-      if (!session.exit) delete session.visit;
+      if (!session.exit) {
+        delete session.visit;
+        delete session.visitFarm;
+      }
       return;
     }
     const clock = session.exit && CLOCK.exec(line);
@@ -61,11 +97,19 @@ function recordVisit(session, line, time) {
       ) {
         const visits = (session.visits ||= []);
         if (visits.at(-1)?.at !== at) {
+          if (session.visit && session.visitFarm) {
+            session.visit.coins = session.visitFarm.coins;
+            const items = {};
+            for (const bucket of Object.values(session.visitFarm.itemMinutes || {}))
+              for (const [id, n] of Object.entries(bucket)) items[id] = (items[id] || 0) + n;
+            session.visit.valuedItems = items;
+          }
           visits.push({ at, reason, seconds, pickups: session.visit || null });
         }
       }
       delete session.exit;
       delete session.visit;
+      delete session.visitFarm;
     }
     return;
   }
@@ -90,13 +134,32 @@ function recordVisit(session, line, time) {
     if (kind) session.visit.kind = kind[1];
     if (reds) session.visit.redDrops = Number(reds[1]);
   }
+  const sigil = /LogBrokenOath: Display: Sigil: \+(\d+) (Sigil .*?), pouch \d+/.exec(line);
+  const core = /LogBrokenOath: Display: Core: \+(\d+) Core Sigil \(drop\)/.exec(line);
+  const reveal = /LogBrokenOath: Display: Reveal\d+: picked up (\w+) Roll \d+%/.exec(line);
+  if (sigil || core || reveal) {
+    const at = time(line);
+    if (at != null)
+      (session.lootEvents ||= []).push({
+        at,
+        zone: session.visit?.zone,
+        mode: session.visit?.mode,
+        kind: session.visit?.kind,
+        type: sigil ? 'sigil' : core ? 'core' : 'item',
+        id: sigil ? sigil[2].split(' (')[0].trim() : core ? 'Core Sigil' : reveal[1],
+        n: reveal ? 1 : Number((sigil || core)[1]),
+      });
+  }
   if (!session.visit || session.exit) return;
   if (/LogBrokenOath: Display: WorldEvent: obelisk wave \d+\/\d+/.test(line))
     session.visit.obelisk = true;
   const sigilEffects = /Display: Sigil: the run's juice \((\d+) sigils?\): (.+)/.exec(line);
   if (sigilEffects) session.visit.sigilEffects = sigilEffects[2].trim();
-  const atlas = /Display: AtlasAcct\d+: .* -> (\d+) points, (\d+) spent/.exec(line);
-  if (atlas) session.visit.atlasSpent = Number(atlas[2]);
+  const equipped = /Display: Sigil: (\d+) slotted into \S+ \(([^)]*)\)/.exec(line);
+  if (equipped) {
+    const ids = equipped[2].trim().split(/\s+/).filter(Boolean);
+    if (ids.length === +equipped[1]) session.visit.usedSigils = ids;
+  }
   const pressure =
     /Display: CorePress\d+: entered at pressure (\d+) \(top \d+, Core-touched x([\d.]+), reds x([\d.]+)\)/.exec(
       line,
@@ -109,8 +172,6 @@ function recordVisit(session, line, time) {
     };
   const qty = /CoreQty\d+: in the run, Item Quantity ([+-]?[\d.]+)%/.exec(line);
   if (qty) session.visit.quantity = Number(qty[1]);
-  const sigil = /LogBrokenOath: Display: Sigil: \+(\d+) (Sigil .*?), pouch \d+/.exec(line);
-  const core = /LogBrokenOath: Display: Core: \+(\d+) Core Sigil \(drop\)/.exec(line);
   if (sigil) {
     const count = Number(sigil[1]);
     session.visit.sigils += count;
@@ -119,7 +180,6 @@ function recordVisit(session, line, time) {
     counts[name] = (counts[name] || 0) + count;
   }
   if (core) session.visit.core += Number(core[1]);
-  const reveal = /LogBrokenOath: Display: Reveal\d+: picked up (\w+) Roll \d+%/.exec(line);
   if (reveal) {
     session.visit.reveals++;
     const items = (session.visit.items ||= {});
