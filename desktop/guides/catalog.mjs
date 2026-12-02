@@ -1,5 +1,6 @@
 import { indexGroups } from './indexGroups.mjs';
 export const categories = {
+  uniqueItems: 'Uniques|Уники|暗金物品|고유 아이템',
   codex: 'Mechanics codex|Кодекс механик|机制百科|메커니즘 도감',
   flasks: 'Flasks & brews|Фласки и варка|药剂|플라스크',
   bestiary: 'Bestiary & defences|Монстры и защита|怪物与防御|몬스터와 방어',
@@ -19,6 +20,7 @@ export const categories = {
   gear: 'Equipment|Экипировка|装备|장비',
 };
 export const groups = {
+  uniqueItems: 'Unique items|Уникальные предметы|暗金物品|고유 아이템',
   runes: 'Runes|Руны|符文|룬',
   jewels: 'Jewels|Самоцветы|珠宝|주얼',
   dwarfRunes: 'Dwarven runes|Дворфийские руны|矮人符文|드워프 룬',
@@ -64,6 +66,13 @@ export function findGuides(guides, category, group, query) {
   });
   const exact = query.trim().toLowerCase();
   if (!exact) return matches;
-  const rank = (guide) => (guide.title.toLowerCase().split('|').includes(exact) ? 0 : 1);
+  const rank = (guide) =>
+    guide.title.toLowerCase().split('|').includes(exact)
+      ? 0
+      : guide.title.toLowerCase().startsWith(exact)
+        ? 1
+        : guide.uniqueId && guide.title.toLowerCase().includes(exact)
+          ? 2
+          : 3;
   return matches.sort((a, b) => rank(a) - rank(b));
 }

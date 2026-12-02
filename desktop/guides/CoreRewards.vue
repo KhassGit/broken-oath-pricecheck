@@ -48,7 +48,7 @@ const branches = computed(() => ({
       }}
       · {{ rules.pools.signature_red.length }}
     </p>
-    <div class="controls">
+    <div class="wiki-fields">
       <label
         >RL <input type="number" min="1" v-model.number="rl" @change="depth = Math.max(depth, rl)"
       /></label>
@@ -116,22 +116,6 @@ const branches = computed(() => ({
   </section>
 </template>
 <style scoped>
-.core-rewards {
-  display: grid;
-  gap: 0.65rem;
-}
-.core-rewards h3,
-.core-rewards p {
-  margin: 0.4rem 0;
-}
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-.controls input {
-  width: 5rem;
-}
 small {
   display: block;
   opacity: 0.8;

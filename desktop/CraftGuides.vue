@@ -1,5 +1,8 @@
 <script setup>
+import './guides/wikiLayout.css';
+import UniqueFacts from './guides/UniqueFacts.vue';
 function previewLines(g) {
+  if (g.uniqueId) return [g.paragraphs[0], msg(g.paragraphs[2])];
   if (g.group === 'runes' || g.group === 'jewels')
     return g.rows
       .filter(([k]) => k.startsWith('Weapon|') || k.startsWith('Armour|'))
@@ -39,6 +42,7 @@ import BasePreview from './guides/BasePreview.vue';
 import { categories, groups, findGuides, translate } from './guides/catalog.mjs';
 import {
   database,
+  uniquePages,
   forgeLabs,
   cubeWorkshops,
   sessionRecipes,
@@ -73,6 +77,8 @@ function showReward(event, name, variant) {
 function openReward(name, variant) {
   const item = variantsById.get(variant);
   rewardTip.value.close();
+  const page = uniquePages.get(item?.id);
+  if (page) return follow(page);
   emit('open-unique', item ? [item.base, item.id] : rewardItem(name), article.value);
 }
 import EntryArt from './guides/EntryArt.vue';
@@ -164,13 +170,24 @@ const navArt = {
   idols: 'market-art/i_idol_pebble.webp',
   gear: 'market-art/i_arm_brigandine_3_helm.webp',
   uniques: 'mechanics/core.webp',
+  uniqueItems: 'market-art/p_u_the_third_thunder.webp',
   materials: 'market-art/i_rune_gebo_r64.webp',
 };
 const shelves = [
   { title: 'Codex|Кодекс|百科|도감', ids: ['codex'] },
   {
     title: 'Items & skills|Предметы и умения|物品与技能|아이템과 스킬',
-    ids: ['gems', 'bases', 'gear', 'uniques', 'idols', 'materials', 'currency', 'flasks'],
+    ids: [
+      'gems',
+      'bases',
+      'uniqueItems',
+      'gear',
+      'uniques',
+      'idols',
+      'materials',
+      'currency',
+      'flasks',
+    ],
   },
   {
     title: 'Maps & encounters|Карты и встречи|地图与遭遇|지도와 전투',
@@ -192,6 +209,31 @@ const category = ref(''),
   article = ref(
     props.initialGuide && !props.initialGuide.bookmark ? recordFor(props.initialGuide) : null,
   );
+const tableQuery = ref('');
+const tableBoss = ref('');
+watch(article, () => {
+  tableQuery.value = '';
+  tableBoss.value = '';
+});
+const bossNames = (row) =>
+  String(row[1] || '')
+    .split(', ')
+    .map((s) => s.split(' · ')[0]);
+const tableBosses = computed(() =>
+  article.value?.id === 'boss-drops'
+    ? [...new Set(article.value.rows.flatMap(bossNames))].sort()
+    : [],
+);
+const tableRows = computed(() =>
+  (article.value?.rows || []).filter(
+    (row) =>
+      (!tableBoss.value || bossNames(row).includes(tableBoss.value)) &&
+      (!tableQuery.value.trim() ||
+        row.some((cell) =>
+          msg(String(cell)).toLowerCase().includes(tableQuery.value.trim().toLowerCase()),
+        )),
+  ),
+);
 const subgroups = computed(() => {
   const firstEntries = new Map();
   for (const entry of guides.value) {
@@ -534,6 +576,21 @@ watch(
                 <p><CraftKeywords :text="msg(line)" :current="article" @read="follow" /></p>
               </section>
             </div>
+            <button
+              v-if="article.uniqueId"
+              type="button"
+              class="back"
+              @click="
+                emit(
+                  'open-unique',
+                  [variantsById.get(article.uniqueId).base, article.uniqueId],
+                  article,
+                )
+              "
+            >
+              {{ msg('View on Market|Открыть на рынке') }}
+            </button>
+            <UniqueFacts v-if="article.uniqueId" :uid="article.uniqueId" />
             <CoreRewards
               v-if="
                 [
@@ -574,18 +631,32 @@ watch(
               </dl>
             </template>
             <div
-              v-else-if="article.rows"
+              v-else-if="article.rows?.length"
               class="loot-scroll"
               :class="{ 'socket-stats': article.category === 'materials' }"
             >
-              <table>
+              <div class="wiki-fields" v-if="article.rows.length > 1 && !article.uniqueId">
+                <label
+                  >{{ msg('Search table|Поиск по таблице')
+                  }}<input type="search" v-model="tableQuery"
+                /></label>
+                <label v-if="tableBosses.length"
+                  >{{ msg('Boss or encounter|Босс или встреча') }}
+                  <select v-model="tableBoss">
+                    <option value="">{{ msg('All sources|Все источники') }}</option>
+                    <option v-for="name in tableBosses" :key="name">{{ name }}</option>
+                  </select>
+                </label>
+              </div>
+              <p v-if="!tableRows.length">{{ msg('No matches|Ничего не найдено') }}</p>
+              <table v-else>
                 <thead>
                   <tr>
                     <th v-for="h in article.headers" :key="h" scope="col">{{ msg(h) }}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr v-for="(row, index) in article.rows" :key="index">
+                  <tr v-for="row in tableRows" :key="JSON.stringify(row)">
                     <td v-for="(v, i) in row" :key="i">
                       <div :class="{ 'sigil-name': i === 0 && article.id === 'rupture-sigils' }">
                         <img
@@ -620,21 +691,26 @@ watch(
                           </button>
                         </details>
                         <button
-                          v-else-if="i === 0 && rewardItem(v)"
+                          v-else-if="i === 0 && !article.uniqueId && rewardItem(v)"
                           type="button"
                           class="unique-drop"
                           @mouseenter="showReward($event, v)"
                           @focus="showReward($event, v)"
                           @mouseleave="rewardTip.close()"
                           @blur="rewardTip.close()"
-                          @click="openReward(v)"
+                          @click="openReward(v, article.variants?.[JSON.stringify(row)]?.[0])"
                         >
                           <img alt="" :src="itemIcon(...rewardItem(v))" /><span>{{ v }}</span
                           ><small v-if="priceFor(v)" class="wiki-price"
                             ><WikiPrice :row="priceFor(v)" :exchange="exchange"
                           /></small>
                         </button>
-                        <CraftKeywords v-else :text="msg(v)" :current="article" @read="follow" />
+                        <span v-else-if="article.uniqueId && i === 0">{{ v }}</span><CraftKeywords
+                          v-else
+                          :text="msg(v)"
+                          :current="article"
+                          @read="follow"
+                        />
                       </div>
                     </td>
                   </tr>

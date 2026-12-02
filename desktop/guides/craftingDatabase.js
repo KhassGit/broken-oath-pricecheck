@@ -1,3 +1,4 @@
+import { itemIcon } from '../marketArt';
 import bossRewards from './bossRewards.json';
 import dropCatalog from './dropCatalog.json';
 import bossLocations from './bossLocations.json';
@@ -468,6 +469,129 @@ for (const page of database.filter((p) => ['boss-drops', 'drop-catalog-Unique'].
   page.variants = idsByRow;
 }
 
+export const uniquePages = new Map();
+const ratesById = new Map(
+  dropCatalog.filter((r) => r.group === 'Unique').map((r) => [r.id, r.rates]),
+);
+const basesById = new Map(cubeItems.bases.map((base) => [base.id, base]));
+for (const item of cubeItems.uniques) {
+  const drop = uniqueDrops[item.id];
+  const base = basesById.get(item.base)?.name || item.base;
+  const sources = [...(drop?.sources || [])];
+  if (drop?.favoured?.zone)
+    sources.push(drop.favoured.zone + ' · ×' + drop.favoured.weightMultiplier);
+  const title = item.name + (item.id.endsWith('_primal') ? ' · Primal' : '');
+  const page = {
+    id: 'unique-' + item.id,
+    category: 'uniqueItems',
+    group: 'uniqueItems',
+    title,
+    recipe: item.name,
+    keys: [item.id, base, ...sources].join(' '),
+    imageSrc: itemIcon(item.base, item.id),
+    headings: ['Base|База', 'Drop pool|Пул выпадения', 'Known sources|Известные источники'],
+    paragraphs: [
+      base,
+      [drop?.pool, drop?.weight != null ? 'Weight ' + drop.weight + '|Вес ' + drop.weight : '']
+        .filter(Boolean)
+        .join(' · ') || 'Unknown|Нет данных',
+      sources.join(', ') || 'No recorded source|Источник неизвестен',
+    ],
+    related: [
+      ...new Set(
+        sources.map((source) => dropSourcePages.get(source.split(' · ')[0])?.id).filter(Boolean),
+      ),
+    ],
+    headers: [],
+    rows: [],
+    uniqueId: item.id,
+  };
+  if (drop?.pool && drop?.weight != null)
+    page.paragraphs[1] =
+      drop.pool + ' · Weight ' + drop.weight + '|' + drop.pool + ' · Вес ' + drop.weight;
+  page.headings.push('Required level|Требуемый уровень');
+  page.paragraphs.push(String(item.level ?? '—'));
+  const rates = ratesById.get(item.id) || [];
+  if (rates.length) {
+    page.headings.push('Verified drop rolls|Подтверждённые броски');
+    page.paragraphs.push(
+      rates
+        .map((r) =>
+          [
+            r.source,
+            r.minRL && 'RL ≥ ' + r.minRL,
+            r.belowRL && 'RL < ' + r.belowRL,
+            r.minRT && 'RT ≥ ' + r.minRT,
+            r.oneIn ? '1/' + r.oneIn : 100 * r.chance + '%',
+          ]
+            .filter(Boolean)
+            .join(' · '),
+        )
+        .join('; '),
+    );
+  }
+  if (!rates.length) {
+    page.headings.push('Drop chance|Шанс выпадения');
+    page.paragraphs.push(
+      page.related.some((id) =>
+        database.find((p) => p.id === id)?.signatureItems?.some((reward) => reward.id === item.id),
+      )
+        ? 'Depends on kill conditions. Open the Guardian below to calculate the chance.|Зависит от условий убийства. Откройте страницу стража ниже для расчёта.'
+        : 'No verified fixed rate for this item.|Фиксированный шанс для предмета не подтверждён.',
+    );
+  }
+  uniquePages.set(item.id, page);
+  database.push(page);
+}
+
+// Source overview tables share the same catalog identities as their item cards.
+const byTitle = new Map();
+for (const item of cubeItems.uniques) {
+  if (!byTitle.has(item.name)) byTitle.set(item.name, []);
+  byTitle.get(item.name).push(item.id);
+}
+for (const page of database) {
+  if (
+    !page.rows?.length ||
+    !['Known sources', 'Source', 'Drop source'].includes(page.headers?.[1]?.split('|')[0])
+  )
+    continue;
+  const hasWeight = page.headers.some((h) => /weight/i.test(h));
+  page.headers = [
+    ...page.headers,
+    ...(hasWeight ? [] : ['Catalog weight|Вес в каталоге']),
+    'Chance by source|Шанс по источнику',
+  ];
+  const variants = {};
+  page.rows = page.rows.map((row) => {
+    const ids = page.variants?.[JSON.stringify(row)] || byTitle.get(row[0]) || [];
+    const weights = new Set(ids.map((id) => uniqueDrops[id]?.weight).filter((w) => w != null));
+    const chances = new Set();
+    for (const id of ids) {
+      for (const src of uniqueDrops[id]?.sources || []) {
+        const source = src.split(' · ')[0];
+        if (!row[1].includes(source)) continue;
+        const odds = src.match(/1\/[\d,]+/);
+        if (odds) chances.add(source + ' · ' + odds[0]);
+        const boss = dropSourcePages.get(source);
+        if (boss?.headers?.[3]?.startsWith('Chance per kill')) {
+          for (const reward of boss.rows.filter(
+            (r) => boss.variants?.[JSON.stringify(r)]?.includes(id) && r[3] !== '—',
+          ))
+            chances.add(source + ' · ' + reward[3]);
+        }
+      }
+    }
+    const cells = [
+      ...row,
+      ...(hasWeight ? [] : [[...weights].join(' / ') || '—']),
+      [...chances].join('; ') || 'Unknown|Нет данных',
+    ];
+    if (ids.length) variants[JSON.stringify(cells)] = ids;
+    return cells;
+  });
+  page.variants = variants;
+}
 export function recordFor(entry) {
   return (
     database.find(

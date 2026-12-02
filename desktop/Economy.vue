@@ -12,6 +12,8 @@ import UpdateBanner from './UpdateBanner.vue';
 import uniqueDrops from './uniqueDrops.json';
 import SearchChoice from './SearchChoice.vue';
 import { inSilver } from './exchange';
+import UniqueFacts from './guides/UniqueFacts.vue';
+import { uniquePages } from './guides/craftingDatabase.js';
 import MarketDropInfo from './MarketDropInfo.vue';
 import MarketItemCard from './MarketItemCard.vue';
 import MarketSparkline from './MarketSparkline.vue';
@@ -881,6 +883,13 @@ onMounted(() => {
           <template #actions>
             <button
               class="wearers"
+              v-if="uniquePages.has(detail[1])"
+              @click="openCurrencyRecipe(uniquePages.get(detail[1]))"
+            >
+              {{ name(detail) }} · Wiki ↗
+            </button>
+            <button
+              class="wearers"
               v-if="baseArticles.has(detail[0])"
               @click="openCurrencyRecipe(baseArticles.get(detail[0]))"
             >
@@ -891,6 +900,7 @@ onMounted(() => {
             </button>
           </template>
           <MarketDropInfo @read="openCurrencyRecipe" :drop-info="uniqueDrops[detail[1]]" />
+          <UniqueFacts :uid="detail[1]" />
           <template v-if="detail[1]" #usage
             ><LeagueUsage :unique="detail[1]" @builds="linkedBuilds"
           /></template>

@@ -33,3 +33,5 @@ For clipboard price-check changes, replay captured game exports and exercise eac
 For every game loot UI change, check the installed game catalog and textures for item-specific icons. Verify the icon-to-item mapping and render the affected loot rows before release.
 
 Reuse the HUD data table and existing item, price and window controls when adding equivalent views. Keep HUD labels non-selectable and verify sortable column headers and keyboard interaction.
+
+For Wiki frontend work, use the project skill in .agents/skills/oath-frontend/SKILL.md and reuse the shared Wiki controls.
