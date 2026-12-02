@@ -12,6 +12,8 @@ Save a Wiki article, Market unique, Ladder build or a search with its modifier g
 
 Ctrl+D reads unique idol rolls, Emberforged titles and Vow modifiers. When your roll filters have no matches, use **Show all listings for this unique** to compare other rolls of the same item. [Unique idol price check](docs/unique-idol-search.png)
 
+On a rare item with a clear T0 roll, Ctrl+D selects the base and only its T0 modifiers. Other rolls stay available in the group. Prefix, suffix and origin tags align beside the tier selector.
+
 ## Quick start
 
 1. Install oath.tools and launch Broken Oath. Use English item descriptions.

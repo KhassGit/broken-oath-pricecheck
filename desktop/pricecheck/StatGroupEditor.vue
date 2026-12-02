@@ -279,8 +279,10 @@ const groupHelp = {
                 ? r.label.replace(/\bX\b/g, r.observed[0]).replace(/\bY\b/g, r.observed[1] ?? 'Y')
                 : r.label
             }}</span>
-            <small v-if="r.observedOrigin" class="origin-label">{{ r.observedOrigin }}</small>
-            <small v-if="r.side" class="affixside">{{ t(r.side) }}</small>
+            <span v-if="r.side || r.observedOrigin" class="mod-tags">
+              <small v-if="r.side" class="affixside">{{ t(r.side) }}</small>
+              <small v-if="r.observedOrigin" class="origin-label">{{ r.observedOrigin }}</small>
+            </span>
           </button>
           <select
             v-if="tierOptions(r).length > 1"
