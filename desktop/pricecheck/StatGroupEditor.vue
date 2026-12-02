@@ -314,34 +314,34 @@ const groupHelp = {
                   : (r.min === '' ? '…' : r.min) + ' – ' + (r.max === '' ? '…' : r.max)
               }}
             </summary>
-            <div class="rule-fields">
-              <label v-if="g.type === 'WEIGHTED SUM'"
-                >{{ t('Вес') }}<input type="number" step="any" v-model.number="r.weight" /></label
-              ><template v-else
-                ><label
-                  >{{ t('От')
-                  }}<input type="number" step="any" v-model.number="r.min" placeholder="—" /></label
-                ><label
-                  >{{ t('До')
-                  }}<input type="number" step="any" v-model.number="r.max" placeholder="—" /></label
-                ><template v-for="(axis, axisIndex) in r.extraAxes" :key="axisIndex">
-                  <label
-                    >{{ t('От') }} Y<input type="number" step="any" v-model.number="axis.min"
-                  /></label>
-                  <label
-                    >{{ t('До') }} Y<input type="number" step="any" v-model.number="axis.max"
-                  /></label> </template
-              ></template>
-              <button
-                type="button"
-                :aria-label="t('Удалить')"
-                :title="t('Удалить')"
-                @click="g.rules.splice(i, 1)"
-              >
-                ×
-              </button>
-            </div>
           </details>
+          <div class="rule-fields">
+            <label v-if="g.type === 'WEIGHTED SUM'"
+              >{{ t('Вес') }}<input type="number" step="any" v-model.number="r.weight" /></label
+            ><template v-else
+              ><label
+                >{{ t('От')
+                }}<input type="number" step="any" v-model.number="r.min" placeholder="—" /></label
+              ><label
+                >{{ t('До')
+                }}<input type="number" step="any" v-model.number="r.max" placeholder="—" /></label
+              ><template v-for="(axis, axisIndex) in r.extraAxes" :key="axisIndex">
+                <label
+                  >{{ t('От') }} Y<input type="number" step="any" v-model.number="axis.min"
+                /></label>
+                <label
+                  >{{ t('До') }} Y<input type="number" step="any" v-model.number="axis.max"
+                /></label> </template
+            ></template>
+            <button
+              type="button"
+              :aria-label="t('Удалить')"
+              :title="t('Удалить')"
+              @click="g.rules.splice(i, 1)"
+            >
+              ×
+            </button>
+          </div>
         </div>
         <ModFinder :options="finderOptions" :rules="g.rules" @pick="addRule(g, $event)" />
       </template>

@@ -49,6 +49,19 @@ def repair_unique_line(line, templates):
     return candidates.pop() + separator + suffix if len(candidates) == 1 else line
 
 
+ROLL_GRADE = re.compile(
+    r"(?:[A-Z]+ )+RARE\s*·\s*its rolled lines count (\d+)% more", re.I
+)
+
+
+def roll_bonus(text):
+    for line in text.splitlines()[:5]:
+        match = ROLL_GRADE.fullmatch(line.strip().removesuffix("\\").rstrip())
+        if match:
+            return int(match[1])
+    return 0
+
+
 def parse_item(text, bases, uniques, intrinsic, slots, primal_ids=(), flavours=None):
     if not text or len(text) > 32768 or "\0" in text:
         return
@@ -83,6 +96,8 @@ def parse_item(text, bases, uniques, intrinsic, slots, primal_ids=(), flavours=N
         name, rarity, slot = header.groups()
     else:
         body_start = 2 if lines[1].casefold().startswith("rarity:") else 3
+        if body_start == 3 and len(lines) > 2 and ROLL_GRADE.fullmatch(lines[2]):
+            body_start += 1
         if len(lines) < body_start:
             return
         rarity_line = re.fullmatch(
