@@ -3,6 +3,8 @@ const BEGIN = /LogBrokenOath: Display: SigTel\d+: Rift start slotted /;
 const EXIT = /LogBrokenOath: Telemetry: zone_exit (\w+) reason (\w+)/;
 const CLOCK = /LogBrokenOath: Telemetry: zone_exit clock .* wall_s (\d+)/;
 function recordVisit(session, line, time) {
+  const guest = /Display: Duo\d+: friend run started with the host \(RL (\d+),/.exec(line);
+  if (guest) session.pendingGuest = { at: time(line), level: Number(guest[1]) };
   if (capitalLocation(session, line)) {
     delete session.visit;
     delete session.visitFarm;
@@ -64,6 +66,7 @@ function recordVisit(session, line, time) {
   }
   if (enter && enter[1] !== 'L_Zone_Rift') {
     delete session.pendingMap;
+    delete session.pendingGuest;
     delete session.visit;
     delete session.visitFarm;
     delete session.exit;
@@ -71,9 +74,20 @@ function recordVisit(session, line, time) {
   }
   if (BEGIN.test(line) || enter || zone) {
     session.visit ??= { start: time(line), sigils: 0, core: 0, reveals: 0 };
+    if (session.pendingGuest) {
+      const elapsed = time(line) - session.pendingGuest.at;
+      if (elapsed >= 0 && elapsed < 30000) {
+        session.visit.guest = true;
+        session.visit.level = session.pendingGuest.level;
+        delete session.visit.atlasNodes;
+        delete session.visit.atlasAt;
+      }
+      delete session.pendingGuest;
+    }
     if (BEGIN.test(line))
       session.visit.usedCount = Number(line.match(/Rift start slotted (\d+)/)?.[1] ?? 0);
     if (
+      !session.visit.guest &&
       session.lastAtlas &&
       !session.visit.atlasNodes &&
       session.lastAtlas.at <= session.visit.start
@@ -108,6 +122,8 @@ function recordVisit(session, line, time) {
         const visits = (session.visits ||= []);
         if (visits.at(-1)?.at !== at) {
           if (session.visit && session.visitFarm) {
+            if (session.visitFarm.goldPicked)
+              session.visit.goldPicked = session.visitFarm.goldPicked;
             session.visit.coins = session.visitFarm.coins;
             const items = {};
             for (const bucket of Object.values(session.visitFarm.itemMinutes || {}))

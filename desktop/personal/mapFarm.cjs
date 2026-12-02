@@ -216,6 +216,7 @@ function parseMap(farm, line, time) {
       farm.recent.splice(other, 1);
       return;
     }
+    farm.goldPicked = (farm.goldPicked || 0) + amount;
     farm.recent.push({ at, amount, pet: Boolean(grab) });
   }
   const entry = farm.coop?.[coin];

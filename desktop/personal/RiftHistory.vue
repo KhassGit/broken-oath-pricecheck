@@ -268,7 +268,7 @@ function visitValue(r, k) {
   if (k === 'items')
     return r.pickups?.redIds?.map((id) => names.value.get(id)?.name || id).join(', ');
   if (k === 'zone') return mapLabel(r.pickups?.zone);
-  if (k === 'gold') return r.pickups?.goldDropped ?? null;
+  if (k === 'gold') return r.pickups?.goldDropped ?? r.pickups?.goldPicked ?? null;
   if (k === 'profit') return estimates.value.get(r)?.value;
   if (k === 'atlas') return r.pickups?.atlasNodes?.join(',');
   if (k === 'used') return r.pickups?.usedSigils?.length ?? r.pickups?.usedCount;
@@ -612,9 +612,10 @@ const redRows = computed(() => {
               </td>
               <td>
                 <span class="gold-cell" v-if="visitValue(r, 'gold') != null"
-                  >{{ visitValue(r, 'gold').toLocaleString(locale) }}
+                  >{{ r.pickups.goldDropped == null ? '≥ ' : ''
+                  }}{{ visitValue(r, 'gold').toLocaleString(locale) }}
                   <img :src="coinIcon('gold')" width="14" height="14" alt="" /></span
-                ><span v-else>—</span>
+                ><small v-else>{{ tr('No drop data', 'Нет данных о дропе') }}</small>
               </td> </template
             ><template #detail="{ row: r }"
               ><tr v-if="atlasRow === r.at && r.pickups?.atlasNodes?.length">

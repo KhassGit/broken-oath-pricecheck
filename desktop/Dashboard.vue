@@ -128,30 +128,43 @@ const links = [
             }}
             · {{ visitDuration(latest.seconds, tr) }}</span
           >
-          <span class="run-field"
-            ><span>{{ tr('Atlas', 'Атлас') }}</span
-            ><b
-              :title="latest.pickups.atlasNodes?.map((id) => runCatalog.nodes[id] || id).join(', ')"
-              >{{ latest.pickups.atlasNodes?.length ?? '—' }}
-              {{ latest.pickups.atlasNodes?.length ? tr('nodes', 'узлов') : '' }}</b
+          <span v-if="latest.pickups.guest" class="run-field"
+            ><span
+              >{{ tr("Host's map", 'Карта хоста') }} · RL {{ latest.pickups.level }}</span
             ></span
           >
-          <span class="run-field"
-            ><span>{{ tr('Sigils used', 'Сигилы захода') }}</span
-            ><b>{{
-              latest.pickups.usedSigils?.map((id) => sigilName(id).name).join(', ') ||
-              (latest.pickups.usedCount ?? '—')
-            }}</b></span
+          <span v-if="latest.pickups.guest" class="run-field"
+            ><span>{{ tr('Atlas / Sigils / Core', 'Атлас / Сигилы / Ядро') }}</span
+            ><b>{{ tr('No host data', 'Нет данных хоста') }}</b></span
           >
+          <template v-else>
+            <span class="run-field"
+              ><span>{{ tr('Atlas', 'Атлас') }}</span
+              ><b
+                :title="
+                  latest.pickups.atlasNodes?.map((id) => runCatalog.nodes[id] || id).join(', ')
+                "
+                >{{ latest.pickups.atlasNodes?.length ?? '—' }}
+                {{ latest.pickups.atlasNodes?.length ? tr('nodes', 'узлов') : '' }}</b
+              ></span
+            >
+            <span class="run-field"
+              ><span>{{ tr('Sigils used', 'Сигилы захода') }}</span
+              ><b>{{
+                latest.pickups.usedSigils?.map((id) => sigilName(id).name).join(', ') ||
+                (latest.pickups.usedCount ?? '—')
+              }}</b></span
+            >
+            <span class="run-field"
+              ><span>{{ tr('Core', 'Ядро') }}</span
+              ><b>{{
+                latest.pickups.coreVariant?.replace(/^core_/, '').replaceAll('_', ' ') ||
+                (latest.pickups.corePressure ? 'Core' : '—')
+              }}</b></span
+            >
+          </template>
           <span class="run-field"
-            ><span>{{ tr('Core', 'Ядро') }}</span
-            ><b>{{
-              latest.pickups.coreVariant?.replace(/^core_/, '').replaceAll('_', ' ') ||
-              (latest.pickups.corePressure ? 'Core' : '—')
-            }}</b></span
-          >
-          <span class="run-field"
-            ><span>{{ tr('Loot value', 'Оценка добычи') }}</span
+            ><span>{{ tr('Priced loot', 'Оценённая добыча') }}</span
             ><b
               >{{ latestValue.value != null ? '≈ ' + format(latestValue.value) : '—' }}
               <img :src="coinIcon('rivenstone')" alt="Rivenstone" /></b
@@ -159,7 +172,10 @@ const links = [
           <span class="run-field"
             ><span>{{ tr('Gold dropped', 'Выпало золота') }}</span
             ><b
-              >{{ format(latest.pickups.goldDropped ?? null) }}
+              >{{
+                (latest.pickups.goldDropped == null && latest.pickups.goldPicked ? '≥ ' : '') +
+                format(latest.pickups.goldDropped ?? latest.pickups.goldPicked ?? null)
+              }}
               <img :src="coinIcon('gold')" alt="" /></b></span
         ></template>
         <span v-else>{{ t('Нет данных') }}</span>
