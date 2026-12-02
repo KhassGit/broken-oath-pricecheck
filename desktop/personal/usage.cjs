@@ -1,6 +1,38 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
+async function firstRunTelemetry(app, dialog) {
+  const directory = app.getPath('userData');
+  const file = path.join(directory, 'usage.json');
+  if (
+    ['usage.json', 'hotkeys.json', 'Local Storage'].some((name) =>
+      fs.existsSync(path.join(directory, name)),
+    )
+  )
+    return;
+  const ru = app.getLocale().startsWith('ru');
+  const label = ru
+    ? 'Телеметрия, помогающая улучшать инструменты'
+    : 'Telemetry to help improve the tools';
+  const { response, checkboxChecked } = await dialog.showMessageBox({
+    type: 'info',
+    title: 'oath.tools',
+    message: label,
+    detail: ru
+      ? 'Разработчику отправляются ID установки, версия, использование разделов, результаты проверок и текст нераспознанных предметов, имя и билд персонажа, история фарма и диагностика HUD. Выбор можно изменить в настройках.'
+      : 'Shares your installation ID, version, feature use, scan results and unrecognized item text, character name and build, farm history and HUD diagnostics with the developer. You can change this in Settings.',
+    checkboxLabel: ru ? 'Отправлять телеметрию' : 'Send telemetry',
+    checkboxChecked: true,
+    buttons: ru
+      ? ['Продолжить', 'Продолжить без телеметрии']
+      : ['Continue', 'Continue without telemetry'],
+    defaultId: 0,
+    cancelId: 1,
+  });
+  const enabled = response === 0 && checkboxChecked;
+  fs.writeFileSync(file + '.tmp', JSON.stringify({ enabled, shareHero: enabled }));
+  fs.renameSync(file + '.tmp', file);
+}
 function startUsage(app, ipcMain, testMode, readFarm, readHero, readHud, readUpdate, readHistory) {
   const file = path.join(app.getPath('userData'), 'usage.json');
   let state = { enabled: true };
@@ -49,7 +81,18 @@ function startUsage(app, ipcMain, testMode, readFarm, readHero, readHud, readUpd
     });
     return response.ok;
   });
-  const sections = ['home', 'market', 'ladder', 'guides', 'hud', 'item-detail'];
+  const sections = [
+    'home',
+    'market',
+    'ladder',
+    'guides',
+    'hud',
+    'item-detail',
+    'favorites',
+    'fav-add',
+    'fav-open',
+    'fav-remove',
+  ];
   ipcMain.on('usage-view', (_, section) => {
     if (!state.enabled || !sections.includes(section)) return;
     const today = Math.floor(Date.now() / 86400000);
@@ -184,4 +227,4 @@ function startUsage(app, ipcMain, testMode, readFarm, readHero, readHud, readUpd
     }
   };
 }
-module.exports = { startUsage };
+module.exports = { startUsage, firstRunTelemetry };

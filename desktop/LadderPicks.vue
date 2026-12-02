@@ -76,6 +76,7 @@ function toggle(kind, id, exclude) {
         :aria-label="ru ? 'Поиск по сочетаниям' : 'Search combinations'"
       />
     </header>
+    <slot />
     <div v-if="included.length" class="picks">
       <div class="pick-actions" v-for="r in included" :key="r.kind + r.id">
         <button

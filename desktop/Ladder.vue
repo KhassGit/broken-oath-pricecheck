@@ -4,6 +4,7 @@ import { useLadderValues, compareGearValues } from './pricecheck/useLadderValues
 import { leagueFile, leagueIndex } from './leagueData';
 import { gameEntries } from './guides/gameIndex';
 import LadderTooltip from './LadderTooltip.vue';
+import { fossilCells, placeIdols } from './ladderIdols.mjs';
 import inventorySizes from './guides/inventorySizes.json';
 import SlotPrice from './SlotPrice.vue';
 import LadderPicks from './LadderPicks.vue';
@@ -137,6 +138,20 @@ const amount = (value) =>
     value,
   );
 const extraGear = computed(() => indexedGear.value.filter((x) => !bodySlots.includes(x.item.slot)));
+const accessoryGroups = computed(() => {
+  const groups = { Idol: [], DwarvenRune: [], Other: [] };
+  for (const entry of extraGear.value) {
+    const slot = entry.item.slot;
+    groups[slot === 'Idol' || slot === 'DwarvenRune' ? slot : 'Other'].push(entry);
+  }
+  return groups;
+});
+const idolPositions = computed(() => placeIdols(accessoryGroups.value.Idol, inventorySizes));
+const autoPlaced = computed(() =>
+  accessoryGroups.value.Idol.some(
+    ({ item }) => !Number.isInteger(item.gx) || !Number.isInteger(item.gy),
+  ),
+);
 async function load() {
   error.value = false;
   try {
@@ -294,7 +309,7 @@ const columns = computed(() => [
   ['guardian_dps_median', 'Guardian DPS'],
   ['sim_dps', 'Sim DPS'],
   ['ehp', 'EHP ≈'],
-  ['gear_value', t('Стоимость снаряжения') + ' · ' + coinName('rivenstone')],
+  ['gear_value', t('Стоимость снаряжения')],
 ]);
 function sortBy(field, toggle = true) {
   ascending.value =
@@ -545,7 +560,17 @@ function stepBack() {
   build.value = null;
   return true;
 }
-defineExpose({ stepBack });
+const bookmark = computed(
+  () =>
+    hero.value && {
+      route: { section: 'ladder', hero: hero.value.hero },
+      title: [hero.value.class, aspectLabel(hero.value.ascendancy), hero.value.hero]
+        .filter(Boolean)
+        .join(' · '),
+      icon: './ladder-art/rank.svg',
+    },
+);
+defineExpose({ stepBack, bookmark });
 </script>
 <template>
   <article class="ladder">
@@ -610,31 +635,38 @@ defineExpose({ stepBack });
             @wiki="emit('wiki', $event)"
             @market="emit('market', $event)"
             @change="pickRules = $event"
-          />
+          >
+            <div class="build-search-controls">
+              <input
+                type="search"
+                v-model="query"
+                :placeholder="t('Класс, навык или ID героя')"
+                :aria-label="t('Класс, навык или ID героя')"
+              />
+              <label class="ehp-filter"
+                >EHP ≥
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  v-model.number="minEhp"
+                  placeholder="0"
+                  :aria-label="locale === 'ru' ? 'Минимальный EHP' : 'Minimum EHP'"
+              /></label>
+              <button
+                v-if="cls || query || minEhp !== '' || pickRules.length || worn"
+                @click="reset"
+              >
+                {{ t('Сбросить фильтры') }}
+              </button>
+            </div></LadderPicks
+          >
         </div>
         <section class="build-results">
           <header class="lad-filters result-tools">
             <strong
               >{{ t('Персонажи') }} <small>{{ fmt(list.length) }}</small></strong
-            ><input
-              type="search"
-              v-model="query"
-              :placeholder="t('Класс, навык или ID героя')"
-              :aria-label="t('Класс, навык или ID героя')"
-            />
-            <label class="ehp-filter"
-              >EHP ≥
-              <input
-                type="number"
-                min="0"
-                step="any"
-                v-model.number="minEhp"
-                placeholder="0"
-                :aria-label="locale === 'ru' ? 'Минимальный EHP' : 'Minimum EHP'"
-            /></label>
-            <button v-if="cls || query || minEhp !== '' || pickRules.length || worn" @click="reset">
-              {{ t('Сбросить фильтры') }}
-            </button>
+            >
           </header>
           <p v-if="index && !list.length && !error" class="nohits">
             {{ t('Нет совпадений') }}
@@ -650,12 +682,6 @@ defineExpose({ stepBack });
                 >
                   <button class="sim-sort" @click="sortBy(field)">
                     {{ title }} {{ order === field ? (ascending ? '↑' : '↓') : '↕' }}
-                    <img
-                      v-if="field === 'gear_value'"
-                      class="value-coin"
-                      :src="coinIcon('rivenstone')"
-                      alt="Rivenstone"
-                    />
                   </button>
                 </th>
               </tr>
@@ -696,9 +722,14 @@ defineExpose({ stepBack });
                 </td>
                 <td>{{ h.ehp == null ? '—' : amount(h.ehp) }}</td>
                 <td class="gear-estimate">
-                  <template v-if="gearValues[h.hero]?.count"
-                    >≈ {{ fmt(gearValues[h.hero].value)
-                    }}<small :title="t('Оценено предметов')"
+                  <template v-if="gearValues[h.hero]?.count">
+                    <span class="gear-amount"
+                      >≈ {{ fmt(gearValues[h.hero].value) }}
+                      <img
+                        class="value-coin"
+                        :src="coinIcon('rivenstone')"
+                        :alt="coinName('rivenstone')" /></span
+                    ><small :title="t('Оценено предметов')"
                       >{{ gearValues[h.hero].count }} / {{ gearValues[h.hero].total }}</small
                     ></template
                   ><template v-else>—</template>
@@ -780,6 +811,7 @@ defineExpose({ stepBack });
             >Sim DPS <b>{{ hero.sim_dps != null ? shortDps(hero.sim_dps) : '—' }}</b></span
           >
         </div>
+
         <button class="share-build" @click="copyBuildLink">
           {{ shareFeedback || t('Ссылка на билд') }}
         </button>
@@ -829,23 +861,47 @@ defineExpose({ stepBack });
           </button>
         </div>
         <div class="loadout">
-          <div v-if="!byPrice" class="paperdoll" :class="{ sparse }">
-            <small v-if="sparse" class="snapshot-note"
-              >{{ locale === 'ru' ? 'Основные слоты в снимке' : 'Gear slots in snapshot' }} ·
-              {{ occupiedSlots.length }} / {{ bodySlots.length }}</small
-            >
-            <div
-              v-for="slot in sparse ? occupiedSlots : bodySlots"
-              :key="slot"
-              class="gear-cell"
-              :style="{ gridArea: sparse ? undefined : slot }"
-              :data-slot="slot"
-              :data-rarity="equipped(slot)[0]?.item.rarity?.toLowerCase()"
-            >
-              <small>{{ pretty(slot) }}</small><button
-                v-for="{ item, i } in equipped(slot)"
+          <div class="equipment-column">
+            <div v-if="!byPrice" class="paperdoll" :class="{ sparse }">
+              <small v-if="sparse" class="snapshot-note"
+                >{{ locale === 'ru' ? 'Основные слоты в снимке' : 'Gear slots in snapshot' }} ·
+                {{ occupiedSlots.length }} / {{ bodySlots.length }}</small
+              >
+              <div
+                v-for="slot in sparse ? occupiedSlots : bodySlots"
+                :key="slot"
+                class="gear-cell"
+                :style="{ gridArea: sparse ? undefined : slot }"
+                :data-slot="slot"
+                :data-rarity="equipped(slot)[0]?.item.rarity?.toLowerCase()"
+              >
+                <small>{{ pretty(slot) }}</small><button
+                  v-for="{ item, i } in equipped(slot)"
+                  :key="i"
+                  :style="frameSize(item)"
+                  @click="
+                    gearTip.close();
+                    emit('market', [item.base, item.unique || '', item.rarity]);
+                  "
+                  @mouseenter="gearPreview($event, item, i)"
+                  @focus="gearPreview($event, item, i)"
+                  @mouseleave="gearTip.close()"
+                  @blur="gearTip.close()"
+                >
+                  <img
+                    v-if="itemIcon(item.base, item.unique || '')"
+                    :src="itemIcon(item.base, item.unique || '')"
+                    alt=""
+                  /><span>{{ name(item) }}</span
+                  ><SlotPrice :estimate="estimates[i]" :rate="catalog.exchange?.rivenstone?.rate" />
+                </button>
+                <span v-if="!equipped(slot).length">—</span>
+              </div>
+            </div>
+            <div v-else class="accessories gear-ranked">
+              <button
+                v-for="{ item, i } in gearByPrice"
                 :key="i"
-                :style="frameSize(item)"
                 @click="
                   gearTip.close();
                   emit('market', [item.base, item.unique || '', item.rarity]);
@@ -855,34 +911,65 @@ defineExpose({ stepBack });
                 @mouseleave="gearTip.close()"
                 @blur="gearTip.close()"
               >
-                <img
-                  v-if="itemIcon(item.base, item.unique || '')"
-                  :src="itemIcon(item.base, item.unique || '')"
-                  alt=""
-                /><span>{{ name(item) }}</span
-                ><small class="gear-subtitle">{{ itemSubtitle(item) }}</small
-                ><SlotPrice :estimate="estimates[i]" :rate="catalog.exchange?.rivenstone?.rate" />
+                <img :src="itemIcon(item.base, item.unique || '') || './tray.png'" alt="" />{{
+                  name(item)
+                }}<SlotPrice :estimate="estimates[i]" :rate="catalog.exchange?.rivenstone?.rate" />
               </button>
-              <span v-if="!equipped(slot).length">—</span>
             </div>
-          </div>
-          <div v-else class="accessories gear-ranked">
-            <button
-              v-for="{ item, i } in gearByPrice"
-              :key="i"
-              @click="
-                gearTip.close();
-                emit('market', [item.base, item.unique || '', item.rarity]);
-              "
-              @mouseenter="gearPreview($event, item, i)"
-              @focus="gearPreview($event, item, i)"
-              @mouseleave="gearTip.close()"
-              @blur="gearTip.close()"
-            >
-              <img :src="itemIcon(item.base, item.unique || '') || './tray.png'" alt="" />{{
-                name(item)
-              }}<SlotPrice :estimate="estimates[i]" :rate="catalog.exchange?.rivenstone?.rate" />
-            </button>
+            <div v-if="!byPrice" class="extra-slots">
+              <template v-for="(entries, kind) in accessoryGroups" :key="kind"
+                ><section v-if="entries.length">
+                  <h3>
+                    {{
+                      kind === 'Idol'
+                        ? t('Идолы')
+                        : kind === 'DwarvenRune'
+                          ? locale === 'ru'
+                            ? 'Дворфийские руны'
+                            : 'Dwarven runes'
+                          : locale === 'ru'
+                            ? 'Другие слоты'
+                            : 'Other slots'
+                    }}
+                    · {{ entries.length }}
+                  </h3>
+                  <small v-if="kind === 'Idol' && idolPositions && autoPlaced">{{
+                    locale === 'ru' ? 'Автораскладка' : 'Auto-arranged'
+                  }}</small>
+                  <div class="extra-items" :class="{ fossil: kind === 'Idol' && idolPositions }">
+                    <template v-if="kind === 'Idol' && idolPositions"
+                      ><i
+                        v-for="cell in fossilCells"
+                        :key="'cell' + cell"
+                        aria-hidden="true"
+                        :style="{ gridColumn: (cell % 5) + 1, gridRow: Math.floor(cell / 5) + 1 }"
+                    /></template>
+                    <button
+                      v-for="{ item, i } in entries"
+                      :key="i"
+                      :aria-label="name(item)"
+                      :style="kind === 'Idol' ? idolPositions?.[i] : undefined"
+                      @click="
+                        gearTip.close();
+                        emit('market', [item.base, item.unique || '', item.rarity]);
+                      "
+                      @mouseenter="gearPreview($event, item, i)"
+                      @focus="gearPreview($event, item, i)"
+                      @mouseleave="gearTip.close()"
+                      @blur="gearTip.close()"
+                    >
+                      <img
+                        :src="itemIcon(item.base, item.unique || '') || './tray.png'"
+                        alt=""
+                      /><span v-if="kind !== 'Idol'">{{ name(item) }}</span
+                      ><SlotPrice
+                        :estimate="estimates[i]"
+                        :rate="catalog.exchange?.rivenstone?.rate"
+                      />
+                    </button>
+                  </div></section
+              ></template>
+            </div>
           </div>
           <aside class="accessories">
             <h3>{{ t('Персонаж') }}</h3>
@@ -977,27 +1064,6 @@ defineExpose({ stepBack });
                 <b :title="value.toLocaleString(locale)">{{ amount(value) }}</b>
               </div>
             </section>
-            <template v-if="!byPrice">
-              <h3>
-                {{ locale === 'ru' ? 'Идолы, руны и другие слоты' : 'Idols, runes & other slots' }}
-              </h3>
-              <button
-                v-for="{ item, i } in extraGear"
-                :key="i"
-                @click="
-                  gearTip.close();
-                  emit('market', [item.base, item.unique || '', item.rarity]);
-                "
-                @mouseenter="gearPreview($event, item, i)"
-                @focus="gearPreview($event, item, i)"
-                @mouseleave="gearTip.close()"
-                @blur="gearTip.close()"
-              >
-                <img :src="itemIcon(item.base, item.unique || '') || './tray.png'" alt="" />{{
-                  name(item)
-                }}<SlotPrice :estimate="estimates[i]" :rate="catalog.exchange?.rivenstone?.rate" />
-              </button>
-            </template>
           </aside>
         </div>
         <h2>
@@ -1178,7 +1244,7 @@ defineExpose({ stepBack });
 .ladder {
   grid-column: 1/-1;
   overflow: auto;
-  padding: 20px 28px;
+  padding: clamp(12px, 1.5vw, 20px);
   background: #19242e;
   color: #e1eaf2;
 }
@@ -1881,10 +1947,10 @@ summary {
   color: #ebce9e;
 }
 .paperdoll {
-  --cell-unit: clamp(28px, 5.2cqw, 88px);
+  --cell-unit: clamp(20px, 2.4cqw, 30px);
   align-items: center;
-  gap: 8px 4px;
-  padding: 12px 4px;
+  gap: 4px;
+  padding: 6px 4px;
   background: #182630;
   border: 1px solid #334550;
   border-radius: 8px;
@@ -1905,6 +1971,8 @@ summary {
   min-width: 0;
 }
 .gear-cell button {
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   max-width: 100%;
   overflow-wrap: anywhere;
@@ -1979,7 +2047,7 @@ summary {
 }
 .build-browser {
   display: grid;
-  grid-template-columns: minmax(210px, 24%) minmax(0, 1fr);
+  grid-template-columns: clamp(200px, 21%, 250px) minmax(0, 1fr);
   gap: 14px;
   align-items: start;
 }
@@ -2017,20 +2085,25 @@ summary {
   --ink: #b8c2f0;
   --icon-edge: #4b5168;
 }
-.gear-cell button > span {
-  color: var(--ink, #c7d4da);
-}
-.gear-cell button > img {
-  box-sizing: border-box;
-  padding: 5px;
+.paperdoll .gear-cell button {
+  justify-self: center;
+  width: min(100%, 166px);
+  gap: 1px;
+  padding: 4px;
   border: 1px solid var(--icon-edge, #394754);
   border-radius: 4px;
-  background: radial-gradient(ellipse, #303139, #202630 75%);
+  background: #202c36;
 }
-.gear-cell .gear-subtitle {
-  font-size: 11px;
-  color: #aab8c7;
-  line-height: 1.35;
+.paperdoll .gear-cell button:hover {
+  background: #2a3841;
+}
+.gear-cell button > span {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.25;
+  color: var(--ink, #c7d4da);
 }
 .build-results {
   border: 1px solid #354752;
@@ -2201,9 +2274,10 @@ summary {
 .gear-cell button > img {
   object-fit: scale-down;
 }
-@container (min-width:720px) {
+@container (min-width:820px) {
   .paperdoll {
-    grid-template-columns: 1.5fr 1fr 1.55fr 1fr 1.5fr;
+    grid-template-columns: repeat(5, minmax(0, 170px));
+    justify-content: center;
     grid-template-areas: 'MainHand . Helm Amulet OffHand' 'MainHand Ring1 Chest Ring2 OffHand' 'Gloves Gloves Belt Boots Boots';
   }
 }
@@ -2320,5 +2394,96 @@ summary {
 }
 .sim-group > summary:is(:hover, :focus-visible) {
   background: #2a404b;
+}
+.gear-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.build-search-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0 8px;
+}
+.build-search-controls input[type='search'] {
+  width: 100%;
+}
+@container (max-width: 490px) {
+  .paperdoll:not(.sparse) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: 'MainHand OffHand' 'Helm Chest' 'Ring1 Ring2' 'Amulet Belt' 'Gloves Boots';
+  }
+}
+.equipment-column {
+  min-width: 0;
+}
+.extra-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 10px;
+}
+.extra-slots section {
+  min-width: 0;
+  max-width: 100%;
+  padding: 10px;
+  border: 1px solid #334550;
+  border-radius: 6px;
+  background: #182630;
+}
+.extra-slots h3 {
+  margin: 0 0 6px;
+}
+.extra-slots small {
+  color: #a6bbc5;
+}
+.extra-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.extra-items button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  padding: 4px;
+  min-width: 0;
+  max-width: 130px;
+}
+.extra-items button > img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+.extra-items.fossil {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  width: min(255px, 100%);
+  aspect-ratio: 1;
+  margin-top: 4px;
+}
+.fossil i {
+  border: 1px solid #344955;
+  background: #15232c;
+}
+.fossil button {
+  z-index: 1;
+  max-width: none;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: center;
+  background: #293a43;
+  border: 1px solid #635641;
+}
+.fossil button > img {
+  width: 100%;
+  height: 100%;
+  max-height: 84px;
 }
 </style>

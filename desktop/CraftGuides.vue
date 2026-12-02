@@ -27,18 +27,11 @@ function previewLines(g) {
   if (g.rows?.length) return [g.rows[0].map((v) => msg(String(v))).join(' · ')];
   return g.recipe && msg(g.recipe) !== msg(g.title) ? [msg(g.recipe)] : [];
 }
-const sigilRewardArt = {
-  Plenty: 'wiki-events/observed-gold-chest.webp',
-  Fortune: 'currency/sunstone.png',
-  Horde: 'mechanics/world.webp',
-  Champions: 'mechanics/boss.webp',
-  Insight: 'wiki-events/shrine-of-the-vow.webp',
-  Avarice: 'currency/gold.png',
-  Augury: 'currency/rune.png',
-  Hoard: 'currency/oathsteel.png',
-  'Core Sigil': 'mechanics/core.webp',
-  'Robo Sigil': 'mechanics/gnomes.webp',
-};
+import sigilIcons from './personal/sigilIcons.json';
+function sigilArt(name) {
+  const file = sigilIcons[name] || sigilIcons['Sigil of ' + name];
+  return file && './sigil-art/' + file + '.webp';
+}
 import { computed, ref, watch, nextTick } from 'vue';
 import { locale, t } from './locale';
 import WikiHome from './guides/WikiHome.vue';
@@ -193,7 +186,9 @@ const sections = computed(() =>
 const category = ref(''),
   group = ref(''),
   query = ref(''),
-  article = ref(props.initialGuide ? recordFor(props.initialGuide) : null);
+  article = ref(
+    props.initialGuide && !props.initialGuide.bookmark ? recordFor(props.initialGuide) : null,
+  );
 const subgroups = computed(() => {
   const firstEntries = new Map();
   for (const entry of guides.value) {
@@ -280,7 +275,22 @@ const atEntry = (entry) =>
   article.value?.id === entry.id &&
   article.value?.category === entry.category &&
   article.value?.group === entry.group;
-defineExpose({ stepBack, atEntry });
+const bookmark = computed(() => {
+  const cat = article.value?.category || category.value;
+  const grp = article.value?.group || group.value;
+  return {
+    route:
+      mode.value === 'database' && !cat && !grp && !article.value
+        ? { section: 'guides' }
+        : {
+            section: 'guides',
+            wiki: { mode: mode.value, category: cat, group: grp, id: article.value?.id || '' },
+          },
+    title: msg(article.value?.title || groups[grp] || categories[cat] || modes[mode.value]),
+    icon: './' + (navArt[cat] || navArt[mode.value] || 'tray.png'),
+  };
+});
+defineExpose({ stepBack, atEntry, bookmark });
 function read(guide) {
   idolMode.value = 'idol';
   article.value = guide;
@@ -303,6 +313,18 @@ function openRecord(g) {
 watch([article, category, group, query], () => {
   if (content.value) content.value.scrollTop = 0;
 });
+watch(
+  () => props.initialGuide?.bookmark,
+  (mark) => {
+    if (!mark) return;
+    mode.value = mark.mode;
+    browse(mark.category, mark.group);
+    const entry =
+      mark.id && guides.value.find((g) => g.id === mark.id && g.category === mark.category);
+    if (entry) article.value = entry;
+  },
+  { immediate: true },
+);
 </script>
 <template>
   <div class="guide-library">
@@ -544,53 +566,55 @@ watch([article, category, group, query], () => {
                 <tbody>
                   <tr v-for="(row, index) in article.rows" :key="index">
                     <td v-for="(v, i) in row" :key="i">
-                      <img
-                        v-if="i === 0 && article.id === 'rupture-sigils' && sigilRewardArt[row[0]]"
-                        class="reward-art"
-                        alt=""
-                        :src="'./' + sigilRewardArt[row[0]]"
-                      />
-                      <details
-                        v-if="i === 0 && article.variants?.[JSON.stringify(row)]?.length > 1"
-                      >
-                        <summary class="unique-drop">
-                          <img alt="" :src="itemIcon(...(rewardItem(v) || []))" />{{ v }} ·
-                          {{ article.variants[JSON.stringify(row)].length }}
-                        </summary>
-                        <button
-                          v-for="id in article.variants[JSON.stringify(row)]"
-                          :key="id"
-                          class="unique-drop"
-                          @mouseenter="showReward($event, v, id)"
-                          @focus="showReward($event, v, id)"
-                          @blur="rewardTip.close()"
-                          @mouseleave="rewardTip.close()"
-                          @click="openReward(v, id)"
+                      <div :class="{ 'sigil-name': i === 0 && article.id === 'rupture-sigils' }">
+                        <img
+                          v-if="i === 0 && article.id === 'rupture-sigils' && sigilArt(row[0])"
+                          class="reward-art"
+                          alt=""
+                          :src="sigilArt(row[0])"
+                        />
+                        <details
+                          v-if="i === 0 && article.variants?.[JSON.stringify(row)]?.length > 1"
                         >
-                          {{
-                            id
-                              .split(v.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_')
-                              .at(-1)
-                              .replaceAll('_', ' ')
-                          }}
+                          <summary class="unique-drop">
+                            <img alt="" :src="itemIcon(...(rewardItem(v) || []))" />{{ v }} ·
+                            {{ article.variants[JSON.stringify(row)].length }}
+                          </summary>
+                          <button
+                            v-for="id in article.variants[JSON.stringify(row)]"
+                            :key="id"
+                            class="unique-drop"
+                            @mouseenter="showReward($event, v, id)"
+                            @focus="showReward($event, v, id)"
+                            @blur="rewardTip.close()"
+                            @mouseleave="rewardTip.close()"
+                            @click="openReward(v, id)"
+                          >
+                            {{
+                              id
+                                .split(v.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_')
+                                .at(-1)
+                                .replaceAll('_', ' ')
+                            }}
+                          </button>
+                        </details>
+                        <button
+                          v-else-if="i === 0 && rewardItem(v)"
+                          type="button"
+                          class="unique-drop"
+                          @mouseenter="showReward($event, v)"
+                          @focus="showReward($event, v)"
+                          @mouseleave="rewardTip.close()"
+                          @blur="rewardTip.close()"
+                          @click="openReward(v)"
+                        >
+                          <img alt="" :src="itemIcon(...rewardItem(v))" /><span>{{ v }}</span
+                          ><small v-if="priceFor(v)" class="wiki-price"
+                            ><WikiPrice :row="priceFor(v)" :exchange="exchange"
+                          /></small>
                         </button>
-                      </details>
-                      <button
-                        v-else-if="i === 0 && rewardItem(v)"
-                        type="button"
-                        class="unique-drop"
-                        @mouseenter="showReward($event, v)"
-                        @focus="showReward($event, v)"
-                        @mouseleave="rewardTip.close()"
-                        @blur="rewardTip.close()"
-                        @click="openReward(v)"
-                      >
-                        <img alt="" :src="itemIcon(...rewardItem(v))" /><span>{{ v }}</span
-                        ><small v-if="priceFor(v)" class="wiki-price"
-                          ><WikiPrice :row="priceFor(v)" :exchange="exchange"
-                        /></small>
-                      </button>
-                      <CraftKeywords v-else :text="msg(v)" :current="article" @read="follow" />
+                        <CraftKeywords v-else :text="msg(v)" :current="article" @read="follow" />
+                      </div>
                     </td>
                   </tr>
                 </tbody>
@@ -773,12 +797,17 @@ watch([article, category, group, query], () => {
   margin-inline-start: 0.55em;
   font-variant-numeric: tabular-nums;
 }
+.sigil-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .reward-art {
+  flex: none;
   width: 23px;
   height: 23px;
   object-fit: contain;
   vertical-align: middle;
-  margin-inline-end: 8px;
 }
 .sim-tools {
   padding: 9px 0;

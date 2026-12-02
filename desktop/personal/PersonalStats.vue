@@ -1,7 +1,7 @@
 <script setup>
 import { riftContent } from './riftContent.mjs';
 import PageLoading from '../PageLoading.vue';
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
+import { ref, shallowRef, computed, watch, onMounted, onUnmounted } from 'vue';
 import { coinIcon, coinName, currencyList } from '../marketArt';
 import WindowGlyph from '../WindowGlyph.vue';
 import UpdateBanner from '../UpdateBanner.vue';
@@ -35,7 +35,7 @@ const source = ref('map'),
   shortcut = ref('');
 const tr = (en, ru) => (locale.value === 'ru' ? ru : en);
 const hud = location.search.includes('hud=1'),
-  data = ref(),
+  data = shallowRef(),
   scope = ref('current'),
   error = ref(false);
 const sample = ref([]),
@@ -94,13 +94,20 @@ async function refresh() {
 onMounted(() => {
   window.oath.bindings().then((v) => (shortcut.value = v.hud || ''));
   refresh();
-  timer = setInterval(refresh, 2000);
+  timer = setInterval(() => {
+    if (!document.hidden) refresh();
+  }, 2000);
+  document.addEventListener('visibilitychange', refreshVisible);
   if (hud) {
     document.body.classList.add('hud-body');
     stopHudUpdates = window.oath.onHudSettings(refresh);
   }
 });
+function refreshVisible() {
+  if (!document.hidden) refresh();
+}
 onUnmounted(() => {
+  document.removeEventListener('visibilitychange', refreshVisible);
   clearInterval(timer);
   stopHudUpdates?.();
 });

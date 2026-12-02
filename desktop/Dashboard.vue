@@ -59,6 +59,7 @@ const latestValue = computed(
 const links = [
   ['market', 'Рынок', 'Сравнить цены и лоты', 'currency/gloomsilver.png'],
   ['search', 'Поиск предметов', 'Подобрать базу и моды', 'market-art/i_wpn_u_overclock_coil.webp'],
+  ['favorites', 'Избранное', 'Открыть сохранённые поиски', ''],
   ['guides', 'Вики', 'Крафт, механики и боссы', 'currency/forgeheart.png'],
   ['ladder', 'Ладдер', 'Найти сборку персонажа', 'ladder-art/rank.svg'],
   ['bosses', 'Дроп боссов', 'Посмотреть источники уников', 'mechanics/boss.webp'],
@@ -218,7 +219,12 @@ const links = [
     </div>
     <nav>
       <button v-for="[id, title, desc, icon] in links" :key="id" @click="$emit('open', id)">
-        <img :src="'./' + icon" alt="" /><span
+        <img v-if="icon" :src="'./' + icon" alt="" /><strong
+          v-else
+          class="favorite-icon"
+          aria-hidden="true"
+          >★</strong
+        ><span
           ><b>{{ t(title) }}</b
           ><small>{{ t(desc) }}</small></span
         ><i>›</i>
@@ -355,6 +361,12 @@ i {
 }
 nav {
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+.favorite-icon {
+  width: 38px;
+  text-align: center;
+  font-size: 30px;
+  color: #e7bd77;
 }
 nav img {
   width: 38px;

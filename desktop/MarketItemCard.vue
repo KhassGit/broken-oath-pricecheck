@@ -23,6 +23,7 @@ const art = computed(() => itemIcon(props.row[0], props.row[1]));
           >{{ t(row[2]) }}<template v-if="base && base !== name"> · {{ base }}</template></small
         >
         <h1>{{ name }}</h1>
+        <div class="actions"><slot name="actions" /></div>
         <slot />
       </div>
     </div>
@@ -53,6 +54,7 @@ const art = computed(() => itemIcon(props.row[0], props.row[1]));
       />
       <p v-else>{{ t('Нет наблюдений') }}</p>
     </div>
+    <div v-if="$slots.usage" class="build-summary"><slot name="usage" /></div>
   </article>
 </template>
 <style scoped>
@@ -72,9 +74,9 @@ const art = computed(() => itemIcon(props.row[0], props.row[1]));
 }
 .card {
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr);
-  align-items: center;
-  gap: 24px;
+  grid-template-columns: minmax(235px, 1fr) minmax(0, 1.65fr);
+  align-items: start;
+  gap: 16px;
   padding: 22px;
   border: 1px solid #394957;
   background: #1c2935;
@@ -83,13 +85,14 @@ const art = computed(() => itemIcon(props.row[0], props.row[1]));
 }
 .item {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px;
+  align-items: flex-start;
+  min-width: 0;
+  gap: 12px;
 }
 .art {
-  width: 86px;
-  height: 86px;
+  width: 56px;
+  height: 56px;
+  flex: none;
   object-fit: contain;
   background: #17212b;
   border: 1px solid #41505a;
@@ -135,7 +138,30 @@ button[aria-pressed='true'] {
   background: #344f58;
   color: white;
 }
-@media (max-width: 750px) {
+.item > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.build-summary {
+  grid-column: 1/-1;
+  border-top: 1px solid #394957;
+  padding-top: 12px;
+}
+.build-summary :deep(.usage) {
+  padding: 0;
+  margin: 0;
+  overflow: visible;
+}
+.build-summary :deep(.usage button) {
+  margin: 2px 4px 2px 0;
+}
+@media (max-width: 860px) {
   .card {
     grid-template-columns: 1fr;
   }

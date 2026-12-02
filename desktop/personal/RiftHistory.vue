@@ -1,7 +1,7 @@
 <script setup>
 import './hudSection.css';
 import { visitDuration, visitEstimate, sigilName } from './visitSummary.mjs';
-import { computed, ref, nextTick, watch } from 'vue';
+import { computed, ref, nextTick, watch, provide } from 'vue';
 import SearchChoice from '../SearchChoice.vue';
 import { locale } from '../locale';
 import drops from '../uniqueDrops.json';
@@ -26,6 +26,7 @@ const props = defineProps({
   quotes: Object,
   date: String,
 });
+provide('rift-table-sort', new Map());
 const tip = ref(null);
 import HudDataTable from './HudDataTable.vue';
 const columns = [
@@ -54,17 +55,22 @@ function selectSection(id) {
   localStorage.setItem('rift-history-section', id);
 }
 const visitsPanel = ref(null);
+const visitTable = ref(null);
 const days = ref(props.targetVisit && Date.now() - props.targetVisit > 7 * 86400000 ? 0 : 7);
 const highlightedExit = ref(null);
 
 const tr = (en, ru) => (locale.value === 'ru' ? ru : en);
-const endTime = (at) =>
-  new Date(at).toLocaleString(locale.value, {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+const historyClock = computed(
+  () =>
+    new Intl.DateTimeFormat(locale.value, {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      ...(props.adminAnalytics ? { timeZone: 'Europe/Moscow', hourCycle: 'h23' } : {}),
+    }),
+);
+const endTime = (at) => historyClock.value.format(new Date(at));
 const elapsed = (n) => visitDuration(n, tr);
 const historicalMapNames = {
   'Утёс: Бледный': 'Pale Cliff',
@@ -101,15 +107,19 @@ const runs = computed(() =>
       (!contentFilter.value || riftContent(r.pickups) === contentFilter.value),
   ),
 );
+const goldFilter = ref('');
+const goldStatus = (p) =>
+  p?.goldDropped != null ? 'assigned' : p?.goldPicked != null ? 'picked' : 'missing';
 const goldCoverage = computed(() => {
   const counts = { assigned: 0, picked: 0, missing: 0 };
-  for (const { pickups } of runs.value) {
-    if (pickups?.goldDropped != null) counts.assigned++;
-    else if (pickups?.goldPicked != null) counts.picked++;
-    else counts.missing++;
-  }
+  for (const r of runs.value) counts[goldStatus(r.pickups)]++;
   return counts;
 });
+const visibleVisits = computed(() =>
+  goldFilter.value
+    ? runs.value.filter((r) => goldStatus(r.pickups) === goldFilter.value)
+    : runs.value,
+);
 const summary = computed(() => {
   let seconds = 0,
     sigils = 0,
@@ -200,7 +210,10 @@ function jump(start) {
 let visitPulse;
 async function revealVisit(at) {
   highlightedExit.value = at;
+  goldFilter.value = '';
   selectSection('visits');
+  await nextTick();
+  visitTable.value?.reveal(at);
   await nextTick();
   const cell = visitsPanel.value?.querySelector('[data-exit="' + at + '"]');
   if (!cell || highlightedExit.value !== at) return;
@@ -335,7 +348,10 @@ const redRows = computed(() => {
   <section class="rift-history">
     <LadderTooltip ref="tip" />
     <header>
-      <h2>{{ tr('Rift history', 'История разломов') }}</h2>
+      <h2>
+        {{ tr('Rift history', 'История разломов')
+        }}<small v-if="adminAnalytics"> &middot; {{ tr('MSK', 'МСК') }}</small>
+      </h2>
       <div class="periods" :aria-label="tr('Period', 'Период')">
         <button
           v-for="d in [1, 7, 30, 0]"
@@ -397,26 +413,6 @@ const redRows = computed(() => {
           }}</b>
         </div>
       </div>
-      <section v-if="adminAnalytics" class="coverage">
-        <h3>{{ tr('Gold tracking coverage', 'Учёт золота по заходам') }}</h3>
-        <div class="metrics">
-          <div>
-            <small>{{ tr('Drop amount recorded', 'Записана сумма дропа') }}</small><b>{{
-              goldCoverage.assigned
-            }}</b>
-          </div>
-          <div>
-            <small>{{ tr('Pickup amount only', 'Только сумма подбора') }}</small><b>{{
-              goldCoverage.picked
-            }}</b>
-          </div>
-          <div>
-            <small>{{ tr('Amount unavailable', 'Сумма неизвестна') }}</small><b>{{
-              goldCoverage.missing
-            }}</b>
-          </div>
-        </div>
-      </section>
       <div class="history-layout">
         <nav class="history-menu" :aria-label="tr('History sections', 'Разделы истории')">
           <button
@@ -470,8 +466,9 @@ const redRows = computed(() => {
           </button>
         </nav>
         <div class="history-content">
-          <div v-show="section === 'currency'" class="history-pane">
+          <div v-if="section === 'currency'" class="history-pane">
             <HudDataTable
+              sort-id="currency"
               :columns="[
                 [
                   'name',
@@ -522,8 +519,9 @@ const redRows = computed(() => {
               ></HudDataTable
             >
           </div>
-          <div v-show="section === 'sigils'" class="history-pane">
+          <div v-if="section === 'sigils'" class="history-pane">
             <HudDataTable
+              sort-id="sigils"
               :columns="[
                 ['name', 'Sigil', 'Сигил', '33%'],
                 ['zone', 'Location', 'Локация', '32%'],
@@ -567,8 +565,9 @@ const redRows = computed(() => {
               <td>{{ row.count ?? '—' }}</td></HudDataTable
             >
           </div>
-          <div v-show="section === 'reds'" class="history-pane">
+          <div v-if="section === 'reds'" class="history-pane">
             <HudDataTable
+              sort-id="reds"
               v-if="redRows.length"
               :columns="[
                 ['at', 'Map clear', 'Зачистка', '23%'],
@@ -601,12 +600,12 @@ const redRows = computed(() => {
             <p v-else>{{ tr('No map clear reports', 'Нет отчётов о зачистке') }}</p>
           </div>
           <div
-            v-for="group in itemGroups"
+            v-for="group in itemGroups.filter((group) => group.id === section)"
             :key="group.id"
-            v-show="section === group.id"
             class="history-pane"
           >
             <HudDataTable
+              :sort-id="group.id"
               :columns="columns"
               :rows="group.rows"
               initial="recent"
@@ -654,11 +653,27 @@ const redRows = computed(() => {
               <td><SlotPrice :riven="price(id) === null ? null : price(id) * n" /></td>
             </HudDataTable>
           </div>
-          <div ref="visitsPanel" v-show="section === 'visits'" class="history-pane">
+          <div ref="visitsPanel" v-if="section === 'visits'" class="history-pane">
+            <div v-if="adminAnalytics" class="gold-filters">
+              <b>{{ tr('Gold', 'Золото') }}</b><button
+                v-for="[key, label] in [
+                  ['', tr('All', 'Все')],
+                  ['assigned', tr('Drop recorded', 'Записан дроп')],
+                  ['picked', tr('Pickups only', 'Только подборы')],
+                  ['missing', tr('Unknown amount', 'Сумма неизвестна')],
+                ]"
+                :aria-pressed="goldFilter === key"
+                @click="goldFilter = key"
+              >
+                {{ label }} <b>{{ key ? goldCoverage[key] : runs.length }}</b>
+              </button>
+            </div>
             <div class="rows">
               <HudDataTable
+                ref="visitTable"
+                sort-id="visits"
                 :columns="visitCols"
-                :rows="runs"
+                :rows="visibleVisits"
                 initial="at"
                 :identify="(r) => r.at"
                 :value="visitValue"
@@ -816,16 +831,23 @@ const redRows = computed(() => {
                           </div>
                         </div>
                         <div v-if="breakdown.totals.size" class="sigil-total">
-                          <strong>{{ tr('Total from sigils', 'Сумма от сигилов') }}</strong><b
-                            v-for="[effect, total] in breakdown.totals"
-                            :key="effect"
-                            >{{ effect.replace('{0}', bonusNumber(total)) }}</b
-                          >
+                          <strong>{{ tr('Combined sigil bonuses', 'Общий бонус сигилов') }}</strong>
+                          <div v-for="[effect, total] in breakdown.totals" :key="effect">
+                            <b>{{ effect.replace('{0}', bonusNumber(total)) }}</b>
+                            <small>{{
+                              breakdown.variants
+                                .filter((v) => v.template === effect && v.total != null)
+                                .map((v) => bonusNumber(v.amount) + ' × ' + v.count)
+                                .join(' + ')
+                            }}</small>
+                          </div>
                         </div>
-                        <small v-if="r.pickups.sigilEffects"
-                          >{{ tr('Game report', 'Отчёт игры') }} ·
-                          {{ r.pickups.sigilEffects }}</small
-                        >
+                        <details v-if="r.pickups.sigilEffects">
+                          <summary>
+                            {{ tr('Full map modifiers', 'Все модификаторы карты') }}
+                          </summary>
+                          <p>{{ r.pickups.sigilEffects }}</p>
+                        </details>
                       </template>
                     </td>
                   </tr></template
@@ -839,6 +861,28 @@ const redRows = computed(() => {
   </section>
 </template>
 <style scoped>
+.gold-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.gold-filters button {
+  background: #20323d;
+  color: #c5d6dd;
+  border: 1px solid #344d59;
+  border-radius: 4px;
+  padding: 4px 8px;
+}
+.gold-filters button[aria-pressed='true'] {
+  background: #29483f;
+  color: #c5f3df;
+}
+.gold-filters b {
+  font-variant-numeric: tabular-nums;
+}
+
 .location-part {
   display: inline-block;
   max-width: 100%;
@@ -941,6 +985,12 @@ const redRows = computed(() => {
   margin: 0;
   flex: none;
 }
+.rows .atlas-trigger,
+.rows td:nth-child(3),
+.rows td:nth-child(7) small {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
 .atlas-trigger {
   display: inline-flex;
   align-items: center;
@@ -1028,6 +1078,11 @@ const redRows = computed(() => {
   color: #ebc785;
 }
 .sigil-total {
+  display: grid;
+  justify-content: start;
+  gap: 4px;
+  padding: 10px;
+  border-left: 2px solid #8cc9ba;
   background: #233640;
 }
 .rift-history {

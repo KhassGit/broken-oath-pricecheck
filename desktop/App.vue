@@ -15,19 +15,31 @@ import SearchChoice from './SearchChoice.vue';
 
 import { usePriceSearch } from './pricecheck/usePriceSearch';
 import { ordinaryRarities } from './pricecheck/listingFilters.mjs';
-import { ref, onMounted } from 'vue';
+import { computed, ref, onMounted, watch } from 'vue';
 import './vendor/installed-theme.css';
 import Settings from './Settings.vue';
 import { locale, t, message } from './locale';
 function navigateSection(id) {
   if (id === 'search') {
+    favoritesOpen.value = false;
     if (!wideSearch.value) window.oath.control('wide-search');
     return;
   }
   window.oath.control(id);
 }
 const openHome = () => window.oath.control('home');
-const searchBack = () => window.oath.control('search-back');
+const fromSavedSearch = ref(false);
+function selectFavorite(entry) {
+  window.oath.usageView('fav-open');
+  fromSavedSearch.value = !entry.route;
+  openFavorite(entry);
+}
+function searchBack() {
+  if (fromSavedSearch.value && !favoritesOpen.value) {
+    favoritesOpen.value = true;
+    fromSavedSearch.value = false;
+  } else window.oath.control('search-back');
+}
 
 const showConversions = ref(localStorage.getItem('price-conversions') === 'on');
 function toggleConversions() {
@@ -37,6 +49,18 @@ function toggleConversions() {
 
 let drag;
 let suppressClick = false;
+let dragFrame = 0;
+let pendingPosition;
+function flushWindowMove() {
+  cancelAnimationFrame(dragFrame);
+  dragFrame = 0;
+  if (pendingPosition) window.oath.moveSearchWindow(...pendingPosition);
+  pendingPosition = null;
+}
+function endWindowDrag() {
+  flushWindowMove();
+  drag = null;
+}
 function beginWindowDrag(e) {
   suppressClick = false;
   drag = null;
@@ -67,7 +91,8 @@ function moveWindowDrag(e) {
   if (!suppressClick && Math.hypot(dx, dy) < 5) return;
   if (!suppressClick) e.currentTarget.setPointerCapture(e.pointerId);
   suppressClick = true;
-  window.oath.moveSearchWindow(drag.left + dx, drag.top + dy);
+  pendingPosition = [drag.left + dx, drag.top + dy];
+  if (!dragFrame) dragFrame = requestAnimationFrame(flushWindowMove);
 }
 function guardDragClick(e) {
   if (!suppressClick || !e.detail) return;
@@ -158,11 +183,34 @@ function jump(section) {
 const reportScan = ref(null);
 const reportOpen = ref(false);
 const evidence = ref(null);
+watch(
+  () => favoritesOpen.value,
+  (open) => {
+    if (open) window.oath.usageView('favorites');
+  },
+);
+const unreadModifierRows = computed(() =>
+  (item.value?.scanWarnings || []).filter(
+    ({ text }) =>
+      !/^(?:T[0O]\s*(?:\[[^\]]*\])?\s*[·:–-]?\s*)?Riven Tier\s*:\s*one step above the T1 top[.!]?$/i.test(
+        (text || '').trim(),
+      ),
+  ),
+);
 function receive(data) {
+  if (data.kind === 'show-favorites') {
+    favoritesOpen.value = true;
+    return;
+  }
   if (data.kind === 'scan-evidence') {
     evidence.value = data;
     return;
   }
+  if (
+    data.kind === 'scanning' ||
+    (data.kind === 'item' && data.source === 'trade' && !data.background)
+  )
+    favoritesOpen.value = false;
   if (data.kind === 'scanning' || (data.kind === 'item' && !data.background)) {
     reportOpen.value = false;
     reportScan.value = null;
@@ -199,7 +247,11 @@ function receive(data) {
 onMounted(() => {
   window.oath.listen(receive);
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !wideSearch.value) window.oath.control('hide');
+    if (e.key !== 'Escape' || wideSearch.value || e.defaultPrevented) return;
+    if (e.target.closest?.('input, select, textarea, [contenteditable=true]')) return;
+    const editor = e.target.closest?.('details.rule-edit[open]');
+    if (editor) editor.open = false;
+    else window.oath.control('hide');
   });
 });
 </script>
@@ -209,15 +261,15 @@ onMounted(() => {
     :class="{ wide: wideSearch }"
     @pointerdown.capture="beginWindowDrag"
     @pointermove.capture="moveWindowDrag"
-    @pointerup.capture="drag = null"
-    @pointercancel="drag = null"
+    @pointerup.capture="endWindowDrag"
+    @pointercancel="endWindowDrag"
     @click.capture="guardDragClick"
     @dragstart.prevent
   >
     <header class="aw-titlebar">
       <button
         class="ui-back"
-        v-if="wideSearch"
+        v-if="wideSearch || fromSavedSearch"
         :title="t('Назад')"
         :aria-label="t('Назад')"
         @click="searchBack"
@@ -227,7 +279,7 @@ onMounted(() => {
       <button class="brand-home" :title="t('Главная')" :aria-label="t('Главная')" @click="openHome">
         <img src="/tray.png" width="18" height="18" alt="" /><strong>oath.tools</strong></button
       ><span class="realm">SC Trade</span>
-      <SectionNav active="search" @navigate="navigateSection" />
+      <SectionNav :active="favoritesOpen ? 'favorites' : 'search'" @navigate="navigateSection" />
       <button
         class="favorite-trigger"
         :title="favoriteLabel"
@@ -245,384 +297,386 @@ onMounted(() => {
       </button>
     </header>
     <UpdateBanner />
-    <SavedSearchPanel
-      v-if="favoritesOpen"
-      :count="favorites.length"
-      :favorite-label="favoriteLabel"
-      :favorite-u-i="favoriteUI"
-      :filtered-favorites="filteredFavorites"
-      :empty-favorite-label="emptyFavoriteLabel"
-      :remove-label="removeLabel"
-      v-model:filter="favoriteFilter"
-      v-model:category="favoriteCategory"
-      @open="openFavorite"
-      @remove="removeListing"
-    />
-    <ItemCard
-      :item="item"
-      :current-base="currentBase"
-      :save-label="saveLabel"
-      :saved="favoriteIds.has(searchId)"
-      :can-report="!!reportScan"
-      :report-open="reportOpen"
-      @toggle-report="reportOpen = !reportOpen"
-      @toggle-favorite="toggleSearch"
-      @start-trade="startTrade"
-      @toggle-picker="showPicker = !showPicker"
-    />
+    <KeepAlive
+      ><SavedSearchPanel
+        v-if="favoritesOpen"
+        :favorite-label="favoriteLabel"
+        :filtered-favorites="filteredFavorites"
+        :remove-label="removeLabel"
+        v-model:filter="favoriteFilter"
+        v-model:category="favoriteCategory"
+        @open="selectFavorite"
+        @remove="removeListing"
+    /></KeepAlive>
+    <template v-if="!favoritesOpen">
+      <ItemCard
+        :item="item"
+        :current-base="currentBase"
+        :save-label="saveLabel"
+        :saved="favoriteIds.has(searchId)"
+        :can-report="!!reportScan"
+        :report-open="reportOpen"
+        @toggle-report="reportOpen = !reportOpen"
+        @toggle-favorite="toggleSearch"
+        @start-trade="startTrade"
+        @toggle-picker="showPicker = !showPicker"
+      />
 
-    <ScanReport
-      v-if="reportScan"
-      v-show="reportOpen"
-      :key="reportScan"
-      :scan="reportScan"
-      @close="reportOpen = false"
-    />
-    <div class="search-workspace">
-      <div class="scrollbody">
-        <PriceSummary
-          v-if="item"
-          :item="item"
-          :offer="display[0]"
-          :groups="groups"
-          :currency="currency"
-          :search-base="searchBase"
-          :search-rarity="searchRarity"
-          :exact-unique="exactUnique"
-          :show-conversions="showConversions"
-          :exchange="catalog.exchange"
-        />
-        <div v-if="showPicker" class="picker">
-          <div>
-            <input
-              v-model="lookup"
-              :placeholder="t('Название, база или ID предмета')"
-              :aria-label="t('Поиск предмета')"
-            /><SearchChoice
-              v-model="rarity"
-              :options="[
-                { value: '', label: t('Любая редкость') },
-                ...['Non-unique', ...ordinaryRarities, 'Unique'].map((r) => ({
-                  value: r,
-                  label: t(r === 'Non-unique' ? 'Неуникальные' : r),
-                })),
-              ]"
-            />
+      <ScanReport
+        v-if="reportScan"
+        v-show="reportOpen"
+        :key="reportScan"
+        :scan="reportScan"
+        @close="reportOpen = false"
+      />
+      <div class="search-workspace">
+        <div class="scrollbody">
+          <PriceSummary
+            v-if="item"
+            :item="item"
+            :offer="display[0]"
+            :groups="groups"
+            :currency="currency"
+            :search-base="searchBase"
+            :search-rarity="searchRarity"
+            :exact-unique="exactUnique"
+            :show-conversions="showConversions"
+            :exchange="catalog.exchange"
+          />
+          <div v-if="showPicker" class="picker">
+            <div>
+              <input
+                v-model="lookup"
+                :placeholder="t('Название, база или ID предмета')"
+                :aria-label="t('Поиск предмета')"
+              /><SearchChoice
+                v-model="rarity"
+                :options="[
+                  { value: '', label: t('Любая редкость') },
+                  ...['Non-unique', ...ordinaryRarities, 'Unique'].map((r) => ({
+                    value: r,
+                    label: t(r === 'Non-unique' ? 'Неуникальные' : r),
+                  })),
+                ]"
+              />
+            </div>
+            <h2 v-if="!item && !lookup && !status && choices.length" class="browse-title">
+              {{ t('Поиск предметов') }}
+            </h2>
+            <ul v-if="lookup || (!item && !status && choices.length)">
+              <li v-for="c in choices" :key="c.uid + '|' + c.base">
+                <button @click="pick(c)">
+                  <img :src="itemIcon(c.base, c.uid)" alt="" class="browse-icon" /> {{ c.name }}
+                  <small v-if="c.uid">{{
+                    catalog.primalUniques?.includes(c.uid) ? 'Primal' : t('Обычный уник')
+                  }}</small>
+                  <small>{{ catalog.baseHints?.[c.base] || c.uid || c.base }}</small>
+                </button>
+              </li>
+              <li v-if="!choices.length">{{ t('Совпадений нет') }}</li>
+            </ul>
           </div>
-          <h2 v-if="!item && !lookup && !status && choices.length" class="browse-title">
-            {{ t('Поиск предметов') }}
-          </h2>
-          <ul v-if="lookup || (!item && !status && choices.length)">
-            <li v-for="c in choices" :key="c.uid + '|' + c.base">
-              <button @click="pick(c)">
-                <img :src="itemIcon(c.base, c.uid)" alt="" class="browse-icon" /> {{ c.name }}
-                <small v-if="c.uid">{{
-                  catalog.primalUniques?.includes(c.uid) ? 'Primal' : t('Обычный уник')
-                }}</small>
-                <small>{{ catalog.baseHints?.[c.base] || c.uid || c.base }}</small>
-              </button>
-            </li>
-            <li v-if="!choices.length">{{ t('Совпадений нет') }}</li>
-          </ul>
-        </div>
-        <div v-if="status && !gamePreview" class="status scan-state" role="status">
-          <span aria-hidden="true">{{ status === 'Распознаю предмет…' ? '⌕' : 'ⓘ' }}</span>{{
-            message(status)
-          }}
-        </div>
-        <div class="columns">
-          <section v-if="item" class="left" ref="filterSection" tabindex="-1">
-            <div v-if="item.uid" class="scope" :aria-label="t('Область поиска')">
-              <button :aria-pressed="exactUnique" @click="setExact(true)">
-                {{ t('Этот уник') }}</button><button
-                :aria-pressed="!exactUnique"
-                @click="setExact(false)"
-              >
-                {{ t('По базе') }} · {{ currentBase }}
-              </button>
-            </div>
-            <nav class="jumpbar">
-              <button :aria-pressed="wideSearch" @click="windowLayout">
-                {{ t(wideSearch ? 'Компактный вид' : 'Широкий поиск') }}</button><button
-                @click="jump(filterSection)"
-              >
-                {{ t('Модификаторы') }}</button
-              ><button @click="offersSection?.focusResults()">
-                {{ t('Предложения') }} <b>{{ display.length }}</b> ↓</button
-              ><button
-                v-if="
-                  buyout.min !== '' ||
-                  buyout.max !== '' ||
-                  Object.values(ranges).some((r) => r.min || r.max) ||
-                  slotFilter ||
-                  defenceFilter ||
-                  statGroups.length ||
-                  searchBase !== item.base ||
-                  selectedCount ||
-                  currency ||
-                  sockets !== '' ||
-                  levelMin ||
-                  levelMax ||
-                  searchRarity
-                "
-                @click="clearFilters"
-              >
-                {{ t('Сбросить фильтры') }}
-              </button>
-            </nav>
-            <details open class="base-controls filter-tree">
-              <summary>
-                <strong>{{ t('Фильтры') }}</strong>
-              </summary>
-              <div class="filter-branches">
-                <details class="base-controls">
-                  <summary>
-                    <strong>{{ t('Торговля') }}</strong>
-                  </summary>
-                  <div class="base-scope">
-                    <label
-                      ><span>{{ t('Цена за единицу') }}</span
-                      ><SearchChoice
-                        v-model="currency"
-                        :options="[
-                          {
-                            value: '',
-                            label: t('Эквивалент Gloomsilver'),
-                            icon: coinIcon('gloomsilver'),
-                          },
-                          ...coins.map((id) => ({
-                            value: id,
-                            label: coinName(id),
-                            icon: coinIcon(id),
-                          })),
-                        ]"
-                    /></label>
-                    <label
-                      ><span>{{ t('Диапазон цены') }}</span
-                      ><span class="range-pair"
-                        ><input
-                          v-for="end in ['min', 'max']"
-                          :key="end"
-                          type="number"
-                          step="any"
-                          min="0"
-                          :value="buyout[end]"
-                          @input="buyout[end] = $event.target.value"
-                          :aria-label="t('Цена за единицу') + ' ' + t(end === 'min' ? 'От' : 'До')"
-                          :placeholder="t(end === 'min' ? 'От' : 'До')" /></span
-                    ></label>
-                  </div>
-                </details>
-                <details class="base-controls" :open="wideSearch">
-                  <summary>
-                    <strong>{{ t('База поиска') }}</strong><span>{{ currentBase }}</span>
-                  </summary>
-                  <div class="base-scope">
-                    <label
-                      >{{ t('Тип предмета')
-                      }}<SearchChoice
-                        :model-value="slotFilter"
-                        @update:model-value="(v) => setBaseFilter('slot', v)"
-                        :options="[
-                          { value: '', label: t('Все слоты') },
-                          ...Object.entries(slotLabels).map(([value, key]) => ({
-                            value,
-                            label: t(key),
-                          })),
-                        ]" /></label
-                    ><label
-                      >{{ t('Защита базы')
-                      }}<SearchChoice
-                        :model-value="defenceFilter"
-                        @update:model-value="(v) => setBaseFilter('defence', v)"
-                        :options="defenceOptions" /></label
-                    ><label
-                      >{{ t('База поиска') }}
-                      <SearchChoice
-                        :model-value="searchBase"
-                        @update:model-value="changeBase"
-                        :options="[
-                          { value: '', label: t('Любая база') },
-                          ...baseChoices.map(([id, name]) => ({
-                            value: id,
-                            label: name,
-                            detail: catalog.baseHints?.[id],
-                          })),
-                        ]" /></label
-                    ><label v-if="!exactUnique"
-                      >{{ t('Редкость') }}
-                      <SearchChoice
-                        v-model="searchRarity"
-                        @update:model-value="currency = ''"
-                        :options="[
-                          { value: '', label: t('Любая редкость') },
-                          ...['Non-unique', ...ordinaryRarities, 'Unique'].map((r) => ({
-                            value: r,
-                            label: t(r === 'Non-unique' ? 'Неуникальные' : r),
-                          })),
-                        ]"
-                    /></label>
-                  </div>
-                </details>
-                <details class="base-controls">
-                  <summary>
-                    <strong>{{ t('Гнёзда для рун') }}</strong><span>{{ sockets }}</span>
-                  </summary>
-                  <div class="base-scope">
-                    <div class="socket-filter">
-                      <label class="socket-toggle"
-                        ><input
-                          type="checkbox"
-                          :checked="sockets !== ''"
-                          @change="toggleSockets($event.target.checked)"
-                        /><span>{{ t('Гнёзда для рун') }}</span></label
-                      >
-                      <SearchChoice
-                        :model-value="sockets"
-                        @update:model-value="selectSockets"
-                        :label="t('Гнёзда для рун')"
-                        :options="[
-                          { value: '', label: t('Любое количество') },
-                          ...[0, 1, 2, 3, 4].map((n) => ({ value: String(n), label: String(n) })),
-                        ]"
-                      />
-                    </div>
-                  </div>
-                </details>
-                <details
-                  v-for="section in baseStatSections"
-                  :key="section.title"
-                  class="base-controls"
+          <div v-if="status && !gamePreview" class="status scan-state" role="status">
+            <span aria-hidden="true">{{ status === 'Распознаю предмет…' ? '⌕' : 'ⓘ' }}</span>{{
+              message(status)
+            }}
+          </div>
+          <div class="columns">
+            <section v-if="item" class="left" ref="filterSection" tabindex="-1">
+              <div v-if="item.uid" class="scope" :aria-label="t('Область поиска')">
+                <button :aria-pressed="exactUnique" @click="setExact(true)">
+                  {{ t('Этот уник') }}</button><button
+                  :aria-pressed="!exactUnique"
+                  @click="setExact(false)"
                 >
-                  <summary>
-                    <strong>{{ t(section.title) }}</strong>
-                  </summary>
-                  <div class="base-scope numeric-scope">
-                    <label v-for="[key, name] in section.fields" :key="key"
-                      ><span>{{ t(name) }}</span
-                      ><span class="range-pair"
-                        ><input
-                          v-for="end in ['min', 'max']"
-                          :key="end"
-                          type="number"
-                          step="any"
-                          :placeholder="t(end === 'min' ? 'От' : 'До')"
-                          :aria-label="t(name) + ' ' + t(end === 'min' ? 'От' : 'До')"
-                          :value="ranges[key]?.[end]"
-                          @input="
-                            ranges[key] = { ...ranges[key], [end]: $event.target.value }
-                          " /></span
-                    ></label>
-                    <label v-if="section.title === 'Requirements'">
-                      <span>{{ t('Item level') }}</span><span class="range-pair"
-                        ><input
-                          type="number"
-                          min="1"
-                          v-model="levelMin"
-                          :placeholder="t('От')"
-                          :aria-label="t('Минимальный item level')"
-                        /><input
-                          type="number"
-                          min="1"
-                          v-model="levelMax"
-                          :placeholder="t('До')"
-                          :aria-label="t('Максимальный item level')"
-                        /> </span
-                    ></label>
-                  </div>
-                </details>
-                <div class="mod-heading">
-                  <h2>
-                    {{ t('Модификаторы') }}
-                    <small v-if="selectedCount">{{ selectedCount }} {{ t('выбрано') }}</small>
-                  </h2>
-                </div>
-
-                <StatGroupEditor
-                  v-model="statGroups"
-                  :mods="mods"
-                  :item="item"
-                  :catalog="catalog"
-                  :search-base="searchBase"
-                  :slot-filter="slotFilter"
-                  :defence-filter="defenceFilter"
-                  :eligible-base="eligibleBase"
-                />
-
-                <aside v-if="item?.scanWarnings?.length" class="scan-warnings" role="status">
-                  <strong>{{ t('Проверь строки тултипа') }}</strong>
-                  <div v-for="w in item.scanWarnings" :key="w.row">
-                    #{{ w.row }} · {{ w.tier }} · {{ w.text || t('Текст не прочитан') }}
-                  </div>
-                </aside>
-              </div>
-            </details>
-            <div v-if="showGameMarket" class="mod-search-action">
-              <button class="game-primary" @click="previewGame(true)">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  width="15"
-                  height="15"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <circle cx="10" cy="10" r="6" />
-                  <path d="m15 15 6 6" /></svg
-                >{{ t('Искать на рынке игры') }} <small class="beta-label">Beta</small>
-              </button>
-            </div>
-            <div v-if="showGameMarket && gamePreview" class="gamequery">
-              <label>{{ t('Название или база') }}<input v-model="gameName" maxlength="250" /></label
-              ><label>{{ t('Модификаторы') }}<input v-model="gameMods" maxlength="250" /></label
-              ><small v-if="localConditions">{{
-                t('Часть условий доступна только в оверлее')
-              }}</small
-              ><small :class="{ 'query-error': status }">{{
-                t(status || 'Открой Market → Buy в игре')
-              }}</small>
-              <div>
-                <button @click="gamePreview = false">{{ t('Закрыть') }}</button><button
-                  :disabled="!(gameName.trim() || gameMods.trim())"
-                  @click="windowGameSearch"
-                >
-                  {{ t('Искать в игре') }}
+                  {{ t('По базе') }} · {{ currentBase }}
                 </button>
               </div>
-            </div>
-          </section>
+              <nav class="jumpbar">
+                <button :aria-pressed="wideSearch" @click="windowLayout">
+                  {{ t(wideSearch ? 'Компактный вид' : 'Широкий поиск') }}</button><button
+                  @click="jump(filterSection)"
+                >
+                  {{ t('Модификаторы') }}</button
+                ><button @click="offersSection?.focusResults()">
+                  {{ t('Предложения') }} <b>{{ display.length }}</b> ↓</button
+                ><button
+                  v-if="
+                    buyout.min !== '' ||
+                    buyout.max !== '' ||
+                    Object.values(ranges).some((r) => r.min || r.max) ||
+                    slotFilter ||
+                    defenceFilter ||
+                    statGroups.length ||
+                    searchBase !== item.base ||
+                    selectedCount ||
+                    currency ||
+                    sockets !== '' ||
+                    levelMin ||
+                    levelMax ||
+                    searchRarity
+                  "
+                  @click="clearFilters"
+                >
+                  {{ t('Сбросить фильтры') }}
+                </button>
+              </nav>
+              <details open class="base-controls filter-tree">
+                <summary>
+                  <strong>{{ t('Фильтры') }}</strong>
+                </summary>
+                <div class="filter-branches">
+                  <details class="base-controls">
+                    <summary>
+                      <strong>{{ t('Торговля') }}</strong>
+                    </summary>
+                    <div class="base-scope">
+                      <label
+                        ><span>{{ t('Цена за единицу') }}</span
+                        ><SearchChoice
+                          v-model="currency"
+                          :options="[
+                            {
+                              value: '',
+                              label: t('Эквивалент Gloomsilver'),
+                              icon: coinIcon('gloomsilver'),
+                            },
+                            ...coins.map((id) => ({
+                              value: id,
+                              label: coinName(id),
+                              icon: coinIcon(id),
+                            })),
+                          ]"
+                      /></label>
+                      <label
+                        ><span>{{ t('Диапазон цены') }}</span
+                        ><span class="range-pair"
+                          ><input
+                            v-for="end in ['min', 'max']"
+                            :key="end"
+                            type="number"
+                            step="any"
+                            min="0"
+                            :value="buyout[end]"
+                            @input="buyout[end] = $event.target.value"
+                            :aria-label="
+                              t('Цена за единицу') + ' ' + t(end === 'min' ? 'От' : 'До')
+                            "
+                            :placeholder="t(end === 'min' ? 'От' : 'До')" /></span
+                      ></label>
+                    </div>
+                  </details>
+                  <details class="base-controls" :open="wideSearch">
+                    <summary>
+                      <strong>{{ t('База поиска') }}</strong><span>{{ currentBase }}</span>
+                    </summary>
+                    <div class="base-scope">
+                      <label
+                        >{{ t('Тип предмета')
+                        }}<SearchChoice
+                          :model-value="slotFilter"
+                          @update:model-value="(v) => setBaseFilter('slot', v)"
+                          :options="[
+                            { value: '', label: t('Все слоты') },
+                            ...Object.entries(slotLabels).map(([value, key]) => ({
+                              value,
+                              label: t(key),
+                            })),
+                          ]" /></label
+                      ><label
+                        >{{ t('Защита базы')
+                        }}<SearchChoice
+                          :model-value="defenceFilter"
+                          @update:model-value="(v) => setBaseFilter('defence', v)"
+                          :options="defenceOptions" /></label
+                      ><label
+                        >{{ t('База поиска') }}
+                        <SearchChoice
+                          :model-value="searchBase"
+                          @update:model-value="changeBase"
+                          :options="[
+                            { value: '', label: t('Любая база') },
+                            ...baseChoices.map(([id, name]) => ({
+                              value: id,
+                              label: name,
+                              detail: catalog.baseHints?.[id],
+                            })),
+                          ]" /></label
+                      ><label v-if="!exactUnique"
+                        >{{ t('Редкость') }}
+                        <SearchChoice
+                          v-model="searchRarity"
+                          :options="[
+                            { value: '', label: t('Любая редкость') },
+                            ...['Non-unique', ...ordinaryRarities, 'Unique'].map((r) => ({
+                              value: r,
+                              label: t(r === 'Non-unique' ? 'Неуникальные' : r),
+                            })),
+                          ]"
+                      /></label>
+                    </div>
+                  </details>
+                  <details class="base-controls">
+                    <summary>
+                      <strong>{{ t('Гнёзда для рун') }}</strong><span>{{ sockets }}</span>
+                    </summary>
+                    <div class="base-scope">
+                      <div class="socket-filter">
+                        <label class="socket-toggle"
+                          ><input
+                            type="checkbox"
+                            :checked="sockets !== ''"
+                            @change="toggleSockets($event.target.checked)"
+                          /><span>{{ t('Гнёзда для рун') }}</span></label
+                        >
+                        <SearchChoice
+                          :model-value="sockets"
+                          @update:model-value="selectSockets"
+                          :label="t('Гнёзда для рун')"
+                          :options="[
+                            { value: '', label: t('Любое количество') },
+                            ...[0, 1, 2, 3, 4].map((n) => ({ value: String(n), label: String(n) })),
+                          ]"
+                        />
+                      </div>
+                    </div>
+                  </details>
+                  <details
+                    v-for="section in baseStatSections"
+                    :key="section.title"
+                    class="base-controls"
+                  >
+                    <summary>
+                      <strong>{{ t(section.title) }}</strong>
+                    </summary>
+                    <div class="base-scope numeric-scope">
+                      <label v-for="[key, name] in section.fields" :key="key"
+                        ><span>{{ t(name) }}</span
+                        ><span class="range-pair"
+                          ><input
+                            v-for="end in ['min', 'max']"
+                            :key="end"
+                            type="number"
+                            step="any"
+                            :placeholder="t(end === 'min' ? 'От' : 'До')"
+                            :aria-label="t(name) + ' ' + t(end === 'min' ? 'От' : 'До')"
+                            :value="ranges[key]?.[end]"
+                            @input="
+                              ranges[key] = { ...ranges[key], [end]: $event.target.value }
+                            " /></span
+                      ></label>
+                      <label v-if="section.title === 'Requirements'">
+                        <span>{{ t('Item level') }}</span><span class="range-pair"
+                          ><input
+                            type="number"
+                            min="1"
+                            v-model="levelMin"
+                            :placeholder="t('От')"
+                            :aria-label="t('Минимальный item level')"
+                          /><input
+                            type="number"
+                            min="1"
+                            v-model="levelMax"
+                            :placeholder="t('До')"
+                            :aria-label="t('Максимальный item level')"
+                          /> </span
+                      ></label>
+                    </div>
+                  </details>
+                  <div class="mod-heading">
+                    <h2>
+                      {{ t('Модификаторы') }}
+                      <small v-if="selectedCount">{{ selectedCount }} {{ t('выбрано') }}</small>
+                    </h2>
+                  </div>
+
+                  <StatGroupEditor
+                    v-model="statGroups"
+                    :mods="mods"
+                    :item="item"
+                    :catalog="catalog"
+                    :search-base="searchBase"
+                    :slot-filter="slotFilter"
+                    :defence-filter="defenceFilter"
+                    :eligible-base="eligibleBase"
+                  />
+
+                  <aside v-if="unreadModifierRows.length" class="scan-warnings" role="status">
+                    <strong>{{ t('Проверь строки тултипа') }}</strong>
+                    <div v-for="w in unreadModifierRows" :key="w.row">
+                      #{{ w.row }} · {{ w.tier }} · {{ w.text || t('Текст не прочитан') }}
+                    </div>
+                  </aside>
+                </div>
+              </details>
+              <div v-if="showGameMarket" class="mod-search-action">
+                <button class="game-primary" @click="previewGame(true)">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    width="15"
+                    height="15"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <circle cx="10" cy="10" r="6" />
+                    <path d="m15 15 6 6" /></svg
+                  >{{ t('Искать на рынке игры') }} <small class="beta-label">Beta</small>
+                </button>
+              </div>
+              <div v-if="showGameMarket && gamePreview" class="gamequery">
+                <label
+                  >{{ t('Название или база') }}<input v-model="gameName" maxlength="250" /></label
+                ><label>{{ t('Модификаторы') }}<input v-model="gameMods" maxlength="250" /></label
+                ><small v-if="localConditions">{{
+                  t('Часть условий доступна только в оверлее')
+                }}</small
+                ><small :class="{ 'query-error': status }">{{
+                  t(status || 'Открой Market → Buy в игре')
+                }}</small>
+                <div>
+                  <button @click="gamePreview = false">{{ t('Закрыть') }}</button><button
+                    :disabled="!(gameName.trim() || gameMods.trim())"
+                    @click="windowGameSearch"
+                  >
+                    {{ t('Искать в игре') }}
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
         </div>
+        <ListingResults
+          v-if="item"
+          ref="offersSection"
+          :display="display"
+          :selected-count="selectedCount"
+          :coins="coins"
+          :count-seller="countSeller"
+          :show-conversions="showConversions"
+          :catalog="catalog"
+          :search-base="searchBase"
+          :loading="searchBase !== item.base && !wideRows"
+          v-model:currency="currency"
+          @toggle-conversions="toggleConversions"
+        />
       </div>
-      <ListingResults
-        v-if="item"
-        ref="offersSection"
-        :display="display"
-        :selected-count="selectedCount"
-        :coins="coins"
-        :count-seller="countSeller"
-        :show-conversions="showConversions"
-        :catalog="catalog"
-        :search-base="searchBase"
-        :loading="searchBase !== item.base && !wideRows"
-        v-model:currency="currency"
-        @toggle-conversions="toggleConversions"
-      />
-    </div>
-    <footer>
-      <span
-        ><b>●</b> {{ catalog.count.toLocaleString(locale) }} {{ t('лотов') }} ·
-        {{ catalog.date?.slice(11, 16) || '…' }} UTC<span v-if="catalog.capped">
-          · {{ t('лимит выдачи API') }}</span
-        ></span
-      ><button
-        v-if="updateState.action !== 'install'"
-        :disabled="!updateState.action"
-        @click="updateApp"
-      >
-        {{ message(updateState.message) }}
-      </button>
-    </footer>
+      <footer>
+        <span
+          ><b>●</b> {{ catalog.count.toLocaleString(locale) }} {{ t('лотов') }} ·
+          {{ catalog.date?.slice(11, 16) || '…' }} UTC<span v-if="catalog.capped">
+            · {{ t('лимит выдачи API') }}</span
+          ></span
+        ><button
+          v-if="updateState.action !== 'install'"
+          :disabled="!updateState.action"
+          @click="updateApp"
+        >
+          {{ message(updateState.message) }}
+        </button>
+      </footer>
+    </template>
   </main>
 </template>
 <script>

@@ -1,7 +1,9 @@
 import { createApp, h, shallowRef } from 'vue';
+import { locale } from './locale';
 import RiftHistory from './personal/RiftHistory.vue';
 const mount = document.querySelector('#history-app');
 if (mount) {
+  locale.value = document.cookie.split('; ').includes('oath_admin_lang=en') ? 'en' : 'ru';
   const payload = shallowRef(null),
     error = shallowRef(false);
   createApp({
@@ -17,10 +19,16 @@ if (mount) {
           : h(
               'section',
               error.value
-                ? 'Не удалось загрузить историю разломов'
+                ? locale.value === 'en'
+                  ? 'Could not load Rift history'
+                  : 'Не удалось загрузить историю разломов'
                 : payload.value
-                  ? 'История разломов ещё не получена'
-                  : 'Загрузка истории разломов…',
+                  ? locale.value === 'en'
+                    ? 'No Rift history received yet'
+                    : 'История разломов ещё не получена'
+                  : locale.value === 'en'
+                    ? 'Loading Rift history…'
+                    : 'Загрузка истории разломов…',
             );
     },
   }).mount(mount);

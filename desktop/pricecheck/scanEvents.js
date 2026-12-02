@@ -42,6 +42,10 @@ export function createScanHandler({
       return;
     }
     if (data.kind === 'unreadable') {
+      if (item.value) {
+        status.value = data.message;
+        return;
+      }
       item.value = null;
       mods.value = [];
       showPicker.value = true;

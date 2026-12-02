@@ -30,7 +30,7 @@ for (const line of `
 Телеметрия для поддержки и улучшения функционала|Telemetry to maintain and improve features|用于维护和改进功能的遥测|기능 유지 및 개선을 위한 통계
 Показывать мой игровой ник и класс в статистике разработчика|Show my character name and class in developer statistics|在开发者统计中显示我的角色名和职业|개발자 통계에 내 캐릭터 이름과 직업 표시
 Основное окно поверх всех окон|Keep main window on top|主窗口置顶|메인 창을 항상 맨 위에 표시
-Статистика использования|Usage statistics|使用统计|사용 통계
+Телеметрия, помогающая улучшать инструменты|Telemetry to help improve the tools|使用统计|사용 통계
 Помогает улучшать распознавание: отправляются случайный ID установки, версия и число успешных и неудачных проверок. Без скриншотов и названий предметов.|Helps improve recognition by sharing a random installation ID, version and counts of successful and failed checks. Screenshots and item names stay on your device.|发送随机安装标识、版本和识别成功及失败次数以改进识别。截图和物品名称保留在本地。|인식 개선을 위해 임의 설치 ID, 버전, 성공 및 실패 횟수를 보냅니다. 스크린샷과 아이템 이름은 기기에만 저장됩니다.
 Гнёзда для рун|Rune sockets|符文插槽|룬 소켓
 Любое количество|Any count|任意数量|모든 수량
@@ -48,6 +48,17 @@ for (const line of `
 Нет данных|No data|暂无数据|데이터 없음
 За час|Per hour|每小时|시간당
 Сравнить цены и лоты|Compare prices and listings|比较价格与挂单|가격과 매물 비교
+Раздел|Section|分类|섹션
+Добавлено|Date saved|收藏日期|저장 날짜
+Название|Name|名称|이름
+Все разделы|All sections|全部分类|모든 섹션
+Поиски|Searches|搜索|검색
+Найти в избранном|Search favorites|搜索收藏|즐겨찾기 검색
+Ничего не найдено|No matches|没有结果|검색 결과 없음
+Пока нет избранного|No favorites yet|暂无收藏|즐겨찾기가 없습니다
+Добавляйте записи звездой на нужной странице.|Use the star on a page to save it here.|点击页面上的星标即可收藏。|페이지의 별을 눌러 저장하세요.
+Избранное|Favorites|收藏|즐겨찾기
+Открыть сохранённые поиски|Open saved searches|打开已保存的搜索|저장된 검색 열기
 Подобрать базу и моды|Find a base and modifiers|查找基底和词缀|베이스 및 옵션 검색
 Найти сборку персонажа|Explore character builds|浏览角色构筑|캐릭터 빌드 탐색
 Рецепты и симуляторы|Recipes and simulators|配方和模拟器|레시피 및 시뮬레이터

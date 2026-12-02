@@ -1,6 +1,6 @@
 import { computed, ref, shallowRef } from 'vue';
 import { t } from '../locale';
-export function useItemScope(catalog, item, currency) {
+export function useItemScope(catalog, item) {
   const searchBase = ref(''),
     wideRows = shallowRef(null);
   function requestRows() {
@@ -9,7 +9,6 @@ export function useItemScope(catalog, item, currency) {
   }
   function changeBase(value) {
     searchBase.value = value;
-    currency.value = '';
     if (value !== item.value?.base) {
       exactUnique.value = false;
       if (!wideRows.value) requestRows();
@@ -86,7 +85,6 @@ export function useItemScope(catalog, item, currency) {
   function setExact(value) {
     exactUnique.value = value;
     if (value) changeBase(item.value.base);
-    currency.value = '';
   }
 
   return {
