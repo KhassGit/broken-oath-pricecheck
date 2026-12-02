@@ -19,7 +19,13 @@ import EntryArt from '../guides/EntryArt.vue';
 import { uniqueTooltip } from '../guides/uniqueTooltip';
 import runCatalog from './runCatalog.json';
 import { quoteIsFresh } from './lootEstimate.mjs';
-const props = defineProps({ targetVisit: Number, sessions: Array, quotes: Object, date: String });
+const props = defineProps({
+  adminAnalytics: Boolean,
+  targetVisit: Number,
+  sessions: Array,
+  quotes: Object,
+  date: String,
+});
 const tip = ref(null);
 import HudDataTable from './HudDataTable.vue';
 const columns = [
@@ -42,16 +48,10 @@ function price(id) {
   return quoteIsFresh(props.date) && rate > 0 ? rate : null;
 }
 
-const expanded = ref([]);
-try {
-  const saved = JSON.parse(localStorage.getItem('rift-history-expanded'));
-  if (Array.isArray(saved)) expanded.value = saved;
-} catch {}
-function toggleSection(id) {
-  expanded.value = expanded.value.includes(id)
-    ? expanded.value.filter((key) => key !== id)
-    : [...expanded.value, id];
-  localStorage.setItem('rift-history-expanded', JSON.stringify(expanded.value));
+const section = ref(localStorage.getItem('rift-history-section') || 'visits');
+function selectSection(id) {
+  section.value = id;
+  localStorage.setItem('rift-history-section', id);
 }
 const visitsPanel = ref(null);
 const days = ref(props.targetVisit && Date.now() - props.targetVisit > 7 * 86400000 ? 0 : 7);
@@ -72,6 +72,9 @@ const historicalMapNames = {
   'Шпиль: Железный': 'Iron Spire',
 };
 const mapLabel = (zone) => (locale.value === 'en' ? historicalMapNames[zone] : '') || zone;
+function mapLines(zone) {
+  return (mapLabel(zone) || '—').split(/\s+·\s+/);
+}
 const zoneFilter = ref('');
 const contentFilter = ref('');
 const contentOptions = computed(() =>
@@ -98,6 +101,15 @@ const runs = computed(() =>
       (!contentFilter.value || riftContent(r.pickups) === contentFilter.value),
   ),
 );
+const goldCoverage = computed(() => {
+  const counts = { assigned: 0, picked: 0, missing: 0 };
+  for (const { pickups } of runs.value) {
+    if (pickups?.goldDropped != null) counts.assigned++;
+    else if (pickups?.goldPicked != null) counts.picked++;
+    else counts.missing++;
+  }
+  return counts;
+});
 const summary = computed(() => {
   let seconds = 0,
     sigils = 0,
@@ -188,7 +200,7 @@ function jump(start) {
 let visitPulse;
 async function revealVisit(at) {
   highlightedExit.value = at;
-  if (!expanded.value.includes('visits')) expanded.value.push('visits');
+  selectSection('visits');
   await nextTick();
   const cell = visitsPanel.value?.querySelector('[data-exit="' + at + '"]');
   if (!cell || highlightedExit.value !== at) return;
@@ -231,10 +243,15 @@ const coinRows = computed(() =>
       })),
   ),
 );
+const currencyPriority = { rivenstone: 0, gloomsilver: 1, oathsteel: 2, gold: 3 };
 const coinOptions = computed(() =>
   [...new Set(coinRows.value.map((c) => c.id))]
     .map((value) => ({ value, label: coinName(value), icon: coinIcon(value) }))
-    .sort((a, b) => a.label.localeCompare(b.label, locale.value)),
+    .sort(
+      (a, b) =>
+        (currencyPriority[a.value] ?? 4) - (currencyPriority[b.value] ?? 4) ||
+        a.label.localeCompare(b.label, locale.value),
+    ),
 );
 const atlasRow = ref(null);
 function sigilBreakdown(ids = []) {
@@ -279,7 +296,7 @@ const visitCols = [
   ['used', 'Sigils used', 'Сигилы захода'],
   ['coreVariant', 'Core', 'Ядро'],
   ['profit', 'Loot value', 'Оценка добычи'],
-  ['gold', 'Gold dropped', 'Выпало золота'],
+  ['gold', 'Gold dropped', 'Выпало золота', '14%'],
 ];
 const estimates = computed(
   () => new Map(runs.value.map((r) => [r, visitEstimate(r, props.quotes, props.date)])),
@@ -380,350 +397,520 @@ const redRows = computed(() => {
           }}</b>
         </div>
       </div>
-      <details :open="expanded.includes('currency')">
-        <summary class="hud-section-summary" @click.prevent="toggleSection('currency')">
-          <img :src="coinIcon('rivenstone')" alt="" />{{
-            tr('Currency pickups', 'Подобранная валюта')
-          }}<b>{{ coinOptions.length }}</b>
-        </summary>
-        <template v-if="expanded.includes('currency')"
-          ><SearchChoice
-            :model-value="coinFilter"
-            @update:model-value="coinFilter = $event"
-            :label="tr('Currency', 'Валюта')"
-            :options="[{ value: '', label: tr('All currencies', 'Все валюты') }, ...coinOptions]"
-          />
-          <HudDataTable
-            :columns="[
-              [
-                'name',
-                coinFilter ? coinName(coinFilter) : 'Currency',
-                coinFilter ? coinName(coinFilter) : 'Валюта',
-              ],
-              ['zone', 'Location', 'Локация', '35%'],
-              ['at', 'Exit', 'Выход'],
-              ['count', 'Quantity', 'Количество'],
-            ]"
-            :header-icons="{ name: coinIcon(coinFilter) }"
-            :rows="coinRows.filter((r) => !coinFilter || r.id === coinFilter)"
-            initial="at"
-            :identify="(r) => r.at + ':' + r.id"
-            :value="(r, k) => r[k]"
-            v-slot="{ row }"
-            ><td>
-              <span class="pickup-item"
-                ><img
-                  v-if="coinIcon(row.id)"
-                  :src="coinIcon(row.id)"
-                  width="18"
-                  height="18"
-                  alt=""
-                />{{ row.name }}</span
-              >
-            </td>
-            <td>
-              <button @click="jump(row.start)">{{ mapLabel(row.zone) || '—' }}</button>
-            </td>
-            <td>{{ endTime(row.at) }}</td>
-            <td>{{ row.count.toLocaleString(locale) }}</td></HudDataTable
-          ></template
-        >
-      </details>
-      <details :open="expanded.includes('sigils')">
-        <summary class="hud-section-summary" @click.prevent="toggleSection('sigils')">
-          <img src="/sigil-art/plenty_1.webp" alt="" />{{
-            tr('Sigil pickups', 'Подобранные сигилы')
-          }}
-          <b>{{ summary.covered ? summary.sigils + summary.core : '—' }}</b>
-        </summary>
-        <HudDataTable
-          :columns="[
-            ['name', 'Sigil', 'Сигил', '33%'],
-            ['zone', 'Location', 'Локация', '32%'],
-            ['at', 'Last pickup', 'Подобран'],
-            ['count', 'Quantity', 'Количество'],
-          ]"
-          :rows="sigRows"
-          initial="count"
-          :identify="(r) => r.key"
-          :value="(r, k) => r[k]"
-          v-slot="{ row }"
-          ><td>
-            <span class="pickup-item" :title="row.tip" tabindex="0"
-              ><img
-                v-if="sigilIcon(row.name)"
-                :src="sigilIcon(row.name)"
-                width="28"
-                height="28"
-                alt=""
-              />{{ row.name }}</span
-            >
-          </td>
-          <td>
-            <button v-if="exits.has(row.start)" @click="jump(row.start)">
-              {{ mapLabel(row.zone) || '—' }}</button><span v-else>{{
-              mapLabel(row.zone) || '—'
-            }}</span>
-          </td>
-          <td>{{ endTime(row.at) }}</td>
-          <td>{{ row.count ?? '—' }}</td></HudDataTable
-        >
-      </details>
-      <details :open="expanded.includes('reds')">
-        <summary class="hud-section-summary" @click.prevent="toggleSection('reds')">
-          <img src="/currency/core_ember.png" alt="" />{{
-            tr('Red drops at map clear', 'Красный дроп при зачистке')
-          }}
-          <b>{{ redRows.length ? redRows.reduce((n, r) => n + r.pickups.redDrops, 0) : '—' }}</b>
-        </summary>
-        <HudDataTable
-          v-if="redRows.length"
-          :columns="[
-            ['at', 'Map clear', 'Зачистка', '23%'],
-            visitCols[1],
-            ['redDrops', 'Red drops', 'Красный дроп'],
-            ['items', 'Item', 'Предмет'],
-          ]"
-          :rows="redRows"
-          initial="at"
-          :identify="(r) => r.at"
-          :value="visitValue"
-          v-slot="{ row }"
-          ><td>{{ endTime(row.at) }}</td>
-          <td>{{ mapLabel(row.pickups.zone) || '—' }}</td>
-          <td>{{ row.pickups.redDrops }}</td>
-          <td>
-            {{
-              row.pickups.redIds?.map((id) => names.get(id)?.name || id).join(', ') ||
-              (row.pickups.redDrops ? tr('Unknown', 'Неизвестно') : '—')
+      <section v-if="adminAnalytics" class="coverage">
+        <h3>{{ tr('Gold tracking coverage', 'Учёт золота по заходам') }}</h3>
+        <div class="metrics">
+          <div>
+            <small>{{ tr('Drop amount recorded', 'Записана сумма дропа') }}</small><b>{{
+              goldCoverage.assigned
+            }}</b>
+          </div>
+          <div>
+            <small>{{ tr('Pickup amount only', 'Только сумма подбора') }}</small><b>{{
+              goldCoverage.picked
+            }}</b>
+          </div>
+          <div>
+            <small>{{ tr('Amount unavailable', 'Сумма неизвестна') }}</small><b>{{
+              goldCoverage.missing
+            }}</b>
+          </div>
+        </div>
+      </section>
+      <div class="history-layout">
+        <nav class="history-menu" :aria-label="tr('History sections', 'Разделы истории')">
+          <button
+            type="button"
+            :aria-pressed="section === 'currency'"
+            @click="selectSection('currency')"
+          >
+            <img :src="coinIcon('rivenstone')" alt="" />{{
+              tr('Currency pickups', 'Подобранная валюта')
+            }}<b>{{ coinOptions.length }}</b>
+          </button>
+          <button
+            type="button"
+            :aria-pressed="section === 'sigils'"
+            @click="selectSection('sigils')"
+          >
+            <img src="/sigil-art/plenty_1.webp" alt="" />{{
+              tr('Sigil pickups', 'Подобранные сигилы')
             }}
-          </td></HudDataTable
-        >
-        <p v-else>{{ tr('No map clear reports', 'Нет отчётов о зачистке') }}</p>
-      </details>
-      <details v-for="group in itemGroups" :key="group.id" :open="expanded.includes(group.id)">
-        <summary class="hud-section-summary" @click.prevent="toggleSection(group.id)">
-          <img
-            :src="
-              group.id === 'chase'
-                ? './market-art/p_u_dreadcrown.webp'
-                : './currency/forgeheart.png'
-            "
-            alt=""
-          />{{ group.label }} <b>{{ group.rows.reduce((s, i) => s + i[1], 0) }}</b>
-        </summary>
-        <HudDataTable
-          :columns="columns"
-          :rows="group.rows"
-          initial="recent"
-          :identify="(r) => r[0]"
-          :value="itemValue"
-          v-slot="{ row: [id, n] }"
-          ><td>
-            <span
-              class="pickup-item"
-              tabindex="0"
-              @mouseenter="showTip($event, id)"
-              @focus="showTip($event, id)"
-              @mouseleave="tip.close()"
-              @blur="tip.close()"
-              ><EntryArt :entry="{ imageSrc: itemIcon(names.get(id)?.base, id) }" />{{
-                names.get(id)?.name || id
-              }}</span
-            >
-          </td>
-          <td>
-            <time>{{ endTime(summary.last.get(id)) }}</time>
-          </td>
-          <td>
-            <button
-              v-if="exits.has(summary.locations.get(id)?.start)"
-              @click="jump(summary.locations.get(id).start)"
-            >
-              {{ mapLabel(summary.locations.get(id)?.zone) || '—' }}</button><span v-else>{{
-              mapLabel(summary.locations.get(id)?.zone) || '—'
-            }}</span>
-          </td>
-          <td><SlotPrice :riven="price(id)" /></td>
-          <td>{{ n }}</td>
-          <td><SlotPrice :riven="price(id) === null ? null : price(id) * n" /></td>
-        </HudDataTable>
-      </details>
-      <details ref="visitsPanel" :open="expanded.includes('visits')">
-        <summary class="hud-section-summary" @click.prevent="toggleSection('visits')">
-          <img src="/ladder-art/rank.svg" alt="" />{{ tr('Visits', 'Посещения разломов') }}
-          <b>{{ runs.length }}</b>
-        </summary>
-        <div class="rows">
-          <HudDataTable
-            :columns="visitCols"
-            :rows="runs"
-            initial="at"
-            :identify="(r) => r.at"
-            :value="visitValue"
-            ><template #default="{ row: r }"
-              ><td
-                :data-exit="r.at"
-                :data-highlighted="highlightedExit === r.at || undefined"
-                tabindex="-1"
-              >
-                {{ endTime(r.at) }}
-              </td>
-              <td>
-                {{ mapLabel(r.pickups?.zone) || '—' }}
-                <small>{{
-                  [
-                    riftContent(r.pickups)?.replace(/^the /i, '').toLowerCase() !==
-                      mapLabel(r.pickups?.zone)?.replace(/^the /i, '').toLowerCase() &&
-                      riftContent(r.pickups),
-                    r.pickups?.sector,
-                    r.pickups?.level && 'RL ' + r.pickups.level,
-                    r.pickups?.quantity != null &&
-                      '+' + r.pickups.quantity + '% ' + tr('item quantity', 'количество предметов'),
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')
-                }}</small>
-                <details v-if="r.pickups?.sigilEffects || r.pickups?.corePressure">
-                  <summary>{{ tr('Run bonuses', 'Бонусы захода') }}</summary>
-                  <p v-if="r.pickups.sigilEffects">Sigils — {{ r.pickups.sigilEffects }}</p>
-                  <p v-if="r.pickups.corePressure">
-                    Core — {{ tr('Pressure', 'Давление') }} {{ r.pickups.corePressure.pressure }},
-                    Core-touched ×{{ r.pickups.corePressure.touched }}, Reds ×{{
-                      r.pickups.corePressure.reds
-                    }}
-                  </p>
-                </details>
-              </td>
-              <td>{{ elapsed(r.seconds) }}</td>
-              <td>
-                <button
-                  v-if="r.pickups?.atlasNodes?.length"
-                  class="atlas-trigger"
-                  :aria-expanded="atlasRow === r.at"
-                  :aria-label="tr('Atlas passives', 'Пассивки Атласа')"
-                  @click="atlasRow = atlasRow === r.at ? null : r.at"
-                >
-                  <span aria-hidden="true">◇</span> {{ r.pickups.atlasNodes.length }}
-                  <span aria-hidden="true">{{ atlasRow === r.at ? '▴' : '▾' }}</span>
-                </button>
-                <span v-else>—</span>
-              </td>
-              <td>
-                <button
-                  v-if="r.pickups?.usedSigils?.length || r.pickups?.sigilEffects"
-                  class="atlas-trigger"
-                  :aria-expanded="sigilRow === r.at"
-                  @click="sigilRow = sigilRow === r.at ? null : r.at"
-                >
-                  <img src="/sigil-art/plenty_1.webp" width="16" height="16" alt="" />{{
-                    r.pickups.usedSigils?.length ?? r.pickups.usedCount
-                  }}
-                  {{ sigilRow === r.at ? '▴' : '▾' }}</button
-                ><span v-else>{{ r.pickups?.usedCount ?? '—' }}</span>
-              </td>
-              <td>
-                {{
-                  r.pickups?.coreVariant?.replace(/^core_/, '').replaceAll('_', ' ') ||
-                  (r.pickups?.corePressure ? 'Core' : '—')
-                }}<small v-if="r.pickups?.corePressure"
-                  >{{ tr('Pressure', 'Давление') }} {{ r.pickups.corePressure.pressure }}</small
-                >
-              </td>
-              <td>
-                <SlotPrice :riven="estimates.get(r)?.value ?? null" /><small
-                  v-if="estimates.get(r)?.unknown"
-                  >{{ tr('Unpriced', 'Без цены') }} · {{ estimates.get(r).unknown }}</small
-                >
-              </td>
-              <td>
-                <span class="gold-cell" v-if="visitValue(r, 'gold') != null"
-                  >{{ r.pickups.goldDropped == null ? '≥ ' : ''
-                  }}{{ visitValue(r, 'gold').toLocaleString(locale) }}
-                  <img :src="coinIcon('gold')" width="14" height="14" alt="" /></span
-                ><small v-else-if="r.pickups?.goldPiles"
-                  >{{ tr('Gold piles', 'Кучки золота') }} · {{ r.pickups.goldPiles }}</small
-                ><small v-else>{{ tr('Amount not logged', 'Сумма не записана') }}</small>
-              </td> </template
-            ><template #detail="{ row: r }"
-              ><tr v-if="atlasRow === r.at && r.pickups?.atlasNodes?.length">
-                <td :colspan="visitCols.length" class="atlas-panel">
-                  <strong>{{ tr('Atlas bonuses', 'Бонусы Атласа') }}</strong>
-                  <div class="atlas-bonuses">
-                    <div v-for="mod in atlasTotals(r.pickups.atlasNodes)" :key="mod.key">
-                      <span
-                        >{{ mod.label }}
-                        <small v-if="mod.where !== 'any'">{{ mod.where }}</small></span
-                      ><b>{{ mod.value > 0 ? '+' : '' }}{{ mod.value }}{{ mod.unit }}</b>
-                    </div>
-                  </div>
-                  <details>
-                    <summary>
-                      {{ tr('Allocated passives', 'Взятые пассивки') }} ({{
-                        r.pickups.atlasNodes.length
-                      }})
-                    </summary>
-                    <div class="atlas-tags">
-                      <span v-for="id in r.pickups.atlasNodes" :key="id">{{
-                        runCatalog.nodes[id] || id
-                      }}</span>
-                    </div>
-                  </details>
-                  <small
-                    >{{ tr('Last recorded', 'Последняя запись') }} ·
-                    {{ endTime(r.pickups.atlasAt) }}</small
+            <b>{{ summary.covered ? summary.sigils + summary.core : '—' }}</b>
+          </button>
+          <button type="button" :aria-pressed="section === 'reds'" @click="selectSection('reds')">
+            <img src="/currency/core_ember.png" alt="" />{{
+              tr('Red drops at map clear', 'Красный дроп при зачистке')
+            }}
+            <b>{{ redRows.length ? redRows.reduce((n, r) => n + r.pickups.redDrops, 0) : '—' }}</b>
+          </button>
+          <button
+            v-for="group in itemGroups"
+            :key="group.id"
+            type="button"
+            :aria-pressed="section === group.id"
+            @click="selectSection(group.id)"
+          >
+            <img
+              :src="
+                group.id === 'chase'
+                  ? './market-art/p_u_dreadcrown.webp'
+                  : './currency/forgeheart.png'
+              "
+              alt=""
+            />{{ group.label }} <b>{{ group.rows.reduce((s, i) => s + i[1], 0) }}</b>
+          </button>
+          <button
+            type="button"
+            :aria-pressed="section === 'visits'"
+            @click="selectSection('visits')"
+          >
+            <img src="/ladder-art/rank.svg" alt="" />{{ tr('Visits', 'Посещения разломов') }}
+            <b>{{ runs.length }}</b>
+          </button>
+        </nav>
+        <div class="history-content">
+          <div v-show="section === 'currency'" class="history-pane">
+            <HudDataTable
+              :columns="[
+                [
+                  'name',
+                  coinFilter ? coinName(coinFilter) : 'Currency',
+                  coinFilter ? coinName(coinFilter) : 'Валюта',
+                ],
+                ['zone', 'Location', 'Локация', '35%'],
+                ['at', 'Exit', 'Выход'],
+                ['count', 'Quantity', 'Количество'],
+              ]"
+              :rows="coinRows.filter((r) => !coinFilter || r.id === coinFilter)"
+              initial="at"
+              :identify="(r) => r.at + ':' + r.id"
+              :value="(r, k) => r[k]"
+              ><template #header-name
+                ><SearchChoice
+                  :model-value="coinFilter"
+                  @update:model-value="coinFilter = $event"
+                  :label="tr('Currency', 'Валюта')"
+                  :options="[
+                    { value: '', label: tr('All currencies', 'Все валюты') },
+                    ...coinOptions,
+                  ]" /></template
+              ><template #default="{ row }"
+                ><td>
+                  <span class="pickup-item"
+                    ><img
+                      v-if="coinIcon(row.id)"
+                      :src="coinIcon(row.id)"
+                      width="18"
+                      height="18"
+                      alt=""
+                    />{{ row.name }}</span
                   >
                 </td>
-              </tr>
-              <tr v-if="sigilRow === r.at">
-                <td :colspan="visitCols.length" class="atlas-panel">
-                  <template v-for="breakdown in [sigilBreakdown(r.pickups.usedSigils)]" :key="r.at">
-                    <strong
-                      >{{ tr('Sigils used', 'Использованные сигилы') }} ·
-                      {{ r.pickups.usedSigils?.length ?? r.pickups.usedCount }}</strong
+                <td class="map-cell">
+                  <button @click="jump(row.start)">
+                    <span
+                      v-for="(part, index) in mapLines(row.zone)"
+                      :key="index"
+                      class="location-part"
+                      >{{ index ? ' · ' : '' }}{{ part }}</span
                     >
-                    <div class="sigil-variant" v-for="v in breakdown.variants" :key="v.id">
-                      <div>
-                        <strong
-                          ><img v-if="sigilIcon(v.name)" :src="sigilIcon(v.name)" alt="" />{{
-                            v.name
-                          }}
-                          · T{{ v.tier }}</strong
-                        ><small>{{ v.downsides.join(' · ') }}</small>
-                      </div>
-                      <div v-if="v.total != null" class="sigil-math">
-                        <span>{{ v.template.replace('{0}', bonusNumber(v.amount)) }}</span><b
-                          >× {{ v.count }}</b
-                        ><b
-                          >= {{ bonusNumber(v.total)
-                          }}{{ v.template.includes('{0}%') ? '%' : '' }}</b
-                        >
-                      </div>
-                      <div v-else class="sigil-math">
-                        <span>{{ v.template || '—' }}</span><b>× {{ v.count }}</b>
-                      </div>
-                    </div>
-                    <div v-if="breakdown.totals.size" class="sigil-total">
-                      <strong>{{ tr('Total from sigils', 'Сумма от сигилов') }}</strong><b
-                        v-for="[effect, total] in breakdown.totals"
-                        :key="effect"
-                        >{{ effect.replace('{0}', bonusNumber(total)) }}</b
-                      >
-                    </div>
-                    <small v-if="r.pickups.sigilEffects"
-                      >{{ tr('Game report', 'Отчёт игры') }} · {{ r.pickups.sigilEffects }}</small
-                    >
-                  </template>
+                  </button>
                 </td>
-              </tr></template
+                <td>{{ endTime(row.at) }}</td>
+                <td>{{ row.count.toLocaleString(locale) }}</td></template
+              ></HudDataTable
             >
-          </HudDataTable>
+          </div>
+          <div v-show="section === 'sigils'" class="history-pane">
+            <HudDataTable
+              :columns="[
+                ['name', 'Sigil', 'Сигил', '33%'],
+                ['zone', 'Location', 'Локация', '32%'],
+                ['at', 'Last pickup', 'Подобран'],
+                ['count', 'Quantity', 'Количество'],
+              ]"
+              :rows="sigRows"
+              initial="count"
+              :identify="(r) => r.key"
+              :value="(r, k) => r[k]"
+              v-slot="{ row }"
+              ><td>
+                <span class="pickup-item" :title="row.tip" tabindex="0"
+                  ><img
+                    v-if="sigilIcon(row.name)"
+                    :src="sigilIcon(row.name)"
+                    width="28"
+                    height="28"
+                    alt=""
+                  />{{ row.name }}</span
+                >
+              </td>
+              <td class="map-cell">
+                <button v-if="exits.has(row.start)" @click="jump(row.start)">
+                  <span
+                    v-for="(part, index) in mapLines(row.zone)"
+                    :key="index"
+                    class="location-part"
+                    >{{ index ? ' · ' : '' }}{{ part }}</span
+                  ></button
+                ><span v-else
+                  ><span
+                    v-for="(part, index) in mapLines(row.zone)"
+                    :key="index"
+                    class="location-part"
+                    >{{ index ? ' · ' : '' }}{{ part }}</span
+                  ></span
+                >
+              </td>
+              <td>{{ endTime(row.at) }}</td>
+              <td>{{ row.count ?? '—' }}</td></HudDataTable
+            >
+          </div>
+          <div v-show="section === 'reds'" class="history-pane">
+            <HudDataTable
+              v-if="redRows.length"
+              :columns="[
+                ['at', 'Map clear', 'Зачистка', '23%'],
+                visitCols[1],
+                ['redDrops', 'Red drops', 'Красный дроп'],
+                ['items', 'Item', 'Предмет'],
+              ]"
+              :rows="redRows"
+              initial="at"
+              :identify="(r) => r.at"
+              :value="visitValue"
+              v-slot="{ row }"
+              ><td>{{ endTime(row.at) }}</td>
+              <td class="map-cell">
+                <span
+                  v-for="(part, index) in mapLines(row.pickups.zone)"
+                  :key="index"
+                  class="location-part"
+                  >{{ index ? ' · ' : '' }}{{ part }}</span
+                >
+              </td>
+              <td>{{ row.pickups.redDrops }}</td>
+              <td>
+                {{
+                  row.pickups.redIds?.map((id) => names.get(id)?.name || id).join(', ') ||
+                  (row.pickups.redDrops ? tr('Unknown', 'Неизвестно') : '—')
+                }}
+              </td></HudDataTable
+            >
+            <p v-else>{{ tr('No map clear reports', 'Нет отчётов о зачистке') }}</p>
+          </div>
+          <div
+            v-for="group in itemGroups"
+            :key="group.id"
+            v-show="section === group.id"
+            class="history-pane"
+          >
+            <HudDataTable
+              :columns="columns"
+              :rows="group.rows"
+              initial="recent"
+              :identify="(r) => r[0]"
+              :value="itemValue"
+              v-slot="{ row: [id, n] }"
+              ><td>
+                <span
+                  class="pickup-item"
+                  tabindex="0"
+                  @mouseenter="showTip($event, id)"
+                  @focus="showTip($event, id)"
+                  @mouseleave="tip.close()"
+                  @blur="tip.close()"
+                  ><EntryArt :entry="{ imageSrc: itemIcon(names.get(id)?.base, id) }" />{{
+                    names.get(id)?.name || id
+                  }}</span
+                >
+              </td>
+              <td>
+                <time>{{ endTime(summary.last.get(id)) }}</time>
+              </td>
+              <td class="map-cell">
+                <button
+                  v-if="exits.has(summary.locations.get(id)?.start)"
+                  @click="jump(summary.locations.get(id).start)"
+                >
+                  <span
+                    v-for="(part, index) in mapLines(summary.locations.get(id)?.zone)"
+                    :key="index"
+                    class="location-part"
+                    >{{ index ? ' · ' : '' }}{{ part }}</span
+                  ></button
+                ><span v-else
+                  ><span
+                    v-for="(part, index) in mapLines(summary.locations.get(id)?.zone)"
+                    :key="index"
+                    class="location-part"
+                    >{{ index ? ' · ' : '' }}{{ part }}</span
+                  ></span
+                >
+              </td>
+              <td><SlotPrice :riven="price(id)" /></td>
+              <td>{{ n }}</td>
+              <td><SlotPrice :riven="price(id) === null ? null : price(id) * n" /></td>
+            </HudDataTable>
+          </div>
+          <div ref="visitsPanel" v-show="section === 'visits'" class="history-pane">
+            <div class="rows">
+              <HudDataTable
+                :columns="visitCols"
+                :rows="runs"
+                initial="at"
+                :identify="(r) => r.at"
+                :value="visitValue"
+                ><template #default="{ row: r }"
+                  ><td
+                    :data-exit="r.at"
+                    :data-highlighted="highlightedExit === r.at || undefined"
+                    tabindex="-1"
+                  >
+                    {{ endTime(r.at) }}
+                  </td>
+                  <td class="map-cell">
+                    <span
+                      v-for="(part, index) in mapLines(r.pickups?.zone)"
+                      :key="index"
+                      class="location-part"
+                      >{{ index ? ' · ' : '' }}{{ part }}</span
+                    >
+                    <small>{{
+                      [
+                        riftContent(r.pickups)?.replace(/^the /i, '').toLowerCase() !==
+                          mapLabel(r.pickups?.zone)?.replace(/^the /i, '').toLowerCase() &&
+                          riftContent(r.pickups),
+                        r.pickups?.sector,
+                        r.pickups?.level && 'RL ' + r.pickups.level,
+                        r.pickups?.quantity != null &&
+                          '+' +
+                            r.pickups.quantity +
+                            '% ' +
+                            tr('item quantity', 'количество предметов'),
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')
+                    }}</small>
+                    <details v-if="r.pickups?.sigilEffects || r.pickups?.corePressure">
+                      <summary>{{ tr('Run bonuses', 'Бонусы захода') }}</summary>
+                      <p v-if="r.pickups.sigilEffects">Sigils — {{ r.pickups.sigilEffects }}</p>
+                      <p v-if="r.pickups.corePressure">
+                        Core — {{ tr('Pressure', 'Давление') }}
+                        {{ r.pickups.corePressure.pressure }}, Core-touched ×{{
+                          r.pickups.corePressure.touched
+                        }}, Reds ×{{ r.pickups.corePressure.reds }}
+                      </p>
+                    </details>
+                  </td>
+                  <td>{{ elapsed(r.seconds) }}</td>
+                  <td>
+                    <button
+                      v-if="r.pickups?.atlasNodes?.length"
+                      class="atlas-trigger"
+                      :aria-expanded="atlasRow === r.at"
+                      :aria-label="tr('Atlas passives', 'Пассивки Атласа')"
+                      @click="atlasRow = atlasRow === r.at ? null : r.at"
+                    >
+                      <span aria-hidden="true">◇</span> {{ r.pickups.atlasNodes.length }}
+                      <span aria-hidden="true">{{ atlasRow === r.at ? '▴' : '▾' }}</span>
+                    </button>
+                    <span v-else>—</span>
+                  </td>
+                  <td>
+                    <button
+                      v-if="r.pickups?.usedSigils?.length || r.pickups?.sigilEffects"
+                      class="atlas-trigger"
+                      :aria-expanded="sigilRow === r.at"
+                      @click="sigilRow = sigilRow === r.at ? null : r.at"
+                    >
+                      <img src="/sigil-art/plenty_1.webp" width="16" height="16" alt="" />{{
+                        r.pickups.usedSigils?.length ?? r.pickups.usedCount
+                      }}
+                      {{ sigilRow === r.at ? '▴' : '▾' }}</button
+                    ><span v-else>{{ r.pickups?.usedCount ?? '—' }}</span>
+                  </td>
+                  <td>
+                    {{
+                      r.pickups?.coreVariant?.replace(/^core_/, '').replaceAll('_', ' ') ||
+                      (r.pickups?.corePressure ? 'Core' : '—')
+                    }}<small v-if="r.pickups?.corePressure"
+                      >{{ tr('Pressure', 'Давление') }} {{ r.pickups.corePressure.pressure }}</small
+                    >
+                  </td>
+                  <td>
+                    <SlotPrice :riven="estimates.get(r)?.value ?? null" /><small
+                      v-if="estimates.get(r)?.unknown"
+                      >{{ tr('Unpriced', 'Без цены') }} · {{ estimates.get(r).unknown }}</small
+                    >
+                  </td>
+                  <td>
+                    <span class="gold-cell" v-if="visitValue(r, 'gold') != null"
+                      >{{ r.pickups.goldDropped == null ? '≥ ' : ''
+                      }}{{ visitValue(r, 'gold').toLocaleString(locale) }}
+                      <img :src="coinIcon('gold')" width="14" height="14" alt="" /></span
+                    ><small v-else-if="r.pickups?.goldPiles"
+                      >{{ tr('Gold piles', 'Кучки золота') }} · {{ r.pickups.goldPiles }}</small
+                    ><small v-else>{{ tr('Amount not logged', 'Сумма не записана') }}</small>
+                  </td> </template
+                ><template #detail="{ row: r }"
+                  ><tr v-if="atlasRow === r.at && r.pickups?.atlasNodes?.length">
+                    <td :colspan="visitCols.length" class="atlas-panel">
+                      <strong>{{ tr('Atlas bonuses', 'Бонусы Атласа') }}</strong>
+                      <div class="atlas-bonuses">
+                        <div v-for="mod in atlasTotals(r.pickups.atlasNodes)" :key="mod.key">
+                          <span
+                            >{{ mod.label }}
+                            <small v-if="mod.where !== 'any'">{{ mod.where }}</small></span
+                          ><b>{{ mod.value > 0 ? '+' : '' }}{{ mod.value }}{{ mod.unit }}</b>
+                        </div>
+                      </div>
+                      <details>
+                        <summary>
+                          {{ tr('Allocated passives', 'Взятые пассивки') }} ({{
+                            r.pickups.atlasNodes.length
+                          }})
+                        </summary>
+                        <div class="atlas-tags">
+                          <span v-for="id in r.pickups.atlasNodes" :key="id">{{
+                            runCatalog.nodes[id] || id
+                          }}</span>
+                        </div>
+                      </details>
+                      <small
+                        >{{ tr('Last recorded', 'Последняя запись') }} ·
+                        {{ endTime(r.pickups.atlasAt) }}</small
+                      >
+                    </td>
+                  </tr>
+                  <tr v-if="sigilRow === r.at">
+                    <td :colspan="visitCols.length" class="atlas-panel">
+                      <template
+                        v-for="breakdown in [sigilBreakdown(r.pickups.usedSigils)]"
+                        :key="r.at"
+                      >
+                        <strong
+                          >{{ tr('Sigils used', 'Использованные сигилы') }} ·
+                          {{ r.pickups.usedSigils?.length ?? r.pickups.usedCount }}</strong
+                        >
+                        <div class="sigil-variant" v-for="v in breakdown.variants" :key="v.id">
+                          <div>
+                            <strong
+                              ><img v-if="sigilIcon(v.name)" :src="sigilIcon(v.name)" alt="" />{{
+                                v.name
+                              }}
+                              · T{{ v.tier }}</strong
+                            ><small>{{ v.downsides.join(' · ') }}</small>
+                          </div>
+                          <div v-if="v.total != null" class="sigil-math">
+                            <span>{{ v.template.replace('{0}', bonusNumber(v.amount)) }}</span><b
+                              >× {{ v.count }}</b
+                            ><b
+                              >= {{ bonusNumber(v.total)
+                              }}{{ v.template.includes('{0}%') ? '%' : '' }}</b
+                            >
+                          </div>
+                          <div v-else class="sigil-math">
+                            <span>{{ v.template || '—' }}</span><b>× {{ v.count }}</b>
+                          </div>
+                        </div>
+                        <div v-if="breakdown.totals.size" class="sigil-total">
+                          <strong>{{ tr('Total from sigils', 'Сумма от сигилов') }}</strong><b
+                            v-for="[effect, total] in breakdown.totals"
+                            :key="effect"
+                            >{{ effect.replace('{0}', bonusNumber(total)) }}</b
+                          >
+                        </div>
+                        <small v-if="r.pickups.sigilEffects"
+                          >{{ tr('Game report', 'Отчёт игры') }} ·
+                          {{ r.pickups.sigilEffects }}</small
+                        >
+                      </template>
+                    </td>
+                  </tr></template
+                >
+              </HudDataTable>
+            </div>
+          </div>
         </div>
-      </details>
+      </div>
     </template>
   </section>
 </template>
 <style scoped>
+.location-part {
+  display: inline-block;
+  max-width: 100%;
+  white-space: pre-wrap;
+}
+.history-layout {
+  display: grid;
+  grid-template-columns: clamp(145px, 18%, 205px) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.history-menu {
+  display: grid;
+  gap: 3px;
+}
+.history-menu button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px;
+  text-align: left;
+  background: #20323d;
+  color: inherit;
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+.history-menu button[aria-pressed='true'] {
+  border-color: #79baa8;
+  background: #294641;
+}
+.history-menu img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+.history-menu b {
+  margin-left: auto;
+  color: #edce95;
+}
+.history-content {
+  min-width: 0;
+  overflow-x: auto;
+}
+.history-pane .rows :deep(table.hud-data-table) {
+  min-width: 790px;
+}
+.history-pane .rows :deep(table.hud-data-table thead th) {
+  padding: 0;
+  vertical-align: middle;
+}
+.history-pane .rows :deep(thead th > button) {
+  box-sizing: border-box;
+  padding: 5px 6px;
+  white-space: nowrap;
+}
+.history-pane :deep(table) {
+  margin: 0;
+}
+.history-pane :deep(td.map-cell),
+.history-pane :deep(th.map-cell),
+.history-pane :deep(td.map-cell button) {
+  text-align: left;
+}
+@media (max-width: 700px) {
+  .history-layout {
+    grid-template-columns: 1fr;
+  }
+  .history-menu {
+    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  }
+}
+
 .rows :deep(tr:has(> td[data-highlighted])) {
   background: #294c4c;
 }

@@ -167,24 +167,25 @@ const links = [
               }}</b></span
             >
           </template>
-          <span class="run-field"
-            ><span>{{ tr('Priced loot', 'Оценённая добыча') }}</span
-            ><b
-              >{{ latestValue.value != null ? '≈ ' + format(latestValue.value) : '—' }}
-              <img :src="coinIcon('rivenstone')" alt="Rivenstone" /></b
-          ></span>
-          <span class="run-field"
-            ><span>{{ tr('Gold dropped', 'Выпало золота') }}</span
-            ><b
-              >{{
-                (latest.pickups.goldDropped == null && latest.pickups.goldPicked ? '≥ ' : '') +
-                (latest.pickups.goldDropped == null &&
-                !latest.pickups.goldPicked &&
-                latest.pickups.goldPiles
-                  ? tr('Gold piles', 'Кучки золота') + ' · ' + latest.pickups.goldPiles
-                  : format(latest.pickups.goldDropped ?? latest.pickups.goldPicked ?? null))
-              }}
-              <img :src="coinIcon('gold')" alt="" /></b></span
+          <span class="visit-rewards"
+            ><span class="run-field"
+              ><span>{{ tr('Priced loot', 'Оценённая добыча') }}</span
+              ><b
+                >{{ latestValue.value != null ? '≈ ' + format(latestValue.value) : '—' }}
+                <img :src="coinIcon('rivenstone')" alt="Rivenstone" /></b
+            ></span>
+            <span class="run-field"
+              ><span>{{ tr('Gold dropped', 'Выпало золота') }}</span
+              ><b
+                >{{
+                  (latest.pickups.goldDropped == null && latest.pickups.goldPicked ? '≥ ' : '') +
+                  (latest.pickups.goldDropped == null &&
+                  !latest.pickups.goldPicked &&
+                  latest.pickups.goldPiles
+                    ? tr('Gold piles', 'Кучки золота') + ' · ' + latest.pickups.goldPiles
+                    : format(latest.pickups.goldDropped ?? latest.pickups.goldPicked ?? null))
+                }}
+                <img :src="coinIcon('gold')" alt="" /></b></span></span
         ></template>
         <span v-else>{{ t('Нет данных') }}</span>
       </button>
@@ -384,19 +385,37 @@ small {
   box-sizing: border-box;
   overflow-wrap: anywhere;
 }
-.location-name {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 0.3em;
+.dashboard .metric.visit {
+  background: linear-gradient(135deg, #253b46, #1d2c37 72%);
 }
-.location-name > span {
-  max-width: 100%;
+.dashboard .visit .location-name {
+  display: grid;
+  gap: 3px;
+  line-height: 1.15;
 }
-.location-name > span:not(:last-child)::after {
-  content: ' ·';
-  color: #96aeb8;
+.location-name > span:not(:first-child) {
+  font-size: 0.64em;
+  font-weight: 500;
+  color: #bcd3d9;
 }
-
+.visit-rewards {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.visit-rewards .run-field {
+  display: grid;
+  justify-content: start;
+  gap: 4px;
+  background: #192b35;
+  border: 1px solid #354952;
+  border-radius: 5px;
+  padding: 6px 8px;
+}
+.visit-rewards .run-field b {
+  font-size: 1.1em;
+}
 .run-field {
   display: flex;
   justify-content: space-between;

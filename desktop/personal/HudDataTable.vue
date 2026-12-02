@@ -37,18 +37,33 @@ const ordered = computed(() =>
           v-for="c in columns"
           :key="c[0]"
           scope="col"
+          :class="{ 'map-cell': c[0] === 'zone' }"
           :aria-sort="key === c[0] ? (asc ? 'ascending' : 'descending') : undefined"
         >
-          <button @click="choose(c[0])">
-            <img
-              v-if="headerIcons?.[c[0]]"
-              :src="headerIcons[c[0]]"
-              width="18"
-              height="18"
-              alt=""
-            />
-            {{ locale === 'ru' ? c[2] : c[1] }}
-            <span aria-hidden="true">{{ key === c[0] ? (asc ? '↑' : '↓') : '↕' }}</span>
+          <div v-if="$slots['header-' + c[0]]" class="filter-heading">
+            <slot :name="'header-' + c[0]" /><button
+              :aria-label="
+                (locale === 'ru' ? 'Сортировать: ' : 'Sort by ') + (locale === 'ru' ? c[2] : c[1])
+              "
+              @click="choose(c[0])"
+            >
+              {{ key === c[0] ? (asc ? '↑' : '↓') : '↕' }}
+            </button>
+          </div>
+          <button v-else @click="choose(c[0])">
+            <span class="sort-caption">
+              <img
+                v-if="headerIcons?.[c[0]]"
+                :src="headerIcons[c[0]]"
+                width="18"
+                height="18"
+                alt=""
+              />
+              {{ locale === 'ru' ? c[2] : c[1] }}
+              <span class="sort-arrow" aria-hidden="true">{{
+                key === c[0] ? (asc ? '↑' : '↓') : '↕'
+              }}</span></span
+            >
           </button>
         </th>
       </tr>
@@ -64,6 +79,21 @@ const ordered = computed(() =>
   </table>
 </template>
 <style>
+.filter-heading {
+  display: flex;
+  align-items: center;
+}
+.hud-data-table .filter-heading > button:first-child {
+  min-width: 0;
+  flex: 0 1 auto;
+  width: auto;
+}
+.hud-data-table .filter-heading > button:last-child {
+  width: 24px;
+  flex: none;
+  text-align: center;
+  padding: 0;
+}
 .hud-data-table {
   width: 100%;
   table-layout: fixed;
@@ -111,7 +141,15 @@ const ordered = computed(() =>
   vertical-align: middle;
   margin-inline-end: 4px;
 }
-.hud-data-table th button span {
+.hud-data-table th button .sort-caption {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+  color: inherit;
+}
+.hud-data-table th button .sort-arrow {
+  flex: none;
   color: #8da2af;
 }
 .hud-data-table th[aria-sort] button,

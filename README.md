@@ -6,6 +6,8 @@ Check what sellers are asking for a drop without leaving **Broken Oath**. Track 
 
 ![Price check with unit price, price history and listings, alongside the Farm HUD, Market, Wiki and Ladder](docs/showcase/broken-oath-tools.png)
 
+Rift history groups visits, currencies and item pickups by map. Select a location in a pickup table to jump to the matching visit and inspect its duration, recorded gold and loot estimate.
+
 ## Quick start
 
 1. Install oath.tools and launch Broken Oath. Use English item descriptions.

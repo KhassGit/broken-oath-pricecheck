@@ -10,6 +10,7 @@ if (mount) {
         payload.value?.sessions?.length
           ? h(RiftHistory, {
               sessions: payload.value.sessions,
+              adminAnalytics: true,
               quotes: payload.value.lootQuotes,
               date: payload.value.quoteDate,
             })
