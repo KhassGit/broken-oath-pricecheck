@@ -5,6 +5,11 @@ import { locale } from '../locale';
 import drops from '../uniqueDrops.json';
 import catalogue from '../guides/cubeItems.json';
 import { itemIcon } from '../marketArt';
+import sigilIcons from './sigilIcons.json';
+function sigilIcon(name) {
+  const key = sigilIcons[name.split('·')[0].trim()];
+  return key ? '/sigil-art/' + key + '.webp' : undefined;
+}
 const props = defineProps({ sessions: Array });
 const expanded = ref([]);
 try {
@@ -155,26 +160,32 @@ const outcome = (r) =>
     <template v-else>
       <div class="metrics">
         <div>
-          <small>{{ tr('Rift visits', 'Посещения') }}</small><b>{{ runs.length }}</b>
+          <small>{{ tr('Recorded Rift visits', 'Заходы в разломы') }}</small><b>{{
+            runs.length
+          }}</b>
         </div>
         <div>
-          <small>{{ tr('Time inside', 'В разломах') }}</small><b>{{ elapsed(summary.seconds) }}</b>
+          <small>{{ tr('Total time in Rifts', 'Всего времени в разломах') }}</small><b>{{
+            elapsed(summary.seconds)
+          }}</b>
         </div>
         <div>
-          <small>{{ tr('Average visit', 'Среднее время') }}</small><b>{{
+          <small>{{ tr('Average time per Rift visit', 'Среднее время за заход') }}</small><b>{{
             elapsed(summary.seconds / runs.length)
           }}</b>
         </div>
       </div>
       <details :open="expanded.includes('sigils')">
         <summary @click.prevent="toggleSection('sigils')">
-          <span aria-hidden="true" class="section-icon">◇</span
-          >{{ tr('Sigil pickups', 'Подобранные сигилы') }}
+          <img src="/sigil-art/plenty_1.webp" alt="" />{{
+            tr('Sigil pickups', 'Подобранные сигилы')
+          }}
           <b>{{ summary.covered ? summary.sigils + summary.core : '—' }}</b>
         </summary>
         <ul>
           <li v-for="[name, n] in summary.sigilNames" :key="name">
-            <span class="section-icon" aria-hidden="true">◇</span>{{ name }}<b>×{{ n }}</b>
+            <img v-if="sigilIcon(name)" :src="sigilIcon(name)" alt="" /><span>{{ name }}</span
+            ><b>×{{ n }}</b>
           </li>
           <li v-if="summary.sigils > summary.sigilNames.reduce((sum, row) => sum + row[1], 0)">
             {{ tr('Unknown sigil type', 'Тип сигила неизвестен')
@@ -183,7 +194,7 @@ const outcome = (r) =>
             >
           </li>
           <li>
-            <span class="section-icon" aria-hidden="true">◈</span>Core Sigil<b>{{
+            <img src="/sigil-art/core.webp" alt="" />Core Sigil<b>{{
               summary.covered ? '×' + summary.core : '—'
             }}</b>
           </li>
