@@ -1,8 +1,14 @@
-const { newMap, recordMap } = require('./mapFarm.cjs');
+const { newMap, recordMap, capitalLocation } = require('./mapFarm.cjs');
 const BEGIN = /LogBrokenOath: Display: SigTel\d+: Rift start slotted /;
 const EXIT = /LogBrokenOath: Telemetry: zone_exit (\w+) reason (\w+)/;
 const CLOCK = /LogBrokenOath: Telemetry: zone_exit clock .* wall_s (\d+)/;
 function recordVisit(session, line, time) {
+  if (capitalLocation(session, line)) {
+    delete session.visit;
+    delete session.visitFarm;
+    delete session.exit;
+    return;
+  }
   if (session.visit && !session.exit && !line.includes('zone_exit ')) {
     const farm = (session.visitFarm ||= { ...newMap(), open: session.visit.start });
     recordMap(farm, line, time);
