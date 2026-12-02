@@ -824,16 +824,23 @@ const redRows = computed(() => {
                           </div>
                         </div>
                         <div v-if="breakdown.totals.size" class="sigil-total">
-                          <strong>{{ tr('Total from sigils', 'Сумма от сигилов') }}</strong><b
-                            v-for="[effect, total] in breakdown.totals"
-                            :key="effect"
-                            >{{ effect.replace('{0}', bonusNumber(total)) }}</b
-                          >
+                          <strong>{{ tr('Combined sigil bonuses', 'Общий бонус сигилов') }}</strong>
+                          <div v-for="[effect, total] in breakdown.totals" :key="effect">
+                            <b>{{ effect.replace('{0}', bonusNumber(total)) }}</b>
+                            <small>{{
+                              breakdown.variants
+                                .filter((v) => v.template === effect && v.total != null)
+                                .map((v) => bonusNumber(v.amount) + ' × ' + v.count)
+                                .join(' + ')
+                            }}</small>
+                          </div>
                         </div>
-                        <small v-if="r.pickups.sigilEffects"
-                          >{{ tr('Game report', 'Отчёт игры') }} ·
-                          {{ r.pickups.sigilEffects }}</small
-                        >
+                        <details v-if="r.pickups.sigilEffects">
+                          <summary>
+                            {{ tr('Full map modifiers', 'Все модификаторы карты') }}
+                          </summary>
+                          <p>{{ r.pickups.sigilEffects }}</p>
+                        </details>
                       </template>
                     </td>
                   </tr></template
@@ -971,6 +978,12 @@ const redRows = computed(() => {
   margin: 0;
   flex: none;
 }
+.rows .atlas-trigger,
+.rows td:nth-child(3),
+.rows td:nth-child(7) small {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
 .atlas-trigger {
   display: inline-flex;
   align-items: center;
@@ -1058,6 +1071,11 @@ const redRows = computed(() => {
   color: #ebc785;
 }
 .sigil-total {
+  display: grid;
+  justify-content: start;
+  gap: 4px;
+  padding: 10px;
+  border-left: 2px solid #8cc9ba;
   background: #233640;
 }
 .rift-history {
