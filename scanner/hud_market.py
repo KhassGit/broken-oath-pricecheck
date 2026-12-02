@@ -44,6 +44,23 @@ def hud_market(rows, book):
                 prices["rivenstone"] / count,
             )
     rates = {coin: evidence(values) for coin, values in exchange.items()}
+    riven = book.get("rivenstone", {})
+    silver_per_riven = riven.get("rate")
+    if silver_per_riven and silver_per_riven > 0:
+        rates.setdefault("gloomsilver", {}).setdefault("rate", 1 / silver_per_riven)
+    gold_quote = rates.setdefault("gold", {})
+    silver_per_gold = book.get("gold", {}).get("rate")
+    if (
+        silver_per_gold
+        and silver_per_gold > 0
+        and silver_per_riven
+        and silver_per_riven > 0
+    ):
+        gold_quote.setdefault("rate", silver_per_gold / silver_per_riven)
+    elif riven.get("goldAsk", 0) > 0:
+        gold_quote.setdefault("rate", 1 / riven["goldAsk"])
+    if not gold_quote:
+        del rates["gold"]
     quotes = defaultdict(dict)
 
     for row in rows:
