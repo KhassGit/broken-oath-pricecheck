@@ -48,6 +48,7 @@ function reveal(window) {
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.whenReady().then(async () => {
+    const league = await require('./leagueSettings.cjs').loadLeagueSettings(app, ipcMain);
     require('./wiki-data.cjs').registerWikiData(ipcMain);
     let readHud = () => undefined;
     let farmSample = () => null;
@@ -275,7 +276,7 @@ else {
     });
     ipcMain.handle('copy-build-link', (_, id) => {
       if (typeof id !== 'string' || !/^[a-f0-9]{16}$/.test(id)) throw Error('Invalid character ID');
-      require('electron').clipboard.writeText('oathtools://build/bt1-sc-trade/' + id);
+      require('electron').clipboard.writeText('oathtools://build/' + league.id + '/' + id);
     });
     ipcMain.on('reload-wiki', (event) => {
       if (event.sender === marketWindow?.webContents) event.sender.reloadIgnoringCache();
@@ -711,7 +712,11 @@ else {
     worker = spawn(
       path.join(process.resourcesPath, 'scanner', 'scanner.exe'),
       replay ? ['--tooltip-file', replay.slice(15)] : [],
-      { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] },
+      {
+        windowsHide: true,
+        stdio: ['pipe', 'pipe', 'ignore'],
+        env: { ...process.env, OATH_MARKET_LEAGUE: league.trade ? league.id : 'offline' },
+      },
     );
     app.on('offer-sound', (volume) => {
       if (!win.isDestroyed()) win.webContents.send('offer-sound', volume);
@@ -807,9 +812,9 @@ else {
     });
     const handleLaunch = (args) => {
       const match = args
-        .map((arg) => /^oathtools:\/\/build\/bt1-sc-trade\/([a-f0-9]{16})\/?$/i.exec(arg))
+        .map((arg) => /^oathtools:\/\/build\/([a-z0-9-]+)\/([a-f0-9]{16})\/?$/i.exec(arg))
         .find(Boolean);
-      if (match) openSection('ladder', { hero: match[1].toLowerCase() });
+      if (match && match[1] === league.id) openSection('ladder', { hero: match[2].toLowerCase() });
       else if (!testMode) openSection('home');
       else showOverlay();
     };

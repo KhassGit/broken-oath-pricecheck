@@ -1,7 +1,7 @@
 <script setup>
 import PageLoading from './PageLoading.vue';
 import { useLadderValues, compareGearValues } from './pricecheck/useLadderValues.mjs';
-import { leagueFile, leagueIndex } from './leagueData';
+import { leagueFile, leagueIndex, selectedLeague } from './leagueData';
 import { gameEntries } from './guides/gameIndex';
 import LadderTooltip from './LadderTooltip.vue';
 import { fossilCells, placeIdols } from './ladderIdols.mjs';
@@ -157,7 +157,7 @@ async function load() {
   try {
     const [shared, latest] = await Promise.allSettled([
       leagueIndex(),
-      leagueFile('https://api.playbrokenoath.com/v1/ladder/bt1-sc-trade.json', 900000),
+      leagueFile('https://api.playbrokenoath.com/v1/ladder/' + selectedLeague.id + '.json', 900000),
     ]);
     const snapshot = shared.value,
       live = latest.value;
@@ -188,7 +188,10 @@ function price() {
     });
 }
 async function loadBuild(h) {
-  if (!/^builds\/bt1-sc-trade\/[\w-]+\/[a-f0-9]+\.json$/i.test(h.build))
+  if (
+    !h.build?.startsWith('builds/' + selectedLeague.id + '/') ||
+    !/^builds\/[a-z0-9-]+\/[\w-]+\/[a-f0-9]+\.json$/i.test(h.build)
+  )
     throw Error('profile path');
   return leagueFile(root + h.build, 3600000);
 }
@@ -242,7 +245,7 @@ async function openBuilder() {
     classId: h.class,
     level: h.level,
     name: h.class + ' #' + h.rank,
-    league: 'bt1-sc-trade',
+    league: selectedLeague.id,
     rupture: h.rupture_level,
     mainSkill: b.main_skill || h.main_skill,
     passives: b.passive_nodes.filter((id) => !id.startsWith('start_')),
@@ -529,9 +532,9 @@ watch(
   },
 );
 watch([query, index], ([text, rankings]) => {
-  const match = /^oathtools:\/\/build\/bt1-sc-trade\/([a-f0-9]{16})\/?$/i.exec(text.trim());
-  if (!match || !rankings) return;
-  const found = rankings.heroes.find((h) => h.hero === match[1].toLowerCase());
+  const match = /^oathtools:\/\/build\/([a-z0-9-]+)\/([a-f0-9]{16})\/?$/i.exec(text.trim());
+  if (!match || match[1] !== selectedLeague.id || !rankings) return;
+  const found = rankings.heroes.find((h) => h.hero === match[2].toLowerCase());
   missingSharedBuild.value = !found;
   if (found) {
     query.value = '';
@@ -578,7 +581,7 @@ defineExpose({ stepBack, bookmark });
       ><header class="lad-intro">
         <div>
           <h1>{{ t('Ладдер') }}</h1>
-          <span>SC Trade</span>
+          <span>{{ selectedLeague.name }}</span>
         </div>
         <dl v-if="index">
           <div>
@@ -758,7 +761,7 @@ defineExpose({ stepBack, bookmark });
       <header class="character-head">
         <i :style="icon('class', hero.class)"></i>
         <div>
-          <small>SC Trade · #{{ hero.rank }}</small>
+          <small>{{ selectedLeague.name }} · #{{ hero.rank }}</small>
           <h1>
             {{ hero.class }}
             <span v-if="aspectLabel(hero.ascendancy)">· {{ aspectLabel(hero.ascendancy) }}</span>

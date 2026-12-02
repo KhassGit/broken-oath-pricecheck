@@ -23,7 +23,11 @@ from verify_badges import verify_badges
 
 HERE = pathlib.Path(__file__).resolve().parent
 CACHE = pathlib.Path(os.environ["LOCALAPPDATA"]) / "BrokenOathPricecheck"
-API = "https://clqwoilqnxutwsvdlrth.supabase.co/storage/v1/object/public/public-api/v1/market/bt1-sc-trade/"
+MARKET_LEAGUE = os.environ.get("OATH_MARKET_LEAGUE", "am1-sc-trade")
+if not re.fullmatch(r"[a-z0-9-]{1,60}", MARKET_LEAGUE):
+    MARKET_LEAGUE = "offline"
+CACHE_FILE = "market-" + MARKET_LEAGUE + ".gz"
+API = "https://api.playbrokenoath.com/v1/"
 from catalog import load, search_template, BASE_IMPLICITS, AFFIX_DEFS, PRIMAL_UNIQUES
 
 BASE, UNIQUE, LABEL = load()
@@ -121,28 +125,47 @@ def get(file):
 
 
 def download(cache):
-    idx = get("index.json")
+    if MARKET_LEAGUE == "offline":
+        return ["", [], False]
+    schedule = get("leagues.json")
+    league = next(
+        row
+        for row in schedule["leagues"]
+        if row["id"] == MARKET_LEAGUE and row["trade"]
+    )
+    directory = "market/" + league["id"] + "/"
+    idx = get(directory + "index.json")
+    if idx["league"] != league["id"]:
+        raise ValueError("Unexpected market league")
     if (
         cache
+        and len(cache) > 3
+        and cache[3] == league["id"]
         and cache[0] == idx["generated_at"]
         and (not cache[1] or len(cache[1][0]) >= 13)
     ):
         return cache
     with concurrent.futures.ThreadPoolExecutor(6) as workers:
-        pages = workers.map(get, idx["files"])
+        pages = workers.map(get, (directory + file for file in idx["files"]))
         unique = {x["id"]: compact(x) for page in pages for x in page["listings"]}
     if len(unique) != idx["total"]:
         raise ValueError("Выгрузка сменилась во время загрузки. Повтори позже.")
-    result = [idx["generated_at"], list(unique.values()), idx.get("capped", False)]
+    result = [
+        idx["generated_at"],
+        list(unique.values()),
+        idx.get("capped", False),
+        league["id"],
+        league["starts_at"],
+    ]
     CACHE.mkdir(exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=CACHE, delete=False) as f:
         f.write(gzip.compress(json.dumps(result, separators=(",", ":")).encode()))
-    os.replace(f.name, CACHE / "market.gz")
+    os.replace(f.name, CACHE / CACHE_FILE)
     return result
 
 
 def read_cache():
-    for path in [CACHE / "market.gz"]:
+    for path in [CACHE / CACHE_FILE]:
         try:
             return json.loads(gzip.decompress(path.read_bytes()))
         except (OSError, ValueError):

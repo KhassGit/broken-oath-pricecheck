@@ -217,6 +217,9 @@ async function startTracker(area, preview = false, market = () => null, register
         hero: current.hero?.name,
         quoteDate: market()?.date,
         lootQuotes: {
+          offline: quotes?.offline,
+          league: quotes?.league,
+          leagueStart: quotes?.leagueStart,
           coins: quotes?.coins,
           items: Object.fromEntries(
             Object.entries(quotes?.items || {}).filter(([id]) => used.has(id)),

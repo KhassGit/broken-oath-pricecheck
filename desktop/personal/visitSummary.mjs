@@ -39,6 +39,8 @@ export function sigilName(id) {
   };
 }
 export function visitEstimate(r, quotes, date) {
+  const fresh =
+    quoteIsFresh(date) && (!quotes?.leagueStart || r.at >= Date.parse(quotes.leagueStart));
   const lines = [];
   let value = 0,
     priced = 0,
@@ -49,11 +51,7 @@ export function visitEstimate(r, quotes, date) {
   ]) {
     for (const [id, n] of Object.entries(amounts || {})) {
       const rate =
-        kind === 'coins' && id === 'rivenstone'
-          ? 1
-          : quoteIsFresh(date)
-            ? quotes?.[kind]?.[id]?.rate
-            : null;
+        kind === 'coins' && id === 'rivenstone' ? 1 : fresh ? quotes?.[kind]?.[id]?.rate : null;
       const quantity = kind === 'coins' ? n.gain : n;
       lines.push({ kind, id, quantity, value: rate > 0 ? rate * quantity : null });
       if (rate > 0) {

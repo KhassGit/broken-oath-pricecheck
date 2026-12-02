@@ -1,5 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('oath', {
+  leagueState: () => ipcRenderer.sendSync('league-state'),
+  selectLeague: (id, code) => ipcRenderer.invoke('league-select', id, code),
   moveSearchWindow: (x, y) => ipcRenderer.send('move-search-window', x, y),
   openDestination: (route) => ipcRenderer.send('open-destination', route),
   copyBuildLink: (id) => ipcRenderer.invoke('copy-build-link', id),

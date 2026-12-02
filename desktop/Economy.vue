@@ -1,4 +1,5 @@
 <script setup>
+import LeaguePicker from './LeaguePicker.vue';
 import Bookmark from './Bookmark.vue';
 import PageLoading from './PageLoading.vue';
 import AffixBadge from './AffixBadge.vue';
@@ -330,6 +331,7 @@ watch(route, (next, previous) => {
   }
   restoring = false;
 });
+const selectedLeague = window.oath.leagueState().current;
 const fromFavorites = ref(false);
 function previousPage() {
   if (fromFavorites.value) {
@@ -356,7 +358,7 @@ function previousPage() {
 }
 const dates = computed(() => Object.keys(data.value).sort());
 const last = computed(() => dates.value.at(-1));
-const current = computed(() => data.value[last.value]?.rows || []);
+const current = computed(() => catalog.value.marketRows ?? data.value[last.value]?.rows ?? []);
 const dayNumber = (k) => Date.parse(k) / 86400000;
 const period = computed(() =>
   dates.value.filter((k) => dayNumber(last.value) - dayNumber(k) < days.value),
@@ -587,6 +589,12 @@ onMounted(() => {
     }
     if (d.kind === 'appraisal') appraisal.value = d;
     if (d.kind === 'catalog') {
+      if (
+        !catalog.value.date &&
+        d.marketRows?.length &&
+        !d.marketRows.some((r) => r[4] === currency.value)
+      )
+        currency.value = d.marketRows[0][4];
       catalog.value = d;
       requestLots();
     }
@@ -630,7 +638,7 @@ onMounted(() => {
         >
           ←
         </button>
-        <span class="brand"><img src="/tray.png" alt="" />oath.tools <small>SC Trade</small></span>
+        <span class="brand"><img src="/tray.png" alt="" />oath.tools <LeaguePicker /></span>
         <SectionNav :active="tab" @navigate="navigate" />
         <button
           class="hub-favorites"
@@ -691,7 +699,7 @@ onMounted(() => {
       v-if="tab === 'guides'"
     /><Ladder
       ref="ladderPanel"
-      v-if="tab === 'ladder' || profileArticle"
+      v-if="!selectedLeague.private && (tab === 'ladder' || profileArticle)"
       v-show="tab === 'ladder'"
       @wiki="openProfileArticle"
       @market="openWikiUnique($event, null)"
@@ -703,6 +711,13 @@ onMounted(() => {
       :history-data="data"
       @clear="worn = ''"
     />
+    <p v-if="tab === 'ladder' && selectedLeague.private">
+      {{
+        locale === 'ru'
+          ? 'Для приватных лиг нет публичного ладдера.'
+          : 'Private leagues have no public ladder.'
+      }}
+    </p>
     <aside v-if="tab === 'market'">
       <button
         :class="{ active: category === 'personal' }"
@@ -953,9 +968,10 @@ onMounted(() => {
           <button v-if="focus" @click="focus = null" :title="t('Все предметы')">×</button>
         </h1>
         <p>
-          {{ t('Цены выставления') }} · {{ data[last]?.time?.slice(0, 16).replace('T', ' ') }} UTC ·
+          {{ t('Цены выставления') }} ·
+          {{ (catalog.date || data[last]?.time)?.slice(0, 16).replace('T', ' ') }} UTC ·
           {{ t('Снимков за период') }}: {{ period.length }}
-          <span v-if="data[last]?.capped"> · {{ t('Лимит API') }}</span>
+          <span v-if="catalog.capped ?? data[last]?.capped"> · {{ t('Лимит API') }}</span>
         </p>
         <button
           v-if="wikiSections[category]"
