@@ -10,6 +10,7 @@ import SectionNav from './SectionNav.vue';
 import Dashboard from './Dashboard.vue';
 import PersonalStats from './personal/PersonalStats.vue';
 import UpdateBanner from './UpdateBanner.vue';
+import cubeItems from './guides/cubeItems.json';
 import uniqueDrops from './uniqueDrops.json';
 import SearchChoice from './SearchChoice.vue';
 import { inSilver } from './exchange';
@@ -244,6 +245,7 @@ const hasQuote = (c) => {
   const v = catalog.value.exchange?.[c];
   return v?.rate != null || v?.goldAsk != null;
 };
+const anyQuotes = computed(() => exchangeCoins.value.some(hasQuote));
 const startTrade = () => window.oath.control('trade-search');
 const closeMarket = () => window.close();
 const data = shallowRef({}),
@@ -274,7 +276,7 @@ function resetFilters() {
   slot.value = '';
   focus.value = null;
   currency.value = 'gloomsilver';
-  min.value = 1;
+  min.value = 0;
   days.value = 1;
   low.value = true;
   sort.value = 5;
@@ -285,7 +287,7 @@ const category = ref('Все предметы'),
   query = ref(''),
   currency = ref('gloomsilver'),
   slot = ref(''),
-  min = ref(1),
+  min = ref(0),
   days = ref(1),
   sort = ref(5),
   descending = ref(true),
@@ -413,8 +415,10 @@ function group(r) {
 function name(r) {
   return (
     catalog.value.uniques[r[1]]?.[0] ||
+    uniquePages.get(r[1])?.recipe ||
     (r[0]?.startsWith('matpack_') && coinName(r[0].slice(8))) ||
     catalog.value.bases[r[0]] ||
+    basesById.get(r[0])?.name ||
     (r[1] || r[0]).replaceAll('_', ' ')
   );
 }
@@ -447,8 +451,26 @@ function categoryMatch(r) {
   );
 }
 const coins = computed(() => currencyList(current.value.map((r) => r[4])));
-const slots = computed(() => [...new Set(current.value.map((r) => r[3]).filter(Boolean))].sort());
+const basesById = new Map(cubeItems.bases.map((base) => [base.id, base]));
+const marketCandidates = computed(() => {
+  if (focus.value) return current.value.filter(categoryMatch);
+  const quote = currency.value === 'rivenstone' ? 'gloomsilver' : currency.value;
+  const quoted = current.value.filter((row) => row[4] === quote);
+  const listed = new Set(quoted.map((row) => row[1]));
+  const listedBases = new Set(quoted.filter((row) => !row[1]).map((row) => row[0]));
+  const missingUniques = cubeItems.uniques
+    .filter(({ id }) => !listed.has(id))
+    .map(({ id, base }) => [base, id, 'Unique', basesById.get(base)?.slot, quote, null, null, 0]);
+  const missingBases = cubeItems.bases
+    .filter(({ id }) => !listedBases.has(id))
+    .map(({ id, slot }) => [id, '', '', slot, quote, null, null, 0]);
+  return [...quoted, ...missingUniques, ...missingBases].filter(categoryMatch);
+});
+const slots = computed(() =>
+  [...new Set(marketCandidates.value.map((r) => r[3]).filter(Boolean))].sort(),
+);
 function change(r) {
+  if (r[5] == null) return null;
   const pts = history.value.get(key(r));
   return pts?.length > 1 && pts[0][1] > 0 ? 100 * (r[5] / pts[0][1] - 1) : null;
 }
@@ -516,7 +538,7 @@ const catalogMatches = computed(() =>
     : [],
 );
 const rows = computed(() =>
-  current.value
+  marketCandidates.value
     .filter(
       (r) =>
         (!focus.value ||
@@ -527,7 +549,6 @@ const rows = computed(() =>
         (!slot.value || r[3] === slot.value) &&
         r[7] >= min.value &&
         (low.value || focus.value || r[7] >= 3) &&
-        categoryMatch(r) &&
         matchesDrop(r) &&
         matchesMods(r) &&
         (name(r) + ' ' + r[0] + ' ' + r[1]).toLowerCase().includes(query.value.toLowerCase()),
@@ -787,7 +808,7 @@ onMounted(() => {
         <p v-if="catalog.exchange?.rivenstone?.rate">
           1 Rivenstone ≈ {{ fmt(catalog.exchange.rivenstone.rate) }} Gloomsilver
         </p>
-        <label
+        <label v-if="anyQuotes"
           ><input type="checkbox" v-model="showUnquoted" />
           {{ t('Показать валюты без котировок') }} ({{
             exchangeCoins.filter((c) => !hasQuote(c)).length
@@ -805,7 +826,10 @@ onMounted(() => {
             </tr>
           </thead>
           <tbody>
-            <tr v-for="c in exchangeCoins.filter((c) => showUnquoted || hasQuote(c))" :key="c">
+            <tr
+              v-for="c in exchangeCoins.filter((c) => !anyQuotes || showUnquoted || hasQuote(c))"
+              :key="c"
+            >
               <td>
                 <CurrencyHelp :coin="c" @read="openCurrencyRecipe" /><small
                   >{{ t('Лотов с ценой в валюте') }} ·
@@ -877,7 +901,7 @@ onMounted(() => {
         <MarketItemCard
           :row="detail"
           :name="name(detail)"
-          :base="catalog.bases[detail[0]]"
+          :base="catalog.bases[detail[0]] || basesById.get(detail[0])?.name"
           :points="history.get(key(detail)) || []"
           v-model:days="days"
         >
@@ -896,7 +920,11 @@ onMounted(() => {
             >
               {{ baseArticles.get(detail[0]).title }} · Wiki ↗
             </button>
-            <button class="wearers" v-if="detail[1]" @click="goLadder(detail[1])">
+            <button
+              class="wearers"
+              v-if="detail[1] && !selectedLeague.private"
+              @click="goLadder(detail[1])"
+            >
               {{ t('Кто носит') }} →
             </button>
           </template>
@@ -1027,7 +1055,7 @@ onMounted(() => {
                 { value: '', label: t('Все слоты') },
                 ...slots.map((s) => ({ value: s, label: s })),
               ]" /></label
-          ><label>{{ t('Мин. лотов') }}<input type="number" min="1" v-model.number="min" /></label
+          ><label>{{ t('Мин. лотов') }}<input type="number" min="0" v-model.number="min" /></label
           ><label
             >{{ t('Период')
             }}<SearchChoice
@@ -1041,13 +1069,15 @@ onMounted(() => {
           >
         </div>
         <button @click="resetFilters">{{ t('Сбросить фильтры') }}</button>
-        <p class="warn" v-if="low">{{ t('При 1–2 лотах медиана ненадёжна') }}</p>
+        <p class="warn" v-if="low && shown.some((r) => r[7] > 0 && r[7] < 3)">
+          {{ t('При 1–2 лотах медиана ненадёжна') }}
+        </p>
         <PageLoading v-if="loading" />
         <p v-else-if="error">
           {{ t('Не удалось загрузить историю') }}
           <button @click="load">{{ t('Повторить') }}</button>
         </p>
-        <table v-else>
+        <table v-if="!loading && (!error || rows.length)">
           <thead>
             <tr>
               <th>{{ t('Предмет') }}</th>
@@ -1098,9 +1128,10 @@ onMounted(() => {
                 </div>
               </td>
               <td v-for="i in [5, 6]" :class="{ sorted: sort === i }">
+                <span v-if="r[i] == null">—</span>
                 <div
                   class="money"
-                  v-if="r[4] === 'gloomsilver' && catalog.exchange?.rivenstone?.rate"
+                  v-else-if="r[4] === 'gloomsilver' && catalog.exchange?.rivenstone?.rate"
                 >
                   <template
                     v-for="(unit, n) in currency === 'rivenstone'
