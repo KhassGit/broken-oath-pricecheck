@@ -1,8 +1,8 @@
 <script setup>
-import { riftContent } from './riftContent.mjs';
+import { riftContent, riftLevels } from './riftContent.mjs';
 import PageLoading from '../PageLoading.vue';
 import { ref, shallowRef, computed, watch, onMounted, onUnmounted } from 'vue';
-import { coinIcon, coinName, currencyList } from '../marketArt';
+import { coinIcon, coinName, itemIcon, currencyList } from '../marketArt';
 import WindowGlyph from '../WindowGlyph.vue';
 import UpdateBanner from '../UpdateBanner.vue';
 import RiftHistory from './RiftHistory.vue';
@@ -249,16 +249,11 @@ const fmt = (n) => n.toLocaleString(locale.value);
         (data?.currentVisit
           ? tr('In a Rift', 'В разломе')
           : tr('Between Rift runs', 'Между заходами'))
-      }}</b><small
+      }}</b><small v-if="riftLevels(data?.currentVisit)">{{ riftLevels(data.currentVisit) }}</small
+      ><small
         v-if="data?.currentVisit?.zone && riftContent(data.currentVisit) !== data.currentVisit.zone"
         >{{ riftContent(data.currentVisit) }}</small
       >
-    </div>
-    <div v-if="lastItem && settings.showGraphs !== false" class="last-item">
-      <small>{{ tr('Last item', 'Последний предмет') }}</small>
-      {{ data.pickupNames?.[lastItem.id] || lastItem.id
-      }}{{ lastItem.shard ? tr(' shard', ' · осколок') : ''
-      }}<span v-if="lastItem.roll != null"> · {{ tr('Roll', 'Ролл') }} {{ lastItem.roll }}%</span>
     </div>
     <div v-if="settings.showRiftSummary && visits.length" class="rift-line">
       <span
@@ -282,7 +277,20 @@ const fmt = (n) => n.toLocaleString(locale.value);
       compact
       :sessions="selected"
       :book="data.exchange || {}"
-    />
+    >
+      <template #last-item>
+        <div v-if="lastItem && settings.showGraphs !== false" class="last-item">
+          <img :src="itemIcon(lastItem.id, lastItem.id) || './tray.png'" alt="" />
+          <small>{{ tr('Last item', 'Последний предмет') }}</small>
+          <span class="last-name" :title="data.pickupNames?.[lastItem.id] || lastItem.id"
+            >{{ data.pickupNames?.[lastItem.id] || lastItem.id
+            }}{{ lastItem.shard ? tr(' shard', ' · осколок') : '' }}</span
+          ><span v-if="lastItem.roll != null">
+            · {{ tr('Roll', 'Ролл') }} {{ lastItem.roll }}%</span
+          >
+        </div>
+      </template>
+    </FarmCharts>
     <div v-if="settings.showMarketIncome && (hud || setupHud)" class="market-income">
       <span>{{ tr('Market sales', 'Продажи на маркете') }}</span><small
         v-if="!Object.keys(marketIncome).length"
@@ -1047,7 +1055,27 @@ select {
   border-radius: 4px;
   line-height: 1.15;
 }
+.last-item img {
+  width: 1.5em;
+  height: 1.5em;
+  object-fit: contain;
+  vertical-align: middle;
+  margin-right: 0.35em;
+}
+.last-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.last-item > :not(.last-name) {
+  flex: none;
+}
 .last-item {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  min-width: 0;
+  white-space: nowrap;
   color: #ebc58b;
   line-height: 1.3;
   margin: 0.3em 0;

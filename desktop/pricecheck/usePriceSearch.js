@@ -5,7 +5,7 @@ import { useOfferPrices } from './useOfferPrices';
 import { slotRules } from './slotRules.mjs';
 import { filterListings, implicitKey, itemImplicitRows } from './listingFilters.mjs';
 import { buildBoardQuery } from './boardQuery.mjs';
-import { selectRareTierZero } from './scanResult.mjs';
+import { priceByIdentity, selectRareTierZero } from './scanResult.mjs';
 import { createScanHandler } from './scanEvents';
 export function usePriceSearch() {
   const catalog = shallowRef({ bases: {}, uniques: {}, count: 0 }),
@@ -285,7 +285,10 @@ export function usePriceSearch() {
     return rules.length ? [{ id: 1, type: 'AND', min: 1, max: '', rules }] : [];
   }
   function resetForItem(data) {
-    statGroups.value = itemGroups(['ocr', 'clipboard'].includes(data.source));
+    statGroups.value = itemGroups(
+      !priceByIdentity(data) && ['ocr', 'clipboard'].includes(data.source),
+    );
+    if (priceByIdentity(data) && statGroups.value.length) statGroups.value[0].disabled = true;
     gamePreview.value = false;
     enabledImplicits.value = [];
     slotFilter.value = ['ocr', 'clipboard'].includes(data.source)

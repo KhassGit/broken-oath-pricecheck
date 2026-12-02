@@ -33,6 +33,10 @@ export function scannedModifiers(data, current) {
   });
 }
 
+export function priceByIdentity({ uid, base = '', rarity }) {
+  return Boolean(uid) || (!['Rare', 'Magic'].includes(rarity) && /^(?:rune_|matpack_)/.test(base));
+}
+
 export function selectRareTierZero(rules, rarity) {
   if (rarity !== 'Rare') return;
   const tierZero = rules.filter((rule) => ['T0', '≈T0'].includes(rule.observedTier?.[0]));

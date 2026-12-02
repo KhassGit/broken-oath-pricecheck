@@ -3,6 +3,18 @@ const BEGIN = /LogBrokenOath: Display: SigTel\d+: Rift start slotted /;
 const EXIT = /LogBrokenOath: Telemetry: zone_exit (\w+) reason (\w+)/;
 const CLOCK = /LogBrokenOath: Telemetry: zone_exit clock .* wall_s (\d+)/;
 function recordVisit(session, line, time) {
+  const runLevels =
+    /Display: (?:RivenTier\d+: enter RL (\d+) RT (-?\d+)\b|Online: run \S+ started \(RL (\d+), Riven Tier (-?\d+)\))/.exec(
+      line,
+    );
+  if (runLevels) {
+    const level = Number(runLevels[1] ?? runLevels[3]);
+    const rivenTier = Number(runLevels[2] ?? runLevels[4]);
+    session.pendingLevels = { level, rivenTier, at: time(line) };
+    const visit = session.nextVisit || (!session.exit && session.visit);
+    if (visit && (!visit.level || visit.level === level))
+      Object.assign(visit, { level, rivenTier });
+  }
   const guest = /Display: Duo\d+: friend run started with the host \(RL (\d+),/.exec(line);
   if (guest) session.pendingGuest = { at: time(line), level: Number(guest[1]) };
   if (capitalLocation(session, line)) {
@@ -109,6 +121,16 @@ function recordVisit(session, line, time) {
       session.visit.atlasNodes = session.lastAtlas.nodes;
       session.visit.atlasAt = session.lastAtlas.at;
     }
+    if (session.pendingLevels) {
+      const { at, level, rivenTier } = session.pendingLevels;
+      if (
+        time(line) >= at &&
+        time(line) - at < 30000 &&
+        (!session.visit.level || session.visit.level === level)
+      )
+        Object.assign(session.visit, { level, rivenTier });
+      delete session.pendingLevels;
+    }
     if (zone) session.visit.zone = zone[1];
     delete session.exit;
     return;
@@ -116,6 +138,7 @@ function recordVisit(session, line, time) {
   if (line.includes('Telemetry: zone_exit ')) {
     const exit = EXIT.exec(line);
     if (exit) {
+      delete session.pendingLevels;
       session.exit = exit[1] === 'Rift' ? { at: time(line), reason: exit[2] } : null;
       if (!session.exit) {
         delete session.visit;

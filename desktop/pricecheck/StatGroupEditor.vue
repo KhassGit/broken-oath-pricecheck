@@ -142,6 +142,7 @@ const scopedTags = computed(() => {
   return null;
 });
 function tierOptions(rule) {
+  if (rule.observedOrigin === 'Unique' || rule.side === 'Unique') return [];
   const ranges = new Map();
   for (const id of rule.ids) {
     const def = props.catalog.tierDefs?.[id];
@@ -271,7 +272,10 @@ const groupHelp = {
             role="checkbox"
             :aria-checked="!r.disabled"
             :aria-label="r.label"
-            @click="r.disabled = !r.disabled"
+            @click="
+              r.disabled = !r.disabled;
+              if (!r.disabled) g.disabled = false;
+            "
           >
             <i>{{ r.disabled ? '' : '✓' }}</i>
             <span :title="r.effects?.join(' · ')">{{

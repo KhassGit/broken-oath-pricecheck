@@ -1,4 +1,5 @@
 <script setup>
+import recipes from './cubeReference.json';
 import CubeTray from './CubeTray.vue';
 import { computed, ref, watch } from 'vue';
 const props = defineProps({ guide: Object });
@@ -18,6 +19,9 @@ const current = computed(() => log.value.at(-1)?.result || source.value);
 const binding = computed(() => current.value.includes('sigils'));
 const cap = computed(() =>
   level.value >= 180 ? 3 : level.value >= 140 ? 2 : level.value >= 100 ? 1 : 0,
+);
+const recipe = computed(() =>
+  recipes.find((r) => r.op === (binding.value ? 'SigilBind' : 'OathBind')),
 );
 const previous = computed(() => Number(current.value.match(/Oath Sigil T(\d)/)?.[1] || 0));
 const possible = computed(() =>
@@ -39,41 +43,88 @@ function apply() {
 }
 </script>
 <template>
-  <article class="record">
+  <article class="record sigil-session">
     <CubeTray
       :recipe="binding ? 'Sigil Binding' : 'Oath Binding'"
       :entries="[
         { name: current, count: binding ? 3 : 1 },
         { name: 'Red rune', count: binding ? 1 : 2 },
       ]"
-    />
-    <label
-      >Starting sigils
-      <select v-model="source" :disabled="log.length">
-        <option
-          v-for="s in [
-            'Tier III sigils',
-            'Tier IV sigils',
-            'Unique Sigil',
-            'Oath Sigil T1',
-            'Oath Sigil T2',
-          ]"
-        >
-          {{ s }}
-        </option>
-      </select></label
+      ><p>{{ recipe?.outcome }}</p></CubeTray
     >
-    <label>Best Rupture Level <input v-model.number="level" type="number" min="0" /></label>
-    <p>{{ current }} → {{ possible.join(' / ') || 'No eligible output' }}</p>
+    <div class="sigil-fields">
+      <label
+        >Starting sigils
+        <select v-model="source" :disabled="log.length">
+          <option
+            v-for="s in [
+              'Tier III sigils',
+              'Tier IV sigils',
+              'Unique Sigil',
+              'Oath Sigil T1',
+              'Oath Sigil T2',
+            ]"
+          >
+            {{ s }}
+          </option>
+        </select></label
+      >
+      <label>Best Rupture Level <input v-model.number="level" type="number" min="0" /></label>
+    </div>
+    <p class="result">
+      <strong>Result</strong> · {{ possible.join(' / ') || 'No eligible output' }}
+    </p>
     <p v-if="possible.length > 1">
       Tier weights unknown. This practice roll samples the eligible tiers equally.
     </p>
-    <p>Recipe cost · {{ binding ? '3 sigils + 1 red rune' : '1 sigil + 2 red runes' }}</p>
-    <button class="ui-primary" :disabled="!possible.length" @click="apply">Apply recipe</button>
-    <button :disabled="!log.length" @click="log.pop()">Undo</button>
+    <div class="sigil-actions">
+      <button class="ui-primary" :disabled="!possible.length" @click="apply">Apply recipe</button>
+      <button :disabled="!log.length" @click="log.pop()">Undo</button>
+    </div>
     <p v-if="log.length">Red runes spent · {{ log.reduce((n, r) => n + r.runes, 0) }}</p>
     <ol>
       <li v-for="(r, i) in log" :key="i">{{ r.result }}</li>
     </ol>
   </article>
 </template>
+
+<style scoped>
+.sigil-session {
+  display: grid;
+  gap: 12px;
+}
+.sigil-session :deep(.cube-tray),
+.sigil-session p {
+  margin: 0;
+}
+.sigil-fields,
+.sigil-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.sigil-fields label {
+  display: grid;
+  gap: 4px;
+}
+.sigil-fields input,
+.sigil-fields select,
+.sigil-actions button {
+  padding: 5px 10px;
+  border: 1px solid #405563;
+  border-radius: 4px;
+}
+.sigil-fields input,
+.sigil-fields select {
+  background: #162630;
+  color: inherit;
+}
+.sigil-fields input {
+  width: 9em;
+}
+.result {
+  padding: 8px 12px;
+  border-left: 2px solid #81c7b1;
+  background: #20333d;
+}
+</style>

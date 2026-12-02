@@ -7,7 +7,7 @@ import { locale } from '../locale';
 import drops from '../uniqueDrops.json';
 import catalogue from '../guides/cubeItems.json';
 import { coinIcon, coinName, itemIcon } from '../marketArt';
-import { riftContent } from './riftContent.mjs';
+import { riftContent, riftLevels } from './riftContent.mjs';
 import sigilIcons from './sigilIcons.json';
 function sigilIcon(name) {
   const key = sigilIcons[name.split('·')[0].trim()];
@@ -698,7 +698,7 @@ const redRows = computed(() => {
                           mapLabel(r.pickups?.zone)?.replace(/^the /i, '').toLowerCase() &&
                           riftContent(r.pickups),
                         r.pickups?.sector,
-                        r.pickups?.level && 'RL ' + r.pickups.level,
+                        riftLevels(r.pickups),
                         r.pickups?.quantity != null &&
                           '+' +
                             r.pickups.quantity +

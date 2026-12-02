@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { scannedModifiers, selectRareTierZero } from '../pricecheck/scanResult.mjs';
+import {
+  priceByIdentity,
+  scannedModifiers,
+  selectRareTierZero,
+} from '../pricecheck/scanResult.mjs';
 
 test('refresh preserves selected bounds while a fresh scan uses the new item rolls', () => {
   const label = 'X% increased Energy Shield';
@@ -48,4 +52,14 @@ test('fresh rare scan selects only unambiguous T0 rolls and keeps the observed m
   const ambiguous = [{ observedTier: ['≈T0/T1'], disabled: false }];
   selectRareTierZero(ambiguous, 'Rare');
   assert.equal(ambiguous[0].disabled, false);
+});
+
+test('fixed runes and named uniques open by identity while rolled dwarf runes keep their rolls', () => {
+  for (const data of [
+    { base: 'rune_ior' },
+    { base: 'matpack_ember' },
+    { base: 'dwarven_rune', uid: 'grave_rot' },
+  ])
+    assert.equal(priceByIdentity(data), true);
+  assert.equal(priceByIdentity({ base: 'dwarven_rune', rarity: 'Rare' }), false);
 });

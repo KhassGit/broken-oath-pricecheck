@@ -505,6 +505,13 @@ def item(
     )
     for name in rolls.keys() & local_labels.keys():
         catalog[name].update(local_labels[name])
+        catalog[name].update(
+            mid
+            for mid in catalog.get("X% increased Defences", ())
+            if uid
+            and mid.startswith(f"{uid}/unique:")
+            and name == max(local_labels, key=len)
+        )
     # Prefer the longest matching template ("Slam Skills have..." over generic area).
     for name in list(rolls):
         if any(
