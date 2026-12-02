@@ -1,11 +1,26 @@
 <script setup>
+import '../marketMods.css';
+import AffixBadge from '../AffixBadge.vue';
+import { itemIcon } from '../marketArt';
 import catalogue from './cubeItems.json';
 import { computed } from 'vue';
 import { locale } from '../locale';
-const props = defineProps({ uid: String });
+const props = defineProps({ uid: String, artwork: Boolean });
 const items = new Map(catalogue.uniques.map((item) => [item.id, item]));
 const bases = new Map(catalogue.bases.map((item) => [item.id, item]));
 const item = computed(() => items.get(props.uid));
+const mods = computed(() =>
+  (item.value?.lines || []).filter((line) => {
+    const template = line.description || line.label;
+    return !/\bX\b/.test(template) || [line.lo, line.hi, line.lo2, line.hi2].some(Number);
+  }),
+);
+function roll(line) {
+  const ranges = [];
+  if (line.lo !== line.hi) ranges.push(line.lo + '–' + line.hi);
+  if (line.lo2 !== line.hi2) ranges.push(line.lo2 + '–' + line.hi2);
+  return ranges.join(' / ') || (locale.value === 'ru' ? 'Фикс.' : 'Fixed');
+}
 function text(line) {
   const range = (lo, hi) => (lo === hi ? String(lo) : lo + '–' + hi);
   return (line.description || line.label)
@@ -15,40 +30,98 @@ function text(line) {
 }
 </script>
 <template>
-  <section v-if="item" class="unique-facts">
-    <h3>{{ locale === 'ru' ? 'Характеристики' : 'Stats' }}</h3>
-    <ul>
-      <li v-for="line in bases.get(item.base)?.implicit" :key="line" class="implicit">
-        {{ line }}
-      </li>
-      <li v-for="(line, index) in item.lines" :key="index">{{ text(line) }}</li>
-    </ul>
-    <p v-if="item.flavour">{{ item.flavour }}</p>
+  <section v-if="item" class="unique-facts" :class="{ 'with-art': artwork }">
+    <div v-if="artwork" class="art-well">
+      <img :src="itemIcon(item.base, item.id)" :alt="item.name" />
+    </div>
+    <div class="facts-body">
+      <template v-if="bases.get(item.base)?.implicit?.length">
+        <h3>{{ locale === 'ru' ? 'Свойства базы' : 'Base implicits' }}</h3>
+        <ul class="implicit">
+          <li v-for="line in bases.get(item.base).implicit" :key="line">{{ line }}</li>
+        </ul>
+      </template>
+      <h3 v-if="mods.length">{{ locale === 'ru' ? 'Уникальные свойства' : 'Unique modifiers' }}</h3>
+      <div v-if="mods.length" class="roll-table">
+        <div class="roll-head">
+          <span>{{ locale === 'ru' ? 'Модификатор' : 'Modifier' }}</span><span>{{
+            locale === 'ru' ? 'Разброс' : 'Roll range'
+          }}</span>
+        </div>
+        <ul class="readable-mods">
+          <li v-for="(line, index) in mods" :key="index">
+            <span>{{ text(line) }}</span><AffixBadge kind="Unique" /><span class="roll-value">{{
+              roll(line)
+            }}</span>
+          </li>
+        </ul>
+      </div>
+      <p v-if="item.flavour">{{ item.flavour }}</p>
+    </div>
   </section>
 </template>
 <style scoped>
 .unique-facts {
-  margin-block: 12px;
+  margin-block: 16px;
+  min-width: 0;
+  max-width: 76ch;
+}
+.unique-facts.with-art {
+  display: grid;
+  grid-template-columns: clamp(72px, 14%, 144px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(8px, 2%, 16px);
+  max-width: 100%;
+}
+.art-well {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: #17242d;
+  border: 1px solid #49545a;
+  border-radius: 6px;
+}
+.art-well img {
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+}
+.facts-body {
   min-width: 0;
 }
+.facts-body > h3:first-child {
+  margin-top: 0;
+}
 .unique-facts h3 {
-  margin: 0 0 8px;
+  margin: 14px 0 6px;
+  font-size: 1em;
 }
-.unique-facts ul {
-  display: grid;
-  gap: 4px;
-  padding: 0;
+.unique-facts .implicit {
   list-style: none;
+  padding: 0;
   margin: 0;
+  color: #98c3ee;
 }
-.unique-facts li {
-  padding: 5px 8px;
-  background: #20313d;
-  border-inline-start: 2px solid #92714d;
+.roll-head,
+.roll-table .readable-mods li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(7ch, auto);
+  align-items: baseline;
+  gap: 8px;
 }
-.unique-facts li.implicit {
-  color: #abd2e7;
-  border-color: #587889;
+.roll-head {
+  font-size: 12px;
+  color: #acc0cb;
+  padding: 4px 8px;
+}
+.roll-head span:last-child {
+  grid-column: 3;
+  text-align: end;
+}
+.roll-value {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  color: #e4bc76;
 }
 .unique-facts p {
   margin: 10px 0 0;

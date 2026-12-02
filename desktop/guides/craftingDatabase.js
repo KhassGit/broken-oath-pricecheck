@@ -511,18 +511,26 @@ for (const item of cubeItems.uniques) {
       drop.pool + ' · Weight ' + drop.weight + '|' + drop.pool + ' · Вес ' + drop.weight;
   page.headings.push('Required level|Требуемый уровень');
   page.paragraphs.push(String(item.level ?? '—'));
+  if (drop?.weight === 0)
+    page.paragraphs[1] = 'Outside the world pool · weight 0|Вне общего пула · вес 0';
   const rates = ratesById.get(item.id) || [];
+  if (rates.length)
+    page.paragraphs[2] =
+      [...new Set(sources.map((s) => s.replace(/ · (?:RL |RT |1\/).*$/, '')))].join(', ') ||
+      page.paragraphs[2];
   if (rates.length) {
     page.headings.push('Verified drop rolls|Подтверждённые броски');
     page.paragraphs.push(
       rates
         .map((r) =>
           [
-            r.source,
+            r.source.replaceAll('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
             r.minRL && 'RL ≥ ' + r.minRL,
             r.belowRL && 'RL < ' + r.belowRL,
             r.minRT && 'RT ≥ ' + r.minRT,
-            r.oneIn ? '1/' + r.oneIn : 100 * r.chance + '%',
+            r.oneIn
+              ? Number((100 / r.oneIn).toPrecision(4)) + '% (1/' + r.oneIn + ')'
+              : 100 * r.chance + '%',
           ]
             .filter(Boolean)
             .join(' · '),

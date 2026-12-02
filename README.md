@@ -16,6 +16,8 @@ Use the [league selector](docs/league-picker.png) next to oath.tools to switch M
 
 Rift history groups visits, currencies and item pickups by map. Select a location in a pickup table to jump to the matching visit and inspect its duration, recorded gold and loot estimate. Click the borderless amount under [Loot value](docs/rift-loot-breakdown.png) to see pickup quantities and total values, highest first, followed by unpriced pickups. Gold and Gloomsilver use the Market exchange rate when direct loot quotes are inconclusive. Select a linked drop to open its Market page. The first column shows the event time across all Rift history tables. A single [exchange quote](docs/market-exchange.png) shows its value until a second observation is available for a trend.
 
+The HUD keeps Rupture Level and Riven Tier beside the map name. Unique pages show artwork beside the modifiers, with a separate roll range for each variable stat. The Bestiary shows level-scaling estimates and the Guardian reference DPS curve.
+
 Search the Wiki for a unique by name to open its illustrated item page. Compare its modifiers and drop sources, or filter boss drops by encounter and item name. [Unique item page](docs/wiki-unique-item.png) · [Boss drop filters](docs/wiki-boss-filters.png)
 
 The Wiki explains how rarity works in Deep Wound co-op. Each player’s gear rarity applies to their own ordinary wave equipment. The Guardian’s guaranteed red item count and Pinnacle bosses’ fixed named-unique rolls follow separate rules. Boss pages show drop sources and per-kill chances where the reward rules are known.
