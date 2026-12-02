@@ -1,0 +1,279 @@
+<script setup>
+import { computed, ref, shallowRef } from 'vue';
+import { locale } from '../locale';
+import { coinIcon, coinName, itemIcon } from '../marketArt';
+import drops from '../uniqueDrops.json';
+import catalogue from '../guides/cubeItems.json';
+import { loadHistory } from '../history';
+import { historicalFloors } from './historicalFloors.mjs';
+import { lootEstimate } from './lootEstimate.mjs';
+const props = defineProps({ sessions: Array, quotes: Object, date: String, compact: Boolean });
+const tr = (en, ru) => (locale.value === 'ru' ? ru : en);
+const names = new Map(catalogue.uniques.map((i) => [i.id, i]));
+const supported = (id) =>
+  names.has(id) || id.startsWith('rune_') || id.startsWith('Sigil ') || id === 'Core Sigil';
+const stats = computed(() =>
+  lootEstimate(props.sessions, props.quotes, props.date, Date.now(), supported),
+);
+const history = shallowRef({});
+let fetching = false;
+async function openBreakdown(event) {
+  if (!event.target.open || fetching) return;
+  fetching = true;
+  try {
+    history.value = historicalFloors(await loadHistory());
+  } catch {
+  } finally {
+    fetching = false;
+  }
+}
+const chase = computed(() =>
+  stats.value.rows.filter(
+    (r) => r.kind === 'item' && drops[r.id]?.flags?.includes('Chase') && r.hour,
+  ),
+);
+const scope = ref('hour');
+const breakdown = computed(() =>
+  stats.value.rows.filter(
+    (r) => scope.value === 'all' || (r.hour > 0 && (scope.value !== 'unpriced' || r.rate === null)),
+  ),
+);
+const name = (r) => {
+  if (r.kind === 'coin') return coinName(r.id);
+  if (names.has(r.id)) return names.get(r.id).name;
+  if (r.id.startsWith('rune_jw_')) {
+    const [, , family, tier] = r.id.split('_');
+    const jewel = catalogue.jewels.find(
+      (j) => j.family.toLowerCase() === family && j.tier === Number(tier),
+    );
+    if (jewel) return jewel.name;
+  }
+  return r.id
+    .replace(/^rune_/, '')
+    .replaceAll('_', ' ')
+    .replace(/^./, (c) => c.toUpperCase());
+};
+const icon = (r) =>
+  r.kind === 'coin' ? coinIcon(r.id) : itemIcon(names.get(r.id)?.base || r.id, r.id);
+const fmt = (n) =>
+  n == null
+    ? '—'
+    : n.toLocaleString(locale.value, { maximumFractionDigits: n > 0 && n < 0.01 ? 5 : 2 });
+const confidence = (r) => {
+  if (r.kind === 'coin' && r.id === 'rivenstone') return '';
+  if (!r.quote) return tr('No comparable asks', 'Нет сопоставимых лотов');
+  if (!stats.value.fresh) return tr('Snapshot older than 6 h', 'Снимок старше 6 ч');
+  if (r.quote.sellers < 3) return tr('Thin market', 'Мало продавцов');
+  if (r.rate === null) return tr('Prices disagree', 'Большой разброс цен');
+  return '';
+};
+const description = computed(() =>
+  [
+    ...chase.value.map((r) => name(r) + ' ×' + r.hour),
+    ...stats.value.rows
+      .filter((r) => r.hour && r.rate === null)
+      .map(
+        (r) =>
+          name(r) +
+          ' · ' +
+          (r.quote
+            ? fmt(r.quote.low) +
+              '–' +
+              fmt(r.quote.high) +
+              ' ◆ · ' +
+              r.quote.sellers +
+              ' ' +
+              tr('sellers', 'продавцов')
+            : tr('No quote', 'Нет цены')),
+      ),
+  ].join('\n'),
+);
+</script>
+<template>
+  <div class="loot-value" :title="description">
+    <span>{{ tr('Loot · last hour', 'Добыча за час') }}</span>
+    <strong
+      >{{ stats.converted ? '≈ ' : '' }}{{ fmt(stats.hour) }}
+      <img :src="coinIcon('rivenstone')" alt="Rivenstone"
+    /></strong>
+    <span v-if="chase.length">★ {{ chase.reduce((n, r) => n + r.hour, 0) }} Chase</span>
+    <small v-if="stats.unknown">{{ tr('Unpriced', 'Без оценки') }} · {{ stats.unknown }}</small>
+  </div>
+  <details v-if="!compact && stats.rows.length" class="loot-detail" @toggle="openBreakdown">
+    <summary>{{ tr('Loot valuation', 'Оценка добычи') }}</summary>
+    <p>
+      {{ tr('Priced loot since reset', 'Оценено после сброса') }} ·
+      {{
+        fmt(
+          stats.rows.some((r) => r.total && r.rate !== null) || !stats.rows.length
+            ? stats.total
+            : null,
+        )
+      }}
+      ◆
+    </p>
+    <nav class="value-scopes">
+      <button
+        v-for="[key, en, ru] in [
+          ['hour', 'Last hour', 'За час'],
+          ['unpriced', 'Unpriced', 'Без оценки'],
+          ['all', 'Since reset', 'После сброса'],
+        ]"
+        :key="key"
+        :aria-pressed="scope === key"
+        @click="scope = key"
+      >
+        {{ tr(en, ru) }}
+      </button>
+    </nav>
+    <div class="value-rows">
+      <table>
+        <thead>
+          <tr>
+            <th>{{ tr('Pickup', 'Подбор') }}</th>
+            <th>{{ tr('Last hour', 'За час') }}</th>
+            <th>{{ tr('Since reset', 'После сброса') }}</th>
+            <th>{{ tr('Unit price', 'Цена за шт.') }} ◆</th>
+            <th>{{ tr('Asking price', 'Цены лотов') }}</th>
+            <th>{{ tr('Sellers', 'Продавцы') }}</th>
+            <th>{{ tr('Value · last hour', 'Стоимость за час') }} ◆</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="r in breakdown" :key="r.kind + r.id">
+            <td>
+              <div class="pickup-identity">
+                <img v-if="icon(r)" :src="icon(r)" alt="" />
+                <span v-else class="sigil-glyph" aria-hidden="true">◇</span>
+                <div>
+                  <span :title="drops[r.id]?.sources?.join(' · ')">{{ name(r) }}</span>
+                  <small v-if="drops[r.id]?.flags?.includes('Chase')">★ Chase</small>
+                </div>
+              </div>
+            </td>
+            <td>{{ fmt(r.hour) }}</td>
+            <td>{{ fmt(r.total) }}</td>
+            <td>
+              {{ fmt(r.rate) }}
+              <small v-if="r.kind === 'item' && r.rate === null && history[r.id]"
+                >{{
+                  history[r.id].days < 3
+                    ? tr('Last observed ask', 'Последний лот от')
+                    : tr('Historical floor', 'Медиана дневных минимумов')
+                }}
+                {{ fmt(history[r.id].rate ?? history[r.id].last) }} ◆ <br />{{
+                  tr('Observed', 'Наблюдений')
+                }}: {{ history[r.id].days }} {{ tr('days', 'дн.') }}</small
+              >
+              <small v-if="confidence(r)">{{ confidence(r) }}</small>
+            </td>
+            <td class="ask-cell">
+              <template v-if="r.quote"
+                ><span
+                  >{{ fmt(r.quote.low)
+                  }}<template v-if="fmt(r.quote.low) !== fmt(r.quote.high)"
+                    >–{{ fmt(r.quote.high) }}</template
+                  ></span
+                ><img :src="coinIcon('rivenstone')" alt="Rivenstone" /></template
+              ><template v-else>—</template>
+            </td>
+            <td>{{ r.quote?.sellers ?? '—' }}</td>
+            <td>{{ fmt(r.rate === null ? null : r.rate * r.hour) }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p v-if="!breakdown.length">
+        {{ tr('No pickups in this selection', 'Нет подборов в этой выборке') }}
+      </p>
+    </div>
+  </details>
+</template>
+<style scoped>
+.loot-value {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  flex-wrap: wrap;
+  border-inline-start: 2px solid #91cbbb;
+  padding-inline: 0.5em;
+  font-variant-numeric: tabular-nums;
+}
+.loot-value strong,
+.loot-value small {
+  white-space: nowrap;
+}
+.loot-value small,
+.loot-detail small {
+  color: #afc3cd;
+}
+img {
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: middle;
+  object-fit: contain;
+}
+.loot-detail {
+  margin: 0.5em 0;
+  overflow-x: auto;
+}
+.loot-detail summary {
+  cursor: pointer;
+}
+.loot-detail table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.loot-detail th,
+.loot-detail td {
+  text-align: start;
+  padding: 4px;
+}
+.loot-detail small {
+  display: block;
+}
+.value-rows {
+  max-height: min(52vh, 30rem);
+  overflow: auto;
+}
+.value-rows thead {
+  position: sticky;
+  top: 0;
+  background: #20333e;
+}
+.value-scopes {
+  display: flex;
+  gap: 4px;
+  margin: 5px 0;
+}
+.value-scopes button {
+  padding: 4px 8px;
+  border: 1px solid #405763;
+}
+.pickup-identity {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: start;
+}
+.pickup-identity > img,
+.pickup-identity > .sigil-glyph {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  object-fit: contain;
+}
+.sigil-glyph {
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  color: #edce95;
+}
+.ask-cell {
+  white-space: nowrap;
+}
+.ask-cell img {
+  display: inline-block;
+  margin-inline-start: 4px;
+  vertical-align: middle;
+}
+</style>

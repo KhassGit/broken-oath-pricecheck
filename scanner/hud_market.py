@@ -1,12 +1,51 @@
 """HUD summaries built from exact item and listing IDs in the current snapshot."""
 
+from collections import defaultdict
+from math import ceil, isfinite
+
+
+def evidence(orders):
+    prices = sorted(orders.values())
+    if not prices:
+        return {}
+    result = dict(low=prices[0], high=prices[-1], sellers=len(prices))
+    # A majority must agree, including at least three independently priced sellers.
+    needed = max(3, ceil(len(prices) * 2 / 3))
+    for i in range(len(prices) - needed + 1):
+        if prices[i + needed - 1] <= prices[i] * 1.5:
+            result["rate"] = prices[i]
+            break
+    return result
+
+
+def add_order(orders, key, seller, price):
+    seller = (seller or "").strip().casefold()
+    if seller and price > 0 and isfinite(price):
+        orders[key][seller] = min(price, orders[key].get(seller, price))
+
 
 def hud_market(rows, book):
     offers = []
-    floors = {}
-    sellers = {}
-    unpriced = set()
-    ask = book.get("rivenstone", {}).get("buy")
+    exchange = defaultdict(dict)
+    for base, _, _, _, prices, seller, _, count, *_ in rows:
+        if base == "matpack_rivenstone" and count > 0 and len(prices) == 1:
+            coin, amount = next(iter(prices.items()))
+            if coin in {"gloomsilver", "gold"} and amount > 0:
+                add_order(exchange, coin, seller, count / amount)
+        elif (
+            base in {"matpack_gloomsilver", "matpack_gold"}
+            and count > 0
+            and prices.keys() == {"rivenstone"}
+        ):
+            add_order(
+                exchange,
+                base.removeprefix("matpack_"),
+                seller,
+                prices["rivenstone"] / count,
+            )
+    rates = {coin: evidence(values) for coin, values in exchange.items()}
+    quotes = defaultdict(dict)
+
     for row in rows:
         base, uid, _, _, prices, seller, _, count = row[:8]
         if count <= 0 or not prices:
@@ -21,21 +60,32 @@ def hud_market(rows, book):
                         seller=seller,
                     )
                 )
-        if not uid:
+        key = None
+        if uid and str(row[2]).lower() == "unique":
+            key = "item:" + uid
+        elif base.startswith("rune_") and str(row[2]).lower() == "normal":
+            key = "item:" + base
+        elif base.startswith("matpack_"):
+            key = base
+        if uid and (row[11:12] and row[11] or len(row) > 12 and any(row[12].values())):
             continue
-        if prices.keys() - {"gloomsilver", "rivenstone"} or (
-            "gloomsilver" in prices and not ask
-        ):
-            unpriced.add(uid)
+        if not key:
             continue
-        price = (
-            prices.get("rivenstone", 0) + prices.get("gloomsilver", 0) / (ask or 1)
-        ) / count
-        floors[uid] = min(price, floors.get(uid, price))
-        sellers.setdefault(uid, set()).add(seller)
-    valuable = {
-        uid: price
-        for uid, price in floors.items()
-        if uid not in unpriced and price >= 5 and len(sellers[uid]) >= 2
-    }
-    return dict(rivenOffers=offers, valuablePickups=valuable)
+        total = 0
+        for coin, amount in prices.items():
+            rate = 1 if coin == "rivenstone" else rates.get(coin, {}).get("rate")
+            if not rate or amount <= 0:
+                break
+            total += rate * amount
+        else:
+            add_order(quotes, key, seller, total / count)
+    items = {}
+    for key, values in quotes.items():
+        quote = evidence(values)
+        if key.startswith("item:"):
+            items[key[5:]] = quote
+        else:
+            coin = key.removeprefix("matpack_")
+            if coin not in {"gold", "gloomsilver", "rivenstone"}:
+                rates[coin] = quote
+    return dict(rivenOffers=offers, lootQuotes=dict(items=items, coins=rates))

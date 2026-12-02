@@ -15,5 +15,11 @@ test('pair the Rift exit clock across a millisecond boundary and count only obse
   add(9000, 'Telemetry: zone_exit clock (r78) seconds 900 game_s 900 wall_s 900');
   assert.equal(session.visits.length, 1);
   assert.equal(session.visits[0].seconds, 8);
-  assert.deepEqual(session.visits[0].pickups, { start: 0, sigils: 1, core: 1, reveals: 0 });
+  assert.deepEqual(session.visits[0].pickups, {
+    sigilNames: { 'Sigil of Hoard · IV': 1 },
+    start: 0,
+    sigils: 1,
+    core: 1,
+    reveals: 0,
+  });
 });

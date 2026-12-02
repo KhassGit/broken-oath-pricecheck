@@ -218,6 +218,7 @@ async function startTracker(area, preview = false, market = () => null, register
             marketSales: s.farm.marketSales,
             lastItem: s.farm.lastItem,
             minutes: s.farm.minutes,
+            itemMinutes: s.farm.itemMinutes,
             start: s.farm.start,
             end: s.farm.open != null ? s.end : s.farm.end,
             duration:
@@ -227,7 +228,7 @@ async function startTracker(area, preview = false, market = () => null, register
           },
           complete: s.timelineOffset === s.offset,
         })),
-      valuablePickups: market()?.valuablePickups || {},
+      lootQuotes: market()?.lootQuotes,
       pickupNames: Object.fromEntries(
         Object.values(state.sessions).flatMap((s) =>
           [s.farm?.lastItem, s.hudFarm?.lastItem]

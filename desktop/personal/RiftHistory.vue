@@ -1,23 +1,22 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 import SearchChoice from '../SearchChoice.vue';
 import { locale } from '../locale';
 import drops from '../uniqueDrops.json';
 import catalogue from '../guides/cubeItems.json';
 import { itemIcon } from '../marketArt';
 const props = defineProps({ sessions: Array });
-const categories = [
-  ['sigils', 'Sigils', 'Сигилы'],
-  ['reds', 'Red drops', 'Красный дроп'],
-  ['uniques', 'Unique pickups', 'Подобранные уники'],
-  ['chase', 'Chase pickups', 'Подобранные Chase'],
-];
-const visible = ref(categories.map((c) => c[0]));
+const expanded = ref([]);
 try {
-  const saved = JSON.parse(localStorage.getItem('rift-history-sections'));
-  if (Array.isArray(saved)) visible.value = visible.value.filter((id) => saved.includes(id));
+  const saved = JSON.parse(localStorage.getItem('rift-history-expanded'));
+  if (Array.isArray(saved)) expanded.value = saved;
 } catch {}
-watch(visible, (v) => localStorage.setItem('rift-history-sections', JSON.stringify(v)));
+function toggleSection(id) {
+  expanded.value = expanded.value.includes(id)
+    ? expanded.value.filter((key) => key !== id)
+    : [...expanded.value, id];
+  localStorage.setItem('rift-history-expanded', JSON.stringify(expanded.value));
+}
 const days = ref(7);
 const tr = (en, ru) => (locale.value === 'ru' ? ru : en);
 const endTime = (at) =>
@@ -29,7 +28,15 @@ const endTime = (at) =>
   });
 function elapsed(n) {
   const seconds = Math.round(n);
-  return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor(seconds / 60) % 60;
+  return [
+    hours && hours + tr(' h', ' ч'),
+    minutes && minutes + tr(' min', ' мин'),
+    (seconds % 60 || (!minutes && !hours)) && (seconds % 60) + tr(' s', ' с'),
+  ]
+    .filter(Boolean)
+    .join(' ');
 }
 const zoneFilter = ref('');
 const obeliskOnly = ref(false);
@@ -60,16 +67,27 @@ const summary = computed(() => {
     core = 0,
     covered = 0;
   const items = new Map();
+  const sigilNames = new Map();
   for (const r of runs.value) {
     seconds += r.seconds;
     if (!r.pickups) continue;
     covered++;
     sigils += r.pickups.sigils;
     core += r.pickups.core;
+    for (const [name, n] of Object.entries(r.pickups.sigilNames || {}))
+      sigilNames.set(name, (sigilNames.get(name) || 0) + n);
+
     for (const [id, n] of Object.entries(r.pickups.items || {}))
       items.set(id, (items.get(id) || 0) + n);
   }
-  return { seconds, sigils, core, covered, items: [...items].sort((a, b) => b[1] - a[1]) };
+  return {
+    sigilNames: [...sigilNames].sort((a, b) => b[1] - a[1]),
+    seconds,
+    sigils,
+    core,
+    covered,
+    items: [...items].sort((a, b) => b[1] - a[1]),
+  };
 });
 const names = computed(() => new Map(catalogue.uniques.map((u) => [u.id, u])));
 const redCounts = computed(() =>
@@ -110,14 +128,6 @@ const outcome = (r) =>
         </button>
       </div>
     </header>
-    <details>
-      <summary>{{ tr('Customize categories', 'Настроить категории') }}</summary>
-      <div class="content-filters">
-        <label v-for="[id, en, ru] in categories" :key="id"
-          ><input type="checkbox" v-model="visible" :value="id" />{{ tr(en, ru) }}</label
-        >
-      </div>
-    </details>
     <div class="content-filters">
       <label
         >{{ tr('Map', 'Карта') }}
@@ -156,23 +166,45 @@ const outcome = (r) =>
           }}</b>
         </div>
       </div>
-      <div v-if="visible.includes('sigils')" class="loot">
-        <strong>{{ tr('Sigils', 'Сигилы') }}</strong><span
-          >Sigils <b>{{ summary.covered ? summary.sigils : '—' }}</b></span
-        ><span
-          >Core Sigils <b>{{ summary.covered ? summary.core : '—' }}</b></span
-        ><small v-if="summary.covered !== runs.length"
-          >{{ tr('Recorded visits', 'С данными') }} {{ summary.covered }} / {{ runs.length }}</small
-        >
-      </div>
-      <div v-if="visible.includes('reds')" class="loot">
-        <strong>{{ tr('Red drops at map clear', 'Красный дроп при зачистке') }}</strong><b>{{
-          redCounts.length ? redCounts.reduce((a, b) => a + b, 0) : '—'
-        }}</b
-        ><small>{{ tr('Reports', 'Отчёты') }} · {{ redCounts.length }}</small>
-      </div>
-      <details v-for="group in itemGroups.filter((g) => visible.includes(g.id))" :key="group.id">
-        <summary>{{ group.label }} · {{ group.rows.reduce((s, i) => s + i[1], 0) }}</summary>
+      <details :open="expanded.includes('sigils')">
+        <summary @click.prevent="toggleSection('sigils')">
+          <span aria-hidden="true" class="section-icon">◇</span
+          >{{ tr('Sigil pickups', 'Подобранные сигилы') }}
+          <b>{{ summary.covered ? summary.sigils + summary.core : '—' }}</b>
+        </summary>
+        <ul>
+          <li v-for="[name, n] in summary.sigilNames" :key="name">
+            <span class="section-icon" aria-hidden="true">◇</span>{{ name }}<b>×{{ n }}</b>
+          </li>
+          <li v-if="summary.sigils > summary.sigilNames.reduce((sum, row) => sum + row[1], 0)">
+            {{ tr('Unknown sigil type', 'Тип сигила неизвестен')
+            }}<b
+              >×{{ summary.sigils - summary.sigilNames.reduce((sum, row) => sum + row[1], 0) }}</b
+            >
+          </li>
+          <li>
+            <span class="section-icon" aria-hidden="true">◈</span>Core Sigil<b>{{
+              summary.covered ? '×' + summary.core : '—'
+            }}</b>
+          </li>
+        </ul>
+      </details>
+      <details :open="expanded.includes('reds')">
+        <summary @click.prevent="toggleSection('reds')">
+          <img src="/currency/core_ember.png" alt="" />{{
+            tr('Red drops at map clear', 'Красный дроп при зачистке')
+          }}
+          <b>{{ redCounts.length ? redCounts.reduce((a, b) => a + b, 0) : '—' }}</b>
+        </summary>
+        <p>{{ tr('Map clear reports', 'Отчётов о зачистке') }} · {{ redCounts.length }}</p>
+      </details>
+      <details v-for="group in itemGroups" :key="group.id" :open="expanded.includes(group.id)">
+        <summary @click.prevent="toggleSection(group.id)">
+          <img
+            :src="group.id === 'chase' ? './currency/rivenstone.png' : './currency/forgeheart.png'"
+            alt=""
+          />{{ group.label }} <b>{{ group.rows.reduce((s, i) => s + i[1], 0) }}</b>
+        </summary>
         <ul>
           <li v-for="[id, n] in group.rows" :key="id">
             <img :src="itemIcon(names.get(id)?.base, id)" alt="" /><span>{{
@@ -182,8 +214,11 @@ const outcome = (r) =>
           </li>
         </ul>
       </details>
-      <details>
-        <summary>{{ tr('Visits', 'Посещения разломов') }} · {{ runs.length }}</summary>
+      <details :open="expanded.includes('visits')">
+        <summary @click.prevent="toggleSection('visits')">
+          <img src="/ladder-art/rank.svg" alt="" />{{ tr('Visits', 'Посещения разломов') }} ·
+          {{ runs.length }}
+        </summary>
         <div class="rows">
           <table>
             <thead>
@@ -205,7 +240,15 @@ const outcome = (r) =>
                 </td>
                 <td>{{ elapsed(r.seconds) }}</td>
                 <td>{{ outcome(r.reason) }}</td>
-                <td>{{ r.pickups?.sigils ?? '—' }}</td>
+                <td
+                  :title="
+                    Object.entries(r.pickups?.sigilNames || {})
+                      .map(([name, n]) => name + ' ×' + n)
+                      .join('\n')
+                  "
+                >
+                  {{ r.pickups?.sigils ?? '—' }}
+                </td>
                 <td>{{ r.pickups?.core ?? '—' }}</td>
               </tr>
             </tbody>
@@ -328,5 +371,27 @@ thead {
   position: sticky;
   top: 0;
   background: #233640;
+}
+summary {
+  padding: 7px 10px;
+  background: #20333e;
+}
+summary img,
+.section-icon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  vertical-align: middle;
+  margin-right: 8px;
+  color: #e7c879;
+}
+summary b {
+  margin-left: 6px;
+  color: #ebce93;
+}
+.content-filters {
+  padding: 8px 10px;
+  background: #16252e;
+  align-items: end;
 }
 </style>

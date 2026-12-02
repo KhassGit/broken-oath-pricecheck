@@ -188,9 +188,6 @@ const lastItem = computed(
       .filter(Boolean)
       .sort((a, b) => b.at - a.at)[0],
 );
-const valuable = computed(
-  () => !lastItem.value?.shard && data.value?.valuablePickups?.[lastItem.value?.id],
-);
 const totals = computed(() => {
   const out = {};
   for (const session of selected.value) {
@@ -234,17 +231,11 @@ const fmt = (n) => n.toLocaleString(locale.value);
     <div v-if="settings.showGraphs !== false" class="hud-heading">
       <b>{{ tr('Map pickups', 'Фарм на картах') }}</b>
     </div>
-    <div v-if="lastItem && settings.showGraphs !== false" class="last-item" :class="{ valuable }">
-      <small>{{
-        valuable ? tr('Valuable drop', 'Ценная находка') : tr('Last item', 'Последний предмет')
-      }}</small>
+    <div v-if="lastItem && settings.showGraphs !== false" class="last-item">
+      <small>{{ tr('Last item', 'Последний предмет') }}</small>
       {{ data.pickupNames?.[lastItem.id] || lastItem.id
       }}{{ lastItem.shard ? tr(' shard', ' · осколок') : ''
       }}<span v-if="lastItem.roll != null"> · {{ tr('Roll', 'Ролл') }} {{ lastItem.roll }}%</span>
-      <strong v-if="valuable" class="pickup-price"
-        ><img :src="coinIcon('rivenstone')" alt="" />{{ tr('Market from', 'На рынке от') }}
-        {{ fmt(valuable) }} Rivenstone</strong
-      >
     </div>
     <div v-if="settings.showRiftSummary && visits.length" class="rift-line">
       <span
@@ -260,6 +251,8 @@ const fmt = (n) => n.toLocaleString(locale.value);
       >
     </div>
     <FarmCharts
+      :quotes="data.lootQuotes"
+      :quote-date="data.quoteDate"
       :hide-graphs="settings.showGraphs === false"
       :hide-quote="settings.showQuote === false"
       :coins="settings.coins"
@@ -340,12 +333,14 @@ const fmt = (n) => n.toLocaleString(locale.value);
         <p v-if="setupHud || source === 'map'">
           {{
             tr(
-              'Confirmed currency pickups per hour spent in Rifts. Sales are excluded.',
-              'Учтена подобранная валюта за время в Разломах. Продажи исключены.',
+              'Confirmed pickups in the last 60 minutes.',
+              'Подтверждённые подборы за последние 60 минут.',
             )
           }}
         </p>
         <FarmCharts
+          :quotes="data.lootQuotes"
+          :quote-date="data.quoteDate"
           :hide-graphs="setupHud && settings.showGraphs === false"
           :hide-quote="setupHud && settings.showQuote === false"
           :coins="setupHud ? settings.coins : undefined"
@@ -419,6 +414,8 @@ const fmt = (n) => n.toLocaleString(locale.value);
             <strong>{{ tr('Currency preview', 'Валюты в HUD') }}</strong>
             <kbd v-if="shortcut">{{ shortcut }}</kbd>
             <FarmCharts
+              :quotes="data.lootQuotes"
+              :quote-date="data.quoteDate"
               compact
               :sessions="selected"
               :book="data.exchange || {}"

@@ -1,11 +1,14 @@
 <script setup>
 import { computed } from 'vue';
-import { income } from './income.mjs';
+import { income, recentIncome } from './income.mjs';
 import { coinIcon, coinName } from '../marketArt';
 import { locale } from '../locale';
+import LootEstimate from './LootEstimate.vue';
 import MarketSparkline from '../MarketSparkline.vue';
 const props = defineProps({
   sessions: Array,
+  quotes: Object,
+  quoteDate: String,
   book: Object,
   coins: Array,
   hideQuote: Boolean,
@@ -14,15 +17,18 @@ const props = defineProps({
 });
 const minimal = computed(() => props.compact && props.hideGraphs);
 const ru = computed(() => locale.value === 'ru');
+function cardIncome(id) {
+  const result = income(props.sessions, props.book, id);
+  if (!props.coins || result.total === null) return result;
+  return { ...result, ...recentIncome(props.sessions, props.book, id) };
+}
 const cards = computed(() =>
   ['rivenstone', 'gold'].map((id) => ({
     id,
-    ...income(props.sessions, props.book, id === 'rivenstone' ? null : id),
+    ...cardIncome(id === 'rivenstone' ? null : id),
   })),
 );
-const pickups = computed(() =>
-  (props.coins || []).map((id) => ({ id, ...income(props.sessions, props.book, id) })),
-);
+const pickups = computed(() => (props.coins || []).map((id) => ({ id, ...cardIncome(id) })));
 const silver = computed(() => income(props.sessions, props.book, 'gloomsilver'));
 const silverFallback = computed(() => cards.value[0].total === null && silver.value.total !== null);
 const estimateLabel = computed(() =>
@@ -67,13 +73,14 @@ const fmt = (n, compactFrom = 100000) =>
         <strong>{{
           fmt(c.total, compact ? (c.id === 'gold' ? 1000000 : Infinity) : 100000)
         }}</strong><small
+          :title="ru ? 'Темп за последние 60 минут' : 'Rate over the last 60 minutes'"
           >{{ fmt(c.perHour) }} {{ minimal ? (ru ? '/ч' : '/h') : ru ? 'в час' : '/ hour' }}</small
         >
         <MarketSparkline
           smooth
           v-if="!hideGraphs && c.points.length"
           :points="c.points"
-          :currency="coinName(c.id)"
+          :currency="coinName(c.id) + (ru ? '/ч' : '/h')"
           :locale="locale"
         /></section></template
     ><template v-else>
@@ -118,17 +125,13 @@ const fmt = (n, compactFrom = 100000) =>
         /></section
     ></template>
   </div>
-  <div v-if="compact && !minimal && coins && cards[0].perHour !== null" class="hud-estimate">
-    <span>{{ ru ? 'Оценка добычи' : 'Loot value' }}</span>
-    <strong
-      >≈ {{ fmt(cards[0].perHour) }} <img :src="coinIcon('rivenstone')" alt="Rivenstone" />/{{
-        ru ? 'ч' : 'h'
-      }}</strong
-    >
-    <small v-if="cards[0].missing.length"
-      >{{ ru ? 'Без курса' : 'Unpriced' }} · {{ cards[0].missing.length }}</small
-    >
-  </div>
+  <LootEstimate
+    v-if="coins"
+    :sessions="sessions"
+    :quotes="quotes"
+    :date="quoteDate"
+    :compact="compact"
+  />
   <div v-if="compact && !minimal && !hideQuote" class="hud-rate">
     <span>{{ ru ? 'Курс' : 'Exchange' }}</span>
     <b>1 <img :src="coinIcon('rivenstone')" alt="Rivenstone" /></b>
@@ -139,9 +142,6 @@ const fmt = (n, compactFrom = 100000) =>
     <small v-else>{{ ru ? 'Нет лотов' : 'No offers' }}</small>
   </div>
   <template v-if="!compact">
-    <small v-if="!minimal && coins && cards[0].perHour !== null"
-      >{{ estimateLabel }} · ≈ {{ fmt(cards[0].perHour) }} Rivenstone/{{ ru ? 'ч' : 'h' }}</small
-    >
     <div v-if="!minimal && !hideQuote" class="quote exchange">
       <img :src="coinIcon('rivenstone')" alt="" /><span class="exchange-label">{{
         ru ? 'Покупка 1 Rivenstone' : 'Buy 1 Rivenstone'
@@ -156,7 +156,7 @@ const fmt = (n, compactFrom = 100000) =>
         }}</span
       >
     </div>
-    <small v-if="!minimal && cards[0].missing.length" class="missing"
+    <small v-if="!coins && !minimal && cards[0].missing.length" class="missing"
       >{{ ru ? 'Без курса, не учтены' : 'No rate, excluded' }} ·
       {{ cards[0].missing.map(coinName).join(', ') }}</small
     >

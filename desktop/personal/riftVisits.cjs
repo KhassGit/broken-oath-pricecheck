@@ -49,9 +49,15 @@ function recordVisit(session, line, time) {
     const reds = /"loot_reds":(\d+)[,}]/.exec(line);
     if (reds) session.visit.redDrops = Number(reds[1]);
   }
-  const sigil = /LogBrokenOath: Display: Sigil: \+(\d+) Sigil .*?, pouch \d+/.exec(line);
+  const sigil = /LogBrokenOath: Display: Sigil: \+(\d+) (Sigil .*?), pouch \d+/.exec(line);
   const core = /LogBrokenOath: Display: Core: \+(\d+) Core Sigil \(drop\)/.exec(line);
-  if (sigil) session.visit.sigils += Number(sigil[1]);
+  if (sigil) {
+    const count = Number(sigil[1]);
+    session.visit.sigils += count;
+    const name = sigil[2].split(' (')[0].trim();
+    const counts = (session.visit.sigilNames ||= {});
+    counts[name] = (counts[name] || 0) + count;
+  }
   if (core) session.visit.core += Number(core[1]);
   const reveal = /LogBrokenOath: Display: Reveal\d+: picked up (\w+) Roll \d+%/.exec(line);
   if (reveal) {
