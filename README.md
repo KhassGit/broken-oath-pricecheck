@@ -10,6 +10,8 @@ Rift history groups visits, currencies and item pickups by map. Select a locatio
 
 Save a Wiki article, Market unique, Ladder build or a search with its modifier groups and tiers to Favorites. Ladder profiles show priced equipment, an idol board and Dwarven runes. [Equipment and idols](docs/ladder-loadout.png)
 
+Ctrl+D reads unique idol rolls, Emberforged titles and Vow modifiers. When your roll filters have no matches, use **Show all listings for this unique** to compare other rolls of the same item. [Unique idol price check](docs/unique-idol-search.png)
+
 ## Quick start
 
 1. Install oath.tools and launch Broken Oath. Use English item descriptions.

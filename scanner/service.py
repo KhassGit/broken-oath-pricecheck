@@ -329,7 +329,7 @@ def load_catalog():
     )
 
 
-def tier_ranges(base, ids, values, ilvl, mark):
+def tier_ranges(base, ids, values, ilvl, mark, roll_bonus=0):
     if isinstance(mark, tuple):
         mark, observed = mark
         if observed:
@@ -355,6 +355,17 @@ def tier_ranges(base, ids, values, ilvl, mark):
             ranges = [(tier["Min"], tier["Max"])]
             if "Min2" in tier:
                 ranges.append((tier["Min2"], tier["Max2"]))
+            if roll_bonus:
+                # The clipboard contains rounded, boosted rolls, not the base roll.
+                ranges = [
+                    (
+                        int(lo * (100 + roll_bonus) / 100 + 0.5),
+                        int(hi * (100 + roll_bonus) / 100 + 0.5),
+                    )
+                    if lo >= 0 and lo == int(lo) and hi == int(hi)
+                    else (lo, hi)
+                    for lo, hi in ranges
+                ]
             if len(ranges) != len(values) or not all(
                 lo <= float(v) <= hi for v, (lo, hi) in zip(values, ranges)
             ):
@@ -423,6 +434,7 @@ def item(
     ilvl=None,
     warnings=None,
     socket_info=None,
+    roll_bonus=0,
     background=False,
 ):
     global current
@@ -437,6 +449,7 @@ def item(
         ilvl,
         warnings,
         socket_info,
+        roll_bonus,
     )
     rows = [r for r in market[1] if not base or base == r[0] or (uid and uid == r[1])]
     catalog = collections.defaultdict(set)
@@ -458,8 +471,33 @@ def item(
     }
     # Local defence rolls use the base's stat name on the tooltip and a shared ID in listings.
     origins = {}
+    match_lines = lines
+    if source == "clipboard":
+        match_lines = []
+        fixed_lines = {
+            name.casefold()
+            for name in p.UNIQUE.get(uid, [None, None, []])[2]
+            if not re.search(r"\b[XY]\b", name)
+        }
+        for line in lines:
+            if line.casefold() in fixed_lines:
+                continue
+            crit = re.fullmatch(
+                r"Your Minions have (\d+(?:\.\d+)?)% increased damage on Critical Strikes",
+                line,
+                re.I,
+            )
+            if (
+                crit
+                and p.LABEL.get("minion_crit_multi")
+                == "Your Minions have +X% to Critical Strike Multiplier"
+            ):
+                # Game display uses 2.5% increased critical damage per point of multiplier.
+                value = round(float(crit[1]) / 2.5)
+                line = render_mod(p.LABEL["minion_crit_multi"], value)
+            match_lines.append(line)
     rolls = p.detected_rolls(
-        lines,
+        match_lines,
         catalog.keys() | local_labels.keys(),
         marks,
         origins,
@@ -564,7 +602,9 @@ def item(
         tiers={
             k: info
             for k, v in rolls.items()
-            if (info := tier_ranges(base, catalog[k], v, ilvl, marks.get(k)))
+            if (
+                info := tier_ranges(base, catalog[k], v, ilvl, marks.get(k), roll_bonus)
+            )
             and (not uid or k in marks)
         },
         rolls=rolls,
@@ -603,7 +643,14 @@ def capture():
     )
     emit("scanning", x=point.x, y=point.y)
     if copied:
-        item(*copied, socket_info=clipboard_sockets(text))
+        bonus = re.search(
+            r"(?im)^GREAT RARE\s*·\s*its rolled lines count (\d+)% more\s*$", text
+        )
+        item(
+            *copied,
+            socket_info=clipboard_sockets(text),
+            roll_bonus=int(bonus[1]) if bonus else 0,
+        )
     else:
         emit(
             "unreadable",

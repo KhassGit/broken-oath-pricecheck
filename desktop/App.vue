@@ -652,6 +652,10 @@ onMounted(() => {
           ref="offersSection"
           :display="display"
           :selected-count="selectedCount"
+          :exact-count="
+            item.uid && !display.length ? item.rows?.filter((row) => row[1] === item.uid).length : 0
+          "
+          @show-exact="clearFilters"
           :coins="coins"
           :count-seller="countSeller"
           :show-conversions="showConversions"
