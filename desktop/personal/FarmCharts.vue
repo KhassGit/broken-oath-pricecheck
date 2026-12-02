@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { income } from './income.mjs';
+import { income, recentIncome } from './income.mjs';
 import { coinIcon, coinName } from '../marketArt';
 import { locale } from '../locale';
 import MarketSparkline from '../MarketSparkline.vue';
@@ -14,15 +14,18 @@ const props = defineProps({
 });
 const minimal = computed(() => props.compact && props.hideGraphs);
 const ru = computed(() => locale.value === 'ru');
+function cardIncome(id) {
+  const result = income(props.sessions, props.book, id);
+  if (!props.coins || result.total === null) return result;
+  return { ...result, ...recentIncome(props.sessions, props.book, id) };
+}
 const cards = computed(() =>
   ['rivenstone', 'gold'].map((id) => ({
     id,
-    ...income(props.sessions, props.book, id === 'rivenstone' ? null : id),
+    ...cardIncome(id === 'rivenstone' ? null : id),
   })),
 );
-const pickups = computed(() =>
-  (props.coins || []).map((id) => ({ id, ...income(props.sessions, props.book, id) })),
-);
+const pickups = computed(() => (props.coins || []).map((id) => ({ id, ...cardIncome(id) })));
 const silver = computed(() => income(props.sessions, props.book, 'gloomsilver'));
 const silverFallback = computed(() => cards.value[0].total === null && silver.value.total !== null);
 const estimateLabel = computed(() =>
@@ -66,14 +69,14 @@ const fmt = (n, compactFrom = 100000) =>
         </header>
         <strong>{{
           fmt(c.total, compact ? (c.id === 'gold' ? 1000000 : Infinity) : 100000)
-        }}</strong><small
+        }}</strong><small :title="ru ? 'Темп за последние 5 минут' : 'Rate over the last 5 minutes'"
           >{{ fmt(c.perHour) }} {{ minimal ? (ru ? '/ч' : '/h') : ru ? 'в час' : '/ hour' }}</small
         >
         <MarketSparkline
           smooth
           v-if="!hideGraphs && c.points.length"
           :points="c.points"
-          :currency="coinName(c.id)"
+          :currency="coinName(c.id) + (ru ? '/ч' : '/h')"
           :locale="locale"
         /></section></template
     ><template v-else>
