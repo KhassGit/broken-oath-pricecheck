@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+process.env.TZ = 'UTC';
 import { recentIncome } from '../personal/income.mjs';
 test('HUD hourly rate uses a full hour and expires during idle time', () => {
   const sessions = [
@@ -31,5 +32,29 @@ test('first pickup after reset uses the same full-hour window for every currency
     const sessions = [{ minutes: { 100: { [id]: quantity } } }];
     assert.equal(recentIncome(sessions, {}, id, 6000000).perHour, quantity);
     assert.equal(recentIncome(sessions, {}, id, 9600000).perHour, 0);
+  }
+});
+
+test('live Moscow pickups use the game clock while quotes keep real UTC time', async () => {
+  const { lootEstimate } = await import('../personal/lootEstimate.mjs');
+  process.env.TZ = 'Europe/Moscow';
+  try {
+    const now = Date.parse('2026-12-02T08:50:00Z');
+    const minute = Date.UTC(2026, 11, 2, 11, 50) / 60000;
+    const farm = {
+      minutes: { [minute]: { gloomsilver: 6 } },
+      itemMinutes: { [minute]: { idol: 1 } },
+    };
+    assert.equal(recentIncome([farm], {}, 'gloomsilver', now).perHour, 6);
+    const estimate = lootEstimate(
+      [farm],
+      { coins: { gloomsilver: { rate: 1 } }, items: { idol: { rate: 2 } } },
+      new Date(now).toISOString(),
+      now,
+    );
+    assert.equal(estimate.hour, 8);
+    assert.equal(recentIncome([farm], {}, 'gloomsilver', now + 3600000).perHour, 0);
+  } finally {
+    process.env.TZ = 'UTC';
   }
 });
