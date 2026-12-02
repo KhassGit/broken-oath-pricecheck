@@ -6,6 +6,8 @@ Check what sellers are asking for a drop without leaving **Broken Oath**. Track 
 
 ![Price check, Market, Wiki, Ladder, Cube and Forge, and Rift history](docs/showcase/oath-tools-english-interface-deck.png)
 
+The live HUD counts pickups in the last 60 minutes using the local game log clock, including pickups during an open map.
+
 Rift history groups visits, currencies and item pickups by map. Select a location in a pickup table to jump to the matching visit and inspect its duration, recorded gold and loot estimate.
 
 Save a Wiki article, Market unique, Ladder build or a search with its modifier groups and tiers to Favorites. Ladder profiles show priced equipment, an idol board and Dwarven runes. [Equipment and idols](docs/ladder-loadout.png)

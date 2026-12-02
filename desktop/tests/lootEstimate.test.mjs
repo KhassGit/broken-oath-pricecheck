@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+process.env.TZ = 'UTC';
 import { lootEstimate } from '../personal/lootEstimate.mjs';
 test('HUD values only recent pickups with fresh comparable prices', () => {
   const now = 1000 * 60000,

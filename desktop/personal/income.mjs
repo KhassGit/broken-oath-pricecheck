@@ -72,14 +72,20 @@ export function income(sessions, book, pickupCurrency = null) {
   };
 }
 
+// The persisted minute keys encode the local game clock as UTC fields (log.cjs).
+export function gameLogMinute(epochMinute) {
+  return epochMinute - new Date(epochMinute * 60000).getTimezoneOffset();
+}
+
 // Logs aggregate pickups by minute. Each point covers its minute and the preceding 59 minutes.
 export function recentIncome(sessions, book, currency, now = Date.now()) {
   const end = Math.floor(now / 60000);
   const values = Array(89).fill(0);
   const first = end - values.length + 1;
+  const keys = values.map((_, i) => gameLogMinute(first + i));
   for (const session of sessions) {
     for (let i = 0; i < values.length; i++) {
-      const bucket = session.minutes?.[first + i];
+      const bucket = session.minutes?.[keys[i]];
       if (!bucket) continue;
       if (currency) values[i] += bucket[currency] || 0;
       else

@@ -1,3 +1,5 @@
+import { gameLogMinute } from './income.mjs';
+
 export function quoteIsFresh(timestamp, now = Date.now()) {
   const snapshot = Date.parse(timestamp);
   return snapshot <= now && now - snapshot <= 6 * 3600000;
@@ -11,6 +13,7 @@ export function lootEstimate(
 ) {
   const fresh = quoteIsFresh(timestamp, now);
   const minute = Math.floor(now / 60000);
+  const recent = new Set(Array.from({ length: 60 }, (_, i) => gameLogMinute(minute - i)));
   const rows = new Map();
   function add(kind, id, total, hour) {
     const key = kind + ':' + id;
@@ -22,12 +25,12 @@ export function lootEstimate(
   for (const session of sessions) {
     for (const [id, coin] of Object.entries(session.coins || {})) add('coin', id, coin.gain, 0);
     for (const [key, counts] of Object.entries(session.minutes || {})) {
-      if (+key <= minute && +key > minute - 60)
+      if (recent.has(+key))
         for (const [id, count] of Object.entries(counts)) add('coin', id, 0, count);
     }
     for (const [key, counts] of Object.entries(session.itemMinutes || {})) {
       for (const [id, count] of Object.entries(counts))
-        if (supported(id)) add('item', id, count, +key <= minute && +key > minute - 60 ? count : 0);
+        if (supported(id)) add('item', id, count, recent.has(+key) ? count : 0);
     }
   }
   let hour = 0,
