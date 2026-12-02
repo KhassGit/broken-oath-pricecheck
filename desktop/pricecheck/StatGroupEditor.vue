@@ -169,16 +169,15 @@ function tierOptions(rule) {
       .sort(([a], [b]) => a - b)
       .map(([value, bounds]) => ({
         value,
-        label: 'T' + value + (value ? '+' : ''),
+        label: 'T' + value,
         detail: bounds ? '[' + bounds.map(fmt).join('–') + ']' : '',
-        minimum: bounds?.[0],
       })),
   ];
 }
 function selectTier(rule, value) {
-  const option = tierOptions(rule).find((o) => o.value === value);
   rule.tier = value;
-  rule.min = option?.minimum ?? '';
+  rule.exactTier = value !== '';
+  if (value !== '') rule.disabled = false;
 }
 function addRule(group, option) {
   group.rules.push({
@@ -282,18 +281,24 @@ const groupHelp = {
             }}</span>
             <small v-if="r.observedOrigin" class="origin-label">{{ r.observedOrigin }}</small>
             <small v-if="r.side" class="affixside">{{ t(r.side) }}</small>
-            <small
-              v-if="(r.tier !== '' && r.tier != null) || r.observedTier"
-              class="rolltier"
-              :data-tier="
-                r.tier !== '' && r.tier != null
-                  ? 'T' + r.tier
-                  : r.observedTier?.[0]?.replace(/^≈/, '')
-              "
-              :title="r.observedTier?.[1]"
-              >{{ r.tier !== '' && r.tier != null ? 'T' + r.tier : r.observedTier?.[0] }}</small
-            >
           </button>
+          <select
+            v-if="tierOptions(r).length > 1"
+            class="tier-select"
+            :aria-label="t('Тир') + ' · ' + r.label"
+            :value="r.tier ?? ''"
+            @change="selectTier(r, $event.target.value === '' ? '' : Number($event.target.value))"
+          >
+            <option v-for="o in tierOptions(r)" :value="o.value" :key="o.value">
+              {{
+                o.value === ''
+                  ? r.observedTier?.[0] || t('Тир')
+                  : o.label + (r.tier === o.value && !r.exactTier && o.value ? '+' : '')
+              }}
+              {{ o.value === r.tier ? '' : o.detail }}
+            </option></select
+          ><small v-else-if="r.observedTier" class="rolltier">{{ r.observedTier[0] }}</small
+          ><span v-else></span>
           <details class="rule-edit">
             <summary :title="t('Условие')" :aria-label="r.label + ' · ' + t('Условие')">
               {{
@@ -303,14 +308,7 @@ const groupHelp = {
               }}
             </summary>
             <div class="rule-fields">
-              <label v-if="tierOptions(r).length > 1"
-                >{{ t('Тир')
-                }}<SearchChoice
-                  :model-value="r.tier ?? ''"
-                  @update:model-value="(v) => selectTier(r, v)"
-                  :label="t('Тир')"
-                  :options="tierOptions(r)" /></label
-              ><label v-if="g.type === 'WEIGHTED SUM'"
+              <label v-if="g.type === 'WEIGHTED SUM'"
                 >{{ t('Вес') }}<input type="number" step="any" v-model.number="r.weight" /></label
               ><template v-else
                 ><label

@@ -285,3 +285,19 @@
 .statgroup .check span {
   overflow-wrap: anywhere;
 }
+
+.statgroup .mod {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.statgroup .mod.on {
+  background: transparent;
+  border-radius: 0;
+}
+.statgroup .tier-select {
+  width: 5em;
+  color: #bcd3de;
+  background: #18232e;
+  border: 1px solid #354552;
+  border-radius: 3px;
+  font: inherit;
+}

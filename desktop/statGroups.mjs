@@ -60,8 +60,10 @@ export function matchesStatGroups(
                       (id) =>
                         rule.tier == null ||
                         rule.tier === '' ||
-                        id.startsWith('riven95_') ||
-                        (Number.isInteger(ranks[id]) && ranks[id] <= rule.tier),
+                        (rule.exactTier
+                          ? (id.startsWith('riven95_') ? 0 : ranks[id]) === rule.tier
+                          : id.startsWith('riven95_') ||
+                            (Number.isInteger(ranks[id]) && ranks[id] <= rule.tier)),
                     )
                     .filter(
                       (id) =>

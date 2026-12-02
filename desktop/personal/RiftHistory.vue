@@ -101,15 +101,19 @@ const runs = computed(() =>
       (!contentFilter.value || riftContent(r.pickups) === contentFilter.value),
   ),
 );
+const goldFilter = ref('');
+const goldStatus = (p) =>
+  p?.goldDropped != null ? 'assigned' : p?.goldPicked != null ? 'picked' : 'missing';
 const goldCoverage = computed(() => {
   const counts = { assigned: 0, picked: 0, missing: 0 };
-  for (const { pickups } of runs.value) {
-    if (pickups?.goldDropped != null) counts.assigned++;
-    else if (pickups?.goldPicked != null) counts.picked++;
-    else counts.missing++;
-  }
+  for (const r of runs.value) counts[goldStatus(r.pickups)]++;
   return counts;
 });
+const visibleVisits = computed(() =>
+  goldFilter.value
+    ? runs.value.filter((r) => goldStatus(r.pickups) === goldFilter.value)
+    : runs.value,
+);
 const summary = computed(() => {
   let seconds = 0,
     sigils = 0,
@@ -200,6 +204,7 @@ function jump(start) {
 let visitPulse;
 async function revealVisit(at) {
   highlightedExit.value = at;
+  goldFilter.value = '';
   selectSection('visits');
   await nextTick();
   const cell = visitsPanel.value?.querySelector('[data-exit="' + at + '"]');
@@ -397,26 +402,6 @@ const redRows = computed(() => {
           }}</b>
         </div>
       </div>
-      <section v-if="adminAnalytics" class="coverage">
-        <h3>{{ tr('Gold tracking coverage', 'Учёт золота по заходам') }}</h3>
-        <div class="metrics">
-          <div>
-            <small>{{ tr('Drop amount recorded', 'Записана сумма дропа') }}</small><b>{{
-              goldCoverage.assigned
-            }}</b>
-          </div>
-          <div>
-            <small>{{ tr('Pickup amount only', 'Только сумма подбора') }}</small><b>{{
-              goldCoverage.picked
-            }}</b>
-          </div>
-          <div>
-            <small>{{ tr('Amount unavailable', 'Сумма неизвестна') }}</small><b>{{
-              goldCoverage.missing
-            }}</b>
-          </div>
-        </div>
-      </section>
       <div class="history-layout">
         <nav class="history-menu" :aria-label="tr('History sections', 'Разделы истории')">
           <button
@@ -655,10 +640,24 @@ const redRows = computed(() => {
             </HudDataTable>
           </div>
           <div ref="visitsPanel" v-show="section === 'visits'" class="history-pane">
+            <div v-if="adminAnalytics" class="gold-filters">
+              <b>{{ tr('Gold', 'Золото') }}</b><button
+                v-for="[key, label] in [
+                  ['', tr('All', 'Все')],
+                  ['assigned', tr('Drop recorded', 'Записан дроп')],
+                  ['picked', tr('Pickups only', 'Только подборы')],
+                  ['missing', tr('Unknown amount', 'Сумма неизвестна')],
+                ]"
+                :aria-pressed="goldFilter === key"
+                @click="goldFilter = key"
+              >
+                {{ label }} <b>{{ key ? goldCoverage[key] : runs.length }}</b>
+              </button>
+            </div>
             <div class="rows">
               <HudDataTable
                 :columns="visitCols"
-                :rows="runs"
+                :rows="visibleVisits"
                 initial="at"
                 :identify="(r) => r.at"
                 :value="visitValue"
@@ -839,6 +838,28 @@ const redRows = computed(() => {
   </section>
 </template>
 <style scoped>
+.gold-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.gold-filters button {
+  background: #20323d;
+  color: #c5d6dd;
+  border: 1px solid #344d59;
+  border-radius: 4px;
+  padding: 4px 8px;
+}
+.gold-filters button[aria-pressed='true'] {
+  background: #29483f;
+  color: #c5f3df;
+}
+.gold-filters b {
+  font-variant-numeric: tabular-nums;
+}
+
 .location-part {
   display: inline-block;
   max-width: 100%;
