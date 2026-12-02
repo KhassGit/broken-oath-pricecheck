@@ -74,7 +74,10 @@ const panel = ref(null);
 watch(panel, (element, previous, onCleanup) => {
   if (!element) return;
   const observer = new ResizeObserver(() =>
-    window.oath.hudSize(element.offsetWidth, element.offsetHeight),
+    window.oath.hudSize(
+      element.offsetWidth,
+      Math.max(element.offsetHeight, element.scrollHeight) + 2,
+    ),
   );
   observer.observe(element);
   onCleanup(() => observer.disconnect());
@@ -234,7 +237,12 @@ const fmt = (n) => n.toLocaleString(locale.value);
       v-if="settings.showGraphs !== false || (settings.showRiftSummary && data?.currentVisit?.zone)"
       class="hud-heading"
     >
-      <b>{{ data?.currentVisit?.zone || tr('Map pickups', 'Фарм на картах') }}</b><small
+      <b>{{
+        data?.currentVisit?.zone ||
+        (data?.currentVisit
+          ? tr('In a Rift', 'В разломе')
+          : tr('Between Rift runs', 'Между заходами'))
+      }}</b><small
         v-if="data?.currentVisit?.zone && riftContent(data.currentVisit) !== data.currentVisit.zone"
         >{{ riftContent(data.currentVisit) }}</small
       >

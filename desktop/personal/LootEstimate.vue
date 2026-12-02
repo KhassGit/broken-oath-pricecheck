@@ -198,6 +198,12 @@ const description = computed(() =>
   padding-inline: 0.5em;
   font-variant-numeric: tabular-nums;
 }
+.loot-value strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  flex: none;
+}
 .loot-value strong,
 .loot-value small {
   white-space: nowrap;

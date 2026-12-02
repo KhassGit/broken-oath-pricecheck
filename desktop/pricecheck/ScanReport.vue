@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import { t } from '../locale';
+defineEmits(['close']);
 const props = defineProps(['scan']);
 const expected = ref(''),
   busy = ref(false),
@@ -29,20 +30,52 @@ async function submit() {
 }
 </script>
 <template>
-  <section class="scan-report">
+  <section class="scan-report" @keydown.esc.stop="$emit('close')">
+    <header>
+      <strong>{{ t('Ошибка распознавания?') }}</strong><button
+        type="button"
+        :aria-label="t('Закрыть')"
+        @click="$emit('close')"
+      >
+        ×
+      </button>
+    </header>
     <form @submit.prevent="submit">
       <label
         >{{ t('Какой предмет или мод должен был определиться?')
         }}<input v-model="expected" maxlength="240"
       /></label>
-      <button :disabled="!expected.trim() || busy">{{ t('Открыть черновик GitHub') }}</button>
+      <button class="ui-primary" :disabled="!expected.trim() || busy">
+        {{ t('Открыть черновик GitHub') }}
+      </button>
       <small v-if="error">{{ t('Не удалось открыть отчёт. Попробуй ещё раз.') }}</small>
     </form>
   </section>
 </template>
 <style scoped>
 .scan-report {
-  margin: 4px 10px;
+  align-self: flex-end;
+  flex: none;
+  width: min(360px, calc(100% - 20px));
+  margin: 0 10px 6px;
+  padding: 10px 12px;
+  background: #1b2935;
+  border: 1px solid #435866;
+  border-top: 2px solid #90cdbb;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header button {
+  padding: 0 6px;
+}
+input {
+  width: 100%;
+  padding: 5px 8px;
+  background: #121d26;
+  border: 1px solid #496171;
 }
 form,
 label {

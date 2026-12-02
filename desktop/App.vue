@@ -282,6 +282,13 @@ onMounted(() => {
       @toggle-picker="showPicker = !showPicker"
     />
 
+    <ScanReport
+      v-if="reportScan"
+      v-show="reportOpen"
+      :key="reportScan"
+      :scan="reportScan"
+      @close="reportOpen = false"
+    />
     <div class="search-workspace">
       <div class="scrollbody">
         <PriceSummary
@@ -334,7 +341,6 @@ onMounted(() => {
             message(status)
           }}
         </div>
-        <ScanReport v-if="reportScan" v-show="reportOpen" :key="reportScan" :scan="reportScan" />
         <div class="columns">
           <section v-if="item" class="left" ref="filterSection" tabindex="-1">
             <div v-if="item.uid" class="scope" :aria-label="t('Область поиска')">
