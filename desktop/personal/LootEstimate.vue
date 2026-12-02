@@ -53,6 +53,8 @@ const name = (r) => {
     .replaceAll('_', ' ')
     .replace(/^./, (c) => c.toUpperCase());
 };
+const icon = (r) =>
+  r.kind === 'coin' ? coinIcon(r.id) : itemIcon(names.get(r.id)?.base || r.id, r.id);
 const fmt = (n) =>
   n == null
     ? '—'
@@ -138,14 +140,14 @@ const description = computed(() =>
         <tbody>
           <tr v-for="r in breakdown" :key="r.kind + r.id">
             <td>
-              <img
-                :src="
-                  r.kind === 'coin' ? coinIcon(r.id) : itemIcon(names.get(r.id)?.base || r.id, r.id)
-                "
-                alt=""
-              />
-              <span :title="drops[r.id]?.sources?.join(' · ')">{{ name(r) }}</span>
-              <small v-if="drops[r.id]?.flags?.includes('Chase')">★ Chase</small>
+              <div class="pickup-identity">
+                <img v-if="icon(r)" :src="icon(r)" alt="" />
+                <span v-else class="sigil-glyph" aria-hidden="true">◇</span>
+                <div>
+                  <span :title="drops[r.id]?.sources?.join(' · ')">{{ name(r) }}</span>
+                  <small v-if="drops[r.id]?.flags?.includes('Chase')">★ Chase</small>
+                </div>
+              </div>
             </td>
             <td>{{ fmt(r.hour) }}</td>
             <td>{{ fmt(r.total) }}</td>
@@ -236,5 +238,24 @@ img {
 .value-scopes button {
   padding: 4px 8px;
   border: 1px solid #405763;
+}
+.pickup-identity {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: start;
+}
+.pickup-identity > img,
+.pickup-identity > .sigil-glyph {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  object-fit: contain;
+}
+.sigil-glyph {
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  color: #edce95;
 }
 </style>
