@@ -217,6 +217,21 @@ const coinOptions = computed(() =>
     .sort((a, b) => a.label.localeCompare(b.label, locale.value)),
 );
 const atlasRow = ref(null);
+function sigilBreakdown(ids = []) {
+  const counts = new Map(),
+    totals = new Map();
+  for (const id of ids) counts.set(id, (counts.get(id) || 0) + 1);
+  const variants = Array.from(counts, ([id, count]) => {
+    const sigil = sigilName(id);
+    const total = sigil.amount == null ? null : sigil.amount * count;
+    if (total != null) totals.set(sigil.template, (totals.get(sigil.template) || 0) + total);
+    return { ...sigil, id, count, total };
+  });
+  return { variants, totals };
+}
+function bonusNumber(n) {
+  return n.toLocaleString(locale.value, { maximumFractionDigits: 2 });
+}
 const sigilRow = ref(null);
 function atlasTotals(ids) {
   const sums = new Map();
@@ -633,22 +648,43 @@ const redRows = computed(() => {
               </tr>
               <tr v-if="sigilRow === r.at">
                 <td :colspan="visitCols.length" class="atlas-panel">
-                  <strong>{{ tr('Sigils used', 'Сигилы захода') }}</strong>
-                  <div class="atlas-bonuses">
-                    <div v-for="id in [...new Set(r.pickups.usedSigils || [])]" :key="id">
-                      <span
-                        ><img
-                          v-if="sigilIcon(sigilName(id).name)"
-                          :src="sigilIcon(sigilName(id).name)"
-                          width="16"
-                          height="16"
-                          alt=""
-                        />
-                        {{ sigilName(id).text }}</span
-                      ><b>×{{ r.pickups.usedSigils.filter((s) => s === id).length }}</b>
+                  <template v-for="breakdown in [sigilBreakdown(r.pickups.usedSigils)]" :key="r.at">
+                    <strong
+                      >{{ tr('Sigils used', 'Использованные сигилы') }} ·
+                      {{ r.pickups.usedSigils?.length ?? r.pickups.usedCount }}</strong
+                    >
+                    <div class="sigil-variant" v-for="v in breakdown.variants" :key="v.id">
+                      <div>
+                        <strong
+                          ><img v-if="sigilIcon(v.name)" :src="sigilIcon(v.name)" alt="" />{{
+                            v.name
+                          }}
+                          · T{{ v.tier }}</strong
+                        ><small>{{ v.downsides.join(' · ') }}</small>
+                      </div>
+                      <div v-if="v.total != null" class="sigil-math">
+                        <span>{{ v.template.replace('{0}', bonusNumber(v.amount)) }}</span><b
+                          >× {{ v.count }}</b
+                        ><b
+                          >= {{ bonusNumber(v.total)
+                          }}{{ v.template.includes('{0}%') ? '%' : '' }}</b
+                        >
+                      </div>
+                      <div v-else class="sigil-math">
+                        <span>{{ v.template || '—' }}</span><b>× {{ v.count }}</b>
+                      </div>
                     </div>
-                  </div>
-                  <small>{{ r.pickups.sigilEffects }}</small>
+                    <div v-if="breakdown.totals.size" class="sigil-total">
+                      <strong>{{ tr('Total from sigils', 'Сумма от сигилов') }}</strong><b
+                        v-for="[effect, total] in breakdown.totals"
+                        :key="effect"
+                        >{{ effect.replace('{0}', bonusNumber(total)) }}</b
+                      >
+                    </div>
+                    <small v-if="r.pickups.sigilEffects"
+                      >{{ tr('Game report', 'Отчёт игры') }} · {{ r.pickups.sigilEffects }}</small
+                    >
+                  </template>
                 </td>
               </tr></template
             >
@@ -729,6 +765,39 @@ const redRows = computed(() => {
   flex-wrap: wrap;
   gap: 12px;
   margin: 10px 0;
+}
+.sigil-variant,
+.sigil-total,
+.sigil-math,
+.sigil-variant strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sigil-variant,
+.sigil-total {
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-top: 1px solid #344955;
+}
+.sigil-variant small {
+  display: block;
+  color: #a8b8c2;
+}
+.sigil-variant strong img {
+  width: 20px;
+  height: 20px;
+}
+.sigil-math b {
+  white-space: nowrap;
+}
+.sigil-math b:last-child,
+.sigil-total b {
+  color: #ebc785;
+}
+.sigil-total {
+  background: #233640;
 }
 .rift-history {
   background: #192932;

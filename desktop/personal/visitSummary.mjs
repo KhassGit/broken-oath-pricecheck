@@ -24,6 +24,10 @@ export function sigilName(id) {
     effect?.[1] * runCatalog.tierMult[Number(tier) - 1] * runCatalog.dangerMult[danger - 1];
   return {
     name,
+    tier,
+    template: effect?.[0],
+    amount: Number.isFinite(amount) && effect[0].includes('{0}') ? amount : null,
+    downsides: mods.map((m) => runCatalog.downsides[m] || m),
     text: [
       name,
       tier,
