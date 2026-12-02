@@ -6,13 +6,64 @@ import re
 import time
 
 
+def one_typo(left, right):
+    """Accept one mistyped, missing or extra character in a long catalogue name."""
+    if min(len(left), len(right)) < 6 or abs(len(left) - len(right)) > 1:
+        return False
+    if len(left) > len(right):
+        left, right = right, left
+    for i, char in enumerate(left):
+        if char != right[i]:
+            return left[i + (len(left) == len(right)) :] == right[i + 1 :]
+    return True
+
+
+def repair_unique_line(line, templates):
+    # Correct one word only when every other word and every fixed number agrees.
+    body, separator, suffix = line.partition(" ·")
+    tokens = re.findall(r"[a-z]+|[+-]?\d+(?:\.\d+)?", body.casefold())
+    candidates = set()
+    for template in templates:
+        parts = re.findall(r"[a-z]+|[+-]?\d+(?:\.\d+)?", template.casefold())
+        if len(tokens) != len(parts):
+            continue
+        rolls = []
+        mistakes = 0
+        for word, reference in zip(tokens, parts):
+            if reference in ("x", "y") and re.fullmatch(r"[+-]?\d+(?:\.\d+)?", word):
+                rolls.append(word.lstrip("+"))
+            elif word != reference:
+                if (
+                    not word.isalpha()
+                    or not reference.isalpha()
+                    or not one_typo(word, reference)
+                ):
+                    break
+                mistakes += 1
+        else:
+            if mistakes == 0:
+                return line
+            if mistakes == 1:
+                numbers = iter(rolls)
+                candidates.add(re.sub(r"\b[XY]\b", lambda _: next(numbers), template))
+    return candidates.pop() + separator + suffix if len(candidates) == 1 else line
+
+
 def parse_item(text, bases, uniques, intrinsic, slots, primal_ids=(), flavours=None):
     if not text or len(text) > 32768 or "\0" in text:
         return
-    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    lines = [
+        line.strip().removesuffix("\\").rstrip()
+        for line in text.splitlines()
+        if line.strip()
+    ]
     if not lines or len(lines) > 256:
         return
     title = lines[0]
+
+    def identity(value):
+        return re.sub(r"[\W_]+", "", value.casefold())
+
     # Stackable rune and jewel exports may lead with their exact catalog name.
     stack = [
         key
@@ -52,25 +103,48 @@ def parse_item(text, bases, uniques, intrinsic, slots, primal_ids=(), flavours=N
             }
             if len(names) == 1:
                 name = names.pop()
-    candidates = [
-        key for key, v in bases.items() if v.casefold() == name.strip().casefold()
-    ]
+    candidates = [key for key, v in bases.items() if identity(v) == identity(name)]
     if len(candidates) > 1 and slot:
         candidates = [
             k for k in candidates if slots.get(k, [""])[0].casefold() == slot.casefold()
         ]
     uid = ""
     if rarity.lower() == "unique":
+        export_name = title
+        if title.casefold().startswith("emberforged ") and any(
+            row.casefold().startswith("emberforged:") for row in lines[2:]
+        ):
+            export_name = title.split(None, 1)[1]
         matches = [
             (k, v[1])
             for k, v in uniques.items()
-            if v[0].casefold() == title.casefold() and v[1] in candidates
+            if identity(v[0]) == identity(export_name) and v[1] in candidates
         ]
+        if not matches:
+            matches = [
+                (key, entry[1])
+                for key, entry in uniques.items()
+                if (
+                    entry[1] in candidates
+                    and one_typo(identity(entry[0]), identity(export_name))
+                )
+                or (
+                    not candidates
+                    and identity(entry[0]) == identity(export_name)
+                    and one_typo(identity(bases[entry[1]]), identity(name))
+                )
+            ]
         if len(matches) > 1:
             metadata = "\n".join(lines[1:]).split("--------", 1)[0]
             markers = re.findall(
                 r"(?i)(?:^|[·\n])\s*(non[- ]primal|primal)\s*(?=$|[·\n])", metadata
             )
+            if (
+                not markers
+                and any(re.fullmatch(r"-{3,}", row) for row in lines)
+                and len({pair[0] in primal_ids for pair in matches}) > 1
+            ):
+                matches = [pair for pair in matches if pair[0] not in primal_ids]
             if markers:
                 matches = [
                     pair
@@ -106,7 +180,15 @@ def parse_item(text, bases, uniques, intrinsic, slots, primal_ids=(), flavours=N
     mod_blocks = []
     for section in sections[1:]:
         rows = section.strip().splitlines()
-        if not rows or (uid and flavours and " ".join(rows) == flavours.get(uid)):
+        if (
+            not rows
+            or (uid and rows[0].startswith(("Not for you?", "Works with:")))
+            or (
+                uid
+                and flavours
+                and " ".join(rows).casefold() == flavours.get(uid, "").casefold()
+            )
+        ):
             continue
         if re.match(
             r"^(Sockets?:|Forge Potential\b|Crafted:|Runes give\b)", rows[0], re.I
@@ -118,7 +200,9 @@ def parse_item(text, bases, uniques, intrinsic, slots, primal_ids=(), flavours=N
                 r"^(Sockets?:|Forge Potential\b|Crafted:|Runes give\b)", row, re.I
             ):
                 break
-            if not row.casefold().startswith("vowbound:"):
+            if not row.casefold().startswith(
+                ("vowbound:", "older roll:", "works with:")
+            ):
                 block.append(row)
         if block:
             mod_blocks.append(block)
@@ -137,7 +221,9 @@ def parse_item(text, bases, uniques, intrinsic, slots, primal_ids=(), flavours=N
                 implicit.append(row)
                 expected.discard(row.casefold())
             else:
-                explicit.append(row)
+                explicit.append(
+                    repair_unique_line(row, uniques[uid][2]) if uid else row
+                )
     return (
         base,
         uid,

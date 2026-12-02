@@ -7,6 +7,7 @@ import { locale, t } from '../locale';
 const props = defineProps({
   display: Array,
   selectedCount: Number,
+  exactCount: Number,
   coins: Array,
   countSeller: Number,
   showConversions: Boolean,
@@ -16,7 +17,7 @@ const props = defineProps({
 });
 const primalIds = computed(() => new Set(props.catalog.primalUniques));
 const currency = defineModel('currency', { type: String });
-defineEmits(['toggleConversions']);
+defineEmits(['toggleConversions', 'showExact']);
 const section = ref(null);
 function focusResults() {
   section.value?.scrollIntoView({ block: 'start' });
@@ -174,7 +175,13 @@ function inspectLot(row, event) {
     </p>
     <p v-else-if="!display.length" class="empty">
       {{ t('В полученном снимке нет совпадений.') }}
-      <span v-if="catalog.capped">{{ t('Лимит API') }}</span>
+      <button v-if="exactCount" type="button" @click="$emit('showExact')">
+        {{
+          locale === 'ru' ? 'Показать все лоты этого уника' : 'Show all listings for this unique'
+        }}
+        · {{ exactCount }}
+      </button>
+      <span v-else-if="catalog.capped">{{ t('Лимит API') }}</span>
     </p>
   </section>
 </template>

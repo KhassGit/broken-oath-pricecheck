@@ -51,6 +51,44 @@ class ClipboardItems(unittest.TestCase):
                 )
                 self.assertEqual(parse(text)[:2], (base, uid))
 
+    def test_great_rare_mire_whisper(self):
+        import service
+        from unittest.mock import patch
+
+        text = """Mire Whisper
+Agate Amulet · Rare
+GREAT RARE · its rolled lines count 8% more
+--------
++18 to Strength
++18 to Intelligence
+--------
+Adds 5 to 69 Lightning Damage to Attacks
++2 to Level of all Skill Gems
+53% increased Fire Damage · adds
+69% increased Mana Regeneration Rate
+Your Minions have 60% increased damage on Critical Strikes
++57% to Poison Resistance
+--------
+Forge Potential 41 / 41"""
+        with (
+            patch.object(service, "emit") as emit,
+            patch.object(service, "market", (None, [])),
+        ):
+            service.item(*parse(text), roll_bonus=8)
+        item = emit.call_args.kwargs
+        self.assertEqual(len(item["rolls"]), 6)
+        for label, tier in [
+            ("X% increased Fire Damage", "≈T3"),
+            ("X% increased Mana Regeneration Rate", "≈T1"),
+            ("+X% to Poison Resistance", "≈T0"),
+            ("Your Minions have +X% to Critical Strike Multiplier", "≈T3"),
+        ]:
+            self.assertEqual(item["tiers"][label][0], tier)
+        self.assertEqual(
+            item["rolls"]["Your Minions have +X% to Critical Strike Multiplier"], ["24"]
+        )
+        self.assertNotIn("X% increased Damage", item["rolls"])
+
     def test_doom_shroud(self):
         result = parse(
             (Path(__file__).parent / "fixtures" / "doom-shroud.txt").read_text(
@@ -153,6 +191,82 @@ class ClipboardItems(unittest.TestCase):
         self.assertEqual(event["rolls"]["X × Othala"], [2])
         self.assertEqual(event["sides"]["X × Othala"], "Rune")
         self.assertEqual(event["origins"]["+X to Intelligence"], "Crafted")
+
+    def test_unique_idol_help_and_emberforged_header(self):
+        from catalog import UNIQUE_FLAVOUR
+
+        for uid, name in [
+            ("idol_vigil_ember", "The Vigil-Ember"),
+            ("idol_rimeglass", "Rimeglass of the Deep Pass"),
+        ]:
+            base = p.UNIQUE[uid][1]
+            rows = (
+                [
+                    "22% increased Holy Damage",
+                    "5% increased Cast Speed",
+                    "+25 to maximum Life",
+                ]
+                if uid == "idol_vigil_ember"
+                else [
+                    "22% increased Damage with Winter Orbs",
+                    "Winter Orbs last 12% longer",
+                    "+15% to Cold Resistance",
+                ]
+            )
+            sample = "\n".join(
+                [
+                    name,
+                    p.BASE[base] + " · Unique Idol",
+                    "--------",
+                    *rows,
+                    "--------",
+                    "Not for you? Two red idols and any rune.",
+                    "--------",
+                    UNIQUE_FLAVOUR[uid],
+                ]
+            )
+            parsed = parse_item(
+                sample,
+                p.BASE,
+                p.UNIQUE,
+                BASE_IMPLICITS,
+                BASE_FILTERS,
+                p.PRIMAL_UNIQUES,
+                UNIQUE_FLAVOUR,
+            )
+            self.assertEqual((parsed[1], parsed[4], parsed[5]), (uid, rows, []))
+        sample = "Emberforged Gravecut\nTitan Edge\nRarity: Unique · Two-Handed Sword\nEmberforged: raised to the Core's measure\n--------\n87.5% increased damage on Critical Strikes\n--------\nAdds 43 to 96 Physical Damage\nOlder roll: Red Reawakening rolls it again in today's ranges"
+        parsed = parse(sample)
+        self.assertEqual(parsed[1:4], ("gravecut", "Unique", "Emberforged Gravecut"))
+        self.assertEqual(parsed[4], ["Adds 43 to 96 Physical Damage"])
+
+    def test_fixed_unique_text_does_not_add_mythic_roll(self):
+        import service
+        from unittest.mock import patch
+
+        uid = "u200_mamushi_knuckles"
+        name, base, mods = p.UNIQUE[uid]
+        fixed = next(line for line in mods if line.startswith("Oath of Stillness"))
+        sample = f"{name}\n{p.BASE[base]} · Unique Fist Weapon\n--------\n28% increased Damage with Fists and Claws · adds\n--------\n{fixed}\n218% increased Physical Damage · adds"
+        with patch.object(service, "emit") as send:
+            service.item(*parse(sample))
+        self.assertEqual(
+            send.call_args.kwargs["rolls"], {"X% increased Physical Damage": ["218"]}
+        )
+
+    def test_one_typo_with_independent_identity_evidence(self):
+        for title, base in [
+            ("Mamushk Knuckles", "Voidfists"),
+            ("Mamushi Knuckles", "Voidfsts"),
+        ]:
+            self.assertEqual(
+                parse(f"{title}\n{base} · Unique")[1], "u200_mamushi_knuckles"
+            )
+        corrected = parse(
+            "Mamushi Knuckles\nVoidfists · Unique\n--------\n218% increazed Physical Damage"
+        )
+        self.assertEqual(corrected[4], ["218% increased Physical Damage"])
+        self.assertIsNone(parse("Mamushk Knuckles\nVoidfsts · Unique"))
 
     def test_invalid_export(self):
         for text in ("", "copied chat", "Title\nUnknown · Rare Chest", "x" * 32769):

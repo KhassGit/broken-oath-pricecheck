@@ -252,7 +252,11 @@ export function usePriceSearch() {
       side: side || 'Implicit',
       implicit: label,
       ids: [],
-      disabled: !selectObserved,
+      disabled:
+        !selectObserved ||
+        !(catalog.value.implicits?.[item.value?.base] || []).some(
+          (line) => implicitKey(line) === key,
+        ),
       min: '',
       max: '',
       tier: '',
