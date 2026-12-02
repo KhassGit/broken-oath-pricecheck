@@ -45,13 +45,14 @@ function startUsage(app, ipcMain, testMode, readFarm, readHero, readHud, readUpd
     fs.writeFileSync(file + '.tmp', JSON.stringify(state));
     fs.renameSync(file + '.tmp', file);
   };
-  let controller;
+  let controller, versionController;
   ipcMain.handle('usage-setting', (_, enabled) => {
     if (typeof enabled === 'boolean') {
       state.enabled = enabled;
       state.shareHero = enabled;
       if (!enabled) {
         controller?.abort();
+        versionController?.abort();
         delete state.scans;
         delete state.failures;
         delete state.views;
@@ -62,6 +63,33 @@ function startUsage(app, ipcMain, testMode, readFarm, readHero, readHud, readUpd
   });
   const url = require('./usage-endpoint.json').url;
   if (testMode || !app.isPackaged || !url || !url.startsWith('https://')) return () => {};
+  let lastVersionReceipt = 0;
+  async function confirmVersion() {
+    if (!state.enabled || versionController || Date.now() - lastVersionReceipt < 3600000) return;
+    versionController = new AbortController();
+    const timeout = setTimeout(() => versionController?.abort(), 10000);
+    try {
+      if (!state.id) {
+        state.id = randomUUID();
+        save();
+      }
+      const receipt = await fetch(new URL('/client-version', url), {
+        method: 'POST',
+        redirect: 'error',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: state.id, version: app.getVersion() }),
+        signal: versionController.signal,
+      });
+      if (receipt.ok) lastVersionReceipt = Date.now();
+    } catch {
+      // Retry independently of the farm and scan reports.
+    } finally {
+      clearTimeout(timeout);
+      versionController = undefined;
+    }
+  }
+  void confirmVersion();
+  setInterval(confirmVersion, 300000).unref();
   ipcMain.handle('send-hud-log', async (_, sample) => {
     if (
       !Array.isArray(sample) ||

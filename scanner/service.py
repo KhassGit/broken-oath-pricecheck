@@ -610,7 +610,14 @@ def item(
             k: info
             for k, v in rolls.items()
             if (
-                info := tier_ranges(base, catalog[k], v, ilvl, marks.get(k), roll_bonus)
+                info := tier_ranges(
+                    base,
+                    catalog[k],
+                    v,
+                    ilvl,
+                    marks.get(k),
+                    0 if origins.get(k) == "Oathsworn" else roll_bonus,
+                )
             )
             and (not uid or k in marks)
         },
@@ -650,13 +657,12 @@ def capture():
     )
     emit("scanning", x=point.x, y=point.y)
     if copied:
-        bonus = re.search(
-            r"(?im)^GREAT RARE\s*·\s*its rolled lines count (\d+)% more\s*$", text
-        )
+        from clipboard_item import roll_bonus
+
         item(
             *copied,
             socket_info=clipboard_sockets(text),
-            roll_bonus=int(bonus[1]) if bonus else 0,
+            roll_bonus=roll_bonus(text),
         )
     else:
         emit(

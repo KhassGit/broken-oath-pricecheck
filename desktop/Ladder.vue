@@ -699,6 +699,7 @@ defineExpose({ stepBack, bookmark });
                       ></span
                     >
                   </button>
+                  <small v-if="h.name" class="hero-name">{{ h.name }}</small>
                 </td>
                 <td>{{ h.level }}</td>
                 <td>{{ h.rupture_level }}</td>
@@ -762,6 +763,7 @@ defineExpose({ stepBack, bookmark });
             {{ hero.class }}
             <span v-if="aspectLabel(hero.ascendancy)">· {{ aspectLabel(hero.ascendancy) }}</span>
           </h1>
+          <small v-if="hero.name" class="hero-name">{{ hero.name }}</small>
           <span>{{ t('Уровень') }} {{ hero.level }} · RL {{ hero.rupture_level }}</span>
         </div>
         <div v-if="build" class="valuations">
@@ -2113,6 +2115,12 @@ summary {
 .build-results > p {
   padding: 10px 12px;
   margin: 0;
+}
+.hero-name {
+  display: block;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+  color: #b9c9d2;
 }
 .character-label {
   display: inline-flex;

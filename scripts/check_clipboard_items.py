@@ -8,7 +8,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scanner"))
 import pricecheck as p
 from catalog import BASE_IMPLICITS, BASE_FILTERS
-from clipboard_item import parse_item
+from clipboard_item import parse_item, roll_bonus
 
 
 def parse(text):
@@ -18,6 +18,20 @@ def parse(text):
 
 
 class ClipboardItems(unittest.TestCase):
+    def test_flawless_header_and_oathsworn_tiers(self):
+        from unittest.mock import patch
+        import service
+
+        grade = "FLAWLESS RARE · its rolled lines count 22% more"
+        gloves = f"Vow Clutch\nCore Touched Astral Gloves\n{grade}\nRarity: Rare · Gloves\n--------\n156% increased Energy Shield"
+        self.assertEqual(parse(gloves)[0], "ct_malice_silk_gloves_7")
+        boots = f"Blood Tread\nAstral Slippers · Rare Boots\n{grade}\n--------\n+18 to Intelligence\n--------\n120% increased Energy Shield (Oathsworn)\n+55 to Dexterity"
+        with patch.object(service, "emit") as send:
+            service.item(*parse(boots), roll_bonus=roll_bonus(boots))
+        tiers = send.call_args.kwargs["tiers"]
+        self.assertEqual(tiers["X% increased Energy Shield"][0], "≈T0")
+        self.assertEqual(tiers["+X to Dexterity"][0], "≈T1")
+
     def test_all_catalog_bases(self):
         self.assertGreater(len(p.BASE), 600)
         for key, name in p.BASE.items():
