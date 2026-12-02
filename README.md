@@ -4,7 +4,7 @@ Check what sellers are asking for a drop without leaving **Broken Oath**. Track 
 
 **[Download for Windows x64](https://github.com/KhassGit/oath.tools/releases/latest/download/oath.tools-Setup.exe)** · [Portable ZIP and checksums](https://github.com/KhassGit/oath.tools/releases/latest) · [VirusTotal scan results](https://github.com/KhassGit/oath.tools/releases/latest#virustotal) · [Report a bug](https://github.com/KhassGit/oath.tools/issues)
 
-![Price check with unit price, price history and listings, alongside the Farm HUD, Market, Wiki and Ladder](docs/showcase/broken-oath-tools.png)
+![Price check, Market, Wiki, Ladder, Cube and Forge, and Rift history](docs/showcase/broken-oath-tools.png?v=f3def39)
 
 Rift history groups visits, currencies and item pickups by map. Select a location in a pickup table to jump to the matching visit and inspect its duration, recorded gold and loot estimate.
 
