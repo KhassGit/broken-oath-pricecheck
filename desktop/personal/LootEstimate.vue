@@ -134,6 +134,8 @@ const description = computed(() =>
             <th>{{ tr('Last hour', 'За час') }}</th>
             <th>{{ tr('Since reset', 'После сброса') }}</th>
             <th>{{ tr('Unit price', 'Цена за шт.') }} ◆</th>
+            <th>{{ tr('Asking price', 'Цены лотов') }}</th>
+            <th>{{ tr('Sellers', 'Продавцы') }}</th>
             <th>{{ tr('Value · last hour', 'Стоимость за час') }} ◆</th>
           </tr>
         </thead>
@@ -153,21 +155,29 @@ const description = computed(() =>
             <td>{{ fmt(r.total) }}</td>
             <td>
               {{ fmt(r.rate) }}
-              <small v-if="r.quote"
-                >{{ tr('Asks', 'Лоты') }} {{ fmt(r.quote.low) }}–{{ fmt(r.quote.high) }} ·
-                {{ r.quote.sellers }} {{ tr('sellers', 'продавцов') }}
-              </small>
               <small v-if="r.kind === 'item' && r.rate === null && history[r.id]"
                 >{{
                   history[r.id].days < 3
                     ? tr('Last observed ask', 'Последний лот от')
                     : tr('Historical floor', 'Медиана дневных минимумов')
                 }}
-                {{ fmt(history[r.id].rate ?? history[r.id].last) }} ◆ · {{ history[r.id].days }}
-                {{ tr('days', 'дн.') }}</small
+                {{ fmt(history[r.id].rate ?? history[r.id].last) }} ◆ <br />{{
+                  tr('Observed', 'Наблюдений')
+                }}: {{ history[r.id].days }} {{ tr('days', 'дн.') }}</small
               >
               <small v-if="confidence(r)">{{ confidence(r) }}</small>
             </td>
+            <td class="ask-cell">
+              <template v-if="r.quote"
+                ><span
+                  >{{ fmt(r.quote.low)
+                  }}<template v-if="fmt(r.quote.low) !== fmt(r.quote.high)"
+                    >–{{ fmt(r.quote.high) }}</template
+                  ></span
+                ><img :src="coinIcon('rivenstone')" alt="Rivenstone" /></template
+              ><template v-else>—</template>
+            </td>
+            <td>{{ r.quote?.sellers ?? '—' }}</td>
             <td>{{ fmt(r.rate === null ? null : r.rate * r.hour) }}</td>
           </tr>
         </tbody>
@@ -257,5 +267,13 @@ img {
   place-items: center;
   font-size: 24px;
   color: #edce95;
+}
+.ask-cell {
+  white-space: nowrap;
+}
+.ask-cell img {
+  display: inline-block;
+  margin-inline-start: 4px;
+  vertical-align: middle;
 }
 </style>
