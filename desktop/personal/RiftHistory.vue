@@ -641,7 +641,9 @@ const redRows = computed(() => {
                   >{{ r.pickups.goldDropped == null ? '≥ ' : ''
                   }}{{ visitValue(r, 'gold').toLocaleString(locale) }}
                   <img :src="coinIcon('gold')" width="14" height="14" alt="" /></span
-                ><small v-else>{{ tr('No drop data', 'Нет данных о дропе') }}</small>
+                ><small v-else-if="r.pickups?.goldPiles"
+                  >{{ tr('Gold piles', 'Кучки золота') }} · {{ r.pickups.goldPiles }}</small
+                ><small v-else>{{ tr('Amount not logged', 'Сумма не записана') }}</small>
               </td> </template
             ><template #detail="{ row: r }"
               ><tr v-if="atlasRow === r.at && r.pickups?.atlasNodes?.length">

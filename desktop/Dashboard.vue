@@ -116,7 +116,11 @@ const links = [
           }}<i>↗</i></span
         >
         <template v-if="latest"
-          ><strong>{{ latest.pickups.zone }}</strong>
+          ><strong class="location-name"
+            ><span v-for="(part, index) in latest.pickups.zone.split(/\s*·\s*/)" :key="index">{{
+              part
+            }}</span></strong
+          >
           <span
             >{{
               new Date(latest.at).toLocaleString(locale, {
@@ -174,7 +178,11 @@ const links = [
             ><b
               >{{
                 (latest.pickups.goldDropped == null && latest.pickups.goldPicked ? '≥ ' : '') +
-                format(latest.pickups.goldDropped ?? latest.pickups.goldPicked ?? null)
+                (latest.pickups.goldDropped == null &&
+                !latest.pickups.goldPicked &&
+                latest.pickups.goldPiles
+                  ? tr('Gold piles', 'Кучки золота') + ' · ' + latest.pickups.goldPiles
+                  : format(latest.pickups.goldDropped ?? latest.pickups.goldPicked ?? null))
               }}
               <img :src="coinIcon('gold')" alt="" /></b></span
         ></template>
@@ -376,6 +384,19 @@ small {
   box-sizing: border-box;
   overflow-wrap: anywhere;
 }
+.location-name {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.3em;
+}
+.location-name > span {
+  max-width: 100%;
+}
+.location-name > span:not(:last-child)::after {
+  content: ' ·';
+  color: #96aeb8;
+}
+
 .run-field {
   display: flex;
   justify-content: space-between;

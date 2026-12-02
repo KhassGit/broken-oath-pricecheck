@@ -6,12 +6,18 @@ function recordVisit(session, line, time) {
   const guest = /Display: Duo\d+: friend run started with the host \(RL (\d+),/.exec(line);
   if (guest) session.pendingGuest = { at: time(line), level: Number(guest[1]) };
   if (capitalLocation(session, line)) {
+    delete session.nextVisit;
     delete session.visit;
     delete session.visitFarm;
     delete session.exit;
     return;
   }
   if (session.visit && !session.exit && !line.includes('zone_exit ')) {
+    const piles =
+      /Display: LootFlow\d+: L_Zone_Rift .*?gold piles (\d+)/.exec(line) ||
+      /Telemetry: map_clear queued .*?"loot_gold_piles":(\d+)/.exec(line);
+    if (piles && Number(piles[1]) > 0)
+      session.visit.goldPiles = Math.max(session.visit.goldPiles || 0, Number(piles[1]));
     const goldDrop = /LogBrokenOath: Display: COOP: my drop 4 (\d+) from the host/.exec(line);
     if (goldDrop) {
       session.visit.goldDropped = (session.visit.goldDropped ?? 0) + Number(goldDrop[1]);
@@ -48,8 +54,7 @@ function recordVisit(session, line, time) {
     line,
   );
   if (entry) {
-    delete session.visitFarm;
-    session.visit = {
+    session.nextVisit = {
       start: time(line),
       sigils: 0,
       core: 0,
@@ -58,18 +63,27 @@ function recordVisit(session, line, time) {
       level: Number(entry[3]),
       ...(entry[2].startsWith('core_') ? { coreVariant: entry[2] } : {}),
     };
-    if (session.pendingMap?.level === session.visit.level)
-      Object.assign(session.visit, session.pendingMap);
+    if (session.pendingMap?.level === session.nextVisit.level)
+      Object.assign(session.nextVisit, session.pendingMap);
     delete session.pendingMap;
-    delete session.exit;
     return;
   }
   if (enter && enter[1] !== 'L_Zone_Rift') {
+    delete session.nextVisit;
     delete session.pendingMap;
     delete session.pendingGuest;
     delete session.visit;
     delete session.visitFarm;
     delete session.exit;
+    return;
+  }
+  if (session.nextVisit && (enter || zone || (BEGIN.test(line) && !session.visit))) {
+    session.visit = { ...session.nextVisit, start: time(line) };
+    delete session.nextVisit;
+    delete session.visitFarm;
+  }
+  if (BEGIN.test(line) && session.nextVisit) {
+    session.nextVisit.usedCount = Number(line.match(/Rift start slotted (\d+)/)[1]);
     return;
   }
   if (BEGIN.test(line) || enter || zone) {
@@ -204,28 +218,31 @@ function recordVisit(session, line, time) {
         n: reveal ? 1 : Number((sigil || core)[1]),
       });
   }
+  const loadout = session.nextVisit || session.visit;
+  if (loadout) {
+    const sigilEffects = /Display: Sigil: the run's juice \((\d+) sigils?\): (.+)/.exec(line);
+    if (sigilEffects) loadout.sigilEffects = sigilEffects[2].trim();
+    const equipped = /Display: Sigil: (\d+) slotted into \S+ \(([^)]*)\)/.exec(line);
+    if (equipped) {
+      const ids = equipped[2].trim().split(/\s+/).filter(Boolean);
+      if (ids.length === +equipped[1]) loadout.usedSigils = ids;
+    }
+    const pressure =
+      /Display: CorePress\d+: entered at pressure (\d+) \(top \d+, Core-touched x([\d.]+), reds x([\d.]+)\)/.exec(
+        line,
+      );
+    if (pressure)
+      loadout.corePressure = {
+        pressure: Number(pressure[1]),
+        touched: Number(pressure[2]),
+        reds: Number(pressure[3]),
+      };
+    const qty = /CoreQty\d+: in the run, Item Quantity ([+-]?[\d.]+)%/.exec(line);
+    if (qty) loadout.quantity = Number(qty[1]);
+  }
   if (!session.visit || session.exit) return;
   if (/LogBrokenOath: Display: WorldEvent: obelisk wave \d+\/\d+/.test(line))
     session.visit.obelisk = true;
-  const sigilEffects = /Display: Sigil: the run's juice \((\d+) sigils?\): (.+)/.exec(line);
-  if (sigilEffects) session.visit.sigilEffects = sigilEffects[2].trim();
-  const equipped = /Display: Sigil: (\d+) slotted into \S+ \(([^)]*)\)/.exec(line);
-  if (equipped) {
-    const ids = equipped[2].trim().split(/\s+/).filter(Boolean);
-    if (ids.length === +equipped[1]) session.visit.usedSigils = ids;
-  }
-  const pressure =
-    /Display: CorePress\d+: entered at pressure (\d+) \(top \d+, Core-touched x([\d.]+), reds x([\d.]+)\)/.exec(
-      line,
-    );
-  if (pressure)
-    session.visit.corePressure = {
-      pressure: Number(pressure[1]),
-      touched: Number(pressure[2]),
-      reds: Number(pressure[3]),
-    };
-  const qty = /CoreQty\d+: in the run, Item Quantity ([+-]?[\d.]+)%/.exec(line);
-  if (qty) session.visit.quantity = Number(qty[1]);
   if (sigil) {
     const count = Number(sigil[1]);
     session.visit.sigils += count;

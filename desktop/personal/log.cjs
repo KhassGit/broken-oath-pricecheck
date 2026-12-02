@@ -55,12 +55,13 @@ async function ingest(file, state) {
     // Rebuild time buckets from retained logs without crediting old balances twice.
     const timeline = session.timelineOffset ?? 0,
       map = session.mapOffset ?? 0;
-    if (session.visitVersion !== 13) {
-      session.visitVersion = 13;
+    if (session.visitVersion !== 15) {
+      session.visitVersion = 15;
       session.visitOffset = 0;
       delete session.visits;
       delete session.clearReports;
       delete session.pendingGuest;
+      delete session.nextVisit;
       delete session.visitFarm;
       delete session.inCapital;
       delete session.lastAtlas;
