@@ -568,6 +568,9 @@ onMounted(() => {
   load();
   refreshTimer = setInterval(() => load(true), 300000);
 });
+function controlMain(action) {
+  window.oath.control(action);
+}
 </script>
 <template>
   <main class="economy">
@@ -584,7 +587,28 @@ onMounted(() => {
         </button>
         <span class="brand"><img src="/tray.png" alt="" />oath.tools <small>SC Trade</small></span>
         <SectionNav :active="tab" @navigate="navigate" />
-        <Settings :update-state="updateState" /><button
+        <Settings :update-state="updateState" />
+        <button
+          class="close-window"
+          :title="locale === 'ru' ? 'Свернуть' : 'Minimize'"
+          :aria-label="locale === 'ru' ? 'Свернуть' : 'Minimize'"
+          @click="controlMain('minimize-main')"
+        >
+          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3 11h10" stroke="currentColor" />
+          </svg>
+        </button>
+        <button
+          class="close-window"
+          :title="locale === 'ru' ? 'Полный экран / обратно (Esc)' : 'Toggle full screen (Esc)'"
+          :aria-label="locale === 'ru' ? 'Полный экран' : 'Full screen'"
+          @click="controlMain('fullscreen-main')"
+        >
+          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4" stroke="currentColor" fill="none" />
+          </svg>
+        </button>
+        <button
           class="close-window"
           @click="closeMarket"
           :aria-label="t('Закрыть')"

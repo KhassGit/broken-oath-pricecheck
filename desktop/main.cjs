@@ -315,7 +315,7 @@ else {
         icon: windowIcon,
         skipTaskbar: false,
         frame: false,
-        fullscreenable: false,
+        fullscreenable: true,
         alwaysOnTop: pinMain,
         backgroundColor: '#141923',
         webPreferences: {
@@ -326,6 +326,12 @@ else {
         },
       });
       const hub = marketWindow;
+      hub.webContents.on('before-input-event', (event, input) => {
+        if (input.type === 'keyDown' && input.key === 'Escape' && hub.isFullScreen()) {
+          event.preventDefault();
+          hub.setFullScreen(false);
+        }
+      });
       hubReady = false;
       hub.once('ready-to-show', () => {
         if (hub.isDestroyed()) return;
@@ -532,6 +538,10 @@ else {
         win.hide();
         if (marketWindow && !marketWindow.isDestroyed()) reveal(marketWindow);
         else openSection('home');
+      }
+      if (marketWindow && !marketWindow.isDestroyed() && _.sender === marketWindow.webContents) {
+        if (action === 'minimize-main') marketWindow.minimize();
+        if (action === 'fullscreen-main') marketWindow.setFullScreen(!marketWindow.isFullScreen());
       }
       if (action === 'trade-search') startTrade();
       if (action === 'github') shell.openExternal('https://github.com/KhassGit/oath.tools');
