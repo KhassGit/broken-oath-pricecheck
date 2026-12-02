@@ -119,6 +119,28 @@ function recordVisit(session, line, time) {
     }
     return;
   }
+  if (session.visit && !session.exit) {
+    const pick = /Loot: unique pick level \d+ -> ([a-z0-9_]+) /.exec(line);
+    if (pick)
+      session.visit.pendingRed = {
+        id: pick[1],
+        frame: line.match(/^\[[^\]]+\]\[(.*?)\]/)?.[1],
+        at: time(line),
+      };
+    if (line.includes('Loot: an item (rarity ')) {
+      const cand = session.visit.pendingRed;
+      if (
+        cand &&
+        line.includes('Loot: an item (rarity 3)') &&
+        cand.frame &&
+        cand.frame === line.match(/^\[[^\]]+\]\[(.*?)\]/)?.[1] &&
+        time(line) - cand.at >= 0 &&
+        time(line) - cand.at < 100
+      )
+        (session.visit.redIds ||= []).push(cand.id);
+      delete session.visit.pendingRed;
+    }
+  }
   if (line.includes('Telemetry: map_clear queued {')) {
     const reds = /"loot_reds":(\d+)[,}]/.exec(line);
     const mode = /"mode":"(\w+)"/.exec(line);
@@ -132,6 +154,10 @@ function recordVisit(session, line, time) {
           mode: mode?.[1],
           kind: kind?.[1],
           redDrops: Number(reds[1]),
+          redIds:
+            session.visit?.redIds?.length === Number(reds[1])
+              ? session.visit.redIds.slice()
+              : undefined,
         },
       });
     }
@@ -147,6 +173,8 @@ function recordVisit(session, line, time) {
     const at = time(line);
     if (at != null)
       (session.lootEvents ||= []).push({
+        start: session.visit?.start,
+        sigilKey: sigil?.[2].match(/\(([a-z0-9_.]+)\)$/)?.[1],
         at,
         zone: session.visit?.zone,
         mode: session.visit?.mode,

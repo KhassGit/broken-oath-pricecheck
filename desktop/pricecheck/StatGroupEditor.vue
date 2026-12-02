@@ -14,7 +14,7 @@ const props = defineProps({
   eligibleBase: Function,
 });
 const statGroups = defineModel({ type: Array, required: true });
-const expandedGroups = ref(new Set());
+
 const editor = ref(null);
 function focusGroup(id) {
   nextTick(() => {
@@ -23,15 +23,9 @@ function focusGroup(id) {
     el?.scrollIntoView({ block: 'nearest' });
   });
 }
-function toggleGroup(id) {
-  if (expandedGroups.value.has(id)) expandedGroups.value.delete(id);
-  else expandedGroups.value.add(id);
-}
-
 const fmt = (n) => Number(n.toFixed(2)).toLocaleString(locale.value);
 function addGroup(type = 'AND') {
   const id = Math.max(0, ...statGroups.value.map((group) => group.id)) + 1;
-  expandedGroups.value.add(id);
   focusGroup(id);
   const group = { id, type, min: 1, max: '', query: '', rules: [] };
   statGroups.value.push(group);
@@ -199,7 +193,7 @@ const defaultGroup = computed(() => statGroups.value.find((group) => group.type 
 function pickRequired(option) {
   const group = defaultGroup.value || addGroup();
   addRule(group, option);
-  expandedGroups.value.add(group.id);
+  group.collapsed = false;
   focusGroup(group.id);
 }
 const groupHelp = {
@@ -229,12 +223,8 @@ const groupHelp = {
           @change="g.disabled = !g.disabled"
           :aria-label="t('Группа модов') + ' ' + (index + 1)"
         />
-        <button
-          class="foldgroup"
-          :aria-expanded="expandedGroups.has(g.id)"
-          @click="toggleGroup(g.id)"
-        >
-          {{ expandedGroups.has(g.id) ? '▾' : '▸' }} {{ t('Группа модов') }} {{ index + 1 }} ·
+        <button class="foldgroup" :aria-expanded="!g.collapsed" @click="g.collapsed = !g.collapsed">
+          {{ !g.collapsed ? '▾' : '▸' }} {{ t('Группа модов') }} {{ index + 1 }} ·
           {{ g.rules.length }}</button
         ><SearchChoice
           v-model="g.type"
@@ -243,15 +233,12 @@ const groupHelp = {
         /><button
           :aria-label="t('Удалить')"
           :title="t('Удалить')"
-          @click="
-            expandedGroups.delete(g.id);
-            statGroups.splice(index, 1);
-          "
+          @click="statGroups.splice(index, 1)"
         >
           ×
         </button>
       </header>
-      <template v-if="expandedGroups.has(g.id)"
+      <template v-if="!g.collapsed"
         ><small>{{ t(groupHelp[g.type]) }}</small>
         <div v-if="['COUNT', 'WEIGHTED SUM'].includes(g.type)" class="rule-fields group-range">
           <label
@@ -285,7 +272,13 @@ const groupHelp = {
               @change="r.disabled = !r.disabled"
               :aria-label="r.label"
             />
-            <strong>{{ r.label }}</strong><small>{{ t(r.side) }}</small
+            <strong :title="r.effects?.join(' · ')">{{
+              r.observed?.length
+                ? r.label.replace(/\bX\b/g, r.observed[0]).replace(/\bY\b/g, r.observed[1] ?? 'Y')
+                : r.label
+            }}</strong><small v-if="r.observedOrigin">{{ r.observedOrigin }}</small
+            ><small v-if="r.observedTier" :title="r.observedTier[1]">{{ r.observedTier[0] }}</small
+            ><small>{{ r.side ? t(r.side) : '' }}</small
             ><button :aria-label="t('Удалить')" @click="g.rules.splice(i, 1)">×</button>
           </div>
           <div class="rule-fields">
@@ -305,6 +298,13 @@ const groupHelp = {
               ><label
                 >{{ t('До')
                 }}<input type="number" step="any" v-model.number="r.max" placeholder="—" /></label
+              ><template v-for="(axis, axisIndex) in r.extraAxes" :key="axisIndex">
+                <label
+                  >{{ t('От') }} Y<input type="number" step="any" v-model.number="axis.min"
+                /></label>
+                <label
+                  >{{ t('До') }} Y<input type="number" step="any" v-model.number="axis.max"
+                /></label> </template
             ></template>
           </div>
         </div>

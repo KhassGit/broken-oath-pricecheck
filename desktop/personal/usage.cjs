@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
-function startUsage(app, ipcMain, testMode, readFarm, readHero, readHud, readUpdate) {
+function startUsage(app, ipcMain, testMode, readFarm, readHero, readHud, readUpdate, readHistory) {
   const file = path.join(app.getPath('userData'), 'usage.json');
   let state = { enabled: true };
   try {
@@ -121,6 +121,25 @@ function startUsage(app, ipcMain, testMode, readFarm, readHero, readHud, readUpd
       });
       if (response.ok) {
         state.lastDay = day;
+        if (state.enabled && !controller.signal.aborted) {
+          const history = readHistory?.();
+          if (history) {
+            if (state.shareHero === false) delete history.hero;
+            const data = Buffer.from(JSON.stringify(history));
+            const hash = require('node:crypto').createHash('sha256').update(data).digest('hex');
+            if (state.historyHash !== hash) {
+              const archive = require('node:zlib').gzipSync(data);
+              const receipt = await fetch(new URL('/rift-history', url), {
+                method: 'POST',
+                redirect: 'error',
+                headers: { 'Content-Type': 'application/octet-stream', 'X-Installation': state.id },
+                body: archive,
+                signal: controller.signal,
+              });
+              if (receipt.ok) state.historyHash = hash;
+            }
+          }
+        }
         save();
       }
     } catch {

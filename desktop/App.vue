@@ -9,7 +9,6 @@ import UpdateBanner from './UpdateBanner.vue';
 import ItemCard from './pricecheck/ItemCard.vue';
 import PriceSummary from './pricecheck/PriceSummary.vue';
 import ListingResults from './pricecheck/ListingResults.vue';
-import ItemModifiers from './pricecheck/ItemModifiers.vue';
 import StatGroupEditor from './pricecheck/StatGroupEditor.vue';
 import SavedSearchPanel from './pricecheck/SavedSearchPanel.vue';
 import SearchChoice from './SearchChoice.vue';
@@ -139,9 +138,6 @@ const {
   choices,
   openFavorite,
   pick,
-  visibleMods,
-  enabledImplicits,
-  implicitRows,
   selectedCount,
   coins,
   display,
@@ -559,11 +555,6 @@ onMounted(() => {
                     #{{ w.row }} · {{ w.tier }} · {{ w.text || t('Текст не прочитан') }}
                   </div>
                 </aside>
-                <ItemModifiers
-                  :visible-mods="visibleMods"
-                  :implicit-rows="implicitRows"
-                  v-model:implicits="enabledImplicits"
-                />
               </div>
             </details>
             <div v-if="showGameMarket" class="mod-search-action">

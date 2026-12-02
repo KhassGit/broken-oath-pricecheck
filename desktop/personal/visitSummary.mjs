@@ -18,9 +18,18 @@ export function sigilName(id) {
   const name =
     Object.keys(sigilIcons).find((k) => sigilIcons[k] === base + '_1' || sigilIcons[k] === base) ||
     base;
+  const effect = runCatalog.sigilEffects[base],
+    danger = runCatalog.sigilDanger[mods[0]];
+  const amount =
+    effect?.[1] * runCatalog.tierMult[Number(tier) - 1] * runCatalog.dangerMult[danger - 1];
   return {
     name,
-    text: [name, tier, ...mods.map((m) => runCatalog.downsides[m] || m)]
+    text: [
+      name,
+      tier,
+      Number.isFinite(amount) && effect[0].replace('{0}', Number(amount.toFixed(2))),
+      ...mods.map((m) => runCatalog.downsides[m] || m),
+    ]
       .filter(Boolean)
       .join(' · '),
   };

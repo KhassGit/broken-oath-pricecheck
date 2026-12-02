@@ -1,12 +1,12 @@
 <script setup>
 import './hudSection.css';
 import { visitDuration, visitEstimate, sigilName } from './visitSummary.mjs';
-import { computed, ref, onMounted } from 'vue';
+import { computed, ref, nextTick, onMounted } from 'vue';
 import SearchChoice from '../SearchChoice.vue';
 import { locale } from '../locale';
 import drops from '../uniqueDrops.json';
 import catalogue from '../guides/cubeItems.json';
-import { coinIcon, itemIcon } from '../marketArt';
+import { coinIcon, coinName, itemIcon } from '../marketArt';
 import { riftContent } from './riftContent.mjs';
 import sigilIcons from './sigilIcons.json';
 function sigilIcon(name) {
@@ -23,8 +23,9 @@ const props = defineProps({ targetVisit: Number, sessions: Array, quotes: Object
 const tip = ref(null);
 import HudDataTable from './HudDataTable.vue';
 const columns = [
-  ['name', 'Item', 'Предмет', '40%'],
-  ['recent', 'Last pickup', 'Подобран', '21%'],
+  ['name', 'Item', 'Предмет', '27%'],
+  ['recent', 'Last pickup', 'Подобран'],
+  ['zone', 'Last pickup location', 'Где подобран', '23%'],
   ['unit', 'Unit price', 'За штуку'],
   ['count', 'Qty', 'Кол-во'],
   ['value', 'Total value', 'Стоимость'],
@@ -111,6 +112,8 @@ const summary = computed(() => {
   const items = new Map();
   const last = new Map();
   const sigilNames = new Map();
+  const sigilEvents = new Map(),
+    locations = new Map();
   for (const r of runs.value) {
     seconds += r.seconds;
     if (!r.pickups) continue;
@@ -129,14 +132,36 @@ const summary = computed(() => {
       sigils += e.n;
       sigilNames.set(e.id, (sigilNames.get(e.id) || 0) + e.n);
     }
+    if (e.type === 'sigil' || e.type === 'core') {
+      const key = JSON.stringify([e.start ?? e.at, e.zone, e.sigilKey ?? e.id]);
+      const row = sigilEvents.get(key) || {
+        key,
+        name: e.id,
+        zone: e.zone,
+        at: e.at,
+        start: e.start,
+        count: 0,
+        tip: e.sigilKey
+          ? sigilName(e.sigilKey).text
+          : e.type === 'core'
+            ? tr('Opens The Core', 'Открывает The Core')
+            : e.id,
+      };
+      row.count += e.n;
+      row.at = Math.max(row.at, e.at);
+      sigilEvents.set(key, row);
+    }
     if (e.type === 'core') core += e.n;
     if (e.type === 'item') {
+      if (e.at >= (last.get(e.id) || 0)) locations.set(e.id, e);
       items.set(e.id, (items.get(e.id) || 0) + e.n);
       last.set(e.id, Math.max(e.at, last.get(e.id) || 0));
     }
   }
   return {
     last,
+    locations,
+    sigilEvents,
     sigilNames: [...sigilNames].sort((a, b) => b[1] - a[1]),
     seconds,
     sigils,
@@ -158,17 +183,37 @@ const itemGroups = computed(() => [
     rows: summary.value.items.filter(([id]) => drops[id]?.flags?.includes('Chase')),
   },
 ]);
-const sigRows = computed(() => {
-  const list = summary.value.sigilNames.map(([name, count]) => ({ name, count }));
-  const unknown = summary.value.sigils - list.reduce((n, r) => n + r.count, 0);
-  if (unknown > 0)
-    list.push({ name: tr('Unknown sigil type', 'Неизвестный сигил'), count: unknown });
-  return [
-    ...list,
-    { name: 'Core Sigil', count: summary.value.covered ? summary.value.core : null },
-  ];
-});
+const sigRows = computed(() => [...summary.value.sigilEvents.values()]);
+const exits = computed(
+  () =>
+    new Map(runs.value.filter((r) => r.pickups?.start != null).map((r) => [r.pickups.start, r.at])),
+);
+async function jump(start) {
+  if (!exits.value.has(start)) return;
+  if (!expanded.value.includes('visits')) expanded.value.push('visits');
+  await nextTick();
+  const cell = visitsPanel.value?.querySelector('[data-exit="' + exits.value.get(start) + '"]');
+  cell?.focus({ preventScroll: true });
+  cell?.scrollIntoView({ block: 'center' });
+}
+const coinFilter = ref('');
+const coinRows = computed(() =>
+  runs.value.flatMap((r) =>
+    Object.entries(r.pickups?.coins || {})
+      .filter(([, v]) => v.gain > 0)
+      .map(([id, v]) => ({
+        id,
+        name: coinName(id),
+        zone: r.pickups.zone,
+        at: r.at,
+        start: r.pickups.start,
+        count: v.gain,
+      })),
+  ),
+);
+const coinOptions = computed(() => [...new Set(coinRows.value.map((c) => c.id))].sort());
 const atlasRow = ref(null);
+const sigilRow = ref(null);
 function atlasTotals(ids) {
   const sums = new Map();
   for (const id of new Set(ids))
@@ -201,6 +246,8 @@ const estimates = computed(
   () => new Map(runs.value.map((r) => [r, visitEstimate(r, props.quotes, props.date)])),
 );
 function visitValue(r, k) {
+  if (k === 'items')
+    return r.pickups?.redIds?.map((id) => names.value.get(id)?.name || id).join(', ');
   if (k === 'zone') return mapLabel(r.pickups?.zone);
   if (k === 'gold') return r.pickups?.coins ? (r.pickups.coins.gold?.gain ?? 0) : null;
   if (k === 'profit') return estimates.value.get(r)?.value;
@@ -210,6 +257,7 @@ function visitValue(r, k) {
 }
 function itemValue([id, n], k) {
   if (k === 'name') return names.value.get(id)?.name || id;
+  if (k === 'zone') return summary.value.locations.get(id)?.zone;
   if (k === 'recent') return summary.value.last.get(id);
   if (k === 'count') return n;
   const rate = price(id);
@@ -293,6 +341,47 @@ const redRows = computed(() => {
           }}</b>
         </div>
       </div>
+      <details :open="expanded.includes('currency')">
+        <summary class="hud-section-summary" @click.prevent="toggleSection('currency')">
+          <img :src="coinIcon('rivenstone')" alt="" />{{
+            tr('Currency pickups', 'Подобранная валюта')
+          }}<b>{{ coinOptions.length }}</b>
+        </summary>
+        <template v-if="expanded.includes('currency')"
+          ><SearchChoice
+            :model-value="coinFilter"
+            @update:model-value="coinFilter = $event"
+            :label="tr('Currency', 'Валюта')"
+            :options="[
+              { value: '', label: tr('All currencies', 'Все валюты') },
+              ...coinOptions.map((value) => ({ value, label: coinName(value) })),
+            ]"
+          />
+          <HudDataTable
+            :columns="[
+              ['name', 'Currency', 'Валюта'],
+              ['zone', 'Location', 'Локация', '35%'],
+              ['at', 'Exit', 'Выход'],
+              ['count', 'Quantity', 'Количество'],
+            ]"
+            :rows="coinRows.filter((r) => !coinFilter || r.id === coinFilter)"
+            initial="at"
+            :identify="(r) => r.at + ':' + r.id"
+            :value="(r, k) => r[k]"
+            v-slot="{ row }"
+            ><td>
+              <span class="pickup-item"
+                ><img :src="coinIcon(row.id)" width="18" height="18" alt="" />{{ row.name }}</span
+              >
+            </td>
+            <td>
+              <button @click="jump(row.start)">{{ mapLabel(row.zone) || '—' }}</button>
+            </td>
+            <td>{{ endTime(row.at) }}</td>
+            <td>{{ row.count.toLocaleString(locale) }}</td></HudDataTable
+          ></template
+        >
+      </details>
       <details :open="expanded.includes('sigils')">
         <summary class="hud-section-summary" @click.prevent="toggleSection('sigils')">
           <img src="/sigil-art/plenty_1.webp" alt="" />{{
@@ -302,16 +391,18 @@ const redRows = computed(() => {
         </summary>
         <HudDataTable
           :columns="[
-            ['name', 'Sigil', 'Сигил', '75%'],
+            ['name', 'Sigil', 'Сигил', '33%'],
+            ['zone', 'Location', 'Локация', '32%'],
+            ['at', 'Last pickup', 'Подобран'],
             ['count', 'Quantity', 'Количество'],
           ]"
           :rows="sigRows"
           initial="count"
-          :identify="(r) => r.name"
+          :identify="(r) => r.key"
           :value="(r, k) => r[k]"
           v-slot="{ row }"
           ><td>
-            <span class="pickup-item"
+            <span class="pickup-item" :title="row.tip" tabindex="0"
               ><img
                 v-if="sigilIcon(row.name)"
                 :src="sigilIcon(row.name)"
@@ -321,6 +412,13 @@ const redRows = computed(() => {
               />{{ row.name }}</span
             >
           </td>
+          <td>
+            <button v-if="exits.has(row.start)" @click="jump(row.start)">
+              {{ mapLabel(row.zone) || '—' }}</button><span v-else>{{
+              mapLabel(row.zone) || '—'
+            }}</span>
+          </td>
+          <td>{{ endTime(row.at) }}</td>
           <td>{{ row.count ?? '—' }}</td></HudDataTable
         >
       </details>
@@ -337,6 +435,7 @@ const redRows = computed(() => {
             ['at', 'Map clear', 'Зачистка', '23%'],
             visitCols[1],
             ['redDrops', 'Red drops', 'Красный дроп'],
+            ['items', 'Item', 'Предмет'],
           ]"
           :rows="redRows"
           initial="at"
@@ -345,14 +444,24 @@ const redRows = computed(() => {
           v-slot="{ row }"
           ><td>{{ endTime(row.at) }}</td>
           <td>{{ mapLabel(row.pickups.zone) || '—' }}</td>
-          <td>{{ row.pickups.redDrops }}</td></HudDataTable
+          <td>{{ row.pickups.redDrops }}</td>
+          <td>
+            {{
+              row.pickups.redIds?.map((id) => names.get(id)?.name || id).join(', ') ||
+              (row.pickups.redDrops ? tr('Unknown', 'Неизвестно') : '—')
+            }}
+          </td></HudDataTable
         >
         <p v-else>{{ tr('No map clear reports', 'Нет отчётов о зачистке') }}</p>
       </details>
       <details v-for="group in itemGroups" :key="group.id" :open="expanded.includes(group.id)">
         <summary class="hud-section-summary" @click.prevent="toggleSection(group.id)">
           <img
-            :src="group.id === 'chase' ? './currency/rivenstone.png' : './currency/forgeheart.png'"
+            :src="
+              group.id === 'chase'
+                ? './market-art/p_u_dreadcrown.webp'
+                : './currency/forgeheart.png'
+            "
             alt=""
           />{{ group.label }} <b>{{ group.rows.reduce((s, i) => s + i[1], 0) }}</b>
         </summary>
@@ -379,6 +488,15 @@ const redRows = computed(() => {
           <td>
             <time>{{ endTime(summary.last.get(id)) }}</time>
           </td>
+          <td>
+            <button
+              v-if="exits.has(summary.locations.get(id)?.start)"
+              @click="jump(summary.locations.get(id).start)"
+            >
+              {{ mapLabel(summary.locations.get(id)?.zone) || '—' }}</button><span v-else>{{
+              mapLabel(summary.locations.get(id)?.zone) || '—'
+            }}</span>
+          </td>
           <td><SlotPrice :riven="price(id)" /></td>
           <td>{{ n }}</td>
           <td><SlotPrice :riven="price(id) === null ? null : price(id) * n" /></td>
@@ -397,7 +515,7 @@ const redRows = computed(() => {
             :identify="(r) => r.at"
             :value="visitValue"
             ><template #default="{ row: r }"
-              ><td>{{ endTime(r.at) }}</td>
+              ><td :data-exit="r.at" tabindex="-1">{{ endTime(r.at) }}</td>
               <td>
                 {{ mapLabel(r.pickups?.zone) || '—' }}
                 <small>{{
@@ -439,23 +557,17 @@ const redRows = computed(() => {
                 <span v-else>—</span>
               </td>
               <td>
-                <div
-                  v-for="id in [...new Set(r.pickups?.usedSigils || [])]"
-                  :key="id"
-                  :title="sigilName(id).text"
+                <button
+                  v-if="r.pickups?.usedSigils?.length || r.pickups?.sigilEffects"
+                  class="atlas-trigger"
+                  :aria-expanded="sigilRow === r.at"
+                  @click="sigilRow = sigilRow === r.at ? null : r.at"
                 >
-                  <img
-                    v-if="sigilIcon(sigilName(id).name)"
-                    :src="sigilIcon(sigilName(id).name)"
-                    width="16"
-                    height="16"
-                    alt=""
-                  />
-                  {{ sigilName(id).name }} {{ id.split('.')[1] }} ×{{
-                    r.pickups.usedSigils.filter((s) => s === id).length
+                  <img src="/sigil-art/plenty_1.webp" width="16" height="16" alt="" />{{
+                    r.pickups.usedSigils?.length ?? r.pickups.usedCount
                   }}
-                </div>
-                <span v-if="!r.pickups?.usedSigils?.length">{{ r.pickups?.usedCount ?? '—' }}</span>
+                  {{ sigilRow === r.at ? '▴' : '▾' }}</button
+                ><span v-else>{{ r.pickups?.usedCount ?? '—' }}</span>
               </td>
               <td>
                 {{
@@ -472,7 +584,7 @@ const redRows = computed(() => {
                 >
               </td>
               <td>
-                <span v-if="visitValue(r, 'gold') != null"
+                <span class="gold-cell" v-if="visitValue(r, 'gold') != null"
                   >{{ visitValue(r, 'gold').toLocaleString(locale) }}
                   <img :src="coinIcon('gold')" width="14" height="14" alt="" /></span
                 ><span v-else>—</span>
@@ -506,6 +618,26 @@ const redRows = computed(() => {
                     {{ endTime(r.pickups.atlasAt) }}</small
                   >
                 </td>
+              </tr>
+              <tr v-if="sigilRow === r.at">
+                <td :colspan="visitCols.length" class="atlas-panel">
+                  <strong>{{ tr('Sigils used', 'Сигилы захода') }}</strong>
+                  <div class="atlas-bonuses">
+                    <div v-for="id in [...new Set(r.pickups.usedSigils || [])]" :key="id">
+                      <span
+                        ><img
+                          v-if="sigilIcon(sigilName(id).name)"
+                          :src="sigilIcon(sigilName(id).name)"
+                          width="16"
+                          height="16"
+                          alt=""
+                        />
+                        {{ sigilName(id).text }}</span
+                      ><b>×{{ r.pickups.usedSigils.filter((s) => s === id).length }}</b>
+                    </div>
+                  </div>
+                  <small>{{ r.pickups.sigilEffects }}</small>
+                </td>
               </tr></template
             >
           </HudDataTable>
@@ -515,6 +647,21 @@ const redRows = computed(() => {
   </section>
 </template>
 <style scoped>
+.gold-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  white-space: nowrap;
+}
+.rows .gold-cell img,
+.rows .atlas-trigger img {
+  position: static;
+  display: inline-block;
+  float: none;
+  margin: 0;
+  flex: none;
+}
 .atlas-trigger {
   display: inline-flex;
   align-items: center;

@@ -261,6 +261,7 @@ nav {
   gap: 12px;
 }
 .summary {
+  grid-auto-rows: 1fr;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-bottom: 22px;
 }
@@ -354,7 +355,9 @@ small {
   background: transparent;
 }
 .dashboard .metric {
-  aspect-ratio: 1;
+  align-self: stretch;
+  height: 100%;
+  box-sizing: border-box;
   overflow-wrap: anywhere;
 }
 .run-field {
@@ -368,7 +371,16 @@ small {
 .run-field b {
   text-align: right;
 }
+.run-field b:has(img) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
 .run-field img {
+  flex: none;
+  display: inline-block;
   width: 16px;
   height: 16px;
   vertical-align: middle;

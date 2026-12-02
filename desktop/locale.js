@@ -1,6 +1,11 @@
 import { ref, watch } from 'vue';
 export const languages = { ru: 'Русский', en: 'English', zh: '简体中文', ko: '한국어' };
-export const locale = ref(window.oath.language() || localStorage.getItem('ui-language') || 'en');
+export const locale = ref(
+  window.oath?.language?.() ||
+    localStorage.getItem('ui-language') ||
+    document.documentElement.lang ||
+    'en',
+);
 if (!languages[locale.value]) locale.value = 'en';
 window.addEventListener('storage', (e) => {
   if (e.key === 'ui-language' && languages[e.newValue]) locale.value = e.newValue;
@@ -10,7 +15,7 @@ watch(
   (id) => {
     localStorage.setItem('ui-language', id);
     document.documentElement.lang = id;
-    window.oath.control('lang-' + id);
+    window.oath?.control('lang-' + id);
   },
   { immediate: true },
 );

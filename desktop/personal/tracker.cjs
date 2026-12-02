@@ -195,6 +195,35 @@ async function startTracker(area, preview = false, market = () => null, register
           .slice(-24),
       };
     },
+    () => {
+      const current = state.sessions[state.current];
+      if (
+        !current ||
+        Object.values(state.sessions).some((s) => s.visitOffset != null && s.visitOffset < s.offset)
+      )
+        return null;
+      const sessions = Object.values(state.sessions)
+        .filter((s) => !current.hero?.name || s.hero?.name === current.hero.name)
+        .map(({ visits, clearReports, lootEvents }) => ({ visits, clearReports, lootEvents }))
+        .filter((s) => s.visits?.length || s.clearReports?.length || s.lootEvents?.length);
+      if (!sessions.length) return null;
+      const quotes = market()?.lootQuotes;
+      const used = new Set(sessions.flatMap((s) => (s.lootEvents || []).map((e) => e.id)));
+      for (const s of sessions)
+        for (const v of s.visits || [])
+          for (const id of Object.keys(v.pickups?.valuedItems || {})) used.add(id);
+      return {
+        sessions,
+        hero: current.hero?.name,
+        quoteDate: market()?.date,
+        lootQuotes: {
+          coins: quotes?.coins,
+          items: Object.fromEntries(
+            Object.entries(quotes?.items || {}).filter(([id]) => used.has(id)),
+          ),
+        },
+      };
+    },
   );
   function snapshot() {
     return {

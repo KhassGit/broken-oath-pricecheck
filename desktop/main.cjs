@@ -52,6 +52,7 @@ else {
     let readHud = () => undefined;
     let farmSample = () => null;
     let heroSample = () => undefined;
+    let readHistory;
     let lastUpdate;
     const recordScan = require('./personal/usage.cjs').startUsage(
       app,
@@ -61,13 +62,15 @@ else {
       () => heroSample(),
       () => readHud(),
       () => lastUpdate,
+      () => readHistory?.(),
     );
     require('./personal/tracker.cjs')
       .startTracker(
         windowArea,
         testMode,
         () => latestCatalog,
-        (read, readHero, diagnostics) => {
+        (read, readHero, diagnostics, history) => {
+          readHistory = history;
           readHud = diagnostics;
           farmSample = read;
           heroSample = readHero;
