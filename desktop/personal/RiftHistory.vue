@@ -1,6 +1,7 @@
 <script setup>
 import './hudSection.css';
-import { computed, ref } from 'vue';
+import { visitDuration, visitEstimate, sigilName } from './visitSummary.mjs';
+import { computed, ref, onMounted } from 'vue';
 import SearchChoice from '../SearchChoice.vue';
 import { locale } from '../locale';
 import drops from '../uniqueDrops.json';
@@ -18,7 +19,7 @@ import EntryArt from '../guides/EntryArt.vue';
 import { uniqueTooltip } from '../guides/uniqueTooltip';
 import runCatalog from './runCatalog.json';
 import { quoteIsFresh } from './lootEstimate.mjs';
-const props = defineProps({ sessions: Array, quotes: Object, date: String });
+const props = defineProps({ targetVisit: Number, sessions: Array, quotes: Object, date: String });
 const tip = ref(null);
 import HudDataTable from './HudDataTable.vue';
 const columns = [
@@ -51,7 +52,16 @@ function toggleSection(id) {
     : [...expanded.value, id];
   localStorage.setItem('rift-history-expanded', JSON.stringify(expanded.value));
 }
-const days = ref(7);
+const visitsPanel = ref(null);
+const days = ref(props.targetVisit && Date.now() - props.targetVisit > 7 * 86400000 ? 0 : 7);
+if (props.targetVisit && !expanded.value.includes('visits')) expanded.value.push('visits');
+onMounted(() => {
+  if (props.targetVisit && visitsPanel.value) {
+    visitsPanel.value.querySelector('summary')?.focus({ preventScroll: true });
+    visitsPanel.value.scrollIntoView({ block: 'start' });
+  }
+});
+
 const tr = (en, ru) => (locale.value === 'ru' ? ru : en);
 const endTime = (at) =>
   new Date(at).toLocaleString(locale.value, {
@@ -60,18 +70,7 @@ const endTime = (at) =>
     hour: '2-digit',
     minute: '2-digit',
   });
-function elapsed(n) {
-  const seconds = Math.round(n);
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor(seconds / 60) % 60;
-  return [
-    hours && hours + tr(' h', ' ч'),
-    minutes && minutes + tr(' min', ' мин'),
-    (seconds % 60 || (!minutes && !hours)) && (seconds % 60) + tr(' s', ' с'),
-  ]
-    .filter(Boolean)
-    .join(' ');
-}
+const elapsed = (n) => visitDuration(n, tr);
 const historicalMapNames = {
   'Утёс: Бледный': 'Pale Cliff',
   'Пустырь: Плавильный': 'Smelting Wasteland',
@@ -198,45 +197,8 @@ const visitCols = [
   ['profit', 'Loot value', 'Оценка добычи'],
   ['gold', 'Gold', 'Золото'],
 ];
-function sigilName(id) {
-  const [base, tier, ...mods] = id.split('.');
-  const name =
-    Object.keys(sigilIcons).find((k) => sigilIcons[k] === base + '_1' || sigilIcons[k] === base) ||
-    base;
-  return {
-    name,
-    text: [name, tier, ...mods.map((m) => runCatalog.downsides[m] || m)]
-      .filter(Boolean)
-      .join(' · '),
-  };
-}
 const estimates = computed(
-  () =>
-    new Map(
-      runs.value.map((r) => {
-        let value = 0,
-          priced = 0,
-          unknown = 0;
-        for (const [kind, amounts] of [
-          ['coins', r.pickups?.coins],
-          ['items', r.pickups?.valuedItems],
-        ]) {
-          for (const [id, n] of Object.entries(amounts || {})) {
-            const rate =
-              kind === 'coins' && id === 'rivenstone'
-                ? 1
-                : quoteIsFresh(props.date)
-                  ? props.quotes?.[kind]?.[id]?.rate
-                  : null;
-            if (rate > 0) {
-              priced++;
-              value += rate * (kind === 'coins' ? n.gain : n);
-            } else unknown++;
-          }
-        }
-        return [r, { value: priced ? value : null, unknown }];
-      }),
-    ),
+  () => new Map(runs.value.map((r) => [r, visitEstimate(r, props.quotes, props.date)])),
 );
 function visitValue(r, k) {
   if (k === 'zone') return mapLabel(r.pickups?.zone);
@@ -422,7 +384,7 @@ const redRows = computed(() => {
           <td><SlotPrice :riven="price(id) === null ? null : price(id) * n" /></td>
         </HudDataTable>
       </details>
-      <details :open="expanded.includes('visits')">
+      <details ref="visitsPanel" :open="expanded.includes('visits')">
         <summary class="hud-section-summary" @click.prevent="toggleSection('visits')">
           <img src="/ladder-art/rank.svg" alt="" />{{ tr('Visits', 'Посещения разломов') }}
           <b>{{ runs.length }}</b>

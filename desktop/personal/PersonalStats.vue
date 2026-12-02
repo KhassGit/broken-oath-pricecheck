@@ -30,7 +30,7 @@ const settingsSections = [
   ['placement', 'Position', 'Положение'],
   ['telemetry', 'Diagnostics', 'Диагностика'],
 ];
-const props = defineProps({ setupHud: Boolean });
+const props = defineProps({ setupHud: Boolean, targetVisit: Number });
 const source = ref('map'),
   shortcut = ref('');
 const tr = (en, ru) => (locale.value === 'ru' ? ru : en);
@@ -328,6 +328,7 @@ const fmt = (n) => n.toLocaleString(locale.value);
       <RiftHistory
         v-if="setupHud && hubTab === 'history'"
         :sessions="data.sessions"
+        :target-visit="targetVisit"
         :quotes="data.lootQuotes"
         :date="data.quoteDate"
       />

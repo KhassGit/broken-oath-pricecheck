@@ -80,7 +80,13 @@ function navigate(id) {
   if (id === 'home' || id === 'market') tab.value = id;
   else fromDashboard(id);
 }
-function fromDashboard(id) {
+const targetVisit = ref(null);
+function fromDashboard(id, at) {
+  targetVisit.value = id === 'visit' ? at : null;
+  if (id === 'visit') {
+    tab.value = 'hud';
+    return;
+  }
   if (id === 'search') return startTrade();
   if (id === 'ladder') return goLadder();
   if (id === 'guides' || id === 'hud') {
@@ -600,7 +606,7 @@ onMounted(() => {
     </div>
     <Dashboard v-if="tab === 'home'" :catalog="catalog" @open="fromDashboard" />
     <section v-if="tab === 'hud'" style="grid-column: 1/-1; min-width: 0">
-      <PersonalStats setup-hud />
+      <PersonalStats setup-hud :target-visit="targetVisit" />
     </section>
     <CraftGuides
       ref="guidePanel"

@@ -1,6 +1,8 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { locale, t } from './locale';
+import { visitDuration, visitEstimate, sigilName } from './personal/visitSummary.mjs';
+import runCatalog from './personal/runCatalog.json';
 import { income } from './personal/income.mjs';
 import { coinIcon, coinName } from './marketArt';
 import MarketSparkline from './MarketSparkline.vue';
@@ -45,6 +47,15 @@ const exchangeRows = computed(() =>
 const priceText = (n) =>
   n > 0 ? n.toLocaleString(locale.value, { maximumSignificantDigits: 4 }) : '—';
 const silver = computed(() => farm.value?.coins.gloomsilver?.gain ?? 0);
+const tr = (en, ru) => (locale.value === 'ru' ? ru : en);
+const latest = computed(() =>
+  (stats.value?.sessions || [])
+    .flatMap((s) => s.visits || [])
+    .reduce((last, r) => (r.pickups?.zone && (!last || r.at > last.at) ? r : last), null),
+);
+const latestValue = computed(
+  () => latest.value && visitEstimate(latest.value, stats.value.lootQuotes, stats.value.quoteDate),
+);
 const links = [
   ['market', 'Рынок', 'Сравнить цены и лоты', 'currency/gloomsilver.png'],
   ['search', 'Поиск предметов', 'Подобрать базу и моды', 'market-art/i_wpn_u_overclock_coil.webp'],
@@ -98,6 +109,60 @@ const links = [
           >{{ t('Подобрано на картах') }} ·
           {{ format(farm ? farm.coins.gloomsilver?.gain || 0 : null) }} Gloomsilver</span
         >
+      </button>
+      <button class="metric visit" :disabled="!latest" @click="$emit('open', 'visit', latest.at)">
+        <span class="heading"
+          ><img src="/ladder-art/rank.svg" alt="" />{{ tr('Last location', 'Последняя локация')
+          }}<i>↗</i></span
+        >
+        <template v-if="latest"
+          ><strong>{{ latest.pickups.zone }}</strong>
+          <span
+            >{{
+              new Date(latest.at).toLocaleString(locale, {
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+              })
+            }}
+            · {{ visitDuration(latest.seconds, tr) }}</span
+          >
+          <span class="run-field"
+            ><span>{{ tr('Atlas', 'Атлас') }}</span
+            ><b
+              :title="latest.pickups.atlasNodes?.map((id) => runCatalog.nodes[id] || id).join(', ')"
+              >{{ latest.pickups.atlasNodes?.length ?? '—' }}
+              {{ latest.pickups.atlasNodes?.length ? tr('nodes', 'узлов') : '' }}</b
+            ></span
+          >
+          <span class="run-field"
+            ><span>{{ tr('Sigils used', 'Сигилы захода') }}</span
+            ><b>{{
+              latest.pickups.usedSigils?.map((id) => sigilName(id).name).join(', ') ||
+              (latest.pickups.usedCount ?? '—')
+            }}</b></span
+          >
+          <span class="run-field"
+            ><span>{{ tr('Core', 'Ядро') }}</span
+            ><b>{{
+              latest.pickups.coreVariant?.replace(/^core_/, '').replaceAll('_', ' ') ||
+              (latest.pickups.corePressure ? 'Core' : '—')
+            }}</b></span
+          >
+          <span class="run-field"
+            ><span>{{ tr('Loot value', 'Оценка добычи') }}</span
+            ><b
+              >{{ latestValue.value != null ? '≈ ' + format(latestValue.value) : '—' }}
+              <img :src="coinIcon('rivenstone')" alt="Rivenstone" /></b
+          ></span>
+          <span class="run-field"
+            ><span>{{ tr('Gold', 'Золото') }}</span
+            ><b
+              >{{ format(latest.pickups.coins ? (latest.pickups.coins.gold?.gain ?? 0) : null) }}
+              <img :src="coinIcon('gold')" alt="" /></b></span
+        ></template>
+        <span v-else>{{ t('Нет данных') }}</span>
       </button>
       <button class="metric rate" @click="$emit('open', 'currency')">
         <span class="heading"
@@ -196,7 +261,7 @@ nav {
   gap: 12px;
 }
 .summary {
-  grid-template-columns: 1.2fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-bottom: 22px;
 }
 .dashboard button {
@@ -288,7 +353,33 @@ small {
   color: #bfced6;
   background: transparent;
 }
-@media (max-width: 640px) {
+.dashboard .metric {
+  aspect-ratio: 1;
+  overflow-wrap: anywhere;
+}
+.run-field {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  border-top: 1px solid #354952;
+  padding-top: 4px;
+}
+.run-field b {
+  text-align: right;
+}
+.run-field img {
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+}
+.visit strong {
+  line-height: 1.15;
+}
+@media (max-width: 820px) {
+  .dashboard .metric {
+    aspect-ratio: auto;
+  }
   .summary {
     grid-template-columns: 1fr;
   }
