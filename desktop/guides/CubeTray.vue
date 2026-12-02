@@ -1,13 +1,25 @@
 <script setup>
 import { coinIcon } from '../marketArt.js';
+import { ref } from 'vue';
+import LadderTooltip from '../LadderTooltip.vue';
 import { locale } from '../locale';
-defineProps({ entries: { type: Array, required: true }, recipe: String });
+const tip = ref(null);
+const props = defineProps({ entries: { type: Array, required: true }, recipe: String });
 function art(entry) {
   if (entry.icon) return entry.icon;
   const name = (entry.name || '').toLowerCase();
 
   if (name.includes('rune')) return './market-art/i_rune_gebo_r64.webp';
   return coinIcon(name.replaceAll(' ', '_'));
+}
+function inspect(event, entry) {
+  tip.value.show(event.currentTarget, {
+    title: entry.name,
+    imageSrc: art(entry),
+    kind: props.recipe,
+    desc: entry.description,
+    usage: (locale.value === 'ru' ? 'Количество' : 'Quantity') + ' × ' + (entry.count || 1),
+  });
 }
 </script>
 <template>
@@ -18,9 +30,11 @@ function art(entry) {
         :key="i"
         :is="entry.choose ? 'button' : 'div'"
         class="cube-cell full"
-        :title="
-          entry.choose ? (locale === 'ru' ? 'Выбрать · ' : 'Choose · ') + entry.name : entry.name
-        "
+        tabindex="0"
+        @mouseenter="inspect($event, entry)"
+        @focus="inspect($event, entry)"
+        @mouseleave="tip.close()"
+        @blur="tip.close()"
         :aria-label="entry.name"
         @click="entry.choose?.()"
       >
@@ -44,6 +58,7 @@ function art(entry) {
       <slot />
     </div>
   </div>
+  <LadderTooltip ref="tip" />
 </template>
 <style scoped>
 .cube-tray {

@@ -10,3 +10,12 @@ export function riftContent(visit) {
   if (visit.mode && visit.mode !== 'rupture') return visit.mode;
   return zone || visit.kind ? 'Rupture Map' : '';
 }
+
+export function riftLevels(visit) {
+  return [
+    visit?.level > 0 && 'RL ' + visit.level,
+    Number.isInteger(visit?.rivenTier) && visit.rivenTier >= 0 && 'RT ' + visit.rivenTier,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}

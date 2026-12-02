@@ -1168,6 +1168,15 @@
   },
   {
     "id": "codex-d2_effect_stats",
+    "effectStats": ["CurseEffect", "VowEffect", "HeraldEffect"],
+    "passiveSources": [
+      "Carrion Hymn \u00b7 Necromancer \u00b7 +8% Curse effect",
+      "Litany of Rot \u00b7 Necromancer \u00b7 +15% Curse effect",
+      "Malediction \u00b7 Necromancer \u00b7 +10% Curse effect \u00d7 3",
+      "Rotting Gospel \u00b7 Necromancer \u00b7 +15% Curse effect",
+      "Twofold Woe \u00b7 Necromancer \u00b7 +5% Curse effect",
+      "Woe-speaker \u00b7 Necromancer \u00b7 +8% Curse effect \u00d7 2"
+    ],
     "title": "Vow, Herald and curse effect",
     "notes": [
       [

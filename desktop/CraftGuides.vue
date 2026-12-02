@@ -627,6 +627,28 @@ watch(
               <EntryArt :entry="article" />
               <h1>{{ msg(article.title) }}</h1>
             </header>
+            <section v-if="article.effectStats">
+              <h3>{{ msg('Uniques|Уники|暗金|고유 아이템') }}</h3>
+              <button
+                v-for="item in cubeItems.uniques.filter((u) =>
+                  u.lines.some((l) => article.effectStats.includes(l.key?.[0]) && l.hi > 0),
+                )"
+                :key="item.id"
+                class="unique-drop"
+                @mouseenter="showReward($event, item.name, item.id)"
+                @focus="showReward($event, item.name, item.id)"
+                @mouseleave="rewardTip.close()"
+                @blur="rewardTip.close()"
+                @click="openReward(item.name, item.id)"
+              >
+                <img :src="itemIcon(item.base, item.id)" alt="" />{{ item.name
+                }}{{ item.id.endsWith('_primal') ? ' · Primal' : '' }}
+              </button>
+              <h3>{{ msg('Passive tree|Дерево пассивок|天赋树|패시브 트리') }}</h3>
+              <ul>
+                <li v-for="node in article.passiveSources" :key="node">{{ node }}</li>
+              </ul>
+            </section>
             <section v-for="[heading, body] in article.notes" :key="heading">
               <h3>{{ msg(heading) }}</h3>
               <p><CraftKeywords :text="msg(body)" :current="article" @read="follow" /></p>

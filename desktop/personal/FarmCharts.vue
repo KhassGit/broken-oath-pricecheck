@@ -126,21 +126,26 @@ const fmt = (n, compactFrom = 100000) =>
         /></section
     ></template>
   </div>
-  <LootEstimate
-    v-if="coins"
-    :sessions="sessions"
-    :quotes="quotes"
-    :date="quoteDate"
-    :compact="compact"
-  />
-  <div v-if="compact && !minimal && !hideQuote" class="hud-rate">
-    <span>{{ ru ? 'Курс' : 'Exchange' }}</span>
-    <b>1 <img :src="coinIcon('rivenstone')" alt="Rivenstone" /></b>
-    <template v-if="book.rivenstone?.buy > 0">
-      =
-      <b>{{ fmt(book.rivenstone.buy) }} <img :src="coinIcon('gloomsilver')" alt="Gloomsilver" /></b
-    ></template>
-    <small v-else>{{ ru ? 'Нет лотов' : 'No offers' }}</small>
+  <div :class="compact ? 'hud-loot-card' : 'loot-content'">
+    <slot name="last-item" />
+    <LootEstimate
+      v-if="coins"
+      :sessions="sessions"
+      :quotes="quotes"
+      :date="quoteDate"
+      :compact="compact"
+    />
+    <div v-if="compact && !minimal && !hideQuote" class="hud-rate">
+      <span>{{ ru ? 'Курс' : 'Exchange' }}</span>
+      <b>1 <img :src="coinIcon('rivenstone')" alt="Rivenstone" /></b>
+      <template v-if="book.rivenstone?.buy > 0">
+        ≈
+        <b
+          >{{ fmt(book.rivenstone.buy) }}
+          <img :src="coinIcon('gloomsilver')" alt="Gloomsilver" /></b
+      ></template>
+      <small v-else>{{ ru ? 'Нет лотов' : 'No offers' }}</small>
+    </div>
   </div>
   <template v-if="!compact">
     <div v-if="!minimal && !hideQuote" class="quote exchange">
@@ -164,6 +169,26 @@ const fmt = (n, compactFrom = 100000) =>
   </template>
 </template>
 <style scoped>
+.loot-content {
+  display: contents;
+}
+.hud-loot-card {
+  display: grid;
+  gap: 0.25em;
+  padding: 0.4em 0.55em;
+  border: 1px solid #40535d;
+  border-radius: 5px;
+  background: #182630;
+}
+.hud-loot-card:empty {
+  display: none;
+}
+.hud-loot-card :deep(.loot-value),
+.hud-loot-card .hud-rate {
+  padding: 0;
+  border: 0;
+}
+
 .hud-estimate,
 .hud-rate {
   display: flex;
