@@ -89,7 +89,36 @@ async function startTracker(area, preview = false, market = () => null, register
       const silverHour = ((coins.gloomsilver || 0) * 3600000) / duration;
       const gold = coins.gold || 0,
         riven = coins.rivenstone || 0;
+      const sessions = Object.values(state.sessions);
+      const reset = Math.max(0, ...sessions.map((s) => s.hudFarm?.start || 0));
+      const loot = {
+        sigils: 0,
+        core: 0,
+        unique: 0,
+        chase: 0,
+        reds: 0,
+        observed: 0,
+        clearReports: 0,
+      };
+      const uniqueData = market()?.uniques;
+      for (const s of sessions)
+        for (const r of s.visits || []) {
+          if (r.at - r.seconds * 1000 < reset || !r.pickups) continue;
+          loot.observed++;
+          loot.sigils += r.pickups.sigils;
+          loot.core += r.pickups.core;
+          if (Number.isSafeInteger(r.pickups.redDrops)) {
+            loot.clearReports++;
+            loot.reds += r.pickups.redDrops;
+          }
+          for (const [id, n] of Object.entries(r.pickups.items || {})) {
+            if (uniqueData?.[id]) loot.unique += n;
+            if (require('../uniqueDrops.json')[id]?.flags?.includes('Chase')) loot.chase += n;
+          }
+        }
+      if (!uniqueData) delete loot.unique;
       return {
+        loot,
         currencies: Object.fromEntries(
           [
             ...new Set([

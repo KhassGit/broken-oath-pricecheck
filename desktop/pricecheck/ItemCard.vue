@@ -2,8 +2,15 @@
 import { computed, ref, watch } from 'vue';
 import { itemIcon } from '../marketArt';
 import { locale, t } from '../locale';
-const props = defineProps({ item: Object, currentBase: String, saveLabel: String, saved: Boolean });
-defineEmits(['toggleFavorite', 'startTrade', 'togglePicker']);
+const props = defineProps({
+  item: Object,
+  currentBase: String,
+  saveLabel: String,
+  saved: Boolean,
+  canReport: Boolean,
+  reportOpen: Boolean,
+});
+defineEmits(['toggleFavorite', 'startTrade', 'togglePicker', 'toggleReport']);
 function openMarketItem() {
   const { base, uid, rarity } = props.item;
   window.oath.marketItem([base, uid || '', rarity || '']);
@@ -106,6 +113,26 @@ watch(
         stroke-linejoin="round"
       >
         <path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4" />
+      </svg>
+    </button>
+    <button
+      v-if="canReport"
+      class="pickerBtn"
+      :title="t('Ошибка распознавания?')"
+      :aria-label="t('Ошибка распознавания?')"
+      :aria-expanded="reportOpen"
+      @click="$emit('toggleReport')"
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+      >
+        <rect x="7" y="7" width="10" height="13" rx="5" />
+        <path d="m9 7-2-3m8 3 2-3M7 11 4 9m3 5H3m4 3-3 3m13-9 3-2m-3 5h4m-4 3 3 3m-8-9v5" />
       </svg>
     </button>
   </div>

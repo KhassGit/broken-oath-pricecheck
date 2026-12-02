@@ -1,11 +1,33 @@
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { coinIcon, coinName, currencyList } from '../marketArt';
+import WindowGlyph from '../WindowGlyph.vue';
 import UpdateBanner from '../UpdateBanner.vue';
+import RiftHistory from './RiftHistory.vue';
 import FarmCharts from './FarmCharts.vue';
 import { hudFarms } from './income.mjs';
 import IncomeChart from './IncomeChart.vue';
 import { locale } from '../locale';
+const hubTab = ref('history');
+const settingsTab = ref('appearance');
+const icons = {
+  appearance: 'M2 12Q12 -2 22 12Q12 26 2 12ZM15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12Z',
+  alerts: 'M4 17H20L18 14V9A6 6 0 0 0 6 9V14ZM10 20Q12 23 14 20',
+  placement: 'M12 2V22M2 12H22M8 6L12 2L16 6M8 18L12 22L16 18M6 8L2 12L6 16M18 8L22 12L18 16',
+  telemetry: 'M2 13H7L10 5L14 19L17 11H22',
+};
+const hubSections = [
+  ['history', 'Rifts', 'Разломы'],
+  ['currency', 'Currency', 'Валюта'],
+  ['settings', 'Settings', 'Настройки'],
+];
+const settingsSections = [
+  ['appearance', 'Appearance', 'Внешний вид'],
+  ['coins', 'Currencies', 'Валюты'],
+  ['alerts', 'Alerts', 'Уведомления'],
+  ['placement', 'Position', 'Положение'],
+  ['telemetry', 'Diagnostics', 'Диагностика'],
+];
 const props = defineProps({ setupHud: Boolean });
 const source = ref('map'),
   shortcut = ref('');
@@ -256,15 +278,25 @@ const fmt = (n) => n.toLocaleString(locale.value);
   </div>
   <div v-else-if="!hud" class="personal">
     <h1>{{ setupHud ? 'HUD' : tr('Personal stats', 'Личная статистика') }}</h1>
+    <nav v-if="setupHud" class="hud-tabs">
+      <button
+        v-for="[id, en, ru] in hubSections"
+        :key="id"
+        :aria-pressed="hubTab === id"
+        @click="hubTab = id"
+      >
+        <WindowGlyph v-if="id === 'settings'" />
+        <img
+          v-else
+          :src="id === 'history' ? './ladder-art/rank.svg' : coinIcon('rivenstone')"
+          alt=""
+        />
+        {{ tr(en, ru) }}
+      </button>
+    </nav>
     <p v-if="error">{{ tr('Tracker unavailable', 'Трекер недоступен') }}</p>
-    <template v-if="settings"
-      ><p v-if="setupHud">
-        {{ tr('Toggle in game', 'Переключить в игре') }} ·
-        <kbd>{{ shortcut || tr('Unassigned', 'Не назначено') }}</kbd> ·
-        {{ tr('Change in Settings', 'Изменить в настройках') }} ·
-        {{ tr('Middle-drag the HUD to move it', 'Удерживай колёсико на HUD и перетаскивай') }}
-      </p>
-      <label v-else
+    <template v-if="settings">
+      <label v-if="!setupHud"
         >{{ tr('Source', 'Источник') }}
         <select v-model="source">
           <option value="map">{{ tr('Map pickups', 'Фарм на картах') }}</option>
@@ -283,80 +315,118 @@ const fmt = (n) => n.toLocaleString(locale.value);
           </option>
         </select></label
       >
-      <div v-if="setupHud" class="session-actions">
-        <h2>{{ tr('Since last HUD reset', 'С последнего сброса HUD') }}</h2>
-        <div class="reset-actions">
-          <button v-if="!confirmReset" @click="confirmReset = true">
-            {{ tr('Reset HUD stats', 'Сбросить статистику HUD') }}
-          </button>
-          <template v-else
-            ><span>{{
-              tr(
-                'Start counting from zero? Session history is kept.',
-                'Начать отсчёт с нуля? История сессии сохранится.',
-              )
-            }}</span>
-            <button class="ui-danger" @click="resetStats">
-              {{ tr('Reset', 'Сбросить') }}</button><button @click="confirmReset = false">
-              {{ tr('Cancel', 'Отмена') }}
-            </button></template
+      <RiftHistory v-if="setupHud && hubTab === 'history'" :sessions="data.sessions" />
+      <template v-if="!setupHud || hubTab === 'currency'">
+        <div v-if="setupHud" class="session-actions">
+          <h2>{{ tr('Since last HUD reset', 'С последнего сброса HUD') }}</h2>
+          <div class="reset-actions">
+            <button v-if="!confirmReset" @click="confirmReset = true">
+              {{ tr('Reset HUD stats', 'Сбросить статистику HUD') }}
+            </button>
+            <template v-else
+              ><span>{{
+                tr(
+                  'Start counting from zero? Session history is kept.',
+                  'Начать отсчёт с нуля? История сессии сохранится.',
+                )
+              }}</span>
+              <button class="ui-danger" @click="resetStats">
+                {{ tr('Reset', 'Сбросить') }}</button><button @click="confirmReset = false">
+                {{ tr('Cancel', 'Отмена') }}
+              </button></template
+            >
+          </div>
+        </div>
+        <p v-if="setupHud || source === 'map'">
+          {{
+            tr(
+              'Confirmed currency pickups per hour spent in Rifts. Sales are excluded.',
+              'Учтена подобранная валюта за время в Разломах. Продажи исключены.',
+            )
+          }}
+        </p>
+        <FarmCharts
+          :hide-graphs="setupHud && settings.showGraphs === false"
+          :hide-quote="setupHud && settings.showQuote === false"
+          :coins="setupHud ? settings.coins : undefined"
+          v-if="setupHud || source === 'map'"
+          :sessions="selected"
+          :book="data.exchange || {}"
+        />
+        <IncomeChart
+          v-else
+          :sessions="selected"
+          :book="data.exchange || {}"
+          :quote-date="data.quoteDate"
+        />
+        <div v-if="settings.showMarketIncome && (hud || setupHud)" class="market-income">
+          <span>{{ tr('Market sales', 'Продажи на маркете') }}</span><small
+            v-if="!Object.keys(marketIncome).length"
+            >—</small
+          ><strong v-for="(n, id) in marketIncome" :key="id"
+            ><img :src="coinIcon(id)" :alt="coinName(id)" />{{ fmt(n) }}</strong
           >
         </div>
-      </div>
-      <p v-if="setupHud || source === 'map'">
-        {{
-          tr(
-            'Confirmed currency pickups per hour spent in Rifts. Sales are excluded.',
-            'Учтена подобранная валюта за время в Разломах. Продажи исключены.',
-          )
-        }}
-      </p>
-      <FarmCharts
-        :hide-graphs="setupHud && settings.showGraphs === false"
-        :hide-quote="setupHud && settings.showQuote === false"
-        :coins="setupHud ? settings.coins : undefined"
-        v-if="setupHud || source === 'map'"
-        :sessions="selected"
-        :book="data.exchange || {}"
-      />
-      <IncomeChart
-        v-else
-        :sessions="selected"
-        :book="data.exchange || {}"
-        :quote-date="data.quoteDate"
-      />
-      <div v-if="settings.showMarketIncome && (hud || setupHud)" class="market-income">
-        <span>{{ tr('Market sales', 'Продажи на маркете') }}</span><small
-          v-if="!Object.keys(marketIncome).length"
-          >—</small
-        ><strong v-for="(n, id) in marketIncome" :key="id"
-          ><img :src="coinIcon(id)" :alt="coinName(id)" />{{ fmt(n) }}</strong
-        >
-      </div>
-      <table v-if="!setupHud">
-        <thead>
-          <tr>
-            <th>{{ tr('Currency', 'Валюта') }}</th>
-            <th>{{ tr('Received', 'Получено') }}</th>
-            <th v-if="source === 'wallet'">{{ tr('Spent', 'Потрачено') }}</th>
-            <th v-if="source === 'wallet'">{{ tr('Net', 'Изменение') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(c, id) in totals" :key="id">
-            <td>
-              <img draggable="false" v-if="coinIcon(id)" :src="coinIcon(id)" />{{ coinName(id) }}
-            </td>
-            <td>{{ fmt(c.gain) }}</td>
-            <td v-if="source === 'wallet'">{{ fmt(c.spent) }}</td>
-            <td v-if="source === 'wallet'">{{ fmt(c.gain - c.spent) }}</td>
-          </tr>
-        </tbody>
-      </table>
-      <p v-if="!Object.keys(totals).length">{{ data.status }}</p>
-      <template v-if="setupHud">
-        <div class="hud-card">
+        <table v-if="!setupHud">
+          <thead>
+            <tr>
+              <th>{{ tr('Currency', 'Валюта') }}</th>
+              <th>{{ tr('Received', 'Получено') }}</th>
+              <th v-if="source === 'wallet'">{{ tr('Spent', 'Потрачено') }}</th>
+              <th v-if="source === 'wallet'">{{ tr('Net', 'Изменение') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(c, id) in totals" :key="id">
+              <td>
+                <img draggable="false" v-if="coinIcon(id)" :src="coinIcon(id)" />{{ coinName(id) }}
+              </td>
+              <td>{{ fmt(c.gain) }}</td>
+              <td v-if="source === 'wallet'">{{ fmt(c.spent) }}</td>
+              <td v-if="source === 'wallet'">{{ fmt(c.gain - c.spent) }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p v-if="!Object.keys(totals).length">{{ data.status }}</p>
+      </template>
+      <div class="hud-settings-layout" v-if="setupHud && hubTab === 'settings'">
+        <nav class="hud-tabs sub">
+          <button
+            v-for="[id, en, ru] in settingsSections"
+            :key="id"
+            :aria-pressed="settingsTab === id"
+            @click="settingsTab = id"
+          >
+            <img v-if="id === 'coins'" :src="coinIcon('gloomsilver')" alt="" />
+            <svg
+              v-else
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <path :d="icons[id]" />
+            </svg>
+            {{ tr(en, ru) }}
+          </button>
+        </nav>
+        <div v-if="settingsTab === 'appearance'" class="hud-card">
           <h2>{{ tr('HUD appearance', 'Внешний вид HUD') }}</h2>
+          <aside class="currency-preview">
+            <strong>{{ tr('Currency preview', 'Валюты в HUD') }}</strong>
+            <kbd v-if="shortcut">{{ shortcut }}</kbd>
+            <FarmCharts
+              compact
+              :sessions="selected"
+              :book="data.exchange || {}"
+              :coins="settings.coins"
+              :hide-graphs="settings.showGraphs === false"
+              :hide-quote="settings.showQuote === false"
+            />
+          </aside>
           <label
             ><input
               type="checkbox"
@@ -415,13 +485,7 @@ const fmt = (n) => n.toLocaleString(locale.value);
               )
             }}</label
           >
-          <details v-if="settings.showRiftSummary && visits.length">
-            <summary>{{ tr('Rift visits', 'Посещения разломов') }} · {{ visits.length }}</summary>
-            <div v-for="r in visits" :key="r.at">
-              {{ new Date(r.at).toLocaleString(locale) }} · {{ duration(r.seconds) }} ·
-              {{ r.reason }}
-            </div>
-          </details>
+
           <label v-if="settings.showGraphs !== false"
             ><input
               type="checkbox"
@@ -456,7 +520,7 @@ const fmt = (n) => n.toLocaleString(locale.value);
             /></label>
           </div>
         </div>
-        <fieldset class="hud-card currency-picker">
+        <fieldset v-if="settingsTab === 'coins'" class="hud-card currency-picker">
           <legend>{{ tr('HUD currencies', 'Валюты HUD') }}</legend>
           <div class="currency-columns">
             <div
@@ -529,7 +593,7 @@ const fmt = (n) => n.toLocaleString(locale.value);
             {{ tr('Restore default currencies', 'Вернуть валюты по умолчанию') }}
           </button>
         </fieldset>
-        <div class="hud-card">
+        <div v-if="settingsTab === 'alerts'" class="hud-card">
           <h2>{{ tr('Rivenstone alerts', 'Уведомления о Rivenstone') }}</h2>
           <label
             ><input
@@ -558,7 +622,7 @@ const fmt = (n) => n.toLocaleString(locale.value);
             <button @click="windowPreview()">{{ tr('Preview sound', 'Прослушать') }}</button>
           </div>
         </div>
-        <div class="hud-card">
+        <div v-if="settingsTab === 'placement'" class="hud-card">
           <h2>{{ tr('Placement', 'Расположение') }}</h2>
           <div class="layout">
             <label
@@ -578,7 +642,7 @@ const fmt = (n) => n.toLocaleString(locale.value);
           </div>
           <button @click="windowPosition">{{ tr('Reset position', 'Сбросить положение') }}</button>
         </div>
-        <section class="hud-card audit-settings">
+        <section v-if="settingsTab === 'telemetry'" class="hud-card audit-settings">
           <h2>{{ tr('Telemetry · HUD calculations', 'Телеметрия · Расчёты HUD') }}</h2>
           <p>
             {{
@@ -602,7 +666,7 @@ const fmt = (n) => n.toLocaleString(locale.value);
             <small role="status">{{ sampleMessage }}</small>
           </details>
         </section>
-      </template></template
+      </div></template
     >
   </div>
 </template>
@@ -868,6 +932,78 @@ select {
   padding: 0.4em 0.8em;
   line-height: 1.6;
   font-variant-numeric: tabular-nums;
+}
+.personal {
+  container-type: inline-size;
+}
+.personal .hud-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 8px 0 14px;
+}
+.personal .hud-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  min-height: 32px;
+  border: 1px solid #395261;
+  background: #1b2b37;
+  color: #c6d6df;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.personal .hud-tabs button:hover {
+  background: #283d49;
+}
+.personal .hud-tabs button[aria-pressed='true'] {
+  border-color: #70b9a6;
+  background: #27463e;
+  color: #e4faf3;
+}
+.personal .hud-tabs img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+.hud-settings-layout {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+.personal .hud-tabs.sub {
+  flex-direction: column;
+  margin: 0;
+}
+.hud-settings-layout > .hud-card {
+  min-width: 0;
+  margin: 0;
+}
+.currency-preview {
+  min-width: 0;
+  padding: 10px;
+  background: #101e28;
+  border-left: 2px solid #78b9a8;
+  margin-bottom: 12px;
+  overflow: auto;
+}
+.currency-preview kbd {
+  float: right;
+  color: #b3c2ce;
+}
+@container (max-width:620px) {
+  .hud-settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .personal .hud-tabs.sub {
+    flex-direction: row;
+  }
+  .personal .hud-tabs.sub button {
+    padding: 5px 8px;
+  }
 }
 .rift-line {
   display: flex;

@@ -2,8 +2,7 @@
 import { ref } from 'vue';
 import { t } from '../locale';
 const props = defineProps(['scan']);
-const open = ref(false),
-  expected = ref(''),
+const expected = ref(''),
   busy = ref(false),
   error = ref(false);
 async function submit() {
@@ -31,8 +30,7 @@ async function submit() {
 </script>
 <template>
   <section class="scan-report">
-    <button :aria-expanded="open" @click="open = !open">{{ t('Ошибка распознавания?') }}</button>
-    <form v-if="open" @submit.prevent="submit">
+    <form @submit.prevent="submit">
       <label
         >{{ t('Какой предмет или мод должен был определиться?')
         }}<input v-model="expected" maxlength="240"
