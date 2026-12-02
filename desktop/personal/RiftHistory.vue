@@ -270,22 +270,26 @@ const coinOptions = computed(() =>
 const marketItem = inject('rift-market-item', null);
 const lootLines = computed(() => {
   const visit = runs.value.find((r) => r.at === lootRow.value);
-  return (estimates.value.get(visit)?.lines || []).map((line) => {
-    const { id, kind } = line;
-    const market = marketItem?.(kind, id);
-    return {
-      ...line,
-      market,
-      label:
-        kind === 'coins'
-          ? coinName(id)
-          : market?.name || names.value.get(id)?.name || id.replaceAll('_', ' '),
-      icon:
-        kind === 'coins'
-          ? coinIcon(id)
-          : itemIcon(names.value.get(id)?.base || id, id) || sigilIcon(id),
-    };
-  });
+  return (estimates.value.get(visit)?.lines || [])
+    .map((line) => {
+      const { id, kind } = line;
+      const market = marketItem?.(kind, id);
+      return {
+        ...line,
+        market,
+        label:
+          kind === 'coins'
+            ? coinName(id)
+            : market?.name || names.value.get(id)?.name || id.replaceAll('_', ' '),
+        icon:
+          kind === 'coins'
+            ? coinIcon(id)
+            : itemIcon(names.value.get(id)?.base || id, id) || sigilIcon(id),
+      };
+    })
+    .sort(
+      (a, b) => (b.value ?? -1) - (a.value ?? -1) || a.label.localeCompare(b.label, locale.value),
+    );
 });
 const lootRow = ref(null);
 const atlasRow = ref(null);
@@ -807,20 +811,28 @@ const redRows = computed(() => {
                   ><tr v-if="lootRow === r.at">
                     <td :colspan="visitCols.length" class="atlas-panel">
                       <strong>{{ tr('Loot value', 'Оценка добычи') }}</strong>
-                      <div class="atlas-bonuses loot-lines">
+                      <div class="loot-lines">
+                        <div class="loot-head">
+                          <span>{{ tr('Item', 'Предмет') }}</span><span>{{
+                            tr('Qty', 'Кол-во')
+                          }}</span
+                          ><span>{{ tr('Value', 'Стоимость') }} ↓</span>
+                        </div>
                         <div v-for="line in lootLines" :key="line.kind + line.id">
                           <component
                             :is="line.market ? 'button' : 'span'"
                             class="loot-name"
                             @click="line.market?.open()"
-                            ><img v-if="line.icon" :src="line.icon" alt="" /><span
-                              >{{ line.label }} × {{ line.quantity }}</span
-                            ></component
+                            ><img v-if="line.icon" :src="line.icon" alt="" /><span>{{
+                              line.label
+                            }}</span></component
                           >
-                          <SlotPrice v-if="line.value !== null" :riven="line.value" /><span
-                            v-else
-                            >{{ tr('Unpriced', 'Без цены') }}</span
-                          >
+                          <span>{{ line.quantity.toLocaleString(locale) }}</span><SlotPrice
+                            v-if="line.value !== null"
+                            :riven="line.value"
+                          /><span v-else class="loot-unpriced">{{
+                            tr('Unpriced', 'Без цены')
+                          }}</span>
                         </div>
                       </div>
                     </td>
@@ -1081,8 +1093,36 @@ const redRows = computed(() => {
   background: #21343e;
   gap: 6px;
 }
+.history-content {
+  container-type: inline-size;
+}
 .loot-lines {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  width: min(100%, calc(100cqw - 30px), 48rem);
+  margin-top: 6px;
+}
+.loot-lines > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5.2em 6.8em;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 0;
+  border-bottom: 1px solid #2a404b;
+}
+.loot-lines > div > :nth-child(n + 2) {
+  justify-self: end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.loot-head,
+.loot-unpriced {
+  color: #a4b8c2;
+}
+.loot-head {
+  font-size: 0.9em;
+}
+.loot-lines .loot-name {
+  justify-self: start;
+  padding: 0;
 }
 .loot-name {
   display: inline-flex;
