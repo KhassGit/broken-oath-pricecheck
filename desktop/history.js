@@ -11,6 +11,7 @@ async function read(name) {
   return response.json();
 }
 export function loadHistory() {
+  if (window.oath.leagueState().current.id !== 'bt1-sc-trade') return Promise.resolve({});
   if (cached && Date.now() < expires) return Promise.resolve(cached);
   if (!pending)
     pending = Promise.all([read('history.json'), read('recent-hours.json').catch(() => ({}))])

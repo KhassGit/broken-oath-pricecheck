@@ -48,6 +48,29 @@ function reveal(window) {
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.whenReady().then(async () => {
+    const { logBoundary, privateMarket } = require('./personal/leagueHistory.cjs');
+    let activeLog;
+    const league = await require('./leagueSettings.cjs').loadLeagueSettings(
+      app,
+      ipcMain,
+      async () => {
+        if (!activeLog) {
+          const { probeGame, resolveGameFiles } = require('./personal/gameFiles.cjs');
+          const probe = await probeGame().catch(() => ({ local: process.env.LOCALAPPDATA }));
+          let last;
+          try {
+            last = JSON.parse(
+              await require('node:fs/promises').readFile(
+                path.join(app.getPath('userData'), 'personal-stats-v1.json'),
+                'utf8',
+              ),
+            ).gameFiles;
+          } catch {}
+          activeLog = (await resolveGameFiles(probe, last, process.env.BROKEN_OATH_SAVED)).log;
+        }
+        return logBoundary(activeLog);
+      },
+    );
     require('./wiki-data.cjs').registerWikiData(ipcMain);
     let readHud = () => undefined;
     let farmSample = () => null;
@@ -65,17 +88,22 @@ else {
       () => readHud(),
       () => lastUpdate,
       () => readHistory?.(),
+      { league: league.reportId, selectedAt: league.periods.at(-1).at },
     );
     require('./personal/tracker.cjs')
       .startTracker(
         windowArea,
         testMode,
-        () => latestCatalog,
+        () => (league.private ? privateMarket(latestCatalog, league.rates()) : latestCatalog),
         (read, readHero, diagnostics, history) => {
           readHistory = history;
           readHud = diagnostics;
           farmSample = read;
           heroSample = readHero;
+        },
+        league,
+        (log) => {
+          activeLog = log;
         },
       )
       .catch(console.error);
@@ -275,7 +303,7 @@ else {
     });
     ipcMain.handle('copy-build-link', (_, id) => {
       if (typeof id !== 'string' || !/^[a-f0-9]{16}$/.test(id)) throw Error('Invalid character ID');
-      require('electron').clipboard.writeText('oathtools://build/bt1-sc-trade/' + id);
+      require('electron').clipboard.writeText('oathtools://build/' + league.id + '/' + id);
     });
     ipcMain.on('reload-wiki', (event) => {
       if (event.sender === marketWindow?.webContents) event.sender.reloadIgnoringCache();
@@ -711,7 +739,11 @@ else {
     worker = spawn(
       path.join(process.resourcesPath, 'scanner', 'scanner.exe'),
       replay ? ['--tooltip-file', replay.slice(15)] : [],
-      { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] },
+      {
+        windowsHide: true,
+        stdio: ['pipe', 'pipe', 'ignore'],
+        env: { ...process.env, OATH_MARKET_LEAGUE: league.trade ? league.id : 'offline' },
+      },
     );
     app.on('offer-sound', (volume) => {
       if (!win.isDestroyed()) win.webContents.send('offer-sound', volume);
@@ -807,9 +839,9 @@ else {
     });
     const handleLaunch = (args) => {
       const match = args
-        .map((arg) => /^oathtools:\/\/build\/bt1-sc-trade\/([a-f0-9]{16})\/?$/i.exec(arg))
+        .map((arg) => /^oathtools:\/\/build\/([a-z0-9-]+)\/([a-f0-9]{16})\/?$/i.exec(arg))
         .find(Boolean);
-      if (match) openSection('ladder', { hero: match[1].toLowerCase() });
+      if (match && match[1] === league.id) openSection('ladder', { hero: match[2].toLowerCase() });
       else if (!testMode) openSection('home');
       else showOverlay();
     };

@@ -20,7 +20,7 @@ const stats = computed(() =>
 const history = shallowRef({});
 let fetching = false;
 async function openBreakdown(event) {
-  if (!event.target.open || fetching) return;
+  if (props.quotes?.offline || !event.target.open || fetching) return;
   fetching = true;
   try {
     history.value = historicalFloors(await loadHistory());

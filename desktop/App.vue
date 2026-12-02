@@ -1,4 +1,5 @@
 <script setup>
+import LeaguePicker from './LeaguePicker.vue';
 import { coinIcon, coinName, itemIcon } from './marketArt';
 import { baseStatSections } from './pricecheck/baseStats.mjs';
 import ScanReport from './pricecheck/ScanReport.vue';
@@ -278,7 +279,7 @@ onMounted(() => {
       </button>
       <button class="brand-home" :title="t('Главная')" :aria-label="t('Главная')" @click="openHome">
         <img src="/tray.png" width="18" height="18" alt="" /><strong>oath.tools</strong></button
-      ><span class="realm">SC Trade</span>
+      ><LeaguePicker />
       <SectionNav :active="favoritesOpen ? 'favorites' : 'search'" @navigate="navigateSection" />
       <button
         class="favorite-trigger"

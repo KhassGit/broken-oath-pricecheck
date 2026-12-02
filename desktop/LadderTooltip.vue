@@ -1,4 +1,6 @@
 <script setup>
+import DropSummary from './DropSummary.vue';
+import drops from './uniqueDrops.json';
 import AffixBadge from './AffixBadge.vue';
 import { ref, nextTick, onMounted, onUnmounted } from 'vue';
 import EntryArt from './guides/EntryArt.vue';
@@ -61,6 +63,7 @@ defineExpose({ close, show });
           }}</small>
         </div>
       </header>
+      <DropSummary :drop="drops[entry.uid]" origin />
       <p v-if="entry.desc">{{ entry.desc }}</p>
       <div v-for="line in entry.imp" class="tooltip-mod">
         <span>{{ line.text ?? line }}</span><span class="badges"

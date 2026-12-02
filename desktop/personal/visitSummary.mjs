@@ -1,4 +1,4 @@
-import { quoteIsFresh } from './lootEstimate.mjs';
+export { visitEstimate } from './lootEstimate.mjs';
 import sigilIcons from './sigilIcons.json';
 import runCatalog from './runCatalog.json';
 export function visitDuration(n, tr) {
@@ -37,30 +37,4 @@ export function sigilName(id) {
       .filter(Boolean)
       .join(' · '),
   };
-}
-export function visitEstimate(r, quotes, date) {
-  const lines = [];
-  let value = 0,
-    priced = 0,
-    unknown = 0;
-  for (const [kind, amounts] of [
-    ['coins', r.pickups?.coins],
-    ['items', r.pickups?.valuedItems],
-  ]) {
-    for (const [id, n] of Object.entries(amounts || {})) {
-      const rate =
-        kind === 'coins' && id === 'rivenstone'
-          ? 1
-          : quoteIsFresh(date)
-            ? quotes?.[kind]?.[id]?.rate
-            : null;
-      const quantity = kind === 'coins' ? n.gain : n;
-      lines.push({ kind, id, quantity, value: rate > 0 ? rate * quantity : null });
-      if (rate > 0) {
-        priced++;
-        value += rate * quantity;
-      } else unknown++;
-    }
-  }
-  return { value: priced ? value : null, unknown, lines };
 }

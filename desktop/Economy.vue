@@ -1,4 +1,5 @@
 <script setup>
+import LeaguePicker from './LeaguePicker.vue';
 import Bookmark from './Bookmark.vue';
 import PageLoading from './PageLoading.vue';
 import AffixBadge from './AffixBadge.vue';
@@ -28,7 +29,7 @@ import {
 import { locale, t } from './locale';
 import { loadHistory } from './history';
 import CurrencyHelp from './CurrencyHelp.vue';
-import { database as wiki } from './guides/craftingDatabase.js';
+import { database as wiki, dropSourcePages } from './guides/craftingDatabase.js';
 const wikiSections = {
   'Дроп боссов': 'boss-drops',
   Ядро: 'core',
@@ -330,6 +331,7 @@ watch(route, (next, previous) => {
   }
   restoring = false;
 });
+const selectedLeague = window.oath.leagueState().current;
 const fromFavorites = ref(false);
 function previousPage() {
   if (fromFavorites.value) {
@@ -356,7 +358,7 @@ function previousPage() {
 }
 const dates = computed(() => Object.keys(data.value).sort());
 const last = computed(() => dates.value.at(-1));
-const current = computed(() => data.value[last.value]?.rows || []);
+const current = computed(() => catalog.value.marketRows ?? data.value[last.value]?.rows ?? []);
 const dayNumber = (k) => Date.parse(k) / 86400000;
 const period = computed(() =>
   dates.value.filter((k) => dayNumber(last.value) - dayNumber(k) < days.value),
@@ -567,7 +569,12 @@ onMounted(() => {
     if (d.kind === 'section') {
       fromFavorites.value = Boolean(d.fromFavorites);
       if (d.section === 'guides' && d.item?.wiki) {
-        guideEntry.value = { bookmark: d.item.wiki };
+        const source = dropSourcePages.get(d.item.wiki.source);
+        guideEntry.value = {
+          bookmark: source
+            ? { mode: 'database', category: source.category, group: source.group, id: source.id }
+            : d.item.wiki,
+        };
         tab.value = 'guides';
       } else if (d.section === 'market' && d.item?.category) {
         back();
@@ -587,6 +594,12 @@ onMounted(() => {
     }
     if (d.kind === 'appraisal') appraisal.value = d;
     if (d.kind === 'catalog') {
+      if (
+        !catalog.value.date &&
+        d.marketRows?.length &&
+        !d.marketRows.some((r) => r[4] === currency.value)
+      )
+        currency.value = d.marketRows[0][4];
       catalog.value = d;
       requestLots();
     }
@@ -630,7 +643,7 @@ onMounted(() => {
         >
           ←
         </button>
-        <span class="brand"><img src="/tray.png" alt="" />oath.tools <small>SC Trade</small></span>
+        <span class="brand"><img src="/tray.png" alt="" />oath.tools <LeaguePicker /></span>
         <SectionNav :active="tab" @navigate="navigate" />
         <button
           class="hub-favorites"
@@ -691,7 +704,7 @@ onMounted(() => {
       v-if="tab === 'guides'"
     /><Ladder
       ref="ladderPanel"
-      v-if="tab === 'ladder' || profileArticle"
+      v-if="!selectedLeague.private && (tab === 'ladder' || profileArticle)"
       v-show="tab === 'ladder'"
       @wiki="openProfileArticle"
       @market="openWikiUnique($event, null)"
@@ -703,6 +716,13 @@ onMounted(() => {
       :history-data="data"
       @clear="worn = ''"
     />
+    <p v-if="tab === 'ladder' && selectedLeague.private">
+      {{
+        locale === 'ru'
+          ? 'Для приватных лиг нет публичного ладдера.'
+          : 'Private leagues have no public ladder.'
+      }}
+    </p>
     <aside v-if="tab === 'market'">
       <button
         :class="{ active: category === 'personal' }"
@@ -953,9 +973,10 @@ onMounted(() => {
           <button v-if="focus" @click="focus = null" :title="t('Все предметы')">×</button>
         </h1>
         <p>
-          {{ t('Цены выставления') }} · {{ data[last]?.time?.slice(0, 16).replace('T', ' ') }} UTC ·
+          {{ t('Цены выставления') }} ·
+          {{ (catalog.date || data[last]?.time)?.slice(0, 16).replace('T', ' ') }} UTC ·
           {{ t('Снимков за период') }}: {{ period.length }}
-          <span v-if="data[last]?.capped"> · {{ t('Лимит API') }}</span>
+          <span v-if="catalog.capped ?? data[last]?.capped"> · {{ t('Лимит API') }}</span>
         </p>
         <button
           v-if="wikiSections[category]"
@@ -1152,13 +1173,7 @@ onMounted(() => {
           >· ilvl {{ hover.lot?.level ?? sample.level }}</template
         ></small
       >
-      <button
-        class="wearers wiki-link"
-        v-if="baseArticles.has(hover.row[0])"
-        @click="openCurrencyRecipe(baseArticles.get(hover.row[0]))"
-      >
-        {{ baseArticles.get(hover.row[0]).title }} · Wiki ↗</button
-      ><MarketDropInfo @read="openCurrencyRecipe" :drop-info="dropInfo" />
+      <MarketDropInfo @read="openCurrencyRecipe" :drop-info="dropInfo" />
       <div v-if="catalog.implicits?.[hover.row[0]]?.length" class="tipbase">
         <p v-for="line in catalog.implicits[hover.row[0]]">
           <template v-for="[part, hit] in fragments(line)"
@@ -1197,10 +1212,27 @@ onMounted(() => {
       <footer v-else-if="sample">
         {{ t('Пример лота') }} · {{ fmt(sample.price) }} {{ coinName(hover.row[4]) }}
       </footer>
+      <div v-if="baseArticles.has(hover.row[0])" class="tip-actions">
+        <button
+          class="wearers wiki-link"
+          @click="openCurrencyRecipe(baseArticles.get(hover.row[0]))"
+        >
+          {{ baseArticles.get(hover.row[0]).title }} · Wiki ↗
+        </button>
+      </div>
     </div>
   </main>
 </template>
 <style scoped>
+.tip-actions {
+  display: flex;
+  justify-content: flex-end;
+  clear: both;
+  margin-top: 8px;
+}
+.tip-actions .wiki-link {
+  margin: 0;
+}
 .hub-heading {
   grid-column: 1/-1;
 }
@@ -1685,8 +1717,7 @@ aside {
   margin-left: auto;
   gap: 2px;
   min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: thin;
+  overflow: visible;
   -webkit-app-region: drag;
 }
 .section-nav .tab {
@@ -1766,6 +1797,15 @@ aside {
 </style>
 
 <style scoped>
+.tip-actions {
+  display: flex;
+  justify-content: flex-end;
+  clear: both;
+  margin-top: 8px;
+}
+.tip-actions .wiki-link {
+  margin: 0;
+}
 .exchange img {
   width: 18px;
   height: 18px;

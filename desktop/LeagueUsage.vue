@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
-import { leagueIndex, leagueMeta } from './leagueData';
+import { leagueIndex, leagueMeta, selectedLeague } from './leagueData';
 import { locale } from './locale';
 import EntryArt from './guides/EntryArt.vue';
 import { gameEntries } from './guides/gameIndex';
@@ -63,7 +63,7 @@ const other = (r) =>
     </h3>
     <template v-if="unique && index">
       <p>
-        {{ wearers.length }} / {{ index.covered }} · SC Trade ·
+        {{ wearers.length }} / {{ index.covered }} · {{ selectedLeague.name }} ·
         {{ index.time?.slice(0, 16).replace('T', ' ') }} UTC
       </p>
       <button v-for="[id, n] in top" :key="id" @click="$emit('builds', { skill: id, unique })">
@@ -75,7 +75,7 @@ const other = (r) =>
     </template>
     <template v-else-if="!unique && meta">
       <small
-        >SC Trade · {{ meta.window_days }} {{ ru ? 'дн.' : 'days' }} ·
+        >{{ selectedLeague.name }} · {{ meta.window_days }} {{ ru ? 'дн.' : 'days' }} ·
         {{ meta.generated_at?.slice(0, 16).replace('T', ' ') }} UTC</small
       >
       <p v-if="!pairs.length">

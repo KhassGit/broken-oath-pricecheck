@@ -1,5 +1,8 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('oath', {
+  leagueState: () => ipcRenderer.sendSync('league-state'),
+  saveLeagueRates: (values) => ipcRenderer.invoke('league-rates', values),
+  selectLeague: (id, code) => ipcRenderer.invoke('league-select', id, code),
   moveSearchWindow: (x, y) => ipcRenderer.send('move-search-window', x, y),
   openDestination: (route) => ipcRenderer.send('open-destination', route),
   copyBuildLink: (id) => ipcRenderer.invoke('copy-build-link', id),
@@ -27,6 +30,7 @@ contextBridge.exposeInMainWorld('oath', {
   resetHudStats: () => ipcRenderer.invoke('reset-hud-stats'),
   hudLogPreview: () => ipcRenderer.invoke('hud-log-preview'),
   sendHudLog: (rows) => ipcRenderer.invoke('send-hud-log', rows),
+  legacyRifts: () => ipcRenderer.invoke('legacy-rifts'),
   stats: () => ipcRenderer.invoke('personal-stats'),
   setHud: (settings) => ipcRenderer.invoke('personal-hud', settings),
   listen: (callback) => {

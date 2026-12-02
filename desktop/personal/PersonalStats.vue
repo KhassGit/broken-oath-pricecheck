@@ -11,6 +11,10 @@ import { hudFarms } from './income.mjs';
 import IncomeChart from './IncomeChart.vue';
 import { locale } from '../locale';
 const hubTab = ref('history');
+const legacy = shallowRef(null);
+async function toggleLegacy() {
+  legacy.value = legacy.value ? null : await window.oath.legacyRifts();
+}
 const settingsTab = ref('appearance');
 const icons = {
   appearance: 'M2 12Q12 -2 22 12Q12 26 2 12ZM15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12Z',
@@ -340,8 +344,16 @@ const fmt = (n) => n.toLocaleString(locale.value);
           </option>
         </select></label
       >
+      <button v-if="setupHud && hubTab === 'history'" @click="toggleLegacy">
+        {{
+          legacy
+            ? tr('Show selected league', 'Показать выбранную лигу')
+            : tr('Earlier history · league unknown', 'Ранняя история · лига неизвестна')
+        }}
+      </button>
+      <RiftHistory v-if="setupHud && hubTab === 'history' && legacy" :sessions="legacy" />
       <RiftHistory
-        v-if="setupHud && hubTab === 'history'"
+        v-else-if="setupHud && hubTab === 'history'"
         :sessions="data.sessions"
         :target-visit="targetVisit"
         :quotes="data.lootQuotes"

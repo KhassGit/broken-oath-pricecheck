@@ -33,7 +33,17 @@ async function firstRunTelemetry(app, dialog) {
   fs.writeFileSync(file + '.tmp', JSON.stringify({ enabled, shareHero: enabled }));
   fs.renameSync(file + '.tmp', file);
 }
-function startUsage(app, ipcMain, testMode, readFarm, readHero, readHud, readUpdate, readHistory) {
+function startUsage(
+  app,
+  ipcMain,
+  testMode,
+  readFarm,
+  readHero,
+  readHud,
+  readUpdate,
+  readHistory,
+  selection,
+) {
   const file = path.join(app.getPath('userData'), 'usage.json');
   let state = { enabled: true };
   try {
@@ -45,7 +55,7 @@ function startUsage(app, ipcMain, testMode, readFarm, readHero, readHud, readUpd
     fs.writeFileSync(file + '.tmp', JSON.stringify(state));
     fs.renameSync(file + '.tmp', file);
   };
-  let controller, versionController;
+  let controller, versionController, historyController;
   ipcMain.handle('usage-setting', (_, enabled) => {
     if (typeof enabled === 'boolean') {
       state.enabled = enabled;
@@ -53,6 +63,7 @@ function startUsage(app, ipcMain, testMode, readFarm, readHero, readHud, readUpd
       if (!enabled) {
         controller?.abort();
         versionController?.abort();
+        historyController?.abort();
         delete state.scans;
         delete state.failures;
         delete state.views;
@@ -77,7 +88,7 @@ function startUsage(app, ipcMain, testMode, readFarm, readHero, readHud, readUpd
         method: 'POST',
         redirect: 'error',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: state.id, version: app.getVersion() }),
+        body: JSON.stringify({ id: state.id, version: app.getVersion(), ...selection }),
         signal: versionController.signal,
       });
       if (receipt.ok) lastVersionReceipt = Date.now();
@@ -141,6 +152,38 @@ function startUsage(app, ipcMain, testMode, readFarm, readHero, readHud, readUpd
       if (Number(key) < today - 6 || Number(key) > today) delete state.scans[key];
     return state.scans;
   }
+  async function sendHistory() {
+    if (!state.enabled || historyController || !state.id) return;
+    historyController = new AbortController();
+    const timeout = setTimeout(() => historyController?.abort(), 30000);
+    try {
+      const history = readHistory?.();
+      if (!history?.lootQuotes?.coins || (!history.quoteDate && !history.lootQuotes.offline))
+        return;
+      if (state.shareHero === false) delete history.hero;
+      const data = Buffer.from(JSON.stringify(history));
+      const hash = require('node:crypto').createHash('sha256').update(data).digest('hex');
+      if (state.historyHash === hash) return;
+      const receipt = await fetch(new URL('/rift-history', url), {
+        method: 'POST',
+        redirect: 'error',
+        headers: { 'Content-Type': 'application/octet-stream', 'X-Installation': state.id },
+        body: require('node:zlib').gzipSync(data),
+        signal: historyController.signal,
+      });
+      if (receipt.ok && state.enabled) {
+        state.historyHash = hash;
+        save();
+      }
+    } catch {
+      // Retry the history independently of scan and farm reports.
+    } finally {
+      clearTimeout(timeout);
+      historyController = undefined;
+    }
+  }
+  setTimeout(sendHistory, 20000).unref();
+  setInterval(sendHistory, 300000).unref();
   async function send() {
     const day = new Date().toISOString().slice(0, 10);
     if (!state.enabled || controller) return;
@@ -192,25 +235,6 @@ function startUsage(app, ipcMain, testMode, readFarm, readHero, readHud, readUpd
       });
       if (response.ok) {
         state.lastDay = day;
-        if (state.enabled && !controller.signal.aborted) {
-          const history = readHistory?.();
-          if (history) {
-            if (state.shareHero === false) delete history.hero;
-            const data = Buffer.from(JSON.stringify(history));
-            const hash = require('node:crypto').createHash('sha256').update(data).digest('hex');
-            if (state.historyHash !== hash) {
-              const archive = require('node:zlib').gzipSync(data);
-              const receipt = await fetch(new URL('/rift-history', url), {
-                method: 'POST',
-                redirect: 'error',
-                headers: { 'Content-Type': 'application/octet-stream', 'X-Installation': state.id },
-                body: archive,
-                signal: controller.signal,
-              });
-              if (receipt.ok) state.historyHash = hash;
-            }
-          }
-        }
         save();
       }
     } catch {

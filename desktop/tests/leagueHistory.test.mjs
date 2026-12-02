@@ -1,0 +1,78 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import settings from '../leagueSettings.cjs';
+import history from '../personal/leagueHistory.cjs';
+import log from '../personal/log.cjs';
+import { visitEstimate, lootEstimate } from '../personal/lootEstimate.mjs';
+import { rivenRate } from '../personal/income.mjs';
+
+test('private A → B → A isolates visits in a shared log and persists independent manual quotes', async (t) => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'league-check-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  t.mock.method(globalThis, 'fetch', async () => ({ ok: false }));
+  const file = path.join(dir, 'BrokenOath.log');
+  await fs.writeFile(file, 'x'.repeat(520) + '\n');
+  const handlers = {};
+  const start = () =>
+    settings.loadLeagueSettings(
+      { getPath: () => dir, relaunch() {}, quit() {} },
+      { on() {}, handle: (k, v) => (handlers[k] = v) },
+      () => history.logBoundary(file),
+    );
+  const choose = (...args) => handlers['league-select'](null, ...args);
+  const rates = (gold, gloomsilver) => handlers['league-rates'](null, { gold, gloomsilver });
+  async function run(n) {
+    const messages = [
+      'Display: TelLevel96: zone_enter L_Zone_Rift',
+      'Display: SigTel96: Rift start slotted 0 pouch 0 core 0',
+      'Display: UXQ r60: Dragonling grabs 1000 gold - pickup_gold',
+      'Display: UXQ r60: Dragonling grabs gloomsilver:100 gold - pickup_gold',
+      'Telemetry: zone_exit Rift reason leave deaths 0',
+      'Telemetry: zone_exit clock (r78) seconds 8 game_s 8 wall_s 8',
+    ];
+    await fs.appendFile(
+      file,
+      messages
+        .map((m, i) => '[2026.12.02-10.0' + n + '.01:00' + i + ']LogBrokenOath: ' + m + '\n')
+        .join(''),
+    );
+  }
+  const pub = await start();
+  await choose(null, 'AAAAAA');
+  const a = await start();
+  await rates(1000, 100);
+  await run(1);
+  await choose(null, 'BBBBBB');
+  const b = await start();
+  await rates(2000, 200);
+  await run(2);
+  await choose(a.id);
+  const back = await start();
+  await run(3);
+  assert.equal(a.reportId, back.reportId);
+  assert.notEqual(b.reportId, a.reportId);
+  assert(!a.reportId.includes('AAAAAA'));
+  for (const [league, count, total] of [
+    [back, 2, 2],
+    [b, 1, 1],
+    [pub, 0, 0],
+  ]) {
+    const state = { sessions: {} };
+    for (const seg of history.segments(back.periods, league.id))
+      while (await log.ingest(file, state, seg)) {}
+    const visits = Object.values(state.sessions).flatMap((s) => s.visits || []);
+    assert.equal(visits.length, count);
+    const market = history.privateMarket(null, league.rates());
+    for (const v of visits) {
+      assert.equal(visitEstimate(v, market.lootQuotes, '2000-01-01').value, total);
+      assert.equal(
+        lootEstimate([{ coins: v.pickups.coins }], market.lootQuotes, '2000-01-01').total,
+        total,
+      );
+      assert.equal(rivenRate('gold', market.exchange), market.lootQuotes.coins.gold.rate);
+    }
+  }
+});

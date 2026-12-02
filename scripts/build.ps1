@@ -8,6 +8,10 @@ $app=Join-Path $stage 'oath.tools'
 New-Item -ItemType Directory -Force $build,$release,$app|Out-Null
 try {
   function Check {if($LASTEXITCODE -ne 0){throw "Build command exited with $LASTEXITCODE"}}
+  $installedItems = & $Python -c "import sys; sys.path.insert(0,sys.argv[1]); import catalog; print(catalog.item_dir() or '')" "$root/scanner"
+  Check
+  if($installedItems){ & $Python "$root/scripts/check_game_patch.py" (Split-Path $installedItems); Check }
+  else { Write-Warning 'Game installation unavailable. Building with the reviewed bundled Wiki.' }
   $version='45.4.1'
   $archive="electron-v$version-win32-x64.zip"
   $url="https://github.com/electron/electron/releases/download/v$version"
@@ -26,7 +30,7 @@ try {
   try { & ./node_modules/.bin/esbuild.cmd updater-source.cjs --bundle --platform=node --external:electron --outfile=dist/updater.cjs;Check }finally{Pop-Location}
   $ui=Join-Path $app 'resources/app'
   New-Item -ItemType Directory $ui|Out-Null
-  foreach($f in @('main.cjs','wiki-data.cjs','preload.cjs','package.json','uniqueDrops.json','dist','personal')){Copy-Item "$root/desktop/$f" $ui -Recurse}
+  foreach($f in @('main.cjs','leagueSettings.cjs','wiki-data.cjs','preload.cjs','package.json','uniqueDrops.json','dist','personal')){Copy-Item "$root/desktop/$f" $ui -Recurse}
   Move-Item "$ui/dist/updater.cjs" "$ui/updater.cjs"
   Copy-Item "$root/scripts/app-update.yml" "$app/resources/app-update.yml"
   & $Python -m PyInstaller --onedir --console --noconfirm --name scanner --workpath "$build/py" --specpath $build --distpath "$app/resources" --add-data "$root/scanner/ocr.ps1;." "$root/scanner/service.py";Check

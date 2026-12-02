@@ -1,5 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
+import DropSummary from '../DropSummary.vue';
+import uniqueDrops from '../uniqueDrops.json';
 import { itemIcon } from '../marketArt';
 import { locale, t } from '../locale';
 const props = defineProps({
@@ -11,11 +13,15 @@ const props = defineProps({
   reportOpen: Boolean,
 });
 defineEmits(['toggleFavorite', 'startTrade', 'togglePicker', 'toggleReport']);
+function openSource(source) {
+  window.oath.openDestination({ section: 'guides', wiki: { source } });
+}
 function openMarketItem() {
   const { base, uid, rarity } = props.item;
   window.oath.marketItem([base, uid || '', rarity || '']);
 }
 const artUrl = computed(() => itemIcon(props.item?.base, props.item?.uid));
+const drop = computed(() => uniqueDrops[props.item?.uid]);
 const failedArt = ref('');
 watch(
   () => props.item,
@@ -26,51 +32,61 @@ watch(
 </script>
 <template>
   <div class="itembar" :class="item?.rarity?.toLowerCase()">
-    <component
-      :is="item?.base ? 'button' : 'div'"
-      class="market-identity"
-      :title="
-        item?.base
-          ? locale === 'ru'
-            ? 'Открыть предмет на рынке'
-            : 'Open item on Market'
-          : undefined
-      "
-      @click="item?.base && openMarketItem()"
-    >
-      <div v-if="item" class="portrait">
-        <img
-          :title="item.title"
-          v-if="artUrl && failedArt !== artUrl"
-          :src="artUrl"
-          :alt="item.title"
-          referrerpolicy="no-referrer"
-          @error="failedArt = artUrl"
-        /><img title="oath.tools" v-else src="/tray.png" alt="" />
+    <div class="item-info">
+      <component
+        :is="item?.base ? 'button' : 'div'"
+        class="market-identity"
+        :title="
+          item?.base
+            ? locale === 'ru'
+              ? 'Открыть предмет на рынке'
+              : 'Open item on Market'
+            : undefined
+        "
+        @click="item?.base && openMarketItem()"
+      >
+        <div v-if="item" class="portrait">
+          <img
+            :title="item.title"
+            v-if="artUrl && failedArt !== artUrl"
+            :src="artUrl"
+            :alt="item.title"
+            referrerpolicy="no-referrer"
+            @error="failedArt = artUrl"
+          /><img title="oath.tools" v-else src="/tray.png" alt="" />
+        </div>
+        <div class="identity filter-name">
+          <h1>
+            {{
+              item?.source === 'trade' ? t('Поиск предметов') : item?.title || t('Проверка цены')
+            }}
+          </h1>
+          <span>{{
+            item
+              ? [
+                  t(item.rarity),
+                  currentBase,
+                  item.family && !currentBase.includes(item.family) ? item.family : '',
+                  item.ilvl ? 'ilvl ' + item.ilvl : '',
+                  item.uid && (item.primal ?? item.uid.endsWith('_primal')) ? 'Primal' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' · ')
+              : t('Наведи на предмет в Broken Oath и нажми Ctrl+D')
+          }}</span>
+          <DropSummary :drop="drop" />
+        </div>
+      </component>
+      <div class="item-sources" v-if="drop?.sources.length">
+        <button
+          v-for="name in [...new Set(drop.sources.map((s) => s.split(' · ')[0]))]"
+          :key="name"
+          @click="openSource(name)"
+        >
+          {{ name }} ↗
+        </button>
       </div>
-      <div class="identity filter-name">
-        <h1>
-          {{ item?.source === 'trade' ? t('Поиск предметов') : item?.title || t('Проверка цены') }}
-        </h1>
-        <span>{{
-          item
-            ? [
-                t(item.rarity),
-                currentBase,
-                item.family && !currentBase.includes(item.family) ? item.family : '',
-                item.ilvl ? 'ilvl ' + item.ilvl : '',
-                item.uid
-                  ? (item.primal ?? item.uid.endsWith('_primal'))
-                    ? 'Primal'
-                    : t('Обычный уник')
-                  : '',
-              ]
-                .filter(Boolean)
-                .join(' · ')
-            : t('Наведи на предмет в Broken Oath и нажми Ctrl+D')
-        }}</span>
-      </div>
-    </component>
+    </div>
     <button
       v-if="item"
       class="pickerBtn lot-star"

@@ -9,6 +9,7 @@ import queue
 import threading
 import pathlib
 import time
+import statistics
 import collections
 import ctypes
 from ctypes import wintypes
@@ -236,6 +237,7 @@ def load_catalog():
         if uid:
             p.UNIQUE.setdefault(uid, [uid.replace("_", " "), base, []])
     book = market_rates()
+    groups = collections.defaultdict(list)
     samples = {}
     for row in market[1]:
         base, uid, rarity, affixes, prices, _, level, count = row[:8]
@@ -250,6 +252,7 @@ def load_catalog():
             price = amount / count
         else:
             continue
+        groups[(base, uid, rarity, BASE_FILTERS.get(base, [""])[0], coin)].append(price)
         key = "|".join((base, uid, rarity, coin))
         if key in samples and samples[key]["price"] <= price:
             continue
@@ -296,6 +299,12 @@ def load_catalog():
                 origin_ids[origin].add(
                     f"{row[1]}/{mid}" if mid.startswith("unique:") else mid
                 )
+    hud = hud_market(market[1], book)
+    if p.MARKET_LEAGUE == "offline":
+        hud["lootQuotes"]["offline"] = True
+    if len(market) >= 5:
+        hud["lootQuotes"]["leagueStart"] = market[4]
+        hud["lootQuotes"]["league"] = market[3]
     emit(
         "catalog",
         tierDefs=tier_defs,
@@ -317,7 +326,18 @@ def load_catalog():
         baseHints=BASE_HINTS,
         baseFilters=BASE_FILTERS,
         exchange=book,
-        **hud_market(market[1], book),
+        **hud,
+        marketRows=[
+            [
+                *k,
+                statistics.median(v),
+                min_price,
+                len(v),
+                sum(x <= min_price * 1.1 for x in v),
+            ]
+            for k, v in groups.items()
+            for min_price in [min(v)]
+        ],
         samples=samples,
         implicits=BASE_IMPLICITS,
         bases=p.BASE,
@@ -845,8 +865,10 @@ def main():
                     }
                 emit("game-foreground", active=foreground, point=point)
                 previous_foreground = foreground
-            if not refreshing and (
-                not last_check or time.monotonic() - last_check > 310
+            if (
+                p.MARKET_LEAGUE != "offline"
+                and not refreshing
+                and (not last_check or time.monotonic() - last_check > 310)
             ):
                 refreshing = True
                 last_check = time.monotonic()

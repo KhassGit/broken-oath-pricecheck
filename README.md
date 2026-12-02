@@ -12,7 +12,13 @@ The compact HUD groups the latest pickup, hourly loot estimate and Rivenstone ex
 
 The live HUD counts pickups in the last 60 minutes using the local game log clock, including pickups during an open map.
 
+Use the [league selector](docs/league-picker.png) next to oath.tools to switch Market, price check and Ladder together. Add a six-character private league code to keep a local HUD and Rift history without public prices. Codes are stored on this PC. Private leagues have no public listings or ladder.
+
 Rift history groups visits, currencies and item pickups by map. Select a location in a pickup table to jump to the matching visit and inspect its duration, recorded gold and loot estimate. Click the borderless amount under [Loot value](docs/rift-loot-breakdown.png) to see pickup quantities and total values, highest first, followed by unpriced pickups. Gold and Gloomsilver use the Market exchange rate when direct loot quotes are inconclusive. Select a linked drop to open its Market page. The first column shows the event time across all Rift history tables. A single [exchange quote](docs/market-exchange.png) shows its value until a second observation is available for a trend.
+
+The Wiki explains how rarity works in Deep Wound co-op. Each player’s gear rarity applies to their own ordinary wave equipment. The Guardian’s guaranteed red item count and Pinnacle bosses’ fixed named-unique rolls follow separate rules. Boss pages show drop sources and per-kill chances where the reward rules are known.
+
+Compare RT 150 and RT 155 in the Wiki’s item rarity guide to see how much rarity and gold come from the map tier. The Vow effect article includes a player-tested party example showing what each player receives when both use the same Vow.
 
 Save a Wiki article, Market unique, Ladder build or a search with its modifier groups and tiers to Favorites. Ladder profiles show priced equipment, an idol board and Dwarven runes. [Equipment and idols](docs/ladder-loadout.png)
 

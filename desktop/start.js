@@ -1,4 +1,10 @@
 import index from './guides/gameIndex.json';
+import bosses from './guides/bossRewards.json';
+import locations from './guides/bossLocations.json';
+import catalog from './guides/dropCatalog.json';
+import guardian from './guides/guardianRoll.json';
+import reviewedInputs from './guides/wikiReviewed.json';
+import { wikiStatus } from './guides/wikiStatus';
 import combat from './guides/combatSnapshot.json';
 import items from './guides/cubeItems.json';
 import drops from './uniqueDrops.json';
@@ -11,6 +17,16 @@ import wiki from './guides/wikiRecords.json';
 
 function apply(data) {
   if (!data || !Number.isInteger(data.build) || data.build < combat.build) return;
+  if (data.bossRewards && data.bossLocations && data.dropCatalog && data.guardianRules) {
+    Object.assign(bosses, data.bossRewards);
+    for (const key of Object.keys(locations)) delete locations[key];
+    Object.assign(locations, data.bossLocations);
+    catalog.splice(0, catalog.length, ...data.dropCatalog);
+    Object.assign(guardian, data.guardianRules);
+    wikiStatus.verified = Object.entries(reviewedInputs).every(
+      ([key, hash]) => data.codeHashes?.[key] === hash,
+    );
+  }
   const previous = new Map(reviewed.map((r) => [r.id, r]));
   const curated = new Map(recipes.map((r) => [r.id, r]));
   const next = data.recipes.map((row) => {

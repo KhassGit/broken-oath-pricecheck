@@ -1183,6 +1183,12 @@
         "In-game guide|Игровой справочник",
         "Each has its own effect stat. Vow effect strengthens Vows, Herald effect strengthens Heralds, curse effect strengthens Woes. One does not raise the others."
       ]
+    ],
+    "playerExamples": [
+      [
+        "Party example · player-tested|Пример в группе · проверено игроками",
+        "You and a friend both activate the same Vow. Suppose each copy normally grants +10 armour, and only you have +50% Vow effect. You receive +15 from your copy and +10 from your friend’s, for +25 armour. Your friend receives +10 from each copy, for +20 armour. Both copies stack. The numbers are illustrative.|Вы с другом включили одну и ту же клятву. Допустим, каждая копия даёт +10 брони, а у вас есть +50% к эффекту клятв. Вы получаете +15 от своей клятвы и +10 от клятвы друга, всего +25 брони. У друга нет усиления: он получает +10 от вашей и +10 от своей, всего +20. Обе копии складываются. Числа условные."
+      ]
     ]
   },
   {

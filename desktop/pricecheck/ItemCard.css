@@ -36,3 +36,25 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+.item-info {
+  flex: 1;
+  min-width: 0;
+}
+.item-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  margin-top: 5px;
+}
+.item-sources button {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: #a6ddcc;
+  text-align: left;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

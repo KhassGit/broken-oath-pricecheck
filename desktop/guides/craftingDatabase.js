@@ -1,3 +1,6 @@
+import bossRewards from './bossRewards.json';
+import dropCatalog from './dropCatalog.json';
+import bossLocations from './bossLocations.json';
 import sockets from './socketItems.json';
 import cubeItems from './cubeItems.json';
 import uniqueDrops from '../uniqueDrops.json';
@@ -172,7 +175,7 @@ for (const [name, rows] of pools) {
       paragraphs: [sourceNotes[name]],
       headings: ['Encounter|Встреча'],
       headers: ['Item|Предмет', 'Source|Источник'],
-      rows: [],
+      rows,
       imageSrc: './mechanics/' + (name.startsWith('Sigil') ? 'core' : 'world') + '.webp',
     };
     database.push(encounter);
@@ -214,12 +217,257 @@ for (const [name, rows] of pools) {
     variants,
     encounterGuide: encounter.id,
   };
+  if (encounter.rows === rows && rows.some((row) => row[1].includes(' · ×'))) {
+    encounter.headers = [
+      'Item|Предмет',
+      'Drop source|Источник',
+      'Weight in this biome|Вес в этом биоме',
+    ];
+    encounter.rows = rows.map((row) => {
+      const ids = variants[JSON.stringify(row)];
+      const weights = ids
+        .map((id) => uniqueDrops[id])
+        .filter((d) => d.favoured?.zone === name)
+        .map(
+          (d) =>
+            d.weight +
+            ' × ' +
+            d.favoured.weightMultiplier +
+            ' = ' +
+            d.weight * d.favoured.weightMultiplier,
+        );
+      const cells = [...row, [...new Set(weights)].join(' / ') || '—'];
+      variants[JSON.stringify(cells)] = ids;
+      return cells;
+    });
+    encounter.variants = variants;
+    const guardians = Object.entries(bossLocations)
+      .filter(([, entry]) => entry.zones?.includes(name))
+      .map(([boss]) => boss);
+    if (guardians.length && !encounter.headings.includes('Possible Guardians|Возможные стражи')) {
+      encounter.headings.push('Possible Guardians|Возможные стражи');
+      encounter.paragraphs.push(guardians.join(', '));
+    }
+  }
   if (encounter.rows === rows) encounter.variants = variants;
   database.push(pool);
   dropPools.set(name, pool);
   dropSourcePages.set(name, encounter);
 }
+const guardianRates = new Map();
+for (const item of dropCatalog) {
+  for (const rate of item.rates) {
+    if (rate.file !== 'Rifts/bosses.json') continue;
+    if (!guardianRates.has(rate.source)) guardianRates.set(rate.source, new Map());
+    guardianRates.get(rate.source).set(item.id, rate.chance);
+  }
+}
+for (const [name, location] of Object.entries(bossLocations)) {
+  const page = dropPools.get(name);
+  if (!page) continue;
+  const { alias, land, fragment, need, unlock, fragmentLevel } = location;
+  const sources = alias ? [name, alias, 'Any Pinnacle boss'] : [name];
+  page.relatedGuide = page.encounterGuide;
+  delete page.encounterGuide;
+  page.rows = [];
+  page.variants = {};
+  // Shipping executable SigWeight95 (RVA 0x6281f30): repeat eligible IDs by
+  // clamped weight, then pick a random index (0x639adc0).
+  const sigWeights = new Map(
+    (location.signature || []).map((id) => {
+      const w = uniqueDrops[id]?.weight;
+      return [id, w > 0 ? Math.min(w, 200) : 100];
+    }),
+  );
+  const total = [...sigWeights.values()].reduce((sum, w) => sum + w, 0);
+  for (const source of sources) {
+    for (const row of pools.get(source) || []) {
+      const ids = [...dropVariants.get(JSON.stringify(row))];
+      const details = row[1].split(' · ').slice(1);
+      const odds = details.find((v) => v.startsWith('1/'));
+      const chase = guardianRates.get(name)?.get(ids[0]);
+      let chance = chase ? chase * 100 + '%' : '—';
+      if (odds) {
+        const denominator = Number(odds.slice(2).replaceAll(',', ''));
+        chance = odds + ' (' + Number((100 / denominator).toPrecision(3)) + '%)';
+      } else if (ids.includes(location.own)) {
+        chance =
+          location.chance * 100 +
+          '% · RL ' +
+          location.uberLevel +
+          '+: ' +
+          location.uber * 100 +
+          '%';
+      }
+      const pinnacle = bossRewards.bosses[name];
+      if (
+        !odds &&
+        pinnacle &&
+        !ids.includes(location.own) &&
+        pinnacle.alternates.includes(row[0])
+      ) {
+        const n = pinnacle.alternates.length;
+        const percent = (chance) => Number(((100 * (1 - chance)) / n).toFixed(4)) + '%';
+        chance =
+          percent(location.chance) + ' · RL ' + location.uberLevel + '+: ' + percent(location.uber);
+      }
+      const weights = [...new Set(ids.map((id) => uniqueDrops[id].weight))];
+      const cells = [
+        row[0],
+        details.filter((v) => v !== odds).join(' · ') || '—',
+        weights.join(' / '),
+        chance,
+      ];
+      if (total) {
+        const w = sigWeights.get(ids[0]);
+        cells.push(w ? ((100 * w) / total).toFixed(2) + '%' : '—');
+      }
+      page.rows.push(cells);
+      page.variants[JSON.stringify(cells)] = ids;
+    }
+  }
+  page.headers = [
+    'Item|Предмет',
+    'Requirement|Условие',
+    'Item drop weight|Вес предмета',
+    'Chance per kill|Шанс за убийство',
+  ];
+  page.headings = ['Where to find|Где искать', 'Drop pool|Пул добычи'];
+  page.paragraphs = [
+    alias
+      ? `Atlas → Pinnacle, RL ${unlock}+. Bring ${need} × ${fragment} from Riven Guardians at RL ${fragmentLevel}+. Arena: ${land}.|Атлас → Pinnacle, RL ${unlock}+. Соберите ${need} × ${fragment} со стражей Riven на RL ${fragmentLevel}+. Арена: ${land}.`
+      : location.zones.join(', '),
+    'Weight is the item’s catalog weight. A dash means the per-kill chance is unknown.|Вес взят из каталога предметов. Прочерк означает, что шанс за убийство неизвестен.',
+  ];
+  if (alias) {
+    page.paragraphs[1] =
+      'One main reward per clear. If the signature roll misses, the game chooses uniformly among the eligible alternatives. The table assumes all listed alternatives are enabled. Chase items roll separately once their RL requirement is met.|Одно основное вознаграждение за победу. Если именной предмет не выпал, игра равновероятно выбирает один из доступных альтернативных предметов. Расчёт приведён для полного пула. Дополнительные chase-предметы разыгрываются отдельно при достижении указанного RL.';
+  }
+  if (total) {
+    page.signatureItems = [...sigWeights].map(([id, weight]) => ({
+      id,
+      weight,
+      level: itemsById.get(id)?.level,
+      name: itemsById.get(id)?.name || id,
+    }));
+    page.headers.push('Chance within signature pool|Шанс внутри именного пула');
+    page.headings.push('Signature reward|Именная награда');
+    page.paragraphs.push(
+      'Shares assume every listed signature item is eligible. The game checks level eligibility and rolls the reward separately. If fewer items qualify, the remaining weights are renormalized.|Доли рассчитаны для случая, когда доступны все именные предметы босса. Игра проверяет доступность по уровню и отдельно разыгрывает саму награду. Если часть предметов исключена, доли оставшихся пересчитываются.',
+    );
+  }
+  dropSourcePages.set(name, page);
+  if (alias) dropSourcePages.set(alias, page);
+}
 export const worldDropPage = wikiRecords.find((g) => g.id === 'world');
+const worldWeight = worldDropPage.rows.reduce((sum, [, weight]) => sum + Number(weight), 0);
+worldDropPage.headers.push('Share of listed weights|Доля веса в таблице');
+worldDropPage.rows = worldDropPage.rows.map(([name, weight]) => {
+  const pct = (100 * Number(weight)) / worldWeight;
+  return [name, weight, pct.toFixed(3) + '%|' + pct.toFixed(3).replace('.', ',') + '%'];
+});
+worldDropPage.headings = [
+  'One unique roll|Один бросок на уник',
+  'From a monster kill|От убийства монстра',
+];
+worldDropPage.paragraphs = [
+  'For a weighted pick, divide the item’s effective weight by the sum of all eligible weights. The table uses every listed entry at base weight. In a favoured biome the game multiplies each favoured weight by 4 before the pick, changing the denominator too.|При взвешенном выборе шанс предмета равен его итоговому весу, делённому на сумму весов всех допущенных предметов. В таблице приведена доля среди всех перечисленных уников при базовых весах. В предпочтительном биоме игра умножает вес каждого подходящего уника на 4, поэтому меняется и сумма весов.',
+  'The game rolls rarity separately. At the level-75 point of the ordinary gear rarity table, the Unique weight is 0.01793 out of 23.18538, about 0.0773% per unmodified rarity roll. A kill must first award a gear roll. Level, monster type, map bonuses and special rewards affect which rolls apply. Sources: scaling.json (Loot) and place_leans126.json.|Игра отдельно определяет редкость. В строке 75-го уровня таблицы обычной экипировки вес Unique равен 0,01793 из 23,18538. Это около 0,0773% за один бросок редкости без модификаторов. Сначала монстр должен дать бросок экипировки. Уровень, тип монстра, бонусы карты и особые награды влияют на применимые броски. Источники: scaling.json (Loot) и place_leans126.json.',
+];
+
+worldDropPage.headings.push(
+  'Map and monster modifiers|Что меняют карта и монстр',
+  'Named drops per kill|Уники за убийство конкретного босса',
+);
+worldDropPage.paragraphs.push(
+  'Ordinary random uniques unlock at monster level 5. For one ordinary gear attempt, multiply its gear-drop probability by the probability of a unique on that roll and the item’s share among eligible uniques. Slot selection and level can restrict the candidates. In the Massadian Fire Lands both Wildfire Coil and Rampart of Embers get ×4 weight in the unique pick. A Guardian has separate red rolls: the game log records +25% Guardian red chance with one intact sigil, and the per-slot bonus also applies to the Core jackpot. The recorded RedRate103 global multiplier was ×0.50. The published table alone cannot establish the final per-kill probability.|Обычный случайный уник доступен с 5-го уровня монстра. Для одной попытки умножаются три вероятности: получить бросок экипировки, получить на нём уник и выбрать нужный предмет среди допущенных. Слот и уровень могут ограничивать выбор. В Massadian Fire Lands у Wildfire Coil и Rampart of Embers вес при выборе уника умножается на 4. У Стража отдельные броски: с одной целой печатью журнал показывает +25% к шансу красного предмета Стража. Бонус за слоты действует и на джекпот Ядра. В проверенном журнале глобальный множитель RedRate103 равен ×0,50. Для итогового шанса за убийство одной таблицы весов недостаточно.',
+  'The named-source table chase_sources113.json defines a separate OneIn roll when the specified boss and level requirements match. Aegis of the Unbowed Saint has a base roll of 1/40 (2.5%) from the Last Jarl at RL 170+. Mardoth’s Last Pebble has 1/6600 (0.01515%) from a Riven Guardian at Riven Tier 50+. These are the source-table odds before any applicable runtime adjustments.|В chase_sources113.json задан отдельный бросок OneIn при подходящем боссе и уровне. У Aegis of the Unbowed Saint базовый шанс с Last Jarl при RL 170+ равен 1/40 (2,5%). У Mardoth’s Last Pebble с Riven Guardian при Riven Tier 50+ — 1/6600 (0,01515%). Это значения таблицы источников до возможных поправок во время игры.',
+);
+
+const rateGroups = {
+  Unique: 'Uniques|Уники',
+  Base: 'Bases|Базы',
+  Gem: 'Skill gems|Камни умений',
+  Support: 'Supports|Камни поддержки',
+  runes: 'Runes|Руны',
+  jewels: 'Jewels|Самоцветы',
+  Flask: 'Unique flasks|Уникальные флаконы',
+};
+for (const [group, label] of Object.entries(rateGroups)) {
+  const title = 'Drop rates · ' + label.replace('|', '|Шансы выпадения · ');
+  const rows = [];
+  const variants = {};
+  for (const item of dropCatalog.filter((item) => item.group === group)) {
+    const start = rows.length;
+    const signaturePages =
+      group === 'Unique'
+        ? (uniqueDrops[item.id]?.sources || [])
+            .map((source) => dropSourcePages.get(source.split(' · ')[0]))
+            .filter((page) => page?.signatureItems?.some((reward) => reward.id === item.id))
+        : [];
+    for (const page of new Set(signaturePages)) {
+      rows.push([
+        item.name,
+        page.title,
+        String(item.weight ?? '—'),
+        'Calculate for this kill|Расчёт для этого убийства',
+      ]);
+    }
+    if (!item.rates.length && !signaturePages.length)
+      rows.push([item.name, '—', String(item.weight ?? '—'), '—']);
+    for (const rate of item.rates) {
+      const requirement = [
+        rate.source.replaceAll('_', ' '),
+        rate.minRL && 'RL ≥ ' + rate.minRL,
+        rate.belowRL && 'RL < ' + rate.belowRL,
+        rate.minRT && 'RT ≥ ' + rate.minRT,
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      const chance = rate.oneIn
+        ? '1/' + rate.oneIn + ' (' + Number((100 / rate.oneIn).toPrecision(4)) + '%)'
+        : rate.chance * 100 + '%';
+      rows.push([item.name, requirement, String(item.weight ?? '—'), chance]);
+    }
+    if (group === 'Unique')
+      for (const row of rows.slice(start)) (variants[JSON.stringify(row)] ||= []).push(item.id);
+  }
+  database.push({
+    variants,
+    id: 'drop-catalog-' + group,
+    category: 'loot',
+    group: 'sources',
+    title,
+    recipe: title.split('|')[0],
+    headers: [
+      'Item|Предмет',
+      'Drop source and conditions|Источник и условия',
+      'Catalog weight|Вес в каталоге',
+      'Base chance per eligible kill|Базовый шанс за подходящее убийство',
+    ],
+    headings: ['How to read|Как читать'],
+    paragraphs: [
+      'A dash means no verified item-specific rate for this kill.|Прочерк означает, что для предмета нет подтверждённого шанса за это убийство.',
+    ],
+    imageSrc: './mechanics/world.webp',
+    rows,
+  });
+}
+
+// One row per visible offer; the disclosure retains the individual game IDs.
+for (const page of database.filter((p) => ['boss-drops', 'drop-catalog-Unique'].includes(p.id))) {
+  const uniqueRows = new Map();
+  const idsByRow = {};
+  for (const row of page.rows) {
+    const key = JSON.stringify(row);
+    if (!uniqueRows.has(key)) uniqueRows.set(key, row);
+    if (page.id === 'boss-drops') idsByRow[key] = [...(dropVariants.get(key) || [])];
+    else if (!idsByRow[key]) idsByRow[key] = page.variants?.[key] || [];
+  }
+  page.rows = [...uniqueRows.values()];
+  page.variants = idsByRow;
+}
+
 export function recordFor(entry) {
   return (
     database.find(

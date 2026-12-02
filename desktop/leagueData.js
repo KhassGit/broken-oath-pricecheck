@@ -1,3 +1,4 @@
+export const selectedLeague = window.oath.leagueState().current;
 const pending = new Map();
 export function leagueFile(url, ttl) {
   const now = Date.now();
@@ -17,9 +18,13 @@ export function leagueFile(url, ttl) {
   return request;
 }
 export const leagueMeta = () =>
-  leagueFile('https://api.playbrokenoath.com/v1/meta/bt1-sc-trade.json', 3600000);
+  selectedLeague.private
+    ? Promise.resolve(null)
+    : leagueFile('https://api.playbrokenoath.com/v1/meta/' + selectedLeague.id + '.json', 3600000);
 export const leagueIndex = () =>
-  leagueFile(
-    `https://raw.githubusercontent.com/KhassGit/oath.tools/market-history/ladder.json?window=${Math.floor(Date.now() / 300000)}`,
-    300000,
-  );
+  selectedLeague.id !== 'bt1-sc-trade'
+    ? Promise.resolve(null)
+    : leagueFile(
+        `https://raw.githubusercontent.com/KhassGit/oath.tools/market-history/ladder.json?window=${Math.floor(Date.now() / 300000)}`,
+        300000,
+      );
