@@ -72,10 +72,10 @@ export function income(sessions, book, pickupCurrency = null) {
   };
 }
 
-// Logs aggregate pickups by minute. Each point covers its minute and the four before it.
+// Logs aggregate pickups by minute. Each point covers its minute and the preceding 59 minutes.
 export function recentIncome(sessions, book, currency, now = Date.now()) {
   const end = Math.floor(now / 60000);
-  const values = Array(34).fill(0);
+  const values = Array(89).fill(0);
   const first = end - values.length + 1;
   for (const session of sessions) {
     for (let i = 0; i < values.length; i++) {
@@ -88,8 +88,8 @@ export function recentIncome(sessions, book, currency, now = Date.now()) {
     }
   }
   const points = [];
-  for (let i = 4; i < values.length; i++) {
-    const hourly = values.slice(i - 4, i + 1).reduce((sum, gain) => sum + gain, 0) * 12;
+  for (let i = 59; i < values.length; i++) {
+    const hourly = values.slice(i - 59, i + 1).reduce((sum, gain) => sum + gain, 0);
     points.push([(first + i) / 1440, hourly]);
   }
   return { points, perHour: points.at(-1)[1] };
