@@ -32,3 +32,16 @@ export function scannedModifiers(data, current) {
     };
   });
 }
+
+export function selectRareTierZero(rules, rarity) {
+  if (rarity !== 'Rare') return;
+  const tierZero = rules.filter((rule) => ['T0', '≈T0'].includes(rule.observedTier?.[0]));
+  if (!tierZero.length) return;
+  for (const rule of rules) {
+    rule.disabled = !tierZero.includes(rule);
+    if (!rule.disabled) {
+      rule.tier = 0;
+      rule.exactTier = true;
+    }
+  }
+}

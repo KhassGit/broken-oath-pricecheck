@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { scannedModifiers } from '../pricecheck/scanResult.mjs';
+import { scannedModifiers, selectRareTierZero } from '../pricecheck/scanResult.mjs';
 
 test('refresh preserves selected bounds while a fresh scan uses the new item rolls', () => {
   const label = 'X% increased Energy Shield';
@@ -27,4 +27,25 @@ test('source labels distinguish observed tiers and Vows from candidate affix IDs
   assert.equal(scannedModifiers(data, [])[0].origin, '');
   assert.equal(scannedModifiers({ ...data, tiers: { Life: ['T0', ''] } }, [])[0].origin, 'Riven');
   assert.equal(scannedModifiers({ ...data, origins: { Life: 'Vow 1' } }, [])[0].origin, 'Vow 1');
+});
+
+test('fresh rare scan selects only unambiguous T0 rolls and keeps the observed minimum', () => {
+  const rules = [undefined, '≈T4', '≈T0', 'T0', '≈T0/T1'].map((tier) => ({
+    observedTier: tier && [tier],
+    min: 57,
+    disabled: false,
+  }));
+  selectRareTierZero(rules, 'Unique');
+  assert.ok(rules.every((r) => !r.disabled));
+  selectRareTierZero(rules, 'Rare');
+  assert.deepEqual(
+    rules.map((r) => r.disabled),
+    [true, true, false, false, true],
+  );
+  assert.ok(
+    rules.filter((r) => !r.disabled).every((r) => r.tier === 0 && r.exactTier && r.min === 57),
+  );
+  const ambiguous = [{ observedTier: ['≈T0/T1'], disabled: false }];
+  selectRareTierZero(ambiguous, 'Rare');
+  assert.equal(ambiguous[0].disabled, false);
 });
