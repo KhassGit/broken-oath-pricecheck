@@ -115,7 +115,7 @@ async function ingest(file, state) {
         const replayLines = (chunk, afterReset) => {
           for (const line of chunk.split('\n')) {
             if (
-              !/zone_enter|Zone: SetZone|zone_exit Rift reason|Reveal\d+: picked up|Display: (Sigil|Core): \+/.test(
+              !/zone_enter|Zone: SetZone|zone_exit Rift reason|Dragonling grabs rune_|Reveal\d+: picked up|Display: (Sigil|Core): \+/.test(
                 line,
               )
             )

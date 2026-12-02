@@ -1,4 +1,10 @@
-export function lootEstimate(sessions, quotes, timestamp, now = Date.now()) {
+export function lootEstimate(
+  sessions,
+  quotes,
+  timestamp,
+  now = Date.now(),
+  supported = () => true,
+) {
   const snapshot = Date.parse(timestamp);
   const fresh = snapshot <= now && now - snapshot <= 6 * 3600000;
   const minute = Math.floor(now / 60000);
@@ -18,7 +24,7 @@ export function lootEstimate(sessions, quotes, timestamp, now = Date.now()) {
     }
     for (const [key, counts] of Object.entries(session.itemMinutes || {})) {
       for (const [id, count] of Object.entries(counts))
-        add('item', id, count, +key <= minute && +key > minute - 60 ? count : 0);
+        if (supported(id)) add('item', id, count, +key <= minute && +key > minute - 60 ? count : 0);
     }
   }
   let hour = 0,

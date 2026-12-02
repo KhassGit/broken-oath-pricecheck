@@ -1,21 +1,58 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref, shallowRef } from 'vue';
 import { locale } from '../locale';
 import { coinIcon, coinName, itemIcon } from '../marketArt';
 import drops from '../uniqueDrops.json';
 import catalogue from '../guides/cubeItems.json';
+import { loadHistory } from '../history';
+import { historicalFloors } from './historicalFloors.mjs';
 import { lootEstimate } from './lootEstimate.mjs';
 const props = defineProps({ sessions: Array, quotes: Object, date: String, compact: Boolean });
 const tr = (en, ru) => (locale.value === 'ru' ? ru : en);
-const stats = computed(() => lootEstimate(props.sessions, props.quotes, props.date));
+const names = new Map(catalogue.uniques.map((i) => [i.id, i]));
+const supported = (id) =>
+  names.has(id) || id.startsWith('rune_') || id.startsWith('Sigil ') || id === 'Core Sigil';
+const stats = computed(() =>
+  lootEstimate(props.sessions, props.quotes, props.date, Date.now(), supported),
+);
+const history = shallowRef({});
+let fetching = false;
+async function openBreakdown(event) {
+  if (!event.target.open || fetching) return;
+  fetching = true;
+  try {
+    history.value = historicalFloors(await loadHistory());
+  } catch {
+  } finally {
+    fetching = false;
+  }
+}
 const chase = computed(() =>
   stats.value.rows.filter(
     (r) => r.kind === 'item' && drops[r.id]?.flags?.includes('Chase') && r.hour,
   ),
 );
-const names = new Map(catalogue.uniques.map((i) => [i.id, i]));
-const name = (r) =>
-  r.kind === 'coin' ? coinName(r.id) : names.get(r.id)?.name || r.id.replaceAll('_', ' ');
+const scope = ref('hour');
+const breakdown = computed(() =>
+  stats.value.rows.filter(
+    (r) => scope.value === 'all' || (r.hour > 0 && (scope.value !== 'unpriced' || r.rate === null)),
+  ),
+);
+const name = (r) => {
+  if (r.kind === 'coin') return coinName(r.id);
+  if (names.has(r.id)) return names.get(r.id).name;
+  if (r.id.startsWith('rune_jw_')) {
+    const [, , family, tier] = r.id.split('_');
+    const jewel = catalogue.jewels.find(
+      (j) => j.family.toLowerCase() === family && j.tier === Number(tier),
+    );
+    if (jewel) return jewel.name;
+  }
+  return r.id
+    .replace(/^rune_/, '')
+    .replaceAll('_', ' ')
+    .replace(/^./, (c) => c.toUpperCase());
+};
 const fmt = (n) =>
   n == null
     ? '—'
@@ -60,7 +97,7 @@ const description = computed(() =>
     <span v-if="chase.length">★ {{ chase.reduce((n, r) => n + r.hour, 0) }} Chase</span>
     <small v-if="stats.unknown">{{ tr('Unpriced', 'Без оценки') }} · {{ stats.unknown }}</small>
   </div>
-  <details v-if="!compact && stats.rows.length" class="loot-detail">
+  <details v-if="!compact && stats.rows.length" class="loot-detail" @toggle="openBreakdown">
     <summary>{{ tr('Loot valuation', 'Оценка добычи') }}</summary>
     <p>
       {{ tr('Priced loot since reset', 'Оценено после сброса') }} ·
@@ -73,39 +110,70 @@ const description = computed(() =>
       }}
       ◆
     </p>
-    <table>
-      <thead>
-        <tr>
-          <th>{{ tr('Pickup', 'Подбор') }}</th>
-          <th>{{ tr('Last hour', 'За час') }}</th>
-          <th>{{ tr('Since reset', 'После сброса') }}</th>
-          <th>{{ tr('Unit price', 'Цена за шт.') }} ◆</th>
-          <th>{{ tr('Value · last hour', 'Стоимость за час') }} ◆</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="r in stats.rows" :key="r.kind + r.id">
-          <td>
-            <img
-              :src="r.kind === 'coin' ? coinIcon(r.id) : itemIcon(names.get(r.id)?.base, r.id)"
-              alt=""
-            />
-            {{ name(r) }} <small v-if="drops[r.id]?.flags?.includes('Chase')">★ Chase</small>
-          </td>
-          <td>{{ fmt(r.hour) }}</td>
-          <td>{{ fmt(r.total) }}</td>
-          <td>
-            {{ fmt(r.rate) }}
-            <small v-if="r.quote"
-              >{{ tr('Asks', 'Лоты') }} {{ fmt(r.quote.low) }}–{{ fmt(r.quote.high) }} ·
-              {{ r.quote.sellers }} {{ tr('sellers', 'продавцов') }}
-            </small>
-            <small v-if="confidence(r)">{{ confidence(r) }}</small>
-          </td>
-          <td>{{ fmt(r.rate === null ? null : r.rate * r.hour) }}</td>
-        </tr>
-      </tbody>
-    </table>
+    <nav class="value-scopes">
+      <button
+        v-for="[key, en, ru] in [
+          ['hour', 'Last hour', 'За час'],
+          ['unpriced', 'Unpriced', 'Без оценки'],
+          ['all', 'Since reset', 'После сброса'],
+        ]"
+        :key="key"
+        :aria-pressed="scope === key"
+        @click="scope = key"
+      >
+        {{ tr(en, ru) }}
+      </button>
+    </nav>
+    <div class="value-rows">
+      <table>
+        <thead>
+          <tr>
+            <th>{{ tr('Pickup', 'Подбор') }}</th>
+            <th>{{ tr('Last hour', 'За час') }}</th>
+            <th>{{ tr('Since reset', 'После сброса') }}</th>
+            <th>{{ tr('Unit price', 'Цена за шт.') }} ◆</th>
+            <th>{{ tr('Value · last hour', 'Стоимость за час') }} ◆</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="r in breakdown" :key="r.kind + r.id">
+            <td>
+              <img
+                :src="
+                  r.kind === 'coin' ? coinIcon(r.id) : itemIcon(names.get(r.id)?.base || r.id, r.id)
+                "
+                alt=""
+              />
+              <span :title="drops[r.id]?.sources?.join(' · ')">{{ name(r) }}</span>
+              <small v-if="drops[r.id]?.flags?.includes('Chase')">★ Chase</small>
+            </td>
+            <td>{{ fmt(r.hour) }}</td>
+            <td>{{ fmt(r.total) }}</td>
+            <td>
+              {{ fmt(r.rate) }}
+              <small v-if="r.quote"
+                >{{ tr('Asks', 'Лоты') }} {{ fmt(r.quote.low) }}–{{ fmt(r.quote.high) }} ·
+                {{ r.quote.sellers }} {{ tr('sellers', 'продавцов') }}
+              </small>
+              <small v-if="r.kind === 'item' && r.rate === null && history[r.id]"
+                >{{
+                  history[r.id].days < 3
+                    ? tr('Last observed ask', 'Последний лот от')
+                    : tr('Historical floor', 'Медиана дневных минимумов')
+                }}
+                {{ fmt(history[r.id].rate ?? history[r.id].last) }} ◆ · {{ history[r.id].days }}
+                {{ tr('days', 'дн.') }}</small
+              >
+              <small v-if="confidence(r)">{{ confidence(r) }}</small>
+            </td>
+            <td>{{ fmt(r.rate === null ? null : r.rate * r.hour) }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p v-if="!breakdown.length">
+        {{ tr('No pickups in this selection', 'Нет подборов в этой выборке') }}
+      </p>
+    </div>
   </details>
 </template>
 <style scoped>
@@ -150,5 +218,23 @@ img {
 }
 .loot-detail small {
   display: block;
+}
+.value-rows {
+  max-height: min(52vh, 30rem);
+  overflow: auto;
+}
+.value-rows thead {
+  position: sticky;
+  top: 0;
+  background: #20333e;
+}
+.value-scopes {
+  display: flex;
+  gap: 4px;
+  margin: 5px 0;
+}
+.value-scopes button {
+  padding: 4px 8px;
+  border: 1px solid #405763;
 }
 </style>

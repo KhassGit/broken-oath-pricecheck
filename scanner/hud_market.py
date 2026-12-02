@@ -60,7 +60,13 @@ def hud_market(rows, book):
                         seller=seller,
                     )
                 )
-        key = "item:" + uid if uid else base if base.startswith("matpack_") else None
+        key = None
+        if uid and str(row[2]).lower() == "unique":
+            key = "item:" + uid
+        elif base.startswith("rune_") and str(row[2]).lower() == "normal":
+            key = "item:" + base
+        elif base.startswith("matpack_"):
+            key = base
         if uid and (row[11:12] and row[11] or len(row) > 12 and any(row[12].values())):
             continue
         if not key:

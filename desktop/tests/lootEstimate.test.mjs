@@ -28,3 +28,19 @@ test('HUD values only recent pickups with fresh comparable prices', () => {
     null,
   );
 });
+import { historicalFloors } from '../personal/historicalFloors.mjs';
+test('historical thin market reference counts distinct days, excludes rare equipment', () => {
+  const now = Date.UTC(2026, 11, 2, 12);
+  const snapshots = [1, 1, 2, 3, 9].map((days, i) => ({
+    time: new Date(now - days * 86400000 + i * 60000).toISOString(),
+    exchange: { rivenstone: 100 },
+    rows: [
+      ['wand', 'artifact', 'Unique', '', 'gloomsilver', 0, 2000],
+      ['rune_fe', '', 'Normal', '', 'rivenstone', 0, 2],
+      ['wand', '', 'Rare', '', 'rivenstone', 0, 80],
+    ],
+  }));
+  const refs = historicalFloors(snapshots, now);
+  assert.deepEqual(refs, { artifact: { rate: 20, days: 3 }, rune_fe: { rate: 2, days: 3 } });
+  assert.deepEqual(historicalFloors(snapshots.slice(0, 3), now).artifact, { last: 20, days: 2 });
+});

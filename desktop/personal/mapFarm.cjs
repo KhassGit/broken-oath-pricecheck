@@ -118,7 +118,12 @@ function parseMap(farm, line, time) {
     /RedShards\d+: ([a-z0-9_]+) picked up, \d+ held/.exec(line);
   if (item) {
     const at = time(line);
-    if (at !== null && item[2] !== undefined && !Object.hasOwn(Object.prototype, item[1])) {
+    if (
+      at !== null &&
+      (item[2] !== undefined ||
+        (item[1].startsWith('rune_') && line.includes('Dragonling grabs'))) &&
+      !Object.hasOwn(Object.prototype, item[1])
+    ) {
       recordItem(farm, at, item[1], 1);
     }
     if (at !== null)
