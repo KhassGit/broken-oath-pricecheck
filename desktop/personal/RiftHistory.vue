@@ -5,10 +5,11 @@ import { locale } from '../locale';
 import drops from '../uniqueDrops.json';
 import catalogue from '../guides/cubeItems.json';
 import { itemIcon } from '../marketArt';
+import { riftContent } from './riftContent.mjs';
 import sigilIcons from './sigilIcons.json';
 function sigilIcon(name) {
   const key = sigilIcons[name.split('·')[0].trim()];
-  return key ? '/sigil-art/' + key + '.webp' : undefined;
+  return key ? './sigil-art/' + key + '.webp' : undefined;
 }
 const props = defineProps({ sessions: Array });
 const expanded = ref([]);
@@ -44,7 +45,10 @@ function elapsed(n) {
     .join(' ');
 }
 const zoneFilter = ref('');
-const obeliskOnly = ref(false);
+const contentFilter = ref('');
+const contentOptions = computed(() =>
+  [...new Set(periodRuns.value.map((r) => riftContent(r.pickups)).filter(Boolean))].sort(),
+);
 const periodRuns = computed(() => {
   const cutoff = days.value ? Date.now() - days.value * 86400000 : 0;
   return props.sessions
@@ -63,7 +67,7 @@ const runs = computed(() =>
   periodRuns.value.filter(
     (r) =>
       (!zoneFilter.value || r.pickups?.zone === zoneFilter.value) &&
-      (!obeliskOnly.value || r.pickups?.obelisk),
+      (!contentFilter.value || riftContent(r.pickups) === contentFilter.value),
   ),
 );
 const summary = computed(() => {
@@ -145,9 +149,16 @@ const outcome = (r) =>
           ]"
       /></label>
       <label
-        ><input type="checkbox" v-model="obeliskOnly" />
-        {{ tr('Obelisk activated', 'Обелиск активирован') }}</label
-      >
+        >{{ tr('Content', 'Контент') }}
+        <SearchChoice
+          v-model="contentFilter"
+          :label="tr('Content', 'Контент')"
+          :options="[
+            { value: '', label: tr('All content', 'Весь контент') },
+            ...contentOptions.map((value) => ({ value, label: value })),
+          ]"
+        />
+      </label>
     </div>
     <p v-if="!runs.length">
       {{
@@ -247,7 +258,40 @@ const outcome = (r) =>
                 <td>{{ endTime(r.at) }}</td>
                 <td>
                   {{ r.pickups?.zone || '—' }}
-                  <small v-if="r.pickups?.obelisk">{{ tr('Obelisk', 'Обелиск') }}</small>
+                  <small>{{
+                    [
+                      riftContent(r.pickups),
+                      r.pickups?.sector,
+                      r.pickups?.level && 'RL ' + r.pickups.level,
+                      r.pickups?.quantity != null &&
+                        '+' +
+                          r.pickups.quantity +
+                          '% ' +
+                          tr('item quantity', 'количество предметов'),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')
+                  }}</small>
+                  <details
+                    v-if="
+                      r.pickups?.sigilEffects ||
+                      r.pickups?.corePressure ||
+                      r.pickups?.atlasSpent != null
+                    "
+                  >
+                    <summary>{{ tr('Run bonuses', 'Бонусы захода') }}</summary>
+                    <p v-if="r.pickups.sigilEffects">Sigils — {{ r.pickups.sigilEffects }}</p>
+                    <p v-if="r.pickups.corePressure">
+                      Core — {{ tr('Pressure', 'Давление') }} {{ r.pickups.corePressure.pressure }},
+                      Core-touched ×{{ r.pickups.corePressure.touched }}, Reds ×{{
+                        r.pickups.corePressure.reds
+                      }}
+                    </p>
+                    <p v-if="r.pickups.atlasSpent != null">
+                      {{ tr('Atlas points spent', 'Потрачено очков Атласа') }} —
+                      {{ r.pickups.atlasSpent }}
+                    </p>
+                  </details>
                 </td>
                 <td>{{ elapsed(r.seconds) }}</td>
                 <td>{{ outcome(r.reason) }}</td>
@@ -346,14 +390,7 @@ summary {
   cursor: pointer;
   color: #a6dacb;
 }
-ul {
-  max-height: 18rem;
-  overflow: auto;
-}
-.rows {
-  max-height: clamp(18rem, 58vh, 48rem);
-  overflow: auto;
-}
+
 .rows :is(th, td):nth-child(2) {
   width: 100%;
   text-align: start;
@@ -443,5 +480,10 @@ summary b {
   padding: 8px 10px;
   background: #16252e;
   align-items: end;
+}
+.rows td details summary {
+  display: flex;
+  min-height: 0;
+  gap: 6px;
 }
 </style>

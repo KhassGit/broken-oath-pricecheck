@@ -242,6 +242,7 @@ async function startTracker(area, preview = false, market = () => null, register
       settings: state.settings,
       status,
       current: state.current,
+      currentVisit: state.sessions[state.current]?.visit,
     };
   }
   let gamePoint;

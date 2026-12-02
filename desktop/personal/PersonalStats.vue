@@ -1,4 +1,5 @@
 <script setup>
+import { riftContent } from './riftContent.mjs';
 import PageLoading from '../PageLoading.vue';
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { coinIcon, coinName, currencyList } from '../marketArt';
@@ -229,8 +230,14 @@ const fmt = (n) => n.toLocaleString(locale.value);
     :style="{ fontSize: 13 * settings.scale + 'px' }"
   >
     <UpdateBanner passive />
-    <div v-if="settings.showGraphs !== false" class="hud-heading">
-      <b>{{ tr('Map pickups', 'Фарм на картах') }}</b>
+    <div
+      v-if="settings.showGraphs !== false || (settings.showRiftSummary && data?.currentVisit?.zone)"
+      class="hud-heading"
+    >
+      <b>{{ data?.currentVisit?.zone || tr('Map pickups', 'Фарм на картах') }}</b><small
+        v-if="data?.currentVisit?.zone && riftContent(data.currentVisit) !== data.currentVisit.zone"
+        >{{ riftContent(data.currentVisit) }}</small
+      >
     </div>
     <div v-if="lastItem && settings.showGraphs !== false" class="last-item">
       <small>{{ tr('Last item', 'Последний предмет') }}</small>
