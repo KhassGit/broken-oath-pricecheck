@@ -44,6 +44,12 @@ function elapsed(n) {
     .filter(Boolean)
     .join(' ');
 }
+const historicalMapNames = {
+  'Утёс: Бледный': 'Pale Cliff',
+  'Пустырь: Плавильный': 'Smelting Wasteland',
+  'Шпиль: Железный': 'Iron Spire',
+};
+const mapLabel = (zone) => (locale.value === 'en' ? historicalMapNames[zone] : '') || zone;
 const zoneFilter = ref('');
 const contentFilter = ref('');
 const contentOptions = computed(() =>
@@ -145,7 +151,7 @@ const outcome = (r) =>
           :label="tr('Map', 'Карта')"
           :options="[
             { value: '', label: tr('All maps', 'Все карты') },
-            ...zones.map((z) => ({ value: z, label: z })),
+            ...zones.map((z) => ({ value: z, label: mapLabel(z) })),
           ]"
       /></label>
       <label
@@ -257,7 +263,7 @@ const outcome = (r) =>
               <tr v-for="r in runs" :key="r.at">
                 <td>{{ endTime(r.at) }}</td>
                 <td>
-                  {{ r.pickups?.zone || '—' }}
+                  {{ mapLabel(r.pickups?.zone) || '—' }}
                   <small>{{
                     [
                       riftContent(r.pickups),

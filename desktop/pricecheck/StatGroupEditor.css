@@ -218,3 +218,37 @@
   border-radius: 0;
   padding-block: 4px;
 }
+
+.statgroup .statrule {
+  grid-template-columns: minmax(0, 1fr) minmax(8em, 32%);
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px;
+}
+.statgroup .statrule.enabled {
+  background: #253334;
+}
+.statgroup .rule-name {
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+.statgroup .rule-name strong {
+  min-width: 0;
+  flex: 0 1 auto;
+  font-weight: 600;
+}
+.statgroup .rule-name small {
+  background: transparent;
+  padding: 0;
+  color: #a6bcc9;
+}
+.statgroup .rule-name button {
+  margin-left: auto;
+}
+.statrule .rule-fields {
+  gap: 3px;
+}
+.statrule .rule-fields input {
+  height: 23px;
+  padding: 2px 4px;
+}

@@ -1,4 +1,5 @@
 <script setup>
+import { nextTick } from 'vue';
 import Numeric from '../vendor/FilterBtnNumeric.vue';
 import ModifierText from '../vendor/ItemModifierText.vue';
 import { isDamageRange } from './listingFilters.mjs';
@@ -14,6 +15,16 @@ function toggle(m) {
   const enabled = m.axes.some((a) => !a.disabled);
   for (const a of m.axes) a.disabled = enabled;
 }
+async function keepRow(event, change) {
+  const button = event.currentTarget;
+  const scroll = button.closest('.shell.wide')
+    ? button.closest('.scrollbody')
+    : button.closest('.search-workspace');
+  const top = button.getBoundingClientRect().top;
+  change();
+  await nextTick();
+  if (scroll && button.isConnected) scroll.scrollTop += button.getBoundingClientRect().top - top;
+}
 </script>
 <template>
   <div
@@ -27,7 +38,7 @@ function toggle(m) {
       class="check"
       role="checkbox"
       :aria-checked="enabledImplicits.includes(key)"
-      @click="toggleImplicit(key)"
+      @click="keepRow($event, () => toggleImplicit(key))"
     >
       <i>{{ enabledImplicits.includes(key) ? '✓' : '' }}</i><span>{{
         line.replace(/^[\s•♦◆·]+/, '')
@@ -47,7 +58,7 @@ function toggle(m) {
       role="checkbox"
       :aria-checked="m.axes.some((a) => !a.disabled)"
       :aria-label="m.label"
-      @click="toggle(m)"
+      @click="keepRow($event, () => toggle(m))"
     >
       <i>{{ m.axes.some((a) => !a.disabled) ? '✓' : '' }}</i><span
         ><ModifierText

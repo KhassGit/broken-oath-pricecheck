@@ -272,7 +272,12 @@ const groupHelp = {
               placeholder="—"
           /></label>
         </div>
-        <div class="statrule" v-for="(r, i) in g.rules" :key="r.key">
+        <div
+          class="statrule"
+          :class="{ enabled: !r.disabled }"
+          v-for="(r, i) in g.rules"
+          :key="r.key"
+        >
           <div class="rule-name" :class="{ muted: r.disabled }">
             <input
               type="checkbox"
@@ -280,7 +285,7 @@ const groupHelp = {
               @change="r.disabled = !r.disabled"
               :aria-label="r.label"
             />
-            <small>{{ t(r.side) }}</small><strong>{{ r.label }}</strong
+            <strong>{{ r.label }}</strong><small>{{ t(r.side) }}</small
             ><button :aria-label="t('Удалить')" @click="g.rules.splice(i, 1)">×</button>
           </div>
           <div class="rule-fields">

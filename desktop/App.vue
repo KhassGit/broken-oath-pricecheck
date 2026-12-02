@@ -153,13 +153,6 @@ const {
 } = usePriceSearch();
 const offersSection = ref(null),
   filterSection = ref(null);
-function toggleFilterTree(event) {
-  const tree = event.currentTarget.parentElement;
-  tree.open = !tree.open;
-  if (tree.open) {
-    for (const section of tree.querySelectorAll('.filter-branches > details')) section.open = true;
-  }
-}
 function jump(section) {
   const tree = section?.querySelector('.filter-tree');
   if (tree) tree.open = true;
@@ -382,7 +375,7 @@ onMounted(() => {
               </button>
             </nav>
             <details open class="base-controls filter-tree">
-              <summary @click.prevent="toggleFilterTree">
+              <summary>
                 <strong>{{ t('Фильтры') }}</strong>
               </summary>
               <div class="filter-branches">
@@ -524,22 +517,22 @@ onMounted(() => {
                             ranges[key] = { ...ranges[key], [end]: $event.target.value }
                           " /></span
                     ></label>
-                  </div>
-                  <div v-if="section.title === 'Requirements'" class="levelrange">
-                    <span>{{ t('Item level') }}</span><input
-                      type="number"
-                      min="1"
-                      v-model="levelMin"
-                      :placeholder="t('От')"
-                      :aria-label="t('Минимальный item level')"
-                    /><span>–</span
-                    ><input
-                      type="number"
-                      min="1"
-                      v-model="levelMax"
-                      :placeholder="t('До')"
-                      :aria-label="t('Максимальный item level')"
-                    />
+                    <label v-if="section.title === 'Requirements'">
+                      <span>{{ t('Item level') }}</span><span class="range-pair"
+                        ><input
+                          type="number"
+                          min="1"
+                          v-model="levelMin"
+                          :placeholder="t('От')"
+                          :aria-label="t('Минимальный item level')"
+                        /><input
+                          type="number"
+                          min="1"
+                          v-model="levelMax"
+                          :placeholder="t('До')"
+                          :aria-label="t('Максимальный item level')"
+                        /> </span
+                    ></label>
                   </div>
                 </details>
                 <div class="mod-heading">
