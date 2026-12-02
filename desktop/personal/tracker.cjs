@@ -107,15 +107,16 @@ async function startTracker(area, preview = false, market = () => null, register
           loot.observed++;
           loot.sigils += r.pickups.sigils;
           loot.core += r.pickups.core;
-          if (Number.isSafeInteger(r.pickups.redDrops)) {
-            loot.clearReports++;
-            loot.reds += r.pickups.redDrops;
-          }
           for (const [id, n] of Object.entries(r.pickups.items || {})) {
             if (uniqueData?.[id]) loot.unique += n;
             if (require('../uniqueDrops.json')[id]?.flags?.includes('Chase')) loot.chase += n;
           }
         }
+      for (const report of sessions.flatMap((s) => s.clearReports || [])) {
+        if (report.at < reset) continue;
+        loot.clearReports++;
+        loot.reds += report.pickups.redDrops;
+      }
       if (!uniqueData) delete loot.unique;
       return {
         loot,
@@ -198,6 +199,7 @@ async function startTracker(area, preview = false, market = () => null, register
           id,
           date: s.date || new Date(s.start).toISOString().slice(0, 10),
           visits: s.visits,
+          clearReports: s.clearReports,
           hudFarm: s.hudFarm && {
             ...s.hudFarm,
             end: s.hudFarm.open != null ? s.end : s.hudFarm.end,

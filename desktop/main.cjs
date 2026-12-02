@@ -221,7 +221,7 @@ else {
             type: 'capture-key',
             key: testMode ? '' : bindings.capture,
             overlay: compactBounds ? 0 : win.getNativeWindowHandle().readUInt32LE(0),
-            searchWindow: win.getNativeWindowHandle().readUInt32LE(0),
+            searchWindow: compactBounds ? 0 : win.getNativeWindowHandle().readUInt32LE(0),
           }) + '\n',
         );
     }
@@ -455,9 +455,9 @@ else {
     }
     tray.on('click', () => openSection('home'));
     const hideSearch = () => {
-      if (!app.isQuitting && !win.isDestroyed() && win.isVisible()) win.hide();
+      if (!compactBounds && !app.isQuitting && !win.isDestroyed() && win.isVisible()) win.hide();
     };
-    // A native click in the game dismisses either search layout.
+    // A native click in the game dismisses the compact price check.
     win.hookWindowMessage(0x8061, hideSearch);
     win.on('blur', () => {
       if (!compactBounds) hideSearch();

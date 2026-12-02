@@ -1,4 +1,5 @@
 <script setup>
+import './hudSection.css';
 import { computed, ref, shallowRef } from 'vue';
 import HudDataTable from './HudDataTable.vue';
 import { locale } from '../locale';
@@ -108,7 +109,12 @@ function columnValue(r, k) {
     <small v-if="stats.unknown">{{ tr('Unpriced', 'Без оценки') }} · {{ stats.unknown }}</small>
   </div>
   <details v-if="!compact && stats.rows.length" class="loot-detail" @toggle="openBreakdown">
-    <summary>{{ tr('Loot valuation', 'Оценка добычи') }}</summary>
+    <summary class="hud-section-summary">
+      <img :src="coinIcon('rivenstone')" alt="" /><span>{{
+        tr('Loot valuation', 'Оценка добычи')
+      }}</span
+      ><b>{{ stats.rows.length }}</b>
+    </summary>
     <div class="value-tools">
       <span
         >{{ tr('Estimated since reset', 'Оценка после сброса') }}

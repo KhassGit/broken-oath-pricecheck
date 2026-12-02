@@ -1,4 +1,5 @@
 <script setup>
+import './hudSection.css';
 import { computed, ref } from 'vue';
 import SearchChoice from '../SearchChoice.vue';
 import { locale } from '../locale';
@@ -135,11 +136,6 @@ const summary = computed(() => {
   };
 });
 const names = computed(() => new Map(catalogue.uniques.map((u) => [u.id, u])));
-const redCounts = computed(() =>
-  runs.value.flatMap((r) =>
-    Number.isSafeInteger(r.pickups?.redDrops) ? [r.pickups.redDrops] : [],
-  ),
-);
 const itemGroups = computed(() => [
   {
     id: 'uniques',
@@ -171,8 +167,8 @@ const visitCols = [
   ['zone', 'Map', 'Карта', '34%'],
   ['seconds', 'Duration', 'Время'],
   ['reason', 'Outcome', 'Итог'],
-  ['sigils', 'Sigils', 'Сигилы'],
-  ['core', 'Core', 'Ядра'],
+  ['sigils', 'Sigils picked up', 'Подобрано сигилов'],
+  ['core', 'Core Sigils picked up', 'Подобрано Core-сигилов'],
 ];
 function visitValue(r, k) {
   if (k === 'zone') return mapLabel(r.pickups?.zone);
@@ -186,7 +182,17 @@ function itemValue([id, n], k) {
   const rate = price(id);
   return rate === null ? null : rate * (k === 'value' ? n : 1);
 }
-const redRows = computed(() => runs.value.filter((r) => Number.isSafeInteger(r.pickups?.redDrops)));
+const redRows = computed(() => {
+  const cutoff = days.value ? Date.now() - days.value * 86400000 : 0;
+  return props.sessions
+    .flatMap((s) => s.clearReports || [])
+    .filter(
+      (r) =>
+        r.at >= cutoff &&
+        (!zoneFilter.value || r.pickups.zone === zoneFilter.value) &&
+        (!contentFilter.value || riftContent(r.pickups) === contentFilter.value),
+    );
+});
 </script>
 <template>
   <section class="rift-history">
@@ -228,7 +234,7 @@ const redRows = computed(() => runs.value.filter((r) => Number.isSafeInteger(r.p
         />
       </label>
     </div>
-    <p v-if="!runs.length">
+    <p v-if="!runs.length && !redRows.length">
       {{
         tr(
           'No recorded Rift exits in this period.',
@@ -250,12 +256,12 @@ const redRows = computed(() => runs.value.filter((r) => Number.isSafeInteger(r.p
         </div>
         <div>
           <small>{{ tr('Average time per Rift visit', 'Среднее время за заход') }}</small><b>{{
-            elapsed(summary.seconds / runs.length)
+            runs.length ? elapsed(summary.seconds / runs.length) : '—'
           }}</b>
         </div>
       </div>
       <details :open="expanded.includes('sigils')">
-        <summary @click.prevent="toggleSection('sigils')">
+        <summary class="hud-section-summary" @click.prevent="toggleSection('sigils')">
           <img src="/sigil-art/plenty_1.webp" alt="" />{{
             tr('Sigil pickups', 'Подобранные сигилы')
           }}
@@ -286,15 +292,19 @@ const redRows = computed(() => runs.value.filter((r) => Number.isSafeInteger(r.p
         >
       </details>
       <details :open="expanded.includes('reds')">
-        <summary @click.prevent="toggleSection('reds')">
+        <summary class="hud-section-summary" @click.prevent="toggleSection('reds')">
           <img src="/currency/core_ember.png" alt="" />{{
             tr('Red drops at map clear', 'Красный дроп при зачистке')
           }}
-          <b>{{ redCounts.length ? redCounts.reduce((a, b) => a + b, 0) : '—' }}</b>
+          <b>{{ redRows.length ? redRows.reduce((n, r) => n + r.pickups.redDrops, 0) : '—' }}</b>
         </summary>
         <HudDataTable
           v-if="redRows.length"
-          :columns="[visitCols[0], visitCols[1], ['redDrops', 'Red drops', 'Красный дроп']]"
+          :columns="[
+            ['at', 'Map clear', 'Зачистка', '23%'],
+            visitCols[1],
+            ['redDrops', 'Red drops', 'Красный дроп'],
+          ]"
           :rows="redRows"
           initial="at"
           :identify="(r) => r.at"
@@ -307,7 +317,7 @@ const redRows = computed(() => runs.value.filter((r) => Number.isSafeInteger(r.p
         <p v-else>{{ tr('No map clear reports', 'Нет отчётов о зачистке') }}</p>
       </details>
       <details v-for="group in itemGroups" :key="group.id" :open="expanded.includes(group.id)">
-        <summary @click.prevent="toggleSection(group.id)">
+        <summary class="hud-section-summary" @click.prevent="toggleSection(group.id)">
           <img
             :src="group.id === 'chase' ? './currency/rivenstone.png' : './currency/forgeheart.png'"
             alt=""
@@ -342,7 +352,7 @@ const redRows = computed(() => runs.value.filter((r) => Number.isSafeInteger(r.p
         </HudDataTable>
       </details>
       <details :open="expanded.includes('visits')">
-        <summary @click.prevent="toggleSection('visits')">
+        <summary class="hud-section-summary" @click.prevent="toggleSection('visits')">
           <img src="/ladder-art/rank.svg" alt="" />{{ tr('Visits', 'Посещения разломов') }}
           <b>{{ runs.length }}</b>
         </summary>
@@ -359,7 +369,9 @@ const redRows = computed(() => runs.value.filter((r) => Number.isSafeInteger(r.p
               {{ mapLabel(r.pickups?.zone) || '—' }}
               <small>{{
                 [
-                  riftContent(r.pickups),
+                  riftContent(r.pickups)?.replace(/^the /i, '').toLowerCase() !==
+                    mapLabel(r.pickups?.zone)?.replace(/^the /i, '').toLowerCase() &&
+                    riftContent(r.pickups),
                   r.pickups?.sector,
                   r.pickups?.level && 'RL ' + r.pickups.level,
                   r.pickups?.quantity != null &&
@@ -368,13 +380,7 @@ const redRows = computed(() => runs.value.filter((r) => Number.isSafeInteger(r.p
                   .filter(Boolean)
                   .join(' · ')
               }}</small>
-              <details
-                v-if="
-                  r.pickups?.sigilEffects ||
-                  r.pickups?.corePressure ||
-                  r.pickups?.atlasSpent != null
-                "
-              >
+              <details v-if="r.pickups?.sigilEffects || r.pickups?.corePressure">
                 <summary>{{ tr('Run bonuses', 'Бонусы захода') }}</summary>
                 <p v-if="r.pickups.sigilEffects">Sigils — {{ r.pickups.sigilEffects }}</p>
                 <p v-if="r.pickups.corePressure">
@@ -383,11 +389,11 @@ const redRows = computed(() => runs.value.filter((r) => Number.isSafeInteger(r.p
                     r.pickups.corePressure.reds
                   }}
                 </p>
-                <p v-if="r.pickups.atlasSpent != null">
-                  {{ tr('Atlas points spent', 'Потрачено очков Атласа') }} —
-                  {{ r.pickups.atlasSpent }}
-                </p>
               </details>
+              <small v-if="r.pickups?.atlasSpent != null">
+                {{ tr('Atlas points spent', 'Потрачено очков Атласа') }} —
+                {{ r.pickups.atlasSpent }}
+              </small>
             </td>
             <td>{{ elapsed(r.seconds) }}</td>
             <td>{{ outcome(r.reason) }}</td>
@@ -479,57 +485,6 @@ h2 {
 details {
   border-top: 1px solid #344955;
   margin-top: 3px;
-}
-summary {
-  cursor: pointer;
-  color: #a6dacb;
-}
-
-summary {
-  display: grid;
-  grid-template-columns: 8px 18px minmax(0, 1fr) max-content;
-  align-items: center;
-  column-gap: 8px;
-  min-height: 32px;
-  box-sizing: border-box;
-  list-style: none;
-  padding: 4px 10px;
-  background: #20333e;
-}
-summary::-webkit-details-marker {
-  display: none;
-}
-summary::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border: solid currentColor;
-  border-width: 0 1.5px 1.5px 0;
-  transform: rotate(-45deg);
-}
-details[open] > summary::before {
-  transform: rotate(45deg);
-}
-summary:focus-visible {
-  outline: 2px solid #80cbb8;
-  outline-offset: -2px;
-}
-summary .section-icon {
-  display: grid;
-  place-items: center;
-}
-summary img,
-.section-icon {
-  width: 18px;
-  height: 18px;
-  object-fit: contain;
-  vertical-align: middle;
-
-  color: #e7c879;
-}
-summary b {
-  font-variant-numeric: tabular-nums;
-  color: #ebce93;
 }
 .content-filters {
   padding: 8px 10px;

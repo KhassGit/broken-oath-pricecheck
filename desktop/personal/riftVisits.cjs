@@ -69,6 +69,27 @@ function recordVisit(session, line, time) {
     }
     return;
   }
+  if (line.includes('Telemetry: map_clear queued {')) {
+    const reds = /"loot_reds":(\d+)[,}]/.exec(line);
+    const mode = /"mode":"(\w+)"/.exec(line);
+    const kind = /"kind":"(\w+)"/.exec(line);
+    const at = time(line);
+    if (reds && at != null) {
+      (session.clearReports ||= []).push({
+        at,
+        pickups: {
+          zone: session.visit?.zone,
+          mode: mode?.[1],
+          kind: kind?.[1],
+          redDrops: Number(reds[1]),
+        },
+      });
+    }
+    if (!session.visit || session.exit) return;
+    if (mode) session.visit.mode = mode[1];
+    if (kind) session.visit.kind = kind[1];
+    if (reds) session.visit.redDrops = Number(reds[1]);
+  }
   if (!session.visit || session.exit) return;
   if (/LogBrokenOath: Display: WorldEvent: obelisk wave \d+\/\d+/.test(line))
     session.visit.obelisk = true;
@@ -88,14 +109,6 @@ function recordVisit(session, line, time) {
     };
   const qty = /CoreQty\d+: in the run, Item Quantity ([+-]?[\d.]+)%/.exec(line);
   if (qty) session.visit.quantity = Number(qty[1]);
-  if (line.includes('Telemetry: map_clear queued {')) {
-    const reds = /"loot_reds":(\d+)[,}]/.exec(line);
-    const mode = /"mode":"(\w+)"/.exec(line);
-    const kind = /"kind":"(\w+)"/.exec(line);
-    if (mode) session.visit.mode = mode[1];
-    if (kind) session.visit.kind = kind[1];
-    if (reds) session.visit.redDrops = Number(reds[1]);
-  }
   const sigil = /LogBrokenOath: Display: Sigil: \+(\d+) (Sigil .*?), pouch \d+/.exec(line);
   const core = /LogBrokenOath: Display: Core: \+(\d+) Core Sigil \(drop\)/.exec(line);
   if (sigil) {
