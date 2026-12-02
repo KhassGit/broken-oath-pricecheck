@@ -1,3 +1,7 @@
+export function quoteIsFresh(timestamp, now = Date.now()) {
+  const snapshot = Date.parse(timestamp);
+  return snapshot <= now && now - snapshot <= 6 * 3600000;
+}
 export function lootEstimate(
   sessions,
   quotes,
@@ -5,8 +9,7 @@ export function lootEstimate(
   now = Date.now(),
   supported = () => true,
 ) {
-  const snapshot = Date.parse(timestamp);
-  const fresh = snapshot <= now && now - snapshot <= 6 * 3600000;
+  const fresh = quoteIsFresh(timestamp, now);
   const minute = Math.floor(now / 60000);
   const rows = new Map();
   function add(kind, id, total, hour) {

@@ -11,6 +11,7 @@ export function createScanHandler({
   requestRows,
   gamePreview,
   resolveItem,
+  preserveTrade,
   resetForItem,
 }) {
   return function receiveSearchEvent(data) {
@@ -50,8 +51,13 @@ export function createScanHandler({
     if (data.kind !== 'item') return;
 
     data = resolveItem(data);
+    const previous = item.value;
+    if (data.background && (!previous || previous.base !== data.base || previous.uid !== data.uid))
+      return;
+    const continuingTrade =
+      previous?.source === 'trade' && data.source === 'trade' && preserveTrade?.();
     item.value = data;
     mods.value = scannedModifiers(data, mods.value);
-    if (!data.background) resetForItem(data);
+    if (!data.background && !continuingTrade) resetForItem(data);
   };
 }

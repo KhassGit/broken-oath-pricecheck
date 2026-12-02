@@ -74,13 +74,31 @@ function recordItem(farm, at, id, amount) {
   const counts = (minute[Math.floor(at / 60000)] ||= {});
   counts[id] = (counts[id] || 0) + amount;
 }
+// The social capital also loads L_Zone_Rift. Its stage is built before zone_enter.
+function capitalLocation(state, line) {
+  if (
+    /Display: Capital: (stage up|the wagon stands)|ToastLog: Warning No fighting in the Elven Capital/.test(
+      line,
+    )
+  )
+    state.inCapital = true;
+  else if (
+    state.inCapital &&
+    /Display: Rift: entering |Zone: SetZone '.+' \(rift\):|TelLevel\d+: zone_enter (?!L_Zone_Rift\b)\w+/.test(
+      line,
+    )
+  )
+    delete state.inCapital;
+  return state.inCapital;
+}
 function parseMap(farm, line, time) {
+  const capital = capitalLocation(farm, line);
   const enter = /TelLevel\d+: zone_enter (\w+)/.exec(line);
   const zone = /Zone: SetZone '.+' \((rift|zone|town)\):/.exec(line);
-  if (enter || zone || line.includes('Telemetry: zone_exit Rift reason')) {
+  if (capital || enter || zone || line.includes('Telemetry: zone_exit Rift reason')) {
     const at = time(line);
     if (at === null) return;
-    if (enter?.[1] === 'L_Zone_Rift' || zone?.[1] === 'rift') {
+    if (!capital && (enter?.[1] === 'L_Zone_Rift' || zone?.[1] === 'rift')) {
       farm.open ??= at;
       farm.start ??= at;
     } else if (farm.open != null) {
@@ -198,6 +216,7 @@ function parseMap(farm, line, time) {
       farm.recent.splice(other, 1);
       return;
     }
+    farm.goldPicked = (farm.goldPicked || 0) + amount;
     farm.recent.push({ at, amount, pet: Boolean(grab) });
   }
   const entry = farm.coop?.[coin];
@@ -282,4 +301,4 @@ function compareCurrency(farm, at, coin, wallet, hud) {
 function newMap() {
   return { coins: {}, minutes: {}, duration: 0 };
 }
-module.exports = { recordMap, newMap, credit, trace };
+module.exports = { capitalLocation, recordMap, newMap, credit, trace };

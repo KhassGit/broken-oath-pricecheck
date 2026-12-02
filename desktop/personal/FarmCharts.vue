@@ -70,11 +70,12 @@ const fmt = (n, compactFrom = 100000) =>
             >{{ coinName(c.id) }}</span
           >
         </header>
-        <strong>{{
+        <strong :title="ru ? 'Подобрано с начала замера' : 'Picked up since reset'">{{
           fmt(c.total, compact ? (c.id === 'gold' ? 1000000 : Infinity) : 100000)
         }}</strong><small
           :title="ru ? 'Темп за последние 60 минут' : 'Rate over the last 60 minutes'"
-          >{{ fmt(c.perHour) }} {{ minimal ? (ru ? '/ч' : '/h') : ru ? 'в час' : '/ hour' }}</small
+          >{{ fmt(c.perHour) }}
+          {{ minimal ? (ru ? '/ч' : '/h') : ru ? 'за 60 мин' : 'last 60 min' }}</small
         >
         <MarketSparkline
           smooth

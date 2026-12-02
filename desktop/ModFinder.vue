@@ -1,7 +1,7 @@
 <script setup>
 import { modifierScore } from './modifierSearch.mjs';
-import { computed, ref, watch, nextTick } from 'vue';
-import { t } from './locale';
+import { computed, ref, watch, nextTick, onMounted, onUnmounted } from 'vue';
+import { t, locale } from './locale';
 const props = defineProps({ options: Array, rules: Array });
 const emit = defineEmits(['pick']);
 const query = ref(''),
@@ -57,26 +57,57 @@ function choose(o) {
     emit('pick', o);
     query.value = '';
     cursor.value = 0;
-    active.value = false;
+    closeFinder();
   }
 }
+const root = ref(null),
+  search = ref(null),
+  trigger = ref(null);
+const density = ref(1);
+async function openFinder() {
+  active.value = true;
+  await nextTick();
+  search.value?.focus({ preventScroll: true });
+  const box = root.value.getBoundingClientRect();
+  const deficit = Math.max(0, box.bottom - innerHeight + 40);
+  if (deficit) window.oath.modRoom(Math.min(deficit, box.height));
+  if (box.height > innerHeight * 0.65)
+    density.value = Math.max(0.85, Math.min(density.value, (innerHeight * 0.65) / box.height));
+  requestAnimationFrame(() => root.value?.scrollIntoView({ block: 'nearest' }));
+}
+function closeFinder() {
+  active.value = false;
+  nextTick(() => trigger.value?.focus({ preventScroll: true }));
+}
+function outside(e) {
+  if (!root.value?.contains(e.target)) active.value = false;
+}
+onMounted(() => document.addEventListener('pointerdown', outside));
+onUnmounted(() => document.removeEventListener('pointerdown', outside));
 </script>
 <template>
   <div
     class="finder"
+    ref="root"
+    :class="{ opened: active }"
+    :style="{ zoom: active ? density : undefined }"
     @focusout="
       (e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) active = false;
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) active = false;
       }
     "
-    @keydown.esc.stop="active = false"
+    @keydown.esc.stop="closeFinder"
   >
+    <button v-if="!active" class="add-filter" ref="trigger" @click="openFinder">
+      ＋ {{ locale === 'ru' ? 'Добавить мод' : 'Add stat filter' }} ▾
+    </button>
     <input
+      v-else
+      ref="search"
       type="search"
       v-model="query"
       :placeholder="t('Найти мод') + ' · *crit mult'"
       :aria-label="t('Найти мод')"
-      @focus="active = true"
       @input="active = true"
       @keydown.down.prevent="move(1)"
       @keydown.up.prevent="move(-1)"
@@ -87,10 +118,29 @@ function choose(o) {
         <button
           :key="k"
           v-for="k in ['', ...types, ...(options.some((o) => o.side === 'Other') ? ['Other'] : [])]"
+          :data-kind="k"
           :aria-pressed="kind === k"
           @click="kind = k"
         >
           {{ k ? t(k) : t('Всего') }}
+        </button>
+      </div>
+      <div class="density" :aria-label="locale === 'ru' ? 'Масштаб списка' : 'List zoom'">
+        <button
+          type="button"
+          :disabled="density <= 0.85"
+          @click="density = Math.max(0.85, Number((density - 0.05).toFixed(2)))"
+          :aria-label="locale === 'ru' ? 'Уменьшить масштаб' : 'Zoom out'"
+        >
+          −</button
+        ><small>{{ Math.round(density * 100) }}%</small
+        ><button
+          type="button"
+          :disabled="density >= 1"
+          @click="density = Math.min(1, Number((density + 0.05).toFixed(2)))"
+          :aria-label="locale === 'ru' ? 'Увеличить масштаб' : 'Zoom in'"
+        >
+          +
         </button>
       </div>
       <div class="options" ref="list" role="listbox">
@@ -99,7 +149,7 @@ function choose(o) {
             t(o.side)
           }}</strong>
           <button role="option" :aria-selected="cursor === i" @click="choose(o)">
-            <small>{{ t(o.side) }}</small><span
+            <small :data-kind="o.side">{{ t(o.side) }}</small><span
               >{{ o.label
               }}<small v-if="o.side === 'Rune' && o.aliases?.length">
                 · {{ [...new Set(o.aliases)].join(' / ') }}</small
@@ -189,11 +239,159 @@ function choose(o) {
 .finder input:focus-visible {
   outline: 1px solid #9bcbb9;
 }
+.finder {
+  width: 100%;
+  border: 1px solid #405463;
+  background: #182630;
+  box-sizing: border-box;
+}
+.finder input {
+  border: 0;
+  border-radius: 0;
+}
+.add-filter {
+  width: 100%;
+  background: #22343e;
+  padding: 5px;
+  text-align: center;
+}
+.kinds {
+  margin: 0;
+  padding: 4px;
+  background: #1e303a;
+}
+.finder [data-kind] {
+  color: var(--kind, #bed3da);
+}
+[data-kind='Prefix'] {
+  --kind: #9ccae4;
+}
+[data-kind='Suffix'] {
+  --kind: #ceafe2;
+}
+[data-kind='Implicit'] {
+  --kind: #a3bdd8;
+}
+[data-kind='Unique'] {
+  --kind: #f5bb78;
+}
+[data-kind='Mythic'] {
+  --kind: #ff9999;
+}
+[data-kind='Rune'] {
+  --kind: #8be2c1;
+}
+[data-kind='Crafted'] {
+  --kind: #e2c47a;
+}
+[data-kind='Oath'] {
+  --kind: #eed89b;
+}
+[data-kind='Scar'] {
+  --kind: #ef9c99;
+}
+[data-kind='Riven'] {
+  --kind: #d2a2eb;
+}
+[data-kind='Vow'] {
+  --kind: #ffa88f;
+}
+[data-kind='Pseudo'] {
+  --kind: #a3d8db;
+}
+.density {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  padding-inline: 5px;
+  background: #1e303a;
+}
+.density button {
+  min-width: 22px;
+}
+.density button:disabled {
+  opacity: 0.45;
+}
 </style>
 <style scoped>
 .category-title {
   color: #b7cacb;
   background: #15202a;
   border-bottom: 1px solid #344652;
+}
+.finder {
+  width: 100%;
+  border: 1px solid #405463;
+  background: #182630;
+  box-sizing: border-box;
+}
+.finder input {
+  border: 0;
+  border-radius: 0;
+}
+.add-filter {
+  width: 100%;
+  background: #22343e;
+  padding: 5px;
+  text-align: center;
+}
+.kinds {
+  margin: 0;
+  padding: 4px;
+  background: #1e303a;
+}
+.finder [data-kind] {
+  color: var(--kind, #bed3da);
+}
+[data-kind='Prefix'] {
+  --kind: #9ccae4;
+}
+[data-kind='Suffix'] {
+  --kind: #ceafe2;
+}
+[data-kind='Implicit'] {
+  --kind: #a3bdd8;
+}
+[data-kind='Unique'] {
+  --kind: #f5bb78;
+}
+[data-kind='Mythic'] {
+  --kind: #ff9999;
+}
+[data-kind='Rune'] {
+  --kind: #8be2c1;
+}
+[data-kind='Crafted'] {
+  --kind: #e2c47a;
+}
+[data-kind='Oath'] {
+  --kind: #eed89b;
+}
+[data-kind='Scar'] {
+  --kind: #ef9c99;
+}
+[data-kind='Riven'] {
+  --kind: #d2a2eb;
+}
+[data-kind='Vow'] {
+  --kind: #ffa88f;
+}
+[data-kind='Pseudo'] {
+  --kind: #a3d8db;
+}
+.density {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  padding-inline: 5px;
+  background: #1e303a;
+}
+.density button {
+  min-width: 22px;
+}
+.density button:disabled {
+  opacity: 0.45;
 }
 </style>

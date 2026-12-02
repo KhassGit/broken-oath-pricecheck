@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, nextTick } from 'vue';
 import SearchChoice from '../SearchChoice.vue';
 import ModFinder from '../ModFinder.vue';
 import { locale, t } from '../locale';
@@ -14,14 +14,19 @@ const props = defineProps({
   eligibleBase: Function,
 });
 const statGroups = defineModel({ type: Array, required: true });
-const emit = defineEmits(['expand']);
-const expandSearch = () => emit('expand');
-const expandedGroup = ref(0);
+
+const editor = ref(null);
+function focusGroup(id) {
+  nextTick(() => {
+    const el = editor.value?.querySelector('[data-group="' + id + '"] .finder');
+    el?.querySelector('button.add-filter')?.focus();
+    el?.scrollIntoView({ block: 'nearest' });
+  });
+}
 const fmt = (n) => Number(n.toFixed(2)).toLocaleString(locale.value);
 function addGroup(type = 'AND') {
-  expandSearch();
   const id = Math.max(0, ...statGroups.value.map((group) => group.id)) + 1;
-  expandedGroup.value = id;
+  focusGroup(id);
   const group = { id, type, min: 1, max: '', query: '', rules: [] };
   statGroups.value.push(group);
   return statGroups.value.at(-1);
@@ -188,7 +193,8 @@ const defaultGroup = computed(() => statGroups.value.find((group) => group.type 
 function pickRequired(option) {
   const group = defaultGroup.value || addGroup();
   addRule(group, option);
-  expandedGroup.value = group.id;
+  group.collapsed = false;
+  focusGroup(group.id);
 }
 const groupHelp = {
   AND: 'Все выбранные моды',
@@ -199,28 +205,13 @@ const groupHelp = {
 };
 </script>
 <template>
-  <div class="stat-builder">
-    <div class="mod-actions">
-      <ModFinder
-        :options="finderOptions"
-        :rules="defaultGroup?.rules || []"
-        @pick="pickRequired"
-      /><SearchChoice
-        class="addgroup"
-        :label="t('Группа модов')"
-        :placeholder="'＋ ' + t('Группа модов')"
-        :options="
-          Object.keys(groupHelp).map((value) => ({
-            value,
-            label: value,
-            detail: t(groupHelp[value]),
-          }))
-        "
-        @update:model-value="addGroup"
-      />
+  <div class="stat-builder" ref="editor">
+    <div class="mod-actions" v-if="!defaultGroup">
+      <ModFinder :options="finderOptions" :rules="defaultGroup?.rules || []" @pick="pickRequired" />
     </div>
     <section
       class="statgroup"
+      :data-group="g.id"
       v-for="(g, index) in statGroups"
       :key="g.id"
       :class="{ muted: g.disabled }"
@@ -232,12 +223,8 @@ const groupHelp = {
           @change="g.disabled = !g.disabled"
           :aria-label="t('Группа модов') + ' ' + (index + 1)"
         />
-        <button
-          class="foldgroup"
-          :aria-expanded="expandedGroup === g.id"
-          @click="expandedGroup = expandedGroup === g.id ? 0 : g.id"
-        >
-          {{ expandedGroup === g.id ? '▾' : '▸' }} {{ t('Группа модов') }} {{ index + 1 }} ·
+        <button class="foldgroup" :aria-expanded="!g.collapsed" @click="g.collapsed = !g.collapsed">
+          {{ !g.collapsed ? '▾' : '▸' }} {{ t('Группа модов') }} {{ index + 1 }} ·
           {{ g.rules.length }}</button
         ><SearchChoice
           v-model="g.type"
@@ -251,8 +238,8 @@ const groupHelp = {
           ×
         </button>
       </header>
-      <template v-if="expandedGroup === g.id"
-        ><small>{{ t(groupHelp[g.type]) }}</small>
+      <template v-if="!g.collapsed"
+        ><small v-if="g.type !== 'AND'">{{ t(groupHelp[g.type]) }}</small>
         <div v-if="['COUNT', 'WEIGHTED SUM'].includes(g.type)" class="rule-fields group-range">
           <label
             >{{ t('От')
@@ -272,45 +259,103 @@ const groupHelp = {
               placeholder="—"
           /></label>
         </div>
-        <div class="statrule" v-for="(r, i) in g.rules" :key="r.key">
-          <div class="rule-name" :class="{ muted: r.disabled }">
-            <input
-              type="checkbox"
-              :checked="!r.disabled"
-              @change="r.disabled = !r.disabled"
-              :aria-label="r.label"
-            />
-            <small>{{ t(r.side) }}</small><strong>{{ r.label }}</strong
-            ><button :aria-label="t('Удалить')" @click="g.rules.splice(i, 1)">×</button>
-          </div>
-          <div class="rule-fields">
-            <label v-if="tierOptions(r).length > 1"
-              >{{ t('Тир')
-              }}<SearchChoice
-                :model-value="r.tier ?? ''"
-                @update:model-value="(v) => selectTier(r, v)"
-                :label="t('Тир')"
-                :options="tierOptions(r)" /></label
-            ><label v-if="g.type === 'WEIGHTED SUM'"
-              >{{ t('Вес') }}<input type="number" step="any" v-model.number="r.weight" /></label
-            ><template v-else
-              ><label
-                >{{ t('От')
-                }}<input type="number" step="any" v-model.number="r.min" placeholder="—" /></label
-              ><label
-                >{{ t('До')
-                }}<input type="number" step="any" v-model.number="r.max" placeholder="—" /></label
-            ></template>
-          </div>
+        <div
+          class="mod"
+          :class="{ on: !r.disabled }"
+          :data-side="r.side"
+          v-for="(r, i) in g.rules"
+          :key="r.key"
+        >
+          <button
+            type="button"
+            class="check"
+            role="checkbox"
+            :aria-checked="!r.disabled"
+            :aria-label="r.label"
+            @click="r.disabled = !r.disabled"
+          >
+            <i>{{ r.disabled ? '' : '✓' }}</i>
+            <span :title="r.effects?.join(' · ')">{{
+              r.observed?.length
+                ? r.label.replace(/\bX\b/g, r.observed[0]).replace(/\bY\b/g, r.observed[1] ?? 'Y')
+                : r.label
+            }}</span>
+            <small v-if="r.observedOrigin" class="origin-label">{{ r.observedOrigin }}</small>
+            <small v-if="r.side" class="affixside">{{ t(r.side) }}</small>
+            <small
+              v-if="(r.tier !== '' && r.tier != null) || r.observedTier"
+              class="rolltier"
+              :data-tier="
+                r.tier !== '' && r.tier != null
+                  ? 'T' + r.tier
+                  : r.observedTier?.[0]?.replace(/^≈/, '')
+              "
+              :title="r.observedTier?.[1]"
+              >{{ r.tier !== '' && r.tier != null ? 'T' + r.tier : r.observedTier?.[0] }}</small
+            >
+          </button>
+          <details class="rule-edit">
+            <summary :title="t('Условие')" :aria-label="r.label + ' · ' + t('Условие')">
+              {{
+                g.type === 'WEIGHTED SUM'
+                  ? '× ' + r.weight
+                  : (r.min === '' ? '…' : r.min) + ' – ' + (r.max === '' ? '…' : r.max)
+              }}
+            </summary>
+            <div class="rule-fields">
+              <label v-if="tierOptions(r).length > 1"
+                >{{ t('Тир')
+                }}<SearchChoice
+                  :model-value="r.tier ?? ''"
+                  @update:model-value="(v) => selectTier(r, v)"
+                  :label="t('Тир')"
+                  :options="tierOptions(r)" /></label
+              ><label v-if="g.type === 'WEIGHTED SUM'"
+                >{{ t('Вес') }}<input type="number" step="any" v-model.number="r.weight" /></label
+              ><template v-else
+                ><label
+                  >{{ t('От')
+                  }}<input type="number" step="any" v-model.number="r.min" placeholder="—" /></label
+                ><label
+                  >{{ t('До')
+                  }}<input type="number" step="any" v-model.number="r.max" placeholder="—" /></label
+                ><template v-for="(axis, axisIndex) in r.extraAxes" :key="axisIndex">
+                  <label
+                    >{{ t('От') }} Y<input type="number" step="any" v-model.number="axis.min"
+                  /></label>
+                  <label
+                    >{{ t('До') }} Y<input type="number" step="any" v-model.number="axis.max"
+                  /></label> </template
+              ></template>
+              <button
+                type="button"
+                :aria-label="t('Удалить')"
+                :title="t('Удалить')"
+                @click="g.rules.splice(i, 1)"
+              >
+                ×
+              </button>
+            </div>
+          </details>
         </div>
-        <ModFinder
-          @focusin="expandSearch"
-          :options="finderOptions"
-          :rules="g.rules"
-          @pick="addRule(g, $event)"
-        />
+        <ModFinder :options="finderOptions" :rules="g.rules" @pick="addRule(g, $event)" />
       </template>
     </section>
+    <SearchChoice
+      class="addgroup"
+      :label="t('Группа модов')"
+      :placeholder="'＋ ' + t('Группа модов')"
+      :options="
+        Object.keys(groupHelp).map((value) => ({
+          value,
+          label: value,
+          detail: t(groupHelp[value]),
+        }))
+      "
+      @update:model-value="addGroup"
+    />
   </div>
 </template>
 <style scoped src="./StatGroupEditor.css"></style>
+
+<style scoped src="./ItemModifiers.css"></style>

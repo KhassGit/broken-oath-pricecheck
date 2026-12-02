@@ -13,7 +13,7 @@ const windowControl = (action) => window.oath.control(action);
 const windowGit = () => window.oath.control('github');
 const reportBug = () => window.oath.control('issues');
 const usage = ref(false);
-const pinMain = ref(true);
+const pinMain = ref(false);
 async function changePin(event) {
   pinMain.value = await window.oath.mainWindowOnTop(event.target.checked);
 }

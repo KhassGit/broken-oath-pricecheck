@@ -1,3 +1,4 @@
+import { damageAverage, isDamageRange, implicitKey } from './pricecheck/listingFilters.mjs';
 function inRange(value, rule) {
   return (rule.min === '' || value >= rule.min) && (rule.max === '' || value <= rule.max);
 }
@@ -47,7 +48,7 @@ export function matchesStatGroups(
               ? [contributions.reduce((sum, value) => sum + value, 0)]
               : []
             : rule.implicit
-              ? implicits.includes(rule.implicit)
+              ? implicits.some((line) => implicitKey(line) === implicitKey(rule.implicit))
                 ? [Number.parseFloat(rule.implicit) || 1]
                 : []
               : rule.slotIndex != null
@@ -62,7 +63,19 @@ export function matchesStatGroups(
                         id.startsWith('riven95_') ||
                         (Number.isInteger(ranks[id]) && ranks[id] <= rule.tier),
                     )
-                    .map((id) => affixes[id][0]);
+                    .filter(
+                      (id) =>
+                        group.type === 'WEIGHTED SUM' ||
+                        (rule.extraAxes || []).every(
+                          (axis, i) =>
+                            affixes[id][i + 1] != null && inRange(affixes[id][i + 1], axis),
+                        ),
+                    )
+                    .map((id) =>
+                      rule.observed && isDamageRange(rule.label)
+                        ? damageAverage(affixes[id])
+                        : affixes[id][0],
+                    );
       if (group.type === 'WEIGHTED SUM') {
         const scores = rolls.filter(Number.isFinite).map((value) => value * rule.weight);
         if (scores.length) sum += Math.max(...scores);

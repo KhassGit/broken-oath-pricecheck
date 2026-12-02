@@ -1,4 +1,6 @@
 <script setup>
+import { riftContent } from './riftContent.mjs';
+import PageLoading from '../PageLoading.vue';
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { coinIcon, coinName, currencyList } from '../marketArt';
 import WindowGlyph from '../WindowGlyph.vue';
@@ -28,7 +30,7 @@ const settingsSections = [
   ['placement', 'Position', 'Положение'],
   ['telemetry', 'Diagnostics', 'Диагностика'],
 ];
-const props = defineProps({ setupHud: Boolean });
+const props = defineProps({ setupHud: Boolean, targetVisit: Number });
 const source = ref('map'),
   shortcut = ref('');
 const tr = (en, ru) => (locale.value === 'ru' ? ru : en);
@@ -72,7 +74,10 @@ const panel = ref(null);
 watch(panel, (element, previous, onCleanup) => {
   if (!element) return;
   const observer = new ResizeObserver(() =>
-    window.oath.hudSize(element.offsetWidth, element.offsetHeight),
+    window.oath.hudSize(
+      element.offsetWidth,
+      Math.max(element.offsetHeight, element.scrollHeight) + 2,
+    ),
   );
   observer.observe(element);
   onCleanup(() => observer.disconnect());
@@ -228,8 +233,19 @@ const fmt = (n) => n.toLocaleString(locale.value);
     :style="{ fontSize: 13 * settings.scale + 'px' }"
   >
     <UpdateBanner passive />
-    <div v-if="settings.showGraphs !== false" class="hud-heading">
-      <b>{{ tr('Map pickups', 'Фарм на картах') }}</b>
+    <div
+      v-if="settings.showGraphs !== false || (settings.showRiftSummary && data?.currentVisit?.zone)"
+      class="hud-heading"
+    >
+      <b>{{
+        data?.currentVisit?.zone ||
+        (data?.currentVisit
+          ? tr('In a Rift', 'В разломе')
+          : tr('Between Rift runs', 'Между заходами'))
+      }}</b><small
+        v-if="data?.currentVisit?.zone && riftContent(data.currentVisit) !== data.currentVisit.zone"
+        >{{ riftContent(data.currentVisit) }}</small
+      >
     </div>
     <div v-if="lastItem && settings.showGraphs !== false" class="last-item">
       <small>{{ tr('Last item', 'Последний предмет') }}</small>
@@ -287,6 +303,7 @@ const fmt = (n) => n.toLocaleString(locale.value);
         {{ tr(en, ru) }}
       </button>
     </nav>
+    <PageLoading v-if="!settings && !error" />
     <p v-if="error">{{ tr('Tracker unavailable', 'Трекер недоступен') }}</p>
     <template v-if="settings">
       <label v-if="!setupHud"
@@ -308,7 +325,13 @@ const fmt = (n) => n.toLocaleString(locale.value);
           </option>
         </select></label
       >
-      <RiftHistory v-if="setupHud && hubTab === 'history'" :sessions="data.sessions" />
+      <RiftHistory
+        v-if="setupHud && hubTab === 'history'"
+        :sessions="data.sessions"
+        :target-visit="targetVisit"
+        :quotes="data.lootQuotes"
+        :date="data.quoteDate"
+      />
       <template v-if="!setupHud || hubTab === 'currency'">
         <div v-if="setupHud" class="session-actions">
           <h2>{{ tr('Since last HUD reset', 'С последнего сброса HUD') }}</h2>
@@ -698,7 +721,9 @@ const fmt = (n) => n.toLocaleString(locale.value);
   padding: 4px 0;
 }
 .personal {
-  max-width: 900px;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
 }
 .personal table {
   border-collapse: collapse;
@@ -1073,5 +1098,12 @@ select {
   overflow-wrap: anywhere;
   background: #14212a;
   padding: 0.75rem;
+}
+.personal,
+.personal-hud {
+  user-select: none;
+}
+.personal :is(input, textarea, [contenteditable='true']) {
+  user-select: text;
 }
 </style>

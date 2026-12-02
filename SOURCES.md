@@ -29,3 +29,5 @@ The ladder uses the class and gem sprite sheets and icon coordinates from [Broke
 The shared ladder index runs the public [Broken Oath Builder simulator](https://builder.lilshrimper.dev/ladder/) in Chromium and uses its character import, skill selection and boss configuration. The simulator runs in the snapshot job only.
 
 The mechanics Codex uses the in-game guide (UI/guide30.json). Item Vow transfer and ordering were cross-checked with the [Broked DB crafting planner](https://broked-db.pages.dev/crafting.html). Its skill-level exception differs from the in-game tooltip, so the article attributes that rule to the game.
+
+Rift history sigil icons come from Broken Oath UI textures named T_Sigil_* and are matched using Data/Rifts/sigils.json. Ordinary sigils use the first texture variant for their family.

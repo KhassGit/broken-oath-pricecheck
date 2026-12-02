@@ -170,7 +170,7 @@ export function usePriceSearch() {
     window.oath.pick({ base: pendingSearch.base, uid: pendingSearch.uid, rarity: '' });
   }
   function restoreSearch(query) {
-    enabledImplicits.value = [...(query.implicits || [])];
+    enabledImplicits.value = [];
     slotFilter.value = query.slotFilter || '';
     defenceFilter.value = query.defenceFilter || '';
     changeBase(query.searchBase);
@@ -182,16 +182,49 @@ export function usePriceSearch() {
     selectSockets(query.sockets ?? '');
     levelMin.value = query.min;
     levelMax.value = query.max;
-    statGroups.value = JSON.parse(JSON.stringify(query.groups));
-
-    for (const saved of query.mods) {
-      const mod = mods.value.find((m) => m.label === saved.label);
-      const axes = saved.axes.map((axis) => ({ ...axis }));
-      if (mod) {
-        mod.axes = axes;
-        mod.ids = [...saved.ids];
-      } else mods.value.push({ ...saved, axes, vals: [] });
+    statGroups.value = JSON.parse(JSON.stringify(query.groups || []));
+    const legacy = [];
+    for (const key of query.implicits || []) {
+      const row = implicitRows.value.find(([id]) => id === key);
+      legacy.push({
+        key: 'Implicit|' + key,
+        label: row?.[1] || key,
+        implicit: row?.[1] || key,
+        ids: [],
+        side: 'Implicit',
+        tier: '',
+        min: '',
+        max: '',
+        weight: 1,
+      });
     }
+    for (const saved of query.mods || []) {
+      const mod = mods.value.find((m) => m.label === saved.label);
+      const bounds = (axis) => ({
+        min: axis?.disabled ? '' : (axis?.value ?? ''),
+        max: axis?.disabled ? '' : (axis?.max ?? ''),
+      });
+      legacy.push({
+        key: 'item|' + saved.label,
+        label: saved.label,
+        ids: saved.ids,
+        side: mod?.side,
+        observed: mod?.vals || [],
+        observedTier: mod?.tier,
+        tier: '',
+        weight: 1,
+        ...bounds(saved.axes?.[0]),
+        extraAxes: (saved.axes || []).slice(1).map(bounds),
+      });
+    }
+    if (legacy.length)
+      statGroups.value.unshift({
+        id: 1 + Math.max(0, ...statGroups.value.map((g) => g.id)),
+        type: 'AND',
+        min: 1,
+        max: '',
+        rules: legacy,
+      });
   }
   function pick(c) {
     window.oath.pick({ base: c.base, uid: c.uid, rarity: c.uid ? 'Unique' : rarity.value });
@@ -207,8 +240,41 @@ export function usePriceSearch() {
       data = { ...data, ...pendingSearch.card };
     return data;
   }
+  function itemGroups() {
+    const rules = implicitRows.value.map(([key, label, side]) => ({
+      key: 'Implicit|' + key,
+      label,
+      side: side || 'Implicit',
+      implicit: label,
+      ids: [],
+      disabled: true,
+      min: '',
+      max: '',
+      tier: '',
+      weight: 1,
+    }));
+    for (const mod of visibleMods.value) {
+      rules.push({
+        key: 'item|' + mod.label,
+        label: mod.label,
+        ids: mod.ids,
+        side: mod.side,
+        observed: mod.vals,
+        observedTier: mod.tier,
+        observedOrigin: mod.origin,
+        effects: mod.runeEffects,
+        disabled: true,
+        tier: '',
+        weight: 1,
+        min: mod.axes[0]?.value ?? '',
+        max: '',
+        extraAxes: mod.axes.slice(1).map((axis) => ({ min: axis.value ?? '', max: '' })),
+      });
+    }
+    return rules.length ? [{ id: 1, type: 'AND', min: 1, max: '', rules }] : [];
+  }
   function resetForItem(data) {
-    statGroups.value = [];
+    statGroups.value = itemGroups();
     gamePreview.value = false;
     enabledImplicits.value = [];
     slotFilter.value = ['ocr', 'clipboard'].includes(data.source)
@@ -278,7 +344,15 @@ export function usePriceSearch() {
   });
 
   const selected = computed(() => mods.value.filter((m) => m.axes.some((a) => !a.disabled)));
-  const selectedCount = computed(() => selected.value.length + enabledImplicits.value.length);
+  const selectedCount = computed(
+    () =>
+      selected.value.length +
+      enabledImplicits.value.length +
+      statGroups.value.reduce(
+        (n, g) => n + (g.disabled ? 0 : g.rules.filter((r) => !r.disabled).length),
+        0,
+      ),
+  );
   const hits = computed(() =>
     filterListings(
       searchBase.value === item.value?.base ? item.value?.rows || [] : wideRows.value || [],
@@ -304,7 +378,7 @@ export function usePriceSearch() {
   const currentBase = computed(() => catalog.value.bases[item.value?.base] || '');
   function clearFilters() {
     enabledImplicits.value = [];
-    statGroups.value = [];
+    statGroups.value = itemGroups();
     slotFilter.value = '';
     defenceFilter.value = '';
     searchBase.value = item.value?.base;
@@ -330,6 +404,7 @@ export function usePriceSearch() {
     requestRows,
     gamePreview,
     resolveItem,
+    preserveTrade: () => !pendingSearch,
     resetForItem,
   });
   return {

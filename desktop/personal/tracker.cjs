@@ -105,17 +105,23 @@ async function startTracker(area, preview = false, market = () => null, register
         for (const r of s.visits || []) {
           if (r.at - r.seconds * 1000 < reset || !r.pickups) continue;
           loot.observed++;
-          loot.sigils += r.pickups.sigils;
-          loot.core += r.pickups.core;
-          if (Number.isSafeInteger(r.pickups.redDrops)) {
-            loot.clearReports++;
-            loot.reds += r.pickups.redDrops;
-          }
-          for (const [id, n] of Object.entries(r.pickups.items || {})) {
-            if (uniqueData?.[id]) loot.unique += n;
-            if (require('../uniqueDrops.json')[id]?.flags?.includes('Chase')) loot.chase += n;
-          }
         }
+      for (const event of sessions.flatMap((s) => s.lootEvents || [])) {
+        if (event.at < reset) continue;
+        if (event.type === 'sigil') loot.sigils += event.n;
+        if (event.type === 'core') loot.core += event.n;
+        if (event.type === 'item' && uniqueData?.[event.id]) loot.unique += event.n;
+        if (
+          event.type === 'item' &&
+          require('../uniqueDrops.json')[event.id]?.flags?.includes('Chase')
+        )
+          loot.chase += event.n;
+      }
+      for (const report of sessions.flatMap((s) => s.clearReports || [])) {
+        if (report.at < reset) continue;
+        loot.clearReports++;
+        loot.reds += report.pickups.redDrops;
+      }
       if (!uniqueData) delete loot.unique;
       return {
         loot,
@@ -189,6 +195,35 @@ async function startTracker(area, preview = false, market = () => null, register
           .slice(-24),
       };
     },
+    () => {
+      const current = state.sessions[state.current];
+      if (
+        !current ||
+        Object.values(state.sessions).some((s) => s.visitOffset != null && s.visitOffset < s.offset)
+      )
+        return null;
+      const sessions = Object.values(state.sessions)
+        .filter((s) => !current.hero?.name || s.hero?.name === current.hero.name)
+        .map(({ visits, clearReports, lootEvents }) => ({ visits, clearReports, lootEvents }))
+        .filter((s) => s.visits?.length || s.clearReports?.length || s.lootEvents?.length);
+      if (!sessions.length) return null;
+      const quotes = market()?.lootQuotes;
+      const used = new Set(sessions.flatMap((s) => (s.lootEvents || []).map((e) => e.id)));
+      for (const s of sessions)
+        for (const v of s.visits || [])
+          for (const id of Object.keys(v.pickups?.valuedItems || {})) used.add(id);
+      return {
+        sessions,
+        hero: current.hero?.name,
+        quoteDate: market()?.date,
+        lootQuotes: {
+          coins: quotes?.coins,
+          items: Object.fromEntries(
+            Object.entries(quotes?.items || {}).filter(([id]) => used.has(id)),
+          ),
+        },
+      };
+    },
   );
   function snapshot() {
     return {
@@ -198,6 +233,8 @@ async function startTracker(area, preview = false, market = () => null, register
           id,
           date: s.date || new Date(s.start).toISOString().slice(0, 10),
           visits: s.visits,
+          clearReports: s.clearReports,
+          lootEvents: s.lootEvents,
           hudFarm: s.hudFarm && {
             ...s.hudFarm,
             end: s.hudFarm.open != null ? s.end : s.hudFarm.end,
@@ -242,6 +279,7 @@ async function startTracker(area, preview = false, market = () => null, register
       settings: state.settings,
       status,
       current: state.current,
+      currentVisit: state.sessions[state.current]?.visit,
     };
   }
   let gamePoint;

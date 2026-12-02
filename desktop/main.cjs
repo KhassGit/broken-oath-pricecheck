@@ -52,6 +52,7 @@ else {
     let readHud = () => undefined;
     let farmSample = () => null;
     let heroSample = () => undefined;
+    let readHistory;
     let lastUpdate;
     const recordScan = require('./personal/usage.cjs').startUsage(
       app,
@@ -61,13 +62,15 @@ else {
       () => heroSample(),
       () => readHud(),
       () => lastUpdate,
+      () => readHistory?.(),
     );
     require('./personal/tracker.cjs')
       .startTracker(
         windowArea,
         testMode,
         () => latestCatalog,
-        (read, readHero, diagnostics) => {
+        (read, readHero, diagnostics, history) => {
+          readHistory = history;
           readHud = diagnostics;
           farmSample = read;
           heroSample = readHero;
@@ -221,7 +224,7 @@ else {
             type: 'capture-key',
             key: testMode ? '' : bindings.capture,
             overlay: compactBounds ? 0 : win.getNativeWindowHandle().readUInt32LE(0),
-            searchWindow: win.getNativeWindowHandle().readUInt32LE(0),
+            searchWindow: compactBounds ? 0 : win.getNativeWindowHandle().readUInt32LE(0),
           }) + '\n',
         );
     }
@@ -278,7 +281,7 @@ else {
     let target;
     let hubReady = false;
     const pinPath = path.join(app.getPath('userData'), 'main-window-on-top.txt');
-    let pinMain = true;
+    let pinMain = false;
     try {
       pinMain = fs.readFileSync(pinPath, 'utf8').trim() !== 'false';
     } catch (error) {
@@ -291,6 +294,7 @@ else {
         fs.renameSync(pinPath + '.tmp', pinPath);
         pinMain = enabled;
         marketWindow?.setAlwaysOnTop(enabled);
+        if (compactBounds) win.setAlwaysOnTop(enabled);
       }
       return pinMain;
     });
@@ -315,7 +319,7 @@ else {
         icon: windowIcon,
         skipTaskbar: false,
         frame: false,
-        fullscreenable: false,
+        fullscreenable: true,
         alwaysOnTop: pinMain,
         backgroundColor: '#141923',
         webPreferences: {
@@ -326,6 +330,12 @@ else {
         },
       });
       const hub = marketWindow;
+      hub.webContents.on('before-input-event', (event, input) => {
+        if (input.type === 'keyDown' && input.key === 'Escape' && hub.isFullScreen()) {
+          event.preventDefault();
+          hub.setFullScreen(false);
+        }
+      });
       hubReady = false;
       hub.once('ready-to-show', () => {
         if (hub.isDestroyed()) return;
@@ -438,6 +448,7 @@ else {
         compactBounds = null;
       }
       win.setSkipTaskbar(!wide);
+      win.setAlwaysOnTop(wide ? pinMain : true, wide ? 'normal' : 'screen-saver');
       captureKey();
       send({ kind: 'search-layout', wide });
     }
@@ -449,9 +460,9 @@ else {
     }
     tray.on('click', () => openSection('home'));
     const hideSearch = () => {
-      if (!app.isQuitting && !win.isDestroyed() && win.isVisible()) win.hide();
+      if (!compactBounds && !app.isQuitting && !win.isDestroyed() && win.isVisible()) win.hide();
     };
-    // A native click in the game dismisses either search layout.
+    // A native click in the game dismisses the compact price check.
     win.hookWindowMessage(0x8061, hideSearch);
     win.on('blur', () => {
       if (!compactBounds) hideSearch();
@@ -516,6 +527,40 @@ else {
       if (event.sender === win.webContents && Number.isFinite(x) && Number.isFinite(y))
         win.setPosition(Math.round(x), Math.round(y));
     });
+    let searchRestoreBounds;
+    function toggleSearchScreen() {
+      const current = win.getBounds();
+      win.setBounds(searchRestoreBounds || screen.getDisplayMatching(current).bounds);
+      searchRestoreBounds = searchRestoreBounds ? undefined : current;
+    }
+    ipcMain.on('mod-room', (event, needed) => {
+      if (
+        event.sender !== win.webContents ||
+        !Number.isFinite(needed) ||
+        needed <= 0 ||
+        searchRestoreBounds ||
+        win.isFullScreen()
+      )
+        return;
+      const bounds = win.getBounds(),
+        area = screen.getDisplayMatching(bounds).workArea;
+      const height = Math.min(
+        area.height,
+        bounds.height + Math.ceil(needed * event.sender.getZoomFactor()),
+      );
+      if (height > bounds.height)
+        win.setBounds({
+          ...bounds,
+          height,
+          y: Math.max(area.y, Math.min(bounds.y, area.y + area.height - height)),
+        });
+    });
+    win.webContents.on('before-input-event', (event, input) => {
+      if (input.type === 'keyDown' && input.key === 'Escape' && searchRestoreBounds) {
+        event.preventDefault();
+        toggleSearchScreen();
+      }
+    });
     ipcMain.on('overlay-control', (_, action) => {
       if (['check', 'download', 'install'].includes(action)) updates(action);
       if (typeof action === 'string' && action.startsWith('lang-')) applyLanguage(action.slice(5));
@@ -532,6 +577,17 @@ else {
         win.hide();
         if (marketWindow && !marketWindow.isDestroyed()) reveal(marketWindow);
         else openSection('home');
+      }
+      const target = BrowserWindow.fromWebContents(_.sender);
+      if (target && (target === win || target === marketWindow)) {
+        if (action === 'minimize-main') {
+          if (target === win && !compactBounds) win.hide();
+          else target.minimize();
+        }
+        if (action === 'fullscreen-main') {
+          if (target === win) toggleSearchScreen();
+          else target.setFullScreen(!target.isFullScreen());
+        }
       }
       if (action === 'trade-search') startTrade();
       if (action === 'github') shell.openExternal('https://github.com/KhassGit/oath.tools');

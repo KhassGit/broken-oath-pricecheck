@@ -1,5 +1,7 @@
 <script setup>
+import PageLoading from './PageLoading.vue';
 import AffixBadge from './AffixBadge.vue';
+import WindowActions from './WindowActions.vue';
 import WindowGlyph from './WindowGlyph.vue';
 import SectionNav from './SectionNav.vue';
 import Dashboard from './Dashboard.vue';
@@ -78,7 +80,13 @@ function navigate(id) {
   if (id === 'home' || id === 'market') tab.value = id;
   else fromDashboard(id);
 }
-function fromDashboard(id) {
+const targetVisit = ref(null);
+function fromDashboard(id, at) {
+  targetVisit.value = id === 'visit' ? at : null;
+  if (id === 'visit') {
+    tab.value = 'hud';
+    return;
+  }
   if (id === 'search') return startTrade();
   if (id === 'ladder') return goLadder();
   if (id === 'guides' || id === 'hud') {
@@ -583,7 +591,9 @@ onMounted(() => {
         </button>
         <span class="brand"><img src="/tray.png" alt="" />oath.tools <small>SC Trade</small></span>
         <SectionNav :active="tab" @navigate="navigate" />
-        <Settings :update-state="updateState" /><button
+        <Settings :update-state="updateState" />
+        <WindowActions />
+        <button
           class="close-window"
           @click="closeMarket"
           :aria-label="t('Закрыть')"
@@ -595,7 +605,9 @@ onMounted(() => {
       <UpdateBanner />
     </div>
     <Dashboard v-if="tab === 'home'" :catalog="catalog" @open="fromDashboard" />
-    <section v-if="tab === 'hud'" style="grid-column: 1/-1"><PersonalStats setup-hud /></section>
+    <section v-if="tab === 'hud'" style="grid-column: 1/-1; min-width: 0">
+      <PersonalStats setup-hud :target-visit="targetVisit" />
+    </section>
     <CraftGuides
       ref="guidePanel"
       :unique-index="uniqueIndex"
@@ -781,7 +793,7 @@ onMounted(() => {
           {{ t('Предложения') }} · {{ ordered.length }} · {{ t('Все валюты') }}
           <span v-if="lots?.date">· {{ lots.date.slice(0, 16).replace('T', ' ') }} UTC</span>
         </p>
-        <p v-if="!lots?.ready">{{ t('Загрузка…') }}</p>
+        <PageLoading v-if="!lots?.ready" />
         <p v-else-if="!ordered.length">{{ t('Нет совпадений') }}</p>
         <table v-else class="lotlist">
           <thead>
@@ -912,7 +924,7 @@ onMounted(() => {
         </div>
         <button @click="resetFilters">{{ t('Сбросить фильтры') }}</button>
         <p class="warn" v-if="low">{{ t('При 1–2 лотах медиана ненадёжна') }}</p>
-        <p v-if="loading">{{ t('Загрузка…') }}</p>
+        <PageLoading v-if="loading" />
         <p v-else-if="error">
           {{ t('Не удалось загрузить историю') }}
           <button @click="load">{{ t('Повторить') }}</button>
@@ -1055,7 +1067,7 @@ onMounted(() => {
         ></small
       >
       <button
-        class="wearers"
+        class="wearers wiki-link"
         v-if="baseArticles.has(hover.row[0])"
         @click="openCurrencyRecipe(baseArticles.get(hover.row[0]))"
       >
@@ -1659,6 +1671,11 @@ aside {
   border: 1px solid #40565e;
   border-radius: 5px;
   margin-bottom: 10px;
+}
+.wiki-link {
+  display: block;
+  width: fit-content;
+  margin-block: 6px;
 }
 </style>
 

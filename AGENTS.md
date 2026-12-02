@@ -29,3 +29,7 @@ When Broken Oath updates, run the game-table comparison documented in CONTRIBUTI
 For HUD, market, or telemetry changes, define exactly what each number measures, its authoritative source, and its start/reset/end boundaries before implementing it. Compare game and HUD values for the same player, currency and interval. Distinguish the time of a wallet transaction from a later notification, claim or telemetry upload. Replay available logs and add a regression case for delayed, duplicate or out-of-period events when they could change the result. Report gaps in evidence explicitly.
 
 For clipboard price-check changes, replay captured game exports and exercise each supported header layout across the installed catalog with python scripts/check_clipboard_items.py before release. Check item identity, implicit and explicit modifiers, socket sections, and flavour text. Report generated cases separately from real exports.
+
+For every game loot UI change, check the installed game catalog and textures for item-specific icons. Verify the icon-to-item mapping and render the affected loot rows before release.
+
+Reuse the HUD data table and existing item, price and window controls when adding equivalent views. Keep HUD labels non-selectable and verify sortable column headers and keyboard interaction.

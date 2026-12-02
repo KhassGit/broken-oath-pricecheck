@@ -2,13 +2,13 @@
 import { coinIcon, coinName, itemIcon } from './marketArt';
 import { baseStatSections } from './pricecheck/baseStats.mjs';
 import ScanReport from './pricecheck/ScanReport.vue';
+import WindowActions from './WindowActions.vue';
 import WindowGlyph from './WindowGlyph.vue';
 import SectionNav from './SectionNav.vue';
 import UpdateBanner from './UpdateBanner.vue';
 import ItemCard from './pricecheck/ItemCard.vue';
 import PriceSummary from './pricecheck/PriceSummary.vue';
 import ListingResults from './pricecheck/ListingResults.vue';
-import ItemModifiers from './pricecheck/ItemModifiers.vue';
 import StatGroupEditor from './pricecheck/StatGroupEditor.vue';
 import SavedSearchPanel from './pricecheck/SavedSearchPanel.vue';
 import SearchChoice from './SearchChoice.vue';
@@ -79,7 +79,6 @@ const wideSearch = ref(false);
 const windowLayout = () => window.oath.control(wideSearch.value ? 'compact-search' : 'wide-search');
 // Re-enable once the Sales Board integration is ready for players.
 const showGameMarket = false;
-const expandSearch = () => window.oath.control('wide-search');
 
 const updateState = ref({ message: 'Проверить GitHub', action: 'check' });
 function updateApp() {
@@ -139,9 +138,6 @@ const {
   choices,
   openFavorite,
   pick,
-  visibleMods,
-  enabledImplicits,
-  implicitRows,
   selectedCount,
   coins,
   display,
@@ -153,13 +149,6 @@ const {
 } = usePriceSearch();
 const offersSection = ref(null),
   filterSection = ref(null);
-function toggleFilterTree(event) {
-  const tree = event.currentTarget.parentElement;
-  tree.open = !tree.open;
-  if (tree.open) {
-    for (const section of tree.querySelectorAll('.filter-branches > details')) section.open = true;
-  }
-}
 function jump(section) {
   const tree = section?.querySelector('.filter-tree');
   if (tree) tree.open = true;
@@ -247,7 +236,7 @@ onMounted(() => {
         @click="favoritesOpen = !favoritesOpen"
       >
         ★</button
-      ><Settings :update-state="updateState" /><button
+      ><Settings :update-state="updateState" /><WindowActions /><button
         class="aw-close"
         :title="t('Закрыть')"
         @click="windowClose"
@@ -282,6 +271,13 @@ onMounted(() => {
       @toggle-picker="showPicker = !showPicker"
     />
 
+    <ScanReport
+      v-if="reportScan"
+      v-show="reportOpen"
+      :key="reportScan"
+      :scan="reportScan"
+      @close="reportOpen = false"
+    />
     <div class="search-workspace">
       <div class="scrollbody">
         <PriceSummary
@@ -334,7 +330,6 @@ onMounted(() => {
             message(status)
           }}
         </div>
-        <ScanReport v-if="reportScan" v-show="reportOpen" :key="reportScan" :scan="reportScan" />
         <div class="columns">
           <section v-if="item" class="left" ref="filterSection" tabindex="-1">
             <div v-if="item.uid" class="scope" :aria-label="t('Область поиска')">
@@ -376,7 +371,7 @@ onMounted(() => {
               </button>
             </nav>
             <details open class="base-controls filter-tree">
-              <summary @click.prevent="toggleFilterTree">
+              <summary>
                 <strong>{{ t('Фильтры') }}</strong>
               </summary>
               <div class="filter-branches">
@@ -518,22 +513,22 @@ onMounted(() => {
                             ranges[key] = { ...ranges[key], [end]: $event.target.value }
                           " /></span
                     ></label>
-                  </div>
-                  <div v-if="section.title === 'Requirements'" class="levelrange">
-                    <span>{{ t('Item level') }}</span><input
-                      type="number"
-                      min="1"
-                      v-model="levelMin"
-                      :placeholder="t('От')"
-                      :aria-label="t('Минимальный item level')"
-                    /><span>–</span
-                    ><input
-                      type="number"
-                      min="1"
-                      v-model="levelMax"
-                      :placeholder="t('До')"
-                      :aria-label="t('Максимальный item level')"
-                    />
+                    <label v-if="section.title === 'Requirements'">
+                      <span>{{ t('Item level') }}</span><span class="range-pair"
+                        ><input
+                          type="number"
+                          min="1"
+                          v-model="levelMin"
+                          :placeholder="t('От')"
+                          :aria-label="t('Минимальный item level')"
+                        /><input
+                          type="number"
+                          min="1"
+                          v-model="levelMax"
+                          :placeholder="t('До')"
+                          :aria-label="t('Максимальный item level')"
+                        /> </span
+                    ></label>
                   </div>
                 </details>
                 <div class="mod-heading">
@@ -552,7 +547,6 @@ onMounted(() => {
                   :slot-filter="slotFilter"
                   :defence-filter="defenceFilter"
                   :eligible-base="eligibleBase"
-                  @expand="expandSearch"
                 />
 
                 <aside v-if="item?.scanWarnings?.length" class="scan-warnings" role="status">
@@ -561,12 +555,6 @@ onMounted(() => {
                     #{{ w.row }} · {{ w.tier }} · {{ w.text || t('Текст не прочитан') }}
                   </div>
                 </aside>
-                <ItemModifiers
-                  :visible-mods="visibleMods"
-                  :implicit-rows="implicitRows"
-                  v-model:implicits="enabledImplicits"
-                  @expand="expandSearch"
-                />
               </div>
             </details>
             <div v-if="showGameMarket" class="mod-search-action">

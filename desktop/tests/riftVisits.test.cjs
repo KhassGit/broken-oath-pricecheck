@@ -18,8 +18,54 @@ test('pair the Rift exit clock across a millisecond boundary and count only obse
   assert.deepEqual(session.visits[0].pickups, {
     sigilNames: { 'Sigil of Hoard · IV': 1 },
     start: 0,
+    usedCount: 0,
+    coins: {},
+    valuedItems: { 'Core Sigil': 1 },
     sigils: 1,
     core: 1,
     reveals: 0,
   });
+});
+
+test('gold dropped in a visit counts personal host drops once, independently of collection and trades', () => {
+  const session = {};
+  const add = (msg) => recordVisit(session, 'LogBrokenOath: ' + msg, () => 1000);
+  const drop = 'Display: COOP: my drop 4 637 from the host';
+  add(drop);
+  add('Display: TelLevel96: zone_enter L_Zone_Rift');
+  add(drop);
+  add(drop);
+  add('Display: UXQ r60: Dragonling grabs 637 gold - pickup_gold');
+  add('Display: Pouch79: gold 10 -> 647 (+637)');
+  add('Telemetry: zone_exit Rift reason leave deaths 0');
+  add(drop);
+  add('Telemetry: zone_exit clock (r78) seconds 8 game_s 7 wall_s 8');
+  assert.equal(session.visits[0].pickups.goldDropped, 1274);
+});
+
+test('selecting the next map preserves the current map and its earnings until exit', () => {
+  const session = {};
+  let at = 0;
+  const add = (msg) => recordVisit(session, 'LogBrokenOath: ' + msg, () => at++);
+  const enter = 'Display: TelLevel72: zone_enter L_Zone_Rift';
+  const finish = () => {
+    add('Telemetry: zone_exit Rift reason leave deaths 0');
+    add('Telemetry: zone_exit clock (r78) seconds 8 game_s 7 wall_s 8');
+  };
+  add(enter);
+  add("Display: Zone: SetZone 'The Bulwark' (rift): 52 packs");
+  add('Display: UXQ r60: Dragonling grabs 177 gold - pickup_gold');
+  add(
+    'Display: Rift: entering The Pit (desert_ruins, broad_hollows, RL 200 / ML 84, seed 1953380642)',
+  );
+  add('Display: CorePress89: entered at pressure 6 (top 5, Core-touched x11.40, reds x1.72)');
+  finish();
+  add(enter);
+  add('Display: UXQ r60: Dragonling grabs 100 gold - pickup_gold');
+  finish();
+  const [a, b] = session.visits.map((v) => v.pickups);
+  assert.deepEqual(
+    [a.zone, a.goldPicked, a.corePressure, b.zone, b.goldPicked, b.corePressure.pressure],
+    ['The Bulwark', 177, undefined, 'The Pit', 100, 6],
+  );
 });
