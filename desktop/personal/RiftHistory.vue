@@ -211,7 +211,11 @@ const coinRows = computed(() =>
       })),
   ),
 );
-const coinOptions = computed(() => [...new Set(coinRows.value.map((c) => c.id))].sort());
+const coinOptions = computed(() =>
+  [...new Set(coinRows.value.map((c) => c.id))]
+    .map((value) => ({ value, label: coinName(value), icon: coinIcon(value) }))
+    .sort((a, b) => a.label.localeCompare(b.label, locale.value)),
+);
 const atlasRow = ref(null);
 const sigilRow = ref(null);
 function atlasTotals(ids) {
@@ -352,18 +356,20 @@ const redRows = computed(() => {
             :model-value="coinFilter"
             @update:model-value="coinFilter = $event"
             :label="tr('Currency', 'Валюта')"
-            :options="[
-              { value: '', label: tr('All currencies', 'Все валюты') },
-              ...coinOptions.map((value) => ({ value, label: coinName(value) })),
-            ]"
+            :options="[{ value: '', label: tr('All currencies', 'Все валюты') }, ...coinOptions]"
           />
           <HudDataTable
             :columns="[
-              ['name', 'Currency', 'Валюта'],
+              [
+                'name',
+                coinFilter ? coinName(coinFilter) : 'Currency',
+                coinFilter ? coinName(coinFilter) : 'Валюта',
+              ],
               ['zone', 'Location', 'Локация', '35%'],
               ['at', 'Exit', 'Выход'],
               ['count', 'Quantity', 'Количество'],
             ]"
+            :header-icons="{ name: coinIcon(coinFilter) }"
             :rows="coinRows.filter((r) => !coinFilter || r.id === coinFilter)"
             initial="at"
             :identify="(r) => r.at + ':' + r.id"
@@ -371,7 +377,13 @@ const redRows = computed(() => {
             v-slot="{ row }"
             ><td>
               <span class="pickup-item"
-                ><img :src="coinIcon(row.id)" width="18" height="18" alt="" />{{ row.name }}</span
+                ><img
+                  v-if="coinIcon(row.id)"
+                  :src="coinIcon(row.id)"
+                  width="18"
+                  height="18"
+                  alt=""
+                />{{ row.name }}</span
               >
             </td>
             <td>
@@ -782,6 +794,9 @@ h2 {
 details {
   border-top: 1px solid #344955;
   margin-top: 3px;
+}
+details[open]:has(> .hud-section-summary) + details {
+  margin-top: 12px;
 }
 .content-filters {
   padding: 8px 10px;

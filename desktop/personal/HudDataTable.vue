@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { locale } from '../locale';
 const props = defineProps({
   columns: Array,
+  headerIcons: Object,
   rows: Array,
   initial: String,
   value: Function,
@@ -39,6 +40,13 @@ const ordered = computed(() =>
           :aria-sort="key === c[0] ? (asc ? 'ascending' : 'descending') : undefined"
         >
           <button @click="choose(c[0])">
+            <img
+              v-if="headerIcons?.[c[0]]"
+              :src="headerIcons[c[0]]"
+              width="18"
+              height="18"
+              alt=""
+            />
             {{ locale === 'ru' ? c[2] : c[1] }}
             <span aria-hidden="true">{{ key === c[0] ? (asc ? '↑' : '↓') : '↕' }}</span>
           </button>
@@ -97,6 +105,11 @@ const ordered = computed(() =>
   background: transparent;
   border: 0;
   cursor: pointer;
+}
+.hud-data-table th button img {
+  display: inline-block;
+  vertical-align: middle;
+  margin-inline-end: 4px;
 }
 .hud-data-table th button span {
   color: #8da2af;
