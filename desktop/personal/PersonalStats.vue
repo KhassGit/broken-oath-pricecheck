@@ -1129,7 +1129,6 @@ select {
 .hud-heading {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
   gap: 0.5em;
   flex-wrap: wrap;
 }

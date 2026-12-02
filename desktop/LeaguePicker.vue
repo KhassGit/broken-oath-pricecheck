@@ -301,12 +301,13 @@ button.league-trigger {
 .league-dialog .dialog-actions button {
   background: #293c49;
 }
-.league-dialog .confirm {
+.league-dialog .dialog-actions .confirm:not(:disabled) {
   background: #a6ddca;
   color: #14261f;
 }
-.league-dialog button:disabled {
-  opacity: 0.45;
+.league-dialog .dialog-actions button:disabled {
+  color: #a4b7c3;
+  opacity: 0.65;
   cursor: default;
 }
 </style>

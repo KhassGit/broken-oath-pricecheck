@@ -566,7 +566,13 @@ watch(
                 /><template v-else>{{ msg(article.title) }}</template>
               </h1>
             </header>
-            <div v-if="article.paragraphs.length" class="reading-notes">
+            <dl v-if="article.uniqueId" class="wiki-item-facts">
+              <div v-for="(line, index) in article.paragraphs" :key="article.headings[index]">
+                <dt>{{ msg(article.headings[index]) }}</dt>
+                <dd><CraftKeywords :text="msg(line)" :current="article" @read="follow" /></dd>
+              </div>
+            </dl>
+            <div v-else-if="article.paragraphs.length" class="reading-notes">
               <section v-for="(line, index) in article.paragraphs" :key="line">
                 <h3>
                   <img :src="noteIcons[index % noteIcons.length]" alt="" />{{
@@ -590,7 +596,7 @@ watch(
             >
               {{ msg('View on Market|Открыть на рынке') }}
             </button>
-            <UniqueFacts v-if="article.uniqueId" :uid="article.uniqueId" />
+            <UniqueFacts v-if="article.uniqueId" :uid="article.uniqueId" artwork />
             <CoreRewards
               v-if="
                 [

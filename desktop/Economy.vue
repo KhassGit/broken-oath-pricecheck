@@ -1,4 +1,5 @@
 <script setup>
+import './marketMods.css';
 import LeaguePicker from './LeaguePicker.vue';
 import Bookmark from './Bookmark.vue';
 import PageLoading from './PageLoading.vue';
@@ -1830,31 +1831,6 @@ aside {
 }
 .exchange td {
   font-variant-numeric: tabular-nums;
-}
-.itemtip .readable-mods {
-  list-style: none;
-  margin: 6px 0;
-  padding: 0;
-}
-.readable-mods li {
-  display: flex;
-  gap: 8px;
-  justify-content: space-between;
-  padding: 6px 8px;
-  border-left: 2px solid #625342;
-  line-height: 1.45;
-  color: #ebdecb;
-  font-weight: 400;
-}
-.readable-mods li:nth-child(odd) {
-  background: #ffffff08;
-}
-.readable-mods li + li {
-  border-top: 1px solid #ffffff12;
-}
-.readable-mods b {
-  color: #ddb773;
-  font-size: 11px;
 }
 .itemtip mark {
   background: #624e2c;

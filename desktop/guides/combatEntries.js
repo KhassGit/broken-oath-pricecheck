@@ -36,6 +36,8 @@ const monsters = snapshot.monsters.monsters.map((m) => {
       stats,
     ),
     encounter: encounters[m.Id] || encounters[m.Id.replace(/^g_/, '')],
+    monsterScaling: true,
+    guardianScaling: Boolean(m.bGuardian || resists[m.Id]),
     attacks: m.Attacks || [],
     defenceLinks: true,
   };

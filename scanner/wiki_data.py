@@ -250,7 +250,29 @@ def project(data):
         ],
     )
 
+    curves = read("Gameplay/scaling.json")
+    flow = read("Rifts/bosses.json")["Flow"]
+    scaling = {
+        key: {k: curves[key][k] for k in ("K", "P")}
+        for key in ("MonsterLife", "MonsterDamage", "MonsterXp")
+    }
+    scaling.update(
+        {
+            k: curves[k]
+            for k in (
+                "EarlyMonsterDamage",
+                "EarlyBossDamage",
+                "MonsterArmourPerLevel",
+                "MonsterResistPerLevel",
+                "MonsterResistMax",
+            )
+        }
+    )
+    scaling["guardianDps"] = (
+        flow["ModelDpsByRLR65"] if flow["R65"]["Curves"] else flow["ModelDpsByRL"]
+    )
     return dict(
+        scaling=scaling,
         build=build,
         forge=forge_data,
         notes=notes,

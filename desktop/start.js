@@ -53,6 +53,7 @@ function apply(data) {
   index.gems = data.gems;
   index.supports = data.supports;
   combat.monsters.monsters = data.monsters;
+  if (data.scaling) combat.scaling = data.scaling;
   combat.build = data.build;
   Object.assign(items, data.items);
   for (const id of Object.keys(drops)) delete drops[id];

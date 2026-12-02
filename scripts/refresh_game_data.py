@@ -40,6 +40,7 @@ def refresh(data):
     save("gameIndex.json", index)
     save("dropCatalog.json", catalog(data, index))
     combat = load("combatSnapshot.json")
+    combat["scaling"] = result["scaling"]
     combat.update(build=result["build"], monsters={"monsters": result["monsters"]})
     save("combatSnapshot.json", combat)
     records = load("wikiRecords.json")

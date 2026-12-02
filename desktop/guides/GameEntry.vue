@@ -4,6 +4,7 @@ import LeagueUsage from '../LeagueUsage.vue';
 import EntryArt from './EntryArt.vue';
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
+import MonsterScaling from './MonsterScaling.vue';
 import FlaskPool from './FlaskPool.vue';
 import { defences } from './combatEntries';
 import { computed } from 'vue';
@@ -108,6 +109,7 @@ const labels = {
         </p></template
       >
     </section>
+    <MonsterScaling v-if="entry.monsterScaling" :key="entry.id" :entry="entry" />
     <details v-if="entry.source">
       <summary>{{ msg('Game data|Игровые данные') }} · defence_layers.json</summary>
       <pre style="white-space: pre-wrap; overflow-wrap: anywhere">{{
