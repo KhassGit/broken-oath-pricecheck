@@ -259,7 +259,7 @@ const visitCols = [
   ['used', 'Sigils used', 'Сигилы захода'],
   ['coreVariant', 'Core', 'Ядро'],
   ['profit', 'Loot value', 'Оценка добычи'],
-  ['gold', 'Gold', 'Золото'],
+  ['gold', 'Gold dropped', 'Выпало золота'],
 ];
 const estimates = computed(
   () => new Map(runs.value.map((r) => [r, visitEstimate(r, props.quotes, props.date)])),
@@ -268,7 +268,7 @@ function visitValue(r, k) {
   if (k === 'items')
     return r.pickups?.redIds?.map((id) => names.value.get(id)?.name || id).join(', ');
   if (k === 'zone') return mapLabel(r.pickups?.zone);
-  if (k === 'gold') return r.pickups?.coins ? (r.pickups.coins.gold?.gain ?? 0) : null;
+  if (k === 'gold') return r.pickups?.goldDropped ?? null;
   if (k === 'profit') return estimates.value.get(r)?.value;
   if (k === 'atlas') return r.pickups?.atlasNodes?.join(',');
   if (k === 'used') return r.pickups?.usedSigils?.length ?? r.pickups?.usedCount;

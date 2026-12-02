@@ -157,9 +157,9 @@ const links = [
               <img :src="coinIcon('rivenstone')" alt="Rivenstone" /></b
           ></span>
           <span class="run-field"
-            ><span>{{ tr('Gold', 'Золото') }}</span
+            ><span>{{ tr('Gold dropped', 'Выпало золота') }}</span
             ><b
-              >{{ format(latest.pickups.coins ? (latest.pickups.coins.gold?.gain ?? 0) : null) }}
+              >{{ format(latest.pickups.goldDropped ?? null) }}
               <img :src="coinIcon('gold')" alt="" /></b></span
         ></template>
         <span v-else>{{ t('Нет данных') }}</span>

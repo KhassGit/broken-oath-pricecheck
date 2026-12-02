@@ -26,3 +26,19 @@ test('pair the Rift exit clock across a millisecond boundary and count only obse
     reveals: 0,
   });
 });
+
+test('gold dropped in a visit counts personal host drops once, independently of collection and trades', () => {
+  const session = {};
+  const add = (msg) => recordVisit(session, 'LogBrokenOath: ' + msg, () => 1000);
+  const drop = 'Display: COOP: my drop 4 637 from the host';
+  add(drop);
+  add('Display: TelLevel96: zone_enter L_Zone_Rift');
+  add(drop);
+  add(drop);
+  add('Display: UXQ r60: Dragonling grabs 637 gold - pickup_gold');
+  add('Display: Pouch79: gold 10 -> 647 (+637)');
+  add('Telemetry: zone_exit Rift reason leave deaths 0');
+  add(drop);
+  add('Telemetry: zone_exit clock (r78) seconds 8 game_s 7 wall_s 8');
+  assert.equal(session.visits[0].pickups.goldDropped, 1274);
+});

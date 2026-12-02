@@ -10,6 +10,10 @@ function recordVisit(session, line, time) {
     return;
   }
   if (session.visit && !session.exit && !line.includes('zone_exit ')) {
+    const goldDrop = /LogBrokenOath: Display: COOP: my drop 4 (\d+) from the host/.exec(line);
+    if (goldDrop) {
+      session.visit.goldDropped = (session.visit.goldDropped ?? 0) + Number(goldDrop[1]);
+    }
     const farm = (session.visitFarm ||= { ...newMap(), open: session.visit.start });
     recordMap(farm, line, time);
   }
