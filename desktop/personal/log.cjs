@@ -63,10 +63,11 @@ async function ingest(file, state) {
       delete session.exit;
     }
     const visit = session.visitOffset ?? 0;
-    const cursor = Math.min(visit, timeline, map, session.offset);
+    const itemOffset = session.itemOffset ?? 0;
+    const cursor = Math.min(itemOffset, visit, timeline, map, session.offset);
     const limit = Math.min(
       size,
-      ...[visit, timeline, map, session.offset].filter((x) => x > cursor),
+      ...[itemOffset, visit, timeline, map, session.offset].filter((x) => x > cursor),
     );
     const historyOnly = cursor < session.offset;
     if (limit <= cursor) return false;
@@ -106,6 +107,36 @@ async function ingest(file, state) {
     if (cursor === timeline) {
       for (const line of lines) record(session, line, historyOnly);
       session.timelineOffset = cursor + end;
+    }
+    if (cursor === itemOffset) {
+      // Rebuild only item buckets on upgrade, preserving verified wallet adjustments.
+      if (cursor < map) {
+        const replay = (session.itemReplay ||= newMap());
+        const replayLines = (chunk, afterReset) => {
+          for (const line of chunk.split('\n')) {
+            if (
+              !/zone_enter|Zone: SetZone|zone_exit Rift reason|Reveal\d+: picked up|Display: (Sigil|Core): \+/.test(
+                line,
+              )
+            )
+              continue;
+            recordMap(replay, line, logTime);
+            if (!replay.itemMinutes) continue;
+            for (const farm of [session.farm, afterReset && session.hudFarm].filter(Boolean)) {
+              for (const [minute, counts] of Object.entries(replay.itemMinutes)) {
+                const bucket = ((farm.itemMinutes ||= {})[minute] ||= {});
+                for (const [id, n] of Object.entries(counts)) bucket[id] = (bucket[id] || 0) + n;
+              }
+            }
+            delete replay.itemMinutes;
+          }
+        };
+        const split = Math.max(0, Math.min(end, (session.hudStartOffset ?? Infinity) - cursor));
+        replayLines(buffer.toString('utf8', 0, split), false);
+        if (split < end) replayLines(buffer.toString('utf8', split, end), true);
+      }
+      session.itemOffset = cursor + end;
+      if (session.itemOffset >= map) delete session.itemReplay;
     }
     if (cursor === map) {
       const farm = (session.farm ??= newMap());

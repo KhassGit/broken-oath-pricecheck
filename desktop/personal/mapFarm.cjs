@@ -69,6 +69,11 @@ function reconcileGold(farm, line, at) {
   }
   farm.walletAudit = { id: match[1], bind, earned, spent, at, minutes: {} };
 }
+function recordItem(farm, at, id, amount) {
+  const minute = (farm.itemMinutes ||= {});
+  const counts = (minute[Math.floor(at / 60000)] ||= {});
+  counts[id] = (counts[id] || 0) + amount;
+}
 function parseMap(farm, line, time) {
   const enter = /TelLevel\d+: zone_enter (\w+)/.exec(line);
   const zone = /Zone: SetZone '.+' \((rift|zone|town)\):/.exec(line);
@@ -98,6 +103,14 @@ function parseMap(farm, line, time) {
     reconcileGold(farm, line, time(line));
     return;
   }
+  const sigil = /Display: Sigil: \+(\d+) (Sigil .*?) \(([a-z0-9_.]+)\), pouch \d+/.exec(line);
+  const core = /Display: Core: \+(\d+) Core Sigil \(drop\)/.exec(line);
+  if (sigil || core) {
+    const at = time(line);
+    if (at !== null)
+      recordItem(farm, at, sigil ? sigil[2] : 'Core Sigil', Number((sigil || core)[1]));
+    return;
+  }
   // Equipment reveals and inventory tokens have no currency quantity or market quote.
   const item =
     /Reveal\d+: picked up ([a-z0-9_]+) Roll (\d+)%/.exec(line) ||
@@ -105,6 +118,9 @@ function parseMap(farm, line, time) {
     /RedShards\d+: ([a-z0-9_]+) picked up, \d+ held/.exec(line);
   if (item) {
     const at = time(line);
+    if (at !== null && item[2] !== undefined && !Object.hasOwn(Object.prototype, item[1])) {
+      recordItem(farm, at, item[1], 1);
+    }
     if (at !== null)
       farm.lastItem = { id: item[1], at, roll: item[2] ?? null, shard: line.includes('RedShards') };
     return;
