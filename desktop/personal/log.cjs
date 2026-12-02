@@ -55,6 +55,13 @@ async function ingest(file, state) {
     // Rebuild time buckets from retained logs without crediting old balances twice.
     const timeline = session.timelineOffset ?? 0,
       map = session.mapOffset ?? 0;
+    if (session.visitVersion !== 2) {
+      session.visitVersion = 2;
+      session.visitOffset = 0;
+      delete session.visits;
+      delete session.visit;
+      delete session.exit;
+    }
     const visit = session.visitOffset ?? 0;
     const cursor = Math.min(visit, timeline, map, session.offset);
     const limit = Math.min(

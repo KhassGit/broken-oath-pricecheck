@@ -2,8 +2,16 @@ const BEGIN = /LogBrokenOath: Display: SigTel\d+: Rift start slotted /;
 const EXIT = /LogBrokenOath: Telemetry: zone_exit (\w+) reason (\w+)/;
 const CLOCK = /LogBrokenOath: Telemetry: zone_exit clock .* wall_s (\d+)/;
 function recordVisit(session, line, time) {
-  if (BEGIN.test(line)) {
-    session.visit = { start: time(line), sigils: 0, core: 0, reveals: 0 };
+  const enter = /LogBrokenOath: Display: TelLevel\d+: zone_enter (\w+)/.exec(line);
+  const zone = /LogBrokenOath: Display: Zone: SetZone '(.+)' \(rift\):/.exec(line);
+  if (enter && enter[1] !== 'L_Zone_Rift') {
+    delete session.visit;
+    delete session.exit;
+    return;
+  }
+  if (BEGIN.test(line) || enter || zone) {
+    session.visit ??= { start: time(line), sigils: 0, core: 0, reveals: 0 };
+    if (zone) session.visit.zone = zone[1];
     delete session.exit;
     return;
   }
@@ -35,11 +43,21 @@ function recordVisit(session, line, time) {
     return;
   }
   if (!session.visit || session.exit) return;
+  if (/LogBrokenOath: Display: WorldEvent: obelisk wave \d+\/\d+/.test(line))
+    session.visit.obelisk = true;
+  if (line.includes('Telemetry: map_clear queued {')) {
+    const reds = /"loot_reds":(\d+)[,}]/.exec(line);
+    if (reds) session.visit.redDrops = Number(reds[1]);
+  }
   const sigil = /LogBrokenOath: Display: Sigil: \+(\d+) Sigil .*?, pouch \d+/.exec(line);
   const core = /LogBrokenOath: Display: Core: \+(\d+) Core Sigil \(drop\)/.exec(line);
   if (sigil) session.visit.sigils += Number(sigil[1]);
   if (core) session.visit.core += Number(core[1]);
-  if (/LogBrokenOath: Display: Reveal\d+: picked up \w+ Roll \d+%/.test(line))
+  const reveal = /LogBrokenOath: Display: Reveal\d+: picked up (\w+) Roll \d+%/.exec(line);
+  if (reveal) {
     session.visit.reveals++;
+    const items = (session.visit.items ||= {});
+    if (!Object.hasOwn(Object.prototype, reveal[1])) items[reveal[1]] = (items[reveal[1]] || 0) + 1;
+  }
 }
 module.exports = { recordVisit };

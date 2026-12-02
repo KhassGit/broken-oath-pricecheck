@@ -101,7 +101,7 @@ export function usePriceSearch() {
   } = useItemScope(catalog, item, currency);
   const choices = computed(() => {
     const q = lookup.value.trim().toLowerCase();
-    if (!q) return [];
+    if (!q && item.value) return [];
     const bases = Object.entries(catalog.value.bases).map(([base, name]) => ({
       base,
       uid: '',
@@ -112,13 +112,15 @@ export function usePriceSearch() {
       uid,
       name,
     }));
-    return [...uniques, ...bases]
+    const candidates =
+      rarity.value === 'Unique' ? uniques : rarity.value ? bases : [...uniques, ...bases];
+    return candidates
       .filter((r) =>
         (r.name + ' ' + r.uid + ' ' + r.base + ' ' + (catalog.value.baseHints?.[r.base] || ''))
           .toLowerCase()
           .includes(q),
       )
-      .slice(0, 50);
+      .slice(0, q ? 50 : 12);
   });
   let pendingSearch = null;
   const activeQuery = computed(

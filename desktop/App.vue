@@ -1,5 +1,5 @@
 <script setup>
-import { coinIcon, coinName } from './marketArt';
+import { coinIcon, coinName, itemIcon } from './marketArt';
 import { baseStatSections } from './pricecheck/baseStats.mjs';
 import ScanReport from './pricecheck/ScanReport.vue';
 import WindowGlyph from './WindowGlyph.vue';
@@ -167,6 +167,7 @@ function jump(section) {
   section?.focus({ preventScroll: true });
 }
 const reportScan = ref(null);
+const reportOpen = ref(false);
 const evidence = ref(null);
 function receive(data) {
   if (data.kind === 'scan-evidence') {
@@ -174,6 +175,7 @@ function receive(data) {
     return;
   }
   if (data.kind === 'scanning' || (data.kind === 'item' && !data.background)) {
+    reportOpen.value = false;
     reportScan.value = null;
     evidence.value = null;
   }
@@ -272,39 +274,14 @@ onMounted(() => {
       :current-base="currentBase"
       :save-label="saveLabel"
       :saved="favoriteIds.has(searchId)"
+      :can-report="!!reportScan"
+      :report-open="reportOpen"
+      @toggle-report="reportOpen = !reportOpen"
       @toggle-favorite="toggleSearch"
       @start-trade="startTrade"
       @toggle-picker="showPicker = !showPicker"
     />
-    <nav v-if="item" class="jumpbar">
-      <button :aria-pressed="wideSearch" @click="windowLayout">
-        {{ t(wideSearch ? 'Компактный вид' : 'Широкий поиск') }}</button><button
-        @click="jump(filterSection)"
-      >
-        {{ t('Модификаторы') }}</button
-      ><button @click="offersSection?.focusResults()">
-        {{ t('Предложения') }} <b>{{ display.length }}</b> ↓</button
-      ><button
-        v-if="
-          buyout.min !== '' ||
-          buyout.max !== '' ||
-          Object.values(ranges).some((r) => r.min || r.max) ||
-          slotFilter ||
-          defenceFilter ||
-          statGroups.length ||
-          searchBase !== item.base ||
-          selectedCount ||
-          currency ||
-          sockets !== '' ||
-          levelMin ||
-          levelMax ||
-          searchRarity
-        "
-        @click="clearFilters"
-      >
-        {{ t('Сбросить фильтры') }}
-      </button>
-    </nav>
+
     <div class="search-workspace">
       <div class="scrollbody">
         <PriceSummary
@@ -336,10 +313,13 @@ onMounted(() => {
               ]"
             />
           </div>
-          <ul v-if="lookup">
+          <h2 v-if="!item && !lookup && !status && choices.length" class="browse-title">
+            {{ t('Поиск предметов') }}
+          </h2>
+          <ul v-if="lookup || (!item && !status && choices.length)">
             <li v-for="c in choices" :key="c.uid + '|' + c.base">
               <button @click="pick(c)">
-                {{ c.name }}
+                <img :src="itemIcon(c.base, c.uid)" alt="" class="browse-icon" /> {{ c.name }}
                 <small v-if="c.uid">{{
                   catalog.primalUniques?.includes(c.uid) ? 'Primal' : t('Обычный уник')
                 }}</small>
@@ -354,7 +334,7 @@ onMounted(() => {
             message(status)
           }}
         </div>
-        <ScanReport v-if="reportScan" :key="reportScan" :scan="reportScan" />
+        <ScanReport v-if="reportScan" v-show="reportOpen" :key="reportScan" :scan="reportScan" />
         <div class="columns">
           <section v-if="item" class="left" ref="filterSection" tabindex="-1">
             <div v-if="item.uid" class="scope" :aria-label="t('Область поиска')">
@@ -366,6 +346,35 @@ onMounted(() => {
                 {{ t('По базе') }} · {{ currentBase }}
               </button>
             </div>
+            <nav class="jumpbar">
+              <button :aria-pressed="wideSearch" @click="windowLayout">
+                {{ t(wideSearch ? 'Компактный вид' : 'Широкий поиск') }}</button><button
+                @click="jump(filterSection)"
+              >
+                {{ t('Модификаторы') }}</button
+              ><button @click="offersSection?.focusResults()">
+                {{ t('Предложения') }} <b>{{ display.length }}</b> ↓</button
+              ><button
+                v-if="
+                  buyout.min !== '' ||
+                  buyout.max !== '' ||
+                  Object.values(ranges).some((r) => r.min || r.max) ||
+                  slotFilter ||
+                  defenceFilter ||
+                  statGroups.length ||
+                  searchBase !== item.base ||
+                  selectedCount ||
+                  currency ||
+                  sockets !== '' ||
+                  levelMin ||
+                  levelMax ||
+                  searchRarity
+                "
+                @click="clearFilters"
+              >
+                {{ t('Сбросить фильтры') }}
+              </button>
+            </nav>
             <details open class="base-controls filter-tree">
               <summary @click.prevent="toggleFilterTree">
                 <strong>{{ t('Фильтры') }}</strong>
