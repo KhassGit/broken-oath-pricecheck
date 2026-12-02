@@ -325,7 +325,12 @@ const fmt = (n) => n.toLocaleString(locale.value);
           </option>
         </select></label
       >
-      <RiftHistory v-if="setupHud && hubTab === 'history'" :sessions="data.sessions" />
+      <RiftHistory
+        v-if="setupHud && hubTab === 'history'"
+        :sessions="data.sessions"
+        :quotes="data.lootQuotes"
+        :date="data.quoteDate"
+      />
       <template v-if="!setupHud || hubTab === 'currency'">
         <div v-if="setupHud" class="session-actions">
           <h2>{{ tr('Since last HUD reset', 'С последнего сброса HUD') }}</h2>

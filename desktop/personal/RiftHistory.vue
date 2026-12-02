@@ -11,7 +11,26 @@ function sigilIcon(name) {
   const key = sigilIcons[name.split('·')[0].trim()];
   return key ? './sigil-art/' + key + '.webp' : undefined;
 }
-const props = defineProps({ sessions: Array });
+import LadderTooltip from '../LadderTooltip.vue';
+import SlotPrice from '../SlotPrice.vue';
+import EntryArt from '../guides/EntryArt.vue';
+import { uniqueTooltip } from '../guides/uniqueTooltip';
+import { quoteIsFresh } from './lootEstimate.mjs';
+const props = defineProps({ sessions: Array, quotes: Object, date: String });
+const tip = ref(null);
+const sort = ref('recent');
+function showTip(event, id) {
+  const item = names.value.get(id);
+  tip.value.show(
+    event.currentTarget,
+    uniqueTooltip(item, item?.base, id, item?.name || id, tr('Unique', 'Уникальный предмет')),
+  );
+}
+function price(id) {
+  const rate = props.quotes?.items?.[id]?.rate;
+  return quoteIsFresh(props.date) && rate > 0 ? rate : null;
+}
+
 const expanded = ref([]);
 try {
   const saved = JSON.parse(localStorage.getItem('rift-history-expanded'));
@@ -82,6 +101,7 @@ const summary = computed(() => {
     core = 0,
     covered = 0;
   const items = new Map();
+  const last = new Map();
   const sigilNames = new Map();
   for (const r of runs.value) {
     seconds += r.seconds;
@@ -92,8 +112,10 @@ const summary = computed(() => {
     for (const [name, n] of Object.entries(r.pickups.sigilNames || {}))
       sigilNames.set(name, (sigilNames.get(name) || 0) + n);
 
-    for (const [id, n] of Object.entries(r.pickups.items || {}))
+    for (const [id, n] of Object.entries(r.pickups.items || {})) {
       items.set(id, (items.get(id) || 0) + n);
+      last.set(id, Math.max(last.get(id) || 0, r.pickups.lastPickupAt?.[id] || r.at));
+    }
   }
   return {
     sigilNames: [...sigilNames].sort((a, b) => b[1] - a[1]),
@@ -101,7 +123,16 @@ const summary = computed(() => {
     sigils,
     core,
     covered,
-    items: [...items].sort((a, b) => b[1] - a[1]),
+    items: [...items].sort(([a, an], [b, bn]) => {
+      if (sort.value === 'count' && an !== bn) return bn - an;
+      if (sort.value === 'value') {
+        const av = price(a),
+          bv = price(b);
+        const delta = (bv === null ? -1 : bv * bn) - (av === null ? -1 : av * an);
+        if (delta) return delta;
+      }
+      return last.get(b) - last.get(a) || a.localeCompare(b);
+    }),
   };
 });
 const names = computed(() => new Map(catalogue.uniques.map((u) => [u.id, u])));
@@ -129,6 +160,7 @@ const outcome = (r) =>
 </script>
 <template>
   <section class="rift-history">
+    <LadderTooltip ref="tip" />
     <header>
       <h2>{{ tr('Rift history', 'История разломов') }}</h2>
       <div class="periods" :aria-label="tr('Period', 'Период')">
@@ -233,12 +265,34 @@ const outcome = (r) =>
             alt=""
           />{{ group.label }} <b>{{ group.rows.reduce((s, i) => s + i[1], 0) }}</b>
         </summary>
+        <label class="pickup-sort"
+          >{{ tr('Sort by', 'Сортировка') }}
+          <select v-model="sort">
+            <option value="recent">{{ tr('Latest pickup', 'Последний подбор') }}</option>
+            <option value="value">{{ tr('Total value', 'Общая стоимость') }}</option>
+            <option value="count">{{ tr('Quantity', 'Количество') }}</option>
+          </select></label
+        >
+        <div class="pickup-grid pickup-labels">
+          <span>{{ tr('Item', 'Предмет') }}</span><span>{{ tr('Unit price', 'За штуку') }}</span
+          ><span>{{ tr('Quantity', 'Количество') }}</span
+          ><span>{{ tr('Total value', 'Стоимость') }}</span>
+        </div>
         <ul>
-          <li v-for="[id, n] in group.rows" :key="id">
-            <img :src="itemIcon(names.get(id)?.base, id)" alt="" /><span>{{
-              names.get(id)?.name || id
-            }}</span
-            ><b>×{{ n }}</b>
+          <li v-for="[id, n] in group.rows" :key="id" class="pickup-grid">
+            <span
+              class="pickup-item"
+              tabindex="0"
+              @mouseenter="showTip($event, id)"
+              @focus="showTip($event, id)"
+              @mouseleave="tip.close()"
+              @blur="tip.close()"
+              ><EntryArt :entry="{ imageSrc: itemIcon(names.get(id)?.base, id) }" />{{
+                names.get(id)?.name || id
+              }}</span
+            >
+            <SlotPrice :riven="price(id)" /><b>×{{ n }}</b
+            ><SlotPrice :riven="price(id) === null ? null : price(id) * n" />
           </li>
         </ul>
       </details>
@@ -491,5 +545,39 @@ summary b {
   display: flex;
   min-height: 0;
   gap: 6px;
+}
+.pickup-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, minmax(5em, auto));
+  gap: 8px;
+  align-items: center;
+  text-align: right;
+  user-select: none;
+}
+li.pickup-grid {
+  display: grid;
+}
+.pickup-grid > :first-child {
+  text-align: left;
+}
+.pickup-grid :deep(.slot-price) {
+  justify-content: end;
+}
+.pickup-item,
+.pickup-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pickup-sort {
+  justify-content: flex-end;
+  margin: 6px 0;
+}
+.pickup-item {
+  cursor: help;
+}
+.pickup-labels {
+  color: #aabdc7;
+  font-size: 0.88em;
 }
 </style>

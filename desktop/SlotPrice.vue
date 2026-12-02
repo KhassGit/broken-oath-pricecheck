@@ -2,14 +2,14 @@
 import { computed } from 'vue';
 import { locale } from './locale';
 import { coinIcon } from './marketArt';
-const props = defineProps(['estimate', 'rate']);
-const amount = computed(() => props.estimate?.price ?? props.estimate?.approx);
+const props = defineProps(['estimate', 'rate', 'riven']);
+const amount = computed(() => props.riven ?? props.estimate?.price ?? props.estimate?.approx);
 const converted = computed(
   () => Number.isFinite(props.rate) && props.rate > 0 && amount.value >= props.rate,
 );
 const formatted = computed(() =>
-  new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(
-    converted.value ? amount.value / props.rate : amount.value,
+  new Intl.NumberFormat(locale.value, { maximumSignificantDigits: 4 }).format(
+    props.riven == null && converted.value ? amount.value / props.rate : amount.value,
   ),
 );
 </script>
@@ -17,13 +17,17 @@ const formatted = computed(() =>
   <small
     class="slot-price"
     :title="
-      amount == null ? (locale === 'ru' ? 'Нет оценки' : 'No valuation') : amount + ' Gloomsilver'
+      amount == null
+        ? locale === 'ru'
+          ? 'Нет оценки'
+          : 'No valuation'
+        : amount + (riven != null ? ' Rivenstone' : ' Gloomsilver')
     "
     ><template v-if="amount != null"
-      >{{ estimate.price == null ? '≈ ' : '' }}{{ formatted }}
+      >{{ estimate?.price == null ? '≈ ' : '' }}{{ formatted }}
       <img
-        :src="coinIcon(converted ? 'rivenstone' : 'gloomsilver')"
-        :alt="converted ? 'Rivenstone' : 'Gloomsilver'" /></template
+        :src="coinIcon(riven != null || converted ? 'rivenstone' : 'gloomsilver')"
+        :alt="riven != null || converted ? 'Rivenstone' : 'Gloomsilver'" /></template
     ><template v-else>—</template></small
   >
 </template>

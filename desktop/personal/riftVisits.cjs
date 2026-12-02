@@ -110,7 +110,10 @@ function recordVisit(session, line, time) {
   if (reveal) {
     session.visit.reveals++;
     const items = (session.visit.items ||= {});
-    if (!Object.hasOwn(Object.prototype, reveal[1])) items[reveal[1]] = (items[reveal[1]] || 0) + 1;
+    if (!Object.hasOwn(Object.prototype, reveal[1])) {
+      items[reveal[1]] = (items[reveal[1]] || 0) + 1;
+      (session.visit.lastPickupAt ||= {})[reveal[1]] = time(line);
+    }
   }
 }
 module.exports = { recordVisit };

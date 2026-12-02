@@ -57,6 +57,7 @@ import {
 import WikiPrice from './guides/WikiPrice.vue';
 import { itemIcon } from './marketArt';
 import cubeItems from './guides/cubeItems.json';
+import { uniqueTooltip } from './guides/uniqueTooltip';
 import LadderTooltip from './LadderTooltip.vue';
 const rewardTip = ref(null);
 const uniqueByName = new Map(
@@ -71,23 +72,10 @@ const variantsById = new Map(cubeItems.uniques.map((item) => [item.id, item]));
 function showReward(event, name, variant) {
   const item = variantsById.get(variant) || uniqueByName.get(name);
   const [base, uid] = item ? [item.base, item.id] : rewardItem(name);
-  const info = baseById.get(base);
-  rewardTip.value.show(event.currentTarget, {
-    title: name,
-    unique: true,
-    imageSrc: itemIcon(base, uid),
-    kind: msg('Unique|Уникальный предмет') + ' · ' + (info?.name || base),
-    imp: [
-      ...(info?.implicit || []).map((text) => ({ text, tags: ['Implicit'] })),
-      ...(item?.lines || []).map((line) => ({
-        text: line.label.replace(
-          /\bX\b/g,
-          String(line.lo === line.hi ? line.lo : line.lo + '–' + line.hi),
-        ),
-        tags: ['Unique'],
-      })),
-    ],
-  });
+  rewardTip.value.show(
+    event.currentTarget,
+    uniqueTooltip(item, base, uid, name, msg('Unique|Уникальный предмет')),
+  );
 }
 function openReward(name, variant) {
   const item = variantsById.get(variant);
