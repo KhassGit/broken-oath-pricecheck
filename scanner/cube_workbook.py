@@ -38,6 +38,11 @@ def workbook():
             lines.append(
                 dict(
                     label=label,
+                    **(
+                        {"description": a["Text"]}
+                        if a.get("Text") and a["Text"] != label
+                        else {}
+                    ),
                     key=signature(a["Mod"]),
                     lo=a.get("Min", 0),
                     hi=a.get("Max", 0),
@@ -53,6 +58,7 @@ def workbook():
                 level=u["Level"],
                 shards=shards.get(u["Id"], 0),
                 dropWeight=u["DropWeight"],
+                flavour=u.get("Flavour", ""),
                 art=u.get("Art", u["Id"]),
                 lines=lines,
             )

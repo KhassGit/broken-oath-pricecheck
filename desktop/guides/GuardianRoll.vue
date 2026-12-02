@@ -47,12 +47,12 @@ const pct = (n) =>
           : 'Ordinary map, global red rate ×0.50. Enter effective gear and map rarity at the time of the kill.'
       }}
     </p>
-    <div class="inputs">
+    <div class="wiki-fields">
       <label v-for="[key, en, russian, min, max] in fields" :key="key"
         >{{ ru ? russian : en
         }}<input type="number" v-model.number="inputs[key]" :min="min" :max="max"
       /></label>
-      <label
+      <label class="wiki-check"
         ><span>Guardian’s Favour ×3</span><input type="checkbox" v-model="inputs.favour"
       /></label>
     </div>
@@ -60,30 +60,10 @@ const pct = (n) =>
       ><p>
         <b>{{ ru ? 'Любой именной предмет' : 'Any signature item' }} · {{ pct(result.chance) }}</b>
       </p>
-      <div v-for="item in result.items" :key="item.id">
-        {{ item.name }} · {{ pct(item.chance) }}
+      <div class="wiki-result" v-for="item in result.items" :key="item.id">
+        <span>{{ item.name }}</span><strong>{{ pct(item.chance) }}</strong>
       </div></template
     >
     <p v-else>{{ ru ? 'Проверьте значения полей.' : 'Check input values.' }}</p>
   </section>
 </template>
-<style scoped>
-.guardian-roll {
-  margin: 1rem 0;
-  padding: 1rem;
-  background: #20313d;
-}
-.inputs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-}
-.inputs label {
-  display: grid;
-  align-content: start;
-  gap: 4px;
-}
-.inputs input {
-  max-width: 7rem;
-}
-</style>

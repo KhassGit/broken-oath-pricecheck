@@ -1,0 +1,79 @@
+.guide-library {
+  --wiki-gap: 12px;
+  --wiki-pad: 16px;
+  --wiki-border: #39505e;
+  --wiki-surface: #1c2c37;
+}
+.guide-library :is(.guardian-roll, .core-rewards) {
+  display: grid;
+  gap: var(--wiki-gap);
+  padding: var(--wiki-pad);
+  margin-block: 16px;
+  background: var(--wiki-surface);
+  border: 1px solid var(--wiki-border);
+  border-radius: 8px;
+  min-width: 0;
+  overflow-x: auto;
+}
+.guide-library :is(.guardian-roll, .core-rewards) :is(h2, h3, p) {
+  margin: 0;
+}
+.guide-library .wiki-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  align-items: end;
+  gap: var(--wiki-gap);
+  margin-block: 8px 12px;
+}
+.guide-library .wiki-fields label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.guide-library .wiki-fields :is(input:not([type='checkbox']), select) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 32px;
+  border: 1px solid var(--wiki-border);
+  border-radius: 4px;
+  background: #14222c;
+  padding: 5px 8px;
+  color: inherit;
+  font: inherit;
+}
+.guide-library .wiki-fields .wiki-check {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  gap: 8px;
+}
+.wiki-check input {
+  order: -1;
+  accent-color: #91d6bb;
+}
+.guide-library .wiki-result {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--wiki-border);
+}
+.guide-library .wiki-result strong {
+  font-variant-numeric: tabular-nums;
+}
+.guide-library .loot-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.guide-library .record {
+  min-width: 0;
+}
+.guide-library .record :is(th, td) {
+  vertical-align: middle;
+  overflow-wrap: break-word;
+}
+.guide-library :is(input, select, button):focus-visible {
+  outline: 2px solid #91d6bb;
+  outline-offset: 2px;
+}
