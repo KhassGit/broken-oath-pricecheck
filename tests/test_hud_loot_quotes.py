@@ -7,6 +7,20 @@ from hud_market import hud_market
 
 
 class LootQuotes(unittest.TestCase):
+    def test_loot_uses_market_exchange_for_wallet_currencies(self):
+        book = {
+            "rivenstone": {"rate": 1000, "goldAsk": 300000},
+            "gold": {"rate": 0.005},
+        }
+        coins = hud_market([], book)["lootQuotes"]["coins"]
+        self.assertAlmostEqual(coins["gold"]["rate"] * 200000, 1)
+        self.assertAlmostEqual(coins["gloomsilver"]["rate"] * 1000, 1)
+        del book["gold"]
+        self.assertAlmostEqual(
+            hud_market([], book)["lootQuotes"]["coins"]["gold"]["rate"] * 300000, 1
+        )
+        self.assertEqual(hud_market([], {})["lootQuotes"]["coins"], {})
+
     def test_sellers_and_price_spread(self):
         def row(seller, price):
             return [

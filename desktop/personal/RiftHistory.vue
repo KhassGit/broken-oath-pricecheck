@@ -787,7 +787,7 @@ const redRows = computed(() => {
                   <td>
                     <button
                       v-if="estimates.get(r)?.lines.length"
-                      class="atlas-trigger"
+                      class="loot-trigger"
                       :aria-expanded="lootRow === r.at"
                       @click="lootRow = lootRow === r.at ? null : r.at"
                     >
@@ -1068,6 +1068,20 @@ const redRows = computed(() => {
   color: #bbebdc;
   border-radius: 3px;
   cursor: pointer;
+}
+.rows .loot-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+.loot-trigger:hover,
+.loot-trigger:focus-visible {
+  text-decoration: underline;
 }
 .atlas-trigger[aria-expanded='true'],
 .atlas-trigger:hover {
