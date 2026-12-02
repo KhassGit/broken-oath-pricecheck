@@ -216,8 +216,8 @@ const outcome = (r) =>
       </details>
       <details :open="expanded.includes('visits')">
         <summary @click.prevent="toggleSection('visits')">
-          <img src="/ladder-art/rank.svg" alt="" />{{ tr('Visits', 'Посещения разломов') }} ·
-          {{ runs.length }}
+          <img src="/ladder-art/rank.svg" alt="" />{{ tr('Visits', 'Посещения разломов') }}
+          <b>{{ runs.length }}</b>
         </summary>
         <div class="rows">
           <table>
@@ -329,8 +329,7 @@ h2 {
 }
 details {
   border-top: 1px solid #344955;
-  margin-top: 8px;
-  padding-top: 6px;
+  margin-top: 3px;
 }
 summary {
   cursor: pointer;
@@ -384,8 +383,37 @@ thead {
   background: #233640;
 }
 summary {
-  padding: 7px 10px;
+  display: grid;
+  grid-template-columns: 8px 18px minmax(0, 1fr) max-content;
+  align-items: center;
+  column-gap: 8px;
+  min-height: 32px;
+  box-sizing: border-box;
+  list-style: none;
+  padding: 4px 10px;
   background: #20333e;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+}
+details[open] > summary::before {
+  transform: rotate(45deg);
+}
+summary:focus-visible {
+  outline: 2px solid #80cbb8;
+  outline-offset: -2px;
+}
+summary .section-icon {
+  display: grid;
+  place-items: center;
 }
 summary img,
 .section-icon {
@@ -393,11 +421,11 @@ summary img,
   height: 18px;
   object-fit: contain;
   vertical-align: middle;
-  margin-right: 8px;
+
   color: #e7c879;
 }
 summary b {
-  margin-left: 6px;
+  font-variant-numeric: tabular-nums;
   color: #ebce93;
 }
 .content-filters {
