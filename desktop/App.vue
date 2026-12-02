@@ -1,5 +1,5 @@
 <script setup>
-import { coinIcon, coinName } from './marketArt';
+import { coinIcon, coinName, itemIcon } from './marketArt';
 import { baseStatSections } from './pricecheck/baseStats.mjs';
 import ScanReport from './pricecheck/ScanReport.vue';
 import WindowGlyph from './WindowGlyph.vue';
@@ -313,10 +313,13 @@ onMounted(() => {
               ]"
             />
           </div>
-          <ul v-if="lookup">
+          <h2 v-if="!item && !lookup && !status && choices.length" class="browse-title">
+            {{ t('Поиск предметов') }}
+          </h2>
+          <ul v-if="lookup || (!item && !status && choices.length)">
             <li v-for="c in choices" :key="c.uid + '|' + c.base">
               <button @click="pick(c)">
-                {{ c.name }}
+                <img :src="itemIcon(c.base, c.uid)" alt="" class="browse-icon" /> {{ c.name }}
                 <small v-if="c.uid">{{
                   catalog.primalUniques?.includes(c.uid) ? 'Primal' : t('Обычный уник')
                 }}</small>
