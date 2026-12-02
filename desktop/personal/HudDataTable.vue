@@ -46,9 +46,12 @@ const ordered = computed(() =>
       </tr>
     </thead>
     <tbody>
-      <tr v-for="r in ordered" :key="identify(r)">
-        <slot :row="r" />
-      </tr>
+      <template v-for="r in ordered" :key="identify(r)"
+        ><tr>
+          <slot :row="r" />
+        </tr>
+        <slot name="detail" :row="r"
+      /></template>
     </tbody>
   </table>
 </template>

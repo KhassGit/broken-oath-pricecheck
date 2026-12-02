@@ -5,7 +5,7 @@ import SearchChoice from '../SearchChoice.vue';
 import { locale } from '../locale';
 import drops from '../uniqueDrops.json';
 import catalogue from '../guides/cubeItems.json';
-import { itemIcon } from '../marketArt';
+import { coinIcon, itemIcon } from '../marketArt';
 import { riftContent } from './riftContent.mjs';
 import sigilIcons from './sigilIcons.json';
 function sigilIcon(name) {
@@ -169,14 +169,34 @@ const sigRows = computed(() => {
     { name: 'Core Sigil', count: summary.value.covered ? summary.value.core : null },
   ];
 });
+const atlasRow = ref(null);
+function atlasTotals(ids) {
+  const sums = new Map();
+  for (const id of new Set(ids))
+    for (const { Stat, Where, V } of runCatalog.effects[id] || []) {
+      const key = Stat + ':' + Where;
+      sums.set(key, (sums.get(key) || 0) + V);
+    }
+  return [...sums].map(([key, value]) => {
+    const [stat, where] = key.split(':');
+    return {
+      key,
+      label: stat.replace(/([a-z])([A-Z])/g, '$1 $2'),
+      where,
+      value,
+      unit: ['GuardRolls', 'GuardRares', 'GuardMods', 'RareAffixes'].includes(stat) ? '' : '%',
+    };
+  });
+}
 const visitCols = [
-  ['at', 'Exit', 'Выход', '17%'],
+  ['at', 'Exit', 'Выход', '11%'],
   ['zone', 'Map', 'Карта', '24%'],
   ['seconds', 'Duration', 'Время'],
   ['atlas', 'Atlas', 'Атлас'],
   ['used', 'Sigils used', 'Сигилы захода'],
   ['coreVariant', 'Core', 'Ядро'],
   ['profit', 'Loot value', 'Оценка добычи'],
+  ['gold', 'Gold', 'Золото'],
 ];
 function sigilName(id) {
   const [base, tier, ...mods] = id.split('.');
@@ -220,6 +240,7 @@ const estimates = computed(
 );
 function visitValue(r, k) {
   if (k === 'zone') return mapLabel(r.pickups?.zone);
+  if (k === 'gold') return r.pickups?.coins ? (r.pickups.coins.gold?.gain ?? 0) : null;
   if (k === 'profit') return estimates.value.get(r)?.value;
   if (k === 'atlas') return r.pickups?.atlasNodes?.join(',');
   if (k === 'used') return r.pickups?.usedSigils?.length ?? r.pickups?.usedCount;
@@ -413,81 +434,118 @@ const redRows = computed(() => {
             initial="at"
             :identify="(r) => r.at"
             :value="visitValue"
-            v-slot="{ row: r }"
-            ><td>{{ endTime(r.at) }}</td>
-            <td>
-              {{ mapLabel(r.pickups?.zone) || '—' }}
-              <small>{{
-                [
-                  riftContent(r.pickups)?.replace(/^the /i, '').toLowerCase() !==
-                    mapLabel(r.pickups?.zone)?.replace(/^the /i, '').toLowerCase() &&
-                    riftContent(r.pickups),
-                  r.pickups?.sector,
-                  r.pickups?.level && 'RL ' + r.pickups.level,
-                  r.pickups?.quantity != null &&
-                    '+' + r.pickups.quantity + '% ' + tr('item quantity', 'количество предметов'),
-                ]
-                  .filter(Boolean)
-                  .join(' · ')
-              }}</small>
-              <details v-if="r.pickups?.sigilEffects || r.pickups?.corePressure">
-                <summary>{{ tr('Run bonuses', 'Бонусы захода') }}</summary>
-                <p v-if="r.pickups.sigilEffects">Sigils — {{ r.pickups.sigilEffects }}</p>
-                <p v-if="r.pickups.corePressure">
-                  Core — {{ tr('Pressure', 'Давление') }} {{ r.pickups.corePressure.pressure }},
-                  Core-touched ×{{ r.pickups.corePressure.touched }}, Reds ×{{
-                    r.pickups.corePressure.reds
-                  }}
-                </p>
-              </details>
-            </td>
-            <td>{{ elapsed(r.seconds) }}</td>
-            <td>
-              <details v-if="r.pickups?.atlasNodes?.length">
-                <summary>{{ tr('Nodes', 'Узлы') }} · {{ r.pickups.atlasNodes.length }}</summary>
-                <div v-for="id in r.pickups.atlasNodes" :key="id">
-                  {{ runCatalog.nodes[id] || id }}
-                </div>
-                <small
-                  >{{ tr('Last recorded', 'Последняя запись') }} ·
-                  {{ endTime(r.pickups.atlasAt) }}</small
+            ><template #default="{ row: r }"
+              ><td>{{ endTime(r.at) }}</td>
+              <td>
+                {{ mapLabel(r.pickups?.zone) || '—' }}
+                <small>{{
+                  [
+                    riftContent(r.pickups)?.replace(/^the /i, '').toLowerCase() !==
+                      mapLabel(r.pickups?.zone)?.replace(/^the /i, '').toLowerCase() &&
+                      riftContent(r.pickups),
+                    r.pickups?.sector,
+                    r.pickups?.level && 'RL ' + r.pickups.level,
+                    r.pickups?.quantity != null &&
+                      '+' + r.pickups.quantity + '% ' + tr('item quantity', 'количество предметов'),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')
+                }}</small>
+                <details v-if="r.pickups?.sigilEffects || r.pickups?.corePressure">
+                  <summary>{{ tr('Run bonuses', 'Бонусы захода') }}</summary>
+                  <p v-if="r.pickups.sigilEffects">Sigils — {{ r.pickups.sigilEffects }}</p>
+                  <p v-if="r.pickups.corePressure">
+                    Core — {{ tr('Pressure', 'Давление') }} {{ r.pickups.corePressure.pressure }},
+                    Core-touched ×{{ r.pickups.corePressure.touched }}, Reds ×{{
+                      r.pickups.corePressure.reds
+                    }}
+                  </p>
+                </details>
+              </td>
+              <td>{{ elapsed(r.seconds) }}</td>
+              <td>
+                <button
+                  v-if="r.pickups?.atlasNodes?.length"
+                  class="atlas-trigger"
+                  :aria-expanded="atlasRow === r.at"
+                  :aria-label="tr('Atlas passives', 'Пассивки Атласа')"
+                  @click="atlasRow = atlasRow === r.at ? null : r.at"
                 >
-              </details>
-              <span v-else>—</span>
-            </td>
-            <td>
-              <div
-                v-for="id in [...new Set(r.pickups?.usedSigils || [])]"
-                :key="id"
-                :title="sigilName(id).text"
-              >
-                <img
-                  v-if="sigilIcon(sigilName(id).name)"
-                  :src="sigilIcon(sigilName(id).name)"
-                  width="16"
-                  height="16"
-                  alt=""
-                />
-                {{ sigilName(id).name }} {{ id.split('.')[1] }} ×{{
-                  r.pickups.usedSigils.filter((s) => s === id).length
-                }}
-              </div>
-              <span v-if="!r.pickups?.usedSigils?.length">{{ r.pickups?.usedCount ?? '—' }}</span>
-            </td>
-            <td>
-              {{
-                r.pickups?.coreVariant?.replace(/^core_/, '').replaceAll('_', ' ') ||
-                (r.pickups?.corePressure ? 'Core' : '—')
-              }}<small v-if="r.pickups?.corePressure"
-                >{{ tr('Pressure', 'Давление') }} {{ r.pickups.corePressure.pressure }}</small
-              >
-            </td>
-            <td>
-              <SlotPrice :riven="estimates.get(r)?.value ?? null" /><small
-                v-if="estimates.get(r)?.unknown"
-                >{{ tr('Unpriced', 'Без цены') }} · {{ estimates.get(r).unknown }}</small
-              >
-            </td>
+                  <span aria-hidden="true">◇</span> {{ r.pickups.atlasNodes.length }}
+                  <span aria-hidden="true">{{ atlasRow === r.at ? '▴' : '▾' }}</span>
+                </button>
+                <span v-else>—</span>
+              </td>
+              <td>
+                <div
+                  v-for="id in [...new Set(r.pickups?.usedSigils || [])]"
+                  :key="id"
+                  :title="sigilName(id).text"
+                >
+                  <img
+                    v-if="sigilIcon(sigilName(id).name)"
+                    :src="sigilIcon(sigilName(id).name)"
+                    width="16"
+                    height="16"
+                    alt=""
+                  />
+                  {{ sigilName(id).name }} {{ id.split('.')[1] }} ×{{
+                    r.pickups.usedSigils.filter((s) => s === id).length
+                  }}
+                </div>
+                <span v-if="!r.pickups?.usedSigils?.length">{{ r.pickups?.usedCount ?? '—' }}</span>
+              </td>
+              <td>
+                {{
+                  r.pickups?.coreVariant?.replace(/^core_/, '').replaceAll('_', ' ') ||
+                  (r.pickups?.corePressure ? 'Core' : '—')
+                }}<small v-if="r.pickups?.corePressure"
+                  >{{ tr('Pressure', 'Давление') }} {{ r.pickups.corePressure.pressure }}</small
+                >
+              </td>
+              <td>
+                <SlotPrice :riven="estimates.get(r)?.value ?? null" /><small
+                  v-if="estimates.get(r)?.unknown"
+                  >{{ tr('Unpriced', 'Без цены') }} · {{ estimates.get(r).unknown }}</small
+                >
+              </td>
+              <td>
+                <span v-if="visitValue(r, 'gold') != null"
+                  >{{ visitValue(r, 'gold').toLocaleString(locale) }}
+                  <img :src="coinIcon('gold')" width="14" height="14" alt="" /></span
+                ><span v-else>—</span>
+              </td> </template
+            ><template #detail="{ row: r }"
+              ><tr v-if="atlasRow === r.at && r.pickups?.atlasNodes?.length">
+                <td :colspan="visitCols.length" class="atlas-panel">
+                  <strong>{{ tr('Atlas bonuses', 'Бонусы Атласа') }}</strong>
+                  <div class="atlas-bonuses">
+                    <div v-for="mod in atlasTotals(r.pickups.atlasNodes)" :key="mod.key">
+                      <span
+                        >{{ mod.label }}
+                        <small v-if="mod.where !== 'any'">{{ mod.where }}</small></span
+                      ><b>{{ mod.value > 0 ? '+' : '' }}{{ mod.value }}{{ mod.unit }}</b>
+                    </div>
+                  </div>
+                  <details>
+                    <summary>
+                      {{ tr('Allocated passives', 'Взятые пассивки') }} ({{
+                        r.pickups.atlasNodes.length
+                      }})
+                    </summary>
+                    <div class="atlas-tags">
+                      <span v-for="id in r.pickups.atlasNodes" :key="id">{{
+                        runCatalog.nodes[id] || id
+                      }}</span>
+                    </div>
+                  </details>
+                  <small
+                    >{{ tr('Last recorded', 'Последняя запись') }} ·
+                    {{ endTime(r.pickups.atlasAt) }}</small
+                  >
+                </td>
+              </tr></template
+            >
           </HudDataTable>
         </div>
       </details>
@@ -495,6 +553,55 @@ const redRows = computed(() => {
   </section>
 </template>
 <style scoped>
+.atlas-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid #536a73;
+  background: #223741;
+  color: #bbebdc;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.atlas-trigger[aria-expanded='true'],
+.atlas-trigger:hover {
+  background: #304c51;
+}
+.rows .atlas-panel {
+  text-align: left;
+  padding: 12px;
+  background: #142530;
+  border-left: 2px solid #85c9b3;
+}
+.atlas-bonuses {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 4px 14px;
+  margin: 6px 0;
+}
+.atlas-bonuses > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px;
+  background: #21343e;
+  gap: 6px;
+}
+.atlas-bonuses b {
+  color: #eed099;
+}
+.atlas-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 6px 0;
+}
+.atlas-tags span {
+  padding: 2px 6px;
+  background: #263b47;
+}
+
 .content-filters {
   display: flex;
   align-items: center;

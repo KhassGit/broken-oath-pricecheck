@@ -143,5 +143,974 @@
     "land_wild": "Wild Land: monsters move 8% faster; pair it on forest lands for a named land",
     "land_night": "Nightfall Land: monsters gain 20% of physical as extra elemental; pair it on crypt lands for a named land",
     "land_deep": "Deep Land: monsters have 15% more life; pair it on the deep caverns for a named land"
+  },
+  "effects": {
+    "hunt_s1": [
+      {
+        "Stat": "Champions",
+        "V": 5,
+        "Where": "any"
+      }
+    ],
+    "hunt_s2": [
+      {
+        "Stat": "Champions",
+        "V": 5,
+        "Where": "any"
+      }
+    ],
+    "hunt_n1": [
+      {
+        "Stat": "Champions",
+        "V": 10,
+        "Where": "any"
+      },
+      {
+        "Stat": "PackSize",
+        "V": 4,
+        "Where": "any"
+      }
+    ],
+    "hunt_a1": [
+      {
+        "Stat": "PackSize",
+        "V": 4,
+        "Where": "any"
+      }
+    ],
+    "hunt_a2": [
+      {
+        "Stat": "PackSize",
+        "V": 4,
+        "Where": "any"
+      }
+    ],
+    "hunt_n2": [
+      {
+        "Stat": "PackSize",
+        "V": 10,
+        "Where": "any"
+      },
+      {
+        "Stat": "Xp",
+        "V": 4,
+        "Where": "any"
+      }
+    ],
+    "hunt_b1": [
+      {
+        "Stat": "Xp",
+        "V": 3,
+        "Where": "any"
+      }
+    ],
+    "hunt_b2": [
+      {
+        "Stat": "Xp",
+        "V": 3,
+        "Where": "any"
+      }
+    ],
+    "hunt_n3": [
+      {
+        "Stat": "Rarity",
+        "V": 8,
+        "Where": "any"
+      },
+      {
+        "Stat": "Xp",
+        "V": 5,
+        "Where": "any"
+      }
+    ],
+    "hunt_k1": [
+      {
+        "Stat": "Champions",
+        "V": 5,
+        "Where": "any"
+      }
+    ],
+    "hunt_k": [
+      {
+        "Stat": "Champions",
+        "V": 40,
+        "Where": "any"
+      },
+      {
+        "Stat": "RareAffixes",
+        "V": 1,
+        "Where": "any"
+      },
+      {
+        "Stat": "Rarity",
+        "V": 15,
+        "Where": "any"
+      },
+      {
+        "Stat": "MonDamage",
+        "V": 10,
+        "Where": "any"
+      }
+    ],
+    "spoils_s1": [
+      {
+        "Stat": "Rarity",
+        "V": 4,
+        "Where": "any"
+      }
+    ],
+    "spoils_s2": [
+      {
+        "Stat": "Rarity",
+        "V": 4,
+        "Where": "any"
+      }
+    ],
+    "spoils_n1": [
+      {
+        "Stat": "Rarity",
+        "V": 10,
+        "Where": "any"
+      }
+    ],
+    "spoils_a1": [
+      {
+        "Stat": "Quantity",
+        "V": 3,
+        "Where": "any"
+      }
+    ],
+    "spoils_a2": [
+      {
+        "Stat": "Quantity",
+        "V": 3,
+        "Where": "any"
+      }
+    ],
+    "spoils_n2": [
+      {
+        "Stat": "Quantity",
+        "V": 8,
+        "Where": "any"
+      }
+    ],
+    "spoils_b1": [
+      {
+        "Stat": "Gold",
+        "V": 6,
+        "Where": "any"
+      }
+    ],
+    "spoils_b2": [
+      {
+        "Stat": "Gold",
+        "V": 6,
+        "Where": "any"
+      }
+    ],
+    "spoils_n3": [
+      {
+        "Stat": "Gold",
+        "V": 15,
+        "Where": "any"
+      },
+      {
+        "Stat": "Quantity",
+        "V": 3,
+        "Where": "any"
+      }
+    ],
+    "spoils_k1": [
+      {
+        "Stat": "Red",
+        "V": 8,
+        "Where": "any"
+      }
+    ],
+    "spoils_k": [
+      {
+        "Stat": "Red",
+        "V": 50,
+        "Where": "any"
+      },
+      {
+        "Stat": "MonDamage",
+        "V": 15,
+        "Where": "any"
+      }
+    ],
+    "forge_s1": [
+      {
+        "Stat": "RuneFind",
+        "V": 6,
+        "Where": "any"
+      }
+    ],
+    "forge_s2": [
+      {
+        "Stat": "RuneFind",
+        "V": 6,
+        "Where": "any"
+      }
+    ],
+    "forge_n1": [
+      {
+        "Stat": "RuneFind",
+        "V": 15,
+        "Where": "any"
+      }
+    ],
+    "forge_a1": [
+      {
+        "Stat": "JewelFind",
+        "V": 6,
+        "Where": "any"
+      }
+    ],
+    "forge_a2": [
+      {
+        "Stat": "JewelFind",
+        "V": 6,
+        "Where": "any"
+      }
+    ],
+    "forge_n2": [
+      {
+        "Stat": "JewelFind",
+        "V": 15,
+        "Where": "any"
+      }
+    ],
+    "forge_b1": [
+      {
+        "Stat": "Gold",
+        "V": 5,
+        "Where": "any"
+      }
+    ],
+    "forge_b2": [
+      {
+        "Stat": "Gold",
+        "V": 5,
+        "Where": "any"
+      }
+    ],
+    "forge_n3": [
+      {
+        "Stat": "Gold",
+        "V": 10,
+        "Where": "any"
+      },
+      {
+        "Stat": "RuneFind",
+        "V": 5,
+        "Where": "any"
+      }
+    ],
+    "forge_k1": [
+      {
+        "Stat": "RuneFind",
+        "V": 6,
+        "Where": "any"
+      }
+    ],
+    "forge_k": [
+      {
+        "Stat": "RuneFind",
+        "V": 50,
+        "Where": "any"
+      },
+      {
+        "Stat": "JewelFind",
+        "V": 50,
+        "Where": "any"
+      },
+      {
+        "Stat": "Rarity",
+        "V": -10,
+        "Where": "any"
+      }
+    ],
+    "ink_s1": [
+      {
+        "Stat": "SigilFind",
+        "V": 6,
+        "Where": "any"
+      }
+    ],
+    "ink_s2": [
+      {
+        "Stat": "SigilFind",
+        "V": 6,
+        "Where": "any"
+      }
+    ],
+    "ink_n1": [
+      {
+        "Stat": "SigilFind",
+        "V": 12,
+        "Where": "any"
+      },
+      {
+        "Stat": "SigilUp",
+        "V": 5,
+        "Where": "any"
+      }
+    ],
+    "ink_a1": [
+      {
+        "Stat": "SigilUp",
+        "V": 4,
+        "Where": "any"
+      }
+    ],
+    "ink_a2": [
+      {
+        "Stat": "SigilUp",
+        "V": 4,
+        "Where": "any"
+      }
+    ],
+    "ink_n2": [
+      {
+        "Stat": "SigilUp",
+        "V": 10,
+        "Where": "any"
+      }
+    ],
+    "ink_b1": [
+      {
+        "Stat": "SigilFind",
+        "V": 5,
+        "Where": "any"
+      }
+    ],
+    "ink_b2": [
+      {
+        "Stat": "SigilFind",
+        "V": 5,
+        "Where": "any"
+      }
+    ],
+    "ink_n3": [
+      {
+        "Stat": "SigilFind",
+        "V": 15,
+        "Where": "any"
+      }
+    ],
+    "ink_k1": [
+      {
+        "Stat": "SigilUp",
+        "V": 4,
+        "Where": "any"
+      }
+    ],
+    "ink_k": [
+      {
+        "Stat": "SigilUp",
+        "V": 40,
+        "Where": "any"
+      },
+      {
+        "Stat": "SigilDown",
+        "V": 40,
+        "Where": "any"
+      }
+    ],
+    "dust_s1": [
+      {
+        "Stat": "DustPouch",
+        "V": 10,
+        "Where": "any"
+      }
+    ],
+    "dust_s2": [
+      {
+        "Stat": "DustPouch",
+        "V": 10,
+        "Where": "any"
+      }
+    ],
+    "dust_n1": [
+      {
+        "Stat": "DustPouch",
+        "V": 25,
+        "Where": "any"
+      }
+    ],
+    "dust_a1": [
+      {
+        "Stat": "DustVein",
+        "V": 6,
+        "Where": "any"
+      }
+    ],
+    "dust_a2": [
+      {
+        "Stat": "DustVein",
+        "V": 6,
+        "Where": "any"
+      }
+    ],
+    "dust_n2": [
+      {
+        "Stat": "DustVein",
+        "V": 15,
+        "Where": "any"
+      }
+    ],
+    "dust_b1": [
+      {
+        "Stat": "DustVeinExtra",
+        "V": 8,
+        "Where": "any"
+      }
+    ],
+    "dust_b2": [
+      {
+        "Stat": "DustVeinExtra",
+        "V": 8,
+        "Where": "any"
+      }
+    ],
+    "dust_n3": [
+      {
+        "Stat": "DustVeinExtra",
+        "V": 20,
+        "Where": "any"
+      },
+      {
+        "Stat": "DustVein",
+        "V": 5,
+        "Where": "any"
+      }
+    ],
+    "dust_k1": [
+      {
+        "Stat": "DustPouch",
+        "V": 10,
+        "Where": "any"
+      }
+    ],
+    "dust_k": [
+      {
+        "Stat": "DustPouch",
+        "V": 60,
+        "Where": "any"
+      },
+      {
+        "Stat": "DustVein",
+        "V": 25,
+        "Where": "any"
+      },
+      {
+        "Stat": "Quantity",
+        "V": -10,
+        "Where": "riven"
+      }
+    ],
+    "omen_s1": [
+      {
+        "Stat": "Jackpot",
+        "V": 1,
+        "Where": "any"
+      }
+    ],
+    "omen_s2": [
+      {
+        "Stat": "Jackpot",
+        "V": 1,
+        "Where": "any"
+      }
+    ],
+    "omen_n1": [
+      {
+        "Stat": "Jackpot",
+        "V": 2,
+        "Where": "any"
+      }
+    ],
+    "omen_a1": [
+      {
+        "Stat": "WoundShare",
+        "V": 3,
+        "Where": "any"
+      }
+    ],
+    "omen_a2": [
+      {
+        "Stat": "WoundShare",
+        "V": 3,
+        "Where": "any"
+      }
+    ],
+    "omen_n2": [
+      {
+        "Stat": "WoundShare",
+        "V": 8,
+        "Where": "any"
+      }
+    ],
+    "omen_b1": [
+      {
+        "Stat": "WagerShare",
+        "V": 3,
+        "Where": "any"
+      }
+    ],
+    "omen_b2": [
+      {
+        "Stat": "WagerShare",
+        "V": 3,
+        "Where": "any"
+      }
+    ],
+    "omen_n3": [
+      {
+        "Stat": "WagerShare",
+        "V": 8,
+        "Where": "any"
+      }
+    ],
+    "omen_k1": [
+      {
+        "Stat": "Jackpot",
+        "V": 1,
+        "Where": "any"
+      }
+    ],
+    "omen_k": [
+      {
+        "Stat": "Jackpot",
+        "V": 4,
+        "Where": "any"
+      },
+      {
+        "Stat": "WoundShare",
+        "V": 10,
+        "Where": "any"
+      },
+      {
+        "Stat": "MonLife",
+        "V": 10,
+        "Where": "any"
+      }
+    ],
+    "guard_s1": [
+      {
+        "Stat": "GuardRolls",
+        "V": 1,
+        "Where": "riven"
+      }
+    ],
+    "guard_s2": [
+      {
+        "Stat": "GuardRares",
+        "V": 1,
+        "Where": "riven"
+      }
+    ],
+    "guard_n1": [
+      {
+        "Stat": "GuardRolls",
+        "V": 1,
+        "Where": "any"
+      },
+      {
+        "Stat": "Rarity",
+        "V": 6,
+        "Where": "riven"
+      }
+    ],
+    "guard_a1": [
+      {
+        "Stat": "Rarity",
+        "V": 10,
+        "Where": "warden"
+      }
+    ],
+    "guard_a2": [
+      {
+        "Stat": "Quantity",
+        "V": 10,
+        "Where": "warden"
+      }
+    ],
+    "guard_n2": [
+      {
+        "Stat": "GuardRolls",
+        "V": 2,
+        "Where": "warden"
+      },
+      {
+        "Stat": "GuardRares",
+        "V": 1,
+        "Where": "warden"
+      }
+    ],
+    "guard_b1": [
+      {
+        "Stat": "GuardRolls",
+        "V": 1,
+        "Where": "riven"
+      }
+    ],
+    "guard_b2": [
+      {
+        "Stat": "GuardRares",
+        "V": 1,
+        "Where": "riven"
+      }
+    ],
+    "guard_n3": [
+      {
+        "Stat": "GuardRares",
+        "V": 1,
+        "Where": "any"
+      },
+      {
+        "Stat": "Rarity",
+        "V": 6,
+        "Where": "riven"
+      }
+    ],
+    "guard_k1": [
+      {
+        "Stat": "Rarity",
+        "V": 5,
+        "Where": "riven"
+      }
+    ],
+    "guard_k": [
+      {
+        "Stat": "GuardRares",
+        "V": 3,
+        "Where": "any"
+      },
+      {
+        "Stat": "GuardMods",
+        "V": 1,
+        "Where": "any"
+      },
+      {
+        "Stat": "Quantity",
+        "V": -10,
+        "Where": "any"
+      }
+    ],
+    "lords_s1": [
+      {
+        "Stat": "Rarity",
+        "V": 15,
+        "Where": "lord"
+      }
+    ],
+    "lords_s2": [
+      {
+        "Stat": "GuardRolls",
+        "V": 1,
+        "Where": "lord"
+      }
+    ],
+    "lords_n1": [
+      {
+        "Stat": "GuardRares",
+        "V": 2,
+        "Where": "lord"
+      },
+      {
+        "Stat": "Rarity",
+        "V": 15,
+        "Where": "lord"
+      }
+    ],
+    "lords_a1": [
+      {
+        "Stat": "Rarity",
+        "V": 15,
+        "Where": "pinnacle"
+      }
+    ],
+    "lords_a2": [
+      {
+        "Stat": "GuardRolls",
+        "V": 1,
+        "Where": "pinnacle"
+      }
+    ],
+    "lords_n2": [
+      {
+        "Stat": "GuardRares",
+        "V": 2,
+        "Where": "pinnacle"
+      },
+      {
+        "Stat": "Rarity",
+        "V": 15,
+        "Where": "pinnacle"
+      }
+    ],
+    "lords_b1": [
+      {
+        "Stat": "Red",
+        "V": 10,
+        "Where": "lord"
+      }
+    ],
+    "lords_b2": [
+      {
+        "Stat": "Red",
+        "V": 10,
+        "Where": "lord"
+      }
+    ],
+    "lords_n3": [
+      {
+        "Stat": "Red",
+        "V": 25,
+        "Where": "lord"
+      },
+      {
+        "Stat": "Xp",
+        "V": 10,
+        "Where": "lord"
+      }
+    ],
+    "lords_k1": [
+      {
+        "Stat": "Xp",
+        "V": 10,
+        "Where": "lord"
+      }
+    ],
+    "lords_k": [
+      {
+        "Stat": "GuardRares",
+        "V": 4,
+        "Where": "lord"
+      },
+      {
+        "Stat": "GuardRares",
+        "V": 2,
+        "Where": "pinnacle"
+      },
+      {
+        "Stat": "GuardMods",
+        "V": 2,
+        "Where": "lord"
+      },
+      {
+        "Stat": "MonLife",
+        "V": 20,
+        "Where": "lord"
+      }
+    ],
+    "deep_s1": [
+      {
+        "Stat": "CoreSigilFind",
+        "V": 8,
+        "Where": "any"
+      }
+    ],
+    "deep_s2": [
+      {
+        "Stat": "CoreSigilFind",
+        "V": 8,
+        "Where": "any"
+      }
+    ],
+    "deep_n1": [
+      {
+        "Stat": "Rarity",
+        "V": 15,
+        "Where": "core"
+      },
+      {
+        "Stat": "GuardRolls",
+        "V": 1,
+        "Where": "core"
+      }
+    ],
+    "deep_a1": [
+      {
+        "Stat": "Rarity",
+        "V": 8,
+        "Where": "cata"
+      }
+    ],
+    "deep_a2": [
+      {
+        "Stat": "Quantity",
+        "V": 6,
+        "Where": "cata"
+      }
+    ],
+    "deep_n2": [
+      {
+        "Stat": "GuardRolls",
+        "V": 1,
+        "Where": "cata"
+      },
+      {
+        "Stat": "GuardRares",
+        "V": 1,
+        "Where": "cata"
+      }
+    ],
+    "deep_b1": [
+      {
+        "Stat": "GnomeSigilFind",
+        "V": 30,
+        "Where": "any"
+      }
+    ],
+    "deep_b2": [
+      {
+        "Stat": "GnomeSigilFind",
+        "V": 30,
+        "Where": "any"
+      }
+    ],
+    "deep_n3": [
+      {
+        "Stat": "GnomeSigilFind",
+        "V": 60,
+        "Where": "any"
+      },
+      {
+        "Stat": "Rarity",
+        "V": 15,
+        "Where": "gnome"
+      }
+    ],
+    "deep_k1": [
+      {
+        "Stat": "CoreSigilFind",
+        "V": 8,
+        "Where": "any"
+      }
+    ],
+    "deep_k": [
+      {
+        "Stat": "Rarity",
+        "V": 30,
+        "Where": "deep"
+      },
+      {
+        "Stat": "GuardRolls",
+        "V": 2,
+        "Where": "deep"
+      },
+      {
+        "Stat": "Rarity",
+        "V": -10,
+        "Where": "riven"
+      }
+    ],
+    "climb_s1": [
+      {
+        "Stat": "RivenModUp",
+        "V": 5,
+        "Where": "riven"
+      }
+    ],
+    "climb_s2": [
+      {
+        "Stat": "RivenModUp",
+        "V": 5,
+        "Where": "riven"
+      }
+    ],
+    "climb_n1": [
+      {
+        "Stat": "RivenModUp",
+        "V": 12,
+        "Where": "riven"
+      }
+    ],
+    "climb_a1": [
+      {
+        "Stat": "TierUp",
+        "V": 5,
+        "Where": "tier"
+      }
+    ],
+    "climb_a2": [
+      {
+        "Stat": "TierUp",
+        "V": 5,
+        "Where": "tier"
+      }
+    ],
+    "climb_n2": [
+      {
+        "Stat": "TierUp",
+        "V": 15,
+        "Where": "tier"
+      }
+    ],
+    "climb_b1": [
+      {
+        "Stat": "Xp",
+        "V": 3,
+        "Where": "riven"
+      }
+    ],
+    "climb_b2": [
+      {
+        "Stat": "Xp",
+        "V": 3,
+        "Where": "riven"
+      }
+    ],
+    "climb_n3": [
+      {
+        "Stat": "Xp",
+        "V": 8,
+        "Where": "tier"
+      },
+      {
+        "Stat": "Rarity",
+        "V": 6,
+        "Where": "tier"
+      }
+    ],
+    "climb_k1": [
+      {
+        "Stat": "RivenModUp",
+        "V": 5,
+        "Where": "riven"
+      }
+    ],
+    "climb_k": [
+      {
+        "Stat": "RivenModUp",
+        "V": 50,
+        "Where": "riven"
+      },
+      {
+        "Stat": "TierUp",
+        "V": 25,
+        "Where": "tier"
+      },
+      {
+        "Stat": "MonDamage",
+        "V": 10,
+        "Where": "riven"
+      }
+    ],
+    "ink_x": [
+      {
+        "Stat": "RedSigilFind",
+        "V": 50,
+        "Where": "any"
+      },
+      {
+        "Stat": "SigilFind",
+        "V": -20,
+        "Where": "any"
+      }
+    ]
   }
 }
