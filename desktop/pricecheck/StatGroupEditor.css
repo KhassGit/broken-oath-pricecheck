@@ -247,3 +247,41 @@
   width: min(55%, 17rem);
   margin: 7px 0 0 auto;
 }
+
+.statgroup {
+  row-gap: 0;
+}
+.statgroup header,
+.statgroup .finder {
+  margin-block: 4px;
+}
+.rule-edit {
+  display: contents;
+}
+.rule-edit summary {
+  list-style: none;
+  background: #111621;
+  color: #d5deef;
+  border-radius: 3px;
+  padding: 3px 7px;
+  min-width: 5em;
+  text-align: center;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.rule-edit summary:hover,
+.rule-edit[open] summary {
+  color: #a7e2d0;
+}
+.rule-edit > .rule-fields {
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  padding-block: 4px;
+}
+.statgroup .check {
+  color: #d7dce3;
+}
+.statgroup .check span {
+  overflow-wrap: anywhere;
+}

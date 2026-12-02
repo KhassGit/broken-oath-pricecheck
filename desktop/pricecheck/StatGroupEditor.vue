@@ -239,7 +239,7 @@ const groupHelp = {
         </button>
       </header>
       <template v-if="!g.collapsed"
-        ><small>{{ t(groupHelp[g.type]) }}</small>
+        ><small v-if="g.type !== 'AND'">{{ t(groupHelp[g.type]) }}</small>
         <div v-if="['COUNT', 'WEIGHTED SUM'].includes(g.type)" class="rule-fields group-range">
           <label
             >{{ t('От')
@@ -260,53 +260,83 @@ const groupHelp = {
           /></label>
         </div>
         <div
-          class="statrule"
-          :class="{ enabled: !r.disabled }"
+          class="mod"
+          :class="{ on: !r.disabled }"
+          :data-side="r.side"
           v-for="(r, i) in g.rules"
           :key="r.key"
         >
-          <div class="rule-name" :class="{ muted: r.disabled }">
-            <input
-              type="checkbox"
-              :checked="!r.disabled"
-              @change="r.disabled = !r.disabled"
-              :aria-label="r.label"
-            />
-            <strong :title="r.effects?.join(' · ')">{{
+          <button
+            type="button"
+            class="check"
+            role="checkbox"
+            :aria-checked="!r.disabled"
+            :aria-label="r.label"
+            @click="r.disabled = !r.disabled"
+          >
+            <i>{{ r.disabled ? '' : '✓' }}</i>
+            <span :title="r.effects?.join(' · ')">{{
               r.observed?.length
                 ? r.label.replace(/\bX\b/g, r.observed[0]).replace(/\bY\b/g, r.observed[1] ?? 'Y')
                 : r.label
-            }}</strong><small v-if="r.observedOrigin">{{ r.observedOrigin }}</small
-            ><small v-if="r.observedTier" :title="r.observedTier[1]">{{ r.observedTier[0] }}</small
-            ><small>{{ r.side ? t(r.side) : '' }}</small
-            ><button :aria-label="t('Удалить')" @click="g.rules.splice(i, 1)">×</button>
-          </div>
-          <div class="rule-fields">
-            <label v-if="tierOptions(r).length > 1"
-              >{{ t('Тир')
-              }}<SearchChoice
-                :model-value="r.tier ?? ''"
-                @update:model-value="(v) => selectTier(r, v)"
-                :label="t('Тир')"
-                :options="tierOptions(r)" /></label
-            ><label v-if="g.type === 'WEIGHTED SUM'"
-              >{{ t('Вес') }}<input type="number" step="any" v-model.number="r.weight" /></label
-            ><template v-else
-              ><label
-                >{{ t('От')
-                }}<input type="number" step="any" v-model.number="r.min" placeholder="—" /></label
-              ><label
-                >{{ t('До')
-                }}<input type="number" step="any" v-model.number="r.max" placeholder="—" /></label
-              ><template v-for="(axis, axisIndex) in r.extraAxes" :key="axisIndex">
-                <label
-                  >{{ t('От') }} Y<input type="number" step="any" v-model.number="axis.min"
-                /></label>
-                <label
-                  >{{ t('До') }} Y<input type="number" step="any" v-model.number="axis.max"
-                /></label> </template
-            ></template>
-          </div>
+            }}</span>
+            <small v-if="r.observedOrigin" class="origin-label">{{ r.observedOrigin }}</small>
+            <small v-if="r.side" class="affixside">{{ t(r.side) }}</small>
+            <small
+              v-if="(r.tier !== '' && r.tier != null) || r.observedTier"
+              class="rolltier"
+              :data-tier="
+                r.tier !== '' && r.tier != null
+                  ? 'T' + r.tier
+                  : r.observedTier?.[0]?.replace(/^≈/, '')
+              "
+              :title="r.observedTier?.[1]"
+              >{{ r.tier !== '' && r.tier != null ? 'T' + r.tier : r.observedTier?.[0] }}</small
+            >
+          </button>
+          <details class="rule-edit">
+            <summary :title="t('Условие')" :aria-label="r.label + ' · ' + t('Условие')">
+              {{
+                g.type === 'WEIGHTED SUM'
+                  ? '× ' + r.weight
+                  : (r.min === '' ? '…' : r.min) + ' – ' + (r.max === '' ? '…' : r.max)
+              }}
+            </summary>
+            <div class="rule-fields">
+              <label v-if="tierOptions(r).length > 1"
+                >{{ t('Тир')
+                }}<SearchChoice
+                  :model-value="r.tier ?? ''"
+                  @update:model-value="(v) => selectTier(r, v)"
+                  :label="t('Тир')"
+                  :options="tierOptions(r)" /></label
+              ><label v-if="g.type === 'WEIGHTED SUM'"
+                >{{ t('Вес') }}<input type="number" step="any" v-model.number="r.weight" /></label
+              ><template v-else
+                ><label
+                  >{{ t('От')
+                  }}<input type="number" step="any" v-model.number="r.min" placeholder="—" /></label
+                ><label
+                  >{{ t('До')
+                  }}<input type="number" step="any" v-model.number="r.max" placeholder="—" /></label
+                ><template v-for="(axis, axisIndex) in r.extraAxes" :key="axisIndex">
+                  <label
+                    >{{ t('От') }} Y<input type="number" step="any" v-model.number="axis.min"
+                  /></label>
+                  <label
+                    >{{ t('До') }} Y<input type="number" step="any" v-model.number="axis.max"
+                  /></label> </template
+              ></template>
+              <button
+                type="button"
+                :aria-label="t('Удалить')"
+                :title="t('Удалить')"
+                @click="g.rules.splice(i, 1)"
+              >
+                ×
+              </button>
+            </div>
+          </details>
         </div>
         <ModFinder :options="finderOptions" :rules="g.rules" @pick="addRule(g, $event)" />
       </template>
@@ -327,3 +357,5 @@ const groupHelp = {
   </div>
 </template>
 <style scoped src="./StatGroupEditor.css"></style>
+
+<style scoped src="./ItemModifiers.css"></style>
