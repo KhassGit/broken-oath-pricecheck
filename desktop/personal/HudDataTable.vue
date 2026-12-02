@@ -1,0 +1,127 @@
+<script setup>
+import { computed, ref } from 'vue';
+import { locale } from '../locale';
+const props = defineProps({
+  columns: Array,
+  rows: Array,
+  initial: String,
+  value: Function,
+  identify: Function,
+});
+const key = ref(props.initial),
+  asc = ref(false);
+function choose(k) {
+  asc.value = k === key.value ? !asc.value : ['name', 'zone', 'reason'].includes(k);
+  key.value = k;
+}
+const ordered = computed(() =>
+  [...props.rows].sort((a, b) => {
+    const x = props.value(a, key.value),
+      y = props.value(b, key.value);
+    if (x == null || y == null) return Number(x == null) - Number(y == null);
+    return (
+      (asc.value ? 1 : -1) * (typeof x === 'string' ? x.localeCompare(y, locale.value) : x - y)
+    );
+  }),
+);
+</script>
+<template>
+  <table class="hud-data-table">
+    <colgroup>
+      <col v-for="c in columns" :key="c[0]" :style="{ width: c[3] }" />
+    </colgroup>
+    <thead>
+      <tr>
+        <th
+          v-for="c in columns"
+          :key="c[0]"
+          scope="col"
+          :aria-sort="key === c[0] ? (asc ? 'ascending' : 'descending') : undefined"
+        >
+          <button @click="choose(c[0])">
+            {{ locale === 'ru' ? c[2] : c[1] }}
+            <span aria-hidden="true">{{ key === c[0] ? (asc ? '↑' : '↓') : '↕' }}</span>
+          </button>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr v-for="r in ordered" :key="identify(r)">
+        <slot :row="r" />
+      </tr>
+    </tbody>
+  </table>
+</template>
+<style>
+.hud-data-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+.hud-data-table .item-col {
+  width: 42%;
+}
+.hud-data-table .time-col {
+  width: 21%;
+}
+.hud-data-table .count-col {
+  width: 9%;
+}
+.hud-data-table thead {
+  background: #304551;
+  color: #dfebef;
+}
+.hud-data-table th,
+.hud-data-table td {
+  text-align: right;
+  padding: 4px 10px;
+  border-bottom: 1px solid #334752;
+}
+.hud-data-table :is(td, th):nth-child(-n + 2) {
+  text-align: left;
+}
+.hud-data-table th {
+  padding: 0;
+}
+.hud-data-table th button {
+  width: 100%;
+  min-height: 32px;
+  text-align: inherit;
+  padding: 4px 10px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.hud-data-table th button span {
+  color: #8da2af;
+}
+.hud-data-table th[aria-sort] button,
+.hud-data-table th button:hover {
+  color: #a7e2d0;
+  background: #27434a;
+}
+.hud-data-table tbody tr {
+  background: #182832;
+}
+.hud-data-table tbody tr:nth-child(even) {
+  background: #20323d;
+}
+.hud-data-table tbody tr:is(:hover, :focus-within) {
+  background: #2b404c;
+}
+.hud-data-table td {
+  overflow-wrap: anywhere;
+}
+.hud-data-table th button:focus-visible {
+  outline: 2px solid #91cbbb;
+  outline-offset: -2px;
+}
+@media (max-width: 700px) {
+  .hud-data-table :is(td, th button) {
+    padding-inline: 4px;
+  }
+}
+</style>

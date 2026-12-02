@@ -18,20 +18,14 @@ import { uniqueTooltip } from '../guides/uniqueTooltip';
 import { quoteIsFresh } from './lootEstimate.mjs';
 const props = defineProps({ sessions: Array, quotes: Object, date: String });
 const tip = ref(null);
-const sort = ref('recent');
-const ascending = ref(false);
+import HudDataTable from './HudDataTable.vue';
 const columns = [
-  ['name', 'Item', 'Предмет'],
-  ['recent', 'Last pickup', 'Подобран'],
+  ['name', 'Item', 'Предмет', '40%'],
+  ['recent', 'Last pickup', 'Подобран', '21%'],
   ['unit', 'Unit price', 'За штуку'],
   ['count', 'Qty', 'Кол-во'],
   ['value', 'Total value', 'Стоимость'],
 ];
-function sortColumn(key) {
-  ascending.value = sort.value === key ? !ascending.value : key === 'name';
-  sort.value = key;
-}
-
 function showTip(event, id) {
   const item = names.value.get(id);
   tip.value.show(
@@ -137,25 +131,7 @@ const summary = computed(() => {
     sigils,
     core,
     covered,
-    items: [...items].sort(([a, an], [b, bn]) => {
-      const dir = ascending.value ? 1 : -1;
-      let diff = 0;
-      if (sort.value === 'name')
-        diff = (names.value.get(a)?.name || a).localeCompare(
-          names.value.get(b)?.name || b,
-          locale.value,
-        );
-      if (sort.value === 'recent') diff = last.get(a) - last.get(b);
-      if (sort.value === 'count') diff = an - bn;
-      if (sort.value === 'value' || sort.value === 'unit') {
-        const av = price(a),
-          bv = price(b);
-        if ((av === null) !== (bv === null)) return av === null ? 1 : -1;
-        if (av !== null) diff = sort.value === 'unit' ? av - bv : av * an - bv * bn;
-      }
-      if (diff) return dir * diff;
-      return last.get(b) - last.get(a) || a.localeCompare(b);
-    }),
+    items: [...items],
   };
 });
 const names = computed(() => new Map(catalogue.uniques.map((u) => [u.id, u])));
@@ -180,6 +156,37 @@ const outcome = (r) =>
   ({ clear: tr('Cleared', 'Зачищен'), leave: tr('Left', 'Выход'), death: tr('Death', 'Смерть') })[
     r
   ] || r;
+const sigRows = computed(() => {
+  const list = summary.value.sigilNames.map(([name, count]) => ({ name, count }));
+  const unknown = summary.value.sigils - list.reduce((n, r) => n + r.count, 0);
+  if (unknown > 0)
+    list.push({ name: tr('Unknown sigil type', 'Неизвестный сигил'), count: unknown });
+  return [
+    ...list,
+    { name: 'Core Sigil', count: summary.value.covered ? summary.value.core : null },
+  ];
+});
+const visitCols = [
+  ['at', 'Exit', 'Выход', '17%'],
+  ['zone', 'Map', 'Карта', '34%'],
+  ['seconds', 'Duration', 'Время'],
+  ['reason', 'Outcome', 'Итог'],
+  ['sigils', 'Sigils', 'Сигилы'],
+  ['core', 'Core', 'Ядра'],
+];
+function visitValue(r, k) {
+  if (k === 'zone') return mapLabel(r.pickups?.zone);
+  if (k === 'reason') return outcome(r.reason);
+  return r[k] ?? r.pickups?.[k];
+}
+function itemValue([id, n], k) {
+  if (k === 'name') return names.value.get(id)?.name || id;
+  if (k === 'recent') return summary.value.last.get(id);
+  if (k === 'count') return n;
+  const rate = price(id);
+  return rate === null ? null : rate * (k === 'value' ? n : 1);
+}
+const redRows = computed(() => runs.value.filter((r) => Number.isSafeInteger(r.pickups?.redDrops)));
 </script>
 <template>
   <section class="rift-history">
@@ -254,23 +261,29 @@ const outcome = (r) =>
           }}
           <b>{{ summary.covered ? summary.sigils + summary.core : '—' }}</b>
         </summary>
-        <ul>
-          <li v-for="[name, n] in summary.sigilNames" :key="name">
-            <img v-if="sigilIcon(name)" :src="sigilIcon(name)" alt="" /><span>{{ name }}</span
-            ><b>×{{ n }}</b>
-          </li>
-          <li v-if="summary.sigils > summary.sigilNames.reduce((sum, row) => sum + row[1], 0)">
-            {{ tr('Unknown sigil type', 'Тип сигила неизвестен')
-            }}<b
-              >×{{ summary.sigils - summary.sigilNames.reduce((sum, row) => sum + row[1], 0) }}</b
+        <HudDataTable
+          :columns="[
+            ['name', 'Sigil', 'Сигил', '75%'],
+            ['count', 'Quantity', 'Количество'],
+          ]"
+          :rows="sigRows"
+          initial="count"
+          :identify="(r) => r.name"
+          :value="(r, k) => r[k]"
+          v-slot="{ row }"
+          ><td>
+            <span class="pickup-item"
+              ><img
+                v-if="sigilIcon(row.name)"
+                :src="sigilIcon(row.name)"
+                width="28"
+                height="28"
+                alt=""
+              />{{ row.name }}</span
             >
-          </li>
-          <li>
-            <img src="/sigil-art/core.webp" alt="" />Core Sigil<b>{{
-              summary.covered ? '×' + summary.core : '—'
-            }}</b>
-          </li>
-        </ul>
+          </td>
+          <td>{{ row.count ?? '—' }}</td></HudDataTable
+        >
       </details>
       <details :open="expanded.includes('reds')">
         <summary @click.prevent="toggleSection('reds')">
@@ -279,7 +292,19 @@ const outcome = (r) =>
           }}
           <b>{{ redCounts.length ? redCounts.reduce((a, b) => a + b, 0) : '—' }}</b>
         </summary>
-        <p>{{ tr('Map clear reports', 'Отчётов о зачистке') }} · {{ redCounts.length }}</p>
+        <HudDataTable
+          v-if="redRows.length"
+          :columns="[visitCols[0], visitCols[1], ['redDrops', 'Red drops', 'Красный дроп']]"
+          :rows="redRows"
+          initial="at"
+          :identify="(r) => r.at"
+          :value="visitValue"
+          v-slot="{ row }"
+          ><td>{{ endTime(row.at) }}</td>
+          <td>{{ mapLabel(row.pickups.zone) || '—' }}</td>
+          <td>{{ row.pickups.redDrops }}</td></HudDataTable
+        >
+        <p v-else>{{ tr('No map clear reports', 'Нет отчётов о зачистке') }}</p>
       </details>
       <details v-for="group in itemGroups" :key="group.id" :open="expanded.includes(group.id)">
         <summary @click.prevent="toggleSection(group.id)">
@@ -288,53 +313,33 @@ const outcome = (r) =>
             alt=""
           />{{ group.label }} <b>{{ group.rows.reduce((s, i) => s + i[1], 0) }}</b>
         </summary>
-        <table class="pickup-table">
-          <colgroup>
-            <col class="item-col" />
-            <col class="time-col" />
-            <col />
-            <col class="count-col" />
-            <col />
-          </colgroup>
-          <thead>
-            <tr>
-              <th
-                v-for="[key, en, ru] in columns"
-                :key="key"
-                scope="col"
-                :aria-sort="sort === key ? (ascending ? 'ascending' : 'descending') : undefined"
-              >
-                <button type="button" @click="sortColumn(key)">
-                  {{ tr(en, ru) }}
-                  <span aria-hidden="true">{{ sort === key ? (ascending ? '↑' : '↓') : '↕' }}</span>
-                </button>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="[id, n] in group.rows" :key="id">
-              <td>
-                <span
-                  class="pickup-item"
-                  tabindex="0"
-                  @mouseenter="showTip($event, id)"
-                  @focus="showTip($event, id)"
-                  @mouseleave="tip.close()"
-                  @blur="tip.close()"
-                  ><EntryArt :entry="{ imageSrc: itemIcon(names.get(id)?.base, id) }" />{{
-                    names.get(id)?.name || id
-                  }}</span
-                >
-              </td>
-              <td>
-                <time>{{ endTime(summary.last.get(id)) }}</time>
-              </td>
-              <td><SlotPrice :riven="price(id)" /></td>
-              <td>{{ n }}</td>
-              <td><SlotPrice :riven="price(id) === null ? null : price(id) * n" /></td>
-            </tr>
-          </tbody>
-        </table>
+        <HudDataTable
+          :columns="columns"
+          :rows="group.rows"
+          initial="recent"
+          :identify="(r) => r[0]"
+          :value="itemValue"
+          v-slot="{ row: [id, n] }"
+          ><td>
+            <span
+              class="pickup-item"
+              tabindex="0"
+              @mouseenter="showTip($event, id)"
+              @focus="showTip($event, id)"
+              @mouseleave="tip.close()"
+              @blur="tip.close()"
+              ><EntryArt :entry="{ imageSrc: itemIcon(names.get(id)?.base, id) }" />{{
+                names.get(id)?.name || id
+              }}</span
+            >
+          </td>
+          <td>
+            <time>{{ endTime(summary.last.get(id)) }}</time>
+          </td>
+          <td><SlotPrice :riven="price(id)" /></td>
+          <td>{{ n }}</td>
+          <td><SlotPrice :riven="price(id) === null ? null : price(id) * n" /></td>
+        </HudDataTable>
       </details>
       <details :open="expanded.includes('visits')">
         <summary @click.prevent="toggleSection('visits')">
@@ -342,72 +347,61 @@ const outcome = (r) =>
           <b>{{ runs.length }}</b>
         </summary>
         <div class="rows">
-          <table>
-            <thead>
-              <tr>
-                <th>{{ tr('Exit', 'Выход') }}</th>
-                <th>{{ tr('Map', 'Карта') }}</th>
-                <th>{{ tr('Duration', 'Время') }}</th>
-                <th>{{ tr('Outcome', 'Итог') }}</th>
-                <th>Sigils</th>
-                <th>Core</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="r in runs" :key="r.at">
-                <td>{{ endTime(r.at) }}</td>
-                <td>
-                  {{ mapLabel(r.pickups?.zone) || '—' }}
-                  <small>{{
-                    [
-                      riftContent(r.pickups),
-                      r.pickups?.sector,
-                      r.pickups?.level && 'RL ' + r.pickups.level,
-                      r.pickups?.quantity != null &&
-                        '+' +
-                          r.pickups.quantity +
-                          '% ' +
-                          tr('item quantity', 'количество предметов'),
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')
-                  }}</small>
-                  <details
-                    v-if="
-                      r.pickups?.sigilEffects ||
-                      r.pickups?.corePressure ||
-                      r.pickups?.atlasSpent != null
-                    "
-                  >
-                    <summary>{{ tr('Run bonuses', 'Бонусы захода') }}</summary>
-                    <p v-if="r.pickups.sigilEffects">Sigils — {{ r.pickups.sigilEffects }}</p>
-                    <p v-if="r.pickups.corePressure">
-                      Core — {{ tr('Pressure', 'Давление') }} {{ r.pickups.corePressure.pressure }},
-                      Core-touched ×{{ r.pickups.corePressure.touched }}, Reds ×{{
-                        r.pickups.corePressure.reds
-                      }}
-                    </p>
-                    <p v-if="r.pickups.atlasSpent != null">
-                      {{ tr('Atlas points spent', 'Потрачено очков Атласа') }} —
-                      {{ r.pickups.atlasSpent }}
-                    </p>
-                  </details>
-                </td>
-                <td>{{ elapsed(r.seconds) }}</td>
-                <td>{{ outcome(r.reason) }}</td>
-                <td
-                  :title="
-                    Object.entries(r.pickups?.sigilNames || {})
-                      .map(([name, n]) => name + ' ×' + n)
-                      .join('\n')
-                  "
-                >
-                  {{ r.pickups?.sigils ?? '—' }}
-                </td>
-                <td>{{ r.pickups?.core ?? '—' }}</td>
-              </tr>
-            </tbody>
-          </table>
+          <HudDataTable
+            :columns="visitCols"
+            :rows="runs"
+            initial="at"
+            :identify="(r) => r.at"
+            :value="visitValue"
+            v-slot="{ row: r }"
+            ><td>{{ endTime(r.at) }}</td>
+            <td>
+              {{ mapLabel(r.pickups?.zone) || '—' }}
+              <small>{{
+                [
+                  riftContent(r.pickups),
+                  r.pickups?.sector,
+                  r.pickups?.level && 'RL ' + r.pickups.level,
+                  r.pickups?.quantity != null &&
+                    '+' + r.pickups.quantity + '% ' + tr('item quantity', 'количество предметов'),
+                ]
+                  .filter(Boolean)
+                  .join(' · ')
+              }}</small>
+              <details
+                v-if="
+                  r.pickups?.sigilEffects ||
+                  r.pickups?.corePressure ||
+                  r.pickups?.atlasSpent != null
+                "
+              >
+                <summary>{{ tr('Run bonuses', 'Бонусы захода') }}</summary>
+                <p v-if="r.pickups.sigilEffects">Sigils — {{ r.pickups.sigilEffects }}</p>
+                <p v-if="r.pickups.corePressure">
+                  Core — {{ tr('Pressure', 'Давление') }} {{ r.pickups.corePressure.pressure }},
+                  Core-touched ×{{ r.pickups.corePressure.touched }}, Reds ×{{
+                    r.pickups.corePressure.reds
+                  }}
+                </p>
+                <p v-if="r.pickups.atlasSpent != null">
+                  {{ tr('Atlas points spent', 'Потрачено очков Атласа') }} —
+                  {{ r.pickups.atlasSpent }}
+                </p>
+              </details>
+            </td>
+            <td>{{ elapsed(r.seconds) }}</td>
+            <td>{{ outcome(r.reason) }}</td>
+            <td
+              :title="
+                Object.entries(r.pickups?.sigilNames || {})
+                  .map(([name, n]) => name + ' ×' + n)
+                  .join('\n')
+              "
+            >
+              {{ r.pickups?.sigils ?? '—' }}
+            </td>
+            <td>{{ r.pickups?.core ?? '—' }}</td>
+          </HudDataTable>
         </div>
       </details>
     </template>
@@ -491,45 +485,6 @@ summary {
   color: #a6dacb;
 }
 
-.rows :is(th, td):nth-child(2) {
-  width: 100%;
-  text-align: start;
-  overflow-wrap: anywhere;
-}
-.rows :is(th, td):not(:nth-child(2)) {
-  white-space: nowrap;
-}
-ul {
-  padding: 0;
-}
-li {
-  padding: 3px 0;
-}
-li b {
-  margin-left: auto;
-}
-li img {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-}
-li small {
-  color: #f3c977;
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-th,
-td {
-  text-align: start;
-  padding: 4px;
-}
-thead {
-  position: sticky;
-  top: 0;
-  background: #233640;
-}
 summary {
   display: grid;
   grid-template-columns: 8px 18px minmax(0, 1fr) max-content;
@@ -586,65 +541,6 @@ summary b {
   min-height: 0;
   gap: 6px;
 }
-.pickup-table {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: collapse;
-  user-select: none;
-  font-variant-numeric: tabular-nums;
-}
-.pickup-table .item-col {
-  width: 42%;
-}
-.pickup-table .time-col {
-  width: 21%;
-}
-.pickup-table .count-col {
-  width: 9%;
-}
-.pickup-table thead {
-  background: #304551;
-  color: #dfebef;
-}
-.pickup-table th,
-.pickup-table td {
-  text-align: right;
-  padding: 4px 10px;
-  border-bottom: 1px solid #334752;
-}
-.pickup-table :is(td, th):nth-child(-n + 2) {
-  text-align: left;
-}
-.pickup-table th {
-  padding: 0;
-}
-.pickup-table th button {
-  width: 100%;
-  min-height: 32px;
-  text-align: inherit;
-  padding: 4px 10px;
-  color: inherit;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-}
-.pickup-table th button span {
-  color: #8da2af;
-}
-.pickup-table th[aria-sort] button,
-.pickup-table th button:hover {
-  color: #a7e2d0;
-  background: #27434a;
-}
-.pickup-table tbody tr {
-  background: #182832;
-}
-.pickup-table tbody tr:nth-child(even) {
-  background: #20323d;
-}
-.pickup-table tbody tr:is(:hover, :focus-within) {
-  background: #2b404c;
-}
 .pickup-item {
   display: flex;
   align-items: center;
@@ -655,25 +551,5 @@ summary b {
 .pickup-item :deep(.entry-art) {
   width: 28px;
   height: 28px;
-}
-.pickup-table time {
-  color: #b4c6ce;
-}
-@media (max-width: 700px) {
-  .pickup-table :is(td, th button) {
-    padding-inline: 4px;
-  }
-  .pickup-table .item-col {
-    width: 34%;
-  }
-  .pickup-table .time-col {
-    width: 21%;
-  }
-  .pickup-table .count-col {
-    width: 10%;
-  }
-  .pickup-item {
-    gap: 4px;
-  }
 }
 </style>

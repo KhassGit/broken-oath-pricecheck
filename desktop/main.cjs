@@ -522,6 +522,40 @@ else {
       if (event.sender === win.webContents && Number.isFinite(x) && Number.isFinite(y))
         win.setPosition(Math.round(x), Math.round(y));
     });
+    let searchRestoreBounds;
+    function toggleSearchScreen() {
+      const current = win.getBounds();
+      win.setBounds(searchRestoreBounds || screen.getDisplayMatching(current).bounds);
+      searchRestoreBounds = searchRestoreBounds ? undefined : current;
+    }
+    ipcMain.on('mod-room', (event, needed) => {
+      if (
+        event.sender !== win.webContents ||
+        !Number.isFinite(needed) ||
+        needed <= 0 ||
+        searchRestoreBounds ||
+        win.isFullScreen()
+      )
+        return;
+      const bounds = win.getBounds(),
+        area = screen.getDisplayMatching(bounds).workArea;
+      const height = Math.min(
+        area.height,
+        bounds.height + Math.ceil(needed * event.sender.getZoomFactor()),
+      );
+      if (height > bounds.height)
+        win.setBounds({
+          ...bounds,
+          height,
+          y: Math.max(area.y, Math.min(bounds.y, area.y + area.height - height)),
+        });
+    });
+    win.webContents.on('before-input-event', (event, input) => {
+      if (input.type === 'keyDown' && input.key === 'Escape' && searchRestoreBounds) {
+        event.preventDefault();
+        toggleSearchScreen();
+      }
+    });
     ipcMain.on('overlay-control', (_, action) => {
       if (['check', 'download', 'install'].includes(action)) updates(action);
       if (typeof action === 'string' && action.startsWith('lang-')) applyLanguage(action.slice(5));
@@ -539,9 +573,16 @@ else {
         if (marketWindow && !marketWindow.isDestroyed()) reveal(marketWindow);
         else openSection('home');
       }
-      if (marketWindow && !marketWindow.isDestroyed() && _.sender === marketWindow.webContents) {
-        if (action === 'minimize-main') marketWindow.minimize();
-        if (action === 'fullscreen-main') marketWindow.setFullScreen(!marketWindow.isFullScreen());
+      const target = BrowserWindow.fromWebContents(_.sender);
+      if (target && (target === win || target === marketWindow)) {
+        if (action === 'minimize-main') {
+          if (target === win && !compactBounds) win.hide();
+          else target.minimize();
+        }
+        if (action === 'fullscreen-main') {
+          if (target === win) toggleSearchScreen();
+          else target.setFullScreen(!target.isFullScreen());
+        }
       }
       if (action === 'trade-search') startTrade();
       if (action === 'github') shell.openExternal('https://github.com/KhassGit/oath.tools');

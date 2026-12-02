@@ -1,7 +1,40 @@
 <script setup>
+import { ref, onMounted, onUnmounted } from 'vue';
 import { t } from './locale';
 defineProps({ active: String });
-defineEmits(['navigate']);
+const emit = defineEmits(['navigate']);
+const trigger = ref(null),
+  menu = ref(null),
+  open = ref(false),
+  compact = ref(false);
+const query = matchMedia('(max-width: 1000px)');
+function resize() {
+  compact.value = query.matches;
+  close();
+}
+function close() {
+  if (menu.value?.matches(':popover-open')) menu.value.hidePopover();
+  open.value = false;
+}
+function toggle() {
+  if (open.value) return close();
+  const rect = trigger.value.getBoundingClientRect();
+  menu.value.style.top = rect.bottom + 3 + 'px';
+  menu.value.style.left = Math.max(4, Math.min(innerWidth - 180, rect.right - 176)) + 'px';
+  menu.value.showPopover();
+  open.value = true;
+  menu.value.querySelector('[aria-current=page],button')?.focus();
+}
+function navigate(id) {
+  close();
+  emit('navigate', id);
+}
+onMounted(() => {
+  resize();
+  query.addEventListener('change', resize);
+});
+onUnmounted(() => query.removeEventListener('change', resize));
+
 const navLinks = [
   ['home', 'Главная', 'tray.png'],
   ['market', 'Рынок', 'currency/gloomsilver.png'],
@@ -14,16 +47,38 @@ const navLinks = [
 <template>
   <nav class="section-nav" :aria-label="t('Разделы')">
     <button
-      v-for="[id, label, icon] in navLinks"
-      :key="id"
-      class="tab"
-      :aria-current="id === active ? 'page' : undefined"
-      :title="t(label)"
-      :aria-label="t(label)"
-      @click="$emit('navigate', id)"
+      v-if="compact"
+      ref="trigger"
+      class="burger"
+      :aria-label="t('Разделы')"
+      :aria-expanded="open"
+      @click="toggle"
     >
-      <img :src="'./' + icon" alt="" /><span>{{ t(label) }}</span>
+      ☰
     </button>
+    <component
+      :is="compact ? 'div' : 'span'"
+      :class="compact ? 'nav-dropdown' : 'nav-inline'"
+      ref="menu"
+      :popover="compact ? 'auto' : undefined"
+      @keydown.esc.stop.prevent="
+        close();
+        trigger?.focus();
+      "
+      @toggle="open = $event.newState === 'open'"
+    >
+      <button
+        v-for="[id, label, icon] in navLinks"
+        :key="id"
+        class="tab"
+        :aria-current="id === active ? 'page' : undefined"
+        :title="t(label)"
+        :aria-label="t(label)"
+        @click="navigate(id)"
+      >
+        <img :src="'./' + icon" alt="" /><span>{{ t(label) }}</span>
+      </button>
+    </component>
   </nav>
 </template>
 <style scoped>
@@ -33,8 +88,7 @@ const navLinks = [
   margin-left: auto;
   gap: 2px;
   min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: thin;
+  overflow: visible;
   -webkit-app-region: drag;
 }
 .section-nav .tab {
@@ -70,12 +124,44 @@ const navLinks = [
   outline: 2px solid #a2e8ce;
   outline-offset: -3px;
 }
-@media (max-width: 850px) {
-  .shell .tab span {
-    display: none;
+
+.nav-inline {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.burger {
+  min-width: 28px;
+  height: 26px;
+  -webkit-app-region: no-drag;
+  cursor: pointer;
+}
+.nav-dropdown {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 4px;
+  width: 176px;
+  background: #1a2934;
+  color: #dbe5ed;
+  border: 1px solid #455e6e;
+}
+.nav-dropdown:popover-open {
+  display: grid;
+}
+.nav-dropdown .tab {
+  width: 100%;
+  text-align: left;
+}
+@media (max-width: 1000px) {
+  #app .section-nav {
+    order: 0;
+    width: auto;
+    flex: none;
+    margin-left: auto;
   }
-  .shell .tab {
-    padding: 5px;
+  .nav-dropdown .tab span {
+    display: inline;
   }
 }
 </style>

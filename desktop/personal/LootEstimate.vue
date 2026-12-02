@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, shallowRef } from 'vue';
+import HudDataTable from './HudDataTable.vue';
 import { locale } from '../locale';
 import { coinIcon, coinName, itemIcon } from '../marketArt';
 import drops from '../uniqueDrops.json';
@@ -88,6 +89,13 @@ const description = computed(() =>
       ),
   ].join('\n'),
 );
+function columnValue(r, k) {
+  if (k === 'name') return name(r);
+  if (k === 'value') return r.rate === null ? null : r.hour * r.rate;
+  if (k === 'ask') return r.quote?.low;
+  if (k === 'sellers') return r.quote?.sellers;
+  return r[k];
+}
 </script>
 <template>
   <div class="loot-value" :title="description">
@@ -101,87 +109,83 @@ const description = computed(() =>
   </div>
   <details v-if="!compact && stats.rows.length" class="loot-detail" @toggle="openBreakdown">
     <summary>{{ tr('Loot valuation', 'Оценка добычи') }}</summary>
-    <p>
-      {{ tr('Priced loot since reset', 'Оценено после сброса') }} ·
-      {{
-        fmt(
-          stats.rows.some((r) => r.total && r.rate !== null) || !stats.rows.length
-            ? stats.total
-            : null,
-        )
-      }}
-      ◆
-    </p>
-    <nav class="value-scopes">
-      <button
-        v-for="[key, en, ru] in [
-          ['hour', 'Last hour', 'За час'],
-          ['unpriced', 'Unpriced', 'Без оценки'],
-          ['all', 'Since reset', 'После сброса'],
-        ]"
-        :key="key"
-        :aria-pressed="scope === key"
-        @click="scope = key"
-      >
-        {{ tr(en, ru) }}
-      </button>
-    </nav>
+    <div class="value-tools">
+      <span
+        >{{ tr('Estimated since reset', 'Оценка после сброса') }}
+        <strong
+          >{{ fmt(stats.priced || stats.rows.some((r) => r.rate !== null) ? stats.total : null) }}
+          <img :src="coinIcon('rivenstone')" alt="Rivenstone" /></strong
+      ></span>
+      <nav class="value-scopes">
+        <button
+          v-for="[key, en, ru] in [
+            ['hour', 'Last hour', 'За час'],
+            ['unpriced', 'Unpriced', 'Без оценки'],
+            ['all', 'Since reset', 'После сброса'],
+          ]"
+          :key="key"
+          :aria-pressed="scope === key"
+          @click="scope = key"
+        >
+          {{ tr(en, ru) }}
+        </button>
+      </nav>
+    </div>
     <div class="value-rows">
-      <table>
-        <thead>
-          <tr>
-            <th>{{ tr('Pickup', 'Подбор') }}</th>
-            <th>{{ tr('Last hour', 'За час') }}</th>
-            <th>{{ tr('Since reset', 'После сброса') }}</th>
-            <th>{{ tr('Unit price', 'Цена за шт.') }} ◆</th>
-            <th>{{ tr('Asking price', 'Цены лотов') }}</th>
-            <th>{{ tr('Sellers', 'Продавцы') }}</th>
-            <th>{{ tr('Value · last hour', 'Стоимость за час') }} ◆</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="r in breakdown" :key="r.kind + r.id">
-            <td>
-              <div class="pickup-identity">
-                <img v-if="icon(r)" :src="icon(r)" alt="" />
-                <span v-else class="sigil-glyph" aria-hidden="true">◇</span>
-                <div>
-                  <span :title="drops[r.id]?.sources?.join(' · ')">{{ name(r) }}</span>
-                  <small v-if="drops[r.id]?.flags?.includes('Chase')">★ Chase</small>
-                </div>
-              </div>
-            </td>
-            <td>{{ fmt(r.hour) }}</td>
-            <td>{{ fmt(r.total) }}</td>
-            <td>
-              {{ fmt(r.rate) }}
-              <small v-if="r.kind === 'item' && r.rate === null && history[r.id]"
-                >{{
-                  history[r.id].days < 3
-                    ? tr('Last observed ask', 'Последний лот от')
-                    : tr('Historical floor', 'Медиана дневных минимумов')
-                }}
-                {{ fmt(history[r.id].rate ?? history[r.id].last) }} ◆ <br />{{
-                  tr('Observed', 'Наблюдений')
-                }}: {{ history[r.id].days }} {{ tr('days', 'дн.') }}</small
-              >
-              <small v-if="confidence(r)">{{ confidence(r) }}</small>
-            </td>
-            <td class="ask-cell">
-              <template v-if="r.quote"
-                ><span
-                  >{{ fmt(r.quote.low)
-                  }}<template v-if="fmt(r.quote.low) !== fmt(r.quote.high)"
-                    >–{{ fmt(r.quote.high) }}</template
-                  ></span
-                ><img :src="coinIcon('rivenstone')" alt="Rivenstone" /></template
-              ><template v-else>—</template>
-            </td>
-            <td>{{ r.quote?.sellers ?? '—' }}</td>
-            <td>{{ fmt(r.rate === null ? null : r.rate * r.hour) }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <HudDataTable
+        :rows="breakdown"
+        :identify="(r) => r.kind + r.id"
+        :columns="[
+          ['name', 'Pickup', 'Предмет', '30%'],
+          ['hour', 'Last hour', 'За час'],
+          ['total', 'Since reset', 'После сброса'],
+          ['rate', 'Unit price', 'За штуку'],
+          ['ask', 'Asking price', 'Цена лота'],
+          ['sellers', 'Sellers', 'Продавцы'],
+          ['value', 'Hour value', 'Сумма за час'],
+        ]"
+        initial="value"
+        :value="columnValue"
+        v-slot="{ row: r }"
+        ><td>
+          <div class="pickup-identity">
+            <img v-if="icon(r)" :src="icon(r)" alt="" />
+            <span v-else class="sigil-glyph" aria-hidden="true">◇</span>
+            <div>
+              <span :title="drops[r.id]?.sources?.join(' · ')">{{ name(r) }}</span>
+              <small v-if="drops[r.id]?.flags?.includes('Chase')">★ Chase</small>
+            </div>
+          </div>
+        </td>
+        <td>{{ fmt(r.hour) }}</td>
+        <td>{{ fmt(r.total) }}</td>
+        <td>
+          {{ fmt(r.rate) }}
+          <small v-if="r.kind === 'item' && r.rate === null && history[r.id]"
+            >{{
+              history[r.id].days < 3
+                ? tr('Last observed ask', 'Последний лот от')
+                : tr('Historical floor', 'Медиана дневных минимумов')
+            }}
+            {{ fmt(history[r.id].rate ?? history[r.id].last) }} ◆ <br />{{
+              tr('Observed', 'Наблюдений')
+            }}: {{ history[r.id].days }} {{ tr('days', 'дн.') }}</small
+          >
+          <small v-if="confidence(r)">{{ confidence(r) }}</small>
+        </td>
+        <td class="ask-cell">
+          <template v-if="r.quote"
+            ><span
+              >{{ fmt(r.quote.low)
+              }}<template v-if="fmt(r.quote.low) !== fmt(r.quote.high)"
+                >–{{ fmt(r.quote.high) }}</template
+              ></span
+            ><img :src="coinIcon('rivenstone')" alt="Rivenstone" /></template
+          ><template v-else>—</template>
+        </td>
+        <td>{{ r.quote?.sellers ?? '—' }}</td>
+        <td>{{ fmt(r.rate === null ? null : r.rate * r.hour) }}</td>
+      </HudDataTable>
       <p v-if="!breakdown.length">
         {{ tr('No pickups in this selection', 'Нет подборов в этой выборке') }}
       </p>
@@ -238,7 +242,6 @@ img {
   display: block;
 }
 .value-rows {
-  max-height: min(52vh, 30rem);
   overflow: auto;
 }
 .value-rows thead {
@@ -281,5 +284,24 @@ img {
   display: inline-block;
   margin-inline-start: 4px;
   vertical-align: middle;
+}
+.value-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  background: #20323d;
+}
+.value-tools strong {
+  white-space: nowrap;
+}
+.value-tools img {
+  display: inline-block;
+}
+.value-scopes [aria-pressed='true'] {
+  background: #30524e;
+  color: #caf1e3;
 }
 </style>

@@ -1,17 +1,3 @@
-.mod-actions > .finder {
-  display: contents;
-}
-.mod-actions > .finder > :deep(input) {
-  grid-area: 1 / 1;
-  min-width: 0;
-}
-.mod-actions > .finder > :deep(.kinds),
-.mod-actions > .finder > :deep(.options) {
-  grid-column: 1 / -1;
-}
-.mod-actions > .addgroup {
-  grid-area: 1 / 2;
-}
 .group-range {
   max-width: 20rem;
 }
@@ -251,4 +237,13 @@
 .statrule .rule-fields input {
   height: 23px;
   padding: 2px 4px;
+}
+
+.stat-builder .mod-actions {
+  display: block;
+}
+.stat-builder > .addgroup {
+  display: block;
+  width: min(55%, 17rem);
+  margin: 7px 0 0 auto;
 }

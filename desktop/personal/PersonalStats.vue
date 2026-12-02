@@ -1098,4 +1098,11 @@ select {
   background: #14212a;
   padding: 0.75rem;
 }
+.personal,
+.personal-hud {
+  user-select: none;
+}
+.personal :is(input, textarea, [contenteditable='true']) {
+  user-select: text;
+}
 </style>

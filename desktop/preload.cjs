@@ -45,5 +45,6 @@ contextBridge.exposeInMainWorld('oath', {
   gameSearch: (data) => ipcRenderer.send('game-search', data),
   bindings: (data) => ipcRenderer.invoke('key-bindings', data),
   pick: (data) => ipcRenderer.send('pick-item', data),
+  modRoom: (needed) => ipcRenderer.send('mod-room', needed),
   control: (action) => ipcRenderer.send('overlay-control', action),
 });

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, nextTick } from 'vue';
 import SearchChoice from '../SearchChoice.vue';
 import ModFinder from '../ModFinder.vue';
 import { locale, t } from '../locale';
@@ -14,14 +14,25 @@ const props = defineProps({
   eligibleBase: Function,
 });
 const statGroups = defineModel({ type: Array, required: true });
-const emit = defineEmits(['expand']);
-const expandSearch = () => emit('expand');
-const expandedGroup = ref(0);
+const expandedGroups = ref(new Set());
+const editor = ref(null);
+function focusGroup(id) {
+  nextTick(() => {
+    const el = editor.value?.querySelector('[data-group="' + id + '"] .finder');
+    el?.querySelector('button.add-filter')?.focus();
+    el?.scrollIntoView({ block: 'nearest' });
+  });
+}
+function toggleGroup(id) {
+  if (expandedGroups.value.has(id)) expandedGroups.value.delete(id);
+  else expandedGroups.value.add(id);
+}
+
 const fmt = (n) => Number(n.toFixed(2)).toLocaleString(locale.value);
 function addGroup(type = 'AND') {
-  expandSearch();
   const id = Math.max(0, ...statGroups.value.map((group) => group.id)) + 1;
-  expandedGroup.value = id;
+  expandedGroups.value.add(id);
+  focusGroup(id);
   const group = { id, type, min: 1, max: '', query: '', rules: [] };
   statGroups.value.push(group);
   return statGroups.value.at(-1);
@@ -188,7 +199,8 @@ const defaultGroup = computed(() => statGroups.value.find((group) => group.type 
 function pickRequired(option) {
   const group = defaultGroup.value || addGroup();
   addRule(group, option);
-  expandedGroup.value = group.id;
+  expandedGroups.value.add(group.id);
+  focusGroup(group.id);
 }
 const groupHelp = {
   AND: 'Все выбранные моды',
@@ -199,28 +211,13 @@ const groupHelp = {
 };
 </script>
 <template>
-  <div class="stat-builder">
-    <div class="mod-actions">
-      <ModFinder
-        :options="finderOptions"
-        :rules="defaultGroup?.rules || []"
-        @pick="pickRequired"
-      /><SearchChoice
-        class="addgroup"
-        :label="t('Группа модов')"
-        :placeholder="'＋ ' + t('Группа модов')"
-        :options="
-          Object.keys(groupHelp).map((value) => ({
-            value,
-            label: value,
-            detail: t(groupHelp[value]),
-          }))
-        "
-        @update:model-value="addGroup"
-      />
+  <div class="stat-builder" ref="editor">
+    <div class="mod-actions" v-if="!defaultGroup">
+      <ModFinder :options="finderOptions" :rules="defaultGroup?.rules || []" @pick="pickRequired" />
     </div>
     <section
       class="statgroup"
+      :data-group="g.id"
       v-for="(g, index) in statGroups"
       :key="g.id"
       :class="{ muted: g.disabled }"
@@ -234,10 +231,10 @@ const groupHelp = {
         />
         <button
           class="foldgroup"
-          :aria-expanded="expandedGroup === g.id"
-          @click="expandedGroup = expandedGroup === g.id ? 0 : g.id"
+          :aria-expanded="expandedGroups.has(g.id)"
+          @click="toggleGroup(g.id)"
         >
-          {{ expandedGroup === g.id ? '▾' : '▸' }} {{ t('Группа модов') }} {{ index + 1 }} ·
+          {{ expandedGroups.has(g.id) ? '▾' : '▸' }} {{ t('Группа модов') }} {{ index + 1 }} ·
           {{ g.rules.length }}</button
         ><SearchChoice
           v-model="g.type"
@@ -246,12 +243,15 @@ const groupHelp = {
         /><button
           :aria-label="t('Удалить')"
           :title="t('Удалить')"
-          @click="statGroups.splice(index, 1)"
+          @click="
+            expandedGroups.delete(g.id);
+            statGroups.splice(index, 1);
+          "
         >
           ×
         </button>
       </header>
-      <template v-if="expandedGroup === g.id"
+      <template v-if="expandedGroups.has(g.id)"
         ><small>{{ t(groupHelp[g.type]) }}</small>
         <div v-if="['COUNT', 'WEIGHTED SUM'].includes(g.type)" class="rule-fields group-range">
           <label
@@ -308,14 +308,22 @@ const groupHelp = {
             ></template>
           </div>
         </div>
-        <ModFinder
-          @focusin="expandSearch"
-          :options="finderOptions"
-          :rules="g.rules"
-          @pick="addRule(g, $event)"
-        />
+        <ModFinder :options="finderOptions" :rules="g.rules" @pick="addRule(g, $event)" />
       </template>
     </section>
+    <SearchChoice
+      class="addgroup"
+      :label="t('Группа модов')"
+      :placeholder="'＋ ' + t('Группа модов')"
+      :options="
+        Object.keys(groupHelp).map((value) => ({
+          value,
+          label: value,
+          detail: t(groupHelp[value]),
+        }))
+      "
+      @update:model-value="addGroup"
+    />
   </div>
 </template>
 <style scoped src="./StatGroupEditor.css"></style>

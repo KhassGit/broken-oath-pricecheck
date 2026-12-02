@@ -261,4 +261,7 @@ svg {
   bottom: auto;
   top: 0;
 }
+.readout {
+  user-select: none;
+}
 </style>

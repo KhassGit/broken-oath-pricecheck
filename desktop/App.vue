@@ -2,6 +2,7 @@
 import { coinIcon, coinName, itemIcon } from './marketArt';
 import { baseStatSections } from './pricecheck/baseStats.mjs';
 import ScanReport from './pricecheck/ScanReport.vue';
+import WindowActions from './WindowActions.vue';
 import WindowGlyph from './WindowGlyph.vue';
 import SectionNav from './SectionNav.vue';
 import UpdateBanner from './UpdateBanner.vue';
@@ -79,7 +80,6 @@ const wideSearch = ref(false);
 const windowLayout = () => window.oath.control(wideSearch.value ? 'compact-search' : 'wide-search');
 // Re-enable once the Sales Board integration is ready for players.
 const showGameMarket = false;
-const expandSearch = () => window.oath.control('wide-search');
 
 const updateState = ref({ message: 'Проверить GitHub', action: 'check' });
 function updateApp() {
@@ -240,7 +240,7 @@ onMounted(() => {
         @click="favoritesOpen = !favoritesOpen"
       >
         ★</button
-      ><Settings :update-state="updateState" /><button
+      ><Settings :update-state="updateState" /><WindowActions /><button
         class="aw-close"
         :title="t('Закрыть')"
         @click="windowClose"
@@ -551,7 +551,6 @@ onMounted(() => {
                   :slot-filter="slotFilter"
                   :defence-filter="defenceFilter"
                   :eligible-base="eligibleBase"
-                  @expand="expandSearch"
                 />
 
                 <aside v-if="item?.scanWarnings?.length" class="scan-warnings" role="status">
@@ -564,7 +563,6 @@ onMounted(() => {
                   :visible-mods="visibleMods"
                   :implicit-rows="implicitRows"
                   v-model:implicits="enabledImplicits"
-                  @expand="expandSearch"
                 />
               </div>
             </details>
