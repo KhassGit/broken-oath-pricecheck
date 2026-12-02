@@ -39,6 +39,7 @@ export function sigilName(id) {
   };
 }
 export function visitEstimate(r, quotes, date) {
+  const lines = [];
   let value = 0,
     priced = 0,
     unknown = 0;
@@ -53,11 +54,13 @@ export function visitEstimate(r, quotes, date) {
           : quoteIsFresh(date)
             ? quotes?.[kind]?.[id]?.rate
             : null;
+      const quantity = kind === 'coins' ? n.gain : n;
+      lines.push({ kind, id, quantity, value: rate > 0 ? rate * quantity : null });
       if (rate > 0) {
         priced++;
-        value += rate * (kind === 'coins' ? n.gain : n);
+        value += rate * quantity;
       } else unknown++;
     }
   }
-  return { value: priced ? value : null, unknown };
+  return { value: priced ? value : null, unknown, lines };
 }

@@ -120,6 +120,7 @@ for (const line of `
 По рынку|Market estimate|市场估算|시장 추정
 Показать валюты без котировок|Show currencies without quotes|显示暂无报价的货币|시세 없는 화폐 표시
 Лотов с ценой в валюте|Listings priced in currency|以此货币标价的挂单|이 화폐로 표시된 매물
+Одна котировка|One quote|一条报价|시세 1건
 Вызывает|Triggers|触发|발동
 База поиска|Search base|搜索底材|검색 베이스
 Любая база|Any base|任意底材|모든 베이스

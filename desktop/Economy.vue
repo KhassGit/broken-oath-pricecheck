@@ -15,7 +15,16 @@ import MarketDropInfo from './MarketDropInfo.vue';
 import MarketItemCard from './MarketItemCard.vue';
 import MarketSparkline from './MarketSparkline.vue';
 import PriceEquivalent from './PriceEquivalent.vue';
-import { ref, computed, onMounted, onUnmounted, shallowRef, watch, watchEffect } from 'vue';
+import {
+  provide,
+  ref,
+  computed,
+  onMounted,
+  onUnmounted,
+  shallowRef,
+  watch,
+  watchEffect,
+} from 'vue';
 import { locale, t } from './locale';
 import { loadHistory } from './history';
 import CurrencyHelp from './CurrencyHelp.vue';
@@ -190,6 +199,19 @@ function openWikiUnique([base, uid, rarity = 'Unique', , quoteCurrency], article
       matches[0] || [base, uid, rarity, '', currency.value],
   );
 }
+provide('rift-market-item', (kind, id) => {
+  const unique = kind === 'items' && catalog.value.uniques[id];
+  const base = unique ? unique[1] : kind === 'coins' ? 'matpack_' + id : id;
+  const row = current.value.find((r) =>
+    unique ? r[1] === id : !r[1] && (r[0] === base || catalog.value.bases[r[0]] === id),
+  );
+  if (!row && !unique && !catalog.value.bases[base]) return null;
+  const target = row || [base, unique ? id : '', unique ? 'Unique' : ''];
+  return {
+    name: unique?.[0] || catalog.value.bases[target[0]] || id,
+    open: () => openWikiUnique(target),
+  };
+});
 function openLots(row) {
   detail.value = row;
   lots.value = null;
@@ -386,6 +408,7 @@ function group(r) {
 function name(r) {
   return (
     catalog.value.uniques[r[1]]?.[0] ||
+    (r[0]?.startsWith('matpack_') && coinName(r[0].slice(8))) ||
     catalog.value.bases[r[0]] ||
     (r[1] || r[0]).replaceAll('_', ' ')
   );
@@ -806,11 +829,22 @@ onMounted(() => {
               </td>
               <td>
                 <MarketSparkline
-                  v-if="currencyHistory[c]?.length"
+                  v-if="currencyHistory[c]?.length > 1"
                   :points="currencyHistory[c]"
                   currency="Gloomsilver"
                   :locale="locale"
-                /><span v-else>—</span>
+                />
+                <span
+                  v-else-if="currencyHistory[c]?.length === 1"
+                  :title="new Date(Math.round(currencyHistory[c][0][0] * 86400000)).toISOString()"
+                >
+                  {{
+                    currencyHistory[c][0][1].toLocaleString(locale, { maximumFractionDigits: 4 })
+                  }}
+                  <img :src="coinIcon('gloomsilver')" alt="Gloomsilver" />
+                  <small>{{ t('Одна котировка') }}</small>
+                </span>
+                <span v-else>—</span>
               </td>
             </tr>
           </tbody>

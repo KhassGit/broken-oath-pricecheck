@@ -1,7 +1,7 @@
 <script setup>
 import './hudSection.css';
 import { visitDuration, visitEstimate, sigilName } from './visitSummary.mjs';
-import { computed, ref, nextTick, watch, provide } from 'vue';
+import { computed, ref, nextTick, watch, inject, provide } from 'vue';
 import SearchChoice from '../SearchChoice.vue';
 import { locale } from '../locale';
 import drops from '../uniqueDrops.json';
@@ -29,9 +29,10 @@ const props = defineProps({
 provide('rift-table-sort', new Map());
 const tip = ref(null);
 import HudDataTable from './HudDataTable.vue';
+const timeWidth = '8.5rem';
 const columns = [
+  ['recent', 'Last pickup', 'Подобран', timeWidth],
   ['name', 'Item', 'Предмет', '27%'],
-  ['recent', 'Last pickup', 'Подобран'],
   ['zone', 'Last pickup location', 'Где подобран', '23%'],
   ['unit', 'Unit price', 'За штуку'],
   ['count', 'Qty', 'Кол-во'],
@@ -266,6 +267,27 @@ const coinOptions = computed(() =>
         a.label.localeCompare(b.label, locale.value),
     ),
 );
+const marketItem = inject('rift-market-item', null);
+const lootLines = computed(() => {
+  const visit = runs.value.find((r) => r.at === lootRow.value);
+  return (estimates.value.get(visit)?.lines || []).map((line) => {
+    const { id, kind } = line;
+    const market = marketItem?.(kind, id);
+    return {
+      ...line,
+      market,
+      label:
+        kind === 'coins'
+          ? coinName(id)
+          : market?.name || names.value.get(id)?.name || id.replaceAll('_', ' '),
+      icon:
+        kind === 'coins'
+          ? coinIcon(id)
+          : itemIcon(names.value.get(id)?.base || id, id) || sigilIcon(id),
+    };
+  });
+});
+const lootRow = ref(null);
 const atlasRow = ref(null);
 function sigilBreakdown(ids = []) {
   const counts = new Map(),
@@ -302,7 +324,7 @@ function atlasTotals(ids) {
   });
 }
 const visitCols = [
-  ['at', 'Exit', 'Выход', '11%'],
+  ['at', 'Exit', 'Выход', timeWidth],
   ['zone', 'Map', 'Карта', '24%'],
   ['seconds', 'Duration', 'Время'],
   ['atlas', 'Atlas', 'Атлас'],
@@ -470,13 +492,13 @@ const redRows = computed(() => {
             <HudDataTable
               sort-id="currency"
               :columns="[
+                ['at', 'Exit', 'Выход', timeWidth],
                 [
                   'name',
                   coinFilter ? coinName(coinFilter) : 'Currency',
                   coinFilter ? coinName(coinFilter) : 'Валюта',
                 ],
                 ['zone', 'Location', 'Локация', '35%'],
-                ['at', 'Exit', 'Выход'],
                 ['count', 'Quantity', 'Количество'],
               ]"
               :rows="coinRows.filter((r) => !coinFilter || r.id === coinFilter)"
@@ -494,6 +516,9 @@ const redRows = computed(() => {
                   ]" /></template
               ><template #default="{ row }"
                 ><td>
+                  <time>{{ endTime(row.at) }}</time>
+                </td>
+                <td>
                   <span class="pickup-item"
                     ><img
                       v-if="coinIcon(row.id)"
@@ -514,7 +539,6 @@ const redRows = computed(() => {
                     >
                   </button>
                 </td>
-                <td>{{ endTime(row.at) }}</td>
                 <td>{{ row.count.toLocaleString(locale) }}</td></template
               ></HudDataTable
             >
@@ -523,9 +547,9 @@ const redRows = computed(() => {
             <HudDataTable
               sort-id="sigils"
               :columns="[
+                ['at', 'Last pickup', 'Подобран', timeWidth],
                 ['name', 'Sigil', 'Сигил', '33%'],
                 ['zone', 'Location', 'Локация', '32%'],
-                ['at', 'Last pickup', 'Подобран'],
                 ['count', 'Quantity', 'Количество'],
               ]"
               :rows="sigRows"
@@ -534,6 +558,9 @@ const redRows = computed(() => {
               :value="(r, k) => r[k]"
               v-slot="{ row }"
               ><td>
+                <time>{{ endTime(row.at) }}</time>
+              </td>
+              <td>
                 <span class="pickup-item" :title="row.tip" tabindex="0"
                   ><img
                     v-if="sigilIcon(row.name)"
@@ -561,7 +588,6 @@ const redRows = computed(() => {
                   ></span
                 >
               </td>
-              <td>{{ endTime(row.at) }}</td>
               <td>{{ row.count ?? '—' }}</td></HudDataTable
             >
           </div>
@@ -570,7 +596,7 @@ const redRows = computed(() => {
               sort-id="reds"
               v-if="redRows.length"
               :columns="[
-                ['at', 'Map clear', 'Зачистка', '23%'],
+                ['at', 'Map clear', 'Зачистка', timeWidth],
                 visitCols[1],
                 ['redDrops', 'Red drops', 'Красный дроп'],
                 ['items', 'Item', 'Предмет'],
@@ -613,6 +639,9 @@ const redRows = computed(() => {
               :value="itemValue"
               v-slot="{ row: [id, n] }"
               ><td>
+                <time>{{ endTime(summary.last.get(id)) }}</time>
+              </td>
+              <td>
                 <span
                   class="pickup-item"
                   tabindex="0"
@@ -624,9 +653,6 @@ const redRows = computed(() => {
                     names.get(id)?.name || id
                   }}</span
                 >
-              </td>
-              <td>
-                <time>{{ endTime(summary.last.get(id)) }}</time>
               </td>
               <td class="map-cell">
                 <button
@@ -755,8 +781,16 @@ const redRows = computed(() => {
                     >
                   </td>
                   <td>
-                    <SlotPrice :riven="estimates.get(r)?.value ?? null" /><small
-                      v-if="estimates.get(r)?.unknown"
+                    <button
+                      v-if="estimates.get(r)?.lines.length"
+                      class="atlas-trigger"
+                      :aria-expanded="lootRow === r.at"
+                      @click="lootRow = lootRow === r.at ? null : r.at"
+                    >
+                      <SlotPrice :riven="estimates.get(r).value" />
+                      {{ lootRow === r.at ? '▴' : '▾' }}</button
+                    ><span v-else>—</span
+                    ><small v-if="estimates.get(r)?.unknown"
                       >{{ tr('Unpriced', 'Без цены') }} · {{ estimates.get(r).unknown }}</small
                     >
                   </td>
@@ -770,7 +804,28 @@ const redRows = computed(() => {
                     ><small v-else>{{ tr('Amount not logged', 'Сумма не записана') }}</small>
                   </td> </template
                 ><template #detail="{ row: r }"
-                  ><tr v-if="atlasRow === r.at && r.pickups?.atlasNodes?.length">
+                  ><tr v-if="lootRow === r.at">
+                    <td :colspan="visitCols.length" class="atlas-panel">
+                      <strong>{{ tr('Loot value', 'Оценка добычи') }}</strong>
+                      <div class="atlas-bonuses loot-lines">
+                        <div v-for="line in lootLines" :key="line.kind + line.id">
+                          <component
+                            :is="line.market ? 'button' : 'span'"
+                            class="loot-name"
+                            @click="line.market?.open()"
+                            ><img v-if="line.icon" :src="line.icon" alt="" /><span
+                              >{{ line.label }} × {{ line.quantity }}</span
+                            ></component
+                          >
+                          <SlotPrice v-if="line.value !== null" :riven="line.value" /><span
+                            v-else
+                            >{{ tr('Unpriced', 'Без цены') }}</span
+                          >
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr v-if="atlasRow === r.at && r.pickups?.atlasNodes?.length">
                     <td :colspan="visitCols.length" class="atlas-panel">
                       <strong>{{ tr('Atlas bonuses', 'Бонусы Атласа') }}</strong>
                       <div class="atlas-bonuses">
@@ -1025,6 +1080,30 @@ const redRows = computed(() => {
   padding: 4px 6px;
   background: #21343e;
   gap: 6px;
+}
+.loot-lines {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+}
+.loot-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+button.loot-name {
+  color: #a7e2d0;
+  text-decoration: underline;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.loot-name img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex: none;
 }
 .atlas-bonuses b {
   color: #eed099;
