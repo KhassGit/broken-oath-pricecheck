@@ -8,6 +8,8 @@ Check what sellers are asking for a drop without leaving **Broken Oath**. Track 
 
 Rift history groups visits, currencies and item pickups by map. Select a location in a pickup table to jump to the matching visit and inspect its duration, recorded gold and loot estimate.
 
+Save a Wiki article, Market unique, Ladder build or a search with its modifier groups and tiers to Favorites. Ladder profiles show priced equipment, an idol board and Dwarven runes. [Equipment and idols](docs/ladder-loadout.png)
+
 ## Quick start
 
 1. Install oath.tools and launch Broken Oath. Use English item descriptions.
@@ -20,7 +22,7 @@ In Settings, turn off **Keep main window on top** to let other apps cover the ma
 
 **Other shortcuts:** **Ctrl+Shift+F** starts a fresh search, **Ctrl+Shift+D** reopens price check, and **Esc** hides it. In **Settings → Shortcuts**, you can also bind Home, Wiki and HUD settings. Use a function key on its own or a key combination.
 
-Use **EHP ≥** above the Ladder table to set a minimum estimated effective health pool. Click the EHP column to sort matching builds. Open a character for the simulator’s offensive and defensive breakdown. Farm estimates can also use direct Rivenstone or gold pack offers when silver quotes are missing.
+Use **EHP ≥** in the Ladder filter panel to set a minimum estimated effective health pool. Click the EHP column to sort matching builds. Open a character for the simulator’s offensive and defensive breakdown. Farm estimates can also use direct Rivenstone or gold pack offers when silver quotes are missing.
 
 ### Find a price or a drop source
 
@@ -128,7 +130,7 @@ The Wiki and crafting tools include build 101 data. On Windows they also read su
 - Windows 10/11 x64. Item text is processed locally. The app discovers game data in Steam libraries. Set `BROKEN_OATH_ITEMS` to your `BrokenOath/Data/Items` directory for a custom installation. The HUD reads logs and character saves from `%LOCALAPPDATA%/BrokenOath/Saved`, independently of the Steam library. If the game writes them elsewhere, set `BROKEN_OATH_SAVED` to the folder containing `Logs` and `SaveGames`, then restart oath.tools.
 - The market feed is checked about every five minutes. Market opens on a 24-hour view. Open an item for its artwork, median and minimum price history, and listings. The API may cap its snapshot. All prices refer to active asking prices. Ladder equipment is indexed hourly and individual builds are fetched when opened. [Broken Oath public API](https://api.playbrokenoath.com/)
 - Market cache is stored in `%LOCALAPPDATA%/BrokenOathPricecheck`. The installer bundles common game artwork. Additional catalogue images may be fetched from Broken Oath Builder.
-- To improve oath.tools, telemetry is on by default and includes feature use, scan counts, farm rates and character profiles (name, class and build). Turn it off in **Settings → Usage statistics**.
+- To improve oath.tools, telemetry is on by default and includes feature use, scan counts, farm rates and character profiles (name, class and build). On first launch, uncheck **Send telemetry** or choose **Continue without telemetry** to opt out before reporting starts. Change your choice later under **Settings → Telemetry to help improve the tools**.
 
 ## Contribute
 

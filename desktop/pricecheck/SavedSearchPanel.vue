@@ -1,100 +1,281 @@
 <script setup>
-import SearchChoice from '../SearchChoice.vue';
-defineProps({
-  count: Number,
-  favoriteLabel: String,
-  favoriteUI: Array,
-  filteredFavorites: Array,
-  emptyFavoriteLabel: String,
-  removeLabel: String,
-});
-const favoriteFilter = defineModel('filter', { type: String });
-const favoriteCategory = defineModel('category', { type: [String, Number] });
+import { computed, ref } from 'vue';
+import { t, locale } from '../locale';
+const props = defineProps({ favoriteLabel: String, removeLabel: String, filteredFavorites: Array });
 const emit = defineEmits(['open', 'remove']);
+const query = defineModel('filter', { type: String });
+const section = defineModel('category', { type: [String, Number] });
+const sections = [
+  ['', 'Все разделы', 'tray.png'],
+  ['search', 'Поиски', 'market-art/i_wpn_u_overclock_coil.webp'],
+  ['market', 'Рынок', 'currency/gloomsilver.png'],
+  ['guides', 'Вики', 'currency/forgeheart.png'],
+  ['ladder', 'Ладдер', 'ladder-art/rank.svg'],
+  ['hud', 'HUD', 'currency/gold.png'],
+  ['home', 'Главная', 'tray.png'],
+];
+const sort = ref('date'),
+  descending = ref(true);
+const kind = (row) => row.entry.route?.section || 'search';
+const label = (row) => t(sections.find(([id]) => id === kind(row))?.[1] || 'Поиски');
+const name = (row) => row.entry.title || row.baseName;
+const counts = computed(() => {
+  const n = { '': props.filteredFavorites.length };
+  for (const row of props.filteredFavorites) {
+    const k = kind(row);
+    n[k] = (n[k] || 0) + 1;
+  }
+  return n;
+});
+const rows = computed(() => {
+  const terms = query.value.trim().toLocaleLowerCase().split(/\s+/);
+  const data = props.filteredFavorites.filter(
+    (r) =>
+      (!section.value || section.value === kind(r)) &&
+      terms.every((term) =>
+        [name(r), label(r), r.mods, r.baseName].join(' ').toLocaleLowerCase().includes(term),
+      ),
+  );
+  return data.sort((a, b) => {
+    let cmp;
+    if (sort.value === 'date') {
+      const x = a.entry.savedAt,
+        y = b.entry.savedAt;
+      if (!x || !y) return Number(!x) - Number(!y);
+      cmp = x - y;
+    } else
+      cmp = (sort.value === 'name' ? name(a) : label(a)).localeCompare(
+        sort.value === 'name' ? name(b) : label(b),
+        locale.value,
+      );
+    return descending.value ? -cmp : cmp;
+  });
+});
+const columns = [
+  ['name', 'Название'],
+  ['section', 'Раздел'],
+  ['date', 'Добавлено'],
+];
+function change(key) {
+  descending.value = sort.value === key ? !descending.value : key === 'date';
+  sort.value = key;
+}
+const date = computed(
+  () => new Intl.DateTimeFormat(locale.value, { dateStyle: 'short', timeStyle: 'short' }),
+);
 </script>
 <template>
   <section class="saved-list">
-    <strong>{{ favoriteLabel }} · {{ count }}</strong>
-    <div v-if="count" class="saved-filters">
+    <header>
+      <h1><span aria-hidden="true">★</span> {{ favoriteLabel }}</h1>
       <input
         type="search"
-        v-model="favoriteFilter"
-        :placeholder="favoriteUI[0]"
-        :aria-label="favoriteUI[0]"
-      /><SearchChoice
-        v-model="favoriteCategory"
-        :label="favoriteUI[1]"
-        :options="[
-          { value: '', label: favoriteUI[1] },
-          ...[2, 3, 4, 5, 6].map((n) => ({ value: n, label: favoriteUI[n] })),
-        ]"
+        v-model="query"
+        :placeholder="t('Найти в избранном')"
+        :aria-label="t('Найти в избранном')"
       />
-    </div>
-    <p v-if="!filteredFavorites.length">
-      {{ count ? favoriteUI[7] : emptyFavoriteLabel }}
-    </p>
-    <div v-for="v in filteredFavorites" :key="v.entry.id" class="saved-row">
-      <button class="saved-open" @click="emit('open', v.entry)">
-        <img :src="v.icon" alt="" @error.once="$event.target.src = './tray.png'" /><span
-          ><b>{{ v.entry.title || v.baseName }}</b
-          ><small>{{ v.mods || v.baseName || favoriteUI[v.category] }}</small></span
-        ></button
-      ><button :aria-label="removeLabel" :title="removeLabel" @click="emit('remove', v.entry.id)">
-        ×
-      </button>
+    </header>
+    <div class="favorites-layout">
+      <nav :aria-label="favoriteLabel">
+        <button
+          v-for="[id, title, icon] in sections"
+          :key="id"
+          :aria-pressed="section === id"
+          @click="section = id"
+        >
+          <img :src="'./' + icon" alt="" /><span>{{ t(title) }}</span
+          ><b>{{ counts[id] || 0 }}</b>
+        </button>
+      </nav>
+      <div class="results">
+        <table v-if="rows.length">
+          <thead>
+            <tr>
+              <th
+                v-for="[key, title] in columns"
+                :key="key"
+                scope="col"
+                :aria-sort="sort === key ? (descending ? 'descending' : 'ascending') : 'none'"
+              >
+                <button @click="change(key)">
+                  {{ t(title) }} {{ sort === key ? (descending ? '↓' : '↑') : '↕' }}
+                </button>
+              </th>
+              <th :aria-label="removeLabel"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="r in rows" :key="r.entry.id">
+              <td>
+                <button class="saved-open" @click="emit('open', r.entry)">
+                  <img
+                    :src="r.icon"
+                    alt=""
+                    @error.once="$event.target.src = './tray.png'"
+                  /><span>{{ name(r) }}</span>
+                </button>
+              </td>
+              <td>{{ label(r) }}</td>
+              <td>{{ r.entry.savedAt ? date.format(r.entry.savedAt) : '—' }}</td>
+              <td>
+                <button
+                  class="remove"
+                  :title="removeLabel"
+                  :aria-label="removeLabel + ' · ' + name(r)"
+                  @click="emit('remove', r.entry.id)"
+                >
+                  ×
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div v-else class="empty">
+          <strong>{{
+            t(filteredFavorites.length ? 'Ничего не найдено' : 'Пока нет избранного')
+          }}</strong>
+          <p v-if="!filteredFavorites.length">
+            {{ t('Добавляйте записи звездой на нужной странице.') }}
+          </p>
+        </div>
+      </div>
     </div>
   </section>
 </template>
 <style scoped>
 .saved-list {
-  flex: none;
-  max-height: 35vh;
+  flex: 1;
+  min-height: 0;
   overflow: auto;
-  padding: 10px 16px;
-  background: #202b37;
-  border-bottom: 1px solid #405061;
+  padding: clamp(12px, 2vw, 24px);
+  background: #18242e;
+  color: #e2ebef;
 }
-.saved-filters,
-.saved-row,
+.saved-list header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.saved-list h1 {
+  font-size: 21px;
+  margin: 0;
+}
+.saved-list h1 span {
+  color: #eabe72;
+}
+.saved-list input {
+  width: min(100%, 290px);
+  padding: 8px;
+}
+.favorites-layout {
+  display: grid;
+  grid-template-columns: clamp(155px, 19%, 215px) minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+.saved-list nav {
+  display: grid;
+  gap: 3px;
+}
+.saved-list button {
+  cursor: pointer;
+  color: inherit;
+}
+.saved-list nav button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #20313c;
+  border: 1px solid transparent;
+  text-align: left;
+  padding: 8px;
+  border-radius: 4px;
+}
+.saved-list nav button[aria-pressed='true'] {
+  background: #29453f;
+  border-color: #76aa9d;
+}
+.saved-list nav b {
+  margin-left: auto;
+  color: #edc681;
+}
+.saved-list nav img {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+}
+.results {
+  min-width: 0;
+  overflow-x: auto;
+  background: #1a2a35;
+  border: 1px solid #344956;
+  border-radius: 6px;
+}
+.saved-list table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.saved-list td,
+.saved-list th {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid #334754;
+}
+.saved-list th {
+  background: #293e4b;
+}
+.saved-list th button,
+.saved-open,
+.remove {
+  border: 0;
+  background: transparent;
+  padding: 4px;
+}
 .saved-open {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-.saved-filters {
-  margin: 8px 0;
-}
-.saved-filters input,
-.saved-open {
-  flex: 1;
-  min-width: 0;
-}
-.saved-filters select {
-  max-width: 45%;
-}
-.saved-row {
-  border-top: 1px solid #354352;
+  text-align: left;
 }
 .saved-open img {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   object-fit: contain;
 }
-.saved-open span {
-  min-width: 0;
+.saved-list tbody tr:nth-child(even) {
+  background: #20323d;
 }
-.saved-open b,
-.saved-open small {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.saved-list tbody tr:hover {
+  background: #2b414c;
+}
+.saved-list td:nth-child(3) {
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
-.saved-open small {
-  color: #aeb9c6;
+.empty {
+  padding: 24px;
 }
-.saved-list button {
-  padding: 5px;
-  text-align: left;
+.empty p {
+  color: #b4c6cf;
+  margin: 6px 0 0;
+}
+@media (max-width: 640px) {
+  .favorites-layout {
+    grid-template-columns: 1fr;
+  }
+  .saved-list nav {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .saved-list nav button {
+    padding: 5px;
+  }
+  .saved-list td,
+  .saved-list th {
+    padding: 4px;
+  }
 }
 </style>

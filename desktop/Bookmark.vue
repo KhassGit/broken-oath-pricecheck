@@ -1,0 +1,38 @@
+<script setup>
+import { computed } from 'vue';
+import { destinations, destinationId, toggleDestination } from './destinations';
+import { t } from './locale';
+const props = defineProps({ route: Object, title: String, icon: String });
+const saved = computed(() =>
+  destinations.value.some((entry) => entry.id === destinationId(props.route)),
+);
+</script>
+<template>
+  <button
+    class="bookmark"
+    :aria-pressed="saved"
+    :title="t('Избранное') + ' · ' + title"
+    :aria-label="t('Избранное') + ' · ' + title"
+    @click="toggleDestination(route, title, icon)"
+  >
+    {{ saved ? '★' : '☆' }}
+  </button>
+</template>
+<style scoped>
+button.bookmark {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  min-height: 28px;
+  color: #edc16c;
+  background: #202d38;
+  border: 1px solid #405462;
+  border-radius: 5px;
+  font-size: 18px;
+  line-height: 1;
+  -webkit-app-region: no-drag;
+}
+button.bookmark[aria-pressed='true'] {
+  background: #423b28;
+}
+</style>

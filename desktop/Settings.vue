@@ -114,7 +114,7 @@ function record(e, action) {
       >
       <label
         ><input type="checkbox" :checked="usage" @change="changeUsage" />{{
-          t('Статистика использования')
+          t('Телеметрия, помогающая улучшать инструменты')
         }}</label
       >
       <label

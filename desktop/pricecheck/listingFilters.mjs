@@ -50,9 +50,10 @@ export function itemImplicitRows(catalogLines = [], scannedLines = []) {
 }
 
 export function filterListings(rows, options) {
+  const ranges = Object.entries(options.ranges || {});
   return rows.filter((row) => {
     const [base, uniqueId, rarity, affixes, , , level, , openSlots, , tiers] = row;
-    for (const [key, range] of Object.entries(options.ranges || {})) {
+    for (const [key, range] of ranges) {
       if (!range.min && !range.max) continue;
       const value = options.baseFilters?.[base]?.[2]?.[key];
       if (

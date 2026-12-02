@@ -285,6 +285,7 @@ const groupHelp = {
           <select
             v-if="tierOptions(r).length > 1"
             class="tier-select"
+            :title="r.observedTier?.join(' · ')"
             :aria-label="t('Тир') + ' · ' + r.label"
             :value="r.tier ?? ''"
             @change="selectTier(r, $event.target.value === '' ? '' : Number($event.target.value))"
@@ -292,14 +293,14 @@ const groupHelp = {
             <option v-for="o in tierOptions(r)" :value="o.value" :key="o.value">
               {{
                 o.value === ''
-                  ? r.observedTier?.[0] || t('Тир')
+                  ? r.observedTier?.[0]?.replace(/\/T/g, '/') || t('Тир')
                   : o.label + (r.tier === o.value && !r.exactTier && o.value ? '+' : '')
               }}
               {{ o.value === r.tier ? '' : o.detail }}
             </option></select
           ><small v-else-if="r.observedTier" class="rolltier">{{ r.observedTier[0] }}</small
           ><span v-else></span>
-          <details class="rule-edit">
+          <details class="rule-edit" :name="'rule-range-' + g.id">
             <summary :title="t('Условие')" :aria-label="r.label + ' · ' + t('Условие')">
               {{
                 g.type === 'WEIGHTED SUM'

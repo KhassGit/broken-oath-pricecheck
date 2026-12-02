@@ -1,4 +1,5 @@
 <script setup>
+import Bookmark from './Bookmark.vue';
 import PageLoading from './PageLoading.vue';
 import AffixBadge from './AffixBadge.vue';
 import WindowActions from './WindowActions.vue';
@@ -76,6 +77,7 @@ function leave() {
   closeTimer = setTimeout(() => (hover.value = null), 260);
 }
 function navigate(id) {
+  fromFavorites.value = false;
   hover.value = null;
   if (id === 'home' || id === 'market') tab.value = id;
   else fromDashboard(id);
@@ -87,6 +89,7 @@ function fromDashboard(id, at) {
     tab.value = 'hud';
     return;
   }
+  if (id === 'favorites') return window.oath.control('show-favorites');
   if (id === 'search') return startTrade();
   if (id === 'ladder') return goLadder();
   if (id === 'guides' || id === 'hud') {
@@ -305,7 +308,13 @@ watch(route, (next, previous) => {
   }
   restoring = false;
 });
+const fromFavorites = ref(false);
 function previousPage() {
+  if (fromFavorites.value) {
+    fromFavorites.value = false;
+    window.oath.control('show-favorites');
+    return;
+  }
   if (
     tab.value === 'guides' &&
     !(profileArticle.value && guidePanel.value?.atEntry(profileArticle.value)) &&
@@ -533,7 +542,16 @@ onMounted(() => {
   window.oath.listen((d) => {
     if (d.kind === 'update') updateState.value = d;
     if (d.kind === 'section') {
-      if (d.section === 'market' && d.item) openWikiUnique(d.item, null);
+      fromFavorites.value = Boolean(d.fromFavorites);
+      if (d.section === 'guides' && d.item?.wiki) {
+        guideEntry.value = { bookmark: d.item.wiki };
+        tab.value = 'guides';
+      } else if (d.section === 'market' && d.item?.category) {
+        back();
+        focus.value = null;
+        category.value = d.item.category;
+        tab.value = 'market';
+      } else if (d.section === 'market' && d.item) openWikiUnique(d.item, null);
       else if (d.section === 'ladder' && d.item?.hero) linkedBuilds({ hero: d.item.hero });
       else if (d.section === 'home') {
         hover.value = null;
@@ -582,7 +600,7 @@ onMounted(() => {
       <header class="window-bar">
         <button
           class="nav-back"
-          :disabled="tab === 'home'"
+          :disabled="tab === 'home' && !fromFavorites"
           :title="t('Назад')"
           :aria-label="t('Назад')"
           @click="previousPage"
@@ -591,6 +609,37 @@ onMounted(() => {
         </button>
         <span class="brand"><img src="/tray.png" alt="" />oath.tools <small>SC Trade</small></span>
         <SectionNav :active="tab" @navigate="navigate" />
+        <button
+          class="hub-favorites"
+          :aria-label="t('Избранное')"
+          :title="t('Избранное')"
+          @click="fromDashboard('favorites')"
+        >
+          ★
+        </button>
+        <Bookmark v-if="tab === 'guides' && guidePanel?.bookmark" v-bind="guidePanel.bookmark" />
+        <Bookmark
+          v-else-if="tab === 'ladder' && ladderPanel?.bookmark"
+          v-bind="ladderPanel.bookmark"
+        />
+        <Bookmark
+          v-else-if="tab === 'market' && detail?.[1]"
+          :route="{ section: 'market', base: detail[0], uid: detail[1], rarity: detail[2] }"
+          :title="name(detail)"
+          :icon="itemIcon(detail[0], detail[1]) || './tray.png'"
+        />
+        <Bookmark
+          v-else
+          :route="tab === 'market' ? { section: tab, category } : { section: tab }"
+          :title="
+            t(
+              { home: 'Главная', market: category, ladder: 'Ладдер', guides: 'Вики', hud: 'HUD' }[
+                tab
+              ] || tab,
+            )
+          "
+          icon="./tray.png"
+        />
         <Settings :update-state="updateState" />
         <WindowActions />
         <button
@@ -775,19 +824,22 @@ onMounted(() => {
           :points="history.get(key(detail)) || []"
           v-model:days="days"
         >
-          <button
-            class="wearers"
-            v-if="baseArticles.has(detail[0])"
-            @click="openCurrencyRecipe(baseArticles.get(detail[0]))"
-          >
-            {{ baseArticles.get(detail[0]).title }} · Wiki ↗</button
-          ><MarketDropInfo
-            @read="openCurrencyRecipe"
-            :drop-info="uniqueDrops[detail[1]]"
-          /><LeagueUsage v-if="detail[1]" :unique="detail[1]" @builds="linkedBuilds" />
-          <button class="wearers" v-if="detail[1]" @click="goLadder(detail[1])">
-            {{ t('Кто носит') }} →
-          </button>
+          <template #actions>
+            <button
+              class="wearers"
+              v-if="baseArticles.has(detail[0])"
+              @click="openCurrencyRecipe(baseArticles.get(detail[0]))"
+            >
+              {{ baseArticles.get(detail[0]).title }} · Wiki ↗
+            </button>
+            <button class="wearers" v-if="detail[1]" @click="goLadder(detail[1])">
+              {{ t('Кто носит') }} →
+            </button>
+          </template>
+          <MarketDropInfo @read="openCurrencyRecipe" :drop-info="uniqueDrops[detail[1]]" />
+          <template v-if="detail[1]" #usage
+            ><LeagueUsage :unique="detail[1]" @builds="linkedBuilds"
+          /></template>
         </MarketItemCard>
         <p>
           {{ t('Предложения') }} · {{ ordered.length }} · {{ t('Все валюты') }}

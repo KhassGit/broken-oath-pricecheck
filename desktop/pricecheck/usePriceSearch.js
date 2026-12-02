@@ -98,7 +98,7 @@ export function usePriceSearch() {
     searchRarity,
     exactUnique,
     setExact,
-  } = useItemScope(catalog, item, currency);
+  } = useItemScope(catalog, item);
   const choices = computed(() => {
     const q = lookup.value.trim().toLowerCase();
     if (!q && item.value) return [];
@@ -161,6 +161,11 @@ export function usePriceSearch() {
     removeListing,
   } = useSavedSearches(catalog, item, slotRules, searchBase, activeQuery);
   function openFavorite(entry) {
+    if (entry.route) {
+      favoritesOpen.value = false;
+      window.oath.openDestination(JSON.parse(JSON.stringify(entry.route)));
+      return;
+    }
     pendingSearch = { ...entry.query, card: entry.card };
     favoritesOpen.value = false;
     if (!pendingSearch.base) {
@@ -240,14 +245,14 @@ export function usePriceSearch() {
       data = { ...data, ...pendingSearch.card };
     return data;
   }
-  function itemGroups() {
+  function itemGroups(selectObserved = false) {
     const rules = implicitRows.value.map(([key, label, side]) => ({
       key: 'Implicit|' + key,
       label,
       side: side || 'Implicit',
       implicit: label,
       ids: [],
-      disabled: true,
+      disabled: !selectObserved,
       min: '',
       max: '',
       tier: '',
@@ -263,7 +268,7 @@ export function usePriceSearch() {
         observedTier: mod.tier,
         observedOrigin: mod.origin,
         effects: mod.runeEffects,
-        disabled: true,
+        disabled: !selectObserved,
         tier: '',
         weight: 1,
         min: mod.axes[0]?.value ?? '',
@@ -274,7 +279,7 @@ export function usePriceSearch() {
     return rules.length ? [{ id: 1, type: 'AND', min: 1, max: '', rules }] : [];
   }
   function resetForItem(data) {
-    statGroups.value = itemGroups();
+    statGroups.value = itemGroups(['ocr', 'clipboard'].includes(data.source));
     gamePreview.value = false;
     enabledImplicits.value = [];
     slotFilter.value = ['ocr', 'clipboard'].includes(data.source)
@@ -353,6 +358,18 @@ export function usePriceSearch() {
         0,
       ),
   );
+  // Snapshot active rules once per edit before iterating the market listings.
+  const activeGroups = computed(() =>
+    statGroups.value
+      .filter((group) => !group.disabled)
+      .map(({ type, min, max, rules }) => ({
+        type,
+        min,
+        max,
+        rules: JSON.parse(JSON.stringify(rules.filter((rule) => !rule.disabled))),
+      }))
+      .filter((group) => group.rules.length),
+  );
   const hits = computed(() =>
     filterListings(
       searchBase.value === item.value?.base ? item.value?.rows || [] : wideRows.value || [],
@@ -364,7 +381,7 @@ export function usePriceSearch() {
         minLevel: levelMin.value,
         maxLevel: levelMax.value,
         modifiers: selected.value,
-        groups: statGroups.value,
+        groups: activeGroups.value,
         ranges: ranges.value,
         baseFilters: catalog.value.baseFilters,
         implicitBases: matchingImplicitBases.value,

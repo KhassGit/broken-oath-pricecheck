@@ -60,13 +60,17 @@ const days = ref(props.targetVisit && Date.now() - props.targetVisit > 7 * 86400
 const highlightedExit = ref(null);
 
 const tr = (en, ru) => (locale.value === 'ru' ? ru : en);
-const endTime = (at) =>
-  new Date(at).toLocaleString(locale.value, {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+const historyClock = computed(
+  () =>
+    new Intl.DateTimeFormat(locale.value, {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      ...(props.adminAnalytics ? { timeZone: 'Europe/Moscow', hourCycle: 'h23' } : {}),
+    }),
+);
+const endTime = (at) => historyClock.value.format(new Date(at));
 const elapsed = (n) => visitDuration(n, tr);
 const historicalMapNames = {
   'Утёс: Бледный': 'Pale Cliff',
@@ -344,7 +348,10 @@ const redRows = computed(() => {
   <section class="rift-history">
     <LadderTooltip ref="tip" />
     <header>
-      <h2>{{ tr('Rift history', 'История разломов') }}</h2>
+      <h2>
+        {{ tr('Rift history', 'История разломов')
+        }}<small v-if="adminAnalytics"> &middot; {{ tr('MSK', 'МСК') }}</small>
+      </h2>
       <div class="periods" :aria-label="tr('Period', 'Период')">
         <button
           v-for="d in [1, 7, 30, 0]"

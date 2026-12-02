@@ -12,7 +12,7 @@ const { spawn } = require('node:child_process');
 const readline = require('node:readline');
 const path = require('node:path');
 if (process.platform === 'win32') {
-  app.disableHardwareAcceleration();
+  if (app.commandLine.hasSwitch('disable-gpu')) app.disableHardwareAcceleration();
   app.setAppUserModelId('dev.khassgit.oathpricecheck');
 }
 const windowIcon = path.join(__dirname, 'dist/oath.ico');
@@ -47,14 +47,16 @@ function reveal(window) {
 }
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
     require('./wiki-data.cjs').registerWikiData(ipcMain);
     let readHud = () => undefined;
     let farmSample = () => null;
     let heroSample = () => undefined;
     let readHistory;
     let lastUpdate;
-    const recordScan = require('./personal/usage.cjs').startUsage(
+    const { startUsage, firstRunTelemetry } = require('./personal/usage.cjs');
+    if (app.isPackaged && !testMode) await firstRunTelemetry(app, require('electron').dialog);
+    const recordScan = startUsage(
       app,
       ipcMain,
       testMode,
@@ -111,7 +113,7 @@ else {
       previewReady = false;
     const hidePreview = () => {
       currentPreview = null;
-      preview?.hide();
+      if (preview?.isVisible()) preview.hide();
     };
     const positionPreview = (height) => {
       if (!currentPreview || !previewReady || !win.isVisible()) return;
@@ -371,8 +373,8 @@ else {
       marketWindow.on('closed', () => (marketWindow = null));
       marketWindow.loadFile(path.join(__dirname, 'dist/index.html'), { query: { economy: '1' } });
     }
-    function openSection(section, item) {
-      target = { kind: 'section', section, item };
+    function openSection(section, item, fromFavorites = false) {
+      target = { kind: 'section', section, item, fromFavorites };
       if (marketWindow && !marketWindow.isDestroyed())
         marketWindow.webContents.send('overlay-data', target);
       openMarket();
@@ -464,9 +466,6 @@ else {
     };
     // A native click in the game dismisses the compact price check.
     win.hookWindowMessage(0x8061, hideSearch);
-    win.on('blur', () => {
-      if (!compactBounds) hideSearch();
-    });
     if (testMode) win.once('ready-to-show', () => win.showInactive());
     function send(data) {
       if (!win.isDestroyed()) win.webContents.send('overlay-data', data);
@@ -504,6 +503,7 @@ else {
         if (target) event.sender.send('overlay-data', target);
         return;
       }
+      if (event.sender !== win.webContents) return;
       updates('state');
       if (latestCatalog) send(latestCatalog);
       if (latestItem) send(latestItem);
@@ -589,6 +589,11 @@ else {
           else target.setFullScreen(!target.isFullScreen());
         }
       }
+      if (action === 'show-favorites') {
+        searchWindow(true);
+        showOverlay();
+        send({ kind: 'show-favorites' });
+      }
       if (action === 'trade-search') startTrade();
       if (action === 'github') shell.openExternal('https://github.com/KhassGit/oath.tools');
       if (action === 'issues') shell.openExternal('https://github.com/KhassGit/oath.tools/issues');
@@ -597,6 +602,25 @@ else {
       if (['ladder', 'guides', 'hud'].includes(action)) openSection(action);
       if (action === 'hide') win.hide();
       if (action === 'close') win.hide();
+    });
+    ipcMain.on('open-destination', (event, route) => {
+      if (
+        event.sender !== win.webContents ||
+        !['home', 'market', 'guides', 'ladder', 'hud'].includes(route?.section)
+      )
+        return;
+      const item =
+        route.section === 'market' && route.uid
+          ? [route.base, route.uid, route.rarity]
+          : route.section === 'market' && typeof route.category === 'string'
+            ? { category: route.category }
+            : route.section === 'ladder' && route.hero
+              ? { hero: route.hero }
+              : route.section === 'guides' && route.wiki
+                ? { wiki: route.wiki }
+                : undefined;
+      win.hide();
+      openSection(route.section, item, true);
     });
     ipcMain.on('market-item', (event, item) => {
       if (

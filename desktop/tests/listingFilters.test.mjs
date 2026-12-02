@@ -117,3 +117,21 @@ test('origin filters apply to the selected affix and can be temporarily disabled
   group.disabled = true;
   assert.deepEqual(filterListings(lots, { ...defaults, groups: [group] }), lots);
 });
+
+test('mixed groups and equipment filters keep inactive rules reusable', () => {
+  const match = [...rare, 2, {}];
+  const rule = { ids: ['damage'], min: 8, max: 8 };
+  const groups = [
+    { type: 'AND', rules: [rule] },
+    { type: 'NOT', rules: [{ ...rule, min: 9, max: 10 }] },
+    { type: 'COUNT', min: 1, max: 1, rules: [rule] },
+    { type: 'IF', rules: [{ ...rule, ids: ['missing'] }] },
+    { type: 'WEIGHTED SUM', min: 16, max: 16, rules: [{ ...rule, weight: 2 }] },
+  ];
+  const options = { ...defaults, groups, rarity: 'Rare', sockets: 2, minLevel: 82, maxLevel: 85 };
+  assert.deepEqual(filterListings([match, normal], options), [match]);
+  groups[1].rules[0].min = 8;
+  assert.deepEqual(filterListings([match], options), []);
+  groups[1].rules[0].disabled = true;
+  assert.deepEqual(filterListings([match], options), [match]);
+});

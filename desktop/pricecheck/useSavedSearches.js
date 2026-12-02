@@ -1,4 +1,5 @@
 import { computed, ref } from 'vue';
+import { destinations, toggleDestination } from '../destinations';
 import { locale, t } from '../locale';
 import { itemIcon } from '../marketArt';
 export function useSavedSearches(catalog, item, slotRules, searchBase, activeQuery) {
@@ -104,6 +105,18 @@ export function useSavedSearches(catalog, item, slotRules, searchBase, activeQue
       ],
   );
   function favoriteView(entry) {
+    if (entry.route)
+      return {
+        entry,
+        category: entry.route.section,
+        mods: t(
+          { market: 'Рынок', guides: 'Вики', ladder: 'Ладдер', hud: 'HUD', home: 'Главная' }[
+            entry.route.section
+          ],
+        ),
+        baseName: '',
+        icon: entry.icon,
+      };
     const q = entry.query,
       base = q.searchBase || q.base || '',
       uid = q.exact ? q.uid || '' : '';
@@ -123,18 +136,9 @@ export function useSavedSearches(catalog, item, slotRules, searchBase, activeQue
       .join(' · ');
     return { entry, category, mods, baseName, icon: itemIcon(base, uid) || './tray.png' };
   }
-  const filteredFavorites = computed(() => {
-    const words = favoriteFilter.value.toLowerCase().trim().split(/\s+/);
-    return favorites.value
-      .map(favoriteView)
-      .filter(
-        (v) =>
-          (!favoriteCategory.value || favoriteCategory.value === v.category) &&
-          words.every((w) =>
-            [v.entry.title, v.baseName, v.mods].join(' ').toLowerCase().includes(w),
-          ),
-      );
-  });
+  const filteredFavorites = computed(() =>
+    [...destinations.value, ...favorites.value].map(favoriteView),
+  );
   const favorites = ref(initialFavorites);
   const favoriteIds = computed(() => new Set(favorites.value.map((entry) => entry.id)));
   const searchId = computed(() => JSON.stringify([item.value?.title, activeQuery.value]));
@@ -165,6 +169,7 @@ export function useSavedSearches(catalog, item, slotRules, searchBase, activeQue
       socketInfo,
     } = item.value;
     const entry = {
+      savedAt: Date.now(),
       id,
       title:
         source === 'trade' ? catalog.value.bases[searchBase.value] || t('Поиск предметов') : title,
@@ -186,10 +191,14 @@ export function useSavedSearches(catalog, item, slotRules, searchBase, activeQue
     };
     favorites.value.unshift(JSON.parse(JSON.stringify(entry)));
     localStorage.setItem(favoritesKey, JSON.stringify(favorites.value));
+    window.oath.usageView('fav-add');
   }
   function removeListing(id) {
+    const dest = destinations.value.find((e) => e.id === id);
+    if (dest) return toggleDestination(dest.route, dest.title, dest.icon);
     favorites.value = favorites.value.filter((entry) => entry.id !== id);
     localStorage.setItem(favoritesKey, JSON.stringify(favorites.value));
+    window.oath.usageView('fav-remove');
   }
 
   return {
@@ -197,7 +206,7 @@ export function useSavedSearches(catalog, item, slotRules, searchBase, activeQue
     emptyFavoriteLabel,
     removeLabel,
     favoritesOpen,
-    favorites,
+    favorites: computed(() => [...destinations.value, ...favorites.value]),
     favoriteUI,
     favoriteFilter,
     favoriteCategory,
