@@ -76,6 +76,9 @@ function openReward(name, variant) {
   emit('open-unique', item ? [item.base, item.id] : rewardItem(name), article.value);
 }
 import EntryArt from './guides/EntryArt.vue';
+import CoreRewards from './guides/CoreRewards.vue';
+import { wikiStatus } from './guides/wikiStatus';
+import GuardianRoll from './guides/GuardianRoll.vue';
 import GameEntry from './guides/GameEntry.vue';
 import ForgeReference from './guides/ForgeReference.vue';
 import GuideArticle from './guides/GuideArticle.vue';
@@ -391,6 +394,13 @@ watch(
       </section>
     </aside>
     <section class="guide-content" ref="content" tabindex="-1">
+      <p v-if="!wikiStatus.verified" role="status">
+        {{
+          locale === 'ru'
+            ? 'Проверить версию формул дропа для этой установки не удалось. Проценты — справочный расчёт по последней проверенной версии.'
+            : 'Drop formulas are unverified for this installation. Percentages use the last reviewed rules.'
+        }}
+      </p>
       <label class="library-search"
         ><span aria-hidden="true">⌕</span
         ><input
@@ -524,6 +534,17 @@ watch(
                 <p><CraftKeywords :text="msg(line)" :current="article" @read="follow" /></p>
               </section>
             </div>
+            <CoreRewards
+              v-if="
+                [
+                  'core',
+                  'drop-source-the core',
+                  'drop-source-core guardian',
+                  'drop-source-core lord',
+                ].includes(article.id)
+              "
+            />
+            <GuardianRoll v-if="article.signatureItems" :items="article.signatureItems" />
             <div v-if="article.photos" class="event-gallery">
               <figure v-for="photo in article.photos" :key="photo.src">
                 <img :src="photo.src" :alt="msg(photo.caption)" loading="lazy" />
@@ -649,7 +670,13 @@ watch(
                 <li v-for="node in article.passiveSources" :key="node">{{ node }}</li>
               </ul>
             </section>
-            <section v-for="[heading, body] in article.notes" :key="heading">
+            <section
+              v-for="[heading, body] in [
+                ...(article.notes || []),
+                ...(article.playerExamples || []),
+              ]"
+              :key="heading"
+            >
               <h3>{{ msg(heading) }}</h3>
               <p><CraftKeywords :text="msg(body)" :current="article" @read="follow" /></p>
             </section>

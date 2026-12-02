@@ -397,6 +397,7 @@ function gearPreview(e, item, i) {
     title: name(item),
     kind: itemSubtitle(item) + ' · ilvl ' + item.item_level,
     unique: !!item.unique,
+    uid: item.unique,
     imageSrc: itemIcon(item.base, item.unique || ''),
     imp: [
       ...(props.catalog.implicits?.[item.base] || []).map((text) => ({ text, tags: ['Implicit'] })),
@@ -423,6 +424,7 @@ function pickPreview(kind, id) {
       })),
     ],
     unique: true,
+    uid: id,
     market: [unique[1], id],
     wiki: base,
   };

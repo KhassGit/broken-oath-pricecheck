@@ -153,6 +153,11 @@ const navLinks = [
   width: 100%;
   text-align: left;
 }
+@media (min-width: 1001px) and (max-width: 1250px) {
+  .nav-inline .tab:not([aria-current='page']) span {
+    display: none;
+  }
+}
 @media (max-width: 1000px) {
   #app .section-nav {
     order: 0;

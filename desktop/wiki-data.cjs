@@ -8,8 +8,23 @@ const exec = promisify(execFile);
 exports.registerWikiData = (ipcMain) => {
   let pending, patchFile, marker;
   const stamp = async () => {
-    const stat = await require('node:fs/promises').stat(patchFile);
-    return stat.size + ':' + stat.mtimeMs;
+    const fs = require('node:fs/promises');
+    const files = [
+      '../Binaries/Win64/BrokenOath-Win64-Shipping.exe',
+      '../Content/Paks/BrokenOath-Windows.pak',
+    ];
+    for (const dir of ['Gameplay', 'Rifts', 'Items', 'Catalog', 'Zones', 'UI']) {
+      for (const file of await fs.readdir(path.join(patchFile, dir), { recursive: true }))
+        if (file.endsWith('.json')) files.push(path.join(dir, file));
+    }
+    return (
+      await Promise.all(
+        files.sort().map(async (file) => {
+          const st = await fs.stat(path.join(patchFile, file)).catch(() => null);
+          return [file, st?.size, st?.mtimeMs].join(':');
+        }),
+      )
+    ).join('\n');
   };
   ipcMain.handle('wiki-patch-changed', async () => {
     if (!patchFile) return false;
@@ -29,7 +44,7 @@ exports.registerWikiData = (ipcMain) => {
       .then(async ({ stdout }) => {
         const data = JSON.parse(stdout);
         if (!data) return null;
-        patchFile = path.join(data.root, 'Gameplay', 'changed_patch.json');
+        patchFile = data.root;
         marker = await stamp();
         delete data.root;
         return data;

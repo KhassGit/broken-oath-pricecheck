@@ -1,4 +1,5 @@
 <script setup>
+import DropSummary from './DropSummary.vue';
 import { dropSourcePages, worldDropPage } from './guides/craftingDatabase';
 defineEmits(['read']);
 import { t } from './locale';
@@ -6,12 +7,8 @@ defineProps({ dropInfo: Object });
 </script>
 <template>
   <div v-if="dropInfo" class="drop-info">
-    <small
-      >{{ dropInfo.flags.join(' · ') }}
-      <template v-if="dropInfo.weight > 0"
-        >{{ t('Вес выпадения') }} {{ dropInfo.weight }}</template
-      ></small
-    ><small v-for="source in dropInfo.sources" :key="source"
+    <DropSummary :drop="dropInfo" />
+    <small v-for="source in dropInfo.sources" :key="source"
       >{{ t('Источник') }} ·
       <button
         class="source-link"

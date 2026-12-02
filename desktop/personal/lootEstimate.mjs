@@ -11,7 +11,7 @@ export function lootEstimate(
   now = Date.now(),
   supported = () => true,
 ) {
-  const fresh = quoteIsFresh(timestamp, now);
+  const fresh = quotes?.manual || quoteIsFresh(timestamp, now);
   const minute = Math.floor(now / 60000);
   const recent = new Set(Array.from({ length: 60 }, (_, i) => gameLogMinute(minute - i)));
   const rows = new Map();
@@ -63,4 +63,30 @@ export function lootEstimate(
     converted,
     fresh,
   };
+}
+
+export function visitEstimate(r, quotes, date) {
+  const fresh =
+    (quotes?.manual || quoteIsFresh(date)) &&
+    (!quotes?.leagueStart || r.at >= Date.parse(quotes.leagueStart));
+  const lines = [];
+  let value = 0,
+    priced = 0,
+    unknown = 0;
+  for (const [kind, amounts] of [
+    ['coins', r.pickups?.coins],
+    ['items', r.pickups?.valuedItems],
+  ]) {
+    for (const [id, n] of Object.entries(amounts || {})) {
+      const rate =
+        kind === 'coins' && id === 'rivenstone' ? 1 : fresh ? quotes?.[kind]?.[id]?.rate : null;
+      const quantity = kind === 'coins' ? n.gain : n;
+      lines.push({ kind, id, quantity, value: rate > 0 ? rate * quantity : null });
+      if (rate > 0) {
+        priced++;
+        value += rate * quantity;
+      } else unknown++;
+    }
+  }
+  return { value: priced ? value : null, unknown, lines };
 }

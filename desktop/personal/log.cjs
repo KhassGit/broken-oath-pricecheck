@@ -34,18 +34,28 @@ function record(session, line, historyOnly = false) {
   else entry.spent -= delta;
   session.date = match[1].replaceAll('.', '-');
 }
-async function ingest(file, state) {
+async function ingest(file, state, segment) {
   const fh = await fs.open(file, 'r');
   try {
-    const { size } = await fh.stat();
+    let { size } = await fh.stat();
     if (size < 512) return false;
     const prefix = Buffer.alloc(512);
     await fh.read(prefix, 0, 512, 0);
     const id = createHash('sha256').update(prefix).digest('hex');
-    const session = (state.sessions[id] ||= { offset: 0, date: '', coins: {} });
+    const start = segment?.from[id] || 0;
+    if (segment?.to) size = Math.min(size, segment.to[id] || 0);
+    if (size <= start) return false;
+    const key = segment ? id + '-' + segment.index : id;
+    const session = (state.sessions[key] ||= {
+      offset: start,
+      timelineOffset: start,
+      itemOffset: start,
+      date: '',
+      coins: {},
+    });
     if (session.farmVersion !== 4 && size >= (session.mapOffset || 0)) {
       session.farmVersion = 4;
-      session.mapOffset = 0;
+      session.mapOffset = start;
       session.farm = newMap();
       if (session.hudFarm) {
         const { start } = session.hudFarm;
@@ -58,7 +68,7 @@ async function ingest(file, state) {
     if (session.visitVersion !== 16) {
       session.visitVersion = 16;
       delete session.pendingLevels;
-      session.visitOffset = 0;
+      session.visitOffset = start;
       delete session.visits;
       delete session.clearReports;
       delete session.pendingGuest;
@@ -85,6 +95,8 @@ async function ingest(file, state) {
     if (!end) return false;
     const lines = buffer.toString('utf8', 0, end).split('\n');
     for (const line of lines) {
+      const binding = /AtlasAcct\d+: .*? bound in league (\S+)/.exec(line);
+      if (binding) session.gameLeague = binding[1];
       const own =
         /LogBrokenOath: Display: COOP: my hero ([^\r\n()]{1,48}) \((Mage|Paladin|Warrior|Samurai|Ranger|Necromancer)\) loaded, record packed/.exec(
           line,

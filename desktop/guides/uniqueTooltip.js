@@ -6,6 +6,7 @@ export function uniqueTooltip(item, base, uid, name, kind) {
   return {
     title: name,
     unique: true,
+    uid,
     imageSrc: itemIcon(base, uid),
     kind: kind + ' · ' + (info?.name || base),
     imp: [

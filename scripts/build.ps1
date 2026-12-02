@@ -8,6 +8,10 @@ $app=Join-Path $stage 'oath.tools'
 New-Item -ItemType Directory -Force $build,$release,$app|Out-Null
 try {
   function Check {if($LASTEXITCODE -ne 0){throw "Build command exited with $LASTEXITCODE"}}
+  $installedItems = & $Python -c "import sys; sys.path.insert(0,sys.argv[1]); import catalog; print(catalog.item_dir() or '')" "$root/scanner"
+  Check
+  if($installedItems){ & $Python "$root/scripts/check_game_patch.py" (Split-Path $installedItems); Check }
+  else { Write-Warning 'Game installation unavailable. Building with the reviewed bundled Wiki.' }
   $version='45.4.1'
   $archive="electron-v$version-win32-x64.zip"
   $url="https://github.com/electron/electron/releases/download/v$version"

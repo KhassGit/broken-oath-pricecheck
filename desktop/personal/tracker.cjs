@@ -23,7 +23,14 @@ function pickupName(id, catalog) {
   }
   return catalog?.uniques?.[id]?.[0] || catalog?.bases?.[id] || id.replaceAll('_', ' ');
 }
-async function startTracker(area, preview = false, market = () => null, registerFarm = () => {}) {
+async function startTracker(
+  area,
+  preview = false,
+  market = () => null,
+  registerFarm = () => {},
+  league,
+  onLog,
+) {
   const { probeGame, resolveGameFiles } = require('./gameFiles.cjs');
   const override = process.env.BROKEN_OATH_SAVED;
   let probe = {
@@ -33,13 +40,20 @@ async function startTracker(area, preview = false, market = () => null, register
     activeLog,
     dir,
     nextProbe = 0;
-  const file = path.join(app.getPath('userData'), 'personal-stats-v1.json');
+  const file = path.join(app.getPath('userData'), 'personal-stats-' + league.reportId + '.json');
+  const segments = require('./leagueHistory.cjs').segments(league.periods, league.id);
   let state;
   try {
     state = JSON.parse(await fs.readFile(file, 'utf8'));
   } catch (e) {
     if (e.code !== 'ENOENT') throw e;
-    state = { sessions: {}, settings: { ...defaults } };
+    let settings;
+    try {
+      settings = JSON.parse(
+        await fs.readFile(path.join(app.getPath('userData'), 'personal-stats-v1.json'), 'utf8'),
+      ).settings;
+    } catch {}
+    state = { sessions: {}, settings: { ...defaults, ...settings } };
   }
   async function locate(probeNow) {
     if (probeNow && !override && Date.now() >= nextProbe) {
@@ -49,6 +63,7 @@ async function startTracker(area, preview = false, market = () => null, register
     const files = await resolveGameFiles(probe, state.gameFiles, override);
     saved = files.saved;
     activeLog = files.log;
+    onLog(activeLog);
     dir = path.dirname(activeLog);
     if (state.gameFiles?.log === activeLog && state.gameFiles.saved === saved) return false;
     state.gameFiles = files;
@@ -198,15 +213,14 @@ async function startTracker(area, preview = false, market = () => null, register
     () => {
       const current = state.sessions[state.current];
       if (
-        !current ||
         Object.values(state.sessions).some((s) => s.visitOffset != null && s.visitOffset < s.offset)
       )
         return null;
       const sessions = Object.values(state.sessions)
-        .filter((s) => !current.hero?.name || s.hero?.name === current.hero.name)
+        .filter((s) => !current?.hero?.name || s.hero?.name === current.hero.name)
         .map(({ visits, clearReports, lootEvents }) => ({ visits, clearReports, lootEvents }))
         .filter((s) => s.visits?.length || s.clearReports?.length || s.lootEvents?.length);
-      if (!sessions.length) return null;
+
       const quotes = market()?.lootQuotes;
       const used = new Set(sessions.flatMap((s) => (s.lootEvents || []).map((e) => e.id)));
       for (const s of sessions)
@@ -214,9 +228,17 @@ async function startTracker(area, preview = false, market = () => null, register
           for (const id of Object.keys(v.pickups?.valuedItems || {})) used.add(id);
       return {
         sessions,
-        hero: current.hero?.name,
+        league: league.reportId,
+        gameLeague: league.publicIds.includes(current?.gameLeague)
+          ? current.gameLeague
+          : league.private && current?.gameLeague === league.id.slice(6)
+            ? league.reportId
+            : undefined,
+        selectedAt: league.periods.at(-1).at,
+        hero: current?.hero?.name,
         quoteDate: market()?.date,
         lootQuotes: {
+          manual: quotes?.manual,
           offline: quotes?.offline,
           league: quotes?.league,
           leagueStart: quotes?.leagueStart,
@@ -406,6 +428,21 @@ async function startTracker(area, preview = false, market = () => null, register
     save().catch(console.error);
   });
   ipcMain.handle('hud-log-preview', () => require('./walletSample.cjs').walletSample(activeLog));
+  ipcMain.handle('legacy-rifts', async () => {
+    try {
+      const legacy = JSON.parse(
+        await fs.readFile(path.join(app.getPath('userData'), 'personal-stats-v1.json'), 'utf8'),
+      );
+      return Object.values(legacy.sessions || {}).map(({ visits, clearReports, lootEvents }) => ({
+        visits,
+        clearReports,
+        lootEvents,
+      }));
+    } catch (e) {
+      if (e.code === 'ENOENT') return [];
+      throw e;
+    }
+  });
   ipcMain.handle('personal-stats', () => ({
     ...snapshot(),
     displays: screen.getAllDisplays().map((d) => ({ id: d.id, name: d.label || String(d.id) })),
@@ -419,7 +456,10 @@ async function startTracker(area, preview = false, market = () => null, register
       const prefix = Buffer.alloc(512);
       if (
         (await fh.read(prefix, 0, 512, 0)).bytesRead !== 512 ||
-        require('node:crypto').createHash('sha256').update(prefix).digest('hex') !== id
+        require('node:crypto').createHash('sha256').update(prefix).digest('hex') +
+          '-' +
+          segments.at(-1).index !==
+          id
       )
         return false;
       const offset = (await fh.stat()).size;
@@ -525,13 +565,16 @@ async function startTracker(area, preview = false, market = () => null, register
         .sort();
       for (const name of files) {
         const full = path.join(dir, name);
-        changed = (await ingest(full, state)) || changed;
+        for (const segment of segments) changed = (await ingest(full, state, segment)) || changed;
         if (full === activeLog) {
           const fh = await fs.open(full, 'r');
           try {
             const buf = Buffer.alloc(512);
             if ((await fh.read(buf, 0, 512, 0)).bytesRead === 512) {
-              const id = require('node:crypto').createHash('sha256').update(buf).digest('hex');
+              const id =
+                require('node:crypto').createHash('sha256').update(buf).digest('hex') +
+                '-' +
+                segments.at(-1).index;
               if (state.current !== id) {
                 state.current = id;
                 changed = true;

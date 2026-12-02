@@ -1,0 +1,310 @@
+{
+  "The Mire Colossus": {
+    "zones": [
+      "Mirefen",
+      "Greenwood Summer",
+      "Emerald Jungle",
+      "Glowcap Deep",
+      "Tidewood Coast",
+      "Mangrove Shallows"
+    ],
+    "signature": ["thornhide", "starcallers_staff", "sr29_nugiyens_bladebrew"]
+  },
+  "The Heartwood Ancient": {
+    "zones": [
+      "Frozen Peaks",
+      "Greenwood Summer",
+      "Greenwood Autumn",
+      "Bamboo Highlands",
+      "The Oathfield",
+      "Straw Tundra",
+      "Elder Colonnade",
+      "Glowcap Deep"
+    ],
+    "signature": ["pilgrims_stride", "squires_promise", "shroud_of_the_restless_gale"]
+  },
+  "The Mountain King": {
+    "zones": [
+      "Frozen Peaks",
+      "Mirefen",
+      "Greenwood Summer",
+      "Greenwood Autumn",
+      "Emerald Jungle",
+      "Bamboo Highlands",
+      "The Oathfield",
+      "Frostfang Hold",
+      "Straw Tundra",
+      "Elder Colonnade"
+    ],
+    "signature": ["glacier_heart", "rimecrown_staff", "plaguewrights_grasp"]
+  },
+  "The Crystal Matriarch": {
+    "zones": ["Ashen Crypt", "Frozen Peaks", "The Underrealm", "Straw Tundra", "Glowcap Deep"],
+    "signature": ["glass_soul", "stormweaver_coil", "the_last_volley"]
+  },
+  "The Brass Colossus": {
+    "zones": [
+      "Ashen Crypt",
+      "Desolated Plains",
+      "Massadian Fire Lands",
+      "The Underrealm",
+      "Sunken Necropolis",
+      "Gilded Dunes",
+      "Deepforge Halls",
+      "Ancient Catacombs",
+      "Death Valley",
+      "The Steaming Deep"
+    ],
+    "signature": ["warlords_girdle", "the_snarewrights_belt", "rimecrown_staff"]
+  },
+  "The Void Archon": {
+    "zones": ["Ashen Crypt", "Mirefen", "The Underrealm"],
+    "signature": ["eye_of_the_tempest", "ashen_crown", "gravesong"]
+  },
+  "The Ossuary King": {
+    "zones": ["Ashen Crypt", "The Underrealm"],
+    "signature": ["soulreaper", "vowkeeper_band", "plaguewrights_grasp"]
+  },
+  "The Bone Sovereign": {
+    "zones": ["Ashen Crypt", "Frozen Peaks", "Mirefen", "The Underrealm", "Straw Tundra"],
+    "signature": ["emberheart_vest", "veinwrit_grips", "hollowhorn"]
+  },
+  "The Cyclops Tyrant": {
+    "zones": [
+      "Frozen Peaks",
+      "Mirefen",
+      "Greenwood Summer",
+      "Greenwood Autumn",
+      "Desolated Plains",
+      "Emerald Jungle",
+      "Bamboo Highlands",
+      "The Oathfield",
+      "Frostfang Hold",
+      "Straw Tundra",
+      "Sunken Necropolis",
+      "Gilded Dunes",
+      "Elder Colonnade",
+      "Tidewood Coast",
+      "Mangrove Shallows",
+      "Death Valley"
+    ],
+    "signature": ["the_headsmans_grip", "facebreaker", "the_pilgrims_pyre"]
+  },
+  "The Alpha": {
+    "zones": [
+      "Frozen Peaks",
+      "Greenwood Summer",
+      "Greenwood Autumn",
+      "Bamboo Highlands",
+      "The Oathfield",
+      "Frostfang Hold",
+      "Straw Tundra",
+      "Elder Colonnade",
+      "Glowcap Deep",
+      "Tidewood Coast"
+    ],
+    "signature": ["the_wolfs_due", "the_eleventh_cut", "the_last_cut", "the_red_hunger"]
+  },
+  "The Zul Descendant": {
+    "zones": [
+      "Mirefen",
+      "Greenwood Summer",
+      "Greenwood Autumn",
+      "Desolated Plains",
+      "Massadian Fire Lands",
+      "Emerald Jungle",
+      "Bamboo Highlands",
+      "The Oathfield",
+      "Gilded Dunes",
+      "Elder Colonnade",
+      "Tidewood Coast",
+      "Mangrove Shallows",
+      "Death Valley"
+    ],
+    "signature": ["the_reckoners_wraps", "girdle_of_the_turning_earth", "thunderwake_maul"]
+  },
+  "The Hydra": {
+    "zones": [
+      "Mirefen",
+      "Massadian Fire Lands",
+      "Emerald Jungle",
+      "Tidewood Coast",
+      "Mangrove Shallows"
+    ],
+    "signature": ["engineers_lodestone", "the_long_storm", "emberstride_treads"]
+  },
+  "The Rock Titan": {
+    "zones": ["Frozen Peaks", "Mirefen", "Straw Tundra", "Mangrove Shallows"],
+    "signature": ["kingbreaker", "the_thousand_sparks"]
+  },
+  "The Demon Warlord": {
+    "zones": [
+      "Ashen Crypt",
+      "Desolated Plains",
+      "Massadian Fire Lands",
+      "The Underrealm",
+      "Sunken Necropolis",
+      "Gilded Dunes",
+      "Deepforge Halls",
+      "Ancient Catacombs",
+      "Death Valley",
+      "The Steaming Deep"
+    ],
+    "signature": ["mountainheart", "crook_of_the_vale", "shroud_of_the_restless_gale"]
+  },
+  "The Hellguard Captain": {
+    "zones": [
+      "Ashen Crypt",
+      "Massadian Fire Lands",
+      "The Underrealm",
+      "Deepforge Halls",
+      "Ancient Catacombs",
+      "The Steaming Deep"
+    ],
+    "signature": ["sindri_edge", "the_gate_that_answers", "rimeheart_wand"]
+  },
+  "The Vampire Lord": {
+    "zones": ["Ashen Crypt", "The Underrealm"],
+    "signature": ["thornhide", "dreadcrown", "quiver_of_the_last_watch"]
+  },
+  "Elysia's Ashen Wyrm": {
+    "zones": [
+      "Frozen Peaks",
+      "Greenwood Summer",
+      "Desolated Plains",
+      "Massadian Fire Lands",
+      "Frostfang Hold",
+      "Straw Tundra",
+      "Gilded Dunes",
+      "Death Valley"
+    ],
+    "signature": ["brokkr_fang", "wyrmblade_of_the_black_oath", "emberstride_treads"]
+  },
+  "Jarl Hrafn": {
+    "zones": [
+      "Frozen Peaks",
+      "Greenwood Summer",
+      "Greenwood Autumn",
+      "The Oathfield",
+      "Frostfang Hold",
+      "Straw Tundra",
+      "Elder Colonnade"
+    ],
+    "signature": ["cyclones_eye", "shadowsilk_wraps", "gravesong"]
+  },
+  "The Hollow Knight": {
+    "zones": ["Ashen Crypt", "The Underrealm"],
+    "signature": ["deephall_bulwark", "aegis_of_the_oath", "sr29_milky_way_kote"]
+  },
+  "The Centaur Chieftain": {
+    "zones": ["Centaur Meadows"],
+    "signature": ["the_last_volley", "the_third_thunder", "the_thousand_sparks"]
+  },
+  "The Steel Guardian": {
+    "zones": ["The Gnome Realms"],
+    "signature": ["ironroot_signet", "overload_coil", "dawnforge_maul"]
+  },
+  "The Antlered Hunger": {
+    "zones": [
+      "Frozen Peaks",
+      "Greenwood Summer",
+      "Greenwood Autumn",
+      "Centaur Meadows",
+      "The Oathfield",
+      "Frostfang Hold",
+      "Straw Tundra",
+      "Elder Colonnade"
+    ],
+    "signature": ["the_hunters_promise", "rimeheart_wand", "stonefist_wraps"]
+  },
+  "The Crystal Crasher": {
+    "zones": ["Frozen Peaks", "The Underrealm", "Frostfang Hold", "Straw Tundra"],
+    "signature": ["shatterglass_pendant", "aftershock_greaves", "halo_of_the_restless_saint"]
+  },
+  "Anubis, the Weigher of Hearts": {
+    "zones": ["Sunken Necropolis"],
+    "signature": [
+      "idol_heartstone",
+      "thousand_petal_blade",
+      "dawnward_bulwark",
+      "lightsworn_reliquary"
+    ]
+  },
+  "The Shellback Tyrant": {
+    "zones": [
+      "Mirefen",
+      "Desolated Plains",
+      "Gilded Dunes",
+      "Tidewood Coast",
+      "Mangrove Shallows",
+      "Death Valley"
+    ],
+    "signature": ["tidebreaker_maul", "deephall_bulwark", "mouth_of_the_mire"]
+  },
+  "The Drowned Captain": {
+    "zones": ["Mirefen", "Sunken Necropolis", "Tidewood Coast", "Mangrove Shallows"],
+    "signature": ["the_hunters_promise", "ossuary_lantern", "the_hangmans_patience"]
+  },
+  "The Weaver Queen": {
+    "zones": ["Greenwood Summer", "The Underrealm"],
+    "signature": ["webspinner_gloves", "soulsip_wraps", "veilmothers_vestment"]
+  },
+  "The Oathsmith": {
+    "zones": [
+      "Massadian Fire Lands",
+      "Frostfang Hold",
+      "Deepforge Halls",
+      "Ancient Catacombs",
+      "The Steaming Deep"
+    ],
+    "signature": ["hearthfire", "brokkr_fang", "sindri_edge"]
+  },
+  "The Void Archon, Eater of Oaths": {
+    "alias": "Void Archon",
+    "land": "Desolated Plains",
+    "fragment": "Shard of the Void",
+    "need": 3,
+    "unlock": 170,
+    "fragmentLevel": 140,
+    "own": "pinnacle_void_crown",
+    "chance": 0.25,
+    "uber": 0.6,
+    "uberLevel": 200
+  },
+  "The Ash Tyrant of Massad": {
+    "alias": "Ash Tyrant",
+    "land": "Massadian Fire Lands",
+    "fragment": "Ember of the Tyrant",
+    "need": 3,
+    "unlock": 170,
+    "fragmentLevel": 140,
+    "own": "pinnacle_tyrant_brand",
+    "chance": 0.25,
+    "uber": 0.6,
+    "uberLevel": 200
+  },
+  "The Blood Regent of Kabar": {
+    "alias": "Blood Regent",
+    "land": "Mirefen",
+    "fragment": "Vial of the Regent",
+    "need": 3,
+    "unlock": 170,
+    "fragmentLevel": 140,
+    "own": "pinnacle_regent_signet",
+    "chance": 0.25,
+    "uber": 0.6,
+    "uberLevel": 200
+  },
+  "Jarl Hrafn, the Last Oathkeeper": {
+    "alias": "Last Jarl",
+    "land": "Frozen Peaks",
+    "fragment": "Rune of the Jarl",
+    "need": 3,
+    "unlock": 170,
+    "fragmentLevel": 140,
+    "own": "pinnacle_jarl_oathring",
+    "chance": 0.25,
+    "uber": 0.6,
+    "uberLevel": 200
+  }
+}

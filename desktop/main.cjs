@@ -48,7 +48,29 @@ function reveal(window) {
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.whenReady().then(async () => {
-    const league = await require('./leagueSettings.cjs').loadLeagueSettings(app, ipcMain);
+    const { logBoundary, privateMarket } = require('./personal/leagueHistory.cjs');
+    let activeLog;
+    const league = await require('./leagueSettings.cjs').loadLeagueSettings(
+      app,
+      ipcMain,
+      async () => {
+        if (!activeLog) {
+          const { probeGame, resolveGameFiles } = require('./personal/gameFiles.cjs');
+          const probe = await probeGame().catch(() => ({ local: process.env.LOCALAPPDATA }));
+          let last;
+          try {
+            last = JSON.parse(
+              await require('node:fs/promises').readFile(
+                path.join(app.getPath('userData'), 'personal-stats-v1.json'),
+                'utf8',
+              ),
+            ).gameFiles;
+          } catch {}
+          activeLog = (await resolveGameFiles(probe, last, process.env.BROKEN_OATH_SAVED)).log;
+        }
+        return logBoundary(activeLog);
+      },
+    );
     require('./wiki-data.cjs').registerWikiData(ipcMain);
     let readHud = () => undefined;
     let farmSample = () => null;
@@ -66,17 +88,22 @@ else {
       () => readHud(),
       () => lastUpdate,
       () => readHistory?.(),
+      { league: league.reportId, selectedAt: league.periods.at(-1).at },
     );
     require('./personal/tracker.cjs')
       .startTracker(
         windowArea,
         testMode,
-        () => latestCatalog,
+        () => (league.private ? privateMarket(latestCatalog, league.rates()) : latestCatalog),
         (read, readHero, diagnostics, history) => {
           readHistory = history;
           readHud = diagnostics;
           farmSample = read;
           heroSample = readHero;
+        },
+        league,
+        (log) => {
+          activeLog = log;
         },
       )
       .catch(console.error);

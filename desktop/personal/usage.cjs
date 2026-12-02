@@ -33,7 +33,17 @@ async function firstRunTelemetry(app, dialog) {
   fs.writeFileSync(file + '.tmp', JSON.stringify({ enabled, shareHero: enabled }));
   fs.renameSync(file + '.tmp', file);
 }
-function startUsage(app, ipcMain, testMode, readFarm, readHero, readHud, readUpdate, readHistory) {
+function startUsage(
+  app,
+  ipcMain,
+  testMode,
+  readFarm,
+  readHero,
+  readHud,
+  readUpdate,
+  readHistory,
+  selection,
+) {
   const file = path.join(app.getPath('userData'), 'usage.json');
   let state = { enabled: true };
   try {
@@ -78,7 +88,7 @@ function startUsage(app, ipcMain, testMode, readFarm, readHero, readHud, readUpd
         method: 'POST',
         redirect: 'error',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: state.id, version: app.getVersion() }),
+        body: JSON.stringify({ id: state.id, version: app.getVersion(), ...selection }),
         signal: versionController.signal,
       });
       if (receipt.ok) lastVersionReceipt = Date.now();

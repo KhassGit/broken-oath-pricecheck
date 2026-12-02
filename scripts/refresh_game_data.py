@@ -8,6 +8,9 @@ ROOT = Path(__file__).resolve().parents[1]
 GUIDES = ROOT / "desktop/guides"
 sys.path.insert(0, str(ROOT / "scanner"))
 from wiki_data import project
+from boss_rewards import boss_rewards
+from boss_locations import boss_locations
+from drop_catalog import catalog
 
 
 def save(name, value):
@@ -21,10 +24,21 @@ def load(name):
 
 
 def refresh(data):
+    save("bossRewards.json", boss_rewards(data))
     result = project(data)
+    save("bossLocations.json", boss_locations(data))
     index = load("gameIndex.json")
     index.update(gems=result["gems"], supports=result["supports"])
+    loot = json.loads((data / "Gameplay/scaling.json").read_bytes())["Loot"]
+    save(
+        "guardianRoll.json",
+        {
+            k: loot[k]
+            for k in ("GuardianUniqueChance", "UniqueFromML", "RarityUniqueShare")
+        },
+    )
     save("gameIndex.json", index)
+    save("dropCatalog.json", catalog(data, index))
     combat = load("combatSnapshot.json")
     combat.update(build=result["build"], monsters={"monsters": result["monsters"]})
     save("combatSnapshot.json", combat)
