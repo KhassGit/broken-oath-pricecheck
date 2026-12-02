@@ -631,7 +631,7 @@ onMounted(() => {
       :history-data="data"
       @clear="worn = ''"
     />
-    <aside v-show="tab === 'market'">
+    <aside v-if="tab === 'market'">
       <button
         :class="{ active: category === 'personal' }"
         @click="
@@ -681,7 +681,7 @@ onMounted(() => {
         <img class="category-icon" :src="'./' + categoryIcons[c]" alt="" />{{ t(c) }}
       </button>
     </aside>
-    <section v-show="tab === 'market'" @scroll="hover = null">
+    <section v-if="tab === 'market'" @scroll="hover = null">
       <PersonalStats v-if="category === 'personal'" /><template
         v-else-if="category === 'Валюты' && !detail"
         ><h1>{{ t('Валюты') }}</h1>

@@ -1,19 +1,24 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, inject, watch } from 'vue';
 import { locale } from '../locale';
 const props = defineProps({
   columns: Array,
+  sortId: String,
   headerIcons: Object,
   rows: Array,
   initial: String,
   value: Function,
   identify: Function,
 });
-const key = ref(props.initial),
-  asc = ref(false);
+const sorts = inject('rift-table-sort', null);
+const saved = sorts?.get(props.sortId);
+const key = ref(saved?.key ?? props.initial),
+  asc = ref(saved?.asc ?? false);
 function choose(k) {
+  page.value = 0;
   asc.value = k === key.value ? !asc.value : ['name', 'zone', 'reason'].includes(k);
   key.value = k;
+  if (props.sortId) sorts?.set(props.sortId, { key: k, asc: asc.value });
 }
 const ordered = computed(() =>
   [...props.rows].sort((a, b) => {
@@ -25,6 +30,24 @@ const ordered = computed(() =>
     );
   }),
 );
+const pageSize = 50;
+const page = ref(0);
+const pages = computed(() => Math.max(1, Math.ceil(ordered.value.length / pageSize)));
+watch(
+  pages,
+  (n) => {
+    if (page.value >= n) page.value = n - 1;
+  },
+  { flush: 'sync' },
+);
+const visible = computed(() =>
+  ordered.value.slice(page.value * pageSize, (page.value + 1) * pageSize),
+);
+function reveal(id) {
+  const index = ordered.value.findIndex((row) => props.identify(row) === id);
+  if (index >= 0) page.value = Math.floor(index / pageSize);
+}
+defineExpose({ reveal });
 </script>
 <template>
   <table class="hud-data-table">
@@ -69,7 +92,7 @@ const ordered = computed(() =>
       </tr>
     </thead>
     <tbody>
-      <template v-for="r in ordered" :key="identify(r)"
+      <template v-for="r in visible" :key="identify(r)"
         ><tr>
           <slot :row="r" />
         </tr>
@@ -77,8 +100,48 @@ const ordered = computed(() =>
       /></template>
     </tbody>
   </table>
+  <nav
+    v-if="pages > 1"
+    class="hud-pagination"
+    :aria-label="locale === 'ru' ? 'Страницы таблицы' : 'Table pages'"
+  >
+    <button
+      type="button"
+      :disabled="page === 0"
+      :aria-label="locale === 'ru' ? 'Предыдущая страница' : 'Previous page'"
+      @click="page--"
+    >
+      ‹
+    </button>
+    <span
+      >{{ page * pageSize + 1 }}–{{ Math.min((page + 1) * pageSize, ordered.length) }} /
+      {{ ordered.length }}</span
+    >
+    <button
+      type="button"
+      :disabled="page + 1 >= pages"
+      :aria-label="locale === 'ru' ? 'Следующая страница' : 'Next page'"
+      @click="page++"
+    >
+      ›
+    </button>
+  </nav>
 </template>
 <style>
+.hud-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.hud-pagination button {
+  padding: 3px 10px;
+}
+.hud-pagination button:disabled {
+  opacity: 0.45;
+}
 .filter-heading {
   display: flex;
   align-items: center;

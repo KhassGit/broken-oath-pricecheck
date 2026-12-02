@@ -1,7 +1,7 @@
 <script setup>
 import './hudSection.css';
 import { visitDuration, visitEstimate, sigilName } from './visitSummary.mjs';
-import { computed, ref, nextTick, watch } from 'vue';
+import { computed, ref, nextTick, watch, provide } from 'vue';
 import SearchChoice from '../SearchChoice.vue';
 import { locale } from '../locale';
 import drops from '../uniqueDrops.json';
@@ -26,6 +26,7 @@ const props = defineProps({
   quotes: Object,
   date: String,
 });
+provide('rift-table-sort', new Map());
 const tip = ref(null);
 import HudDataTable from './HudDataTable.vue';
 const columns = [
@@ -54,6 +55,7 @@ function selectSection(id) {
   localStorage.setItem('rift-history-section', id);
 }
 const visitsPanel = ref(null);
+const visitTable = ref(null);
 const days = ref(props.targetVisit && Date.now() - props.targetVisit > 7 * 86400000 ? 0 : 7);
 const highlightedExit = ref(null);
 
@@ -206,6 +208,8 @@ async function revealVisit(at) {
   highlightedExit.value = at;
   goldFilter.value = '';
   selectSection('visits');
+  await nextTick();
+  visitTable.value?.reveal(at);
   await nextTick();
   const cell = visitsPanel.value?.querySelector('[data-exit="' + at + '"]');
   if (!cell || highlightedExit.value !== at) return;
@@ -455,8 +459,9 @@ const redRows = computed(() => {
           </button>
         </nav>
         <div class="history-content">
-          <div v-show="section === 'currency'" class="history-pane">
+          <div v-if="section === 'currency'" class="history-pane">
             <HudDataTable
+              sort-id="currency"
               :columns="[
                 [
                   'name',
@@ -507,8 +512,9 @@ const redRows = computed(() => {
               ></HudDataTable
             >
           </div>
-          <div v-show="section === 'sigils'" class="history-pane">
+          <div v-if="section === 'sigils'" class="history-pane">
             <HudDataTable
+              sort-id="sigils"
               :columns="[
                 ['name', 'Sigil', 'Сигил', '33%'],
                 ['zone', 'Location', 'Локация', '32%'],
@@ -552,8 +558,9 @@ const redRows = computed(() => {
               <td>{{ row.count ?? '—' }}</td></HudDataTable
             >
           </div>
-          <div v-show="section === 'reds'" class="history-pane">
+          <div v-if="section === 'reds'" class="history-pane">
             <HudDataTable
+              sort-id="reds"
               v-if="redRows.length"
               :columns="[
                 ['at', 'Map clear', 'Зачистка', '23%'],
@@ -586,12 +593,12 @@ const redRows = computed(() => {
             <p v-else>{{ tr('No map clear reports', 'Нет отчётов о зачистке') }}</p>
           </div>
           <div
-            v-for="group in itemGroups"
+            v-for="group in itemGroups.filter((group) => group.id === section)"
             :key="group.id"
-            v-show="section === group.id"
             class="history-pane"
           >
             <HudDataTable
+              :sort-id="group.id"
               :columns="columns"
               :rows="group.rows"
               initial="recent"
@@ -639,7 +646,7 @@ const redRows = computed(() => {
               <td><SlotPrice :riven="price(id) === null ? null : price(id) * n" /></td>
             </HudDataTable>
           </div>
-          <div ref="visitsPanel" v-show="section === 'visits'" class="history-pane">
+          <div ref="visitsPanel" v-if="section === 'visits'" class="history-pane">
             <div v-if="adminAnalytics" class="gold-filters">
               <b>{{ tr('Gold', 'Золото') }}</b><button
                 v-for="[key, label] in [
@@ -656,6 +663,8 @@ const redRows = computed(() => {
             </div>
             <div class="rows">
               <HudDataTable
+                ref="visitTable"
+                sort-id="visits"
                 :columns="visitCols"
                 :rows="visibleVisits"
                 initial="at"
