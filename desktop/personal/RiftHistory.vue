@@ -19,6 +19,19 @@ import { quoteIsFresh } from './lootEstimate.mjs';
 const props = defineProps({ sessions: Array, quotes: Object, date: String });
 const tip = ref(null);
 const sort = ref('recent');
+const ascending = ref(false);
+const columns = [
+  ['name', 'Item', 'Предмет'],
+  ['recent', 'Last pickup', 'Подобран'],
+  ['unit', 'Unit price', 'За штуку'],
+  ['count', 'Qty', 'Кол-во'],
+  ['value', 'Total value', 'Стоимость'],
+];
+function sortColumn(key) {
+  ascending.value = sort.value === key ? !ascending.value : key === 'name';
+  sort.value = key;
+}
+
 function showTip(event, id) {
   const item = names.value.get(id);
   tip.value.show(
@@ -118,19 +131,29 @@ const summary = computed(() => {
     }
   }
   return {
+    last,
     sigilNames: [...sigilNames].sort((a, b) => b[1] - a[1]),
     seconds,
     sigils,
     core,
     covered,
     items: [...items].sort(([a, an], [b, bn]) => {
-      if (sort.value === 'count' && an !== bn) return bn - an;
-      if (sort.value === 'value') {
+      const dir = ascending.value ? 1 : -1;
+      let diff = 0;
+      if (sort.value === 'name')
+        diff = (names.value.get(a)?.name || a).localeCompare(
+          names.value.get(b)?.name || b,
+          locale.value,
+        );
+      if (sort.value === 'recent') diff = last.get(a) - last.get(b);
+      if (sort.value === 'count') diff = an - bn;
+      if (sort.value === 'value' || sort.value === 'unit') {
         const av = price(a),
           bv = price(b);
-        const delta = (bv === null ? -1 : bv * bn) - (av === null ? -1 : av * an);
-        if (delta) return delta;
+        if ((av === null) !== (bv === null)) return av === null ? 1 : -1;
+        if (av !== null) diff = sort.value === 'unit' ? av - bv : av * an - bv * bn;
       }
+      if (diff) return dir * diff;
       return last.get(b) - last.get(a) || a.localeCompare(b);
     }),
   };
@@ -265,36 +288,53 @@ const outcome = (r) =>
             alt=""
           />{{ group.label }} <b>{{ group.rows.reduce((s, i) => s + i[1], 0) }}</b>
         </summary>
-        <label class="pickup-sort"
-          >{{ tr('Sort by', 'Сортировка') }}
-          <select v-model="sort">
-            <option value="recent">{{ tr('Latest pickup', 'Последний подбор') }}</option>
-            <option value="value">{{ tr('Total value', 'Общая стоимость') }}</option>
-            <option value="count">{{ tr('Quantity', 'Количество') }}</option>
-          </select></label
-        >
-        <div class="pickup-grid pickup-labels">
-          <span>{{ tr('Item', 'Предмет') }}</span><span>{{ tr('Unit price', 'За штуку') }}</span
-          ><span>{{ tr('Quantity', 'Количество') }}</span
-          ><span>{{ tr('Total value', 'Стоимость') }}</span>
-        </div>
-        <ul>
-          <li v-for="[id, n] in group.rows" :key="id" class="pickup-grid">
-            <span
-              class="pickup-item"
-              tabindex="0"
-              @mouseenter="showTip($event, id)"
-              @focus="showTip($event, id)"
-              @mouseleave="tip.close()"
-              @blur="tip.close()"
-              ><EntryArt :entry="{ imageSrc: itemIcon(names.get(id)?.base, id) }" />{{
-                names.get(id)?.name || id
-              }}</span
-            >
-            <SlotPrice :riven="price(id)" /><b>×{{ n }}</b
-            ><SlotPrice :riven="price(id) === null ? null : price(id) * n" />
-          </li>
-        </ul>
+        <table class="pickup-table">
+          <colgroup>
+            <col class="item-col" />
+            <col class="time-col" />
+            <col />
+            <col class="count-col" />
+            <col />
+          </colgroup>
+          <thead>
+            <tr>
+              <th
+                v-for="[key, en, ru] in columns"
+                :key="key"
+                scope="col"
+                :aria-sort="sort === key ? (ascending ? 'ascending' : 'descending') : undefined"
+              >
+                <button type="button" @click="sortColumn(key)">
+                  {{ tr(en, ru) }}
+                  <span aria-hidden="true">{{ sort === key ? (ascending ? '↑' : '↓') : '↕' }}</span>
+                </button>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="[id, n] in group.rows" :key="id">
+              <td>
+                <span
+                  class="pickup-item"
+                  tabindex="0"
+                  @mouseenter="showTip($event, id)"
+                  @focus="showTip($event, id)"
+                  @mouseleave="tip.close()"
+                  @blur="tip.close()"
+                  ><EntryArt :entry="{ imageSrc: itemIcon(names.get(id)?.base, id) }" />{{
+                    names.get(id)?.name || id
+                  }}</span
+                >
+              </td>
+              <td>
+                <time>{{ endTime(summary.last.get(id)) }}</time>
+              </td>
+              <td><SlotPrice :riven="price(id)" /></td>
+              <td>{{ n }}</td>
+              <td><SlotPrice :riven="price(id) === null ? null : price(id) * n" /></td>
+            </tr>
+          </tbody>
+        </table>
       </details>
       <details :open="expanded.includes('visits')">
         <summary @click.prevent="toggleSection('visits')">
@@ -546,38 +586,94 @@ summary b {
   min-height: 0;
   gap: 6px;
 }
-.pickup-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) repeat(3, minmax(5em, auto));
-  gap: 8px;
-  align-items: center;
-  text-align: right;
+.pickup-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
   user-select: none;
+  font-variant-numeric: tabular-nums;
 }
-li.pickup-grid {
-  display: grid;
+.pickup-table .item-col {
+  width: 42%;
 }
-.pickup-grid > :first-child {
+.pickup-table .time-col {
+  width: 21%;
+}
+.pickup-table .count-col {
+  width: 9%;
+}
+.pickup-table thead {
+  background: #304551;
+  color: #dfebef;
+}
+.pickup-table th,
+.pickup-table td {
+  text-align: right;
+  padding: 4px 10px;
+  border-bottom: 1px solid #334752;
+}
+.pickup-table :is(td, th):nth-child(-n + 2) {
   text-align: left;
 }
-.pickup-grid :deep(.slot-price) {
-  justify-content: end;
+.pickup-table th {
+  padding: 0;
 }
-.pickup-item,
-.pickup-sort {
+.pickup-table th button {
+  width: 100%;
+  min-height: 32px;
+  text-align: inherit;
+  padding: 4px 10px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.pickup-table th button span {
+  color: #8da2af;
+}
+.pickup-table th[aria-sort] button,
+.pickup-table th button:hover {
+  color: #a7e2d0;
+  background: #27434a;
+}
+.pickup-table tbody tr {
+  background: #182832;
+}
+.pickup-table tbody tr:nth-child(even) {
+  background: #20323d;
+}
+.pickup-table tbody tr:is(:hover, :focus-within) {
+  background: #2b404c;
+}
+.pickup-item {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-.pickup-sort {
-  justify-content: flex-end;
-  margin: 6px 0;
-}
-.pickup-item {
   cursor: help;
+  overflow-wrap: anywhere;
 }
-.pickup-labels {
-  color: #aabdc7;
-  font-size: 0.88em;
+.pickup-item :deep(.entry-art) {
+  width: 28px;
+  height: 28px;
+}
+.pickup-table time {
+  color: #b4c6ce;
+}
+@media (max-width: 700px) {
+  .pickup-table :is(td, th button) {
+    padding-inline: 4px;
+  }
+  .pickup-table .item-col {
+    width: 34%;
+  }
+  .pickup-table .time-col {
+    width: 21%;
+  }
+  .pickup-table .count-col {
+    width: 10%;
+  }
+  .pickup-item {
+    gap: 4px;
+  }
 }
 </style>
