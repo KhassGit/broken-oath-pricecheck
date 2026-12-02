@@ -185,13 +185,26 @@ const exits = computed(
 function jump(start) {
   if (exits.value.has(start)) revealVisit(exits.value.get(start));
 }
+let visitPulse;
 async function revealVisit(at) {
   highlightedExit.value = at;
   if (!expanded.value.includes('visits')) expanded.value.push('visits');
   await nextTick();
   const cell = visitsPanel.value?.querySelector('[data-exit="' + at + '"]');
-  cell?.focus({ preventScroll: true });
-  cell?.scrollIntoView({ block: 'center' });
+  if (!cell || highlightedExit.value !== at) return;
+  visitPulse?.cancel();
+  cell.focus({ preventScroll: true });
+  cell.scrollIntoView({ block: 'center', behavior: 'instant' });
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    visitPulse = cell.parentElement.animate(
+      [
+        { backgroundColor: '#294c4c' },
+        { backgroundColor: '#548e82' },
+        { backgroundColor: '#294c4c' },
+      ],
+      { duration: 1000, iterations: 3, easing: 'ease-in-out' },
+    );
+  }
 }
 watch(
   () =>
@@ -709,8 +722,11 @@ const redRows = computed(() => {
   </section>
 </template>
 <style scoped>
-.rows :deep(tr:has(> td[data-highlighted]) > td) {
+.rows :deep(tr:has(> td[data-highlighted])) {
   background: #294c4c;
+}
+.rows :deep(tr:has(> td[data-highlighted]) > td) {
+  background: transparent;
   box-shadow:
     inset 0 1px #78b9ad,
     inset 0 -1px #78b9ad;
