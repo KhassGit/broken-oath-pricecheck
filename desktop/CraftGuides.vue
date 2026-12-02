@@ -997,7 +997,9 @@ watch([article, category, group, query], () => {
   background: #192732;
   border: 1px solid #364a57;
   border-radius: 8px;
-  max-width: 960px;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
 }
 .record-title {
   display: flex;

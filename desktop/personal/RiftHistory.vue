@@ -336,10 +336,21 @@ summary {
   cursor: pointer;
   color: #a6dacb;
 }
-ul,
-.rows {
+ul {
   max-height: 18rem;
   overflow: auto;
+}
+.rows {
+  max-height: clamp(18rem, 58vh, 48rem);
+  overflow: auto;
+}
+.rows :is(th, td):nth-child(2) {
+  width: 100%;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.rows :is(th, td):not(:nth-child(2)) {
+  white-space: nowrap;
 }
 ul {
   padding: 0;

@@ -1,4 +1,5 @@
 <script setup>
+import PageLoading from '../PageLoading.vue';
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { coinIcon, coinName, currencyList } from '../marketArt';
 import WindowGlyph from '../WindowGlyph.vue';
@@ -287,6 +288,7 @@ const fmt = (n) => n.toLocaleString(locale.value);
         {{ tr(en, ru) }}
       </button>
     </nav>
+    <PageLoading v-if="!settings && !error" />
     <p v-if="error">{{ tr('Tracker unavailable', 'Трекер недоступен') }}</p>
     <template v-if="settings">
       <label v-if="!setupHud"
@@ -698,7 +700,9 @@ const fmt = (n) => n.toLocaleString(locale.value);
   padding: 4px 0;
 }
 .personal {
-  max-width: 900px;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
 }
 .personal table {
   border-collapse: collapse;

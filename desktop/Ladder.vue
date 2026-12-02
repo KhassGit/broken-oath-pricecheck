@@ -1,4 +1,5 @@
 <script setup>
+import PageLoading from './PageLoading.vue';
 import { useLadderValues, compareGearValues } from './pricecheck/useLadderValues.mjs';
 import { leagueFile, leagueIndex } from './leagueData';
 import { gameEntries } from './guides/gameIndex';
@@ -575,7 +576,7 @@ defineExpose({ stepBack });
       <button v-if="worn" @click="$emit('clear')">
         {{ t('Кто носит') }} · {{ catalog.uniques[worn]?.[0] || pretty(worn) }} ×
       </button>
-      <details class="lad-meta" open>
+      <details v-if="index" class="lad-meta" open>
         <summary>{{ t('Классы') }} · {{ cls || t('Все классы') }}</summary>
         <div class="class-portraits">
           <button
@@ -589,7 +590,7 @@ defineExpose({ stepBack });
           </button>
         </div>
       </details>
-      <div class="build-browser" :class="{ 'filters-open': showFilters }">
+      <div v-if="index" class="build-browser" :class="{ 'filters-open': showFilters }">
         <button
           v-if="index"
           class="filter-toggle"
@@ -1075,7 +1076,7 @@ defineExpose({ stepBack });
       {{ t('Не удалось загрузить историю') }}
       <button @click="hero ? open(hero) : load()">{{ t('Повторить') }}</button>
     </p>
-    <p v-else-if="!index || (hero && !build)">{{ t('Загрузка…') }}</p>
+    <PageLoading v-else-if="!index || (hero && !build)" />
     <LadderTooltip ref="gearTip" />
   </article>
 </template>

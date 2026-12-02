@@ -85,7 +85,9 @@ const farmRoutes = [
 <style scoped>
 .field-guide {
   color: #dbe7eb;
-  max-width: 980px;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
 }
 .encounter {
   display: flex;

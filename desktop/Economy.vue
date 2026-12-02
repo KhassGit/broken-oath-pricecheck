@@ -1,4 +1,5 @@
 <script setup>
+import PageLoading from './PageLoading.vue';
 import AffixBadge from './AffixBadge.vue';
 import WindowGlyph from './WindowGlyph.vue';
 import SectionNav from './SectionNav.vue';
@@ -595,7 +596,9 @@ onMounted(() => {
       <UpdateBanner />
     </div>
     <Dashboard v-if="tab === 'home'" :catalog="catalog" @open="fromDashboard" />
-    <section v-if="tab === 'hud'" style="grid-column: 1/-1"><PersonalStats setup-hud /></section>
+    <section v-if="tab === 'hud'" style="grid-column: 1/-1; min-width: 0">
+      <PersonalStats setup-hud />
+    </section>
     <CraftGuides
       ref="guidePanel"
       :unique-index="uniqueIndex"
@@ -781,7 +784,7 @@ onMounted(() => {
           {{ t('Предложения') }} · {{ ordered.length }} · {{ t('Все валюты') }}
           <span v-if="lots?.date">· {{ lots.date.slice(0, 16).replace('T', ' ') }} UTC</span>
         </p>
-        <p v-if="!lots?.ready">{{ t('Загрузка…') }}</p>
+        <PageLoading v-if="!lots?.ready" />
         <p v-else-if="!ordered.length">{{ t('Нет совпадений') }}</p>
         <table v-else class="lotlist">
           <thead>
@@ -912,7 +915,7 @@ onMounted(() => {
         </div>
         <button @click="resetFilters">{{ t('Сбросить фильтры') }}</button>
         <p class="warn" v-if="low">{{ t('При 1–2 лотах медиана ненадёжна') }}</p>
-        <p v-if="loading">{{ t('Загрузка…') }}</p>
+        <PageLoading v-if="loading" />
         <p v-else-if="error">
           {{ t('Не удалось загрузить историю') }}
           <button @click="load">{{ t('Повторить') }}</button>
