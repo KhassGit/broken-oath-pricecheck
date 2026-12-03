@@ -48,7 +48,9 @@ function switchLadder(event) {
 const index = ref(null),
   hero = ref(null),
   build = ref(null),
-  error = ref(false),
+  indexError = ref(false),
+  buildError = ref(false),
+  missingSnapshot = ref(false),
   query = ref(''),
   page = ref(0);
 const wikiPages = new Map(
@@ -183,7 +185,7 @@ const autoPlaced = computed(() =>
 async function load() {
   const version = ++requestVersion;
   if (!ladderLeague.value) return;
-  error.value = false;
+  indexError.value = false;
   try {
     if (ladderLeague.value.snapshot) {
       const snapshot = await leagueFile(ladderLeague.value.snapshot, 86400000);
@@ -216,7 +218,7 @@ async function load() {
     if (hero.value)
       hero.value = index.value.heroes.find((h) => h.hero === hero.value.hero) || hero.value;
   } catch {
-    if (version === requestVersion) error.value = true;
+    if (version === requestVersion) indexError.value = true;
   }
 }
 function price() {
@@ -239,19 +241,20 @@ async function open(h) {
   shareFeedback.value = '';
   hero.value = h;
   build.value = null;
-  if (ladderLeague.value.snapshot) return;
-  error.value = false;
+  buildError.value = false;
+  missingSnapshot.value = !h.build;
+  if (ladderLeague.value.snapshot || missingSnapshot.value) return;
+  const league = ladderLeague.value;
   try {
-    const version = requestVersion;
     const result = await loadBuild(h);
-    if (version !== requestVersion) return;
-    if (hero.value?.hero !== h.hero) return;
+    if (league !== ladderLeague.value || hero.value?.hero !== h.hero) return;
+    missingSnapshot.value = !result.build;
     profileUpdated.value = result.updated_at;
     measured.value = result.measured;
     build.value = result.build;
     price();
   } catch {
-    if (hero.value?.hero === h.hero) error.value = true;
+    if (league === ladderLeague.value && hero.value?.hero === h.hero) buildError.value = true;
   }
 }
 const shareFeedback = ref('');
@@ -822,7 +825,7 @@ function shortStamp(value) {
               </tr>
             </thead>
             <tbody>
-              <tr v-if="!list.length && !error">
+              <tr v-if="!list.length && !indexError">
                 <td :colspan="columns.length" class="nohits">
                   {{ t('Нет совпадений') }}
                   <button v-if="filterCount" @click="reset">
@@ -848,8 +851,8 @@ function shortStamp(value) {
                   </button>
                   <small class="hero-name" :title="h.hero">{{ characterLabel(h) }}</small>
                 </td>
-                <td>{{ h.level }}</td>
-                <td>{{ h.rupture_level }}</td>
+                <td>{{ h.level ?? '—' }}</td>
+                <td>{{ h.rupture_level ?? '—' }}</td>
                 <td>
                   <i
                     v-if="icon('gem', h.main_skill)"
@@ -858,7 +861,7 @@ function shortStamp(value) {
                   ></i
                   >{{ label(h.main_skill) }}
                 </td>
-                <td>{{ h.guardian_dps_median ? fmt(h.guardian_dps_median) : '—' }}</td>
+                <td>{{ h.guardian_dps_median != null ? fmt(h.guardian_dps_median) : '—' }}</td>
                 <td
                   class="sim-cell"
                   :title="h.sim_dps != null ? fmt(h.sim_dps) + ' · ' + label(h.sim_skill) : ''"
@@ -897,7 +900,7 @@ function shortStamp(value) {
         @click="
           hero = null;
           build = null;
-          error = false;
+          buildError = false;
         "
       >
         {{ t('Ладдер') }} › {{ t('Персонажи') }}
@@ -912,7 +915,9 @@ function shortStamp(value) {
               <span v-if="aspectLabel(hero.ascendancy)">· {{ aspectLabel(hero.ascendancy) }}</span>
             </h1>
             <small class="hero-name" :title="hero.hero">{{ characterLabel(hero) }}</small>
-            <span>{{ t('Уровень') }} {{ hero.level }} · RL {{ hero.rupture_level }}</span>
+            <span
+              >{{ t('Уровень') }} {{ hero.level ?? '—' }} · RL {{ hero.rupture_level ?? '—' }}</span
+            >
           </div>
         </div>
         <div v-if="build && !priced.length && !approximated.length" class="valuation-empty">
@@ -1161,9 +1166,9 @@ function shortStamp(value) {
             <h3>{{ t('Персонаж') }}</h3>
             <dl class="profile-numbers">
               <dt>{{ t('Уровень') }}</dt>
-              <dd>{{ hero.level }}</dd>
+              <dd>{{ hero.level ?? '—' }}</dd>
               <dt>Rupture</dt>
-              <dd>{{ hero.rupture_level }}</dd>
+              <dd>{{ hero.rupture_level ?? '—' }}</dd>
               <dt>Guardian DPS</dt>
               <dd>
                 {{ hero.guardian_dps_median == null ? '—' : shortDps(hero.guardian_dps_median) }}
@@ -1324,9 +1329,12 @@ function shortStamp(value) {
         /> </template
     ></template>
     <p v-if="missingSharedBuild">{{ t('Персонаж отсутствует в текущем ладдере') }}</p>
-    <p v-if="error">
-      {{ t('Не удалось загрузить историю') }}
+    <p v-if="hero ? buildError : indexError">
+      {{ t(hero ? 'Не удалось загрузить билд' : 'Не удалось загрузить рейтинг') }}
       <button @click="hero ? open(hero) : load()">{{ t('Повторить') }}</button>
+    </p>
+    <p v-else-if="hero && missingSnapshot && !ladderLeague?.snapshot">
+      {{ t('Снимок билда отсутствует') }}
     </p>
     <PageLoading v-else-if="!index || (hero && !build && !ladderLeague?.snapshot)" />
     <LadderTooltip ref="gearTip" />
