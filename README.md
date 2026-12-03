@@ -14,7 +14,7 @@ The compact HUD groups the latest pickup, hourly loot estimate and Rivenstone ex
 
 The live HUD counts pickups in the last 60 minutes using the local game log clock, including pickups during an open map.
 
-Use the [league selector](docs/league-picker.png) next to oath.tools to switch Market, price check and Ladder together. Add a six-character private league code to track your runs on this PC. In a private league, Market and price check show listings and price history from the latest active SC Trade league. The price source appears next to the prices. Use **Exchange rates** in the league selector to set Gold and Gloomsilver per Rivenstone for your private HUD and Rift history. The private ladder is unavailable.
+Use the [league selector](docs/league-picker.png) next to oath.tools to switch Market, price check and Ladder together. Add a six-character private league code to track your runs on this PC. In a private league, Market and price check show listings and price history from the latest active SC Trade league. The price source appears next to the prices. Private loot estimates also label the SC Trade reference league. Use **Exchange rates** in the league selector to set Gold and Gloomsilver per Rivenstone for your private HUD and Rift history. The private ladder is unavailable.
 
 [Completed Rift visits](docs/showcase/guardian-dps-history.png) show the Guardian DPS and fight duration recorded in the game log when available. With telemetry enabled, large Rift history reports retain their character and league across upload retries.
 
@@ -24,7 +24,7 @@ The HUD keeps Rupture Level and Riven Tier beside the map name. Unique pages sho
 
 Search the Wiki for a unique by name to open its illustrated item page. Boss guides pair raid names with eligible lands and list the arena, entry cost and fragment source for Pinnacle encounters. Search accepts straight and curly apostrophes, and saved Wiki items display their own artwork. The Core calculator shows jackpot and Deep-Forged Band chances for the selected conditions. Compare item modifiers and drop sources, or filter boss drops by encounter and item name. [Unique item page](docs/wiki-unique-item.png) · [Boss drop filters](docs/wiki-boss-filters.png) · [Guardian raid locations](docs/showcase/wiki-guardian-locations.png)
 
-Open a damage type in the Wiki to find its related modifiers, passives, skill gems and supports. The Resistances article shows the Rupture Level penalty and how much resistance you need to reach 75% at each threshold. [Fire damage guide](docs/showcase/wiki-fire-damage.png)
+Search the Wiki for **Damage types** to compare all six types. Hover or focus an item in a damage table to preview its modifiers. Opening the item and returning preserves the table filter and sort order. Open an individual damage type to find its related modifiers, passives, skill gems and supports. The Resistances article shows the Rupture Level penalty and how much resistance you need to reach 75% at each threshold. [Fire damage guide](docs/showcase/wiki-fire-damage.png)
 
 The Wiki explains how rarity works in Deep Wound co-op. Each player’s gear rarity applies to their own ordinary wave equipment. The Guardian’s guaranteed red item count and Pinnacle bosses’ fixed named-unique rolls follow separate rules. Boss pages show drop sources and per-kill chances where the reward rules are known.
 
