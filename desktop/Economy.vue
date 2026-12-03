@@ -426,12 +426,11 @@ const currencyHistory = computed(() => {
   );
   const live = Date.parse(catalog.value.date);
   if (Number.isFinite(live) && catalog.value.exchange) {
-    observations.set(
-      live,
-      Object.fromEntries(
-        Object.entries(catalog.value.exchange).map(([coin, quote]) => [coin, quote.rate]),
-      ),
-    );
+    const rates = { ...observations.get(live) };
+    for (const [coin, quote] of Object.entries(catalog.value.exchange)) {
+      if (Number.isFinite(quote?.rate) && quote.rate > 0) rates[coin] = quote.rate;
+    }
+    observations.set(live, rates);
   }
   const times = [...observations.keys()].sort((a, b) => a - b);
   const cutoff = (archived.value ? times.at(-1) : refreshTime.value) - 86400000;
