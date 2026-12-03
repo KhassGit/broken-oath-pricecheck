@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GUIDES = ROOT / "desktop/guides"
 sys.path.insert(0, str(ROOT / "scanner"))
+from guide_localization import GuideStrings, localize_note
 from wiki_data import project
 from boss_rewards import boss_rewards
 from boss_locations import boss_locations
@@ -43,7 +44,7 @@ def refresh_passives(data):
     save("passiveStatSources.json", stats)
 
 
-def refresh(data):
+def refresh(data, resources=()):
     refresh_passives(data)
     save("bossRewards.json", boss_rewards(data))
     result = project(data)
@@ -68,15 +69,21 @@ def refresh(data):
     next(r for r in records if r["id"] == "oathwords")["rows"] = result["words"]
     save("wikiRecords.json", records)
     save("forgeReference.json", result["forge"])
-    curated_notes = [
-        r
-        for r in load("codex.json")
-        if not r["id"].startswith("codex-c30_") and not r["id"].startswith("game-")
-    ]
     old_notes = {r["id"]: r for r in load("codex.json")}
+    curated_ids = (
+        "codex-item-vow",
+        "codex-vow-skills",
+        "codex-dot",
+        "codex-increased-more",
+    )
+    curated_notes = [old_notes[key] for key in curated_ids]
     save(
         "codex.json",
-        curated_notes + [{**old_notes.get(r["id"], {}), **r} for r in result["notes"]],
+        curated_notes
+        + [
+            localize_note(r, old_notes.get(r["id"], {}), resources)
+            for r in result["notes"]
+        ],
     )
     save("cubeItems.json", result["items"])
     save("../uniqueDrops.json", result["drops"])
@@ -96,4 +103,6 @@ def refresh(data):
 
 
 if __name__ == "__main__":
-    refresh(Path(sys.argv[1]))
+    if len(sys.argv) not in (2, 4):
+        sys.exit("Usage: refresh_game_data.py DATA [EN_GAME_LOCRES RU_GAME_LOCRES]")
+    refresh(Path(sys.argv[1]), tuple(GuideStrings(Path(p)) for p in sys.argv[2:]))

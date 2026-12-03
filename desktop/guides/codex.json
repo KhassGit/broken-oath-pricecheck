@@ -61,284 +61,284 @@
   },
   {
     "id": "codex-c30_Steps_22_Text",
-    "title": "Damage over time",
+    "title": "Damage over time|Урон со временем",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Poison, Ignite and Bleed tick on their own. Ticks are not hits, so on hit lines and leech skip them. Ailment and damage over time lines raise the ticks. Critical Strikes do not."
+        "Poison, Ignite and Bleed tick on their own. Ticks are not hits, so on hit lines and leech skip them. Ailment and damage over time lines raise the ticks. Critical Strikes do not.|Яд, поджог и кровотечение тикают сами. Тики не удары, поэтому строки «при ударе» и вытягивание их пропускают. Строки состояний и урона со временем усиливают тики. Критические удары нет."
       ]
     ]
   },
   {
     "id": "codex-c30_death_bursts",
-    "title": "Death bursts",
+    "title": "Death bursts|Всплески смерти",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "A burst marked Life up to Rupture Level 150 counts the slain enemy's maximum Life only up to Rupture Level 150, and never with the pack bonus."
+        "A burst marked Life up to Rupture Level 150 counts the slain enemy's maximum Life only up to Rupture Level 150, and never with the pack bonus.|Всплеск с пометкой «здоровье не выше Уровня разлома 150» считает максимальное здоровье убитого врага не выше Уровня разлома 150 и никогда с бонусом стаи."
       ]
     ],
     "sprite": 15
   },
   {
     "id": "codex-c30_herald_bursts",
-    "title": "Herald bursts",
+    "title": "Herald bursts|Всплески Вестников",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "A Herald's burst counts the slain enemy's maximum Life only up to Rupture Level 150, and never with the pack bonus."
+        "A Herald's burst counts the slain enemy's maximum Life only up to Rupture Level 150, and never with the pack bonus.|Всплеск Вестника учитывает максимальное здоровье убитого врага только до Уровня разлома 150 и никогда с бонусом стаи."
       ]
     ],
     "sprite": 23
   },
   {
     "id": "codex-c30_Steps_2_Text",
-    "title": "Your weapon",
+    "title": "Your weapon|Ваше оружие",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Your weapon is most of your damage. Hover a drop to see what it does to your skill."
+        "Your weapon is most of your damage. Hover a drop to see what it does to your skill.|Оружие даёт большую часть вашего урона. Наведите курсор на добычу, чтобы увидеть, что она даёт вашему умению."
       ]
     ],
     "imageSrc": "./market-art/i_ct_duel_sword1h_9.webp"
   },
   {
     "id": "codex-c30_Steps_19_Text",
-    "title": "Increased and more",
+    "title": "Increased and more|Увеличение и больше",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Increased lines add into one bonus. More lines multiply, unless the line says it adds. 50% increased twice is x2, 50% more twice is x2.25. When damage stalls, look for a more line."
+        "Increased lines add into one bonus. More lines multiply, unless the line says it adds. 50% increased twice is x2, 50% more twice is x2.25. When damage stalls, look for a more line.|Строки «увеличено» складываются в один бонус. Строки «больше» перемножаются, если не сказано, что складываются. Дважды на 50% увеличено это x2, дважды на 50% больше это x2,25. Если урон встал, ищите строку «больше»."
       ]
     ]
   },
   {
     "id": "codex-c30_Steps_20_Text",
-    "title": "Make it take more",
+    "title": "Make it take more|Пусть получает больше",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Woes, Sentences, Marks, your Banner, Shock and Brittle make an enemy take more damage, on bosses too. They all add together, so the first one you bring is the biggest step."
+        "Woes, Sentences, Marks, your Banner, Shock and Brittle make an enemy take more damage, on bosses too. They all add together, so the first one you bring is the biggest step.|Горести, Приговоры, Метки, ваше Знамя, Шок и Хрупкость заставляют врага получать больше урона, и боссов тоже. Все они складываются, так что первый источник даёт самый большой шаг."
       ]
     ],
     "sprite": 96
   },
   {
     "id": "codex-c30_Steps_23_Text",
-    "title": "Critical strikes",
+    "title": "Critical strikes|Критические удары",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "A Critical Strike deals 175% of the hit, raised by increased Critical Strike damage. Base chance: 5% for attacks, 6% for spells, unless the weapon or skill says more. Chance and damage multiply: raise both."
+        "A Critical Strike deals 175% of the hit, raised by increased Critical Strike damage. Base chance: 5% for attacks, 6% for spells, unless the weapon or skill says more. Chance and damage multiply: raise both.|Критический удар наносит 175% удара, усиливается увеличением урона критических ударов. Базовый шанс: 5% у атак, 6% у заклинаний, если оружие или умение не дают больше. Шанс и урон перемножаются: повышайте оба."
       ]
     ],
     "sprite": 33
   },
   {
     "id": "codex-c30_hints_world_still89_Steps_0_Sub",
-    "title": "Combat: keep moving",
+    "title": "Combat: keep moving|Бой: не стой на месте",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "A hero who stands still is an easy target. Step or roll between your attacks, melee too."
+        "A hero who stands still is an easy target. Step or roll between your attacks, melee too.|Герой, стоящий на месте, лёгкая мишень. Шагай или кувыркайся между атаками, и в ближнем бою тоже."
       ]
     ],
     "sprite": 10
   },
   {
     "id": "codex-c30_hints_world_rare89_Steps_0_Sub",
-    "title": "Rare monsters",
+    "title": "Rare monsters|Редкие монстры",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "The words under its name are its powers. Rares hit harder and drop better loot."
+        "The words under its name are its powers. Rares hit harder and drop better loot.|Слова под его именем — его силы. Редкие бьют сильнее и роняют лучшую добычу."
       ]
     ],
     "imageSrc": "./mechanics/boss.webp"
   },
   {
     "id": "codex-c30_hints_world_swarm89_Steps_0_Sub",
-    "title": "Combat: big packs",
+    "title": "Combat: big packs|Бой: большие стаи",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Back off so they bunch up, then hit them all at once. Surrounded, every side hits you."
+        "Back off so they bunch up, then hit them all at once. Surrounded, every side hits you.|Отступите, чтобы они сбились в кучу, затем ударьте всех сразу. В окружении бьют со всех сторон."
       ]
     ],
     "sprite": 74
   },
   {
     "id": "codex-c30_Steps_6_Text",
-    "title": "Resistances",
+    "title": "Resistances|Сопротивления",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Monster packs now hit harder and cut your resistances more each level, in full from Rupture Level 55. Keep fire, cold and lightning at 75%: your character sheet shows the lowest."
+        "Monster packs now hit harder and cut your resistances more each level, in full from Rupture Level 55. Keep fire, cold and lightning at 75%: your character sheet shows the lowest.|Отсюда группы монстров бьют сильнее и всё больше снижают ваши сопротивления, полностью с уровня Разлома 55. Держите огонь, холод и молнию на 75%: лист персонажа показывает самое низкое."
       ]
     ],
     "sprite": 30
   },
   {
     "id": "codex-c30_Steps_12_Text",
-    "title": "Real defence",
+    "title": "Real defence|Настоящая защита",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Guardians hit harder from here. Resistances are not enough: add armour or evasion and life. A passive node's tooltip says how much harder to kill it makes you."
+        "Guardians hit harder from here. Resistances are not enough: add armour or evasion and life. A passive node's tooltip says how much harder to kill it makes you.|Отсюда Стражи бьют сильнее. Одних сопротивлений мало: добавьте броню или уклонение и здоровье. Подсказка пассивного узла говорит, насколько труднее вас убить."
       ]
     ],
     "sprite": 27
   },
   {
     "id": "codex-c30_supports_cast_on_crit_Description",
-    "title": "Cast on Crit",
+    "title": "Cast on Crit|Каст при крите",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Link a spell and it casts whenever this skill crits. Link nothing and it fires off your skills' crits: a spell casts itself when another skill crits (once per 0.3 s), an attack strikes again (once per 0.75 s, 58% less damage in all). All Cast on Crit together fire at most once per 0.15 s. Triggered skills must be on your skill bar, pay full mana, deal 25% less damage and never spend your last 20% of mana. On a totem or Ballista: its linked spell only, once per second."
+        "Link a spell and it casts whenever this skill crits. Link nothing and it fires off your skills' crits: a spell casts itself when another skill crits (once per 0.3 s), an attack strikes again (once per 0.75 s, 58% less damage in all). All Cast on Crit together fire at most once per 0.15 s. Triggered skills must be on your skill bar, pay full mana, deal 25% less damage and never spend your last 20% of mana. On a totem or Ballista: its linked spell only, once per second.|Свяжите заклинание, и оно срабатывает при каждом крите этого умения. Не связывайте ничего, и оно сработает от критов ваших умений: заклинание само срабатывает, когда другое умение наносит крит (раз в 0.3 с), атака бьёт ещё раз (раз в 0.75 с, всего на 58% меньше урона). Всё «Каст при крите» вместе срабатывает не чаще раза в 0.15 с. Запущенные умения должны быть на панели умений, тратят полную ману, наносят на 25% меньше урона и никогда не тратят последние 20% маны. На тотеме или баллисте: только связанное заклинание, раз в секунду."
       ]
     ],
     "sprite": 33
   },
   {
     "id": "codex-c30_supports_trap_support_Description",
-    "title": "Trap",
+    "title": "Trap|Ловушка",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Throws the skill as a trap (up to 3, 16 s each) that goes off when an enemy comes within 4 m and re-arms after about 1 s. 12% more Trap damage and 25% increased damage. Each strike is its own hit at 35% less damage, the first at 40% more. Traps set off nearby Traps; a Ballista springs up where its trap goes off. With a Totem gem: no trap, only the 25% increased. Works with Ember Spark, Rime Spark and Venom Spark, not Storm Spark, Crescent Slash, Orbiting Hammers, Living Orb or Winter Orb."
+        "Throws the skill as a trap (up to 3, 16 s each) that goes off when an enemy comes within 4 m and re-arms after about 1 s. 12% more Trap damage and 25% increased damage. Each strike is its own hit at 35% less damage, the first at 40% more. Traps set off nearby Traps; a Ballista springs up where its trap goes off. With a Totem gem: no trap, only the 25% increased. Works with Ember Spark, Rime Spark and Venom Spark, not Storm Spark, Crescent Slash, Orbiting Hammers, Living Orb or Winter Orb.|Бросает умение как ловушку (до 3, по 16 с каждая), срабатывающую, когда враг подходит ближе 4 м, и взводящуюся примерно через 1 с. На 12% больше урона ловушек и 25% увеличение урона. Каждый удар отдельный, на 35% меньше урона, первый на 40% больше. Ловушки запускают соседние ловушки; баллиста вырастает там, где сработала её ловушка. С камнем тотема: без ловушки, только 25% увеличения. Работает с Искрой углей, Искрой инея и Искрой отравы, не с Грозовой искрой, Лунным ударом, Вращающимися молотами, Живой сферой или Зимней сферой."
       ]
     ],
     "imageSrc": "./market-art/i_ct_trapnet_leather_boots_6.webp"
   },
   {
     "id": "codex-c30_supports_totem_support_Description",
-    "title": "Spell Totem",
+    "title": "Spell Totem|Тотем заклинаний",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Casting places a totem (1 at a time, 8 s) that casts the spell at the nearest enemy every 0.8 s, whatever your cast speed. 35% less damage. Only Projectile, Chain, Nova and Skyfall spells can use it, not Sparks, Orbiting Hammers, Living Orb or Winter Orb; bow skills use Arrow Totem. Spell Echo echoes the totem's casts at 20% less damage each. A Totem's Judgement strikes for 60% of your own cast."
+        "Casting places a totem (1 at a time, 8 s) that casts the spell at the nearest enemy every 0.8 s, whatever your cast speed. 35% less damage. Only Projectile, Chain, Nova and Skyfall spells can use it, not Sparks, Orbiting Hammers, Living Orb or Winter Orb; bow skills use Arrow Totem. Spell Echo echoes the totem's casts at 20% less damage each. A Totem's Judgement strikes for 60% of your own cast.|Применение ставит тотем (1 за раз, 8 секунд), который каждые 0,8 секунды бьёт заклинанием ближайшего врага, независимо от скорости чтения. На 35% меньше урона. Подходит только для заклинаний Снаряд, Цепь, Нова и Небопад, но не для Искр, Вращающихся молотов, Живой сферы и Зимней сферы; умения с луком используют Тотем стрел. Эхо заклинания повторяет заклинания тотема, каждое на 20% слабее. Суд Тотема бьёт на 60% вашего заклинания."
       ]
     ],
     "sprite": 77
   },
   {
     "id": "codex-c30_supports_cast_when_hit_Description",
-    "title": "Cast when Hit",
+    "title": "Cast when Hit|Каст при ударе",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Casts this spell, or a linked one, at the attacker each time the damage you take adds up to 10% of your maximum life. Once per 0.5 s, 50% of its mana cost, 10% less damage. It never spends your last 20% of mana. One link per skill. On a totem or Ballista, once per second at most."
+        "Casts this spell, or a linked one, at the attacker each time the damage you take adds up to 10% of your maximum life. Once per 0.5 s, 50% of its mana cost, 10% less damage. It never spends your last 20% of mana. One link per skill. On a totem or Ballista, once per second at most.|Сотворяет это заклинание или связанное по атакующему каждый раз, когда получаемый вами урон набирает 10% вашего максимума здоровья. Раз в 0,5 с, 50% его стоимости маны, на 10% меньше урона. Никогда не тратит последние 20% маны. Одна связь на умение. На тотеме или баллисте не чаще раза в секунду."
       ]
     ],
     "sprite": 70
   },
   {
     "id": "codex-c30_supports_cast_on_minion_death_Description",
-    "title": "Cast on Minion Death",
+    "title": "Cast on Minion Death|Каст при смерти слуги",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "When a minion from this skill dies, casts the linked spell at the enemy nearest where it fell. Once per second at most, 50% of its mana cost, 10% less damage. It never spends your last 20% of mana. Drop a spell on it to link it (one per skill)."
+        "When a minion from this skill dies, casts the linked spell at the enemy nearest where it fell. Once per second at most, 50% of its mana cost, 10% less damage. It never spends your last 20% of mana. Drop a spell on it to link it (one per skill).|Когда приспешник этого умения умирает, сотворяет связанное заклинание по ближайшему врагу от места падения. Не чаще раза в секунду, 50% его стоимости маны, на 10% меньше урона. Никогда не тратит последние 20% маны. Бросьте на него заклинание, чтобы связать (одно на умение)."
       ]
     ],
     "sprite": 54
   },
   {
     "id": "codex-c30_supports_tether_Description",
-    "title": "Tether",
+    "title": "Tether|Привязь",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Each enemy hit links to up to 2 others within 5 m for 3 s (6 links at most); linked enemies take 15% of the hit's damage a second. With Orbit, Rain or Skyfall, the first one socketed shapes the skill. No links with Trap or a Totem gem."
+        "Each enemy hit links to up to 2 others within 5 m for 3 s (6 links at most); linked enemies take 15% of the hit's damage a second. With Orbit, Rain or Skyfall, the first one socketed shapes the skill. No links with Trap or a Totem gem.|Каждый пораженный враг связывается с до 2 другими в 5 м на 3 с (не более 6 связей); связанные враги получают 15% урона удара в секунду. С Орбитой, Градом или Небопадом первый вставленный формирует умение. Нет связей с ловушкой или камнем тотема."
       ]
     ],
     "sprite": 31
   },
   {
     "id": "codex-c30_supports_venom_bloom_Description",
-    "title": "Venom Bloom",
+    "title": "Venom Bloom|Ядовитый цвет",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Every fourth hit of the linked Poison attack bursts (at most every 0.2 s): enemies within 2.5 m take 45% of the hit as Poison damage, each at most once every 0.5 s. Fits every Poison attack: Gravereap, Soul Rend, Marrow Lance, Caustic Arrow and Viper Fang."
+        "Every fourth hit of the linked Poison attack bursts (at most every 0.2 s): enemies within 2.5 m take 45% of the hit as Poison damage, each at most once every 0.5 s. Fits every Poison attack: Gravereap, Soul Rend, Marrow Lance, Caustic Arrow and Viper Fang.|Каждый четвёртый удар связанной атаки ядом взрывается (не чаще чем раз в 0,2 с): враги в 2,5 м получают 45% удара уроном Ядом, каждый не чаще раза в 0,5 с. Подходит каждой атаке ядом: Жатве могил, Разрыву души, Костяному копью, Едкой стреле и Клыку гадюки."
       ]
     ],
     "sprite": 41
   },
   {
     "id": "codex-c30_supports_channel_conduit_Description",
-    "title": "Channel Conduit",
+    "title": "Channel Conduit|Канал-проводник",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "While you channel, the linked spell casts at the nearest enemy every 0.5 s for half its mana cost. 30% more channelling cost. The spell must be on your skill bar; it is never a totem or trap and triggers nothing."
+        "While you channel, the linked spell casts at the nearest enemy every 0.5 s for half its mana cost. 30% more channelling cost. The spell must be on your skill bar; it is never a totem or trap and triggers nothing.|Пока вы поддерживаете канал, связанное заклинание кастуется в ближайшего врага каждые 0,5 с за половину стоимости маны. Стоимость канала на 30% больше. Заклинание должно быть на панели умений; это никогда не тотем и не ловушка, и оно ничего не запускает."
       ]
     ],
     "sprite": 35
   },
   {
     "id": "codex-c30_supports_woebringer_Description",
-    "title": "Woebringer",
+    "title": "Woebringer|Несущий горе",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "The linked Woe becomes an aura: it reserves 24% of your mana and lays the Woe on every enemy within 4.5 m, more with area size. Each linked Woe is its own aura, up to the Woes an enemy can carry (2 + extra Woes). Press again to end."
+        "The linked Woe becomes an aura: it reserves 24% of your mana and lays the Woe on every enemy within 4.5 m, more with area size. Each linked Woe is its own aura, up to the Woes an enemy can carry (2 + extra Woes). Press again to end.|Связанное Горе становится аурой: резервирует 24% вашей маны и накладывает Горе на каждого врага в радиусе 4,5 м, больше с размером области. Каждое связанное Горе является отдельной аурой, до числа Горестей, которое может нести враг (2 + дополнительные Горести). Нажмите снова, чтобы завершить."
       ]
     ],
     "sprite": 107
   },
   {
     "id": "codex-c30_hints_main_skill164_Steps_0_Sub",
-    "title": "Skills: your main skill",
+    "title": "Skills: your main skill|Умения: основное умение",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Put your most used skill there and hold it to keep casting. Other keys hold the rest."
+        "Put your most used skill there and hold it to keep casting. Other keys hold the rest.|Поставьте туда самое частое умение и удерживайте, чтобы применять снова и снова. Остальные клавиши для остальных."
       ]
     ],
     "sprite": 3
   },
   {
     "id": "codex-c30_hints_trigger_setup_fri88_Steps_0_Sub",
-    "title": "Trigger gems",
+    "title": "Trigger gems|Камни триггера",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Socket it in a skill that holds a spell. It needs no button."
+        "Socket it in a skill that holds a spell. It needs no button.|Вставьте его в умение с заклинанием. Кнопка не нужна."
       ]
     ],
     "sprite": 9
   },
   {
     "id": "codex-c30_hints_clarity_fits85_Steps_0_Sub",
-    "title": "Supports: which fit a skill",
+    "title": "Supports: which fit a skill|Поддержки: что подходит умению",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Click the skill, then the Fits filter: only the supports that work with it stay."
+        "Click the skill, then the Fits filter: only the supports that work with it stay.|Нажмите навык, затем фильтр Подходит: останутся только поддержки, что работают с ним."
       ]
     ],
     "imageSrc": "./currency/sunstone.png"
   },
   {
     "id": "codex-c30_hints_vow_bar2_163_Steps_0_Sub",
-    "title": "Skills: the second bar",
+    "title": "Skills: the second bar|Умения: вторая панель",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Ctrl + a skill key casts from it: room for more Vows, Heralds and auras."
+        "Ctrl + a skill key casts from it: room for more Vows, Heralds and auras.|Ctrl + клавиша умения применяет отсюда: место для новых Обетов, Вестников и аур."
       ]
     ],
     "sprite": 32
   },
   {
     "id": "codex-c30_faq_golems",
-    "title": "Golem rings",
+    "title": "Golem rings|Кольца големов",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Stand in a golem's ring for its blessing. Grave: regenerate 1% of your life a second; the golem takes 15% of each hit you take. Flame: minions deal 12.5% more damage; enemies that die inside burst into Fire. Ice: 31% more armour; enemies are chilled 15% and deal 8% less (half on Guardians). Storm: minions move and attack 15% faster; enemies hit inside are Shocked for 10%. Venom: enemies take 7.5% more damage; your hits inside gain 20% Poison chance. Supports never change it."
+        "Stand in a golem's ring for its blessing. Grave: regenerate 1% of your life a second; the golem takes 15% of each hit you take. Flame: minions deal 12.5% more damage; enemies that die inside burst into Fire. Ice: 31% more armour; enemies are chilled 15% and deal 8% less (half on Guardians). Storm: minions move and attack 15% faster; enemies hit inside are Shocked for 10%. Venom: enemies take 7.5% more damage; your hits inside gain 20% Poison chance. Supports never change it.|Встаньте в кольцо голема за его благословением. Могила: восстанавливает 1% здоровья в секунду; голем получает 15% каждого получаемого вами удара. Пламя: приспешники наносят на 12,5% больше урона; враги, умирающие внутри, взрываются Огнём. Лёд: на 31% больше брони; враги охлаждены на 15% и наносят на 8% меньше урона (вдвое на Стражах). Буря: приспешники двигаются и атакуют на 15% быстрее; враги, пораженные внутри, Шокированы на 10%. Отрава: враги получают на 7,5% больше урона; ваши удары внутри получают 20% шанса Яда. Поддержки его не меняют."
       ]
     ],
     "imageSrc": "./market-art/p_u_community_aarons_golemheart.webp",
@@ -346,33 +346,33 @@
   },
   {
     "id": "codex-c30_minion_limit",
-    "title": "Minion limit",
+    "title": "Minion limit|Предел приспешников",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "You command 36 Minions at most. With a full army, a kind you have none of takes the place of your oldest minion, so it can look like one kind removed another. Extra maximum Minions past that make your minions hit harder."
+        "You command 36 Minions at most. With a full army, a kind you have none of takes the place of your oldest minion, so it can look like one kind removed another. Extra maximum Minions past that make your minions hit harder.|Вы можете командовать не более чем 36 Приспешниками. При полной армии вид, которого у вас нет, занимает место вашего старейшего приспешника, так что может казаться, что один вид убрал другой. Дополнительный максимум Приспешников сверх этого делает ваших приспешников сильнее."
       ]
     ],
     "sprite": 48
   },
   {
     "id": "codex-c30_Steps_0_Text",
-    "title": "Link your skill",
+    "title": "Link your skill|Свяжите умение",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Link your main skill's supports: the Skills screen says what each one adds for you."
+        "Link your main skill's supports: the Skills screen says what each one adds for you.|Свяжите поддержки основного умения: экран умений показывает, что даёт каждая."
       ]
     ],
     "sprite": 3
   },
   {
     "id": "codex-c30_hints_oath_goal168_Steps_0_Sub",
-    "title": "Your Oath: the Riven Lords",
+    "title": "Your Oath: the Riven Lords|Твоя Клятва: Владыки Ривен",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Each land hides a Riven Lord. Break Gates to open harder Ruptures, then hunt them down."
+        "Each land hides a Riven Lord. Break Gates to open harder Ruptures, then hunt them down.|В каждой земле скрыт Владыка Ривен. Ломайте Врата, чтобы открывать более сложные Разломы, затем выслеживайте их."
       ]
     ],
     "imageSrc": "./mechanics/oathborn.webp",
@@ -380,11 +380,11 @@
   },
   {
     "id": "codex-c30_hints_riftmap_first_Steps_0_AltSub",
-    "title": "Rupture Map: picking a Rupture",
+    "title": "Rupture Map: picking a Rupture|Карта разломов: выбор разлома",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Click a glowing node, then OPEN RUPTURE. Higher Rupture Level: tougher, better loot. Hardcore: a fall is final."
+        "Click a glowing node, then OPEN RUPTURE. Higher Rupture Level: tougher, better loot. Hardcore: a fall is final.|Нажмите на светящийся узел, затем ОТКРЫТЬ РАЗЛОМ. Выше уровень разлома: труднее, добыча лучше. Хардкор: падение окончательно."
       ]
     ],
     "imageSrc": "./mechanics/world.webp",
@@ -392,11 +392,11 @@
   },
   {
     "id": "codex-c30_hints_riftmap_deadly_Steps_0_Sub",
-    "title": "Rupture Map: Deadly maps",
+    "title": "Rupture Map: Deadly maps|Карта разломов: смертельные карты",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Most heroes die here at your level. Grind Ruptures near your level, then return."
+        "Most heroes die here at your level. Grind Ruptures near your level, then return.|На вашем уровне здесь гибнет большинство героев. Покачайтесь в разломах своего уровня и возвращайтесь."
       ]
     ],
     "imageSrc": "./mechanics/boss.webp",
@@ -404,22 +404,22 @@
   },
   {
     "id": "codex-c30_hints_grind_first_Steps_0_Sub",
-    "title": "Rupture Map: outlevelled",
+    "title": "Rupture Map: outlevelled|Карта разломов: намного выше твоего уровня",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "This map is far above your level. A few levels from nearby Ruptures turn Deadly into Hard."
+        "This map is far above your level. A few levels from nearby Ruptures turn Deadly into Hard.|Эта карта сильно выше вашего уровня. Несколько уровней в ближних разломах превратят «Смертельно» в «Трудно»."
       ]
     ],
     "imageSrc": "./mechanics/world.webp"
   },
   {
     "id": "codex-c30_faq_sigils",
-    "title": "Sigils",
+    "title": "Sigils|Сигилы",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "A slotted Sigil adds one reward and one danger to a Rupture. Each death shatters the newest one. Sigils drop from Rupture Level 10; the first clear of each land in a band pays that land's own Sigil. Core Sigils wait in your Sigil Pouch: drop one on a map card's Core slot, or click CORE under Run Again."
+        "A slotted Sigil adds one reward and one danger to a Rupture. Each death shatters the newest one. Sigils drop from Rupture Level 10; the first clear of each land in a band pays that land's own Sigil. Core Sigils wait in your Sigil Pouch: drop one on a map card's Core slot, or click CORE under Run Again.|Вставленный сигил добавляет в разлом одну награду и одну опасность. Каждая смерть разбивает самый новый. Сигилы падают с уровня разлома 10; первое прохождение каждой земли в диапазоне даёт её собственный сигил. Сигилы Ядра ждут в вашем Мешке сигилов: бросьте один в слот Ядра на карточке карты или нажмите ЯДРО под «Ещё раз»."
       ]
     ],
     "imageSrc": "./currency/oathshard.png",
@@ -427,11 +427,11 @@
   },
   {
     "id": "codex-c30_Steps_3_Text",
-    "title": "Sigils: risk for loot",
+    "title": "Sigils: risk for loot|Сигилы: риск ради добычи",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "A Sigil adds danger and loot to a map. Add one when the last map felt easy."
+        "A Sigil adds danger and loot to a map. Add one when the last map felt easy.|Сигил добавляет карте опасности и добычи. Добавьте его, если прошлая карта была лёгкой."
       ]
     ],
     "imageSrc": "./currency/scar.png",
@@ -439,11 +439,11 @@
   },
   {
     "id": "codex-c30_hints_rift_sigil_first_Steps_0_Sub",
-    "title": "Sigils: slotting one",
+    "title": "Sigils: slotting one|Сигилы: как вставить",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "It pays more and bites harder. Right-click it in your pouch to slot it."
+        "It pays more and bites harder. Right-click it in your pouch to slot it.|Он платит больше и кусается сильнее. ПКМ по сигилу в кошеле, чтобы вставить его."
       ]
     ],
     "imageSrc": "./currency/oathshard.png",
@@ -451,11 +451,11 @@
   },
   {
     "id": "codex-c30_hints_sigilbearer_first163_Steps_0_Sub",
-    "title": "Sigilbearers",
+    "title": "Sigilbearers|Носители сигил",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "It drops Sigils for your Rupture Map. If it escapes, it sheds one."
+        "It drops Sigils for your Rupture Map. If it escapes, it sheds one.|Он роняет сигилы для вашей Карты Разломов. Если он уйдёт, то обронит один."
       ]
     ],
     "imageSrc": "./mechanics/boss.webp",
@@ -463,21 +463,21 @@
   },
   {
     "id": "codex-c30_feat30_red_sigils",
-    "title": "Red Oath Sigils",
+    "title": "Red Oath Sigils|Красные сигилы клятвы",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "A red Oath Sigil carries a sure Promise, an Oath and a Burden. Slot it on a map card like any Sigil: it fills 2 slots, one per map. Die and it shatters first, its Promise lost. At the Cube, a Unique Sigil and two red runes make one."
+        "A red Oath Sigil carries a sure Promise, an Oath and a Burden. Slot it on a map card like any Sigil: it fills 2 slots, one per map. Die and it shatters first, its Promise lost. At the Cube, a Unique Sigil and two red runes make one.|Красный сигил клятвы несёт верное Обещание, Клятву и Бремя. Вставьте его в карточку карты, как любой сигил: он занимает 2 слота, по одному на карту. При смерти он разбивается первым, и его Обещание теряется. В Кубе уникальный сигил и две красные руны создают его."
       ]
     ]
   },
   {
     "id": "codex-c30_Steps_7_Text",
-    "title": "The Catacombs",
+    "title": "The Catacombs|Катакомбы",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "The Catacombs open: find the dwarven gate on a Rupture map. They farm rune rolls, Dust and XP. Each entry costs Dust and goes deeper, so Dust sets how far you get."
+        "The Catacombs open: find the dwarven gate on a Rupture map. They farm rune rolls, Dust and XP. Each entry costs Dust and goes deeper, so Dust sets how far you get.|Найдите дворфийские врата на карте разлома. Катакомбы это ваша ферма для ремесла: броски рун, пыль и больше опыта. Каждый вход стоит пыли, а залы уходят глубже, так что пыль решает, как далеко вы зайдёте."
       ]
     ],
     "imageSrc": "./mechanics/catacombs.webp",
@@ -485,32 +485,32 @@
   },
   {
     "id": "codex-c30_feat30_red_shards",
-    "title": "Red Shards",
+    "title": "Red Shards|Красные осколки",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Guardians from Rupture Level 60 drop Red Shards, each of one red. Six Shards of one red bring its plain base to your bag. Open Edda's Forge: the base waits on the anvil, pick Oathbind (3 Oathsteel) and it becomes that red. Riven Bind rolls every line at its best. Your Shards are in the Stash Collection."
+        "Guardians from Rupture Level 60 drop Red Shards, each of one red. Six Shards of one red bring its plain base to your bag. Open Edda's Forge: the base waits on the anvil, pick Oathbind (3 Oathsteel) and it becomes that red. Riven Bind rolls every line at its best. Your Shards are in the Stash Collection.|Стражи с уровня разлома 60 роняют красные осколки, каждый для одной красной. Шесть осколков одной красной приносят её простую основу в вашу сумку. Откройте Горн Эдды: основа ждёт на наковальне, выберите «Связь клятвы» (3 Стали клятвы), и она станет этой красной. «Связь Ривен» даёт каждой строке лучшее значение. Ваши осколки лежат в Коллекции Тайника."
       ]
     ]
   },
   {
     "id": "codex-c30_hints_endgame_next28_Steps_0_Sub",
-    "title": "Endgame gear",
+    "title": "Endgame gear|Снаряжение эндгейма",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Catacomb bosses leave Gloomsilver caches. Rivenstone at the Forge perfects your best line."
+        "Catacomb bosses leave Gloomsilver caches. Rivenstone at the Forge perfects your best line.|Боссы Катакомб оставляют тайники Мрачного серебра. Камень Ривен в Горне совершенствует вашу лучшую строку."
       ]
     ],
     "imageSrc": "./market-art/i_arm_brigandine_3_helm.webp"
   },
   {
     "id": "codex-c30_Steps_8_Text",
-    "title": "The Forge and the Core",
+    "title": "The Forge and the Core|Горн и Ядро",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "A Core Sigil in a map's Core slot opens the Core: its table holds Primals, Deep Forged items and signature reds. Craft your weapon's best line at the Forge before the seal at 80."
+        "A Core Sigil in a map's Core slot opens the Core: its table holds Primals, Deep Forged items and signature reds. Craft your weapon's best line at the Forge before the seal at 80.|Сигил Ядра в слоте Ядра на карте открывает Ядро: в его таблице Первозданные, предметы глубокой ковки и фирменные красные. Создайте лучшую строку оружия в Горне до печати на 80."
       ]
     ],
     "imageSrc": "./mechanics/core.webp",
@@ -518,11 +518,11 @@
   },
   {
     "id": "codex-c30_Steps_9_Text",
-    "title": "The first seal",
+    "title": "The first seal|Первая печать",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Five Riven Lords hold the seal: past it monsters gain 5% life and 1.9% damage every level. Gear beats it, not kills: item level 84 drops from Rupture Level 84, and the Catacombs and the Core pay the best of it."
+        "Five Riven Lords hold the seal: past it monsters gain 5% life and 1.9% damage every level. Gear beats it, not kills: item level 84 drops from Rupture Level 84, and the Catacombs and the Core pay the best of it.|Пять Владык Ривен держат печать: за ней монстры получают 5% здоровья и 1,9% урона с каждым уровнем. Её побеждает снаряжение, а не убийства: уровень предмета 84 выпадает с уровня Разлома 84, а Катакомбы и Ядро дают лучшее из него."
       ]
     ],
     "imageSrc": "./currency/deepstone.png",
@@ -530,22 +530,22 @@
   },
   {
     "id": "codex-c30_Steps_10_Text",
-    "title": "Riven maps: modifiers",
+    "title": "Riven maps: modifiers|Карты Ривен: модификаторы",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Riven maps carry more modifiers. The map card reads each one against your character: an amber row is a hole in your build. Reroll it or bring the answer."
+        "Riven maps carry more modifiers. The map card reads each one against your character: an amber row is a hole in your build. Reroll it or bring the answer.|На картах Ривен больше модификаторов. Карточка карты сверяет каждый с вашим персонажем: янтарная строка это дыра в билде. Перебросьте её или принесите ответ."
       ]
     ],
     "imageSrc": "./mechanics/world.webp"
   },
   {
     "id": "codex-c30_Steps_11_Text",
-    "title": "The Tundra Desert",
+    "title": "The Tundra Desert|Пустыня тундры",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "The Tundra Desert is a wave arena: each wave held pays more, with rare rolls and a red per Guardian wave passed. Stand in the gold ring at the break to bank it. From Rupture Level 150: 2.5x gold."
+        "The Tundra Desert is a wave arena: each wave held pays more, with rare rolls and a red per Guardian wave passed. Stand in the gold ring at the break to bank it. From Rupture Level 150: 2.5x gold.|Пустыня Тундры это арена волн: каждая удержанная волна платит больше, с редкими выпадениями и красным за каждую пройденную волну Стража. Встаньте в золотое кольцо в перерыве, чтобы сдать. С Уровня разлома 150: 2,5x золота."
       ]
     ],
     "imageSrc": "./mechanics/tundra.webp",
@@ -553,11 +553,11 @@
   },
   {
     "id": "codex-c30_Steps_13_Text",
-    "title": "The Gnome Realms",
+    "title": "The Gnome Realms|Царства гномов",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "A Robo Sigil opens the Gnome Realms: Clockwork Cogs raise an item's quality up to 30%. About 1 map in 100 drops a Robo Sigil, so spend each on a map you can clear."
+        "A Robo Sigil opens the Gnome Realms: Clockwork Cogs raise an item's quality up to 30%. About 1 map in 100 drops a Robo Sigil, so spend each on a map you can clear.|Робо-сигил открывает Царства гномов: Заводные шестерни поднимают качество предмета до 30%. Примерно 1 карта из 100 даёт Робо-сигил, так что тратьте каждый на карту, которую вы пройдёте."
       ]
     ],
     "imageSrc": "./mechanics/gnomes.webp",
@@ -565,33 +565,33 @@
   },
   {
     "id": "codex-c30_Steps_14_Text",
-    "title": "The second seal",
+    "title": "The second seal|Вторая печать",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "The Lords return: past the second seal monsters gain 8% life per level, up from 5%. The answer is crafting: Dwarven Runes, T0 lines and Gnome quality on the gear you wear."
+        "The Lords return: past the second seal monsters gain 8% life per level, up from 5%. The answer is crafting: Dwarven Runes, T0 lines and Gnome quality on the gear you wear.|Владыки возвращаются: за второй печатью монстры получают 8% здоровья за уровень вместо 5%. Ответ это ремесло: Дворфийские руны, строки T0 и гномье качество на предметах, которые вы уже носите."
       ]
     ],
     "imageSrc": "./currency/deepstone.png"
   },
   {
     "id": "codex-c30_Steps_21_Text",
-    "title": "Pinnacle Fragments",
+    "title": "Pinnacle Fragments|Фрагменты Вершины",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Riven Guardians now drop Pinnacle Fragments, about 1 in 3. Your first clear of every 10th level from 140 always drops one. 3 fragments of one boss open its fight at 170."
+        "Riven Guardians now drop Pinnacle Fragments, about 1 in 3. Your first clear of every 10th level from 140 always drops one. 3 fragments of one boss open its fight at 170.|Стражи Ривен теперь роняют Фрагменты Вершины, примерно в 1 из 3. Первое прохождение каждого 10-го уровня с 140 всегда даёт один. 3 фрагмента одного босса открывают его бой на 170."
       ]
     ],
     "imageSrc": "./currency/core_ember.png"
   },
   {
     "id": "codex-c30_Steps_15_Text",
-    "title": "The endgame",
+    "title": "The endgame|Эндгейм",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Endgame: a Core run pays its jackpot more than 1 in 3, Catacombs chase reds grow each level (x1.5 at 150, x2 at 200), the Tundra Desert pays 2.5x gold. Run what pays your next piece."
+        "Endgame: a Core run pays its jackpot more than 1 in 3, Catacombs chase reds grow each level (x1.5 at 150, x2 at 200), the Tundra Desert pays 2.5x gold. Run what pays your next piece.|Эндгейм: забег в Ядро платит джекпот чаще чем в 1 из 3, красные из Катакомб растут с каждым уровнем (x1,5 на 150, x2 на 200), Пустыня Тундры платит 2,5x золота. Идите туда, где платят за вашу следующую вещь."
       ]
     ],
     "imageSrc": "./mechanics/oathborn.webp",
@@ -599,261 +599,261 @@
   },
   {
     "id": "codex-c30_Steps_16_Text",
-    "title": "The Pinnacle",
+    "title": "The Pinnacle|Пик",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "The Pinnacle node above the Catacombs gate opens: four bosses, each with its own reds and title. 3 fragments of one boss open its fight. Pick a map card, press the node. The set is spent, win or lose."
+        "The Pinnacle node above the Catacombs gate opens: four bosses, each with its own reds and title. 3 fragments of one boss open its fight. Pick a map card, press the node. The set is spent, win or lose.|Узел Вершины над вратами Катакомб открывается: четыре босса, у каждого свои красные предметы и титул. 3 фрагмента одного босса открывают его бой. Выберите карту и нажмите на узел. Набор тратится, победите вы или нет."
       ]
     ],
     "imageSrc": "./mechanics/core.webp"
   },
   {
     "id": "codex-c30_Steps_17_Text",
-    "title": "The third seal",
+    "title": "The third seal|Третья печать",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "The Lords return again: past the third seal monsters gain 1% damage per level on top of 8% life. Only crafted builds go far: chase the red or Core item that finishes your build."
+        "The Lords return again: past the third seal monsters gain 1% damage per level on top of 8% life. Only crafted builds go far: chase the red or Core item that finishes your build.|Владыки возвращаются снова: после третьей печати монстры получают 1% урона за уровень сверх 8% здоровья. Далеко уйдёт только сборка с крафтом: ищите красный предмет или предмет Ядра, который завершит её основу."
       ]
     ],
     "imageSrc": "./currency/deepstone.png"
   },
   {
     "id": "codex-c30_Steps_18_Text",
-    "title": "Riven Tier",
+    "title": "Riven Tier|Ярус Ривен",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Rupture Level ends at 200. Past it every map has a Riven Tier: pick it on the map card, clear it to open the next. Monsters grow gently, rewards grow with no ceiling."
+        "Rupture Level ends at 200. Past it every map has a Riven Tier: pick it on the map card, clear it to open the next. Monsters grow gently, rewards grow with no ceiling.|Уровень разлома заканчивается на 200. Дальше у каждой карты есть ярус Ривен: выберите его на карточке карты и пройдите, чтобы открыть следующий. Монстры усиливаются плавно, награды растут без потолка."
       ]
     ],
     "imageSrc": "./currency/rivenstone.png"
   },
   {
     "id": "codex-c30_tw30c_after150",
-    "title": "Past Rupture Level 150",
+    "title": "Past Rupture Level 150|После уровня разлома 150",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Past Rupture Level 150, four jobs. Riven Tiers: clear each tier to open the next, rewards never cap. Pinnacle: Riven Guardians drop fragments, 3 of one boss open its fight from 170. Red Shards: 6 of one red and its base make that red at Edda's Forge. Catacombs: halls that never end, they farm runes. Hover NEXT STEP on the map to see which one you can do now."
+        "Past Rupture Level 150, four jobs. Riven Tiers: clear each tier to open the next, rewards never cap. Pinnacle: Riven Guardians drop fragments, 3 of one boss open its fight from 170. Red Shards: 6 of one red and its base make that red at Edda's Forge. Catacombs: halls that never end, they farm runes. Hover NEXT STEP on the map to see which one you can do now.|После уровня разлома 150 четыре дела. Ярусы Ривен: пройдите ярус, чтобы открыть следующий, награды не ограничены. Вершина: Стражи Ривен роняют фрагменты, 3 одного босса открывают его бой с 170. Красные осколки: 6 одной красной и её основа дают эту красную в Горне Эдды. Катакомбы: бесконечные залы, там добывают руны. Наведите на СЛЕДУЮЩИЙ ШАГ на карте, чтобы увидеть, что доступно сейчас."
       ]
     ]
   },
   {
     "id": "codex-c30_tw30c_atlas",
-    "title": "Riven Atlas points",
+    "title": "Riven Atlas points|Очки Атласа Ривен",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Atlas points come every 5 Rupture Levels from 80, 2 per Riven Lord tier you break, and 1 every 5 Riven Tiers. Spend them with ATLAS on any Riven map card, 1 to 3 points a node. Ten clusters, each about one job: Hunt, Spoils, Forge, Ink, Dust, Omen, Guardians, Lords, Deep, Climb. Pick the cluster of what you chase."
+        "Atlas points come every 5 Rupture Levels from 80, 2 per Riven Lord tier you break, and 1 every 5 Riven Tiers. Spend them with ATLAS on any Riven map card, 1 to 3 points a node. Ten clusters, each about one job: Hunt, Spoils, Forge, Ink, Dust, Omen, Guardians, Lords, Deep, Climb. Pick the cluster of what you chase.|Очки Атласа даются каждые 5 уровней разлома с 80, по 2 за каждый побеждённый ярус Владык Ривен и по 1 за каждые 5 ярусов Ривен. Тратьте их через АТЛАС на любой карточке карты Ривен, по 1-3 очка на узел. Десять кластеров, каждый для одной цели: Охота, Добыча, Горн, Чернила, Пыль, Знамение, Стражи, Владыки, Глубина, Подъём. Выберите кластер того, что вы ищете."
       ]
     ]
   },
   {
     "id": "codex-c30_hints_wagon_tabs91_Steps_0_Sub",
-    "title": "Settler Wagon: its tabs",
+    "title": "Settler Wagon: its tabs|Фургон поселенцев: вкладки",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Grukk and your stash first. Gems, Forge, crates, Trade and Cube join later; the grey tab says when."
+        "Grukk and your stash first. Gems, Forge, crates, Trade and Cube join later; the grey tab says when.|Сначала Грукк и ваш тайник. Самоцветы, Кузница, ящики, торговля и Куб откроются позже; серая вкладка подскажет когда."
       ]
     ],
     "imageSrc": "./currency/cog.png"
   },
   {
     "id": "codex-c30_gemwright_stock",
-    "title": "Gemwright: his gems",
+    "title": "Gemwright: his gems|Огранщик: его самоцветы",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "The Gemwright sells more gems as your Rupture Level rises; a grey gem shows the level he sells it from. Drops, trades and the Market give any gem at any level."
+        "The Gemwright sells more gems as your Rupture Level rises; a grey gem shows the level he sells it from. Drops, trades and the Market give any gem at any level.|Огранщик продаёт больше самоцветов с ростом вашего уровня разлома; серый самоцвет показывает уровень, с которого он его продаёт. Из добычи, обмена и Рынка можно получить любой самоцвет на любом уровне."
       ]
     ]
   },
   {
     "id": "codex-c30_cpp_EdHelp101",
-    "title": "Loot filter rules",
+    "title": "Loot filter rules|Правила фильтра добычи",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "The first matching rule decides. Click a box for the next choice, right-click for the previous. Top roll: a line's best roll; Good roll: its two best (most Top rolls need item level 84). Uniques, runes, Dwarven Runes, idols and currency always show; gems show unless a Gems rule hides them."
+        "The first matching rule decides. Click a box for the next choice, right-click for the previous. Top roll: a line's best roll; Good roll: its two best (most Top rolls need item level 84). Uniques, runes, Dwarven Runes, idols and currency always show; gems show unless a Gems rule hides them.|Решает первое правило, подходящее предмету. Нажмите на ячейку для следующего варианта, правый клик для предыдущего. Топ-значение = лучший результат строки, хорошее значение = два лучших (для большинства топ-значений нужен уровень предмета 84). Уникальные, руны, руны гномов, идолы и валюта показываются всегда. Самоцветы показываются, если их не скрывает правило самоцветов."
       ]
     ],
     "imageSrc": "./currency/gold.png"
   },
   {
     "id": "codex-c30_cpp_V3Ui28_CondTip",
-    "title": "Loot filter: tier, lines, sockets",
+    "title": "Loot filter: tier, lines, sockets|Фильтр добычи: ранг, строки, гнёзда",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Tier: counts mod lines of that tier or better (T1 is the best roll). T0 lines: Riven T0 lines. A T0 drop always shows unless a rule names T0 lines. Lines: how many such lines the item needs. Sockets: the fewest it must have. Crafted and red lines never count."
+        "Tier: counts mod lines of that tier or better (T1 is the best roll). T0 lines: Riven T0 lines. A T0 drop always shows unless a rule names T0 lines. Lines: how many such lines the item needs. Sockets: the fewest it must have. Crafted and red lines never count.|Ранг: считает строки модификаторов этого ранга или лучше (T1 лучший бросок). Строки T0: строки T0 Ривен. Выпавший T0 показывается всегда, пока правило не называет строки T0. Строки: сколько таких строк нужно предмету. Гнёзда: наименьшее число. Созданные и красные строки не считаются."
       ]
     ],
     "imageSrc": "./currency/sunstone.png"
   },
   {
     "id": "codex-c30_cpp_V3Ui69_ILvlTip",
-    "title": "Item level",
+    "title": "Item level|Уровень предмета",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Item level is the level of the monster that dropped the item. A higher item level lets higher mod tiers roll. Set both boxes to keep only items in that band. Click a box to step it, or pick from its list."
+        "Item level is the level of the monster that dropped the item. A higher item level lets higher mod tiers roll. Set both boxes to keep only items in that band. Click a box to step it, or pick from its list.|Уровень предмета — это уровень монстра, уронившего предмет. Более высокий уровень предмета позволяет выпадать более высоким ярусам свойств. Задайте оба поля, чтобы оставить только предметы этого диапазона. Нажмите на поле, чтобы сдвинуть его, или выберите из списка."
       ]
     ],
     "imageSrc": "./market-art/i_arm_brigandine_3_helm.webp"
   },
   {
     "id": "codex-c30_cpp_V3Ui69_QualTip",
-    "title": "Loot filter: grade and reds",
+    "title": "Loot filter: grade and reds|Фильтр добычи: степень и красные",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Grade: the base grade out of 100 (Truesworn is 90 and up). Reds only: red items. Chase reds: the rare chase reds. Unsworn: whether the item was Unsworn. Runes up to a tier: runes of that tier or lower. Click a box to step it, or pick from its list."
+        "Grade: the base grade out of 100 (Truesworn is 90 and up). Reds only: red items. Chase reds: the rare chase reds. Unsworn: whether the item was Unsworn. Runes up to a tier: runes of that tier or lower. Click a box to step it, or pick from its list.|Степень это Степень основы из 100 (Истинно клятвенный от 90). Только красные оставляет красные предметы, Охотничьи красные оставляет редкие охотничьи красные. Поле Развязанный проверяет, был ли предмет развязанным. Руны до ранга превращает это правило в правило для рун этого ранга или ниже. Нажмите на поле, чтобы изменить шаг, или выберите из списка."
       ]
     ],
     "imageSrc": "./currency/whetstone.png"
   },
   {
     "id": "codex-c30_hints_socket_craft_Steps_0_Sub",
-    "title": "Forge: sockets",
+    "title": "Forge: sockets|Горн: гнёзда",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "The Forge adds a jewel socket to a magic or rare weapon, body armour, helmet or shield."
+        "The Forge adds a jewel socket to a magic or rare weapon, body armour, helmet or shield.|Кузница добавляет гнездо самоцвета в магическое или редкое оружие, доспех, шлем или щит."
       ]
     ],
     "imageSrc": "./currency/rivet.png"
   },
   {
     "id": "codex-c30_hints_forge_step_2_Steps_0_Sub",
-    "title": "Forge: adding a mod",
+    "title": "Forge: adding a mod|Горн: добавление мода",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Click an empty line on your item to see what you can add."
+        "Click an empty line on your item to see what you can add.|Нажмите на пустую строку предмета, чтобы увидеть, что можно добавить."
       ]
     ],
     "imageSrc": "./currency/forgeheart.png"
   },
   {
     "id": "codex-c30_hints_forge_step_5_Steps_0_Sub",
-    "title": "Forge: every craft",
+    "title": "Forge: every craft|Горн: все виды крафта",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Every craft she knows is in the list now. None is needed to play."
+        "Every craft she knows is in the list now. None is needed to play.|Все ремёсла, которые она знает, теперь в списке. Для игры они не нужны."
       ]
     ],
     "imageSrc": "./currency/forgeheart.png"
   },
   {
     "id": "codex-c30_Steps_1_Text",
-    "title": "Jewels",
+    "title": "Jewels|Самоцветы",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Jewels go in item sockets: magic and rare drops can carry one. Keep the jewels naming your skill's element or your defence."
+        "Jewels go in item sockets: magic and rare drops can carry one. Keep the jewels naming your skill's element or your defence.|Самоцветы вставляются в гнёзда предметов: их могут нести магические и редкие вещи. Берите самоцветы со стихией вашего умения или вашей защитой."
       ]
     ],
     "imageSrc": "./currency/sunstone.png"
   },
   {
     "id": "codex-c30_hints_fossil_open_Steps_1_Sub",
-    "title": "The Fossil",
+    "title": "The Fossil|Дворфийская окаменелость",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Click to see it. Right-click an idol in your bag to place it; big ones need room."
+        "Click to see it. Right-click an idol in your bag to place it; big ones need room.|Щёлкните, чтобы увидеть её. ПКМ по идолу в сумке, чтобы поставить его; большим нужно место."
       ]
     ],
     "imageSrc": "./currency/deepstone.png"
   },
   {
     "id": "codex-c30_hints_first_idol_Steps_1_Sub",
-    "title": "Idols: placing one",
+    "title": "Idols: placing one|Идолы: как поставить",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "It takes the first spot that fits. Its stats count like worn gear."
+        "It takes the first spot that fits. Its stats count like worn gear.|Занимает первое подходящее место. Его бонусы работают как у надетого снаряжения."
       ]
     ],
     "imageSrc": "./market-art/i_idol_pebble.webp"
   },
   {
     "id": "codex-c30_faq_idols",
-    "title": "Idols: crafting",
+    "title": "Idols: crafting|Идолы: создание",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Idols in your idol grid add lines to your build. Idols reward builds: generic lines count for less, lines for one skill type or element count for more. At the Cube, a magic idol and 2 Cut or finer jewels awaken into a rare idol; Idol Tempering rerolls every line of a magic or rare idol. A +1 count line (one more Spark, totem or minion) is a rare chase that adds with every other source."
+        "Idols in your idol grid add lines to your build. Idols reward builds: generic lines count for less, lines for one skill type or element count for more. At the Cube, a magic idol and 2 Cut or finer jewels awaken into a rare idol; Idol Tempering rerolls every line of a magic or rare idol. A +1 count line (one more Spark, totem or minion) is a rare chase that adds with every other source.|Идолы в сетке идолов добавляют строки вашему билду. Идолы награждают билды: общие строки считаются меньше, строки для одного типа умений или стихии считаются больше. В Кубе волшебный идол и 2 самоцвета Тёсаных или тоньше пробуждаются в редкого идола; «Закалка идола» переделывает все строки волшебного или редкого идола. Строка +1 (ещё одна Искра, тотем или приспешник) редкая цель и складывается со всеми другими источниками."
       ]
     ],
     "imageSrc": "./market-art/i_idol_pebble.webp"
   },
   {
     "id": "codex-c30_cpp_ModsTip95q",
-    "title": "Market: searching mods",
+    "title": "Market: searching mods|Рынок: поиск модов",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Commas mean AND: Life, Fire Resistance.\nA number with + is a minimum: Life 60+.\nT1 or T2 after a mod keeps its best rolls: Fire Resistance T1. T1 alone finds any mod at tier 1.\nSockets 4+, Potential 6+ and Grade 80+ read the item itself. Truesworn finds Base Grade 90 and up, Riven (or T0) a Riven line."
+        "Commas mean AND: Life, Fire Resistance.\nA number with + is a minimum: Life 60+.\nT1 or T2 after a mod keeps its best rolls: Fire Resistance T1. T1 alone finds any mod at tier 1.\nSockets 4+, Potential 6+ and Grade 80+ read the item itself. Truesworn finds Base Grade 90 and up, Riven (or T0) a Riven line.|Запятая означает И: Здоровье, Сопротивление огню.\nЧисло с + это минимум: Здоровье 60+.\nT1 или T2 после мода сохраняет его лучшие значения: Сопротивление огню T1. Один T1 находит любой мод 1-го уровня.\nГнёзда 4+, Потенциал 6+ и Степень 80+ читаются с самого предмета. Истинно клятвенный находит степень основы 90 и выше, Riven (или T0) строку Ривена."
       ]
     ],
     "imageSrc": "./currency/gloomsilver.png"
   },
   {
     "id": "codex-c30_cpp_TierPx95Tip",
-    "title": "Market: price check",
+    "title": "Market: price check|Рынок: проверка цены",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Top tier = a mod at its best tier (T1) or a Riven line. Truesworn = a Base Grade of 90 or more.\nOnly listings of the same base and rarity that are at least as strong count here, from the cheapest the check read."
+        "Top tier = a mod at its best tier (T1) or a Riven line. Truesworn = a Base Grade of 90 or more.\nOnly listings of the same base and rarity that are at least as strong count here, from the cheapest the check read.|Топ-ранг = мод с лучшим рангом (T1) или строка Ривена. Истинно клятвенный = Степень основы 90 и выше.\nЗдесь считаются только лоты той же основы и редкости, не слабее, начиная с самого дешёвого из прочитанных."
       ]
     ],
     "imageSrc": "./currency/gold.png"
   },
   {
     "id": "codex-c30_Steps_4_Text",
-    "title": "The Cube",
+    "title": "The Cube|Куб",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "The Oathstone Cube remakes items you do not need. Start with First crafts: a white weapon + 1 jewel gains that jewel's line."
+        "The Oathstone Cube remakes items you do not need. Start with First crafts: a white weapon + 1 jewel gains that jewel's line.|Куб Клятвенного камня переделывает ненужные вам предметы. Начните с Первых изделий: белое оружие + 1 самоцвет получает строку этого самоцвета."
       ]
     ],
     "imageSrc": "./wiki-nav/cube.svg"
   },
   {
     "id": "codex-c30_hints_cube_first_Steps_0_Sub",
-    "title": "Cube: transmuting",
+    "title": "Cube: transmuting|Куб: трансмутация",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Drag items into the stone, then Transmute. The book at the top holds every recipe."
+        "Drag items into the stone, then Transmute. The book at the top holds every recipe.|Перетащите предметы в камень, затем нажмите «Трансмутация». В книге сверху все рецепты."
       ]
     ],
     "imageSrc": "./wiki-nav/cube.svg"
   },
   {
     "id": "codex-c30_hints_clarity_collection85_Steps_0_Sub",
-    "title": "Reds: your Collection",
+    "title": "Reds: your Collection|Красные: твоя Коллекция",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "The last stash tab lists every red in the game, found or still to find."
+        "The last stash tab lists every red in the game, found or still to find.|Последняя вкладка сундука перечисляет каждый красный в игре, найденный или нет."
       ]
     ],
     "imageSrc": "./mechanics/oathborn.webp"
   },
   {
     "id": "codex-c30_hints_cube_sigil_w26_Steps_0_Sub",
-    "title": "Cube: binding Sigils",
+    "title": "Cube: binding Sigils|Куб: привязка сигил",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Tier III and IV Sigils sit under the stone. Click one to put it in."
+        "Tier III and IV Sigils sit under the stone. Click one to put it in.|Сигилы III и IV уровня лежат под камнем. Нажмите на один, чтобы вставить."
       ]
     ],
     "imageSrc": "./currency/oathshard.png",
@@ -861,21 +861,21 @@
   },
   {
     "id": "codex-c30_hints_clarity_vows85_Steps_0_Sub",
-    "title": "Cube: Vows on reds",
+    "title": "Cube: Vows on reds|Куб: Обеты на красных",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "A hidden recipe feeds a red a rare's finest line. Its riddle is a ??? row in the book."
+        "A hidden recipe feeds a red a rare's finest line. Its riddle is a ??? row in the book.|Скрытый рецепт превращает лучшую строку редкого предмета в красный. Загадка к нему: строка ??? в книге."
       ]
     ]
   },
   {
     "id": "codex-c30_Steps_5_Text",
-    "title": "Runes and Oathwords",
+    "title": "Runes and Oathwords|Руны и Слова клятвы",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "The right runes in order form an Oathword, your biggest power. See your closest on the Oathwords screen."
+        "The right runes in order form an Oathword, your biggest power. See your closest on the Oathwords screen.|Правильные руны по порядку образуют Слово клятвы, вашу главную силу. Ближайшее к вам смотрите на экране Слов клятвы."
       ]
     ],
     "imageSrc": "./currency/rune.png",
@@ -883,11 +883,11 @@
   },
   {
     "id": "codex-c30_hints_rune_first_Steps_1_Sub",
-    "title": "Runes: socketing",
+    "title": "Runes: socketing|Руны: вставка",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Runes in order spell an Oathword: Kaun › Fe in a weapon makes Kindling."
+        "Runes in order spell an Oathword: Kaun › Fe in a weapon makes Kindling.|Руны по порядку складываются в Слово клятвы: Каун › Фе в оружии — это «Растопка»."
       ]
     ],
     "imageSrc": "./market-art/i_rune_gebo_r64.webp",
@@ -895,22 +895,22 @@
   },
   {
     "id": "codex-c30_hints_cinder_first93_Steps_0_Sub",
-    "title": "Oathcinder: Unswearing",
+    "title": "Oathcinder: Unswearing|Уголь клятвы: отречение",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "One fate for a rare, red or Oathword. 1 in 20 destroys it. It cannot be changed after."
+        "One fate for a rare, red or Oathword. 1 in 20 destroys it. It cannot be changed after.|Одна судьба для редкого, красного или Слова клятвы. 1 из 20 уничтожает предмет. После этого изменить его нельзя."
       ]
     ],
     "imageSrc": "./currency/oathcinder.png"
   },
   {
     "id": "codex-c30_hints_rivenstone_first_fri85_Steps_0_Sub",
-    "title": "Rivenstone",
+    "title": "Rivenstone|Камень Ривен",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Turns ONE chosen T1 line into its Riven 0, the best it can be."
+        "Turns ONE chosen T1 line into its Riven 0, the best it can be.|Превращает ОДНУ выбранную строку T1 в её Ривен 0, лучшую из возможных."
       ]
     ],
     "imageSrc": "./currency/rivenstone.png",
@@ -918,251 +918,251 @@
   },
   {
     "id": "codex-c30_sell_salvage",
-    "title": "Selling and salvaging",
+    "title": "Selling and salvaging|Продажа и разбор",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "At the Settler Wagon, right-click a bag item to sell it for gold. Anywhere else, Shift + right-click salvages it into materials; click again to confirm. SALVAGE ALL keeps unique, socketed and locked items. SORT tidies the bag."
+        "At the Settler Wagon, right-click a bag item to sell it for gold. Anywhere else, Shift + right-click salvages it into materials; click again to confirm. SALVAGE ALL keeps unique, socketed and locked items. SORT tidies the bag.|У Фургона поселенцев щёлкните правой кнопкой по предмету в сумке, чтобы продать за золото. В других местах Shift + правая кнопка разбирает его на материалы; щёлкните ещё раз для подтверждения. РАЗОБРАТЬ ВСЁ не трогает уникальные, с гнёздами и закреплённые предметы. СОРТИРОВКА наводит порядок в сумке."
       ]
     ]
   },
   {
     "id": "codex-c30_white_sockets",
-    "title": "Sockets on white items",
+    "title": "Sockets on white items|Гнёзда на белых предметах",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "The Forge cuts jewel sockets in magic or rare items. For a white item, Imbue it first to make it magic, and add sockets last: socketed items keep their rarity. From Rupture Level 30, white items can also drop with rune sockets."
+        "The Forge cuts jewel sockets in magic or rare items. For a white item, Imbue it first to make it magic, and add sockets last: socketed items keep their rarity. From Rupture Level 30, white items can also drop with rune sockets.|Горн вырезает гнёзда для самоцветов в волшебных и редких предметах. Белый предмет сначала наложите, чтобы сделать его волшебным, а гнёзда добавляйте последними: предметы с гнёздами сохраняют редкость. С уровня разлома 30 белые предметы могут также падать с гнёздами для рун."
       ]
     ]
   },
   {
     "id": "codex-c30_cube_recipes",
-    "title": "Cube: where the recipes are",
+    "title": "Cube: where the recipes are|Куб: где рецепты",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Open the Oathstone Cube and click RECIPES under Transmute: every recipe is there, and a click on one fills the Cube from your bag and stash. START HERE lists the steps in order. The first: a white weapon + 1 jewel, then Transmute."
+        "Open the Oathstone Cube and click RECIPES under Transmute: every recipe is there, and a click on one fills the Cube from your bag and stash. START HERE lists the steps in order. The first: a white weapon + 1 jewel, then Transmute.|Откройте Куб Клятвенного камня и нажмите РЕЦЕПТЫ под Трансмутацией: все рецепты там, а нажатие на один заполняет Куб из сумки и тайника. НАЧНИТЕ ЗДЕСЬ перечисляет шаги по порядку. Первый: белое оружие + 1 самоцвет, затем Трансмутация."
       ]
     ]
   },
   {
     "id": "codex-c30_dragonling_passives",
-    "title": "Dragonling passives",
+    "title": "Dragonling passives|Пассивки дракончика",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Press Y, or click the dragon square in your bag, to open your Dragonling. Each Dragon Rupture you clear gives it 1 Ascension point to spend on its passive tree."
+        "Press Y, or click the dragon square in your bag, to open your Dragonling. Each Dragon Rupture you clear gives it 1 Ascension point to spend on its passive tree.|Нажмите Y или щёлкните по драконьему квадрату в сумке, чтобы открыть своего дракончика. Каждый пройденный Разлом дракона даёт ему 1 очко Вознесения для его древа пассивок."
       ]
     ]
   },
   {
     "id": "codex-c30_support_gems",
-    "title": "Support gems",
+    "title": "Support gems|Поддержки",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Supports come from the 1-of-3 cards, from drops, and from the Gemwright: in the Settler Wagon's Gems tab, open COMMISSION: SUPPORTS and name one (double his table price). Link it in the skill's support slots."
+        "Supports come from the 1-of-3 cards, from drops, and from the Gemwright: in the Settler Wagon's Gems tab, open COMMISSION: SUPPORTS and name one (double his table price). Link it in the skill's support slots.|Поддержки приходят из карточек «1 из 3», из добычи и от Огранщика: во вкладке «Самоцветы» Фургона поселенцев откройте ЗАКАЗ: ПОДДЕРЖКИ и назовите одну (вдвое дороже его цены по таблице). Свяжите её в слотах поддержки умения."
       ]
     ]
   },
   {
     "id": "codex-d1_sockets_how",
-    "title": "How to add sockets",
+    "title": "How to add sockets|Как добавить гнёзда",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Imbue a white item to make it magic, then add a jewel socket in the Forge. A magic or rare item holds only a few: the Forge names the limit when it is full. White bases take rune sockets in the Runes tab instead."
+        "Imbue a white item to make it magic, then add a jewel socket in the Forge. A magic or rare item holds only a few: the Forge names the limit when it is full. White bases take rune sockets in the Runes tab instead.|Наложите на белый предмет, чтобы сделать его волшебным, затем добавьте гнездо для самоцвета в Горне. Волшебный или редкий предмет вмещает лишь несколько: Горн называет предел, когда он заполнен. Белые основы получают гнёзда для рун во вкладке Руны."
       ]
     ]
   },
   {
     "id": "codex-d1_white_bases",
-    "title": "Bases for Oathwords",
+    "title": "Bases for Oathwords|Основы для Слов клятвы",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "An Oathword needs a white item with rune sockets. Carve them on any white base in the Runes tab. From Rupture Level 30, white items also drop with rune sockets already cut."
+        "An Oathword needs a white item with rune sockets. Carve them on any white base in the Runes tab. From Rupture Level 30, white items also drop with rune sockets already cut.|Слову клятвы нужен белый предмет с гнёздами для рун. Вырежьте их на любой белой основе во вкладке Руны. С Уровня разлома 30 белые предметы также выпадают с уже вырезанными гнёздами для рун."
       ]
     ]
   },
   {
     "id": "codex-d1_vows_how",
-    "title": "Vows on reds",
+    "title": "Vows on reds|Обеты на красных",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Feed a red a rare of its own slot in the Cube, with runes: the red copies the rare's finest line its base can roll. The first Vow takes 1 rune of Tier V or higher, then 3, 6, 9 red runes and up. Each Vow counts at a falling share: 100%, 85%, 70%, 60% and down. A Vow of the same kind as an earlier Vow replaces it. A red + 1 red rune removes its newest Vow, and the next Vow costs one step less."
+        "Feed a red a rare of its own slot in the Cube, with runes: the red copies the rare's finest line its base can roll. The first Vow takes 1 rune of Tier V or higher, then 3, 6, 9 red runes and up. Each Vow counts at a falling share: 100%, 85%, 70%, 60% and down. A Vow of the same kind as an earlier Vow replaces it. A red + 1 red rune removes its newest Vow, and the next Vow costs one step less.|Скормите красному редкий предмет его слота в Кубе вместе с рунами: красный копирует лучшую строку редкого, какую может выбросить его основа. Первый Обет требует 1 руну Ступени V или выше, затем 3, 6, 9 красных рун и больше. Каждый Обет считается с падающей долей: 100%, 85%, 70%, 60% и ниже. Обет того же вида, что и прежний, заменяет его. Красный + 1 красная руна убирает его новейший Обет, и следующий Обет стоит на шаг меньше."
       ]
     ]
   },
   {
     "id": "codex-d1_white_no_mods",
-    "title": "White and rune-socketed items",
+    "title": "White and rune-socketed items|Белые предметы и предметы с гнёздами для рун",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "A white item has no mod lines to pick: Imbue it first to make it magic. Items with rune sockets take no crafted mods; the Runes tab is where they grow."
+        "A white item has no mod lines to pick: Imbue it first to make it magic. Items with rune sockets take no crafted mods; the Runes tab is where they grow.|У белого предмета нет строк модов на выбор: сначала Наложите, чтобы сделать его волшебным. Предметы с гнёздами для рун не получают созданных модов; вкладка Руны это место, где они растут."
       ]
     ]
   },
   {
     "id": "codex-d1_rivenstone_how",
-    "title": "Rivenstone: what it needs",
+    "title": "Rivenstone: what it needs|Камень Ривен: что ему нужно",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "A Rivenstone turns one T1 line that has a Riven 0 into that Riven 0. Most cost 1; lines with a big lift, like gem levels, cost more. The Forge names what is missing."
+        "A Rivenstone turns one T1 line that has a Riven 0 into that Riven 0. Most cost 1; lines with a big lift, like gem levels, cost more. The Forge names what is missing.|Камень Ривен превращает одну строку T1 с Ривен 0 в этот Ривен 0. Большинство стоят 1; строки с большим приростом, как уровни камней, стоят больше. Горн называет, чего не хватает."
       ]
     ]
   },
   {
     "id": "codex-d1_salvage_sockets",
-    "title": "Why some items stay",
+    "title": "Why some items stay|Почему некоторые предметы остаются",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "SALVAGE ALL keeps unique, socketed and locked items. By hand, Shift + right-click salvages one; a locked item says so, and middle-click unlocks it."
+        "SALVAGE ALL keeps unique, socketed and locked items. By hand, Shift + right-click salvages one; a locked item says so, and middle-click unlocks it.|РАЗОБРАТЬ ВСЁ оставляет уникальные, с гнёздами и заблокированные предметы. Вручную Shift + правая кнопка разбирает один; заблокированный предмет сообщает об этом, а средняя кнопка разблокирует."
       ]
     ]
   },
   {
     "id": "codex-d1_quality_who",
-    "title": "Quality: who takes it",
+    "title": "Quality: who takes it|Качество: кто его получает",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Only white weapons and armour take Quality, and Core-touched ones up to rare. Magic, rare, unique and red items do not. Hone adds 1% a stroke to 10%, Oathsteel Hone to 20%, Skyforged Hone past 20%."
+        "Only white weapons and armour take Quality, and Core-touched ones up to rare. Magic, rare, unique and red items do not. Hone adds 1% a stroke to 10%, Oathsteel Hone to 20%, Skyforged Hone past 20%.|Качество получают только белое оружие и броня, а тронутые Ядром до редких. Волшебные, редкие, уникальные и красные предметы не получают. Заточка добавляет 1% за удар до 10%, Заточка Сталью клятвы до 20%, Небесная заточка свыше 20%."
       ]
     ]
   },
   {
     "id": "codex-d1_forge_where",
-    "title": "Forge: where each craft is",
+    "title": "Forge: where each craft is|Горн: где что создаётся",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Put an item on the anvil. Click a mod line to Upgrade, Replace or Remove it; click an empty line to Add a mod. Add socket and Hone are their own actions. A Rivenstone shows on a T1 line. The Oathstone is the Cube, not the Forge."
+        "Put an item on the anvil. Click a mod line to Upgrade, Replace or Remove it; click an empty line to Add a mod. Add socket and Hone are their own actions. A Rivenstone shows on a T1 line. The Oathstone is the Cube, not the Forge.|Положите предмет на наковальню. Нажмите на строку мода, чтобы Улучшить, Заменить или Убрать её; нажмите на пустую строку, чтобы Добавить мод. Добавить гнездо и Заточка это отдельные действия. Камень Ривен виден на строке T1. Клятвенный камень это Куб, а не Горн."
       ]
     ]
   },
   {
     "id": "codex-d1_oathword_make",
-    "title": "Making an Oathword",
+    "title": "Making an Oathword|Создание Слова клятвы",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "There is no Make button. Set the right runes in order into a white item with sockets, in the Rune Codex at the Forge. The Oathwords screen lists the words you can spell."
+        "There is no Make button. Set the right runes in order into a white item with sockets, in the Rune Codex at the Forge. The Oathwords screen lists the words you can spell.|Кнопки Создать нет. Вставьте нужные руны по порядку в белый предмет с гнёздами, в Кодексе рун у Горна. Экран Слов клятвы показывает слова, которые вы можете составить."
       ]
     ]
   },
   {
     "id": "codex-d1_gloom_idol",
-    "title": "Gloomsilver and idols",
+    "title": "Gloomsilver and idols|Мрачное серебро и идолы",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Buy Gloomsilver and Oathsteel with gold in the Forge store. Crafts at the Cube take them from your pouch, so they never leave the Forge. Idol crafts in the Cube list their cost."
+        "Buy Gloomsilver and Oathsteel with gold in the Forge store. Crafts at the Cube take them from your pouch, so they never leave the Forge. Idol crafts in the Cube list their cost.|Покупайте Мрачное серебро и Сталь клятвы за золото в магазине Горна. Создание в Кубе берёт их из вашего мешочка, так что они не покидают Горн. Создание идолов в Кубе показывает свою цену."
       ]
     ]
   },
   {
     "id": "codex-d1_rune_find",
-    "title": "Runes: where they drop",
+    "title": "Runes: where they drop|Руны: где падают",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Monsters drop runes. A rune only drops from monsters of its level or higher, so Sol comes from level 45 and Gebo from level 70, and higher tiers are rarer. The Catacombs farm rune rolls."
+        "Monsters drop runes. A rune only drops from monsters of its level or higher, so Sol comes from level 45 and Gebo from level 70, and higher tiers are rarer. The Catacombs farm rune rolls.|Монстры роняют руны. Руна падает только с монстров её уровня или выше, так что Sol идёт с 45-го уровня, а Gebo с 70-го, и высокие ступени реже. Катакомбы фармят броски рун."
       ]
     ]
   },
   {
     "id": "codex-d1_red_grow",
-    "title": "Reds: how they grow",
+    "title": "Reds: how they grow|Красные: как они растут",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "A red does not promote from rare items. Make one from 6 Red Shards at Edda's Forge, then strengthen it with Vows in the Cube. Riven Bind rolls every line at its best."
+        "A red does not promote from rare items. Make one from 6 Red Shards at Edda's Forge, then strengthen it with Vows in the Cube. Riven Bind rolls every line at its best.|Красный не повышается из редких предметов. Создайте его из 6 Красных осколков в Горне Эдды, затем усильте Обетами в Кубе. Узы Ривен выбрасывают каждую строку с лучшим значением."
       ]
     ]
   },
   {
     "id": "codex-d1_collection_view",
-    "title": "Collection tab",
+    "title": "Collection tab|Вкладка Коллекция",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "The Collection tab is a list of every red, found or not. It holds no items. Your reds stay in your bag or stash tabs."
+        "The Collection tab is a list of every red, found or not. It holds no items. Your reds stay in your bag or stash tabs.|Вкладка Коллекция это список каждого красного, найденного или нет. В ней нет предметов. Ваши красные остаются в сумке или во вкладках тайника."
       ]
     ]
   },
   {
     "id": "codex-d1a4_move_mode",
-    "title": "Click or WASD movement",
+    "title": "Click or WASD movement|Движение по клику или WASD",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Settings, Controls, Movement switches between Click to move and WASD. Under WASD the keys walk you and the mouse aims; the row shows where your skills sit. Movement skills can aim by your keys or by the mouse: see the row below it."
+        "Settings, Controls, Movement switches between Click to move and WASD. Under WASD the keys walk you and the mouse aims; the row shows where your skills sit. Movement skills can aim by your keys or by the mouse: see the row below it.|Настройки, Управление, Движение переключает между Движением по клику и WASD. При WASD клавиши водят героя, а мышь целится; строка показывает, где стоят ваши умения. Умения движения могут целиться по клавишам или по мыши: смотрите строку ниже."
       ]
     ]
   },
   {
     "id": "codex-d1m9_walk_release",
-    "title": "Letting go of a held walk",
+    "title": "Letting go of a held walk|Отпускание удержанной ходьбы",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Settings, Controls, Letting go of a held walk: Stop (the default) stops the hero when you let go of the button. Walk on keeps walking to the last spot you pointed at."
+        "Settings, Controls, Letting go of a held walk: Stop (the default) stops the hero when you let go of the button. Walk on keeps walking to the last spot you pointed at.|Настройки, Управление, Отпускание удержанной ходьбы: Стоп (по умолчанию) останавливает героя, когда вы отпускаете кнопку. Идти дальше продолжает идти к последней указанной точке."
       ]
     ]
   },
   {
     "id": "codex-d1ps_ui_size",
-    "title": "Bigger text and menus",
+    "title": "Bigger text and menus|Крупнее текст и меню",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Settings, Graphics, Display: Interface size scales every menu and the HUD from 70% to 130%. Raise it when text is hard to read on a small screen or a laptop; lower it on a big 4K screen."
+        "Settings, Graphics, Display: Interface size scales every menu and the HUD from 70% to 130%. Raise it when text is hard to read on a small screen or a laptop; lower it on a big 4K screen.|Настройки, Графика, Экран: Размер интерфейса масштабирует каждое меню и HUD от 70% до 130%. Увеличьте, когда текст трудно читать на маленьком экране или ноутбуке; уменьшите на большом 4K-экране."
       ]
     ]
   },
   {
     "id": "codex-d2_minion_feed",
-    "title": "Minions: what raises them",
+    "title": "Minions: what raises them|Приспешники: что их усиливает",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Minions deal their own damage, not your weapon's. Your lines reach them when the line names Minions or only an element. Each 10 Intelligence adds more minion damage. Swapping your weapon does not change them."
+        "Minions deal their own damage, not your weapon's. Your lines reach them when the line names Minions or only an element. Each 10 Intelligence adds more minion damage. Swapping your weapon does not change them.|Приспешники наносят свой урон, а не урон вашего оружия. Ваши строки достигают их, когда в строке названы Приспешники или только стихия. Каждые 10 Интеллекта добавляют больше урона приспешников. Смена оружия их не меняет."
       ]
     ]
   },
   {
     "id": "codex-d2_woe_limit",
-    "title": "Woes: how many on an enemy",
+    "title": "Woes: how many on an enemy|Горе: сколько на враге",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "An enemy carries 2 different Woes, more with extra Woe nodes. A new cast Woe replaces the oldest. A Woebringer aura waits for room. The same Woe never stacks on itself."
+        "An enemy carries 2 different Woes, more with extra Woe nodes. A new cast Woe replaces the oldest. A Woebringer aura waits for room. The same Woe never stacks on itself.|На враге могут быть 2 разных Горя, больше с дополнительными узлами Горя. Новое наложенное Горе заменяет старейшее. Аура Несущего горе ждёт места. Одно и то же Горе никогда не складывается само с собой."
       ]
     ]
   },
   {
     "id": "codex-d1a4_vows_where",
-    "title": "Where to see Vows",
+    "title": "Where to see Vows|Где увидеть Обеты",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "A Vow is a line on the item itself, tagged like Vow 2 with its tier. Hold Alt on the item to read the full text and range."
+        "A Vow is a line on the item itself, tagged like Vow 2 with its tier. Hold Alt on the item to read the full text and range.|Обет это строка на самом предмете, помеченная как Обет 2 с его ступенью. Удерживайте Alt на предмете, чтобы прочесть полный текст и диапазон."
       ]
     ]
   },
   {
     "id": "codex-d1a4_alt_options",
-    "title": "Item card Alt options",
+    "title": "Item card Alt options|Параметры Alt на карточке предмета",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Alt on an item shows tiers, ranges and keyword rules. Settings has four toggles to change that: Keyword rules on Alt, Mod tiers without Alt, All mods without Alt, Socket notes without Alt."
+        "Alt on an item shows tiers, ranges and keyword rules. Settings has four toggles to change that: Keyword rules on Alt, Mod tiers without Alt, All mods without Alt, Socket notes without Alt.|Alt на предмете показывает ступени, диапазоны и правила ключевых слов. В Настройках есть четыре переключателя для этого: Правила ключевых слов по Alt, Ступени модов без Alt, Все моды без Alt, Заметки о гнёздах без Alt."
       ]
     ]
   },
@@ -1170,18 +1170,18 @@
     "id": "codex-d2_effect_stats",
     "effectStats": ["CurseEffect", "VowEffect", "HeraldEffect"],
     "passiveSources": [
-      "Carrion Hymn \u00b7 Necromancer \u00b7 +8% Curse effect",
-      "Litany of Rot \u00b7 Necromancer \u00b7 +15% Curse effect",
-      "Malediction \u00b7 Necromancer \u00b7 +10% Curse effect \u00d7 3",
-      "Rotting Gospel \u00b7 Necromancer \u00b7 +15% Curse effect",
-      "Twofold Woe \u00b7 Necromancer \u00b7 +5% Curse effect",
-      "Woe-speaker \u00b7 Necromancer \u00b7 +8% Curse effect \u00d7 2"
+      "Carrion Hymn · Necromancer · +8% Curse effect",
+      "Litany of Rot · Necromancer · +15% Curse effect",
+      "Malediction · Necromancer · +10% Curse effect × 3",
+      "Rotting Gospel · Necromancer · +15% Curse effect",
+      "Twofold Woe · Necromancer · +5% Curse effect",
+      "Woe-speaker · Necromancer · +8% Curse effect × 2"
     ],
-    "title": "Vow, Herald and curse effect",
+    "title": "Vow, Herald and curse effect|Эффект Обетов, Вестников и проклятий",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Each has its own effect stat. Vow effect strengthens Vows, Herald effect strengthens Heralds, curse effect strengthens Woes. One does not raise the others."
+        "Each has its own effect stat. Vow effect strengthens Vows, Herald effect strengthens Heralds, curse effect strengthens Woes. One does not raise the others.|У каждого свой параметр эффекта. Эффект Обетов усиливает Обеты, эффект Вестников усиливает Вестников, эффект проклятий усиливает Горе. Один не повышает другие."
       ]
     ],
     "playerExamples": [
@@ -1193,51 +1193,51 @@
   },
   {
     "id": "codex-d2_reserve_mana",
-    "title": "Mana kept aside",
+    "title": "Mana kept aside|Отложенная мана",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Vows, Heralds, Woe auras, minions and toggles keep part of your mana aside while they are on. If the total would pass your whole mana, the next one will not start. Reservation Efficiency makes each hold less."
+        "Vows, Heralds, Woe auras, minions and toggles keep part of your mana aside while they are on. If the total would pass your whole mana, the next one will not start. Reservation Efficiency makes each hold less.|Обеты, Вестники, ауры Горя, приспешники и переключатели откладывают часть вашей маны, пока включены. Если сумма превысит всю вашу ману, следующий не запустится. Эффективность резервирования уменьшает каждое удержание."
       ]
     ]
   },
   {
     "id": "codex-d1a4_lists",
-    "title": "Recipe, rune, red lists",
+    "title": "Recipe, rune, red lists|Списки рецептов, рун, красных",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Cube recipes: the book inside the Cube lists every one. Runes and Oathwords: the Rune Codex at the Forge. Reds: the Collection tab lists every red, found or not."
+        "Cube recipes: the book inside the Cube lists every one. Runes and Oathwords: the Rune Codex at the Forge. Reds: the Collection tab lists every red, found or not.|Рецепты Куба: книга внутри Куба перечисляет все. Руны и Слова клятвы: Кодекс рун у Горна. Красные: вкладка Коллекция перечисляет каждый красный, найденный или нет."
       ]
     ]
   },
   {
     "id": "codex-d2_gem_attr",
-    "title": "Gem levels and attributes",
+    "title": "Gem levels and attributes|Уровни камней и атрибуты",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "A gem plays at the highest level your attributes allow. Each gem level asks for more Strength, Dexterity or Intelligence. Short on them, the gem stays at a lower level and keeps its experience until you have them."
+        "A gem plays at the highest level your attributes allow. Each gem level asks for more Strength, Dexterity or Intelligence. Short on them, the gem stays at a lower level and keeps its experience until you have them.|Камень играет на самом высоком уровне, который позволяют ваши атрибуты. Каждый уровень камня требует больше Силы, Ловкости или Интеллекта. Если их не хватает, камень остаётся на меньшем уровне и хранит свой опыт, пока вы их не наберёте."
       ]
     ]
   },
   {
     "id": "codex-d2_hold_channel",
-    "title": "Holding beams and spins",
+    "title": "Holding beams and spins|Удержание лучей и вращений",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Hold the skill key to keep a beam or a spin going; letting go ends it. Clicking to move steers Cyclone and Storm Whirl, but it ends a beam like Drain Life, and the held key then needs a fresh press. Pressing another skill cuts in at once."
+        "Hold the skill key to keep a beam or a spin going; letting go ends it. Clicking to move steers Cyclone and Storm Whirl, but it ends a beam like Drain Life, and the held key then needs a fresh press. Pressing another skill cuts in at once.|Удерживайте клавишу умения, чтобы луч или вращение продолжались; отпускание прекращает их. Клик для движения направляет Циклон и Грозовой вихрь, но прерывает луч вроде Похищения жизни, и удерживаемую клавишу нужно нажать заново. Нажатие другого умения прерывает сразу."
       ]
     ]
   },
   {
     "id": "codex-d3_forge_stones",
-    "title": "Whetstone, Hone, Anneal, Temper",
+    "title": "Whetstone, Hone, Anneal, Temper|Точило, Заточка, Отжиг, Закалка",
     "notes": [
       [
         "In-game guide|Игровой справочник",
-        "Ember Whetstone adds Quality to a weapon: +5% on a Normal item, +2% magic, +1% rare or unique, up to 20%. Hone re-rolls one mod's value inside its tier. Anneal raises one mod a tier and Oathsteel Temper raises your crafted mod a tier; neither reaches the best tier. Lightless Anneal does from Rupture Level 160, Skyforged Anneal always."
+        "Ember Whetstone adds Quality to a weapon: +5% on a Normal item, +2% magic, +1% rare or unique, up to 20%. Hone re-rolls one mod's value inside its tier. Anneal raises one mod a tier and Oathsteel Temper raises your crafted mod a tier; neither reaches the best tier. Lightless Anneal does from Rupture Level 160, Skyforged Anneal always.|Угольное точило добавляет Качество оружию: +5% на Обычном предмете, +2% на волшебном, +1% на редком или уникальном, до 20%. Заточка перебрасывает значение одного мода внутри его ступени. Отжиг поднимает один мод на ступень, а Закалка Сталью клятвы поднимает ваш созданный мод на ступень; ни то ни другое не достигает лучшей ступени. Отжиг Без света достигает с Уровня разлома 160, Небесный отжиг всегда."
       ]
     ]
   },
