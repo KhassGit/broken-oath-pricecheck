@@ -1,5 +1,6 @@
 <script setup>
 import DropSummary from './DropSummary.vue';
+import { t } from './locale';
 import drops from './uniqueDrops.json';
 import AffixBadge from './AffixBadge.vue';
 import { ref, nextTick, onMounted, onUnmounted } from 'vue';
@@ -7,6 +8,7 @@ import EntryArt from './guides/EntryArt.vue';
 const props = defineProps({ modal: Boolean });
 const emit = defineEmits(['market']);
 const entry = ref(null),
+  heading = ref(null),
   box = ref(null),
   position = ref({});
 function close() {
@@ -26,6 +28,7 @@ async function show(target, data) {
   }
   if (props.modal) {
     box.value.showModal();
+    heading.value.focus();
     return;
   }
   const a = target.getBoundingClientRect(),
@@ -73,7 +76,7 @@ defineExpose({ close, show });
       :aria-label="modal ? entry.title : undefined"
       @close="close"
     >
-      <header>
+      <header :tabindex="modal ? -1 : undefined" ref="heading">
         <EntryArt v-if="entry.imageSrc || entry.sprite != null" :entry="entry" />
         <div>
           <strong>{{ entry.title }}</strong><small>{{
@@ -97,8 +100,7 @@ defineExpose({ close, show });
             close();
           "
         >
-          Market</button
-        ><button type="button" @click="close">Close</button>
+          {{ t('Рынок') }}</button><button type="button" @click="close">{{ t('Закрыть') }}</button>
       </footer>
     </component></Teleport
   >
