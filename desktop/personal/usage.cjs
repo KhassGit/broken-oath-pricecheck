@@ -88,7 +88,10 @@ function startUsage(
   const historyStatus = () => state.historyReports?.[selection?.league || 'legacy'] || {};
   ipcMain.handle('history-sync-status', () => {
     const report = historyStatus();
-    return { acceptedAt: report.acceptedAt, oversized: !!report.rejectedHash };
+    return {
+      acceptedAt: report.acceptedAt,
+      oversized: !!report.rejectedHash && (report.rejectedStatus ?? 413) === 413,
+    };
   });
   ipcMain.handle('usage-setting', (_, enabled) => {
     if (typeof enabled === 'boolean') {
@@ -267,16 +270,21 @@ function startUsage(
             'X-History-Complete': String(parts.length),
           });
           if (receipt.status === 409) job.next = 0;
-        } else if (receipt.status !== 413) return;
+        } else if (receipt.ok) return;
       }
-      if (!state.enabled || (!receipt.ok && receipt.status !== 413)) return;
+      if (!state.enabled || (!receipt.ok && ![400, 413, 422].includes(receipt.status))) return;
       queuedHistory = undefined;
       state.historyReports ||= {};
       if (receipt.ok) {
         state.historyHash = hash;
         state.historyReports[league] = { acceptedAt: Date.now() };
       } else {
-        state.historyReports[league] = { ...report, rejectedAt: Date.now(), rejectedHash: hash };
+        state.historyReports[league] = {
+          ...report,
+          rejectedAt: Date.now(),
+          rejectedHash: hash,
+          rejectedStatus: receipt.status,
+        };
       }
       save();
       fs.rmSync(pendingFile, { force: true });

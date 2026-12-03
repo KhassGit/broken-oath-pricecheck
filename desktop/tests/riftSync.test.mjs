@@ -159,3 +159,42 @@ test('disabling telemetry clears failed Rift uploads and keeps retries off after
   await sync();
   assert.equal(post.mock.callCount(), 1);
 });
+
+test('invalid Rift snapshots do not block a corrected report or report an oversized payload', async (t) => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'rift-invalid-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(
+    path.join(dir, 'usage.json'),
+    JSON.stringify({ enabled: true, id: 'test', telemetryRevision: 3 }),
+  );
+  let sync;
+  const handlers = new Map();
+  t.mock.method(globalThis, 'setInterval', (fn) => {
+    if (fn.name === 'sendHistory') sync = fn;
+    return { unref() {} };
+  });
+  t.mock.method(globalThis, 'setTimeout', () => ({ unref() {} }));
+  const posted = [];
+  let at = 0;
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (new URL(url).pathname !== '/rift-history') return new Response(null, { status: 204 });
+    posted.push(JSON.parse(gunzipSync(options.body)).at);
+    return new Response(null, { status: [400, 422, 204][at] });
+  });
+  usage.startUsage(
+    { getPath: () => dir, on() {}, isPackaged: true },
+    { handle: (key, handler) => handlers.set(key, handler), on() {} },
+    false,
+    null,
+    null,
+    null,
+    null,
+    () => ({ at }),
+  );
+  for (at = 0; at < 3; at++) {
+    await sync();
+    await sync();
+    assert.equal(handlers.get('history-sync-status')().oversized, false);
+  }
+  assert.deepEqual(posted, [0, 1, 2]);
+});
