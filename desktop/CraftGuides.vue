@@ -138,6 +138,7 @@ import uniqueDrops from './uniqueDrops.json';
 import CoreRewards from './guides/CoreRewards.vue';
 import { wikiStatus } from './guides/wikiStatus';
 import GuardianRoll from './guides/GuardianRoll.vue';
+import RaidLocations from './guides/RaidLocations.vue';
 import GameEntry from './guides/GameEntry.vue';
 import ForgeReference from './guides/ForgeReference.vue';
 import GuideArticle from './guides/GuideArticle.vue';
@@ -727,7 +728,14 @@ function dismissNav(event) {
                     msg(article.headings[index])
                   }}
                 </h3>
-                <p><CraftKeywords :text="msg(line)" :current="article" @read="follow" /></p>
+                <RaidLocations
+                  v-if="index === 0 && article.raidMaps"
+                  :maps="article.raidMaps"
+                  :zones="article.paragraphs[0].split(', ')"
+                  :entry="article"
+                  @read="follow"
+                />
+                <p v-else><CraftKeywords :text="msg(line)" :current="article" @read="follow" /></p>
               </section>
             </div>
             <button
