@@ -24,7 +24,7 @@ if (mount) {
     setup() {
       return () =>
         h('div', [
-          groups.value.length
+          groups.value.length > 1
             ? h('label', [
                 locale.value === 'en' ? 'League ' : 'Лига ',
                 h(
@@ -42,7 +42,12 @@ if (mount) {
                   groups.value.map((row) => h('option', { value: row.league }, label(row.league))),
                 ),
               ])
-            : null,
+            : groups.value.length === 1 && selected.value !== payload.value?.gameLeague
+              ? h(
+                  'small',
+                  (locale.value === 'en' ? 'League · ' : 'Лига · ') + label(selected.value),
+                )
+              : null,
           error.value && payload.value
             ? h(
                 'p',
