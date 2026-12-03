@@ -60,7 +60,7 @@ const pct = (n) =>
           :max="max"
           :step="max == null ? 'any' : 1"
           :aria-invalid="!valid(key, min, max)"
-        /><small v-if="!valid(key, min, max)">{{
+        /><small :class="{ concealed: valid(key, min, max) }">{{
           max == null
             ? ru
               ? 'Введите число от 0.'
@@ -74,14 +74,19 @@ const pct = (n) =>
         ><span>Guardian’s Favour ×3</span><input v-model="inputs.favour" type="checkbox"
       /></label>
     </div>
-    <template v-if="result"
-      ><p>
-        <b>{{ ru ? 'Любой именной предмет' : 'Any signature item' }} · {{ pct(result.chance) }}</b>
-      </p>
-      <div v-for="item in result.items" :key="item.id" class="wiki-result">
-        <span>{{ item.name }}</span><strong>{{ pct(item.chance) }}</strong>
-      </div></template
-    >
-    <p v-else>{{ ru ? 'Проверьте значения полей.' : 'Check input values.' }}</p>
+    <p>
+      <b
+        >{{ ru ? 'Любой именной предмет' : 'Any signature item' }} ·
+        {{ result ? pct(result.chance) : '—' }}</b
+      >
+    </p>
+    <div v-for="item in result?.items ?? items" :key="item.id" class="wiki-result">
+      <span>{{ item.name }}</span><strong>{{ result ? pct(item.chance) : '—' }}</strong>
+    </div>
   </section>
 </template>
+<style scoped>
+.concealed {
+  visibility: hidden;
+}
+</style>
