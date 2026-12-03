@@ -435,10 +435,11 @@ const currencyHistory = computed(() => {
     observations.set(live, rates);
   }
   const times = [...observations.keys()].sort((a, b) => a - b);
-  const cutoff = (archived.value ? times.at(-1) : refreshTime.value) - 86400000;
+  const end = archived.value ? times.at(-1) : refreshTime.value;
+  const cutoff = end - 86400000;
   const result = {};
   for (const time of times) {
-    if (time <= cutoff) continue;
+    if (time <= cutoff || time > end) continue;
     for (const [coin, rate] of Object.entries(observations.get(time))) {
       if (rate > 0) (result[coin] ||= []).push([time / 86400000, rate]);
     }
