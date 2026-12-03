@@ -83,7 +83,7 @@ const visible = computed(() => {
             scope="col"
             :aria-sort="column === i ? (descending ? 'descending' : 'ascending') : undefined"
           >
-            <button @click="toggle(i)">
+            <button type="button" @click="toggle(i)">
               {{ tr(h) }}
               <span aria-hidden="true">{{ column === i ? (descending ? '↓' : '↑') : '↕' }}</span>
             </button>
@@ -117,9 +117,14 @@ th button {
   color: inherit;
   background: transparent;
   border: 0;
+  width: 100%;
   padding: 4px 0;
   cursor: pointer;
   text-align: start;
+}
+th button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 th button:hover,
 th[aria-sort] button {
