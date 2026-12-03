@@ -20,7 +20,7 @@ Rift history groups visits, currencies and item pickups by map. Select a locatio
 
 The HUD keeps Rupture Level and Riven Tier beside the map name. Unique pages show artwork beside the modifiers, with a separate roll range for each variable stat. The Bestiary shows level-scaling estimates and the Guardian reference DPS curve.
 
-Search the Wiki for a unique by name to open its illustrated item page. Compare its modifiers and drop sources, or filter boss drops by encounter and item name. [Unique item page](docs/wiki-unique-item.png) · [Boss drop filters](docs/wiki-boss-filters.png)
+Search the Wiki for a unique by name to open its illustrated item page. Boss guides pair raid names with eligible lands and list the arena, entry cost and fragment source for Pinnacle encounters. Search accepts straight and curly apostrophes, and saved Wiki items display their own artwork. The Core calculator shows jackpot and Deep-Forged Band chances for the selected conditions. Compare item modifiers and drop sources, or filter boss drops by encounter and item name. [Unique item page](docs/wiki-unique-item.png) · [Boss drop filters](docs/wiki-boss-filters.png) · [Guardian raid locations](docs/showcase/wiki-guardian-locations.png)
 
 The Wiki explains how rarity works in Deep Wound co-op. Each player’s gear rarity applies to their own ordinary wave equipment. The Guardian’s guaranteed red item count and Pinnacle bosses’ fixed named-unique rolls follow separate rules. Boss pages show drop sources and per-kill chances where the reward rules are known.
 
