@@ -254,6 +254,7 @@ async function startTracker(
         quoteDate: market()?.date,
         lootQuotes: {
           manual: quotes?.manual,
+          referenceLeague: quotes?.referenceLeague,
           offline: quotes?.offline,
           league: quotes?.league,
           leagueStart: quotes?.leagueStart,

@@ -378,6 +378,9 @@ const redRows = computed(() =>
 <template>
   <section class="rift-history">
     <LadderTooltip ref="tip" />
+    <small v-if="quotes?.referenceLeague"
+      >{{ tr('Reference prices', 'Справочные цены') }} · {{ quotes.referenceLeague }}</small
+    >
     <header>
       <h2>
         {{ tr('Rift history', 'История разломов')
