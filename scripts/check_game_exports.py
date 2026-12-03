@@ -1,9 +1,9 @@
 """Replay game clipboard captures with the shipped catalog, including in CI."""
 
 import json
-from pathlib import Path
 import sys
 import unittest
+from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / "scanner"))

@@ -8,7 +8,7 @@ def evidence(orders):
     prices = sorted(orders.values())
     if not prices:
         return {}
-    result = dict(low=prices[0], high=prices[-1], sellers=len(prices))
+    result = {"low": prices[0], "high": prices[-1], "sellers": len(prices)}
     # A majority must agree, including at least three independently priced sellers.
     needed = max(3, ceil(len(prices) * 2 / 3))
     for i in range(len(prices) - needed + 1):
@@ -67,16 +67,21 @@ def hud_market(rows, book, socket_runes):
         base, uid, _, _, prices, seller, _, count = row[:8]
         if count <= 0 or not prices:
             continue
-        if base == "matpack_rivenstone" and prices.keys() == {"gloomsilver"}:
-            if len(row) > 9 and row[9] and prices["gloomsilver"] > 0:
-                offers.append(
-                    dict(
-                        id=str(row[9][0]),
-                        cost=prices["gloomsilver"],
-                        count=count,
-                        seller=seller,
-                    )
-                )
+        if (
+            base == "matpack_rivenstone"
+            and prices.keys() == {"gloomsilver"}
+            and len(row) > 9
+            and row[9]
+            and prices["gloomsilver"] > 0
+        ):
+            offers.append(
+                {
+                    "id": str(row[9][0]),
+                    "cost": prices["gloomsilver"],
+                    "count": count,
+                    "seller": seller,
+                }
+            )
         key = None
         if uid and str(row[2]).lower() == "unique":
             key = "item:" + uid
@@ -109,4 +114,4 @@ def hud_market(rows, book, socket_runes):
             coin = key.removeprefix("matpack_")
             if coin not in {"gold", "gloomsilver", "rivenstone"}:
                 rates[coin] = quote
-    return dict(rivenOffers=offers, lootQuotes=dict(items=items, coins=rates))
+    return {"rivenOffers": offers, "lootQuotes": {"items": items, "coins": rates}}

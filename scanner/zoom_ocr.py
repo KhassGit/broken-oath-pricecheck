@@ -3,9 +3,8 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from PIL import Image, ImageOps
-
 from comparison_cards import coordinate, hovered_item_lines
+from PIL import Image, ImageOps
 
 
 def enlarged_tooltip_lines(image, first_rows, read):
@@ -19,11 +18,11 @@ def enlarged_tooltip_lines(image, first_rows, read):
         enlarged = image.convert("RGB").resize(size, Image.Resampling.LANCZOS)
         ImageOps.autocontrast(enlarged).save(path)
         rows = [
-            dict(
-                text=row["text"],
-                x=round(coordinate(row, "x") * width / size[0]),
-                y=round(coordinate(row, "y") * height / size[1]),
-            )
+            {
+                "text": row["text"],
+                "x": round(coordinate(row, "x") * width / size[0]),
+                "y": round(coordinate(row, "y") * height / size[1]),
+            }
             for row in read(path)
         ]
     # Use comparison markers from either read, but parse only the new OCR text.

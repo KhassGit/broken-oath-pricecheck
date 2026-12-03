@@ -27,7 +27,8 @@ def hovered_item_lines(lines):
             and 10 <= coordinate(r, "y") - y <= 105
         ]
         if not text.startswith("currently equipped") and not any(
-            re.match(r"(Normal|Magic|Rare|Unique)\s+", r["text"], re.I) for r in nearby
+            re.match(r"(Normal|Magic|Rare|Unique)\s+", r["text"], re.IGNORECASE)
+            for r in nearby
         ):
             continue
         bottom = min(
@@ -36,7 +37,9 @@ def hovered_item_lines(lines):
                 for r in lines
                 if abs(coordinate(r, "x") - x) <= 35
                 and coordinate(r, "y") > y + 90
-                and re.match(r"(?:Requires Level|Equipped\s*[·:])", r["text"], re.I)
+                and re.match(
+                    r"(?:Requires Level|Equipped\s*[·:])", r["text"], re.IGNORECASE
+                )
             ),
             default=float("inf"),
         )

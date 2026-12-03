@@ -19,7 +19,7 @@ def boss_rewards(data):
         uid = r["Id"]
         base = bases.get(r["BaseId"])
 
-        def add(category, weight=1):
+        def add(category, weight=1, *, uid=uid, r=r):
             pools.setdefault(category, []).append([uid, names[uid], weight, r["Level"]])
 
         if r.get("Primal") and r.get("DropWeight", 0) > 0:

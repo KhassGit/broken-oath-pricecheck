@@ -1,8 +1,8 @@
 """Exercise the centered Dwarven Rune tooltip using representative OCR output."""
 
-from unittest.mock import patch
-from pathlib import Path
 import sys
+from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scanner"))
 import service
@@ -21,7 +21,7 @@ def main():
         (22, 272, "7% increased Area of Effect Tl [6-8]"),
         (24, 309, "Right-click: set it into a Dwarven Rune"),
     ]
-    words = [dict(x=[x], y=[y], text=text) for x, y, text in lines]
+    words = [{"x": [x], "y": [y], "text": text} for x, y, text in lines]
     with (
         patch.object(service.p, "recognize", return_value=words),
         patch.object(service, "emit") as emitted,

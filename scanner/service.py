@@ -1,17 +1,18 @@
 """Local IPC for the Electron overlay. stdout contains JSON messages only."""
 
 import base64
-import io
-import json
-import sys
-import re
-import queue
-import threading
-import pathlib
-import time
-import statistics
 import collections
 import ctypes
+import io
+import json
+import logging
+import pathlib
+import queue
+import re
+import statistics
+import sys
+import threading
+import time
 from ctypes import wintypes
 
 if __name__ == "__main__" and sys.argv[1:] == ["--wiki-data"]:
@@ -20,26 +21,26 @@ if __name__ == "__main__" and sys.argv[1:] == ["--wiki-data"]:
     print(json.dumps(installed(), separators=(",", ":")))
     sys.exit(0)
 
-from hud_market import hud_market
 import hud_drag
 import pricecheck as p
-from currency_quotes import exchange_rates, silver_price
-from comparison_cards import hovered_item_lines
-from zoom_ocr import enlarged_tooltip_lines
 from catalog import (
-    item_dir,
+    AFFIX_DEFS,
+    BASE_FILTERS,
+    BASE_HINTS,
+    BASE_IMPLICITS,
+    BASE_TAGS,
     SOCKET_RUNES,
-    is_socket_rune,
     UNIQUE_FLAVOUR,
+    display_number,
+    is_socket_rune,
+    item_dir,
     render_mod,
     search_template,
-    display_number,
-    BASE_TAGS,
-    BASE_HINTS,
-    BASE_FILTERS,
-    AFFIX_DEFS,
-    BASE_IMPLICITS,
 )
+from comparison_cards import hovered_item_lines
+from currency_quotes import exchange_rates, silver_price
+from hud_market import hud_market
+from zoom_ocr import enlarged_tooltip_lines
 
 queue_in = queue.Queue()
 stop = threading.Event()
@@ -105,16 +106,16 @@ def listing_card(row):
         mods.append(
             {"text": f"{values[0]} × {SOCKET_RUNES[key[5:]]['name']}", "kind": "Rune"}
         )
-    return dict(
-        id=listing_id,
-        sockets=row[10] if len(row) > 10 else None,
-        title=title,
-        mods=mods,
-        prices=row[4],
-        seller=row[5],
-        level=row[6],
-        count=row[7],
-    )
+    return {
+        "id": listing_id,
+        "sockets": row[10] if len(row) > 10 else None,
+        "title": title,
+        "mods": mods,
+        "prices": row[4],
+        "seller": row[5],
+        "level": row[6],
+        "count": row[7],
+    }
 
 
 def listing_details(selection):
@@ -199,31 +200,31 @@ def appraise(selection):
             listing_id, title, rolls = row[9]
             compared = {mid: (v, v2, tier) for mid, v, v2, tier in rolls}
             comparable.append(
-                dict(
-                    id=listing_id,
-                    title=title or p.BASE.get(base, base),
-                    seller=row[5],
-                    prices={c: n / row[7] for c, n in row[4].items()},
-                    strict=strict,
-                    variant=row[1],
-                    matches=[
-                        dict(index=i, text=mod_text(row[1], mid, compared[mid][:2]))
+                {
+                    "id": listing_id,
+                    "title": title or p.BASE.get(base, base),
+                    "seller": row[5],
+                    "prices": {c: n / row[7] for c, n in row[4].items()},
+                    "strict": strict,
+                    "variant": row[1],
+                    "matches": [
+                        {"index": i, "text": mod_text(row[1], mid, compared[mid][:2])}
                         for i, mid in enumerate(target)
                         if mid in shared
                     ],
-                )
+                }
             )
         result.append(
-            dict(
-                mods=mods,
-                n=len(prices),
-                price=statistics.median(prices) if prices else None,
-                approx=statistics.median(closest) if closest else None,
-                approxN=len(closest),
-                baseOnly=bool(best and best[2] == 0),
-                offers=comparable,
-                available=len(offers),
-            )
+            {
+                "mods": mods,
+                "n": len(prices),
+                "price": statistics.median(prices) if prices else None,
+                "approx": statistics.median(closest) if closest else None,
+                "approxN": len(closest),
+                "baseOnly": bool(best and best[2] == 0),
+                "offers": comparable,
+                "available": len(offers),
+            }
         )
     emit("appraisal", hero=selection["hero"], items=result, date=market[0])
 
@@ -254,7 +255,7 @@ def load_catalog():
         else:
             continue
         groups[(base, uid, rarity, BASE_FILTERS.get(base, [""])[0], coin)].append(price)
-        key = "|".join((base, uid, rarity, coin))
+        key = f"{base}|{uid}|{rarity}|{coin}"
         if key in samples and samples[key]["price"] <= price:
             continue
         mods = []
@@ -434,7 +435,9 @@ def clipboard_sockets(text):
     for line in text[header.end() :].strip().splitlines():
         if line.startswith("---"):
             break
-        match = re.fullmatch(r"(.+?)\s+\((.+?) in this socket:.*\)", line.strip(), re.I)
+        match = re.fullmatch(
+            r"(.+?)\s+\((.+?) in this socket:.*\)", line.strip(), re.IGNORECASE
+        )
         if match:
             effects[match[2].casefold()].append(match[1].strip())
     return {
@@ -508,7 +511,7 @@ def item(
             crit = re.fullmatch(
                 r"Your Minions have (\d+(?:\.\d+)?)% increased damage on Critical Strikes",
                 line,
-                re.I,
+                re.IGNORECASE,
             )
             if (
                 crit
@@ -573,11 +576,13 @@ def item(
     if (
         source == "clipboard"
         and any(
-            re.search(r"maximum Energy Shield\s*\(this item only\)", line, re.I)
+            re.search(
+                r"maximum Energy Shield\s*\(this item only\)", line, re.IGNORECASE
+            )
             for line in lines
         )
         and not any(
-            re.search(r"maximum Energy Shield\s*(?:\(crafted\))?$", line, re.I)
+            re.search(r"maximum Energy Shield\s*(?:\(crafted\))?$", line, re.IGNORECASE)
             for line in lines
         )
     ):
@@ -732,7 +737,7 @@ def scan(path, image, cursor):
             for j, s in enumerate(lines)
             if abs(p.pos(s["x"]) - left) < 24
             and 0 <= p.pos(s["y"]) - top <= 130
-            and re.match(r"^(Magic|Rare|Normal|Unique)\s", s["text"], re.I)
+            and re.match(r"^(Magic|Rare|Normal|Unique)\s", s["text"], re.IGNORECASE)
         ),
         i,
     )
@@ -769,11 +774,13 @@ def scan(path, image, cursor):
         if re.search(
             r"[+%•]|\b(?:guardian drops|monsters|item rarity|pack size|rupture)\b",
             line["text"],
-            re.I,
+            re.IGNORECASE,
         ):
             break
-        name_part = re.sub(r"^(?:Buy\s+)+", "", line["text"].strip(), flags=re.I)
-        if not name_part or re.fullmatch(r"(?:Buy\s*)+", name_part, re.I):
+        name_part = re.sub(
+            r"^(?:Buy\s+)+", "", line["text"].strip(), flags=re.IGNORECASE
+        )
+        if not name_part or re.fullmatch(r"(?:Buy\s*)+", name_part, re.IGNORECASE):
             break
         parts.append(name_part)
         bottom = y
@@ -787,7 +794,7 @@ def scan(path, image, cursor):
                 for row in sorted(lines, key=lambda row: p.pos(row["y"]), reverse=True)
                 if 6 < top - p.pos(row["y"]) < 48
                 and abs(p.pos(row["x"]) - left) < 150
-                and re.search(r"\bdwarven rune\b", row["text"], re.I)
+                and re.search(r"\bdwarven rune\b", row["text"], re.IGNORECASE)
             ),
             title,
         )
@@ -814,7 +821,7 @@ def scan(path, image, cursor):
         for s in lines
         if -15 <= p.pos(s["x"]) - left < 440 and abs(p.pos(s["y"]) - top) < 65
     )
-    level = re.search(r"item level\s+(\d+)", header, re.I)
+    level = re.search(r"item level\s+(\d+)", header, re.IGNORECASE)
     item(
         base,
         uid,
@@ -832,6 +839,7 @@ def refresh():
     try:
         queue_in.put(("market", p.download(market)))
     except Exception as exc:
+        logging.getLogger(__name__).debug("Market refresh failed", exc_info=True)
         queue_in.put(("status", "Ошибка обновления рынка: " + str(exc)))
 
 
@@ -920,7 +928,7 @@ def main():
                         "scan-evidence",
                         image=base64.b64encode(buffer.getvalue()).decode("ascii"),
                         rows=[
-                            dict(x=p.pos(r["x"]), y=p.pos(r["y"]), text=r["text"])
+                            {"x": p.pos(r["x"]), "y": p.pos(r["y"]), "text": r["text"]}
                             for r in rows
                         ],
                     )
@@ -992,6 +1000,7 @@ def main():
                         "manual",
                     )
         except Exception as exc:
+            logging.getLogger(__name__).debug("Item processing failed", exc_info=True)
             emit("unreadable", message=str(exc))
     stop.set()
 
