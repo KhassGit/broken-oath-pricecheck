@@ -331,4 +331,10 @@ const date = computed(
     padding: 4px;
   }
 }
+@container favorites (max-width: 440px) {
+  .saved-list td:nth-child(3) {
+    white-space: normal;
+    width: 5.5em;
+  }
+}
 </style>
