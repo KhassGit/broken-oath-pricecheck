@@ -173,7 +173,7 @@ async function startTracker(
         session.characterFolder || (session.stashFile && path.dirname(session.stashFile));
       if (folder) {
         const profile = await require('./characterBuild.cjs')
-          .characterBuild(path.join(saved, 'SaveGames', folder), hero)
+          .characterBuild(path.join(saved, 'SaveGames', folder), hero, session.gameLeague)
           .catch(() => undefined);
         if (profile?.role) return profile;
       }
