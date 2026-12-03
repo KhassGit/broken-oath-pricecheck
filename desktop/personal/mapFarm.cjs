@@ -1,3 +1,5 @@
+const walletMaterials = new Set(require('./currencies.json').filter((id) => id !== 'gold'));
+
 function trace(farm, at, coin, amount, reason) {
   if (
     !['gloomsilver', 'rivenstone'].includes(coin) ||
@@ -117,10 +119,8 @@ function parseMap(farm, line, time) {
       trace(farm, time(line), wallet[1], +wallet[4], 'outside');
     return;
   }
-  const pulse = /PopMat\d+: first (gloomsilver|rivenstone) = Inventory glyph pulse, no toast/.exec(
-    line,
-  );
-  if (pulse) {
+  const pulse = /PopMat\d+: first ([a-z0-9_]+) = Inventory glyph pulse, no toast/.exec(line);
+  if (pulse && walletMaterials.has(pulse[1])) {
     const at = time(line);
     if (at !== null) (farm.pickupPulses ||= {})[pulse[1]] = { at, open: farm.open };
     return;

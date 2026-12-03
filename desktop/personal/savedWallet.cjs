@@ -1,5 +1,7 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
+// Gold has its own audited wallet and is not a WalletMats pickup.
+const materials = require('./currencies.json').filter((id) => id !== 'gold');
 const header = Buffer.concat(
   ['WalletMats', 'MapProperty', 'NameProperty', 'IntProperty'].flatMap((name, i) => {
     const length = Buffer.alloc(4);
@@ -27,7 +29,7 @@ function readBalances(data) {
   const count = data.readInt32LE(p + 4);
   p += 8;
   if (count < 0 || count > 100000) return null;
-  const out = { gloomsilver: 0, rivenstone: 0 };
+  const out = Object.fromEntries(materials.map((id) => [id, 0]));
   for (let i = 0; i < count; i++) {
     if (p + 4 > end) return null;
     const len = data.readInt32LE(p);
@@ -40,6 +42,11 @@ function readBalances(data) {
   }
   return p === end ? out : null;
 }
+// Game log timestamps encode the local wall clock as UTC.
+function gameClock(stamp) {
+  return stamp - new Date(stamp).getTimezoneOffset() * 60000;
+}
+
 async function checkSavedWallet(dir, session, credit) {
   if (!session?.stashFile || session.farm?.open == null || session.mapOffset !== session.offset)
     return false;
@@ -48,7 +55,16 @@ async function checkSavedWallet(dir, session, credit) {
   try {
     const stat = await fs.stat(file);
     stamp = stat.mtimeMs;
-    if (session.savedWallet?.stamp === stamp && session.savedWallet.file === file) return false;
+    const saved = session.savedWallet;
+    if (
+      saved?.stamp === stamp &&
+      saved.file === file &&
+      saved.open === session.farm.open &&
+      materials.every(
+        (id) => Number.isFinite(saved.balances?.[id]) && Number.isFinite(saved.direct?.[id]),
+      )
+    )
+      return false;
     balances = readBalances(await fs.readFile(file));
   } catch {
     return false;
@@ -59,13 +75,20 @@ async function checkSavedWallet(dir, session, credit) {
   for (const id of Object.keys(balances)) {
     const farm = session.farm,
       seen = farm.coins[id]?.gain || 0;
-    if (previous?.file === file && previous.open === farm.open) {
+    if (
+      previous?.file === file &&
+      previous.open === farm.open &&
+      Number.isFinite(previous.balances?.[id]) &&
+      Number.isFinite(previous.direct?.[id])
+    ) {
       const delta = balances[id] - previous.balances[id];
       const add = delta - (seen - previous.direct[id]);
       const pending = farm.coop?.[id];
       const pulse = farm.pickupPulses?.[id];
       const firstPickup =
-        pulse?.open === farm.open && pulse.at > previous.stamp && pulse.at <= stamp;
+        pulse?.open === farm.open &&
+        pulse.at > gameClock(previous.stamp) &&
+        pulse.at <= gameClock(stamp);
       // The pulse confirms one pickup, but never states the stack size.
       const offered = pending && add <= pending.offered - pending.picked;
       if (add > 0 && (offered || (firstPickup && add === 1))) {

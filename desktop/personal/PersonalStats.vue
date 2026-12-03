@@ -207,7 +207,7 @@ const lastItem = computed(
 const totals = computed(() => {
   const out = {};
   for (const session of selected.value) {
-    for (const [id, c] of Object.entries(session.coins)) {
+    for (const [id, c] of Object.entries(session.coins ?? {})) {
       const r = (out[id] ||= { gain: 0, spent: 0 });
       r.gain += c.gain;
       r.spent += c.spent;
