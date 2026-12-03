@@ -692,6 +692,7 @@ onMounted(() => {
       modQuery.value = '';
       category.value = categories[0];
       currency.value = d.coin;
+      sort.value = d.metric === 'ask' ? 6 : 5;
       days.value = d.days;
       min.value = 1;
       slot.value = '';

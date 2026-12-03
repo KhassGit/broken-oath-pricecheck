@@ -95,6 +95,7 @@ function open() {
     uid: p.exact ? p.item.uid : '',
     rarity: tier.value || points.value.at(-1)?.rarity || '',
     coin: unit.value,
+    metric: metric.value,
     days: days.value,
   });
 }
