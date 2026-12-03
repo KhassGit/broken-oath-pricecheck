@@ -242,12 +242,13 @@ async function startTracker(
           : league.private && character?.gameLeague === league.id.slice(6)
             ? league.reportId
             : undefined,
-        ...(name && !sessions.length && {
-          emptyHistory: {
-            lastLogAt: character.end,
-            openVisit: character === state.sessions[state.current] && Boolean(character.visit),
-          },
-        }),
+        ...(name &&
+          !sessions.length && {
+            emptyHistory: {
+              lastLogAt: character.end,
+              openVisit: character === state.sessions[state.current] && Boolean(character.visit),
+            },
+          }),
         selectedAt: league.periods.at(-1).at,
         hero: name,
         quoteDate: market()?.date,
