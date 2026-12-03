@@ -5,6 +5,32 @@ const jackpotPercent = (slots, locale) =>
 
 export const lootGuides = [
   {
+    id: 'wagon-gamble',
+    related: [
+      'unique-templars_troth',
+      'unique-u200_the_mana_ward_signet',
+      'unique-u200_the_faltering_star',
+    ],
+    category: 'loot',
+    group: 'sources',
+    recipe: 'Wagon Gamble',
+    title: 'Wagon Gamble|Гембл за золото в Wagon',
+    imageSrc: './currency/gold.png',
+    keys: 'Settler Wagon Gamble Grukk sealed crates gambling primal вагон повозка гембл азарт ящики праймал глобальный пул',
+    headings: [
+      'Where to buy|Где купить',
+      'Can a crate roll Primal?|Может ли выпасть Primal?',
+      'Which uniques can you get?|Какие уники можно получить?',
+    ],
+    paragraphs: [
+      'Clear Rupture Level 20 to unlock Sealed Crates. Open Gamble at the Settler Wagon, select a crate for the equipment slot you want and check its gold price before buying. Each crate rolls one item. The price depends on the crate and progression.|Пройди разлом 20-го уровня (RL 20), чтобы открыть ящики Грукка. Открой вкладку Gamble в Settler Wagon, выбери ящик нужного слота и проверь цену в золоте перед покупкой. Из ящика выпадает один предмет. Цена зависит от ящика и прогресса.',
+      'The game rules for Grukk’s Sealed Crates explicitly exclude Primal. Equipment crates roll Normal, Magic, Rare or Unique.|Правила игры для ящиков Грукка прямо исключают Primal. Ящик экипировки может дать обычный, магический, редкий или уникальный предмет.',
+      "Ring crates have produced Templar's Troth, The Mana-Ward Signet and The Faltering Star in game logs. These examples do not establish the full pool. Eligibility for boss-exclusive and other non-world uniques is unverified. For a specific chase item, check Known sources on its page before spending gold.|В игровом логе из ящиков Ring выпали Templar's Troth, The Mana-Ward Signet и The Faltering Star. Полный состав пула по этим примерам определить нельзя. Выпадение боссовых эксклюзивов и других уников вне глобального пула не подтверждено. Перед тратой золота на конкретный уник проверь источники на его странице.",
+    ],
+    headers: [],
+    rows: [],
+  },
+  {
     id: 'jackpot',
     relatedGuide: 'core',
     category: 'loot',
