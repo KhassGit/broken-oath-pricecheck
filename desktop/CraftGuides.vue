@@ -2,8 +2,19 @@
 import WikiTable from './guides/WikiTable.vue';
 import './guides/wikiLayout.css';
 import UniqueFacts from './guides/UniqueFacts.vue';
+import { formatUniqueMod, hasDisplayableUniqueMod } from './guides/formatUniqueMod.mjs';
 function previewLines(g) {
-  if (g.uniqueId) return [g.paragraphs[0], msg(g.paragraphs[2])];
+  if (g.uniqueId) {
+    const terms = normalizeWikiSearch(query.value).trim().split(/\s+/).filter(Boolean);
+    const mod = terms.length
+      ? variantsById
+          .get(g.uniqueId)
+          ?.lines?.filter(hasDisplayableUniqueMod)
+          .map(formatUniqueMod)
+          .find((line) => terms.every((term) => normalizeWikiSearch(line).includes(term)))
+      : undefined;
+    return [g.paragraphs[0], mod || msg(g.paragraphs[2])];
+  }
   if (g.group === 'runes' || g.group === 'jewels')
     return g.rows
       .filter(([k]) => k.startsWith('Weapon|') || k.startsWith('Armour|'))
