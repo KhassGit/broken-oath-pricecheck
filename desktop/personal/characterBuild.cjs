@@ -32,6 +32,15 @@ async function characterBuild(folder, hero, gameLeague, publicIds = []) {
           at: Math.trunc(stat.mtimeMs),
           level: r.Summary.Level,
           main: valid(r.MainSkillPin) ? r.MainSkillPin : '',
+          gemLevels:
+            r.GemLevels &&
+            Object.fromEntries(
+              (r.Sockets || [])
+                .filter((s) => valid(s.SkillId))
+                .slice(0, 32)
+                .map((s) => [s.SkillId, r.GemLevels[s.SkillId]])
+                .filter(([, level]) => Number.isSafeInteger(level) && level > 0),
+            ),
           skills: (r.Sockets || [])
             .filter((s) => valid(s.SkillId))
             .slice(0, 32)
