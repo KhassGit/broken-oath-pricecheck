@@ -47,13 +47,13 @@ watch(
       >
         <div v-if="item" class="portrait">
           <img
-            :title="item.title"
             v-if="artUrl && failedArt !== artUrl"
+            :title="item.title"
             :src="artUrl"
             :alt="item.title"
             referrerpolicy="no-referrer"
             @error="failedArt = artUrl"
-          /><img title="oath.tools" v-else src="/tray.png" alt="" />
+          /><img v-else title="oath.tools" src="/tray.png" alt="" />
         </div>
         <div class="identity filter-name">
           <h1>
@@ -77,7 +77,7 @@ watch(
           <DropSummary :drop="drop" />
         </div>
       </component>
-      <div class="item-sources" v-if="drop?.sources.length">
+      <div v-if="drop?.sources.length" class="item-sources">
         <button
           v-for="name in [...new Set(drop.sources.map((s) => s.split(' · ')[0]))]"
           :key="name"

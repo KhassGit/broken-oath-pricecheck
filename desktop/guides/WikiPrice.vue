@@ -37,8 +37,8 @@ const tooltip = computed(() => {
       <img
         v-if="icon && failedIcon !== icon"
         :src="icon"
-        @error="failedIcon = $event.currentTarget.getAttribute('src')"
         :alt="coinName(quote.unit)"
+        @error="failedIcon = $event.currentTarget.getAttribute('src')"
       />
       <template v-else>{{ coinName(quote.unit) }}</template>
     </span>

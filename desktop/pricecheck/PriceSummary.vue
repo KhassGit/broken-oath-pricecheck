@@ -85,8 +85,8 @@ const fmt = (n) => Number(n.toFixed(2)).toLocaleString(locale.value);
         <div v-for="g in groups" :key="g.c">
           <b
             ><img
-              :title="coinName(g.c)"
               v-if="coinIcon(g.c)"
+              :title="coinName(g.c)"
               class="coin"
               :src="coinIcon(g.c)"
               alt=""

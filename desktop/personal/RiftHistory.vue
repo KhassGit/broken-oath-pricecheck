@@ -520,12 +520,12 @@ const redRows = computed(() =>
               ><template #header-name
                 ><SearchChoice
                   :model-value="coinFilter"
-                  @update:model-value="coinFilter = $event"
                   :label="tr('Currency', 'Валюта')"
                   :options="[
                     { value: '', label: tr('All currencies', 'Все валюты') },
                     ...coinOptions,
-                  ]" /></template
+                  ]"
+                  @update:model-value="coinFilter = $event" /></template
               ><template #default="{ row }"
                 ><td>
                   <time>{{ endTime(row.at) }}</time>
@@ -557,6 +557,7 @@ const redRows = computed(() =>
           </div>
           <div v-if="section === 'sigils'" class="history-pane">
             <HudDataTable
+              v-slot="{ row }"
               sort-id="sigils"
               :columns="[
                 ['at', 'Last pickup', 'Подобран', timeWidth],
@@ -568,7 +569,6 @@ const redRows = computed(() =>
               initial="count"
               :identify="(r) => r.key"
               :value="(r, k) => r[k]"
-              v-slot="{ row }"
               ><td>
                 <time>{{ endTime(row.at) }}</time>
               </td>
@@ -610,8 +610,9 @@ const redRows = computed(() =>
           </div>
           <div v-if="section === 'reds'" class="history-pane">
             <HudDataTable
-              sort-id="reds"
               v-if="redRows.length"
+              v-slot="{ row }"
+              sort-id="reds"
               :columns="[
                 ['at', 'Map clear', 'Зачистка', timeWidth],
                 visitCols[1],
@@ -622,7 +623,6 @@ const redRows = computed(() =>
               initial="at"
               :identify="(r) => r.at"
               :value="visitValue"
-              v-slot="{ row }"
               ><td>{{ endTime(row.at) }}</td>
               <td class="map-cell">
                 <span
@@ -648,13 +648,13 @@ const redRows = computed(() =>
             class="history-pane"
           >
             <HudDataTable
+              v-slot="{ row: [id, n] }"
               :sort-id="group.id"
               :columns="columns"
               :rows="group.rows"
               initial="recent"
               :identify="(r) => r[0]"
               :value="itemValue"
-              v-slot="{ row: [id, n] }"
               ><td>
                 <time>{{ endTime(summary.last.get(id)) }}</time>
               </td>
@@ -696,16 +696,16 @@ const redRows = computed(() =>
               <td><SlotPrice :riven="price(id) === null ? null : price(id) * n" /></td>
             </HudDataTable>
           </div>
-          <div ref="visitsPanel" v-if="section === 'visits'" class="history-pane">
+          <div v-if="section === 'visits'" ref="visitsPanel" class="history-pane">
             <div v-if="adminAnalytics" class="gold-filters">
               <b>{{ tr('Gold', 'Золото') }}</b><button
-                :key="key"
                 v-for="[key, label] in [
                   ['', tr('All', 'Все')],
                   ['assigned', tr('Drop recorded', 'Записан дроп')],
                   ['picked', tr('Pickups only', 'Только подборы')],
                   ['missing', tr('Unknown amount', 'Сумма неизвестна')],
                 ]"
+                :key="key"
                 :aria-pressed="goldFilter === key"
                 @click="goldFilter = key"
               >
@@ -835,7 +835,7 @@ const redRows = computed(() =>
                     >
                   </td>
                   <td>
-                    <span class="gold-cell" v-if="visitValue(r, 'gold') != null"
+                    <span v-if="visitValue(r, 'gold') != null" class="gold-cell"
                       >{{ r.pickups.goldDropped == null ? '≥ ' : ''
                       }}{{ visitValue(r, 'gold').toLocaleString(locale) }}
                       <img :src="coinIcon('gold')" width="14" height="14" alt="" /></span
@@ -912,7 +912,7 @@ const redRows = computed(() =>
                           >{{ tr('Sigils used', 'Использованные сигилы') }} ·
                           {{ r.pickups.usedSigils?.length ?? r.pickups.usedCount }}</strong
                         >
-                        <div class="sigil-variant" v-for="v in breakdown.variants" :key="v.id">
+                        <div v-for="v in breakdown.variants" :key="v.id" class="sigil-variant">
                           <div>
                             <strong
                               ><img v-if="sigilIcon(v.name)" :src="sigilIcon(v.name)" alt="" />{{

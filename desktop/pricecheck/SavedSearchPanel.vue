@@ -93,9 +93,9 @@ const date = computed(
     <header>
       <h1><span aria-hidden="true">★</span> {{ favoriteLabel }}</h1>
       <input
-        type="search"
         ref="searchInput"
         v-model="query"
+        type="search"
         :placeholder="t('Найти в избранном')"
         :aria-label="t('Найти в избранном')"
       />

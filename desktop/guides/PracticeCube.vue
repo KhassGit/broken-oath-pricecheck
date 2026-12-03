@@ -265,7 +265,7 @@ function measure() {
           :options="options(red ? redOptions : allowed)"
       /></label>
       <label v-if="!materialOnly"
-        >ilvl<input type="number" v-model.number="level" min="1" max="100"
+        >ilvl<input v-model.number="level" type="number" min="1" max="100"
       /></label>
       <label v-if="['Idol Tempering', 'Idol Binding', 'Socket Boring'].includes(recipe)"
         >{{ msg('Rarity|Редкость')
@@ -306,10 +306,10 @@ function measure() {
         >{{ l.label.replace('X', values[i]) }}
         <input
           v-if="l.lo !== l.hi"
+          v-model.number="values[i]"
           type="number"
           :min="l.lo"
           :max="l.hi"
-          v-model.number="values[i]"
           @change="values[i] = Math.min(l.hi, Math.max(l.lo, values[i]))"
       /></label>
     </div>
@@ -339,7 +339,7 @@ function measure() {
           :options="targetOptions"
           :placeholder="msg('Choose result|Выбери результат')"
       /></label>
-      <label v-if="!materialOnly">Min<input type="number" v-model.number="targetRoll" /></label
+      <label v-if="!materialOnly">Min<input v-model.number="targetRoll" type="number" /></label
       ><button :disabled="!ready || !target" @click="measure">
         {{ msg('Estimate · 1,000 trials|Оценить · 1 000 попыток') }}</button
       ><output>{{ odds }}</output>

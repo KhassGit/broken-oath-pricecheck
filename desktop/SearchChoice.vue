@@ -90,8 +90,8 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <button
-    type="button"
     ref="trigger"
+    type="button"
     class="choice-trigger"
     :aria-label="label || chosen?.label"
     aria-haspopup="dialog"
@@ -105,10 +105,10 @@ onBeforeUnmount(() => {
   ><Teleport to="body"
     ><div
       v-if="open"
+      ref="panel"
       class="choice-panel"
       role="dialog"
       :aria-label="label || chosen?.label"
-      ref="panel"
       :style="position"
       @keydown.esc.stop.prevent="close"
       @focusout="
@@ -119,8 +119,8 @@ onBeforeUnmount(() => {
     >
       <input
         ref="input"
-        type="search"
         v-model="query"
+        type="search"
         :placeholder="t('Поиск по названию')"
         :aria-label="t('Поиск по названию')"
         @input="active = 0"

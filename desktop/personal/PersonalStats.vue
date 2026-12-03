@@ -238,9 +238,9 @@ const fmt = (n) => n.toLocaleString(locale.value);
 <template>
   <div
     v-if="hud && settings"
+    ref="panel"
     class="personal-hud"
     :class="{ minimal: settings.showGraphs === false }"
-    ref="panel"
     :style="{ fontSize: 13 * settings.scale + 'px' }"
   >
     <UpdateBanner passive />
@@ -389,12 +389,12 @@ const fmt = (n) => n.toLocaleString(locale.value);
           }}
         </p>
         <FarmCharts
+          v-if="setupHud || source === 'map'"
           :quotes="data.lootQuotes"
           :quote-date="data.quoteDate"
           :hide-graphs="setupHud && settings.showGraphs === false"
           :hide-quote="setupHud && settings.showQuote === false"
           :coins="setupHud ? settings.coins : undefined"
-          v-if="setupHud || source === 'map'"
           :sessions="selected"
           :book="data.exchange || {}"
         />
@@ -424,7 +424,7 @@ const fmt = (n) => n.toLocaleString(locale.value);
           <tbody>
             <tr v-for="(c, id) in totals" :key="id">
               <td>
-                <img draggable="false" v-if="coinIcon(id)" :src="coinIcon(id)" />{{ coinName(id) }}
+                <img v-if="coinIcon(id)" draggable="false" :src="coinIcon(id)" />{{ coinName(id) }}
               </td>
               <td>{{ fmt(c.gain) }}</td>
               <td v-if="source === 'wallet'">{{ fmt(c.spent) }}</td>
@@ -434,7 +434,7 @@ const fmt = (n) => n.toLocaleString(locale.value);
         </table>
         <p v-if="!Object.keys(totals).length">{{ data.status }}</p>
       </template>
-      <div class="hud-settings-layout" v-if="setupHud && hubTab === 'settings'">
+      <div v-if="setupHud && hubTab === 'settings'" class="hud-settings-layout">
         <nav class="hud-tabs sub">
           <button
             v-for="[id, en, ru] in settingsSections"
@@ -573,9 +573,9 @@ const fmt = (n) => n.toLocaleString(locale.value);
             <div
               v-for="selectedGroup in [true, false]"
               :key="String(selectedGroup)"
+              :class="{ 'drop-zone': marker?.selectedGroup === selectedGroup && !marker.id }"
               @dragover="dragOver($event, selectedGroup)"
               @drop="drop($event, selectedGroup)"
-              :class="{ 'drop-zone': marker?.selectedGroup === selectedGroup && !marker.id }"
             >
               <h3>
                 {{ selectedGroup ? tr('Shown on HUD', 'На HUD') : tr('Available', 'Доступные') }}
@@ -591,13 +591,13 @@ const fmt = (n) => n.toLocaleString(locale.value);
                     : currencyList(Object.keys(totals)).filter((c) => !settings.coins.includes(c))"
                   :key="id"
                   draggable="true"
-                  @dragstart="startDrag($event, id)"
-                  @dragend="endDrag"
                   :class="{
                     sortable: true,
                     before: selectedGroup && marker?.id === id && !marker.after,
                     after: selectedGroup && marker?.id === id && marker.after,
                   }"
+                  @dragstart="startDrag($event, id)"
+                  @dragend="endDrag"
                   @dragover="dragOver($event, selectedGroup, id)"
                   @drop="drop($event, selectedGroup, id)"
                 >
@@ -624,7 +624,7 @@ const fmt = (n) => n.toLocaleString(locale.value);
                       )
                     "
                   >
-                    <img draggable="false" v-if="coinIcon(id)" :src="coinIcon(id)" alt="" /><span
+                    <img v-if="coinIcon(id)" draggable="false" :src="coinIcon(id)" alt="" /><span
                       v-else
                       class="unknown-coin"
                       aria-hidden="true"

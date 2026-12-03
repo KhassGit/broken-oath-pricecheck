@@ -105,7 +105,7 @@ function apply() {
         ><label
           >{{
             socket ? msg('Current sockets|Сейчас гнёзд') : msg('Current quality|Текущее качество')
-          }}<input type="number" min="0" :max="cap" v-model.number="current" /></label
+          }}<input v-model.number="current" type="number" min="0" :max="cap" /></label
       ></template>
     </div>
     <p v-if="riven && mod">

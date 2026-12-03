@@ -58,8 +58,8 @@ const navLinks = [
     </button>
     <component
       :is="compact ? 'div' : 'span'"
-      :class="compact ? 'nav-dropdown' : 'nav-inline'"
       ref="menu"
+      :class="compact ? 'nav-dropdown' : 'nav-inline'"
       :popover="compact ? 'auto' : undefined"
       @keydown.esc.stop.prevent="
         close();

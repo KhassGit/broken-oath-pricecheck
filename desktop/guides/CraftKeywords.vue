@@ -71,7 +71,7 @@ const segments = computed(() =>
 </script>
 <template>
   <template v-for="(s, i) in segments" :key="i"
-    ><button class="keyword" v-if="s.to" @click="$emit('read', s.to)">{{ s.text }}</button
+    ><button v-if="s.to" class="keyword" @click="$emit('read', s.to)">{{ s.text }}</button
     ><template v-else>{{ s.text }}</template></template
   >
 </template>

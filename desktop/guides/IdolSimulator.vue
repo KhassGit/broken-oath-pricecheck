@@ -113,16 +113,16 @@ const sideName = (s) =>
         </fieldset>
         <label
           >ilvl<input
+            v-model.number="ilvl"
             type="number"
             :min="base.level"
             max="100"
-            v-model.number="ilvl"
             @change="ilvl = Math.max(base.level, Math.min(100, Number(ilvl) || base.level))"
         /></label>
         <label
           >{{ msg('Target affix|Тип цели|目标词缀|목표 옵션')
           }}<select v-model="side">
-            <option v-for="s in ['Prefix', 'Suffix']" :value="s" :key="s">{{ sideName(s) }}</option>
+            <option v-for="s in ['Prefix', 'Suffix']" :key="s" :value="s">{{ sideName(s) }}</option>
           </select></label
         >
         <label
@@ -135,7 +135,7 @@ const sideName = (s) =>
           >{{ msg('Tier or better|Тир или лучше|该阶或更高|해당 등급 이상')
           }}<select v-model="rank">
             <option :value="0">{{ msg('Any tier|Любой тир|任意阶|모든 등급') }}</option>
-            <option v-for="t in chances" :value="t.rank" :key="t.rank">
+            <option v-for="t in chances" :key="t.rank" :value="t.rank">
               T{{ t.rank }} [{{ t.min }}–{{ t.max }}]
             </option>
           </select></label
@@ -229,7 +229,7 @@ const sideName = (s) =>
           )
         }}
       </p>
-      <div class="tier" v-for="t in chances" :key="t.rank">
+      <div v-for="t in chances" :key="t.rank" class="tier">
         <span>T{{ t.rank }} · {{ t.min }}–{{ t.max }}</span
         ><meter :value="t.chance" :max="Math.max(...chances.map((v) => v.chance))"></meter
         >{{ pct(t.chance) }}

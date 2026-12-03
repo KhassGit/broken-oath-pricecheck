@@ -165,11 +165,11 @@ const labels = {
     </h3>
     <div class="tags">
       <button
-        type="button"
         v-for="tag in entry.tags"
         :key="tag"
-        @click="$emit('tag', tag)"
+        type="button"
         :class="{ special: tag === 'CoreTouched' }"
+        @click="$emit('tag', tag)"
       >
         {{ tag.replace(/([a-z])([A-Z])/g, '$1 $2') }}
       </button>
@@ -190,9 +190,9 @@ const labels = {
       >
     </div>
     <dl
+      v-if="Object.keys(displayStats).length"
       class="entry-stats"
       :class="{ gemStats: entry.category === 'gems' }"
-      v-if="Object.keys(displayStats).length"
     >
       <div
         v-for="(value, key) in displayStats"
@@ -212,13 +212,13 @@ const labels = {
       <h3>{{ msg('Home classes|Родные классы') }}</h3>
       {{ entry.home.join(' · ') }}
     </section>
-    <section class="implicits" v-if="entry.imp?.length">
+    <section v-if="entry.imp?.length" class="implicits">
       <h3>{{ msg('Implicit modifiers|Встроенные модификаторы') }}</h3>
       <p v-for="line in entry.imp" :key="line">
         <CraftKeywords :text="line" :current="entry" @read="$emit('read', $event)" />
       </p>
     </section>
-    <FlaskPool v-if="entry.pool" :entry="entry" :key="entry.id" />
+    <FlaskPool v-if="entry.pool" :key="entry.id" :entry="entry" />
     <section v-if="entry.attacks?.length">
       <h3>{{ msg('Attacks|Атаки') }}</h3>
       <div v-for="(a, index) in entry.attacks" :key="index">

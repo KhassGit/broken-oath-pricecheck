@@ -51,10 +51,10 @@ const rows = computed(() => {
       <label
         >{{ msg('Monster level|Уровень монстра')
         }}<input
+          v-model.number="level"
           type="number"
           min="1"
           max="84"
-          v-model.number="level"
           :aria-invalid="!rows.length"
           :aria-describedby="!rows.length ? levelErrorId : undefined"
       /></label>

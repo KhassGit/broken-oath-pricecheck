@@ -90,8 +90,8 @@ onUnmounted(() => document.removeEventListener('pointerdown', outside));
 </script>
 <template>
   <div
-    class="finder"
     ref="root"
+    class="finder"
     :class="{ opened: active }"
     :style="{ zoom: active ? density : undefined }"
     @focusout="
@@ -101,14 +101,14 @@ onUnmounted(() => document.removeEventListener('pointerdown', outside));
     "
     @keydown.esc.stop="closeFinder"
   >
-    <button v-if="!active" class="add-filter" ref="trigger" @click="openFinder">
+    <button v-if="!active" ref="trigger" class="add-filter" @click="openFinder">
       ＋ {{ locale === 'ru' ? 'Добавить мод' : 'Add stat filter' }} ▾
     </button>
     <input
       v-else
       ref="search"
-      type="search"
       v-model="query"
+      type="search"
       :placeholder="t('Найти мод') + ' · *crit mult'"
       :aria-label="t('Найти мод')"
       @input="active = true"
@@ -119,8 +119,8 @@ onUnmounted(() => document.removeEventListener('pointerdown', outside));
     <template v-if="active"
       ><div class="kinds">
         <button
-          :key="k"
           v-for="k in ['', ...types, ...(options.some((o) => o.side === 'Other') ? ['Other'] : [])]"
+          :key="k"
           :data-kind="k"
           :aria-pressed="kind === k"
           @click="kind = k"
@@ -132,21 +132,21 @@ onUnmounted(() => document.removeEventListener('pointerdown', outside));
         <button
           type="button"
           :disabled="density <= 0.85"
-          @click="density = Math.max(0.85, Number((density - 0.05).toFixed(2)))"
           :aria-label="locale === 'ru' ? 'Уменьшить масштаб' : 'Zoom out'"
+          @click="density = Math.max(0.85, Number((density - 0.05).toFixed(2)))"
         >
           −</button
         ><small>{{ Math.round(density * 100) }}%</small
         ><button
           type="button"
           :disabled="density >= 1"
-          @click="density = Math.min(1, Number((density + 0.05).toFixed(2)))"
           :aria-label="locale === 'ru' ? 'Увеличить масштаб' : 'Zoom in'"
+          @click="density = Math.min(1, Number((density + 0.05).toFixed(2)))"
         >
           +
         </button>
       </div>
-      <div class="options" ref="list" role="listbox">
+      <div ref="list" class="options" role="listbox">
         <template v-for="(o, i) in results" :key="o.key">
           <strong v-if="!kind && (!i || results[i - 1].side !== o.side)" class="category-title">{{
             t(o.side)

@@ -99,7 +99,7 @@ const matches = (n) =>
           >
             <title>{{ n.Name }}</title>
           </circle></svg
-        ><button @click="enlarged = !enlarged" :aria-expanded="enlarged">
+        ><button :aria-expanded="enlarged" @click="enlarged = !enlarged">
           {{ enlarged ? '−' : '+' }} {{ locale === 'ru' ? 'Масштаб' : 'Map size' }}
         </button>
       </div>
@@ -111,7 +111,7 @@ const matches = (n) =>
             <small>{{ build.ascendancy.aspect }}</small>
           </h3>
           <button v-if="branchFailed" @click="loadAscendancy">{{ t('Повторить') }}</button>
-          <div class="node-card asc" v-for="n in ascNodes" :key="n.Id">
+          <div v-for="n in ascNodes" :key="n.Id" class="node-card asc">
             <i :style="icon('class', heroClass)" aria-hidden="true"></i>
             <div>
               <small>{{ n.Path || heroClass }}</small><strong>{{ n.Name }}</strong>
@@ -123,9 +123,9 @@ const matches = (n) =>
         <template v-if="picked.some((n) => n.Kind === 'Keystone')">
           <h3>{{ locale === 'ru' ? 'Ключевые пассивы' : 'Keystones' }}</h3>
           <div
-            class="node-card"
             v-for="n in picked.filter((n) => n.Kind === 'Keystone')"
             :key="n.Id"
+            class="node-card"
           >
             <span class="diamond" aria-hidden="true">◆</span>
             <div>
@@ -140,8 +140,8 @@ const matches = (n) =>
             {{ locale === 'ru' ? 'Все выбранные узлы' : 'All allocated nodes' }} · {{ active.size }}
           </summary>
           <input
-            type="search"
             v-model="query"
+            type="search"
             :placeholder="locale === 'ru' ? 'Найти узел' : 'Find a node'"
           />
           <ul>

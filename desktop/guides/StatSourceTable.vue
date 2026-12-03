@@ -70,7 +70,7 @@ const visible = computed(() => {
     <div class="wiki-fields">
       <label
         >{{ tr('Search table|Поиск по таблице|搜索表格|표 검색')
-        }}<input type="search" v-model="query"
+        }}<input v-model="query" type="search"
       /></label>
     </div>
     <table>

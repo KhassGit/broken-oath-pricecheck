@@ -151,6 +151,7 @@ function columnValue(r, k) {
     </div>
     <div class="value-rows">
       <HudDataTable
+        v-slot="{ row: r }"
         :rows="breakdown"
         :empty-text="tr('No pickups in this selection', 'Нет подборов в этой выборке')"
         :identify="(r) => r.kind + r.id"
@@ -167,7 +168,6 @@ function columnValue(r, k) {
         ]"
         initial="value"
         :value="columnValue"
-        v-slot="{ row: r }"
         ><td>
           <div class="pickup-identity">
             <img v-if="icon(r)" :src="icon(r)" alt="" />

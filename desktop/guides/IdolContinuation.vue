@@ -46,7 +46,7 @@ function apply() {
 }
 </script>
 <template>
-  <section class="nextstep" v-if="lines.length && !rare">
+  <section v-if="lines.length && !rare" class="nextstep">
     <h3>
       {{ msg('Continue with this idol|Докрафтить этот идол|继续制作此神像|이 우상으로 계속 제작') }}
     </h3>
@@ -58,7 +58,7 @@ function apply() {
     <label v-if="infuse"
       >2 × Rough
       <select :value="family" @change="selected = $event.target.value">
-        <option v-for="f in available" :value="f" :key="f">{{ f }}</option>
+        <option v-for="f in available" :key="f" :value="f">{{ f }}</option>
       </select>
       Jewel</label
     >

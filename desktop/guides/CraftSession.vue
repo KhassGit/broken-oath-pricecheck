@@ -238,7 +238,7 @@ function changeBase(id) {
       </button>
     </div>
     <template v-else
-      ><button @click="showCompatible = !showCompatible" :aria-expanded="showCompatible">
+      ><button :aria-expanded="showCompatible" @click="showCompatible = !showCompatible">
         {{ msg('Recipes for this item|Рецепты для этого предмета') }}
       </button>
       <div v-if="showCompatible" class="recipe-shelf">
@@ -257,8 +257,8 @@ function changeBase(id) {
     >
     <p>{{ msg(recipe.outcome) }}</p>
     <details
-      ref="editor"
       v-if="!item.steps.length"
+      ref="editor"
       :open="editing"
       @toggle="editing = $event.target.open"
     >
@@ -273,8 +273,8 @@ function changeBase(id) {
             @update:model-value="changeBase" /></label
         ><label
           >ilvl<input
-            type="number"
             v-model.number="item.level"
+            type="number"
             min="1"
             max="100"
             @change="
@@ -292,15 +292,15 @@ function changeBase(id) {
             :options="data.uniques.map((u) => ({ value: u.id, label: u.name }))"
             @update:model-value="equip" /></label
         ><label
-          >Base Grade<input type="number" min="1" max="100" v-model.number="item.grade" /></label
+          >Base Grade<input v-model.number="item.grade" type="number" min="1" max="100" /></label
         ><label
-          >Forge Potential<input type="number" min="0" v-model.number="item.potential" /></label
+          >Forge Potential<input v-model.number="item.potential" type="number" min="0" /></label
         ><label
           >{{ msg('Quality|Качество')
-          }}<input type="number" min="0" v-model.number="item.quality" /></label
+          }}<input v-model.number="item.quality" type="number" min="0" /></label
         ><label
           >{{ msg('Empty sockets|Пустые сокеты')
-          }}<input type="number" min="0" v-model.number="item.sockets"
+          }}<input v-model.number="item.sockets" type="number" min="0"
         /></label>
       </div>
       <DonorEditor
@@ -329,7 +329,7 @@ function changeBase(id) {
           <option v-for="f in new Set(data.jewels.map((j) => j.family))" :key="f">{{ f }}</option>
         </select></label
       ><label v-if="recipe.id === 'forge_gloom_anneal'"
-        >RL<input type="number" v-model.number="rl"
+        >RL<input v-model.number="rl" type="number"
       /></label>
     </div>
     <div class="fields">
@@ -346,13 +346,13 @@ function changeBase(id) {
               .map((u) => ({ value: u.id, label: u.name }))
           " /></label
       ><label v-if="recipe.id === 'forge_redforge'"
-        >Red Forge №<input type="number" min="1" v-model.number="forgeNumber" /></label
+        >Red Forge №<input v-model.number="forgeNumber" type="number" min="1" /></label
       ><label
         v-if="
           ['Red Retempering', 'Retempering'].includes(recipe.recipe) ||
           recipe.recipe.startsWith('Runesmith')
         "
-        >Monster level<input type="number" v-model.number="ml" /></label
+        >Monster level<input v-model.number="ml" type="number" /></label
       ><label v-if="recipe.recipe === 'Vowbinding: the Mark'"
         >Core Touched<SearchChoice
           v-model="mark"
@@ -419,8 +419,8 @@ function changeBase(id) {
           v-model="target"
           :options="mods.map((m) => ({ value: m.id, label: m.label }))"
           placeholder="Modifier"
-        /><label>Tier ≤<input type="number" v-model.number="rank" min="0" /></label
-        ><label>Roll ≥<input type="number" v-model.number="min" /></label
+        /><label>Tier ≤<input v-model.number="rank" type="number" min="0" /></label
+        ><label>Roll ≥<input v-model.number="min" type="number" /></label
         ><button :disabled="!!preview || !target" @click="estimate">500 ×</button
         ><output>{{ odds }}</output>
       </div>
@@ -439,9 +439,9 @@ function changeBase(id) {
         <section v-for="side in ['Prefix', 'Suffix']" :key="side">
           <h3>{{ side === 'Prefix' ? msg('Prefixes|Префиксы') : msg('Suffixes|Суффиксы') }}</h3>
           <component
+            :is="needsLine ? 'button' : 'div'"
             v-for="r in item.rows.filter((row) => row.side === side)"
             :key="r.id"
-            :is="needsLine ? 'button' : 'div'"
             class="affix-line"
             :aria-pressed="needsLine ? selected === r.id : undefined"
             @click="needsLine && (selected = r.id)"

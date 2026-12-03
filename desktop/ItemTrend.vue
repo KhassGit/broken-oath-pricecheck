@@ -125,8 +125,8 @@ function open() {
     <button
       v-if="points.length || !loadFailed"
       class="series"
-      @click="open"
       :aria-label="t('Открыть в рынке')"
+      @click="open"
     >
       <template v-if="points.length">
         <span class="values"

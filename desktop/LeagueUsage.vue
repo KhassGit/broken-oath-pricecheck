@@ -98,7 +98,7 @@ const other = (r) =>
         {{ ru ? 'В этом снимке связок нет.' : 'No links in this snapshot.' }}
       </p>
       <div v-for="r in pairs" :key="r.skill + r.support" class="pair">
-        <button @click="other(r) && $emit('read', other(r))" :disabled="!other(r)">
+        <button :disabled="!other(r)" @click="other(r) && $emit('read', other(r))">
           <EntryArt v-if="other(r)" :entry="other(r)" />{{
             other(r)?.name || (skill ? r.support : r.skill)
           }}</button

@@ -54,8 +54,8 @@ const pct = (n) =>
       <label v-for="[key, en, russian, min, max] in fields" :key="key"
         >{{ ru ? russian : en
         }}<input
-          type="number"
           v-model.number="inputs[key]"
+          type="number"
           :min="min"
           :max="max"
           :step="max == null ? 'any' : 1"
@@ -71,14 +71,14 @@ const pct = (n) =>
         }}</small></label
       >
       <label class="wiki-check"
-        ><span>Guardian’s Favour ×3</span><input type="checkbox" v-model="inputs.favour"
+        ><span>Guardian’s Favour ×3</span><input v-model="inputs.favour" type="checkbox"
       /></label>
     </div>
     <template v-if="result"
       ><p>
         <b>{{ ru ? 'Любой именной предмет' : 'Any signature item' }} · {{ pct(result.chance) }}</b>
       </p>
-      <div class="wiki-result" v-for="item in result.items" :key="item.id">
+      <div v-for="item in result.items" :key="item.id" class="wiki-result">
         <span>{{ item.name }}</span><strong>{{ pct(item.chance) }}</strong>
       </div></template
     >

@@ -29,16 +29,16 @@ function inspect(event, entry) {
   <div class="cube-tray">
     <div class="cube-grid">
       <component
+        :is="entry.choose ? 'button' : 'div'"
         v-for="(entry, i) in entries"
         :key="i"
-        :is="entry.choose ? 'button' : 'div'"
         class="cube-cell full"
         tabindex="0"
+        :aria-label="entry.name"
         @mouseenter="inspect($event, entry)"
         @focus="inspect($event, entry)"
         @mouseleave="tip.close()"
         @blur="tip.close()"
-        :aria-label="entry.name"
         @click="entry.choose?.()"
       >
         <img v-if="art(entry)" :src="art(entry)" alt="" /><span

@@ -782,8 +782,8 @@ function shortStamp(value) {
           >
             <div class="build-search-controls">
               <input
-                type="search"
                 v-model="query"
+                type="search"
                 :placeholder="t('Ник, класс, навык или ID')"
                 :aria-label="t('Ник, класс, навык или ID')"
               />
@@ -801,10 +801,10 @@ function shortStamp(value) {
                 >
                   {{ title
                   }}<input
+                    v-model.number="minimums[field]"
                     type="number"
                     min="0"
                     step="any"
-                    v-model.number="minimums[field]"
                     placeholder="—"
                   />
                 </label>
@@ -1307,8 +1307,8 @@ function shortStamp(value) {
                 )"
                 :key="j"
                 ><img
-                  :title="label(id)"
                   v-if="itemIcon('support_' + id)"
+                  :title="label(id)"
                   :src="itemIcon('support_' + id)"
                   alt=""
                 /><button
@@ -1321,8 +1321,8 @@ function shortStamp(value) {
               >
             </div>
             <div
-              class="conduit"
               v-if="s.conduit_link && !['hidden', 'None'].includes(s.conduit_link)"
+              class="conduit"
             >
               <span>{{ t('Вызывает') }}</span><i
                 v-if="icon('gem', s.conduit_link)"
@@ -1339,10 +1339,10 @@ function shortStamp(value) {
           </section>
         </div>
         <CharacterTree
+          :key="hero.hero"
           :hero-class="hero.class"
           :icon="icon"
           :build="build"
-          :key="hero.hero"
         /> </template
     ></template>
     <p v-if="missingSharedBuild">{{ t('Персонаж отсутствует в текущем ладдере') }}</p>

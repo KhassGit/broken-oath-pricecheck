@@ -763,9 +763,9 @@ onMounted(() => {
         <WindowActions />
         <button
           class="close-window"
-          @click="closeMarket"
           :aria-label="t('Закрыть')"
           :title="t('Закрыть')"
+          @click="closeMarket"
         >
           <WindowGlyph close />
         </button>
@@ -777,27 +777,27 @@ onMounted(() => {
       <PersonalStats setup-hud :target-visit="targetVisit" />
     </section>
     <CraftGuides
+      v-if="tab === 'guides'"
       ref="guidePanel"
       :unique-index="uniqueIndex"
       :market-rows="current"
       :price-source="selectedLeague.private ? marketLeague?.name : undefined"
       :exchange="catalog.exchange"
+      :initial-guide="guideEntry"
       @builds="linkedBuilds"
       @open-unique="openWikiUnique"
-      :initial-guide="guideEntry"
-      v-if="tab === 'guides'"
     /><Ladder
-      ref="ladderPanel"
       v-if="tab === 'ladder' || profileArticle"
       v-show="tab === 'ladder'"
-      @wiki="openProfileArticle"
-      @market="openWikiUnique($event, null)"
+      ref="ladderPanel"
       :catalog="catalog"
       :worn="worn"
       :link="ladderLink"
-      @shared-opened="ladderLink = null"
       :appraisal="appraisal"
       :history-data="data"
+      @wiki="openProfileArticle"
+      @market="openWikiUnique($event, null)"
+      @shared-opened="ladderLink = null"
       @clear="worn = ''"
     />
 
@@ -853,7 +853,7 @@ onMounted(() => {
         <img class="category-icon" :src="'./' + categoryIcons[c]" alt="" />{{ t(c) }}
       </button>
     </aside>
-    <section ref="marketSection" v-if="tab === 'market'" @scroll="hover = null">
+    <section v-if="tab === 'market'" ref="marketSection" @scroll="hover = null">
       <PersonalStats v-if="category === 'personal'" /><template
         v-else-if="category === 'Валюты' && !detail"
         ><h1>{{ t('Валюты') }}</h1>
@@ -865,7 +865,7 @@ onMounted(() => {
           1 Rivenstone ≈ {{ fmt(catalog.exchange.rivenstone.rate) }} Gloomsilver
         </p>
         <label v-if="anyQuotes"
-          ><input type="checkbox" v-model="showUnquoted" />
+          ><input v-model="showUnquoted" type="checkbox" />
           {{ t('Показать валюты без котировок') }} ({{
             exchangeCoins.filter((c) => !hasQuote(c)).length
           }})</label
@@ -957,37 +957,37 @@ onMounted(() => {
           {{ t('Рынок') }} › {{ t(category) }}
         </button>
         <MarketItemCard
+          v-model:days="days"
           :reference-market="selectedLeague.private && marketLeague?.name"
           :row="detail"
           :name="name(detail)"
           :base="catalog.bases[detail[0]] || basesById.get(detail[0])?.name"
           :points="history.get(key(detail)) || []"
-          v-model:days="days"
         >
           <template #actions>
             <button
-              class="wearers"
               v-if="uniquePages.has(detail[1])"
+              class="wearers"
               @click="openCurrencyRecipe(uniquePages.get(detail[1]))"
             >
               {{ name(detail) }} · Wiki ↗
             </button>
             <button
-              class="wearers"
               v-if="baseArticles.has(detail[0])"
+              class="wearers"
               @click="openCurrencyRecipe(baseArticles.get(detail[0]))"
             >
               {{ baseArticles.get(detail[0]).title }} · Wiki ↗
             </button>
             <button
-              class="wearers"
               v-if="detail[1] && !selectedLeague.private"
+              class="wearers"
               @click="goLadder(detail[1])"
             >
               {{ t('Кто носит') }} →
             </button>
           </template>
-          <MarketDropInfo @read="openCurrencyRecipe" :drop-info="uniqueDrops[detail[1]]" />
+          <MarketDropInfo :drop-info="uniqueDrops[detail[1]]" @read="openCurrencyRecipe" />
           <template #facts><UniqueFacts :uid="detail[1]" /></template>
           <template v-if="detail[1]" #usage
             ><LeagueUsage :unique="detail[1]" @builds="linkedBuilds"
@@ -1073,7 +1073,7 @@ onMounted(() => {
         </div>
         <h1>
           {{ focus ? name([focus.base, focus.uid]) : t(category) }}
-          <button v-if="focus" @click="focus = null" :title="t('Все предметы')">×</button>
+          <button v-if="focus" :title="t('Все предметы')" @click="focus = null">×</button>
         </h1>
         <p>
           <template v-if="selectedLeague.private && marketLeague"
@@ -1100,14 +1100,14 @@ onMounted(() => {
           ><label
             >{{ t('Модификаторы')
             }}<input
+              v-model="modQuery"
               type="search"
               class="mod-text-search"
-              v-model="modQuery"
               :placeholder="t('Текст мода')"
           /></label>
           <label
             >{{ t('Источник выпадения')
-            }}<input type="search" v-model="dropQuery" :placeholder="t('Босс или зона')"
+            }}<input v-model="dropQuery" type="search" :placeholder="t('Босс или зона')"
           /></label>
           <div class="coinfilter">
             {{ t('Валюта')
@@ -1124,7 +1124,7 @@ onMounted(() => {
                 { value: '', label: t('Все слоты') },
                 ...slots.map((s) => ({ value: s, label: s })),
               ]" /></label
-          ><label>{{ t('Мин. лотов') }}<input type="number" min="0" v-model.number="min" /></label
+          ><label>{{ t('Мин. лотов') }}<input v-model.number="min" type="number" min="0" /></label
           ><label
             >{{ t('Период')
             }}<SearchChoice
@@ -1134,11 +1134,11 @@ onMounted(() => {
                 ...[7, 30].map((n) => ({ value: n, label: n + ' ' + t('дн.') })),
               ]" /></label
           ><label class="low"
-            ><input type="checkbox" v-model="low" />{{ t('Показать редкие предложения') }}</label
+            ><input v-model="low" type="checkbox" />{{ t('Показать редкие предложения') }}</label
           >
         </div>
         <button @click="resetFilters">{{ t('Сбросить фильтры') }}</button>
-        <p class="warn" v-if="low && shown.some((r) => r[7] > 0 && r[7] < 3)">
+        <p v-if="low && shown.some((r) => r[7] > 0 && r[7] < 3)" class="warn">
           {{ t('При 1–2 лотах медиана ненадёжна') }}
         </p>
         <PageLoading v-if="loading" />
@@ -1150,7 +1150,6 @@ onMounted(() => {
           <thead>
             <tr>
               <th
-                :class="{ sorted: sort === i }"
                 v-for="[i, k] in [
                   [0, 'Предмет'],
                   [5, 'Медиана'],
@@ -1159,6 +1158,7 @@ onMounted(() => {
                   [7, 'Лотов'],
                 ]"
                 :key="i"
+                :class="{ sorted: sort === i }"
                 scope="col"
                 :aria-sort="sort === i ? (descending ? 'descending' : 'ascending') : undefined"
               >
@@ -1209,8 +1209,8 @@ onMounted(() => {
               <td v-for="i in [5, 6]" :key="i" :class="{ sorted: sort === i }">
                 <span v-if="r[i] == null">—</span>
                 <div
-                  class="money"
                   v-else-if="r[4] === 'gloomsilver' && catalog.exchange?.rivenstone?.rate"
+                  class="money"
                 >
                   <template
                     v-for="(unit, n) in currency === 'rivenstone'
@@ -1224,18 +1224,18 @@ onMounted(() => {
                     ><img :title="coinName(unit)" :src="coinIcon(unit)" :alt="coinName(unit)"
                   /></template>
                 </div>
-                <div class="money" v-else>
+                <div v-else class="money">
                   {{ fmt(r[i]) }}
                   <img
-                    :title="coinName(r[4])"
                     v-if="coinIcon(r[4])"
+                    :title="coinName(r[4])"
                     :src="coinIcon(r[4])"
                     :alt="coinName(r[4])"
                   /><small v-else>{{ coinName(r[4]) }}</small>
                 </div>
                 <small
-                  class="near"
                   v-if="i === 6 && r[8] != null"
+                  class="near"
                   :title="t('От минимума до +10% включительно')"
                   >{{ t('Лотов до +10%') }} · {{ r[8] }}</small
                 >
@@ -1269,17 +1269,17 @@ onMounted(() => {
     </section>
     <div
       v-if="hover"
+      ref="tipElement"
       role="tooltip"
       tabindex="0"
+      class="itemtip oath-item-tip"
+      :data-rarity="hover.row[2]?.toLowerCase()"
       @mouseenter="hold"
       @mouseleave="leave"
       @focus="hold"
       @blur="leave"
       @wheel.stop
       @keydown.esc="hover = null"
-      class="itemtip oath-item-tip"
-      :data-rarity="hover.row[2]?.toLowerCase()"
-      ref="tipElement"
     >
       <img
         v-if="itemIcon(hover.row[0], hover.row[1])"
@@ -1294,7 +1294,7 @@ onMounted(() => {
           >· ilvl {{ hover.lot?.level ?? sample.level }}</template
         ></small
       >
-      <MarketDropInfo @read="openCurrencyRecipe" :drop-info="dropInfo" />
+      <MarketDropInfo :drop-info="dropInfo" @read="openCurrencyRecipe" />
       <div v-if="catalog.implicits?.[hover.row[0]]?.length" class="tipbase">
         <p v-for="(line, index) in catalog.implicits[hover.row[0]]" :key="index">
           <template v-for="([part, hit], offset) in fragments(line)" :key="offset"

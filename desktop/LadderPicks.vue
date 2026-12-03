@@ -78,14 +78,14 @@ function toggle(kind, id, exclude) {
     </header>
     <slot />
     <input
+      v-model="search"
       class="facet-search"
       type="search"
-      v-model="search"
       :placeholder="ru ? 'Найти в списках' : 'Find in lists'"
       :aria-label="ru ? 'Найти в списках' : 'Find in lists'"
     />
     <div v-if="included.length" class="picks">
-      <div class="pick-actions" v-for="r in included" :key="r.kind + r.id">
+      <div v-for="r in included" :key="r.kind + r.id" class="pick-actions">
         <button
           class="remove-pick"
           :aria-label="(ru ? 'Снять фильтр ' : 'Remove filter ') + labelFor(r.kind, r.id)"
@@ -112,21 +112,21 @@ function toggle(kind, id, exclude) {
         <h3>{{ titles[i] }}</h3>
         <div class="scroll">
           <div
-            class="pick"
             v-for="[id, n] in lists[kind].filter(([id]) =>
               labelFor(kind, id).toLowerCase().includes(search.trim().toLowerCase()),
             )"
-            :class="{ excluded: excluded(kind, id) }"
             :key="id"
+            class="pick"
+            :class="{ excluded: excluded(kind, id) }"
           >
             <button
               :style="{ '--fill': (profiles.length ? (100 * n) / profiles.length : 0) + '%' }"
+              :aria-pressed="rules.some((r) => r.kind === kind && r.id === id && !r.exclude)"
               @click="toggle(kind, id, false)"
               @mouseenter="preview($event, kind, id, n)"
               @mouseleave="tooltip.close()"
               @focus="preview($event, kind, id, n)"
               @blur="tooltip.close()"
-              :aria-pressed="rules.some((r) => r.kind === kind && r.id === id && !r.exclude)"
             >
               <EntryArt
                 v-if="previewFor(kind, id)?.sprite != null || previewFor(kind, id)?.imageSrc"
@@ -134,7 +134,6 @@ function toggle(kind, id, exclude) {
               /><span>{{ labelFor(kind, id) }}</span
               ><b>{{ rate(n) }}</b></button
             ><button
-              @click="toggle(kind, id, true)"
               :aria-pressed="excluded(kind, id)"
               :aria-label="
                 (excluded(kind, id)
@@ -154,6 +153,7 @@ function toggle(kind, id, exclude) {
                     ? 'Исключить'
                     : 'Exclude'
               "
+              @click="toggle(kind, id, true)"
             >
               ⊘
             </button>
