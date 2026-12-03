@@ -300,6 +300,8 @@ API ограничил выдачу. На рынке могут быть дру�
 Нет распознанных строк для фильтрации. Можно выбрать мод вручную.|No modifiers recognized. Select a modifier manually.|未识别到词缀。可手动选择。|인식된 속성이 없습니다. 직접 선택할 수 있습니다.
 Другие моды|More modifiers|更多词缀|다른 속성
 Распознаю предмет…|Reading item…|正在识别物品…|아이템 인식 중…
+Нажмите F1–F24 или букву/цифру с Ctrl, Alt или Shift.|Press F1–F24 or a letter or digit with Ctrl, Alt or Shift.|请按 F1–F24，或按 Ctrl、Alt 或 Shift 加字母或数字。|F1–F24 또는 Ctrl, Alt, Shift와 문자나 숫자를 누르세요.
+Проверить обновления|Check for updates|检查更新|업데이트 확인
 Проверить GitHub|Check GitHub|检查 GitHub|GitHub 확인
 Обновление готово|Update ready|更新已就绪|업데이트 준비 완료
 Перезапустить сейчас|Restart now|立即重启|지금 재시작

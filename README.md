@@ -40,7 +40,7 @@ Drag a label or empty space in price check to move the window. Trade filters sho
 
 In Settings, turn off **Keep main window on top** to let other apps cover the main window. The price check and Farm HUD still appear over the game. [Window setting](docs/window-settings.png)
 
-**Other shortcuts:** **Ctrl+Shift+F** starts a fresh search, **Ctrl+Shift+D** reopens price check, and **Esc** hides it. In **Settings → Shortcuts**, you can also bind Home, Wiki and HUD settings. Use a function key on its own or a key combination.
+**Other shortcuts:** **Ctrl+Shift+F** starts a fresh search, **Ctrl+Shift+D** reopens price check, and **Esc** hides it. In **Settings → Shortcuts**, you can also bind Home, Wiki and HUD settings. Use F1–F24 or a letter or digit with Ctrl, Alt or Shift. Tab moves to the next control and Escape cancels the edit. [Shortcut editor](docs/shortcut-editor.png)
 
 Use **EHP ≥** in the Ladder filter panel to set a minimum estimated effective health pool. Click the EHP column to sort matching builds. Open a character for the simulator’s offensive and defensive breakdown. Farm estimates can also use direct Rivenstone or gold pack offers when silver quotes are missing.
 
