@@ -16,7 +16,10 @@ defineEmits(['retry-history']);
 const days = defineModel('days', { type: Number });
 const art = computed(() => itemIcon(props.row[0], props.row[1]));
 const latest = computed(() =>
-  props.points?.findLast((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])),
+  props.points?.findLast(
+    (p) =>
+      Array.isArray(p) && Number.isFinite(p[0]) && (Number.isFinite(p[1]) || Number.isFinite(p[2])),
+  ),
 );
 </script>
 <template>
@@ -45,13 +48,13 @@ const latest = computed(() =>
       >
       <header>
         <div>
-          <span v-if="latest" class="median">{{ t('Медиана') }}</span>
-          <b v-if="latest"
+          <span v-if="Number.isFinite(latest?.[1])" class="median">{{ t('Медиана') }}</span>
+          <b v-if="Number.isFinite(latest?.[1])"
             >{{ latest[1].toLocaleString(locale) }}
             <img v-if="coinIcon(row[4])" :src="coinIcon(row[4])" alt="" /> {{ coinName(row[4]) }}</b
           >
           <span v-if="Number.isFinite(latest?.[2])" class="minimum"
-            >{{ t('Мин.') }} {{ latest[2].toLocaleString(locale) }}</span
+            >{{ t('Мин.') }} {{ latest[2].toLocaleString(locale) }} {{ coinName(row[4]) }}</span
           >
         </div>
         <div class="period">
