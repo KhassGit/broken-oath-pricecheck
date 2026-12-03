@@ -34,7 +34,7 @@ import {
   watchEffect,
 } from 'vue';
 import { locale, t } from './locale';
-import { loadHistory } from './history';
+import { historyPeriod, loadHistory } from './history';
 import CurrencyHelp from './CurrencyHelp.vue';
 import { database as wiki, dropSourcePages } from './guides/craftingDatabase.js';
 const wikiSections = {
@@ -408,13 +408,9 @@ const current = computed(() => catalog.value.marketRows ?? data.value[last.value
 const dayNumber = (k) => Date.parse(k) / 86400000;
 const refreshTime = ref(Date.now());
 const archived = computed(() => Date.parse(marketLeague?.end) <= refreshTime.value);
-const period = computed(() => {
-  const end = archived.value ? Date.parse(last.value) : refreshTime.value;
-  return dates.value.filter((date) => {
-    const age = end - Date.parse(date);
-    return age >= 0 && age < days.value * 86400000;
-  });
-});
+const period = computed(() =>
+  historyPeriod(dates.value, days.value, refreshTime.value, archived.value),
+);
 const key = (r) => JSON.stringify(r.slice(0, 5));
 const history = computed(() => {
   const result = new Map();

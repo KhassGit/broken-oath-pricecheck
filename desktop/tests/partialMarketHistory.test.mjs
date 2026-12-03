@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadHistory } from '../history.js';
+import { historyPeriod, loadHistory } from '../history.js';
 import { historicalFloors } from '../personal/historicalFloors.mjs';
 
 test('partial history rows preserve available prices and usable loot floors', async (t) => {
@@ -51,4 +51,12 @@ test('hourly history survives a daily feed failure and a failed empty response c
   recover = true;
   const history = await loadHistory();
   assert.equal(history['2026-12-03T08:00:00.000Z'].rows[0][6], 2);
+});
+
+test('live chart windows expire stale quotes while archived windows end at the last snapshot', () => {
+  const dates = ['2026-12-01T10:00:00Z', '2026-12-02T10:00:00Z'];
+  const now = Date.parse('2026-12-03T10:00:00Z');
+  assert.deepEqual(historyPeriod(dates, 1, now, false), []);
+  assert.deepEqual(historyPeriod(dates, 1, now, true), dates.slice(-1));
+  assert.deepEqual(historyPeriod([...dates, '2026-12-04T10:00:00Z'], 7, now, false), dates);
 });
