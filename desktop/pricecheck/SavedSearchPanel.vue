@@ -276,6 +276,10 @@ const date = computed(
   background: transparent;
   padding: 4px;
 }
+.saved-list .remove {
+  min-width: 28px;
+  min-height: 28px;
+}
 .saved-open {
   display: flex;
   align-items: center;
