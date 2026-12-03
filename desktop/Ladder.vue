@@ -506,6 +506,10 @@ function pickPreview(kind, id) {
 }
 watch(pickRules, () => (page.value = 0));
 const list = computed(() => [...filteredHeroes.value].sort(compareHeroes));
+const pageCount = computed(() => Math.ceil(list.value.length / 50));
+watch(pageCount, (count) => {
+  page.value = Math.min(page.value, Math.max(0, count - 1));
+});
 const visibleHeroes = computed(() => list.value.slice(page.value * 50, (page.value + 1) * 50));
 const gearValues = useLadderValues(
   heroes,
@@ -646,7 +650,7 @@ watch([query, index], ([text, rankings]) => {
     open(found);
   }
 });
-watch(query, () => (page.value = 0));
+
 watch(() => props.catalog.date, price);
 let refreshTimer;
 function refreshVisible() {
@@ -888,10 +892,16 @@ function shortStamp(value) {
               </tr>
             </tbody>
           </table>
-          <nav v-if="list.length > 50">
-            <button :disabled="!page" @click="page--">‹</button>{{ page + 1 }} /
-            {{ Math.ceil(list.length / 50)
-            }}<button :disabled="(page + 1) * 50 >= list.length" @click="page++">›</button>
+          <nav v-if="pageCount > 1">
+            <button :aria-label="t('Предыдущая')" :disabled="!page" @click="page--">‹</button
+            >{{ page + 1 }} / {{ pageCount
+            }}<button
+              :aria-label="t('Следующая')"
+              :disabled="page + 1 >= pageCount"
+              @click="page++"
+            >
+              ›
+            </button>
           </nav>
         </section>
       </div> </template
