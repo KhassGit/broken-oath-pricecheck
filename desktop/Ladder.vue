@@ -1,4 +1,6 @@
 <script setup>
+import gearCatalogue from './guides/cubeItems.json';
+import { hasDisplayableUniqueMod } from './guides/formatUniqueMod.mjs';
 import { localTime } from './localTime.mjs';
 import PageLoading from './PageLoading.vue';
 import { useLadderValues, compareGearValues } from './pricecheck/useLadderValues.mjs';
@@ -414,10 +416,27 @@ const cohort = computed(() =>
   filteredHeroes.value.map((h) => facetIndex.value.get(h.hero)).filter(Boolean),
 );
 const pickLabel = (kind, id) => (['item', 'unique'].includes(kind) ? wornName(id) : label(id));
+const uniqueLines = new Map(gearCatalogue.uniques.map((u) => [u.id, u.lines]));
+const modLabels = new Map(gearCatalogue.mods.map((m) => [m.id, m.label]));
 const gearTip = ref(null);
 function gearPreview(e, item, i) {
   const mods = (item.affixes || []).map((a, j) => {
-    const type = props.catalog.modTypes?.[a.id.toLowerCase()];
+    const key = a.id.toLowerCase();
+    const ordinary = key.replace(/^riven95_/, '');
+    const type = props.catalog.modTypes?.[key] || props.catalog.modTypes?.[ordinary];
+    const ordinal = /^unique:(\d+)$/.exec(key);
+    const line = ordinal && uniqueLines.get(item.unique?.toLowerCase())?.[Number(ordinal[1])];
+    if (line && !hasDisplayableUniqueMod(line) && !a.value && !a.value2) return null;
+    const template = line?.description || line?.label || modLabels.get(ordinary);
+    const text =
+      template &&
+      template
+        .replace(/\bX\b|\{v\}/g, String(a.value ?? '…'))
+        .replace(/\bY\b/g, String(a.value2 ?? '…'))
+        .replace(/\+-(?=\d)/g, '-')
+        .replace(/\{n\}\|plural\(one=([^,]+),other=([^)]*)\)/g, (_, one, other) =>
+          a.value === 1 ? one : other,
+        );
     const tag = [
       a.vow ||
       (a.vow == null &&
@@ -434,7 +453,10 @@ function gearPreview(e, item, i) {
     if (a.id.startsWith('riven95_')) tag.push('T0');
     else if (!a.id.startsWith('unique:') && Number.isInteger(a.tier) && a.tier >= 0)
       tag.push('T' + (a.tier + 1));
-    return { text: estimates.value?.[i]?.mods?.[j] || pretty(a.id) + ' · ' + a.value, tags: tag };
+    return {
+      text: text || estimates.value?.[i]?.mods?.[j] || pretty(a.id) + ' · ' + a.value,
+      tags: tag,
+    };
   });
   gearTip.value.show(e.currentTarget, {
     title: name(item),
@@ -444,7 +466,7 @@ function gearPreview(e, item, i) {
     imageSrc: itemIcon(item.base, item.unique || ''),
     imp: [
       ...(props.catalog.implicits?.[item.base] || []).map((text) => ({ text, tags: ['Implicit'] })),
-      ...mods,
+      ...mods.filter(Boolean),
     ],
   });
 }

@@ -21,7 +21,6 @@ contextBridge.exposeInMainWorld('oath', {
   usageView: (section) => ipcRenderer.send('usage-view', section),
   mainWindowOnTop: (enabled) => ipcRenderer.invoke('main-window-on-top', enabled),
   historySyncStatus: () => ipcRenderer.invoke('history-sync-status'),
-  steamNameSetting: (enabled) => ipcRenderer.invoke('steam-name-setting', enabled),
   usageSetting: (enabled) => ipcRenderer.invoke('usage-setting', enabled),
   onHudSettings: (callback) => {
     const listener = () => callback();

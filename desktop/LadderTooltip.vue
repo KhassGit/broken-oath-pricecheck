@@ -105,7 +105,7 @@ defineExpose({ close, show });
   color: #a6e2d2;
 }
 .lad-tip strong,
-.lad-tip small {
+.lad-tip header small {
   display: block;
 }
 .lad-tip small {

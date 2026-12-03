@@ -12,7 +12,6 @@ const open = ref(false),
 const windowControl = (action) => window.oath.control(action);
 const windowGit = () => window.oath.control('github');
 const reportBug = () => window.oath.control('issues');
-const sharePersona = ref(false);
 const usage = ref(false);
 const historySync = ref({});
 const pinMain = ref(false);
@@ -63,7 +62,6 @@ async function toggle() {
     pinMain.value = await window.oath.mainWindowOnTop();
     keys.value = await window.oath.bindings();
     usage.value = await window.oath.usageSetting();
-    sharePersona.value = await window.oath.steamNameSetting();
     historySync.value = await window.oath.historySyncStatus();
   }
 }
@@ -151,20 +149,7 @@ function record(e, action) {
       >
       <label
         ><input type="checkbox" :checked="usage" @change="changeUsage" />{{
-          t('Телеметрия, помогающая улучшать инструменты')
-        }}</label
-      >
-      <label v-if="usage"
-        ><input
-          type="checkbox"
-          :checked="sharePersona"
-          @change="
-            async (e) => (sharePersona = await window.oath.steamNameSetting(e.target.checked))
-          "
-        />{{
-          locale === 'ru'
-            ? 'Показывать мой ник Steam в админке'
-            : 'Show my Steam display name in the admin dashboard'
+          t('Телеметрия')
         }}</label
       >
       <small v-if="usage && historySync.oversized" role="status">

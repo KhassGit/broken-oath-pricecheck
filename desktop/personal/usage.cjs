@@ -11,17 +11,15 @@ async function firstRunTelemetry(app, dialog) {
   )
     return;
   const ru = app.getLocale().startsWith('ru');
-  const label = ru
-    ? 'Телеметрия, помогающая улучшать инструменты'
-    : 'Telemetry to help improve the tools';
+  const label = ru ? 'Телеметрия' : 'Telemetry';
   const { response, checkboxChecked } = await dialog.showMessageBox({
     type: 'info',
     title: 'oath.tools',
     message: label,
     detail: ru
-      ? 'Разработчику отправляются ID установки, версия, использование разделов, результаты проверок и текст нераспознанных предметов, имя и билд персонажа, история фарма и диагностика HUD. Выбор можно изменить в настройках.'
-      : 'Shares your installation ID, version, feature use, scan results and unrecognized item text, character name and build, farm history and HUD diagnostics with the developer. You can change this in Settings.',
-    checkboxLabel: ru ? 'Отправлять телеметрию' : 'Send telemetry',
+      ? 'Разработчику отправляются ID установки, версия, использование разделов, результаты проверок и текст нераспознанных предметов, ник Steam, имя и билд персонажа, история фарма и диагностика HUD. Выбор можно изменить в настройках.'
+      : 'Shares your installation ID, version, feature use, scan results and unrecognized item text, Steam display name, character name and build, farm history and HUD diagnostics with the developer. You can change this in Settings.',
+    checkboxLabel: label,
     checkboxChecked: true,
     buttons: ru
       ? ['Продолжить', 'Продолжить без телеметрии']
@@ -30,7 +28,7 @@ async function firstRunTelemetry(app, dialog) {
     cancelId: 1,
   });
   const enabled = response === 0 && checkboxChecked;
-  fs.writeFileSync(file + '.tmp', JSON.stringify({ enabled, shareHero: enabled }));
+  fs.writeFileSync(file + '.tmp', JSON.stringify({ enabled, telemetryRevision: 2 }));
   fs.renameSync(file + '.tmp', file);
 }
 function startUsage(
@@ -45,7 +43,7 @@ function startUsage(
   selection,
 ) {
   const file = path.join(app.getPath('userData'), 'usage.json');
-  let state = { enabled: true };
+  let state = { enabled: false, telemetryRevision: 2 };
   try {
     state = JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch (error) {
@@ -55,6 +53,13 @@ function startUsage(
     fs.writeFileSync(file + '.tmp', JSON.stringify(state));
     fs.renameSync(file + '.tmp', file);
   };
+  if (state.telemetryRevision !== 2) {
+    if (state.sharePersona !== true || state.shareHero === false) state.enabled = false;
+    state.telemetryRevision = 2;
+    delete state.sharePersona;
+    delete state.shareHero;
+    save();
+  }
   let controller, versionController, historyController, queuedHistory;
   const historyStatus = () => state.historyReports?.[selection?.league || 'legacy'] || {};
   ipcMain.handle('history-sync-status', () => {
@@ -64,7 +69,6 @@ function startUsage(
   ipcMain.handle('usage-setting', (_, enabled) => {
     if (typeof enabled === 'boolean') {
       state.enabled = enabled;
-      state.shareHero = enabled;
       if (!enabled) {
         controller?.abort();
         versionController?.abort();
@@ -77,13 +81,6 @@ function startUsage(
       save();
     }
     return state.enabled === true;
-  });
-  ipcMain.handle('steam-name-setting', (_, enabled) => {
-    if (typeof enabled === 'boolean' && state.enabled) {
-      state.sharePersona = enabled;
-      save();
-    }
-    return state.sharePersona === true;
   });
   const url = require('./usage-endpoint.json').url;
   if (testMode || !app.isPackaged || !url || !url.startsWith('https://')) return () => {};
@@ -115,6 +112,7 @@ function startUsage(
   void confirmVersion();
   setInterval(confirmVersion, 300000).unref();
   ipcMain.handle('send-hud-log', async (_, sample) => {
+    if (!state.enabled) return false;
     if (
       !Array.isArray(sample) ||
       !sample.length ||
@@ -174,7 +172,6 @@ function startUsage(
         const history = readHistory?.();
         if (!history?.lootQuotes?.coins || (!history.quoteDate && !history.lootQuotes.offline))
           return;
-        if (state.shareHero === false) delete history.hero;
         const data = Buffer.from(JSON.stringify(history));
         const hash = require('node:crypto').createHash('sha256').update(data).digest('hex');
         const report = historyStatus();
@@ -255,12 +252,11 @@ function startUsage(
         save();
       }
       const farm = await Promise.resolve(readFarm()).catch(() => null);
-      const hero =
-        state.shareHero === false
-          ? null
-          : await Promise.resolve()
-              .then(() => readHero(state.sharePersona === true))
-              .catch(() => undefined);
+      if (!state.enabled || controller.signal.aborted) return;
+      const hero = await Promise.resolve()
+        .then(readHero)
+        .catch(() => undefined);
+      if (!state.enabled || controller.signal.aborted) return;
       if (state.failures)
         state.failures = state.failures.filter((x) => x.at > Date.now() - 7 * 86400000);
       const pending = state.failures?.[0];
@@ -287,7 +283,6 @@ function startUsage(
           scans: buckets(),
           views: state.views || {},
           hero,
-          ...(state.sharePersona === false ? { displayName: null } : {}),
           farm,
           hud: readHud?.(),
           update: readUpdate?.(),
