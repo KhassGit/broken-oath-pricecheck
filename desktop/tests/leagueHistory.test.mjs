@@ -92,3 +92,23 @@ test('private A → B → A isolates visits in a shared log and persists indepen
   const saved = JSON.parse(await fs.readFile(path.join(dir, 'league-selection.json'), 'utf8'));
   assert.equal(saved.manual, false);
 });
+
+test('private visits use matching SC item prices and keep manual currency rates when public prices expire', () => {
+  const league = { id: 'public-sc-trade', name: 'Public SC Trade', trade: true };
+  const now = Date.now();
+  const catalog = {
+    date: new Date(now).toISOString(),
+    lootQuotes: { league: league.id, coins: { gold: { rate: 1 } }, items: { ring: { rate: 2 } } },
+  };
+  const visit = { at: now, pickups: { coins: { gold: { gain: 100 } }, valuedItems: { ring: 3 } } };
+  const rates = { gold: 100 };
+  const market = history.privateMarket(catalog, rates, league);
+  assert.equal(market.lootQuotes.referenceLeague, league.name);
+  assert.equal(visitEstimate(visit, market.lootQuotes, market.date).value, 7);
+  const old = visitEstimate(visit, market.lootQuotes, new Date(now - 86400000).toISOString());
+  assert.equal(old.value, 1);
+  assert.equal(old.unknown, 1);
+  const other = history.privateMarket(catalog, rates, { ...league, id: 'other-sc-trade' });
+  assert.equal(other.lootQuotes.referenceLeague, undefined);
+  assert.equal(visitEstimate(visit, other.lootQuotes, other.date).unknown, 1);
+});

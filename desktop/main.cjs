@@ -94,7 +94,10 @@ else {
       .startTracker(
         windowArea,
         testMode,
-        () => (league.private ? privateMarket(latestCatalog, league.rates()) : latestCatalog),
+        () =>
+          league.private
+            ? privateMarket(latestCatalog, league.rates(), league.marketLeague)
+            : latestCatalog,
         (read, readHero, diagnostics, history) => {
           readHistory = history;
           readHud = diagnostics;

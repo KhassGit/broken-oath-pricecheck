@@ -63,7 +63,7 @@ const fmt = (n) =>
     : n.toLocaleString(locale.value, { maximumFractionDigits: n > 0 && n < 0.01 ? 5 : 2 });
 const confidence = (r) => {
   if (r.kind === 'coin' && r.id === 'rivenstone') return '';
-  if (props.quotes?.manual && r.kind === 'coin' && r.rate !== null)
+  if ((props.quotes?.manual || r.quote?.manual) && r.kind === 'coin' && r.rate !== null)
     return tr('Manual exchange rate', 'Ручной курс');
   if (!r.quote) return tr('No comparable asks', 'Нет сопоставимых лотов');
   if (!stats.value.fresh) return tr('Snapshot older than 6 h', 'Снимок старше 6 ч');
@@ -109,6 +109,9 @@ function columnValue(r, k) {
       <img :src="coinIcon('rivenstone')" alt="Rivenstone"
     /></strong>
     <span v-if="chase.length">★ {{ chase.reduce((n, r) => n + r.hour, 0) }} Chase</span>
+    <small v-if="quotes?.referenceLeague"
+      >{{ tr('Reference prices', 'Справочные цены') }} · {{ quotes.referenceLeague }}</small
+    >
     <small v-if="stats.unknown">{{ tr('Unpriced', 'Без оценки') }} · {{ stats.unknown }}</small>
   </div>
   <details v-if="!compact && stats.rows.length" class="loot-detail" @toggle="openBreakdown">

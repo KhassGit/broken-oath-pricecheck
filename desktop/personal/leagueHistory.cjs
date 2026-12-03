@@ -47,14 +47,30 @@ function lastCharacterSession(state) {
   return latest;
 }
 
-function privateMarket(catalog, rates) {
-  const coins = {};
-  for (const id of ['gold', 'gloomsilver']) if (rates[id] > 0) coins[id] = { rate: 1 / rates[id] };
+function privateMarket(catalog, rates, marketLeague) {
+  const snapshot = catalog?.lootQuotes;
+  const reference =
+    marketLeague?.trade && snapshot?.league === marketLeague.id && !snapshot.offline;
+  const coins = { ...(reference ? snapshot.coins : {}) };
+  const exchange = { ...(reference ? catalog.exchange?.rivenstone : {}) };
+  for (const [id, field] of [
+    ['gold', 'goldAsk'],
+    ['gloomsilver', 'buy'],
+  ]) {
+    if (rates[id] > 0) {
+      coins[id] = { rate: 1 / rates[id], manual: true };
+      exchange[field] = rates[id];
+    }
+  }
   return {
     ...catalog,
-    date: rates.updatedAt,
-    exchange: { rivenstone: { goldAsk: rates.gold, buy: rates.gloomsilver } },
-    lootQuotes: { offline: true, manual: true, coins, items: {} },
+    date: reference ? catalog.date : rates.updatedAt,
+    exchange: { ...(reference ? catalog.exchange : {}), rivenstone: exchange },
+    lootQuotes: {
+      ...(reference ? snapshot : { offline: true, manual: true, items: {} }),
+      referenceLeague: reference ? marketLeague.name || marketLeague.id : undefined,
+      coins,
+    },
   };
 }
 module.exports = { logBoundary, segments, lastCharacterSession, privateMarket };

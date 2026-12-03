@@ -44,7 +44,11 @@ export function lootEstimate(
   for (const row of rows.values()) {
     row.quote = (row.kind === 'coin' ? quotes?.coins : quotes?.items)?.[row.id];
     const native = row.kind === 'coin' && row.id === 'rivenstone';
-    row.rate = native ? 1 : fresh && row.quote?.rate > 0 ? row.quote.rate : null;
+    row.rate = native
+      ? 1
+      : (fresh || row.quote?.manual) && row.quote?.rate > 0
+        ? row.quote.rate
+        : null;
     if (row.rate === null) {
       if (row.hour) unknown++;
       continue;
@@ -81,8 +85,9 @@ export function visitEstimate(r, quotes, date) {
     ['items', r.pickups?.valuedItems],
   ]) {
     for (const [id, n] of Object.entries(amounts || {})) {
+      const quote = quotes?.[kind]?.[id];
       const rate =
-        kind === 'coins' && id === 'rivenstone' ? 1 : fresh ? quotes?.[kind]?.[id]?.rate : null;
+        kind === 'coins' && id === 'rivenstone' ? 1 : fresh || quote?.manual ? quote?.rate : null;
       const quantity = kind === 'coins' ? n?.gain : n;
       if (!Number.isFinite(quantity) || quantity <= 0) continue;
       lines.push({ kind, id, quantity, value: rate > 0 ? rate * quantity : null });
