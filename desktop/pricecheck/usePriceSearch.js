@@ -50,9 +50,10 @@ export function usePriceSearch() {
     });
   }
   function previewGame(direct = false) {
-    gameName.value = exactUnique.value
-      ? catalog.value.uniques[item.value.uid]?.[0] || item.value.title
-      : catalog.value.bases[searchBase.value] || '';
+    const uniqueName = /^Emberforged /i.test(item.value?.title)
+      ? item.value.title
+      : catalog.value.uniques[item.value?.uid]?.[0] || item.value?.title;
+    gameName.value = exactUnique.value ? uniqueName : catalog.value.bases[searchBase.value] || '';
     const { terms, partial } = buildBoardQuery({
       mods: mods.value,
       enabledImplicits: enabledImplicits.value,
@@ -385,6 +386,7 @@ export function usePriceSearch() {
       {
         base: searchBase.value,
         uniqueId: exactUnique.value ? item.value?.uid : '',
+        emberforged: exactUnique.value && /^Emberforged /i.test(item.value?.title),
         rarity: searchRarity.value,
         sockets: sockets.value,
         minLevel: levelMin.value,

@@ -1,4 +1,5 @@
 <script setup>
+import { localTime } from './localTime.mjs';
 import PageLoading from './PageLoading.vue';
 import { useLadderValues, compareGearValues } from './pricecheck/useLadderValues.mjs';
 import { leagueFile, leagueIndex, selectedLeague } from './leagueData';
@@ -591,13 +592,12 @@ defineExpose({ stepBack, bookmark });
         <dl v-if="index">
           <div>
             <dt>{{ t('Рейтинг') }}</dt>
-            <dd>{{ index.time?.slice(0, 16).replace('T', ' ') }} UTC</dd>
+            <dd>{{ localTime(index.time, locale) }}</dd>
           </div>
           <div>
             <dt>{{ t('Индекс экипировки') }}</dt>
             <dd>
-              {{ index.equipmentTime?.slice(0, 16).replace('T', ' ') || '—' }}
-              <template v-if="index.equipmentTime">UTC</template>
+              {{ localTime(index.equipmentTime, locale) }}
             </dd>
           </div>
           <div>

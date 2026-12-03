@@ -36,6 +36,12 @@ test('Exact unique accepts alternate bases and keeps Primal separate', () => {
   ]);
   assert.deepEqual(filterListings(rows, { ...defaults, uniqueId: primal[1] }), [primal]);
 });
+test('Emberforged exact search excludes ordinary and unknown variants', () => {
+  const ordinary = [...unique, null, {}, 0];
+  const forged = [...unique, null, {}, 2];
+  const options = { ...defaults, uniqueId: unique[1], emberforged: true };
+  assert.deepEqual(filterListings([ordinary, unique, forged], options), [forged]);
+});
 test('implicit, equipment scope, level and average damage bounds apply together', () => {
   const decoyBase = listing('chest', 'Rare');
   const options = {

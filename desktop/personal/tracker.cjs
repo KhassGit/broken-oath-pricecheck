@@ -366,6 +366,7 @@ async function startTracker(
     }
   });
   function configure() {
+    if (closed || app.isQuitting) return;
     const s = state.settings;
     if (!s.enabled || !gameActive) {
       clearInterval(dragTimer);
@@ -387,6 +388,12 @@ async function startTracker(
           contextIsolation: true,
           sandbox: true,
         },
+      });
+      hud.once('closed', () => {
+        hud = null;
+        clearInterval(dragTimer);
+        drag = null;
+        measuredHeight = measuredWidth = undefined;
       });
       hud.setIgnoreMouseEvents(true);
       app.emit('hud-window', hud.getNativeWindowHandle().readUInt32LE(0));

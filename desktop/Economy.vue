@@ -1,4 +1,5 @@
 <script setup>
+import { localTime } from './localTime.mjs';
 import './marketMods.css';
 import LeaguePicker from './LeaguePicker.vue';
 import Bookmark from './Bookmark.vue';
@@ -13,7 +14,7 @@ import UpdateBanner from './UpdateBanner.vue';
 import cubeItems from './guides/cubeItems.json';
 import uniqueDrops from './uniqueDrops.json';
 import SearchChoice from './SearchChoice.vue';
-import { inSilver } from './exchange';
+import { comparePriceBaskets, inSilver } from './exchange';
 import UniqueFacts from './guides/UniqueFacts.vue';
 import { uniquePages } from './guides/craftingDatabase.js';
 import MarketDropInfo from './MarketDropInfo.vue';
@@ -270,9 +271,7 @@ function lotPrice(lot) {
 const ordered = computed(() =>
   [...(lots.value?.listings || [])].sort(
     (a, b) =>
-      lotPrice(a) - lotPrice(b) ||
-      Object.keys(a.prices).sort().join().localeCompare(Object.keys(b.prices).sort().join()) ||
-      Object.values(a.prices)[0] / a.count - Object.values(b.prices)[0] / b.count,
+      lotPrice(a) - lotPrice(b) || comparePriceBaskets(a.prices, a.count, b.prices, b.count),
   ),
 );
 const showUnquoted = ref(false);
@@ -372,7 +371,7 @@ watch(route, (next, previous) => {
   }
   restoring = false;
 });
-const selectedLeague = window.oath.leagueState().current;
+const { current: selectedLeague, marketLeague } = window.oath.leagueState();
 const fromFavorites = ref(false);
 function previousPage() {
   if (fromFavorites.value) {
@@ -402,7 +401,7 @@ const last = computed(() => dates.value.at(-1));
 const current = computed(() => catalog.value.marketRows ?? data.value[last.value]?.rows ?? []);
 const dayNumber = (k) => Date.parse(k) / 86400000;
 const refreshTime = ref(Date.now());
-const archived = computed(() => Date.parse(selectedLeague.end) <= refreshTime.value);
+const archived = computed(() => Date.parse(marketLeague?.end) <= refreshTime.value);
 const period = computed(() => {
   const end = archived.value ? Date.parse(last.value) : refreshTime.value;
   return dates.value.filter((date) => {
@@ -675,6 +674,7 @@ onMounted(() => {
       detail.value &&
       d.identity.every((v, i) => v === detail.value[i])
     ) {
+      if (hover.value?.lot && lots.value?.date !== d.date) hover.value = null;
       lots.value = d;
       lotPage.value = Math.min(lotPage.value, Math.max(0, Math.ceil(d.listings.length / 50) - 1));
     }
@@ -764,6 +764,7 @@ onMounted(() => {
       ref="guidePanel"
       :unique-index="uniqueIndex"
       :market-rows="current"
+      :price-source="selectedLeague.private ? marketLeague?.name : undefined"
       :exchange="catalog.exchange"
       @builds="linkedBuilds"
       @open-unique="openWikiUnique"
@@ -846,7 +847,7 @@ onMounted(() => {
         ><h1>{{ t('Валюты') }}</h1>
         <p>
           {{ t('Цена за единицу в Gloomsilver') }} ·
-          {{ catalog.date?.slice(0, 16).replace('T', ' ') }} UTC
+          {{ localTime(catalog.date, locale) }}
         </p>
         <p v-if="catalog.exchange?.rivenstone?.rate">
           1 Rivenstone ≈ {{ fmt(catalog.exchange.rivenstone.rate) }} Gloomsilver
@@ -926,7 +927,7 @@ onMounted(() => {
                 />
                 <span
                   v-else-if="currencyHistory[c]?.length === 1"
-                  :title="new Date(Math.round(currencyHistory[c][0][0] * 86400000)).toISOString()"
+                  :title="localTime(Math.round(currencyHistory[c][0][0] * 86400000), locale)"
                 >
                   {{
                     currencyHistory[c][0][1].toLocaleString(locale, { maximumFractionDigits: 4 })
@@ -942,6 +943,7 @@ onMounted(() => {
       ><template v-else-if="detail"
         ><button ref="returnButton" class="return" @click="returnToList">← {{ t('Рынок') }}</button>
         <MarketItemCard
+          :reference-market="selectedLeague.private && marketLeague?.name"
           :row="detail"
           :name="name(detail)"
           :base="catalog.bases[detail[0]] || basesById.get(detail[0])?.name"
@@ -972,18 +974,21 @@ onMounted(() => {
             </button>
           </template>
           <MarketDropInfo @read="openCurrencyRecipe" :drop-info="uniqueDrops[detail[1]]" />
-          <UniqueFacts :uid="detail[1]" />
+          <template #facts><UniqueFacts :uid="detail[1]" /></template>
           <template v-if="detail[1]" #usage
             ><LeagueUsage :unique="detail[1]" @builds="linkedBuilds"
           /></template>
         </MarketItemCard>
         <p>
-          {{ t('Предложения') }} · {{ ordered.length }} · {{ t('Все валюты') }}
-          <span v-if="lots?.date">· {{ lots.date.slice(0, 16).replace('T', ' ') }} UTC</span>
+          {{ t('Предложения') }}
+          <template v-if="lots?.ready">· {{ ordered.length }}</template> · {{ t('Все валюты') }}
+          <span v-if="selectedLeague.private && marketLeague">· {{ marketLeague.name }}</span>
+          <span v-if="lots?.date">· {{ localTime(lots.date, locale) }}</span>
         </p>
-        <PageLoading v-if="!lots?.ready" />
+        <PageLoading v-if="!lots || (!lots.ready && lots.date)" />
+        <p v-else-if="!lots.ready">{{ t('Снимок рынка ещё не получен') }}</p>
         <p v-else-if="!ordered.length">{{ t('Нет совпадений') }}</p>
-        <table v-else class="lotlist">
+        <table v-else-if="ordered.length" class="lotlist">
           <thead>
             <tr>
               <th>{{ t('Предмет') }}</th>
@@ -1055,12 +1060,13 @@ onMounted(() => {
           <button v-if="focus" @click="focus = null" :title="t('Все предметы')">×</button>
         </h1>
         <p>
-          {{ t('Цены выставления') }} ·
-          {{ (catalog.date || data[last]?.time)?.slice(0, 16).replace('T', ' ') }} UTC ·
+          <template v-if="selectedLeague.private && marketLeague"
+            >{{ t('Справочные цены публичной лиги') }} · {{ marketLeague.name }} · </template
+          >{{ t('Цены выставления') }} · {{ localTime(catalog.date || data[last]?.time, locale) }} ·
           {{ t('Снимков за период') }}: {{ period.length }}
           <span v-if="archived && last">
             · {{ locale === 'ru' ? 'Архив по' : 'Archive through' }}
-            {{ last.slice(0, 10) }} UTC</span
+            {{ localTime(last, locale) }}</span
           >
           <span v-if="catalog.capped ?? data[last]?.capped"> · {{ t('Лимит API') }}</span>
         </p>

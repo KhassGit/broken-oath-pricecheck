@@ -1,4 +1,5 @@
 <script setup>
+import { localTime } from './localTime.mjs';
 import { computed, ref, shallowRef, watch } from 'vue';
 import { locale, t } from './locale';
 import { coinIcon, coinName } from './marketArt';
@@ -12,6 +13,7 @@ const data = shallowRef({}),
       : 1,
   ),
   status = ref('');
+const loadFailed = computed(() => status.value === 'Не удалось загрузить историю');
 watch(days, (n) => localStorage.setItem('trend-days', String(n)));
 async function load() {
   try {
@@ -24,22 +26,30 @@ async function load() {
 }
 watch(() => p.item, load, { immediate: true });
 const dates = computed(() => Object.keys(data.value).sort());
-const unit = computed(() => (!p.coin || p.coin === 'rivenstone' ? 'gloomsilver' : p.coin));
 const tier = computed(() => (p.exact ? 'Unique' : p.rarity || p.item.rarity));
+function matchesItem(row) {
+  return (
+    row[0] === p.item.base &&
+    row[1] === (p.exact ? p.item.uid : '') &&
+    (!tier.value || row[2] === tier.value)
+  );
+}
+const periodDates = computed(() => {
+  const end = Date.parse(dates.value.at(-1));
+  return dates.value.filter((date) => end - Date.parse(date) < days.value * 86400000);
+});
+const unit = computed(() => {
+  if (p.coin !== 'rivenstone') return p.coin || 'gloomsilver';
+  const direct = periodDates.value.some((date) =>
+    data.value[date].rows.some((row) => row[4] === 'rivenstone' && matchesItem(row)),
+  );
+  return direct ? 'rivenstone' : 'gloomsilver';
+});
 const metric = ref('ask');
 const points = computed(() => {
-  const last = Date.parse(dates.value.at(-1));
   const pts = [];
-  for (const date of dates.value) {
-    const age = (last - Date.parse(date)) / 86400000;
-    if (age >= days.value) continue;
-    const row = data.value[date].rows.find(
-      (r) =>
-        r[0] === p.item.base &&
-        r[1] === (p.exact ? p.item.uid : '') &&
-        (!tier.value || r[2] === tier.value) &&
-        r[4] === unit.value,
-    );
+  for (const date of periodDates.value) {
+    const row = data.value[date].rows.find((r) => r[4] === unit.value && matchesItem(r));
     const price = row?.[metric.value === 'ask' ? 6 : 5];
     if (Number.isFinite(price)) pts.push({ date, price, rarity: row[2] });
   }
@@ -49,20 +59,13 @@ const extent = computed(() => {
   const prices = points.value.map((p) => p.price);
   return prices.length ? [Math.max(...prices), Math.min(...prices)] : [];
 });
-const stamp = (date) =>
-  new Date(date).toLocaleString(locale.value, {
-    day: '2-digit',
-    month: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+const stamp = (date) => localTime(date, locale.value);
 const movement = computed(() => {
   const rows = points.value;
-  if (rows.length < 2) return locale.value === 'ru' ? 'Один снимок' : 'One snapshot';
+  if (rows.length < 2) return t('Один снимок');
   const first = rows[0].price,
     last = rows.at(-1).price;
-  if (extent.value[0] === extent.value[1])
-    return locale.value === 'ru' ? 'Без изменений · 0%' : 'Unchanged · 0%';
+  if (extent.value[0] === extent.value[1]) return t('Без изменений · 0%');
   const fraction = first
     ? new Intl.NumberFormat(locale.value, {
         style: 'percent',
@@ -90,8 +93,8 @@ function open() {
 <template>
   <section class="trend">
     <header>
-      <select v-model="metric" :aria-label="locale === 'ru' ? 'История цены' : 'Price history'">
-        <option value="ask">{{ locale === 'ru' ? 'Минимальная цена' : 'Lowest ask' }}</option>
+      <select v-model="metric" :aria-label="t('История цены')">
+        <option value="ask">{{ t('Минимальная цена') }}</option>
         <option value="median">{{ t('Медиана') }}</option>
       </select>
       <nav>
@@ -100,7 +103,16 @@ function open() {
         </button>
       </nav>
     </header>
-    <button class="series" @click="open" :aria-label="t('Открыть в рынке')">
+    <div v-if="loadFailed" class="history-error" role="status">
+      {{ t(status) }}
+      <button type="button" @click="load">{{ t('Повторить') }}</button>
+    </div>
+    <button
+      v-if="points.length || !loadFailed"
+      class="series"
+      @click="open"
+      :aria-label="t('Открыть в рынке')"
+    >
       <template v-if="points.length">
         <span class="values"
           ><b
@@ -134,6 +146,13 @@ function open() {
 .trend {
   padding: 5px 2px;
   color: #c2d2db;
+}
+.history-error {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 3px 0;
 }
 .trend header,
 .values,

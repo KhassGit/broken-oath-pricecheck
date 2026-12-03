@@ -25,8 +25,8 @@ test('freshest active SC Trade wins over a stale automatic selection and SSF is 
     league('new-sc-trade', '2021-01-01'),
   ];
   t.mock.method(globalThis, 'fetch', async () => ({ ok: false }));
-  for (const selected of [undefined, 'old-sc-trade', 'new-sc-ssf']) {
-    await fs.writeFile(file, JSON.stringify({ leagues, selected }));
+  for (const selected of [undefined, 'old-sc-trade', 'new-sc-ssf', 'local:TEST01']) {
+    await fs.writeFile(file, JSON.stringify({ leagues, selected, codes: ['TEST01'] }));
     let state;
     const current = await settings.loadLeagueSettings(
       { getPath: () => dir },
@@ -40,7 +40,11 @@ test('freshest active SC Trade wins over a stale automatic selection and SSF is 
       },
       async () => ({}),
     );
-    assert.equal(current.id, 'new-sc-trade');
+    assert.equal(current.id, selected === 'local:TEST01' ? selected : 'new-sc-trade');
+    assert.equal(state.marketLeague.id, 'new-sc-trade');
+    assert.equal(current.marketLeague.id, state.marketLeague.id);
+    assert.equal(state.marketLeague.name, 'new-sc-trade · SC Trade');
+    if (current.private) assert.equal(current.name, 'Private · TEST01');
     assert(!state.options.some((x) => x.id.endsWith('-ssf')));
   }
 });

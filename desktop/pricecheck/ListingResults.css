@@ -1,3 +1,8 @@
+.listings .more-listings {
+  display: block;
+  margin: 8px auto;
+  padding: 5px 12px;
+}
 .listings .ask-price {
   display: inline-flex;
   align-items: center;
@@ -38,6 +43,16 @@
 .fx-toggle[aria-pressed='true'] {
   color: #9fe2c6;
 }
+.listings .market-source {
+  padding: 4px 7px;
+  text-align: start;
+  overflow-wrap: anywhere;
+  color: #b1c1cb;
+  font-size: 11px;
+}
+.listings small.market-source {
+  display: block;
+}
 .listings .marketbar {
   margin: 3px 0;
 }
@@ -68,6 +83,10 @@
   padding: 4px 7px;
   border-bottom: 1px solid #2c3b47;
   line-height: 1.2;
+}
+.listings .table-stripped tbody tr:focus-visible {
+  outline: 2px solid #8bcdb7;
+  outline-offset: -2px;
 }
 .listings .table-stripped tbody tr:hover {
   background: #2b4149;

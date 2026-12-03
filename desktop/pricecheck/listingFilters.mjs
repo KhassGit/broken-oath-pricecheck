@@ -49,6 +49,10 @@ export function itemImplicitRows(catalogLines = [], scannedLines = []) {
   return [...rows];
 }
 
+export function matchesUnique(row, id, emberforged) {
+  return row[1] === id && (!emberforged || row[13] === 2);
+}
+
 export function filterListings(rows, options) {
   const ranges = Object.entries(options.ranges || {});
   return rows.filter((row) => {
@@ -68,7 +72,7 @@ export function filterListings(rows, options) {
     if (options.implicitBases && !options.implicitBases.has(base)) return false;
     if (!options.eligibleBase(base)) return false;
     if (options.uniqueId) {
-      if (uniqueId !== options.uniqueId) return false;
+      if (!matchesUnique(row, options.uniqueId, options.emberforged)) return false;
     } else {
       if (options.base && base !== options.base) return false;
       if (!matchesRarity(rarity, options.rarity)) return false;

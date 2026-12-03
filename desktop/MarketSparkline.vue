@@ -1,4 +1,5 @@
 <script setup>
+import { localTime } from './localTime.mjs';
 import { t } from './locale';
 import { computed, ref, useId } from 'vue';
 const props = defineProps({
@@ -9,7 +10,6 @@ const props = defineProps({
   large: Boolean,
 });
 const selected = ref(null);
-const cursorX = ref(0);
 const width = computed(() => (props.large ? 720 : 100));
 const height = computed(() => (props.large ? 128 : 26));
 const prices = computed(() => props.points.map(([, price]) => price));
@@ -45,6 +45,14 @@ const segments = computed(() => {
   }
   return groups;
 });
+const markers = computed(() =>
+  segments.value.flatMap((group) => {
+    if (group.length === 1) return group;
+    if (props.smooth) return [];
+    if (props.large || chart.value.length < 12) return group;
+    return group.at(-1) === chart.value.at(-1) ? group.slice(-1) : [];
+  }),
+);
 function curve(points, axis) {
   return points
     .map((p, i) => {
@@ -106,7 +114,7 @@ const stroke = computed(() =>
       : '#9aafbf',
 );
 function timestamp(day) {
-  return new Date(Math.round(day * 86400000)).toISOString().slice(5, 16).replace('T', ' ');
+  return localTime(Math.round(day * 86400000), props.locale);
 }
 function price(value) {
   return value.toLocaleString(props.locale, { maximumFractionDigits: 4 });
@@ -114,7 +122,6 @@ function price(value) {
 function move(event) {
   const box = event.currentTarget.getBoundingClientRect();
   const x = (width.value * (event.clientX - box.left)) / box.width;
-  cursorX.value = Math.max(0, Math.min(width.value, x));
   selected.value = chart.value.reduce(
     (best, p, i, a) => (Math.abs(p.x - x) < Math.abs(a[best].x - x) ? i : best),
     0,
@@ -152,13 +159,11 @@ function move(event) {
         stroke-linejoin="round"
       />
       <circle
-        v-for="(p, i) in smooth
-          ? segments.filter((group) => group.length === 1).map((group) => group[0])
-          : chart"
+        v-for="p in markers"
         :key="p.day"
         :cx="p.x"
         :cy="p.y"
-        :r="i === chart.length - 1 ? 2.8 : chart.length < 12 || large ? 1.5 : 0"
+        :r="p === chart.at(-1) ? 2.8 : 1.5"
         :fill="large ? '#80d8ba' : stroke"
       />
       <template v-if="large">
@@ -174,8 +179,8 @@ function move(event) {
       </template>
       <line
         v-if="active"
-        :x1="cursorX"
-        :x2="cursorX"
+        :x1="active.x"
+        :x2="active.x"
         y1="0"
         :y2="height"
         stroke="#adc2d1"
@@ -187,12 +192,14 @@ function move(event) {
       </g>
     </svg>
     <div v-if="large" class="dates">
-      <span>{{ timestamp(chart[0].day) }} UTC</span
-      ><span v-if="chart.length > 1">{{ timestamp(chart.at(-1).day) }} UTC</span>
+      <span>{{ timestamp(chart[0].day) }}</span><span v-if="chart.length > 1">{{
+        timestamp(chart.at(-1).day)
+      }}</span>
     </div>
     <span v-if="active" class="readout" role="tooltip"
-      >{{ timestamp(active.day) }} UTC ·
-      <template v-if="large">{{ t('Медиана') + ' ' }}</template>{{ price(active.price) }}
+      >{{ timestamp(active.day) }} · <template v-if="large">{{ t('Медиана') + ' ' }}</template>{{
+        price(active.price)
+      }}
       {{ currency
       }}<template v-if="large">
         · {{ t('Мин.') }} {{ price(active.minimum) }} {{ currency }} · {{ t('Лотов') }}

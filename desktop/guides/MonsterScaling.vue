@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, useId } from 'vue';
 import snapshot from './combatSnapshot.json';
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
@@ -8,6 +8,7 @@ const level = ref(1),
   rl = ref(1);
 const msg = (s) => translate(s, locale.value);
 const rules = snapshot.scaling;
+const levelErrorId = useId();
 const rows = computed(() => {
   const n = level.value,
     s = props.entry.stats,
@@ -49,7 +50,13 @@ const rows = computed(() => {
     <div class="wiki-fields">
       <label
         >{{ msg('Monster level|Уровень монстра')
-        }}<input type="number" min="1" max="84" v-model.number="level"
+        }}<input
+          type="number"
+          min="1"
+          max="84"
+          v-model.number="level"
+          :aria-invalid="!rows.length"
+          :aria-describedby="!rows.length ? levelErrorId : undefined"
       /></label>
       <label v-if="entry.guardianScaling"
         >{{ msg('Rupture level|Уровень разлома')
@@ -60,19 +67,21 @@ const rows = computed(() => {
         </select></label
       >
     </div>
-    <p>
+    <p v-if="!rows.length" :id="levelErrorId" role="status">
+      {{ msg('Enter a whole level from 1 to 84.|Введите целый уровень от 1 до 84.') }}
+    </p>
+    <p v-else>
       {{
         msg(
           'Level-curve estimates from the level-one catalog stats, before encounter and map modifiers.|Оценка по кривым роста и базовым статам первого уровня, до модификаторов встречи и карты.',
         )
       }}
     </p>
-    <dl class="wiki-item-facts">
+    <dl v-if="rows.length" class="wiki-item-facts">
       <div v-for="[name, value] in rows" :key="name">
         <dt>{{ msg(name) }}</dt>
         <dd>{{ value }}</dd>
       </div>
     </dl>
-    <p v-if="!rows.length">{{ msg('Enter a level from 1 to 84.|Введите уровень от 1 до 84.') }}</p>
   </section>
 </template>

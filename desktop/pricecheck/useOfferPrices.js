@@ -1,9 +1,8 @@
 import { computed } from 'vue';
 import { currencyList } from '../marketArt';
-import { inSilver } from '../exchange';
+import { comparePriceBaskets, inSilver } from '../exchange';
 export function useOfferPrices(hits, currency, catalog, buyout) {
   const coins = computed(() => currencyList(hits.value.flatMap((r) => Object.keys(r[4]))));
-  const priceGroup = (r) => Object.keys(r[4]).sort().join('+');
   function silver(r) {
     return inSilver(r[4], r[7], catalog.value.exchange) ?? Infinity;
   }
@@ -29,8 +28,7 @@ export function useOfferPrices(hits, currency, catalog, buyout) {
         (a, b) =>
           silver(a) - silver(b) ||
           Number(!!a[4].rivenstone) - Number(!!b[4].rivenstone) ||
-          priceGroup(a).localeCompare(priceGroup(b)) ||
-          Object.values(a[4])[0] / a[7] - Object.values(b[4])[0] / b[7],
+          comparePriceBaskets(a[4], a[7], b[4], b[7]),
       ),
   );
   const groups = computed(() => {
@@ -55,7 +53,9 @@ export function useOfferPrices(hits, currency, catalog, buyout) {
         };
       });
   });
-  const countSeller = computed(() => new Set(display.value.map((r) => r[5])).size);
+  const countSeller = computed(
+    () => new Set(display.value.map((r) => r[5]?.trim().toLowerCase()).filter(Boolean)).size,
+  );
 
   return { coins, display, groups, countSeller };
 }

@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { coinIcon, coinName, itemIcon } from './marketArt';
 import { locale, t } from './locale';
 import MarketSparkline from './MarketSparkline.vue';
-const props = defineProps(['row', 'name', 'base', 'points']);
+const props = defineProps(['row', 'name', 'base', 'points', 'referenceMarket']);
 const days = defineModel('days');
 const art = computed(() => itemIcon(props.row[0], props.row[1]));
 </script>
@@ -28,6 +28,9 @@ const art = computed(() => itemIcon(props.row[0], props.row[1]));
       </div>
     </div>
     <div class="plot">
+      <small v-if="referenceMarket"
+        >{{ t('Справочные цены публичной лиги') }} · {{ referenceMarket }}</small
+      >
       <header>
         <div>
           <span v-if="points.length" class="median">{{ t('Медиана') }}</span>
@@ -54,6 +57,7 @@ const art = computed(() => itemIcon(props.row[0], props.row[1]));
       />
       <p v-else>{{ t('Нет наблюдений') }}</p>
     </div>
+    <slot name="facts" />
     <div v-if="$slots.usage" class="build-summary"><slot name="usage" /></div>
   </article>
 </template>
@@ -64,6 +68,10 @@ const art = computed(() => itemIcon(props.row[0], props.row[1]));
   flex-wrap: wrap;
   column-gap: 0.45em;
   row-gap: 4px;
+}
+.market-unavailable {
+  margin: 0;
+  color: #b4c3d1;
 }
 .median {
   color: #80d8ba;
@@ -147,6 +155,11 @@ button[aria-pressed='true'] {
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
+}
+.card > :slotted(.unique-facts) {
+  grid-column: 1 / -1;
+  max-width: none;
+  margin: 0;
 }
 .build-summary {
   grid-column: 1/-1;

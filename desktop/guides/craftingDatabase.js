@@ -554,6 +554,12 @@ for (const item of cubeItems.uniques) {
         .join('; '),
     );
   }
+  if (drop?.pool === 'Primal' && sources.includes('Riven Lord')) {
+    page.headings.push('Where to farm|Где фармить');
+    page.paragraphs.push(
+      "Open The Core with a Core Sigil in a map's Core slot, or kill a Riven Lord in the Atlas. Each Lord rolls an 8% chance for the Primal pool. An ordinary eligible unique roll can also become Primal (0.02% from ilvl 61). The item must qualify for that roll.|Откройте Ядро, вставив Core Sigil в слот Core на карте, или убейте Ривен-лорда в Атласе. У каждого лорда есть 8% на бросок по пулу Primal. Обычный бросок уника с ilvl 61 также может стать Primal с шансом 0,02%. Для конкретного предмета должен подходить уровень добычи.",
+    );
+  }
   const coreReward = coreExamples[0].get(item.id);
   if (coreReward) {
     const regional = Object.hasOwn(coreReward.parts, 'land');

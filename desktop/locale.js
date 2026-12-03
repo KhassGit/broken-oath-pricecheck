@@ -271,6 +271,10 @@ Ctrl+D занят другим приложением.|Ctrl+D is in use by anoth
 Лимит API|API cap|接口数量上限|API 한도
 Загрузка…|Loading…|加载中…|불러오는 중…
 Повторить|Retry|重试|다시 시도
+Один снимок|One snapshot|一个快照|스냅샷 1개
+Без изменений · 0%|Unchanged · 0%|无变化 · 0%|변동 없음 · 0%
+История цены|Price history|价格历史|가격 기록
+Минимальная цена|Lowest ask|最低挂单价|최저 판매가
 Не удалось загрузить историю|Could not load history|无法加载历史|기록을 불러오지 못했습니다
 Нет совпадений|No matches|没有结果|검색 결과 없음
 Проверка цены|Price check|估价|가격 확인
@@ -300,6 +304,9 @@ Ctrl+D занят другим приложением.|Ctrl+D is in use by anoth
 Продавцов|Sellers|卖家数|판매자 수
 Цена за шт.|Unit price|单价|개당 가격
 Продавец|Seller|卖家|판매자
+Показать ещё лоты|Show more listings|显示更多挂单|매물 더 보기
+Снимок рынка ещё не получен|Market snapshot not received yet|尚未收到市场快照|아직 시장 데이터를 받지 못했습니다
+Справочные цены публичной лиги|Public league reference prices|公共联赛参考价格|공개 리그 참고 가격
 В полученном снимке нет совпадений.|No matching listings in this snapshot.|当前快照没有匹配结果。|이 스냅샷에 일치하는 매물이 없습니다.
 API ограничил выдачу. На рынке могут быть другие лоты.|The API capped this snapshot. Other listings may exist.|接口限制了快照大小，市场可能还有其他挂单。|API 한도로 일부 매물이 빠질 수 있습니다.
 Нет распознанных строк для фильтрации. Можно выбрать мод вручную.|No modifiers recognized. Select a modifier manually.|未识别到词缀。可手动选择。|인식된 속성이 없습니다. 직접 선택할 수 있습니다.

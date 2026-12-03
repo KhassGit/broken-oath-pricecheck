@@ -48,6 +48,12 @@
   border: 0;
   background: none;
 }
+.quote-summary > small {
+  display: block;
+  margin-bottom: 4px;
+  color: #b1c1cb;
+  font-size: 11px;
+}
 .offer-quote {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -129,7 +135,7 @@
   color: #adbac9;
 }
 .shell .priceband[open] > summary::after {
-  content: '−';
+  content: 'в€’';
 }
 .shell .priceband > summary:hover {
   text-decoration: underline;
