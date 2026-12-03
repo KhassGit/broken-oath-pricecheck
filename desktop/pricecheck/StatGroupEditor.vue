@@ -5,13 +5,13 @@ import ModFinder from '../ModFinder.vue';
 import { locale, t } from '../locale';
 import { slotRules } from './slotRules.mjs';
 const props = defineProps({
-  mods: Array,
-  item: Object,
-  catalog: Object,
-  searchBase: String,
-  slotFilter: String,
-  defenceFilter: String,
-  eligibleBase: Function,
+  mods: { type: Array, default: undefined },
+  item: { type: Object, default: undefined },
+  catalog: { type: Object, default: undefined },
+  searchBase: { type: String, default: undefined },
+  slotFilter: { type: String, default: undefined },
+  defenceFilter: { type: String, default: undefined },
+  eligibleBase: { type: Function, default: undefined },
 });
 const statGroups = defineModel({ type: Array, required: true });
 

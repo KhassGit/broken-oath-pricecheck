@@ -2,7 +2,7 @@
 import { computed, reactive } from 'vue';
 import { locale } from '../locale';
 import { guardianRoll } from './guardianRoll.mjs';
-const props = defineProps({ items: Array });
+const props = defineProps({ items: { type: Array, default: undefined } });
 const ru = computed(() => locale.value === 'ru');
 const fields = [
   ['hero', 'Hero level', 'Уровень героя', 1, 100],

@@ -5,7 +5,11 @@ import { leagueIndex, leagueMeta, selectedLeague } from './leagueData';
 import { locale } from './locale';
 import EntryArt from './guides/EntryArt.vue';
 import { gameEntries } from './guides/gameIndex';
-const props = defineProps({ skill: String, support: String, unique: String });
+const props = defineProps({
+  skill: { type: String, default: undefined },
+  support: { type: String, default: undefined },
+  unique: { type: String, default: undefined },
+});
 defineEmits(['builds', 'read']);
 const meta = ref(null),
   index = ref(null),

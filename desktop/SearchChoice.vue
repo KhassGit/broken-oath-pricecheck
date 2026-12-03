@@ -2,10 +2,10 @@
 import { ref, computed, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import { t } from './locale';
 const props = defineProps({
-  modelValue: [String, Number],
+  modelValue: { type: [String, Number], default: undefined },
   options: { type: Array, required: true },
-  label: String,
-  placeholder: String,
+  label: { type: String, default: undefined },
+  placeholder: { type: String, default: undefined },
   panelMinWidth: { type: Number, default: 210 },
 });
 const emit = defineEmits(['update:modelValue']);

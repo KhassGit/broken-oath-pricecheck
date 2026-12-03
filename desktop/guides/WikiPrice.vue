@@ -4,7 +4,11 @@ import { coinIcon, coinName } from '../marketArt';
 import { inSilver } from '../exchange';
 import { locale, t } from '../locale';
 
-const props = defineProps({ row: Array, exchange: Object, source: String });
+const props = defineProps({
+  row: { type: Array, default: undefined },
+  exchange: { type: Object, default: undefined },
+  source: { type: String, default: undefined },
+});
 const quote = computed(() => {
   const [, , , , unit, amount] = props.row;
   const rate = props.exchange?.rivenstone?.rate;

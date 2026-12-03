@@ -5,11 +5,11 @@ import { translate } from './catalog.mjs';
 import { awaken, infuseIdol } from './idolRoute.mjs';
 import { nextPool, nextOdds } from './idolProgression.mjs';
 const props = defineProps({
-  pools: Object,
-  lines: Array,
-  families: Array,
+  pools: { type: Object, default: undefined },
+  lines: { type: Array, default: undefined },
+  families: { type: Array, default: undefined },
   rare: Boolean,
-  level: Number,
+  level: { type: Number, default: undefined },
 });
 const emit = defineEmits(['advance', 'undo']);
 const msg = (s) => translate(s, locale.value);

@@ -2,7 +2,11 @@
 import { computed, onMounted, ref } from 'vue';
 import { leagueFile } from './leagueData';
 import { locale, t } from './locale';
-const props = defineProps({ build: Object, heroClass: String, icon: Function });
+const props = defineProps({
+  build: { type: Object, default: undefined },
+  heroClass: { type: String, default: undefined },
+  icon: { type: Function, default: undefined },
+});
 const nodes = ref([]),
   failed = ref(false),
   query = ref(''),

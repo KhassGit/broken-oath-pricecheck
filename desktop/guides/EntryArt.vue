@@ -1,7 +1,7 @@
 <script setup>
 import sheet from '../ladderArt.json';
 import { computed, ref, watch } from 'vue';
-const props = defineProps({ entry: Object });
+const props = defineProps({ entry: { type: Object, default: undefined } });
 const failed = ref(false);
 watch(
   () => props.entry,

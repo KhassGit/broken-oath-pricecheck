@@ -11,7 +11,10 @@ import { workpiece as item, commitStep, undoStep, resetItem } from './workpiece.
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
 import { itemIcon, coinIcon, coinName } from '../marketArt.js';
-const props = defineProps({ guide: Object, recipes: Array });
+const props = defineProps({
+  guide: { type: Object, default: undefined },
+  recipes: { type: Array, default: undefined },
+});
 const msg = (s) => translate(s, locale.value);
 const editor = ref(null),
   basePicker = ref(null);

@@ -10,7 +10,7 @@ const props = defineProps({
   points: { type: Array, default: undefined },
   referenceMarket: { type: [String, Boolean], default: undefined },
 });
-const days = defineModel('days');
+const days = defineModel('days', { type: Number });
 const art = computed(() => itemIcon(props.row[0], props.row[1]));
 </script>
 <template>

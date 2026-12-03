@@ -7,7 +7,10 @@ import SearchChoice from '../SearchChoice.vue';
 import { materialOutcomes } from './materialCraft.mjs';
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
-const props = defineProps({ guide: Object, recipes: Array });
+const props = defineProps({
+  guide: { type: Object, default: undefined },
+  recipes: { type: Array, default: undefined },
+});
 const msg = (s) => translate(s, locale.value);
 const selected = ref(props.guide.id),
   name = ref(''),

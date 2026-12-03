@@ -2,7 +2,11 @@
 import CraftKeywords from './CraftKeywords.vue';
 import { locale } from '../locale';
 import { computed } from 'vue';
-const props = defineProps({ maps: Object, zones: Array, entry: Object });
+const props = defineProps({
+  maps: { type: Object, default: undefined },
+  zones: { type: Array, default: undefined },
+  entry: { type: Object, default: undefined },
+});
 defineEmits(['read']);
 const extra = computed(() =>
   props.zones.filter((z) => !Object.values(props.maps).flat().includes(z)),

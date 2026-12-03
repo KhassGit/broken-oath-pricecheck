@@ -6,7 +6,7 @@ import { fits } from './cubeCraft.mjs';
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
 import { coinName, coinIcon, itemIcon } from '../marketArt.js';
-const props = defineProps({ guide: Object });
+const props = defineProps({ guide: { type: Object, default: undefined } });
 const msg = (s) => translate(s, locale.value);
 const id = computed(() => props.guide.id),
   riven = computed(() => id.value === 'forge_rivenstone'),

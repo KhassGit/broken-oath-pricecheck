@@ -12,14 +12,14 @@ const referenceLabel = computed(() =>
     : '',
 );
 const props = defineProps({
-  display: Array,
-  selectedCount: Number,
-  exactCount: Number,
-  coins: Array,
-  countSeller: Number,
+  display: { type: Array, default: undefined },
+  selectedCount: { type: Number, default: undefined },
+  exactCount: { type: Number, default: undefined },
+  coins: { type: Array, default: undefined },
+  countSeller: { type: Number, default: undefined },
   showConversions: Boolean,
-  catalog: Object,
-  searchBase: String,
+  catalog: { type: Object, default: undefined },
+  searchBase: { type: String, default: undefined },
   loading: Boolean,
 });
 const primalIds = computed(() => new Set(props.catalog.primalUniques));

@@ -5,9 +5,9 @@ import uniqueDrops from '../uniqueDrops.json';
 import { itemIcon } from '../marketArt';
 import { locale, t } from '../locale';
 const props = defineProps({
-  item: Object,
-  currentBase: String,
-  saveLabel: String,
+  item: { type: Object, default: undefined },
+  currentBase: { type: String, default: undefined },
+  saveLabel: { type: String, default: undefined },
   saved: Boolean,
   canReport: Boolean,
   reportOpen: Boolean,

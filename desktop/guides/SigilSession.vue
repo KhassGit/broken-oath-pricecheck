@@ -2,7 +2,7 @@
 import recipes from './cubeReference.json';
 import CubeTray from './CubeTray.vue';
 import { computed, ref, watch } from 'vue';
-const props = defineProps({ guide: Object });
+const props = defineProps({ guide: { type: Object, default: undefined } });
 const source = ref('Tier III sigils'),
   level = ref(100),
   log = ref([]);

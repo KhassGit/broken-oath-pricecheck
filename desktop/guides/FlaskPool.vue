@@ -3,7 +3,7 @@ import { computed, ref } from 'vue';
 import { locale } from '../locale';
 import AffixBadge from '../AffixBadge.vue';
 import { vessels } from './combatEntries';
-const props = defineProps({ entry: Object });
+const props = defineProps({ entry: { type: Object, default: undefined } });
 const ru = computed(() => locale.value === 'ru');
 const vessel = ref(''),
   search = ref(''),

@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { locale } from './locale';
 import drops from './uniqueDrops.json';
-const props = defineProps({ drop: Object, origin: Boolean });
+const props = defineProps({ drop: { type: Object, default: undefined }, origin: Boolean });
 const ru = computed(() => locale.value === 'ru');
 const lowest = Math.min(
   ...Object.values(drops)

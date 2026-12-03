@@ -3,7 +3,7 @@ import { computed, ref, useId } from 'vue';
 import snapshot from './combatSnapshot.json';
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
-const props = defineProps({ entry: Object });
+const props = defineProps({ entry: { type: Object, default: undefined } });
 const level = ref(1),
   rl = ref(1);
 const msg = (s) => translate(s, locale.value);

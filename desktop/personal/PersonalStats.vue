@@ -34,7 +34,7 @@ const settingsSections = [
   ['placement', 'Position', 'Положение'],
   ['telemetry', 'Diagnostics', 'Диагностика'],
 ];
-const props = defineProps({ setupHud: Boolean, targetVisit: Number });
+const props = defineProps({ setupHud: Boolean, targetVisit: { type: Number, default: undefined } });
 const source = ref('map'),
   shortcut = ref('');
 const tr = (en, ru) => (locale.value === 'ru' ? ru : en);

@@ -11,7 +11,7 @@ import bossLocations from './bossLocations.json';
 import FlaskPool from './FlaskPool.vue';
 import { defences } from './combatEntries';
 import { computed } from 'vue';
-const props = defineProps({ entry: Object });
+const props = defineProps({ entry: { type: Object, default: undefined } });
 const requirements = new Set(['Level', 'ReqStr', 'ReqDex', 'ReqInt']);
 const baseStats = computed(() => {
   const stats = { ...props.entry.stats };

@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
 import { t } from './locale';
-defineProps({ active: String });
+defineProps({ active: { type: String, default: undefined } });
 const emit = defineEmits(['navigate']);
 const trigger = ref(null),
   menu = ref(null),

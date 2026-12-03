@@ -5,7 +5,12 @@ import { locale, t } from './locale';
 import { coinIcon, coinName } from './marketArt';
 import MarketSparkline from './MarketSparkline.vue';
 import { loadHistory } from './history';
-const p = defineProps({ item: Object, coin: String, rarity: String, exact: Boolean });
+const p = defineProps({
+  item: { type: Object, default: undefined },
+  coin: { type: String, default: undefined },
+  rarity: { type: String, default: undefined },
+  exact: Boolean,
+});
 const data = shallowRef({}),
   days = ref(
     [1, 7, 30].includes(Number(localStorage.getItem('trend-days')))

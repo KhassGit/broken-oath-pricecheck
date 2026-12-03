@@ -4,7 +4,10 @@ import { ref } from 'vue';
 import LadderTooltip from '../LadderTooltip.vue';
 import { locale } from '../locale';
 const tip = ref(null);
-const props = defineProps({ entries: { type: Array, required: true }, recipe: String });
+const props = defineProps({
+  entries: { type: Array, required: true },
+  recipe: { type: String, default: undefined },
+});
 function art(entry) {
   if (entry.icon) return entry.icon;
   const name = (entry.name || '').toLowerCase();

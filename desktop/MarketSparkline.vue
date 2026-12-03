@@ -3,9 +3,9 @@ import { localTime } from './localTime.mjs';
 import { t } from './locale';
 import { computed, ref, useId } from 'vue';
 const props = defineProps({
-  points: Array,
-  currency: String,
-  locale: String,
+  points: { type: Array, default: undefined },
+  currency: { type: String, default: undefined },
+  locale: { type: String, default: undefined },
   smooth: Boolean,
   large: Boolean,
 });

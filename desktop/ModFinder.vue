@@ -2,7 +2,10 @@
 import { modifierScore } from './modifierSearch.mjs';
 import { computed, ref, watch, nextTick, onMounted, onUnmounted } from 'vue';
 import { t, locale } from './locale';
-const props = defineProps({ options: Array, rules: Array });
+const props = defineProps({
+  options: { type: Array, default: undefined },
+  rules: { type: Array, default: undefined },
+});
 const emit = defineEmits(['pick']);
 const query = ref(''),
   active = ref(false),

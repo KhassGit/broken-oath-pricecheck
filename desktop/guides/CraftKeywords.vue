@@ -37,7 +37,11 @@ const pattern = new RegExp(
 </script>
 <script setup>
 import { computed } from 'vue';
-const props = defineProps({ text: String, current: Object, exact: Boolean });
+const props = defineProps({
+  text: { type: String, default: undefined },
+  current: { type: Object, default: undefined },
+  exact: Boolean,
+});
 defineEmits(['read']);
 const segments = computed(() =>
   (props.text || '').split(pattern).map((text, i) => {

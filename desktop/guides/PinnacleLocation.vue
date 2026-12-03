@@ -2,7 +2,10 @@
 import CraftKeywords from './CraftKeywords.vue';
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
-defineProps({ pinnacle: { type: Object, required: true }, entry: Object });
+defineProps({
+  pinnacle: { type: Object, required: true },
+  entry: { type: Object, default: undefined },
+});
 defineEmits(['read']);
 const msg = (text) => translate(text, locale.value);
 </script>

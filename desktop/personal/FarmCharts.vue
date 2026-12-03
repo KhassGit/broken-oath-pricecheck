@@ -6,11 +6,11 @@ import { locale } from '../locale';
 import LootEstimate from './LootEstimate.vue';
 import MarketSparkline from '../MarketSparkline.vue';
 const props = defineProps({
-  sessions: Array,
-  quotes: Object,
-  quoteDate: String,
-  book: Object,
-  coins: Array,
+  sessions: { type: Array, default: undefined },
+  quotes: { type: Object, default: undefined },
+  quoteDate: { type: String, default: undefined },
+  book: { type: Object, default: undefined },
+  coins: { type: Array, default: undefined },
   hideQuote: Boolean,
   hideGraphs: Boolean,
   compact: Boolean,

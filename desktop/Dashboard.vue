@@ -7,7 +7,7 @@ import runCatalog from './personal/runCatalog.json';
 import { income } from './personal/income.mjs';
 import { coinIcon, coinName } from './marketArt';
 import MarketSparkline from './MarketSparkline.vue';
-const props = defineProps({ catalog: Object });
+const props = defineProps({ catalog: { type: Object, default: undefined } });
 defineEmits(['open']);
 const openGitHub = () => window.oath.control('github');
 const stats = ref(null);

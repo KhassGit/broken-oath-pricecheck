@@ -13,7 +13,7 @@ import { translate } from './catalog.mjs';
 const itemPicker = ref(null),
   donorPicker = ref(null),
   materialPickers = new Map();
-const props = defineProps({ guide: Object });
+const props = defineProps({ guide: { type: Object, default: undefined } });
 const recipe = props.guide.recipe,
   groups = practices[recipe];
 const msg = (s) => translate(s, locale.value);

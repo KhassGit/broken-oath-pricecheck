@@ -8,8 +8,8 @@ const msg = (s) => translate(s, locale.value);
 const rows = defineModel({ type: Array, required: true });
 const props = defineProps({
   locked: Boolean,
-  mods: Array,
-  title: String,
+  mods: { type: Array, default: undefined },
+  title: { type: String, default: undefined },
   limit: { type: Number, default: 6 },
   sideLimit: { type: Number, default: 3 },
 });

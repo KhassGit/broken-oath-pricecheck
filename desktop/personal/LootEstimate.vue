@@ -9,7 +9,12 @@ import catalogue from '../guides/cubeItems.json';
 import { loadHistory } from '../history';
 import { historicalFloors } from './historicalFloors.mjs';
 import { lootEstimate } from './lootEstimate.mjs';
-const props = defineProps({ sessions: Array, quotes: Object, date: String, compact: Boolean });
+const props = defineProps({
+  sessions: { type: Array, default: undefined },
+  quotes: { type: Object, default: undefined },
+  date: { type: String, default: undefined },
+  compact: Boolean,
+});
 const tr = (en, ru) => (locale.value === 'ru' ? ru : en);
 const names = new Map(catalogue.uniques.map((i) => [i.id, i]));
 const supported = (id) =>

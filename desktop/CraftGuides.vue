@@ -173,11 +173,11 @@ const rewardArt = {
   Core: 'mechanics/core.webp',
 };
 const props = defineProps({
-  initialGuide: Object,
+  initialGuide: { type: Object, default: undefined },
   uniqueIndex: Map,
-  marketRows: Array,
-  priceSource: String,
-  exchange: Object,
+  marketRows: { type: Array, default: undefined },
+  priceSource: { type: String, default: undefined },
+  exchange: { type: Object, default: undefined },
 });
 const emit = defineEmits(['open-unique', 'builds']);
 const marketPrices = computed(() => {

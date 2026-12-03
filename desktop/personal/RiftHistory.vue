@@ -21,10 +21,10 @@ import runCatalog from './runCatalog.json';
 import { quoteIsFresh } from './lootEstimate.mjs';
 const props = defineProps({
   adminAnalytics: Boolean,
-  targetVisit: Number,
-  sessions: Array,
-  quotes: Object,
-  date: String,
+  targetVisit: { type: Number, default: undefined },
+  sessions: { type: Array, default: undefined },
+  quotes: { type: Object, default: undefined },
+  date: { type: String, default: undefined },
 });
 provide('rift-table-sort', new Map());
 const tip = ref(null);
