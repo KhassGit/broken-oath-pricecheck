@@ -345,6 +345,13 @@ for (const [name, location] of Object.entries(bossLocations)) {
       : location.zones.join(', '),
     'Weight is the item’s catalog weight. A dash means the per-kill chance is unknown.|Вес взят из каталога предметов. Прочерк означает, что шанс за убийство неизвестен.',
   ];
+  if (location.raidMaps && Object.keys(location.raidMaps).length) {
+    const maps = Object.entries(location.raidMaps)
+      .map(([map, zones]) => map + ' → ' + zones.join(', '))
+      .join('; ');
+    page.raidMaps = location.raidMaps;
+    page.keys = (page.keys || '') + ' ' + maps;
+  }
   if (alias) {
     page.paragraphs[1] =
       'One main reward per clear. If the signature roll misses, the game chooses uniformly among the eligible alternatives. The table assumes all listed alternatives are enabled. Chase items roll separately once their RL requirement is met.|Одно основное вознаграждение за победу. Если именной предмет не выпал, игра равновероятно выбирает один из доступных альтернативных предметов. Расчёт приведён для полного пула. Дополнительные chase-предметы разыгрываются отдельно при достижении указанного RL.';

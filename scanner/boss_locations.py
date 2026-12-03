@@ -7,17 +7,23 @@ def boss_locations(data):
         return json.loads((data / "Rifts" / name).read_bytes())
 
     zones = read("biomes.json")["variants"]
+    raids = [r for r in read("sigils.json")["Recipes113"] if "raiders" in r["SigilIds"]]
     locations = {}
     for boss in read("bosses.json")["guardians"]:
-        names = [
-            z["Name"]
+        eligible = [
+            z
             for z in zones
             if z.get("bShipped")
             and any(row["Guardian"] == boss["Id"] for row in z.get("GuardianPool", []))
         ]
-        if names:
+        if eligible:
             locations[boss["Name"]] = {
-                "zones": names,
+                "zones": [z["Name"] for z in eligible],
+                "raidMaps": {
+                    r["Name"]: [z["Name"] for z in eligible if z["Id"] in r["LandIds"]]
+                    for r in raids
+                    if any(z["Id"] in r["LandIds"] for z in eligible)
+                },
                 "signature": boss.get("SignatureUniques", []),
             }
     rules = read("pinnacle91.json")

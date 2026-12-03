@@ -5,6 +5,8 @@ import EntryArt from './EntryArt.vue';
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
 import MonsterScaling from './MonsterScaling.vue';
+import RaidLocations from './RaidLocations.vue';
+import bossLocations from './bossLocations.json';
 import FlaskPool from './FlaskPool.vue';
 import { defences } from './combatEntries';
 import { computed } from 'vue';
@@ -31,6 +33,19 @@ const displayStats = computed(() => {
     return { SpellDamage: range, ...stats };
   }
   return stats;
+});
+const raidMaps = computed(() => {
+  const zones = props.entry.encounter?.guardian || props.entry.encounter?.monster || [];
+  const maps = new Map();
+  for (const location of Object.values(bossLocations)) {
+    for (const [map, lands] of Object.entries(location.raidMaps || {})) {
+      for (const land of lands.filter((z) => zones.includes(z))) {
+        if (!maps.has(map)) maps.set(map, new Set());
+        maps.get(map).add(land);
+      }
+    }
+  }
+  return Object.fromEntries([...maps].map(([map, lands]) => [map, [...lands]]));
 });
 defineEmits(['read', 'builds', 'tag']);
 const msg = (t) => translate(t, locale.value);
@@ -83,11 +98,22 @@ const labels = {
     </p>
     <section v-if="entry.encounter">
       <h3>{{ msg('Where to find|Где искать') }}</h3>
-      <p v-if="entry.encounter.guardian">
+      <RaidLocations
+        v-if="Object.keys(raidMaps).length"
+        :maps="raidMaps"
+        :zones="entry.encounter.guardian || entry.encounter.monster"
+        :entry="entry"
+        @read="$emit('read', $event)"
+      />
+      <p v-else-if="entry.encounter.guardian">
         {{ msg('Possible Rupture Guardian|Возможный страж Разлома') }} ·
         {{ entry.encounter.guardian.join(', ') }}
       </p>
-      <p v-if="entry.encounter.monster">
+      <p
+        v-if="
+          entry.encounter.monster && (entry.encounter.guardian || !Object.keys(raidMaps).length)
+        "
+      >
         {{ msg('Rupture biomes|Биомы Разлома') }} · {{ entry.encounter.monster.join(', ') }}
       </p>
       <p v-if="entry.encounter.pinnacle">
