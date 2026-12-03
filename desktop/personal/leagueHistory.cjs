@@ -33,6 +33,20 @@ function segments(periods, league) {
   );
 }
 
+// Each tracker loads one league's own session file. A startup-only log may precede character selection.
+function lastCharacterSession(state) {
+  const current = state.sessions[state.current];
+  if (current?.hero?.name) return current;
+  if (!current || current.characterFolder || current.stashFile) return;
+  let latest;
+  for (const session of Object.values(state.sessions)) {
+    if (!session.hero?.name || !session.end || session.end > (current.end ?? 0)) continue;
+    if (current.gameLeague && session.gameLeague !== current.gameLeague) continue;
+    if (!latest || session.end > latest.end) latest = session;
+  }
+  return latest;
+}
+
 function privateMarket(catalog, rates) {
   const coins = {};
   for (const id of ['gold', 'gloomsilver']) if (rates[id] > 0) coins[id] = { rate: 1 / rates[id] };
@@ -43,4 +57,4 @@ function privateMarket(catalog, rates) {
     lootQuotes: { offline: true, manual: true, coins, items: {} },
   };
 }
-module.exports = { logBoundary, segments, privateMarket };
+module.exports = { logBoundary, segments, lastCharacterSession, privateMarket };
