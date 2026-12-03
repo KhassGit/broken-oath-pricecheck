@@ -67,3 +67,15 @@ test('possessive item names rank first with straight, curly or omitted apostroph
     assert.deepEqual(findGuides([boss, item], '', '', query), [item, boss]);
   }
 });
+
+test('codex aliases rank after exact titles and before partial names', () => {
+  const critical = { title: 'Critical strikes', aliases: ['Crits', 'криты'] };
+  const partial = { title: 'Crits and triggers' };
+  const exact = { title: 'Crits' };
+  assert.deepEqual(findGuides([partial, critical, exact], '', '', 'crits'), [
+    exact,
+    critical,
+    partial,
+  ]);
+  assert.deepEqual(findGuides([critical], '', '', 'КРИТЫ'), [critical]);
+});

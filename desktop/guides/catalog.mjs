@@ -67,6 +67,7 @@ export function findGuides(guides, category, group, query) {
         g.ingredients,
         g.outcome,
         g.keys,
+        ...(g.aliases || []),
       ].join(' '),
     );
     return terms.every((term) => text.includes(term));
@@ -75,9 +76,10 @@ export function findGuides(guides, category, group, query) {
   const rank = (guide) => {
     const titles = normalizeWikiSearch(guide.title).split('|');
     if (titles.includes(exact) || titles.includes(terms.join(''))) return 0;
-    if (titles.some((title) => title.startsWith(exact))) return 1;
-    if (titles.some((title) => title.includes(exact))) return guide.uniqueId ? 2 : 3;
-    return 4;
+    if (guide.aliases?.some((alias) => normalizeWikiSearch(alias) === exact)) return 1;
+    if (titles.some((title) => title.startsWith(exact))) return 2;
+    if (titles.some((title) => title.includes(exact))) return guide.uniqueId ? 3 : 4;
+    return 5;
   };
   return matches.sort((a, b) => rank(a) - rank(b));
 }
