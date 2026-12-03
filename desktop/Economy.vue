@@ -1239,7 +1239,7 @@ onMounted(() => {
                   /><small v-else>{{ coinName(r[4]) }}</small>
                 </div>
                 <small
-                  v-if="i === 6 && r[8] != null"
+                  v-if="i === 6 && r[6] != null && r[8] != null"
                   class="near"
                   :title="t('От минимума до +10% включительно')"
                   >{{ t('Лотов до +10%') }} · {{ r[8] }}</small
