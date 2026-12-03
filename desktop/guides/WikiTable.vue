@@ -15,7 +15,10 @@ function value(row, i) {
   if (!text || /^[—–-]$/.test(text)) return null;
   const fraction = /^(\d+)\s*\/\s*(\d+)$/.exec(text);
   if (fraction && Number(fraction[2])) return Number(fraction[1]) / Number(fraction[2]);
-  const number = /^[≈~]?\s*([+-]?\d+(?:\.\d+)?)(?:[–—]([+-]?\d+(?:\.\d+)?))?%?$/.exec(text);
+  const numericText = locale.value === 'ru' ? text.replace(/(\d),(?=\d)/g, '$1.') : text;
+  const number = /^[≈~]?\s*([+-]?\d+(?:\.\d+)?)(?:[–—]([+-]?\d+(?:\.\d+)?))?\s*%?$/.exec(
+    numericText,
+  );
   return number ? Number(number[2] ?? number[1]) : text;
 }
 function toggle(i) {
