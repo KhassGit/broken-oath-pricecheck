@@ -355,8 +355,14 @@ function stepBack() {
         if (content.value) content.value.scrollTop = origin.scroll;
       });
     });
-  } else if (article.value) article.value = null;
-  else if (tagHistory.length) {
+  } else if (article.value) {
+    const index = results.value.findIndex(atEntry);
+    article.value = null;
+    nextTick(() => {
+      const card = content.value?.querySelectorAll('.guide-card')[index];
+      (card || searchInput.value)?.focus();
+    });
+  } else if (tagHistory.length) {
     const origin = tagHistory.pop();
     category.value = origin.category;
     group.value = origin.group;
@@ -373,8 +379,9 @@ function stepBack() {
   else return false;
   return true;
 }
+const entryId = (entry) => entry?.id || entry?.recipe || '';
 const atEntry = (entry) =>
-  article.value?.id === entry.id &&
+  entryId(article.value) === entryId(entry) &&
   article.value?.category === entry.category &&
   article.value?.group === entry.group;
 const bookmark = computed(() => {
@@ -386,7 +393,7 @@ const bookmark = computed(() => {
         ? { section: 'guides' }
         : {
             section: 'guides',
-            wiki: { mode: mode.value, category: cat, group: grp, id: article.value?.id || '' },
+            wiki: { mode: mode.value, category: cat, group: grp, id: entryId(article.value) },
           },
     title: msg(article.value?.title || groups[grp] || categories[cat] || modes[mode.value]),
     icon: './' + (navArt[cat] || navArt[mode.value] || 'tray.png'),
@@ -422,7 +429,7 @@ watch(
     mode.value = mark.mode;
     browse(mark.category, mark.group);
     const entry =
-      mark.id && guides.value.find((g) => g.id === mark.id && g.category === mark.category);
+      mark.id && guides.value.find((g) => entryId(g) === mark.id && g.category === mark.category);
     if (entry) article.value = entry;
   },
   { immediate: true },
@@ -999,7 +1006,7 @@ function dismissNav(event) {
           <button
             class="guide-card"
             v-for="g in results.slice(0, limit)"
-            :key="g.category + g.group + (g.id || g.recipe)"
+            :key="g.category + g.group + entryId(g)"
             @click="read(g)"
           >
             <EntryArt :entry="g" /><span
