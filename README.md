@@ -6,8 +6,6 @@ Check what sellers are asking for a drop without leaving **Broken Oath**. Track 
 
 ![Price check, Market, Wiki, Ladder, Cube and Forge, and Rift history](docs/showcase/oath-tools-english-interface-deck.png)
 
-Price check recognises Flawless Rare exports, accounts for their boosted rolls when estimating tiers, and keeps Min and Max together below the modifier. With telemetry enabled, the app confirms its running version separately from gameplay reports.
-
 The compact HUD groups the latest pickup, hourly loot estimate and Rivenstone exchange quote, and shows the current Rupture Level and Riven Tier when recorded. Unique items and fixed socket runes open with their roll filters off. Select a modifier to compare specific rolls. The Wiki links Vow, Herald and curse effect to equipment and passive sources. Hover or focus a Cube ingredient to inspect it. Sigil Binding previews its output before consuming materials.
 
 The live HUD counts pickups in the last 60 minutes using the local game log clock, including pickups during an open map.
