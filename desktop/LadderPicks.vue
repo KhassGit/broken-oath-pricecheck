@@ -4,7 +4,12 @@ import EntryArt from './guides/EntryArt.vue';
 import LadderTooltip from './LadderTooltip.vue';
 import { locale, t } from './locale';
 import { pickCounts } from './pickRates.mjs';
-const props = defineProps(['profiles', 'rules', 'labelFor', 'previewFor']);
+const props = defineProps({
+  profiles: { type: Array, default: undefined },
+  rules: { type: Array, default: undefined },
+  labelFor: { type: Function, default: undefined },
+  previewFor: { type: Function, default: undefined },
+});
 const emit = defineEmits(['change', 'wiki', 'market']);
 const ru = computed(() => locale.value === 'ru');
 const search = ref('');

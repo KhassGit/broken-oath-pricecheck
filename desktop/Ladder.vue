@@ -19,7 +19,13 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import art from './ladderArt.json';
 import { locale, t } from './locale';
 import { coinIcon, coinName, itemIcon } from './marketArt';
-const props = defineProps(['catalog', 'worn', 'appraisal', 'historyData', 'link']);
+const props = defineProps({
+  catalog: { type: Object, default: undefined },
+  worn: { type: String, default: undefined },
+  appraisal: { type: Object, default: undefined },
+  historyData: { type: Object, default: undefined },
+  link: { type: Object, default: undefined },
+});
 const emit = defineEmits(['clear', 'wiki', 'market', 'sharedOpened']);
 const leagueOptions = window.oath.leagueState().options.filter((league) => !league.private);
 const archive = {

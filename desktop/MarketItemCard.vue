@@ -3,7 +3,13 @@ import { computed } from 'vue';
 import { coinIcon, coinName, itemIcon } from './marketArt';
 import { locale, t } from './locale';
 import MarketSparkline from './MarketSparkline.vue';
-const props = defineProps(['row', 'name', 'base', 'points', 'referenceMarket']);
+const props = defineProps({
+  row: { type: Array, default: undefined },
+  name: { type: String, default: undefined },
+  base: { type: String, default: undefined },
+  points: { type: Array, default: undefined },
+  referenceMarket: { type: [String, Boolean], default: undefined },
+});
 const days = defineModel('days');
 const art = computed(() => itemIcon(props.row[0], props.row[1]));
 </script>

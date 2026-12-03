@@ -4,7 +4,7 @@ import { translate } from './catalog.mjs';
 import records from './wikiRecords.json';
 const encounterBackground =
   "linear-gradient(90deg,#172832 12%,#172832ed 42%,#17283220 100%),url('./wiki-events/warding-circle.png')";
-const props = defineProps(['art']);
+const props = defineProps({ art: { type: Object, default: undefined } });
 defineEmits(['browse', 'article', 'simulate']);
 const msg = (s) => translate(s, locale.value);
 const routes = [

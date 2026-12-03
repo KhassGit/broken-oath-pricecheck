@@ -2,7 +2,11 @@
 import { computed } from 'vue';
 import { locale } from './locale';
 import { coinIcon } from './marketArt';
-const props = defineProps(['estimate', 'rate', 'riven']);
+const props = defineProps({
+  estimate: { type: Object, default: undefined },
+  rate: { type: Number, default: undefined },
+  riven: { type: Number, default: undefined },
+});
 const amount = computed(() => props.riven ?? props.estimate?.price ?? props.estimate?.approx);
 const converted = computed(
   () => Number.isFinite(props.rate) && props.rate > 0 && amount.value >= props.rate,

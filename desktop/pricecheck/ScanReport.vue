@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { t } from '../locale';
 defineEmits(['close']);
-const props = defineProps(['scan']);
+const props = defineProps({ scan: { type: Object, default: undefined } });
 const expected = ref(''),
   busy = ref(false),
   error = ref(false);
