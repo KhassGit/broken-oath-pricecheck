@@ -276,6 +276,7 @@ const category = ref(''),
   article = ref(
     props.initialGuide && !props.initialGuide.bookmark ? recordFor(props.initialGuide) : null,
   );
+const damageTables = new Map();
 const itemTable = ref(null);
 const passiveTable = ref(null);
 const tableSearchInput = ref(null);
@@ -385,6 +386,7 @@ function follow(entry) {
         content.value?.querySelectorAll('tbody details') || [],
         (el) => el.open,
       ),
+      damageTables: Array.from(damageTables, ([group, table]) => [group, table.snapshot()]),
       itemTable: itemTable.value?.snapshot(),
       passiveTable: passiveTable.value?.snapshot(),
       articleLink: document.activeElement?.dataset.articleLink,
@@ -409,6 +411,7 @@ function stepBack() {
     const origin = trail.pop();
     read(origin.entry);
     nextTick(() => {
+      for (const [group, state] of origin.damageTables) damageTables.get(group)?.restore(state);
       if (origin.itemTable) itemTable.value?.restore(origin.itemTable);
       if (origin.passiveTable) passiveTable.value?.restore(origin.passiveTable);
       tableQuery.value = origin.query;
@@ -846,6 +849,10 @@ function dismissNav(event) {
             <template v-if="article.damageTables">
               <StatSourceTable
                 v-for="table in article.damageTables"
+                :ref="
+                  (el) =>
+                    el ? damageTables.set(table.group, el) : damageTables.delete(table.group)
+                "
                 :key="article.id + table.group"
                 :title="table.title"
                 :headers="table.headers"
