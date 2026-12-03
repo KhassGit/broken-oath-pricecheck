@@ -40,6 +40,6 @@ For Wiki frontend work, use the project skill in .agents/skills/oath-frontend/SK
 
 Follow the project formatters and linters. Separate UI, domain logic and file I/O where it simplifies the code. Run `npm run check` from the repository root before handoff.
 
-For material behavior changes, agree with the user on examples of actions and expected results before implementation, then verify them. Use OpenSpec if the project adopts it and update the spec with verified behavior. Cosmetic edits and straightforward refactors need no spec.
+For material behavior changes, use the project OpenSpec skills in `.agents/skills` to propose the change and agree with the user on concrete action → expected result scenarios before implementation. Apply the agreed change, verify those scenarios and archive the verified spec; cosmetic edits and straightforward refactors need no spec.
 
 Invoke the project code-reviewer once before handoff for changes spanning multiple parts of the application or risking data loss or significant breakage. Skip automatic review for small edits. Invoke it on an explicit review request, including “сделай ревью”.

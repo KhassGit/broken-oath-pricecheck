@@ -814,6 +814,7 @@ onMounted(() => {
       <h2>{{ t('Категории') }}</h2>
       <button
         v-for="c in categories"
+        :key="c"
         :class="{ active: c === category }"
         @click="
           back();
@@ -826,6 +827,7 @@ onMounted(() => {
       <h2>{{ t('Экипировка') }}</h2>
       <button
         v-for="(_, c) in sections"
+        :key="c"
         :class="{ active: c === category }"
         @click="
           back();
@@ -889,7 +891,7 @@ onMounted(() => {
                   {{ catalog.exchange?.[c]?.usage || 0 }}</small
                 >
               </td>
-              <td v-for="side in ['buy', 'sell']">
+              <td v-for="side in ['buy', 'sell']" :key="side">
                 <template v-if="catalog.exchange?.[c]?.[side] != null"
                   >{{ fmt(catalog.exchange[c][side]) }}
                   <img
@@ -1203,7 +1205,7 @@ onMounted(() => {
                   </div>
                 </div>
               </td>
-              <td v-for="i in [5, 6]" :class="{ sorted: sort === i }">
+              <td v-for="i in [5, 6]" :key="i" :class="{ sorted: sort === i }">
                 <span v-if="r[i] == null">—</span>
                 <div
                   class="money"
@@ -1293,8 +1295,8 @@ onMounted(() => {
       >
       <MarketDropInfo @read="openCurrencyRecipe" :drop-info="dropInfo" />
       <div v-if="catalog.implicits?.[hover.row[0]]?.length" class="tipbase">
-        <p v-for="line in catalog.implicits[hover.row[0]]">
-          <template v-for="[part, hit] in fragments(line)"
+        <p v-for="(line, index) in catalog.implicits[hover.row[0]]" :key="index">
+          <template v-for="([part, hit], offset) in fragments(line)" :key="offset"
             ><mark v-if="hit">{{ part }}</mark
             ><template v-else>{{ part }}</template></template
           >
@@ -1303,7 +1305,7 @@ onMounted(() => {
       <ul class="readable-mods">
         <li v-for="(mod, i) in tipLines" :key="i">
           <span
-            ><template v-for="[part, hit] in fragments(mod.text)"
+            ><template v-for="([part, hit], offset) in fragments(mod.text)" :key="offset"
               ><mark v-if="hit">{{ part }}</mark
               ><template v-else>{{ part }}</template></template
             ></span
@@ -1312,8 +1314,8 @@ onMounted(() => {
       </ul>
       <div v-if="catalogMatches.length">
         <small>{{ t('Модификаторы из каталога') }}</small>
-        <p v-for="line in catalogMatches">
-          <template v-for="[part, hit] in fragments(line)"
+        <p v-for="(line, index) in catalogMatches" :key="index">
+          <template v-for="([part, hit], offset) in fragments(line)" :key="offset"
             ><mark v-if="hit">{{ part }}</mark
             ><template v-else>{{ part }}</template></template
           >

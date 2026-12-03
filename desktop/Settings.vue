@@ -3,7 +3,7 @@ import { version } from './package.json';
 import { message } from './locale';
 defineProps({ updateState: Object });
 import WindowGlyph from './WindowGlyph.vue';
-import { ref, watch } from 'vue';
+import { ref, useId, watch } from 'vue';
 import { locale, languages, t } from './locale';
 const open = ref(false),
   editing = ref(''),
@@ -32,6 +32,7 @@ const labels = {
   hud: 'HUD',
   hudSettings: 'Настройки HUD',
 };
+const bindingId = useId();
 const trigger = ref(null);
 const panelPosition = ref({});
 function positionPanel() {
@@ -67,11 +68,14 @@ async function toggle() {
     historySync.value = await window.oath.historySyncStatus();
   }
 }
-async function save(action, key) {
+async function save(action, key, removeButton) {
   const result = await window.oath.bindings({ action, key });
   if (result.error) {
     error.value = t('Сочетание занято');
     return;
+  }
+  if (removeButton && document.activeElement === removeButton) {
+    document.getElementById(`${bindingId}-${action}-key`)?.focus();
   }
   keys.value = result;
   editing.value = '';
@@ -124,24 +128,18 @@ function record(e, action) {
     </button>
     <div v-if="open" class="settings-panel" :style="panelPosition">
       <section class="version-row">
-        <strong>oath.tools v{{ version }}</strong
-        ><button
-          :aria-disabled="!updateState?.action"
-          @click="updateState?.action && windowControl(updateState.action)"
-        >
+        <strong>oath.tools v{{ version }}</strong>
+        <button v-if="updateState?.action" @click="windowControl(updateState.action)">
           {{
-            updateState?.action === 'install'
-              ? t('Перезапустить сейчас')
-              : updateState?.action === 'check'
-                ? t('Проверить обновления')
-                : message(updateState?.message || '')
-          }}</button
-        ><small
-          v-if="
-            updateState?.action && updateState.message && updateState.message !== 'Проверить GitHub'
-          "
-          >{{ message(updateState.message) }}</small
-        >
+            updateState.action === 'install' ? t('Перезапустить сейчас') : t('Проверить обновления')
+          }}
+        </button>
+        <small v-if="updateState?.action === 'install' && updateState.version">
+          v{{ updateState.version }}
+        </small>
+        <small v-else-if="updateState?.message && updateState.message !== 'Проверить GitHub'">
+          {{ message(updateState.message) }}
+        </small>
       </section>
       <label
         >{{ t('Язык') }}
@@ -176,7 +174,9 @@ function record(e, action) {
       >
       <b>{{ t('Горячие клавиши') }}</b>
       <div v-for="(name, id) in labels" :key="id" class="binding">
-        <span>{{ t(name) }}</span><button
+        <span :id="`${bindingId}-${id}-action`">{{ t(name) }}</span><button
+          :id="`${bindingId}-${id}-key`"
+          :aria-labelledby="`${bindingId}-${id}-action ${bindingId}-${id}-key`"
           @click="
             editing = id;
             error = '';
@@ -188,7 +188,11 @@ function record(e, action) {
           @keydown="record($event, id)"
         >
           {{ editing === id ? t('Нажми сочетание') : keys[id] || t('Назначить') }}</button
-        ><button v-if="keys[id]" :aria-label="t('Удалить') + ' ' + t(name)" @click="save(id, '')">
+        ><button
+          v-if="keys[id]"
+          :aria-label="t('Удалить') + ' ' + t(name)"
+          @click="save(id, '', $event.currentTarget)"
+        >
           ×
         </button>
       </div>

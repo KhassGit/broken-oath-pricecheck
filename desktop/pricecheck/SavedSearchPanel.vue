@@ -153,13 +153,19 @@ const date = computed(
         </table>
         <div v-else class="empty">
           <strong role="status">{{
-            t(filteredFavorites.length ? 'Ничего не найдено' : 'Пока нет избранного')
+            t(
+              !filteredFavorites.length
+                ? 'Пока нет избранного'
+                : section && !query.trim()
+                  ? 'В этом разделе пока нет избранного'
+                  : 'Ничего не найдено',
+            )
           }}</strong>
           <p v-if="!filteredFavorites.length">
             {{ t('Добавляйте записи звездой на нужной странице.') }}
           </p>
           <button
-            v-if="query || section"
+            v-if="filteredFavorites.length && (query || section)"
             @click="
               query = '';
               section = '';
@@ -175,6 +181,7 @@ const date = computed(
 </template>
 <style scoped>
 .saved-list {
+  container: favorites / inline-size;
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -300,7 +307,7 @@ const date = computed(
   color: #b4c6cf;
   margin: 6px 0 0;
 }
-@media (max-width: 640px) {
+@container favorites (max-width: 640px) {
   .favorites-layout {
     grid-template-columns: 1fr;
   }
