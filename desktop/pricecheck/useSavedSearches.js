@@ -186,6 +186,7 @@ export function useSavedSearches(catalog, item, slotRules, searchBase, activeQue
       origins,
       family,
       implicit,
+      olderRoll,
       socketInfo,
     } = item.value;
     const entry = {
@@ -206,6 +207,7 @@ export function useSavedSearches(catalog, item, slotRules, searchBase, activeQue
         origins,
         family,
         implicit,
+        olderRoll,
         socketInfo,
       },
     };

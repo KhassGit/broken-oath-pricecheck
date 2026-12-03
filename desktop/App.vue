@@ -425,6 +425,9 @@ onMounted(() => {
                   {{ t('Сбросить фильтры') }}
                 </button>
               </nav>
+              <aside v-if="item.olderRoll" class="scan-warnings" role="note">
+                {{ t('Старый ролл: значения предмета могут отличаться от текущих диапазонов.') }}
+              </aside>
               <details open class="base-controls filter-tree">
                 <summary>
                   <strong>{{ t('Фильтры') }}</strong>

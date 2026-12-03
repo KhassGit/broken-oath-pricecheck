@@ -254,6 +254,25 @@ Forge Potential 41 / 41"""
         self.assertEqual(parsed[1:4], ("gravecut", "Unique", "Emberforged Gravecut"))
         self.assertEqual(parsed[4], ["Adds 43 to 96 Physical Damage"])
 
+    def test_older_roll_survives_refresh_and_clears_on_next_scan(self):
+        import service
+        from unittest.mock import patch
+
+        fresh = "Gravecut\nTitan Edge\nRarity: Unique · Two-Handed Sword\n--------\nAdds 43 to 96 Physical Damage"
+        legacy = fresh + "\nOlder roll: Red Reawakening rolls it again in today's ranges"
+        with (
+            patch.object(p, "foreground_game", return_value=True),
+            patch("clipboard_item.fresh_text", side_effect=[legacy, fresh]),
+            patch.object(service, "emit") as send,
+            patch.object(service, "current", None),
+        ):
+            service.capture()
+            self.assertTrue(send.call_args.kwargs["olderRoll"])
+            service.item(*service.current, background=True)
+            self.assertTrue(send.call_args.kwargs["olderRoll"])
+            service.capture()
+            self.assertFalse(send.call_args.kwargs["olderRoll"])
+
     def test_fixed_unique_text_does_not_add_mythic_roll(self):
         import service
         from unittest.mock import patch
