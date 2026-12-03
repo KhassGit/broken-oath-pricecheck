@@ -181,6 +181,7 @@ const date = computed(
 </template>
 <style scoped>
 .saved-list {
+  container: favorites / inline-size;
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -306,7 +307,7 @@ const date = computed(
   color: #b4c6cf;
   margin: 6px 0 0;
 }
-@media (max-width: 640px) {
+@container favorites (max-width: 640px) {
   .favorites-layout {
     grid-template-columns: 1fr;
   }
