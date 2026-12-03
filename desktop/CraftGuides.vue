@@ -6,14 +6,19 @@ import { formatUniqueMod, hasDisplayableUniqueMod } from './guides/formatUniqueM
 function previewLines(g) {
   if (g.uniqueId) {
     const terms = normalizeWikiSearch(query.value).trim().split(/\s+/).filter(Boolean);
-    const mod = terms.length
-      ? variantsById
-          .get(g.uniqueId)
-          ?.lines?.filter(hasDisplayableUniqueMod)
-          .map(formatUniqueMod)
-          .find((line) => terms.every((term) => normalizeWikiSearch(line).includes(term)))
-      : undefined;
-    return [g.paragraphs[0], mod || msg(g.paragraphs[2])];
+    const item = variantsById.get(g.uniqueId);
+    if (item && terms.length) {
+      const matches = (line) => terms.every((term) => normalizeWikiSearch(line).includes(term));
+      const mod = item.lines?.filter(hasDisplayableUniqueMod).map(formatUniqueMod).find(matches);
+      if (mod) return [g.paragraphs[0], mod];
+      const implicit = baseById.get(item.base)?.implicit?.find(matches);
+      if (implicit)
+        return [
+          g.paragraphs[0],
+          msg('Base implicit|Свойство базы|基底固有词缀|베이스 고정 속성') + ' · ' + implicit,
+        ];
+    }
+    return [g.paragraphs[0], msg(g.paragraphs[2])];
   }
   if (g.group === 'runes' || g.group === 'jewels')
     return g.rows
