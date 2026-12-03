@@ -712,6 +712,12 @@ onMounted(() => {
       min.value = 1;
       slot.value = '';
       page.value = 0;
+      if (d.rarity) {
+        const row = current.value.find(
+          (r) => r[0] === d.base && r[1] === d.uid && r[2] === d.rarity && r[4] === d.coin,
+        );
+        openLots(row || [d.base, d.uid, d.rarity, '', d.coin]);
+      }
     }
   });
   load();
