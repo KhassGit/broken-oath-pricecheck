@@ -31,7 +31,6 @@ for (const line of `
 Телеметрия для поддержки и улучшения функционала|Telemetry to maintain and improve features|用于维护和改进功能的遥测|기능 유지 및 개선을 위한 통계
 Показывать мой игровой ник и класс в статистике разработчика|Show my character name and class in developer statistics|在开发者统计中显示我的角色名和职业|개발자 통계에 내 캐릭터 이름과 직업 표시
 Основное окно поверх всех окон|Keep main window on top|主窗口置顶|메인 창을 항상 맨 위에 표시
-Последний приём истории рифтов сервером|Rift history last received by server|服务器上次收到裂隙记录|서버가 마지막으로 균열 기록을 받은 시간
 Последний снимок истории слишком большой для отправки.|The latest Rift history snapshot was too large to upload.|最近的裂隙历史记录过大，无法上传。|최근 균열 기록의 크기가 너무 커서 업로드할 수 없습니다.
 Телеметрия|Telemetry|遥测|원격 측정
 Передаёт разработчику ник Steam, данные персонажа и фарма, статистику использования, текст нераспознанных предметов и диагностику HUD.|Shares your Steam display name, character and farming data, usage statistics, unrecognized item text and HUD diagnostics with the developer.|向开发者发送 Steam 昵称、角色和刷图数据、使用统计、未识别的物品文本及 HUD 诊断信息。|Steam 표시 이름, 캐릭터 및 파밍 데이터, 사용 통계, 인식되지 않은 아이템 텍스트와 HUD 진단 정보를 개발자에게 보냅니다.
