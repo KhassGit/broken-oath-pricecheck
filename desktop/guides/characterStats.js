@@ -1,3 +1,4 @@
+import gameIndex from './gameIndex.json';
 import passiveSources from './passiveStatSources.json';
 import sockets from './socketItems.json';
 import catalog from './cubeItems.json';
@@ -213,3 +214,30 @@ for (const page of characterStats) {
   for (const socket of sockets) addItem(socket.title, socket.id, null, [], socket.rows);
   page.rows.sort((a, b) => a[0].localeCompare(b[0]));
 }
+
+// Gameplay/scaling.json: ResistPenaltyPerLevels 11, ResistPenaltyPerStep 10,
+// ResistPenaltyMax 50, ResistCap 75 and ResistHardCap 85. The guide confirms full penalty at RL 55.
+const resistance = characterStats.find((page) => page.stat === 'Resist');
+resistance.headings.push('Rupture penalty|Штраф в разломах');
+resistance.paragraphs.push(
+  'Every 11 Rupture Levels subtract 10 percentage points, up to 50 at RL 55. At RL 55 you need 125% before the penalty to reach the usual 75% cap. Bonuses to maximum resistance can raise the cap up to 85%.|Каждые 11 уровней разлома сопротивление снижается на 10 процентных пунктов. С RL 55 штраф достигает 50 пунктов: для обычного предела 75% нужно набрать 125% до штрафа. Бонусы к максимуму сопротивления могут поднять предел до 85%.',
+);
+resistance.penaltyRows = Array.from({ length: 6 }, (_, step) => [
+  step === 5 ? '55+' : (step === 0 ? 1 : step * 11) + '–' + (step * 11 + 10),
+  step ? '−' + step * 10 : '0',
+  75 + step * 10 + '%',
+]);
+resistance.damageTables = [
+  ['active', gameIndex.gems, 'Skill gems|Камни умений'],
+  ['support', gameIndex.supports, 'Support gems|Камни поддержки'],
+].map(([group, gems, title]) => {
+  const related = gems.filter((g) => /resistan/i.test(g.desc));
+  const rows = related.map((g) => [g.name, g.desc]);
+  return {
+    group,
+    title,
+    headers: ['Gem|Камень', 'Game description|Описание в игре'],
+    rows,
+    targets: new Map(rows.map((row, i) => [row, related[i].id])),
+  };
+});

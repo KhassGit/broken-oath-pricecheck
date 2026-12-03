@@ -1,3 +1,4 @@
+import { damageTypes } from './damageTypes.js';
 import { formatUniqueMod, hasDisplayableUniqueMod, uniqueItemTitle } from './formatUniqueMod.mjs';
 import { itemIcon } from '../marketArt';
 import { guardianRoll } from './guardianRoll.mjs';
@@ -45,6 +46,14 @@ export const cubeRecords = records.map((r) => {
 export const database = [
   ...codex.map((e) => ({
     ...e,
+    ...(e.id === 'codex-c30_Steps_6_Text'
+      ? {
+          ...characterStats.find((page) => page.id === 'stat-Resist'),
+          id: e.id,
+          title: 'Resistances|Сопротивления',
+          aliases: e.aliases,
+        }
+      : {}),
     category: 'codex',
     group: 'glossary',
     recipe: e.title.split('|')[0],
@@ -83,6 +92,7 @@ export const database = [
   ...forgeGuides,
   ...cubeRecords,
   ...characterStats,
+  ...damageTypes,
   ...lootGuides,
   ...wikiRecords,
   ...mapActivities,
