@@ -1,5 +1,6 @@
-import { uniqueItemTitle } from './formatUniqueMod.mjs';
+import { formatUniqueMod, hasDisplayableUniqueMod, uniqueItemTitle } from './formatUniqueMod.mjs';
 import { itemIcon } from '../marketArt';
+import { guardianRoll } from './guardianRoll.mjs';
 import { coreRoll } from './coreRoll.mjs';
 import bossRewards from './bossRewardsData.mjs';
 import dropCatalog from './dropCatalog.json';
@@ -503,7 +504,13 @@ for (const item of cubeItems.uniques) {
     group: 'uniqueItems',
     title,
     recipe: item.name,
-    keys: [item.id, base, ...sources].join(' '),
+    keys: [
+      item.id,
+      base,
+      ...sources,
+      ...(basesById.get(item.base)?.implicit || []),
+      ...(item.lines || []).filter(hasDisplayableUniqueMod).map(formatUniqueMod),
+    ].join(' '),
     imageSrc: itemIcon(item.base, item.id),
     headings: ['Base|База', 'Drop pool|Пул выпадения', 'Known sources|Известные источники'],
     paragraphs: [
@@ -560,6 +567,38 @@ for (const item of cubeItems.uniques) {
       "Open The Core with a Core Sigil in a map's Core slot, or kill a Riven Lord in the Atlas. Each Lord rolls an 8% chance for the Primal pool. An ordinary eligible unique roll can also become Primal (0.02% from ilvl 61). The item must qualify for that roll.|Откройте Ядро, вставив Core Sigil в слот Core на карте, или убейте Ривен-лорда в Атласе. У каждого лорда есть 8% на бросок по пулу Primal. Обычный бросок уника с ilvl 61 также может стать Primal с шансом 0,02%. Для конкретного предмета должен подходить уровень добычи.",
     );
   }
+  const guardians = [...new Set(sources.map((source) => dropSourcePages.get(source)))].filter(
+    (source) => source?.signatureItems?.some((reward) => reward.id === item.id),
+  );
+  for (const guardian of guardians) {
+    const level = Math.max(1, item.level || 1);
+    const roll = guardianRoll(guardian.signatureItems, {
+      hero: level,
+      monster: level,
+      itemLevel: level,
+      rarity: 0,
+      sigilBonus: 0,
+      favour: false,
+    });
+    const chance = roll.items.find((reward) => reward.id === item.id).chance;
+    const percent = (lang) =>
+      chance.toLocaleString(lang, { style: 'percent', maximumSignificantDigits: 4 });
+    page.headings.push('Ordinary Guardian kill · example|Обычное убийство стража · пример');
+    page.paragraphs.push(
+      guardian.title.split('|')[0] +
+        ' · ' +
+        percent('en') +
+        ' (hero, monster and drop level ' +
+        level +
+        ', no rarity, sigil bonus or Favour).|' +
+        (guardian.title.split('|')[1] || guardian.title.split('|')[0]) +
+        ' · ' +
+        percent('ru') +
+        ' (герой, монстр и добыча уровня ' +
+        level +
+        ', без бонусов редкости, печатей и Благосклонности).',
+    );
+  }
   const coreReward = coreExamples[0].get(item.id);
   if (coreReward) {
     const regional = Object.hasOwn(coreReward.parts, 'land');
@@ -585,7 +624,7 @@ for (const item of cubeItems.uniques) {
         summary('ru') +
         ' (ilvl 84, RL 200, глубина 200, целых печатей 0).',
     );
-  } else if (!rates.length) {
+  } else if (!rates.length && !guardians.length) {
     page.headings.push('Drop chance|Шанс выпадения');
     page.paragraphs.push(
       page.related.some((id) =>

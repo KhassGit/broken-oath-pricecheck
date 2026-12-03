@@ -944,6 +944,7 @@ function dismissNav(event) {
                           /></small>
                         </button>
                         <span v-else-if="article.uniqueId && i === 0">{{ v }}</span><CraftKeywords
+                          v-else
                           :text="msg(v)"
                           :current="article"
                           @read="follow"
