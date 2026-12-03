@@ -36,6 +36,11 @@ class GameExports(unittest.TestCase):
                 self.assertEqual(result[:2], (base, uid))
                 self.assertEqual((len(result[4]), len(result[5])), (explicit, implicit))
 
+    def test_quiet_ward_display_range(self):
+        item = next(u for u in data["uniques"] if u["id"] == "crown_of_the_quiet_ward")
+        (line,) = [mod for mod in item["lines"] if mod["key"][0] == "EnergyShieldMore"]
+        self.assertEqual((line["lo"], line["hi"]), (0.4, 0.5))
+
     def test_magic_idol_names(self):
         for key, name in bases.items():
             if key.startswith("idol_"):

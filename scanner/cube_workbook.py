@@ -2,6 +2,42 @@ import json
 import catalog
 
 
+# Advanced in-game tooltip evidence, keyed by stable item and modifier identity.
+VERIFIED_ROLLS = {
+    ("crown_of_the_quiet_ward", "EnergyShieldMore"): (
+        "{v}% more Damage for every 1,000 maximum Energy Shield you have (adds with similar bonuses)",
+        (2, 2.5),  # legacy item table
+        (0.4, 0.5),  # displayed range, observed Dec 3 2026
+    ),
+}
+
+
+def apply_verified_rolls(definitions):
+    for (uid, stat), (text, legacy, displayed) in VERIFIED_ROLLS.items():
+        matches = [
+            mod
+            for item in definitions
+            if item["Id"] == uid
+            for mod in item.get("Mods", [])
+            if mod["Mod"]["Stat"] == stat
+        ]
+        if len(matches) == 1:
+            line = matches[0]
+            raw = (line.get("Min"), line.get("Max"))
+            if (
+                line.get("Text") == text
+                and line["Mod"].get("Mode") == "Flat"
+                and not line["Mod"].get("Tags")
+                and not line["Mod"].get("bLocal")
+                and raw in (legacy, displayed)
+            ):
+                line["Min"], line["Max"] = displayed
+                continue
+        raise ValueError(
+            f"Recheck the in-game tooltip for {uid}/{stat} before exporting"
+        )
+
+
 def workbook():
     _, uniques, labels = catalog.load()
     folder = catalog.item_dir()
@@ -32,9 +68,12 @@ def workbook():
     ]
     shards = {r["Unique"]: r["N"] for r in read("red_shards", "Shards")}
     reds = []
-    for u in read("uniques", "uniques"):
+    definitions = read("uniques", "uniques")
+    apply_verified_rolls(definitions)
+    for u in definitions:
         lines = []
         for label, a in zip(uniques[u["Id"].lower()][2], u.get("Mods", [])):
+            lo, hi = a.get("Min", 0), a.get("Max", 0)
             lines.append(
                 dict(
                     label=label,
@@ -44,8 +83,8 @@ def workbook():
                         else {}
                     ),
                     key=signature(a["Mod"]),
-                    lo=a.get("Min", 0),
-                    hi=a.get("Max", 0),
+                    lo=lo,
+                    hi=hi,
                     lo2=a.get("Min2", 0),
                     hi2=a.get("Max2", 0),
                 )
