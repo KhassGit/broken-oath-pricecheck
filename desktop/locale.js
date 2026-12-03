@@ -21,6 +21,7 @@ watch(
 );
 const messages = {};
 for (const line of `
+В снимке нет данных о модификаторах|No modifier data in this snapshot|此快照没有词缀数据|이 스냅샷에는 속성 데이터가 없습니다
 В лоте нет модификаторов|No modifiers in this listing|此挂单没有词缀|이 매물에는 속성이 없습니다
 Торговля|Trade filters|交易筛选|거래 필터
 Цена за единицу|Unit buyout price|单价|개당 가격

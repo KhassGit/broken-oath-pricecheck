@@ -438,6 +438,7 @@ const modLabels = new Map(gearCatalogue.mods.map((m) => [m.id, m.label]));
 const gearTip = ref(null);
 function gearPreview(e, item, i) {
   const mods = (item.affixes || []).map((a, j) => {
+    if (!a?.id) return null;
     const key = a.id.toLowerCase();
     const ordinary = key.replace(/^riven95_/, '');
     const type = props.catalog.modTypes?.[key] || props.catalog.modTypes?.[ordinary];
@@ -471,14 +472,19 @@ function gearPreview(e, item, i) {
     else if (!a.id.startsWith('unique:') && Number.isInteger(a.tier) && a.tier >= 0)
       tag.push('T' + (a.tier + 1));
     return {
-      text: text || estimates.value?.[i]?.mods?.[j] || pretty(a.id) + ' · ' + a.value,
+      text:
+        text ||
+        estimates.value?.[i]?.mods?.[j] ||
+        [pretty(a.id), a.value].filter((part) => part != null && part !== '').join(' · '),
       tags: tag,
     };
   });
   gearTip.value.show(e.currentTarget, {
     title: name(item),
     market: [item.base, item.unique || '', item.rarity],
-    kind: itemSubtitle(item) + ' · ilvl ' + item.item_level,
+    kind: [itemSubtitle(item), item.item_level > 0 && 'ilvl ' + item.item_level]
+      .filter(Boolean)
+      .join(' · '),
     unique: !!item.unique,
     uid: item.unique,
     imageSrc: itemIcon(item.base, item.unique || ''),

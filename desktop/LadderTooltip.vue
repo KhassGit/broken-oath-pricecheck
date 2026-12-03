@@ -91,6 +91,7 @@ defineExpose({ close, show });
           ><AffixBadge v-for="tag in line.tags" :key="tag" :kind="tag"
         /></span>
       </div>
+      <p v-if="modal && !entry.imp?.length">{{ t('В снимке нет данных о модификаторах') }}</p>
       <small v-if="entry.usage">{{ entry.usage }}</small>
       <footer v-if="modal">
         <button
