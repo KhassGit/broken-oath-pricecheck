@@ -967,7 +967,10 @@ onMounted(() => {
           :row="detail"
           :name="name(detail)"
           :base="catalog.bases[detail[0]] || basesById.get(detail[0])?.name"
+          :history-loading="loading"
+          :history-error="error"
           :points="history.get(key(detail)) || []"
+          @retry-history="load()"
         >
           <template #actions>
             <button

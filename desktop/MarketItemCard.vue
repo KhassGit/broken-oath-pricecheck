@@ -8,8 +8,11 @@ const props = defineProps({
   name: { type: String, default: undefined },
   base: { type: String, default: undefined },
   points: { type: Array, default: undefined },
+  historyLoading: Boolean,
+  historyError: Boolean,
   referenceMarket: { type: [String, Boolean], default: undefined },
 });
+defineEmits(['retry-history']);
 const days = defineModel('days', { type: Number });
 const art = computed(() => itemIcon(props.row[0], props.row[1]));
 const latest = computed(() =>
@@ -64,7 +67,12 @@ const latest = computed(() =>
         :currency="coinName(row[4])"
         :locale="locale"
       />
-      <p v-else>{{ t('Нет наблюдений') }}</p>
+      <p v-if="historyLoading && !latest" role="status">{{ t('Загрузка…') }}</p>
+      <p v-else-if="historyError" role="status">
+        {{ t('Не удалось загрузить историю') }}
+        <button type="button" @click="$emit('retry-history')">{{ t('Повторить') }}</button>
+      </p>
+      <p v-else-if="!latest">{{ t('Нет наблюдений') }}</p>
     </div>
     <slot name="facts" />
     <div v-if="$slots.usage" class="build-summary"><slot name="usage" /></div>
