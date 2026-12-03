@@ -77,9 +77,15 @@ async function save(action, key) {
 }
 function record(e, action) {
   if (editing.value !== action) return;
+  if (e.key === 'Tab') {
+    editing.value = '';
+    error.value = '';
+    return;
+  }
   e.preventDefault();
   e.stopPropagation();
   if (e.key === 'Escape') {
+    error.value = '';
     editing.value = '';
     return;
   }
@@ -87,8 +93,11 @@ function record(e, action) {
   if (
     !/^(?:[A-Z0-9]|F(?:[1-9]|1[0-9]|2[0-4]))$/.test(key) ||
     !(e.ctrlKey || e.altKey || e.shiftKey || /^F\d+$/.test(key))
-  )
+  ) {
+    if (!['Control', 'Alt', 'Shift'].includes(e.key))
+      error.value = t('Нажмите F1–F24 или букву/цифру с Ctrl, Alt или Shift.');
     return;
+  }
   save(
     action,
     [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', key].filter(Boolean).join('+'),
@@ -117,19 +126,23 @@ function record(e, action) {
     <div v-if="open" class="settings-panel" :style="panelPosition">
       <section class="version-row">
         <strong>oath.tools v{{ version }}</strong
-        ><button :disabled="!updateState?.action" @click="windowControl(updateState.action)">
+        ><button
+          :aria-disabled="!updateState?.action"
+          @click="updateState?.action && windowControl(updateState.action)"
+        >
           {{
             updateState?.action === 'install'
               ? t('Перезапустить сейчас')
               : updateState?.action === 'check'
-                ? locale === 'ru'
-                  ? 'Проверить обновление'
-                  : 'Check for updates'
+                ? t('Проверить обновления')
                 : message(updateState?.message || '')
           }}</button
-        ><small v-if="updateState?.message && updateState.message !== 'Проверить GitHub'">{{
-          message(updateState.message)
-        }}</small>
+        ><small
+          v-if="
+            updateState?.action && updateState.message && updateState.message !== 'Проверить GitHub'
+          "
+          >{{ message(updateState.message) }}</small
+        >
       </section>
       <label
         >{{ t('Язык') }}
