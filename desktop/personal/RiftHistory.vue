@@ -714,6 +714,7 @@ const redRows = computed(() =>
                 sort-id="visits"
                 :columns="visitCols"
                 :rows="visibleVisits"
+                :empty-text="tr('No visits match these filters', 'Нет забегов с такими фильтрами')"
                 initial="at"
                 :identify="(r) => r.at"
                 :value="visitValue"

@@ -143,6 +143,7 @@ function columnValue(r, k) {
     <div class="value-rows">
       <HudDataTable
         :rows="breakdown"
+        :empty-text="tr('No pickups in this selection', 'Нет подборов в этой выборке')"
         :identify="(r) => r.kind + r.id"
         :columns="[
           ['name', 'Pickup', 'Предмет', '30%'],
@@ -197,9 +198,6 @@ function columnValue(r, k) {
         <td>{{ r.quote?.sellers ?? '—' }}</td>
         <td>{{ fmt(columnValue(r, 'value')) }}</td>
       </HudDataTable>
-      <p v-if="!breakdown.length">
-        {{ tr('No pickups in this selection', 'Нет подборов в этой выборке') }}
-      </p>
     </div>
   </details>
 </template>

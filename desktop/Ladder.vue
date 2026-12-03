@@ -220,7 +220,7 @@ async function load() {
   }
 }
 function price() {
-  if (ladderLeague.value.id === selectedLeague.id && build.value && hero.value)
+  if (ladderLeague.value.id === selectedLeague.id && build.value?.items?.length && hero.value)
     window.oath.appraise({
       hero: hero.value.hero,
       items: JSON.parse(JSON.stringify(build.value.items)),
@@ -554,8 +554,8 @@ const estimates = computed(() => {
     props.appraisal?.hero !== hero.value.hero
   )
     return [];
-  return props.appraisal.items.map((estimate, i) => {
-    const old = historical.value.get(build.value?.items[i]?.unique?.toLowerCase());
+  return (props.appraisal.items ?? []).map((estimate, i) => {
+    const old = historical.value.get(build.value?.items?.[i]?.unique?.toLowerCase());
     return estimate.price == null && old ? { ...estimate, ...old } : estimate;
   });
 });
@@ -564,6 +564,15 @@ const showFilters = ref(false);
 const gearByPrice = computed(() => {
   const value = (i) => estimates.value[i]?.price ?? estimates.value[i]?.approx ?? -1;
   return [...indexedGear.value].sort((a, b) => value(b.i) - value(a.i) || a.i - b.i);
+});
+const emptyValuation = computed(() => {
+  const ru = locale.value === 'ru';
+  if (!build.value?.items?.length) return ru ? 'Нет данных об экипировке' : 'No equipment data';
+  if (ladderLeague.value.id !== selectedLeague.id)
+    return ru ? 'Оценка доступна в выбранной лиге' : 'Prices available in the selected league';
+  if (props.appraisal?.hero !== hero.value?.hero || !Array.isArray(props.appraisal?.items))
+    return ru ? 'Оценка ещё не получена' : 'Awaiting appraisal';
+  return ru ? 'Нет цен для оценки' : 'No prices available';
 });
 const priced = computed(() => estimates.value.filter((x) => x.price != null));
 const total = computed(() => priced.value.reduce((sum, x) => sum + x.price, 0));
@@ -856,7 +865,11 @@ defineExpose({ stepBack, bookmark });
           <small class="hero-name" :title="hero.hero">{{ characterLabel(hero) }}</small>
           <span>{{ t('Уровень') }} {{ hero.level }} · RL {{ hero.rupture_level }}</span>
         </div>
-        <div v-if="build" class="valuations">
+        <div v-if="build && !priced.length && !approximated.length" class="valuation-empty">
+          <strong>{{ locale === 'ru' ? 'Стоимость экипировки' : 'Gear value' }}</strong>
+          <span>{{ emptyValuation }}</span>
+        </div>
+        <div v-else-if="build" class="valuations">
           <section
             v-for="card in [
               { key: 'strict', title: 'По точным совпадениям', sum: total, count: priced.length },
@@ -876,7 +889,11 @@ defineExpose({ stepBack, bookmark });
               <b
                 ><small v-if="card.key === 'estimate' && card.count">≈</small
                 >{{ card.count ? fmt(card.sum) : '—' }}
-                <img :src="coinIcon('gloomsilver')" alt="Gloomsilver" title="Gloomsilver" /></b
+                <img
+                  v-if="card.count"
+                  :src="coinIcon('gloomsilver')"
+                  alt="Gloomsilver"
+                  title="Gloomsilver" /></b
               ><span v-if="card.count && catalog.exchange?.rivenstone?.rate"
                 >{{ fmt(card.sum / catalog.exchange.rivenstone.rate) }}
                 <img :src="coinIcon('rivenstone')" alt="Rivenstone" title="Rivenstone"
@@ -884,10 +901,10 @@ defineExpose({ stepBack, bookmark });
             </div>
             <div class="coverage">
               <span>{{ t('Оценено') }}</span><strong
-                >{{ card.count }} / {{ build.items.length }}</strong
+                >{{ card.count }} / {{ build.items?.length || 0 }}</strong
               ><progress
                 :value="card.count"
-                :max="build.items.length || 1"
+                :max="build.items?.length || 1"
                 :aria-label="t('Оценено')"
               />
             </div>
@@ -1716,6 +1733,13 @@ summary {
   color: #b6c8cf;
 }
 
+.valuation-empty {
+  display: grid;
+  gap: 4px;
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid #40525c;
+  color: #b2c0cb;
+}
 .valuations {
   display: flex;
   flex: 1 1 270px;

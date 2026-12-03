@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { locale } from '../locale';
+import { locale, t } from '../locale';
 const props = defineProps({ headers: Array, rows: Array, cell: Function });
 const column = ref(-1);
 const descending = ref(false);
@@ -53,11 +53,20 @@ const sorted = computed(() =>
       </tr>
     </thead>
     <tbody>
-      <slot :rows="sorted" />
+      <slot v-if="sorted.length" :rows="sorted" />
+      <tr v-else>
+        <td :colspan="headers.length" class="wiki-table-empty">
+          <slot name="empty">{{ t('Нет совпадений') }}</slot>
+        </td>
+      </tr>
     </tbody>
   </table>
 </template>
 <style scoped>
+.wiki-table-empty {
+  padding: 12px;
+  text-align: start;
+}
 th button {
   font: inherit;
   color: inherit;

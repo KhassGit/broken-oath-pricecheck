@@ -869,98 +869,104 @@ function dismissNav(event) {
                   </select>
                 </label>
               </div>
-              <div v-if="!tableRows.length" class="empty-result">
-                {{ msg('No matches|Ничего не найдено|无匹配结果|검색 결과 없음') }}
-                <button
-                  v-if="tableQuery || tableBoss"
-                  @click="
-                    tableQuery = '';
-                    tableBoss = '';
-                    tableSearchInput?.focus();
-                  "
-                >
-                  {{ t('Сбросить фильтры') }}
-                </button>
-              </div>
               <WikiTable
-                v-else
                 :key="article.id"
                 :rows="tableRows"
                 :headers="article.headers.map(msg)"
                 :cell="(row, i) => msg(String(row[i] ?? ''))"
-                v-slot="{ rows: sortedRows }"
               >
-                <tr v-for="row in sortedRows" :key="JSON.stringify(row)">
-                  <td v-for="(v, i) in row" :key="i">
-                    <div :class="{ 'sigil-name': i === 0 && article.id === 'rupture-sigils' }">
-                      <img
-                        v-if="i === 0 && article.id === 'rupture-sigils' && sigilArt(row[0])"
-                        class="reward-art"
-                        alt=""
-                        :src="sigilArt(row[0])"
-                      />
-                      <details
-                        v-if="i === 0 && article.variants?.[JSON.stringify(row)]?.length > 1"
-                      >
-                        <summary class="unique-drop">
-                          <img alt="" :src="itemIcon(...(rewardItem(v) || []))" />{{ v }} ·
-                          {{ article.variants[JSON.stringify(row)].length }}
-                        </summary>
-                        <button
-                          v-for="id in article.variants[JSON.stringify(row)]"
-                          :key="id"
-                          class="unique-drop"
-                          @mouseenter="showReward($event, v, id)"
-                          @focus="showReward($event, v, id)"
-                          @blur="rewardTip.close()"
-                          @mouseleave="rewardTip.close()"
-                          @click="openReward(v, id)"
-                        >
-                          {{ uniquePages.get(id)?.title || variantsById.get(id)?.name || v }}
-                        </button>
-                      </details>
-                      <button
-                        v-else-if="
-                          i === 0 &&
-                          !article.uniqueId &&
-                          rewardItem(v, article.variants?.[JSON.stringify(row)]?.[0])
-                        "
-                        type="button"
-                        class="unique-drop"
-                        @mouseenter="
-                          showReward($event, v, article.variants?.[JSON.stringify(row)]?.[0])
-                        "
-                        @focus="showReward($event, v, article.variants?.[JSON.stringify(row)]?.[0])"
-                        @mouseleave="rewardTip.close()"
-                        @blur="rewardTip.close()"
-                        @click="openReward(v, article.variants?.[JSON.stringify(row)]?.[0])"
-                      >
+                <template #default="{ rows: sortedRows }">
+                  <tr v-for="row in sortedRows" :key="JSON.stringify(row)">
+                    <td v-for="(v, i) in row" :key="i">
+                      <div :class="{ 'sigil-name': i === 0 && article.id === 'rupture-sigils' }">
                         <img
+                          v-if="i === 0 && article.id === 'rupture-sigils' && sigilArt(row[0])"
+                          class="reward-art"
                           alt=""
-                          :src="
-                            itemIcon(...rewardItem(v, article.variants?.[JSON.stringify(row)]?.[0]))
+                          :src="sigilArt(row[0])"
+                        />
+                        <details
+                          v-if="i === 0 && article.variants?.[JSON.stringify(row)]?.length > 1"
+                        >
+                          <summary class="unique-drop">
+                            <img alt="" :src="itemIcon(...(rewardItem(v) || []))" />{{ v }} ·
+                            {{ article.variants[JSON.stringify(row)].length }}
+                          </summary>
+                          <button
+                            v-for="id in article.variants[JSON.stringify(row)]"
+                            :key="id"
+                            class="unique-drop"
+                            @mouseenter="showReward($event, v, id)"
+                            @focus="showReward($event, v, id)"
+                            @blur="rewardTip.close()"
+                            @mouseleave="rewardTip.close()"
+                            @click="openReward(v, id)"
+                          >
+                            {{ uniquePages.get(id)?.title || variantsById.get(id)?.name || v }}
+                          </button>
+                        </details>
+                        <button
+                          v-else-if="
+                            i === 0 &&
+                            !article.uniqueId &&
+                            rewardItem(v, article.variants?.[JSON.stringify(row)]?.[0])
                           "
-                        /><span>{{
-                          uniquePages.get(article.variants?.[JSON.stringify(row)]?.[0])?.title || v
-                        }}</span
-                        ><small
-                          v-if="priceFor(v, article.variants?.[JSON.stringify(row)]?.[0])"
-                          class="wiki-price"
-                          ><WikiPrice
-                            :source="priceSource"
-                            :row="priceFor(v, article.variants?.[JSON.stringify(row)]?.[0])"
-                            :exchange="exchange"
-                        /></small>
-                      </button>
-                      <span v-else-if="article.uniqueId && i === 0">{{ v }}</span><CraftKeywords
-                        v-else
-                        :text="msg(v)"
-                        :current="article"
-                        @read="follow"
-                      />
-                    </div>
-                  </td>
-                </tr>
+                          type="button"
+                          class="unique-drop"
+                          @mouseenter="
+                            showReward($event, v, article.variants?.[JSON.stringify(row)]?.[0])
+                          "
+                          @focus="
+                            showReward($event, v, article.variants?.[JSON.stringify(row)]?.[0])
+                          "
+                          @mouseleave="rewardTip.close()"
+                          @blur="rewardTip.close()"
+                          @click="openReward(v, article.variants?.[JSON.stringify(row)]?.[0])"
+                        >
+                          <img
+                            alt=""
+                            :src="
+                              itemIcon(
+                                ...rewardItem(v, article.variants?.[JSON.stringify(row)]?.[0]),
+                              )
+                            "
+                          /><span>{{
+                            uniquePages.get(article.variants?.[JSON.stringify(row)]?.[0])?.title ||
+                            v
+                          }}</span
+                          ><small
+                            v-if="priceFor(v, article.variants?.[JSON.stringify(row)]?.[0])"
+                            class="wiki-price"
+                            ><WikiPrice
+                              :source="priceSource"
+                              :row="priceFor(v, article.variants?.[JSON.stringify(row)]?.[0])"
+                              :exchange="exchange"
+                          /></small>
+                        </button>
+                        <span v-else-if="article.uniqueId && i === 0">{{ v }}</span><CraftKeywords
+                          :text="msg(v)"
+                          :current="article"
+                          @read="follow"
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                </template>
+                <template #empty>
+                  <div class="empty-result">
+                    {{ msg('No matches|Ничего не найдено|无匹配结果|검색 결과 없음') }}
+                    <button
+                      v-if="tableQuery || tableBoss"
+                      @click="
+                        tableQuery = '';
+                        tableBoss = '';
+                        tableSearchInput?.focus();
+                      "
+                    >
+                      {{ t('Сбросить фильтры') }}
+                    </button>
+                  </div>
+                </template>
               </WikiTable>
             </div>
             <RivenPool v-if="article.id === 'forge-t0-riven'" />
@@ -1103,7 +1109,11 @@ function dismissNav(event) {
             )
           }}
         </button>
-        <div class="cards" :class="{ materials: results.some((g) => g.category === 'materials') }">
+        <div
+          v-if="results.length"
+          class="cards"
+          :class="{ materials: results.some((g) => g.category === 'materials') }"
+        >
           <button
             class="guide-card"
             v-for="g in results.slice(0, limit)"
@@ -1127,9 +1137,7 @@ function dismissNav(event) {
           {{ msg('Show more|Показать ещё') }} · {{ results.length - limit }}
         </button>
         <div v-if="!results.length" class="empty-result">
-          {{
-            msg('No matching guides|Подходящих гайдов нет|没有匹配指南|일치하는 가이드가 없습니다')
-          }}
+          <span role="status">{{ t('Нет совпадений') }}</span>
           <button
             v-if="mode === 'database' && query.trim() && (category || selectedTag)"
             @click="
@@ -1360,10 +1368,6 @@ function dismissNav(event) {
 }
 .guide-library button:focus-visible {
   outline: 2px solid #87cabc;
-}
-.empty-result button {
-  display: block;
-  margin-top: 10px;
 }
 
 .article-actions,

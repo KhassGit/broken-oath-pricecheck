@@ -35,7 +35,7 @@ const estimateLabel = computed(() =>
   ru.value ? 'Рыночная цена подобранной валюты' : 'Market value of currency pickups',
 );
 const silverLabel = computed(() =>
-  props.book.rivenstone?.buy > 0
+  props.book?.rivenstone?.buy > 0
     ? ru.value
       ? 'Из них серебром'
       : 'Includes silver'
