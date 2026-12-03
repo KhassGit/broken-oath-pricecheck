@@ -224,6 +224,7 @@ function recordVisit(session, line, time) {
     if (reds) session.visit.redDrops = Number(reds[1]);
   }
   const sigil = /LogBrokenOath: Display: Sigil: \+(\d+) (Sigil .*?), pouch \d+/.exec(line);
+  const sigilKey = sigil?.[2].match(/\(([a-z0-9_.]+)\)$/i)?.[1];
   const core = /LogBrokenOath: Display: Core: \+(\d+) Core Sigil \(drop\)/.exec(line);
   const reveal = /LogBrokenOath: Display: Reveal\d+: picked up (\w+) Roll \d+%/.exec(line);
   if (sigil || core || reveal) {
@@ -231,7 +232,7 @@ function recordVisit(session, line, time) {
     if (at != null)
       (session.lootEvents ||= []).push({
         start: session.visit?.start,
-        sigilKey: sigil?.[2].match(/\(([a-z0-9_.]+)\)$/)?.[1],
+        sigilKey,
         at,
         zone: session.visit?.zone,
         mode: session.visit?.mode,
@@ -272,6 +273,10 @@ function recordVisit(session, line, time) {
     const name = sigil[2].split(' (')[0].trim();
     const counts = (session.visit.sigilNames ||= {});
     counts[name] = (counts[name] || 0) + count;
+    if (sigilKey) {
+      const variants = (session.visit.sigilVariants ||= {});
+      variants[sigilKey] = (variants[sigilKey] || 0) + count;
+    }
   }
   if (core) session.visit.core += Number(core[1]);
   if (reveal) {

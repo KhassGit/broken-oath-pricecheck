@@ -129,7 +129,7 @@ function parseMap(farm, line, time) {
     reconcileGold(farm, line, time(line));
     return;
   }
-  const sigil = /Display: Sigil: \+(\d+) (Sigil .*?) \(([a-z0-9_.]+)\), pouch \d+/.exec(line);
+  const sigil = /Display: Sigil: \+(\d+) (Sigil .*?) \(([a-z0-9_.]+)\), pouch \d+/i.exec(line);
   const core = /Display: Core: \+(\d+) Core Sigil \(drop\)/.exec(line);
   if (sigil || core) {
     const at = time(line);

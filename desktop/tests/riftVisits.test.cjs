@@ -8,6 +8,7 @@ test('pair the Rift exit clock across a millisecond boundary and count only obse
   add(3, 'Display: Core: +2 Core Sigil (daily oath) - 16 held, slot open');
   add(4, 'Display: Core: +1 Core Sigil (drop) - 17 held, slot open');
   add(5, 'Display: Sigil: +1 Sigil of Hoard · IV (hoard.4.Ground), pouch 732');
+  add(6, 'Display: Sigil: +2 Sigil of Hoard · IV (hoard.4.raiders), pouch 734');
   add(7, 'Display: SigTel96: zone_exit Rift slotted 0 left 0 pouch 0 -> 732 core 0 -> 17');
   add(8000, 'Telemetry: zone_exit Rift reason leave deaths 0');
   add(8001, 'Telemetry: zone_exit clock (r78) seconds 8 game_s 7 wall_s 8');
@@ -15,13 +16,18 @@ test('pair the Rift exit clock across a millisecond boundary and count only obse
   add(9000, 'Telemetry: zone_exit clock (r78) seconds 900 game_s 900 wall_s 900');
   assert.equal(session.visits.length, 1);
   assert.equal(session.visits[0].seconds, 8);
+  assert.deepEqual(
+    session.lootEvents.filter((e) => e.type === 'sigil').map((e) => e.sigilKey),
+    ['hoard.4.Ground', 'hoard.4.raiders'],
+  );
   assert.deepEqual(session.visits[0].pickups, {
-    sigilNames: { 'Sigil of Hoard · IV': 1 },
+    sigilNames: { 'Sigil of Hoard · IV': 3 },
+    sigilVariants: { 'hoard.4.Ground': 1, 'hoard.4.raiders': 2 },
     start: 0,
     usedCount: 0,
     coins: {},
-    valuedItems: { 'Core Sigil': 1 },
-    sigils: 1,
+    valuedItems: { 'Core Sigil': 1, 'Sigil of Hoard · IV': 3 },
+    sigils: 3,
     core: 1,
     reveals: 0,
   });
