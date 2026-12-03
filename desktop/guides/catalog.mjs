@@ -71,7 +71,7 @@ export function findGuides(guides, category, group, query) {
   if (!exact) return matches;
   const rank = (guide) => {
     const titles = guide.title.toLowerCase().split('|');
-    if (titles.includes(exact)) return 0;
+    if (titles.includes(exact) || titles.includes(terms.join(''))) return 0;
     if (titles.some((title) => title.startsWith(exact))) return 1;
     if (titles.some((title) => title.includes(exact))) return guide.uniqueId ? 2 : 3;
     return 4;
