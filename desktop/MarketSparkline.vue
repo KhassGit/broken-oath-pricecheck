@@ -303,6 +303,10 @@ svg {
   color: #f0f3f5;
 }
 .large .readout {
+  box-sizing: border-box;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
   bottom: auto;
   top: 0;
 }
