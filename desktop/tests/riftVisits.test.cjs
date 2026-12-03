@@ -75,3 +75,20 @@ test('selecting the next map preserves the current map and its earnings until ex
     ['The Bulwark', 177, undefined, 'The Pit', 100, 6],
   );
 });
+
+test('keep one measured Guardian kill inside its Rift even when the displayed clock rounds to zero', () => {
+  const session = {};
+  const add = (ms, msg) => recordVisit(session, 'LogBrokenOath: ' + msg, () => ms);
+  const kill =
+    'Display: Clock92: guardian_fight mountain_king kill | engaged 0.0 s, first hit 0.0 s ago | dealt 3089 = 6178 dps (hero_dps 0)';
+  add(0, kill);
+  add(1, 'Display: SigTel96: Rift start slotted 0 pouch 0 core 0');
+  add(1000, kill);
+  add(1000, kill);
+  add(8000, 'Telemetry: zone_exit Rift reason leave deaths 0');
+  add(8001, kill);
+  add(8002, 'Telemetry: zone_exit clock (r78) seconds 8 game_s 7 wall_s 8');
+  assert.deepEqual(session.visits[0].pickups.guardianFights, [
+    { at: 1000, boss: 'mountain_king', seconds: 0, damage: 3089, dps: 6178 },
+  ]);
+});
