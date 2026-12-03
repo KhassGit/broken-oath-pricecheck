@@ -50,3 +50,12 @@ test('translated title prefixes and partial names precede incidental keyword mat
     keyword,
   ]);
 });
+
+test('jackpot guide precedes reward sources for English and Russian spellings', async () => {
+  const { lootGuides } = await import('../guides/lootGuides.js');
+  const jackpot = lootGuides.find((guide) => guide.id === 'jackpot');
+  const source = { title: 'The Core|Ядро', keys: 'jackpot джекпот' };
+  for (const query of ['jackpot', 'jack pot', 'джекпот', 'джек пот']) {
+    assert.deepEqual(findGuides([source, jackpot], '', '', query), [jackpot, source]);
+  }
+});
