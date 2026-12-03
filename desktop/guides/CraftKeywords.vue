@@ -33,13 +33,13 @@ const pattern = new RegExp(
 </script>
 <script setup>
 import { computed } from 'vue';
-const props = defineProps({ text: String, current: Object });
+const props = defineProps({ text: String, current: Object, exact: Boolean });
 defineEmits(['read']);
 const segments = computed(() =>
   (props.text || '').split(pattern).map((text, i) => {
     const word = text.toLowerCase();
     const to =
-      i % 2
+      i % 2 && (!props.exact || text === props.text)
         ? props.current?.category === 'gems' && ['vow', 'vows'].includes(word)
           ? map.get('vow skills')
           : map.get(word)

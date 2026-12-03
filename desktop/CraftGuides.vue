@@ -138,6 +138,7 @@ import uniqueDrops from './uniqueDrops.json';
 import CoreRewards from './guides/CoreRewards.vue';
 import { wikiStatus } from './guides/wikiStatus';
 import GuardianRoll from './guides/GuardianRoll.vue';
+import PinnacleLocation from './guides/PinnacleLocation.vue';
 import RaidLocations from './guides/RaidLocations.vue';
 import GameEntry from './guides/GameEntry.vue';
 import ForgeReference from './guides/ForgeReference.vue';
@@ -728,8 +729,14 @@ function dismissNav(event) {
                     msg(article.headings[index])
                   }}
                 </h3>
+                <PinnacleLocation
+                  v-if="index === 0 && article.pinnacle"
+                  :pinnacle="article.pinnacle"
+                  :entry="article"
+                  @read="follow"
+                />
                 <RaidLocations
-                  v-if="index === 0 && article.raidMaps"
+                  v-else-if="index === 0 && article.raidMaps"
                   :maps="article.raidMaps"
                   :zones="article.paragraphs[0].split(', ')"
                   :entry="article"

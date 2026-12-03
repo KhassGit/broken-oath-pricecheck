@@ -353,6 +353,7 @@ for (const [name, location] of Object.entries(bossLocations)) {
     page.keys = (page.keys || '') + ' ' + maps;
   }
   if (alias) {
+    page.pinnacle = { land, fragment, need, level: unlock, from: fragmentLevel };
     page.paragraphs[1] =
       'One main reward per clear. If the signature roll misses, the game chooses uniformly among the eligible alternatives. The table assumes all listed alternatives are enabled. Chase items roll separately once their RL requirement is met.|Одно основное вознаграждение за победу. Если именной предмет не выпал, игра равновероятно выбирает один из доступных альтернативных предметов. Расчёт приведён для полного пула. Дополнительные chase-предметы разыгрываются отдельно при достижении указанного RL.';
   }
