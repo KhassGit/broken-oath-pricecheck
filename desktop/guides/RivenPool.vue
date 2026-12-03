@@ -1,4 +1,5 @@
 <script setup>
+import WikiTable from './WikiTable.vue';
 import { computed, ref } from 'vue';
 import { locale } from '../locale';
 import AffixBadge from '../AffixBadge.vue';
@@ -66,30 +67,26 @@ const gemRoll = { skill_level: '+3', skill_level_bow: '+3', skill_level_2h: '+4'
       </select>
     </div>
     <div class="results" v-if="matches.length">
-      <table>
-        <thead>
-          <tr>
-            <th>{{ ru ? 'Модификатор' : 'Modifier' }}</th>
-            <th>T1</th>
-            <th>T0</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="m in matches" :key="m.id">
-            <td>
-              <AffixBadge :kind="m.side" /> {{ m.label
-              }}<small
-                >{{ m.id }} · {{ m.tags.join(', ')
-                }}<template v-if="m.exclude.length">
-                  · {{ ru ? 'кроме' : 'except' }} {{ m.exclude.join(', ') }}</template
-                ></small
-              >
-            </td>
-            <td>{{ roll(m.tiers[1]) }}</td>
-            <td>{{ gemRoll[m.id] ?? roll(m.tiers[0]) }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <WikiTable
+        :rows="matches"
+        :headers="[ru ? 'Модификатор' : 'Modifier', 'T1', 'T0']"
+        :cell="(m, i) => [m.label, m.tiers[1]?.[1], gemRoll[m.id] ?? m.tiers[0]?.[1]][i]"
+        v-slot="{ rows: sortedRows }"
+      >
+        <tr v-for="m in sortedRows" :key="m.id">
+          <td>
+            <AffixBadge :kind="m.side" /> {{ m.label
+            }}<small
+              >{{ m.id }} · {{ m.tags.join(', ')
+              }}<template v-if="m.exclude.length">
+                · {{ ru ? 'кроме' : 'except' }} {{ m.exclude.join(', ') }}</template
+              ></small
+            >
+          </td>
+          <td>{{ roll(m.tiers[1]) }}</td>
+          <td>{{ gemRoll[m.id] ?? roll(m.tiers[0]) }}</td>
+        </tr>
+      </WikiTable>
     </div>
     <p v-else>
       {{ ru ? 'По этим фильтрам модификаторов нет.' : 'No modifiers match these filters.' }}
