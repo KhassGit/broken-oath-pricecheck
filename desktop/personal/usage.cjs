@@ -4,12 +4,20 @@ const { randomUUID } = require('node:crypto');
 async function firstRunTelemetry(app, dialog) {
   const directory = app.getPath('userData');
   const file = path.join(directory, 'usage.json');
+  let previous = {};
+  try {
+    previous = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (error) {
+    if (error.code !== 'ENOENT') return;
+  }
+  if (previous.telemetryRevision >= 3) return;
   if (
-    ['usage.json', 'hotkeys.json', 'Local Storage'].some((name) =>
-      fs.existsSync(path.join(directory, name)),
-    )
+    previous.enabled === true &&
+    (previous.telemetryRevision === 2 ||
+      (previous.sharePersona === true && previous.shareHero !== false))
   )
     return;
+  if (previous.enabled === false && previous.telemetryRevision !== 2) return;
   const ru = app.getLocale().startsWith('ru');
   const label = ru ? 'Телеметрия' : 'Telemetry';
   const { response, checkboxChecked } = await dialog.showMessageBox({
@@ -28,7 +36,7 @@ async function firstRunTelemetry(app, dialog) {
     cancelId: 1,
   });
   const enabled = response === 0 && checkboxChecked;
-  fs.writeFileSync(file + '.tmp', JSON.stringify({ enabled, telemetryRevision: 2 }));
+  fs.writeFileSync(file + '.tmp', JSON.stringify({ ...previous, enabled, telemetryRevision: 3 }));
   fs.renameSync(file + '.tmp', file);
 }
 function startUsage(
@@ -53,9 +61,8 @@ function startUsage(
     fs.writeFileSync(file + '.tmp', JSON.stringify(state));
     fs.renameSync(file + '.tmp', file);
   };
-  if (state.telemetryRevision !== 2) {
-    if (state.sharePersona !== true || state.shareHero === false) state.enabled = false;
-    state.telemetryRevision = 2;
+  if (!(state.telemetryRevision >= 3)) {
+    state.telemetryRevision = 3;
     delete state.sharePersona;
     delete state.shareHero;
     save();
