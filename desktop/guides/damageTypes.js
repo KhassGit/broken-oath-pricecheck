@@ -151,3 +151,21 @@ export const damageTypes = types.map(([type, ru, status, description]) => {
     damageTables: tables,
   };
 });
+export const damageOverview = {
+  id: 'damage-types-overview',
+  category: 'damageTypes',
+  group: 'combatStats',
+  title: 'Damage types|Типы урона|伤害类型|피해 유형',
+  recipe: 'Damage types',
+  keys: 'damage type overview типы урона виды урона',
+  imageSrc: './currency/oathshard.png',
+  headings: [
+    'Elemental damage|Стихийный урон|元素伤害|원소 피해',
+    'Physical, poison and chaos|Физический урон, яд и хаос|物理、毒素与混沌|물리, 독, 카오스',
+  ],
+  paragraphs: [
+    'Fire, cold and lightning are elemental damage types. Ignite deals damage over time. Cold skills can Chill or Freeze, and lightning skills can Shock. Check each skill for the effects it can apply.|Огонь, холод и молния относятся к стихиям. Поджог наносит периодический урон. Умения холода могут охлаждать или замораживать, а умения молнии — накладывать шок. Конкретный эффект зависит от умения.|火焰、冰冷和闪电属于元素伤害。点燃造成持续伤害。冰冷技能可以冰缓或冻结，闪电技能可以造成感电。具体效果取决于技能。|화염, 냉기, 번개는 원소 피해입니다. 점화는 지속 피해를 줍니다. 냉기 스킬은 냉각이나 동결을, 번개 스킬은 감전을 유발할 수 있습니다. 적용 가능한 효과는 스킬마다 다릅니다.',
+    'Rend lets physical hits apply Bleeding. Poison can deal damage over time. The Chaos support converts part of a hit into Entropy, which bypasses armour and elemental resistance.|С поддержкой Rend физические попадания могут вызвать кровотечение. Яд может наносить периодический урон. Камень поддержки Chaos превращает часть урона попадания в Entropy, которая обходит броню и сопротивления стихиям.|Rend 使物理击中可以造成流血。毒素可以造成持续伤害。Chaos 辅助将部分击中伤害转化为 Entropy，绕过护甲和元素抗性。|Rend 보조를 사용하면 물리 명중으로 출혈을 유발할 수 있습니다. 독은 지속 피해를 줄 수 있습니다. Chaos 보조는 명중 피해 일부를 방어도와 원소 저항을 무시하는 Entropy로 전환합니다.',
+  ],
+  related: damageTypes.map((page) => page.id),
+};

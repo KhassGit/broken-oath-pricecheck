@@ -88,15 +88,14 @@ function damageTarget(table, row) {
 function statPage(name) {
   return statPages.get(article.value.statTargets[name]);
 }
-function showStatItem(event, row) {
+function showStatItem(event, row, entry) {
   if (event.type === 'focus') {
     const target = event.currentTarget;
     requestAnimationFrame(() => {
-      if (document.activeElement === target) showStatItem({ currentTarget: target }, row);
+      if (document.activeElement === target) showStatItem({ currentTarget: target }, row, entry);
     });
     return;
   }
-  const entry = statPage(row[0]);
   if (entry.uniqueId) return showReward(event, row[0], entry.uniqueId);
   rewardTip.value.show(event.currentTarget, {
     title: msg(entry.title),
@@ -277,6 +276,7 @@ const category = ref(''),
   article = ref(
     props.initialGuide && !props.initialGuide.bookmark ? recordFor(props.initialGuide) : null,
   );
+const damageTables = new Map();
 const itemTable = ref(null);
 const passiveTable = ref(null);
 const tableSearchInput = ref(null);
@@ -386,8 +386,10 @@ function follow(entry) {
         content.value?.querySelectorAll('tbody details') || [],
         (el) => el.open,
       ),
+      damageTables: Array.from(damageTables, ([group, table]) => [group, table.snapshot()]),
       itemTable: itemTable.value?.snapshot(),
       passiveTable: passiveTable.value?.snapshot(),
+      articleLink: document.activeElement?.dataset.articleLink,
       gemId: document.activeElement?.dataset.gemId,
       tableButton: Array.from(content.value?.querySelectorAll('tbody button') || []).indexOf(
         document.activeElement,
@@ -409,6 +411,7 @@ function stepBack() {
     const origin = trail.pop();
     read(origin.entry);
     nextTick(() => {
+      for (const [group, state] of origin.damageTables) damageTables.get(group)?.restore(state);
       if (origin.itemTable) itemTable.value?.restore(origin.itemTable);
       if (origin.passiveTable) passiveTable.value?.restore(origin.passiveTable);
       tableQuery.value = origin.query;
@@ -417,9 +420,13 @@ function stepBack() {
         content.value?.querySelectorAll('tbody details').forEach((el, index) => {
           el.open = Boolean(origin.openGroups[index]);
         });
-        const originButton = origin.gemId
-          ? content.value?.querySelector('[data-gem-id="' + CSS.escape(origin.gemId) + '"]')
-          : content.value?.querySelectorAll('tbody button')[origin.tableButton];
+        const originButton = origin.articleLink
+          ? content.value?.querySelector(
+              '[data-article-link="' + CSS.escape(origin.articleLink) + '"]',
+            )
+          : origin.gemId
+            ? content.value?.querySelector('[data-gem-id="' + CSS.escape(origin.gemId) + '"]')
+            : content.value?.querySelectorAll('tbody button')[origin.tableButton];
         originButton?.focus({ preventScroll: true });
         if (content.value) content.value.scrollTop = origin.scroll;
       });
@@ -808,12 +815,18 @@ function dismissNav(event) {
                 class="back"
                 v-for="entry in activityLinks"
                 :key="entry.id"
-                @click="read(entry)"
+                :data-article-link="entry.id"
+                @click="follow(entry)"
               >
                 {{ msg(entry.title) }} ›
               </button>
             </nav>
-            <button v-if="relatedArticle" class="back" @click="read(relatedArticle)">
+            <button
+              v-if="relatedArticle"
+              class="back"
+              :data-article-link="relatedArticle.id"
+              @click="follow(relatedArticle)"
+            >
               {{ msg(relatedArticle.title) }} ›
             </button>
             <template v-if="article.id === 'catacomb-destinations'">
@@ -836,6 +849,10 @@ function dismissNav(event) {
             <template v-if="article.damageTables">
               <StatSourceTable
                 v-for="table in article.damageTables"
+                :ref="
+                  (el) =>
+                    el ? damageTables.set(table.group, el) : damageTables.delete(table.group)
+                "
                 :key="article.id + table.group"
                 :title="table.title"
                 :headers="table.headers"
@@ -846,7 +863,15 @@ function dismissNav(event) {
                   <button
                     v-if="damageTarget(table, row)"
                     class="unique-drop"
-                    @click="follow(damageTarget(table, row))"
+                    @mouseenter="showStatItem($event, row, damageTarget(table, row))"
+                    @focus="showStatItem($event, row, damageTarget(table, row))"
+                    @mouseleave="rewardTip.close()"
+                    @blur="rewardTip.close()"
+                    @keydown.esc="rewardTip.close()"
+                    @click="
+                      rewardTip.close();
+                      follow(damageTarget(table, row));
+                    "
                   >
                     <EntryArt :entry="damageTarget(table, row)" />{{ msg(row[0]) }}
                   </button>
@@ -875,8 +900,8 @@ function dismissNav(event) {
                   ><button
                     v-if="statPage(row[0])"
                     class="unique-drop"
-                    @mouseenter="showStatItem($event, row)"
-                    @focus="showStatItem($event, row)"
+                    @mouseenter="showStatItem($event, row, statPage(row[0]))"
+                    @focus="showStatItem($event, row, statPage(row[0]))"
                     @mouseleave="rewardTip.close()"
                     @blur="rewardTip.close()"
                     @click="
