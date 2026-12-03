@@ -9,24 +9,11 @@
       "Mangrove Shallows"
     ],
     "raidMaps": {
-      "The Bog Raid": [
-        "Mirefen",
-        "Emerald Jungle",
-        "Mangrove Shallows"
-      ],
-      "The Wood Raid": [
-        "Greenwood Summer",
-        "Tidewood Coast"
-      ],
-      "The Deep Raid": [
-        "Glowcap Deep"
-      ]
+      "The Bog Raid": ["Mirefen", "Emerald Jungle", "Mangrove Shallows"],
+      "The Wood Raid": ["Greenwood Summer", "Tidewood Coast"],
+      "The Deep Raid": ["Glowcap Deep"]
     },
-    "signature": [
-      "thornhide",
-      "starcallers_staff",
-      "sr29_nugiyens_bladebrew"
-    ]
+    "signature": ["thornhide", "starcallers_staff", "sr29_nugiyens_bladebrew"]
   },
   "The Heartwood Ancient": {
     "zones": [
@@ -38,23 +25,11 @@
       "Glowcap Deep"
     ],
     "raidMaps": {
-      "The Raided Hold": [
-        "Frozen Peaks"
-      ],
-      "The Wood Raid": [
-        "Greenwood Summer",
-        "Greenwood Autumn",
-        "Bamboo Highlands"
-      ],
-      "The Deep Raid": [
-        "Glowcap Deep"
-      ]
+      "The Raided Hold": ["Frozen Peaks"],
+      "The Wood Raid": ["Greenwood Summer", "Greenwood Autumn", "Bamboo Highlands"],
+      "The Deep Raid": ["Glowcap Deep"]
     },
-    "signature": [
-      "pilgrims_stride",
-      "squires_promise",
-      "shroud_of_the_restless_gale"
-    ]
+    "signature": ["pilgrims_stride", "squires_promise", "shroud_of_the_restless_gale"]
   },
   "The Mountain King": {
     "zones": [
@@ -68,49 +43,20 @@
       "Straw Tundra"
     ],
     "raidMaps": {
-      "The Raided Hold": [
-        "Frozen Peaks",
-        "Frostfang Hold"
-      ],
-      "The Bog Raid": [
-        "Mirefen",
-        "Emerald Jungle"
-      ],
-      "The Wood Raid": [
-        "Greenwood Summer",
-        "Greenwood Autumn",
-        "Bamboo Highlands"
-      ]
+      "The Raided Hold": ["Frozen Peaks", "Frostfang Hold"],
+      "The Bog Raid": ["Mirefen", "Emerald Jungle"],
+      "The Wood Raid": ["Greenwood Summer", "Greenwood Autumn", "Bamboo Highlands"]
     },
-    "signature": [
-      "glacier_heart",
-      "rimecrown_staff",
-      "plaguewrights_grasp"
-    ]
+    "signature": ["glacier_heart", "rimecrown_staff", "plaguewrights_grasp"]
   },
   "The Crystal Matriarch": {
-    "zones": [
-      "Frozen Peaks",
-      "The Underrealm",
-      "Straw Tundra",
-      "Glowcap Deep"
-    ],
+    "zones": ["Frozen Peaks", "The Underrealm", "Straw Tundra", "Glowcap Deep"],
     "raidMaps": {
-      "The Raided Hold": [
-        "Frozen Peaks"
-      ],
-      "The Crypt Raid": [
-        "The Underrealm"
-      ],
-      "The Deep Raid": [
-        "Glowcap Deep"
-      ]
+      "The Raided Hold": ["Frozen Peaks"],
+      "The Crypt Raid": ["The Underrealm"],
+      "The Deep Raid": ["Glowcap Deep"]
     },
-    "signature": [
-      "glass_soul",
-      "stormweaver_coil",
-      "the_last_volley"
-    ]
+    "signature": ["glass_soul", "stormweaver_coil", "the_last_volley"]
   },
   "The Brass Colossus": {
     "zones": [
@@ -122,81 +68,35 @@
       "Deepforge Halls"
     ],
     "raidMaps": {
-      "The Dune Raiders": [
-        "Desolated Plains",
-        "Sunken Necropolis"
-      ],
-      "The Ember Raid": [
-        "Massadian Fire Lands",
-        "Deepforge Halls"
-      ],
-      "The Crypt Raid": [
-        "The Underrealm"
-      ]
+      "The Dune Raiders": ["Desolated Plains", "Sunken Necropolis"],
+      "The Ember Raid": ["Massadian Fire Lands", "Deepforge Halls"],
+      "The Crypt Raid": ["The Underrealm"]
     },
-    "signature": [
-      "warlords_girdle",
-      "the_snarewrights_belt",
-      "rimecrown_staff"
-    ]
+    "signature": ["warlords_girdle", "the_snarewrights_belt", "rimecrown_staff"]
   },
   "The Void Archon": {
-    "zones": [
-      "Mirefen",
-      "The Underrealm"
-    ],
+    "zones": ["Mirefen", "The Underrealm"],
     "raidMaps": {
-      "The Bog Raid": [
-        "Mirefen"
-      ],
-      "The Crypt Raid": [
-        "The Underrealm"
-      ]
+      "The Bog Raid": ["Mirefen"],
+      "The Crypt Raid": ["The Underrealm"]
     },
-    "signature": [
-      "eye_of_the_tempest",
-      "ashen_crown",
-      "gravesong"
-    ]
+    "signature": ["eye_of_the_tempest", "ashen_crown", "gravesong"]
   },
   "The Ossuary King": {
-    "zones": [
-      "The Underrealm"
-    ],
+    "zones": ["The Underrealm"],
     "raidMaps": {
-      "The Crypt Raid": [
-        "The Underrealm"
-      ]
+      "The Crypt Raid": ["The Underrealm"]
     },
-    "signature": [
-      "soulreaper",
-      "vowkeeper_band",
-      "plaguewrights_grasp"
-    ]
+    "signature": ["soulreaper", "vowkeeper_band", "plaguewrights_grasp"]
   },
   "The Bone Sovereign": {
-    "zones": [
-      "Frozen Peaks",
-      "Mirefen",
-      "The Underrealm",
-      "Straw Tundra"
-    ],
+    "zones": ["Frozen Peaks", "Mirefen", "The Underrealm", "Straw Tundra"],
     "raidMaps": {
-      "The Raided Hold": [
-        "Frozen Peaks"
-      ],
-      "The Bog Raid": [
-        "Mirefen"
-      ],
-      "The Crypt Raid": [
-        "The Underrealm"
-      ]
+      "The Raided Hold": ["Frozen Peaks"],
+      "The Bog Raid": ["Mirefen"],
+      "The Crypt Raid": ["The Underrealm"]
     },
-    "signature": [
-      "emberheart_vest",
-      "veinwrit_grips",
-      "hollowhorn"
-    ]
+    "signature": ["emberheart_vest", "veinwrit_grips", "hollowhorn"]
   },
   "The Cyclops Tyrant": {
     "zones": [
@@ -215,19 +115,9 @@
       "Mangrove Shallows"
     ],
     "raidMaps": {
-      "The Raided Hold": [
-        "Frozen Peaks",
-        "Frostfang Hold"
-      ],
-      "The Dune Raiders": [
-        "Desolated Plains",
-        "Sunken Necropolis"
-      ],
-      "The Bog Raid": [
-        "Mirefen",
-        "Emerald Jungle",
-        "Mangrove Shallows"
-      ],
+      "The Raided Hold": ["Frozen Peaks", "Frostfang Hold"],
+      "The Dune Raiders": ["Desolated Plains", "Sunken Necropolis"],
+      "The Bog Raid": ["Mirefen", "Emerald Jungle", "Mangrove Shallows"],
       "The Wood Raid": [
         "Greenwood Summer",
         "Greenwood Autumn",
@@ -235,11 +125,7 @@
         "Tidewood Coast"
       ]
     },
-    "signature": [
-      "the_headsmans_grip",
-      "facebreaker",
-      "the_pilgrims_pyre"
-    ]
+    "signature": ["the_headsmans_grip", "facebreaker", "the_pilgrims_pyre"]
   },
   "The Alpha": {
     "zones": [
@@ -253,26 +139,16 @@
       "Tidewood Coast"
     ],
     "raidMaps": {
-      "The Raided Hold": [
-        "Frozen Peaks",
-        "Frostfang Hold"
-      ],
+      "The Raided Hold": ["Frozen Peaks", "Frostfang Hold"],
       "The Wood Raid": [
         "Greenwood Summer",
         "Greenwood Autumn",
         "Bamboo Highlands",
         "Tidewood Coast"
       ],
-      "The Deep Raid": [
-        "Glowcap Deep"
-      ]
+      "The Deep Raid": ["Glowcap Deep"]
     },
-    "signature": [
-      "the_wolfs_due",
-      "the_eleventh_cut",
-      "the_last_cut",
-      "the_red_hunger"
-    ]
+    "signature": ["the_wolfs_due", "the_eleventh_cut", "the_last_cut", "the_red_hunger"]
   },
   "The Zul Descendant": {
     "zones": [
@@ -288,17 +164,9 @@
       "Mangrove Shallows"
     ],
     "raidMaps": {
-      "The Dune Raiders": [
-        "Desolated Plains"
-      ],
-      "The Ember Raid": [
-        "Massadian Fire Lands"
-      ],
-      "The Bog Raid": [
-        "Mirefen",
-        "Emerald Jungle",
-        "Mangrove Shallows"
-      ],
+      "The Dune Raiders": ["Desolated Plains"],
+      "The Ember Raid": ["Massadian Fire Lands"],
+      "The Bog Raid": ["Mirefen", "Emerald Jungle", "Mangrove Shallows"],
       "The Wood Raid": [
         "Greenwood Summer",
         "Greenwood Autumn",
@@ -306,11 +174,7 @@
         "Tidewood Coast"
       ]
     },
-    "signature": [
-      "the_reckoners_wraps",
-      "girdle_of_the_turning_earth",
-      "thunderwake_maul"
-    ]
+    "signature": ["the_reckoners_wraps", "girdle_of_the_turning_earth", "thunderwake_maul"]
   },
   "The Hydra": {
     "zones": [
@@ -321,44 +185,19 @@
       "Mangrove Shallows"
     ],
     "raidMaps": {
-      "The Ember Raid": [
-        "Massadian Fire Lands"
-      ],
-      "The Bog Raid": [
-        "Mirefen",
-        "Emerald Jungle",
-        "Mangrove Shallows"
-      ],
-      "The Wood Raid": [
-        "Tidewood Coast"
-      ]
+      "The Ember Raid": ["Massadian Fire Lands"],
+      "The Bog Raid": ["Mirefen", "Emerald Jungle", "Mangrove Shallows"],
+      "The Wood Raid": ["Tidewood Coast"]
     },
-    "signature": [
-      "engineers_lodestone",
-      "the_long_storm",
-      "emberstride_treads"
-    ]
+    "signature": ["engineers_lodestone", "the_long_storm", "emberstride_treads"]
   },
   "The Rock Titan": {
-    "zones": [
-      "Frozen Peaks",
-      "Mirefen",
-      "Straw Tundra",
-      "Mangrove Shallows"
-    ],
+    "zones": ["Frozen Peaks", "Mirefen", "Straw Tundra", "Mangrove Shallows"],
     "raidMaps": {
-      "The Raided Hold": [
-        "Frozen Peaks"
-      ],
-      "The Bog Raid": [
-        "Mirefen",
-        "Mangrove Shallows"
-      ]
+      "The Raided Hold": ["Frozen Peaks"],
+      "The Bog Raid": ["Mirefen", "Mangrove Shallows"]
     },
-    "signature": [
-      "kingbreaker",
-      "the_thousand_sparks"
-    ]
+    "signature": ["kingbreaker", "the_thousand_sparks"]
   },
   "The Demon Warlord": {
     "zones": [
@@ -370,59 +209,26 @@
       "Deepforge Halls"
     ],
     "raidMaps": {
-      "The Dune Raiders": [
-        "Desolated Plains",
-        "Sunken Necropolis"
-      ],
-      "The Ember Raid": [
-        "Massadian Fire Lands",
-        "Deepforge Halls"
-      ],
-      "The Crypt Raid": [
-        "The Underrealm"
-      ]
+      "The Dune Raiders": ["Desolated Plains", "Sunken Necropolis"],
+      "The Ember Raid": ["Massadian Fire Lands", "Deepforge Halls"],
+      "The Crypt Raid": ["The Underrealm"]
     },
-    "signature": [
-      "mountainheart",
-      "crook_of_the_vale",
-      "shroud_of_the_restless_gale"
-    ]
+    "signature": ["mountainheart", "crook_of_the_vale", "shroud_of_the_restless_gale"]
   },
   "The Hellguard Captain": {
-    "zones": [
-      "Massadian Fire Lands",
-      "The Underrealm",
-      "Deepforge Halls"
-    ],
+    "zones": ["Massadian Fire Lands", "The Underrealm", "Deepforge Halls"],
     "raidMaps": {
-      "The Ember Raid": [
-        "Massadian Fire Lands",
-        "Deepforge Halls"
-      ],
-      "The Crypt Raid": [
-        "The Underrealm"
-      ]
+      "The Ember Raid": ["Massadian Fire Lands", "Deepforge Halls"],
+      "The Crypt Raid": ["The Underrealm"]
     },
-    "signature": [
-      "sindri_edge",
-      "the_gate_that_answers",
-      "rimeheart_wand"
-    ]
+    "signature": ["sindri_edge", "the_gate_that_answers", "rimeheart_wand"]
   },
   "The Vampire Lord": {
-    "zones": [
-      "The Underrealm"
-    ],
+    "zones": ["The Underrealm"],
     "raidMaps": {
-      "The Crypt Raid": [
-        "The Underrealm"
-      ]
+      "The Crypt Raid": ["The Underrealm"]
     },
-    "signature": [
-      "thornhide",
-      "dreadcrown",
-      "quiver_of_the_last_watch"
-    ]
+    "signature": ["thornhide", "dreadcrown", "quiver_of_the_last_watch"]
   },
   "Elysia's Ashen Wyrm": {
     "zones": [
@@ -435,25 +241,12 @@
       "Gilded Dunes"
     ],
     "raidMaps": {
-      "The Raided Hold": [
-        "Frozen Peaks",
-        "Frostfang Hold"
-      ],
-      "The Dune Raiders": [
-        "Desolated Plains"
-      ],
-      "The Ember Raid": [
-        "Massadian Fire Lands"
-      ],
-      "The Wood Raid": [
-        "Greenwood Summer"
-      ]
+      "The Raided Hold": ["Frozen Peaks", "Frostfang Hold"],
+      "The Dune Raiders": ["Desolated Plains"],
+      "The Ember Raid": ["Massadian Fire Lands"],
+      "The Wood Raid": ["Greenwood Summer"]
     },
-    "signature": [
-      "brokkr_fang",
-      "wyrmblade_of_the_black_oath",
-      "emberstride_treads"
-    ]
+    "signature": ["brokkr_fang", "wyrmblade_of_the_black_oath", "emberstride_treads"]
   },
   "Jarl Hrafn": {
     "zones": [
@@ -464,65 +257,31 @@
       "Straw Tundra"
     ],
     "raidMaps": {
-      "The Raided Hold": [
-        "Frozen Peaks",
-        "Frostfang Hold"
-      ],
-      "The Wood Raid": [
-        "Greenwood Summer",
-        "Greenwood Autumn"
-      ]
+      "The Raided Hold": ["Frozen Peaks", "Frostfang Hold"],
+      "The Wood Raid": ["Greenwood Summer", "Greenwood Autumn"]
     },
-    "signature": [
-      "cyclones_eye",
-      "shadowsilk_wraps",
-      "gravesong"
-    ]
+    "signature": ["cyclones_eye", "shadowsilk_wraps", "gravesong"]
   },
   "The Hollow Knight": {
-    "zones": [
-      "The Underrealm"
-    ],
+    "zones": ["The Underrealm"],
     "raidMaps": {
-      "The Crypt Raid": [
-        "The Underrealm"
-      ]
+      "The Crypt Raid": ["The Underrealm"]
     },
-    "signature": [
-      "deephall_bulwark",
-      "aegis_of_the_oath",
-      "sr29_milky_way_kote"
-    ]
+    "signature": ["deephall_bulwark", "aegis_of_the_oath", "sr29_milky_way_kote"]
   },
   "The Centaur Chieftain": {
-    "zones": [
-      "Centaur Meadows"
-    ],
+    "zones": ["Centaur Meadows"],
     "raidMaps": {
-      "The Wood Raid": [
-        "Centaur Meadows"
-      ]
+      "The Wood Raid": ["Centaur Meadows"]
     },
-    "signature": [
-      "the_last_volley",
-      "the_third_thunder",
-      "the_thousand_sparks"
-    ]
+    "signature": ["the_last_volley", "the_third_thunder", "the_thousand_sparks"]
   },
   "The Steel Guardian": {
-    "zones": [
-      "The Gnome Realms"
-    ],
+    "zones": ["The Gnome Realms"],
     "raidMaps": {
-      "The Ember Raid": [
-        "The Gnome Realms"
-      ]
+      "The Ember Raid": ["The Gnome Realms"]
     },
-    "signature": [
-      "ironroot_signet",
-      "overload_coil",
-      "dawnforge_maul"
-    ]
+    "signature": ["ironroot_signet", "overload_coil", "dawnforge_maul"]
   },
   "The Antlered Hunger": {
     "zones": [
@@ -534,52 +293,23 @@
       "Straw Tundra"
     ],
     "raidMaps": {
-      "The Raided Hold": [
-        "Frozen Peaks",
-        "Frostfang Hold"
-      ],
-      "The Wood Raid": [
-        "Greenwood Summer",
-        "Greenwood Autumn",
-        "Centaur Meadows"
-      ]
+      "The Raided Hold": ["Frozen Peaks", "Frostfang Hold"],
+      "The Wood Raid": ["Greenwood Summer", "Greenwood Autumn", "Centaur Meadows"]
     },
-    "signature": [
-      "the_hunters_promise",
-      "rimeheart_wand",
-      "stonefist_wraps"
-    ]
+    "signature": ["the_hunters_promise", "rimeheart_wand", "stonefist_wraps"]
   },
   "The Crystal Crasher": {
-    "zones": [
-      "Frozen Peaks",
-      "The Underrealm",
-      "Frostfang Hold",
-      "Straw Tundra"
-    ],
+    "zones": ["Frozen Peaks", "The Underrealm", "Frostfang Hold", "Straw Tundra"],
     "raidMaps": {
-      "The Raided Hold": [
-        "Frozen Peaks",
-        "Frostfang Hold"
-      ],
-      "The Crypt Raid": [
-        "The Underrealm"
-      ]
+      "The Raided Hold": ["Frozen Peaks", "Frostfang Hold"],
+      "The Crypt Raid": ["The Underrealm"]
     },
-    "signature": [
-      "shatterglass_pendant",
-      "aftershock_greaves",
-      "halo_of_the_restless_saint"
-    ]
+    "signature": ["shatterglass_pendant", "aftershock_greaves", "halo_of_the_restless_saint"]
   },
   "Anubis, the Weigher of Hearts": {
-    "zones": [
-      "Sunken Necropolis"
-    ],
+    "zones": ["Sunken Necropolis"],
     "raidMaps": {
-      "The Dune Raiders": [
-        "Sunken Necropolis"
-      ]
+      "The Dune Raiders": ["Sunken Necropolis"]
     },
     "signature": [
       "idol_heartstone",
@@ -589,95 +319,38 @@
     ]
   },
   "The Shellback Tyrant": {
-    "zones": [
-      "Mirefen",
-      "Desolated Plains",
-      "Gilded Dunes",
-      "Tidewood Coast",
-      "Mangrove Shallows"
-    ],
+    "zones": ["Mirefen", "Desolated Plains", "Gilded Dunes", "Tidewood Coast", "Mangrove Shallows"],
     "raidMaps": {
-      "The Dune Raiders": [
-        "Desolated Plains"
-      ],
-      "The Bog Raid": [
-        "Mirefen",
-        "Mangrove Shallows"
-      ],
-      "The Wood Raid": [
-        "Tidewood Coast"
-      ]
+      "The Dune Raiders": ["Desolated Plains"],
+      "The Bog Raid": ["Mirefen", "Mangrove Shallows"],
+      "The Wood Raid": ["Tidewood Coast"]
     },
-    "signature": [
-      "tidebreaker_maul",
-      "deephall_bulwark",
-      "mouth_of_the_mire"
-    ]
+    "signature": ["tidebreaker_maul", "deephall_bulwark", "mouth_of_the_mire"]
   },
   "The Drowned Captain": {
-    "zones": [
-      "Mirefen",
-      "Sunken Necropolis",
-      "Tidewood Coast",
-      "Mangrove Shallows"
-    ],
+    "zones": ["Mirefen", "Sunken Necropolis", "Tidewood Coast", "Mangrove Shallows"],
     "raidMaps": {
-      "The Dune Raiders": [
-        "Sunken Necropolis"
-      ],
-      "The Bog Raid": [
-        "Mirefen",
-        "Mangrove Shallows"
-      ],
-      "The Wood Raid": [
-        "Tidewood Coast"
-      ]
+      "The Dune Raiders": ["Sunken Necropolis"],
+      "The Bog Raid": ["Mirefen", "Mangrove Shallows"],
+      "The Wood Raid": ["Tidewood Coast"]
     },
-    "signature": [
-      "the_hunters_promise",
-      "ossuary_lantern",
-      "the_hangmans_patience"
-    ]
+    "signature": ["the_hunters_promise", "ossuary_lantern", "the_hangmans_patience"]
   },
   "The Weaver Queen": {
-    "zones": [
-      "Greenwood Summer",
-      "The Underrealm"
-    ],
+    "zones": ["Greenwood Summer", "The Underrealm"],
     "raidMaps": {
-      "The Wood Raid": [
-        "Greenwood Summer"
-      ],
-      "The Crypt Raid": [
-        "The Underrealm"
-      ]
+      "The Wood Raid": ["Greenwood Summer"],
+      "The Crypt Raid": ["The Underrealm"]
     },
-    "signature": [
-      "webspinner_gloves",
-      "soulsip_wraps",
-      "veilmothers_vestment"
-    ]
+    "signature": ["webspinner_gloves", "soulsip_wraps", "veilmothers_vestment"]
   },
   "The Oathsmith": {
-    "zones": [
-      "Massadian Fire Lands",
-      "Frostfang Hold",
-      "Deepforge Halls"
-    ],
+    "zones": ["Massadian Fire Lands", "Frostfang Hold", "Deepforge Halls"],
     "raidMaps": {
-      "The Raided Hold": [
-        "Frostfang Hold"
-      ],
-      "The Ember Raid": [
-        "Massadian Fire Lands",
-        "Deepforge Halls"
-      ]
+      "The Raided Hold": ["Frostfang Hold"],
+      "The Ember Raid": ["Massadian Fire Lands", "Deepforge Halls"]
     },
-    "signature": [
-      "hearthfire",
-      "brokkr_fang",
-      "sindri_edge"
-    ]
+    "signature": ["hearthfire", "brokkr_fang", "sindri_edge"]
   },
   "The Void Archon, Eater of Oaths": {
     "alias": "Void Archon",
