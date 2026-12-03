@@ -44,8 +44,10 @@ const types = [
 ];
 const elemental = new Set(['Fire', 'Cold', 'Lightning']);
 export const damageTypes = types.map(([type, ru, status, description]) => {
+  // The game also uses "fire" as a verb for shooting and triggering skills.
+  const typeTerm = type === 'Fire' ? 'Fire(?!\\s+(?:\\d|a\\s+volley|at\\s+most))' : type;
   const term = new RegExp(
-    '\\b(?:' + [type, status, ...(elemental.has(type) ? ['Elemental'] : [])].join('|') + ')\\b',
+    '\\b(?:' + [typeTerm, status, ...(elemental.has(type) ? ['Elemental'] : [])].join('|') + ')\\b',
     'i',
   );
   const tables = [];
