@@ -165,16 +165,14 @@ async function startTracker(
         at,
       };
     },
-    async (sharePersona) => {
+    async () => {
       const session = lastCharacterSession(state);
       if (!session?.hero) return;
       const hero = { ...session.hero };
       const folder =
         session.characterFolder || (session.stashFile && path.dirname(session.stashFile));
       if (folder) {
-        const displayName = sharePersona
-          ? await require('./steamPersona.cjs').steamPersona(folder)
-          : undefined;
+        const displayName = await require('./steamPersona.cjs').steamPersona(folder);
         if (displayName) hero.displayName = displayName;
         const profile = await require('./characterBuild.cjs')
           .characterBuild(

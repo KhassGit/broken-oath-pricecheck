@@ -31,7 +31,7 @@ for (const line of `
 Показывать мой игровой ник и класс в статистике разработчика|Show my character name and class in developer statistics|在开发者统计中显示我的角色名和职业|개발자 통계에 내 캐릭터 이름과 직업 표시
 Основное окно поверх всех окон|Keep main window on top|主窗口置顶|메인 창을 항상 맨 위에 표시
 Последний снимок истории слишком большой для отправки.|The latest Rift history snapshot was too large to upload.|最近的裂隙历史记录过大，无法上传。|최근 균열 기록의 크기가 너무 커서 업로드할 수 없습니다.
-Телеметрия, помогающая улучшать инструменты|Telemetry to help improve the tools|使用统计|사용 통계
+Телеметрия|Telemetry|遥测|원격 측정
 Помогает улучшать распознавание: отправляются случайный ID установки, версия и число успешных и неудачных проверок. Без скриншотов и названий предметов.|Helps improve recognition by sharing a random installation ID, version and counts of successful and failed checks. Screenshots and item names stay on your device.|发送随机安装标识、版本和识别成功及失败次数以改进识别。截图和物品名称保留在本地。|인식 개선을 위해 임의 설치 ID, 버전, 성공 및 실패 횟수를 보냅니다. 스크린샷과 아이템 이름은 기기에만 저장됩니다.
 Гнёзда для рун|Rune sockets|符文插槽|룬 소켓
 Любое количество|Any count|任意数量|모든 수량
