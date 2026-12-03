@@ -1,5 +1,6 @@
 <script setup>
 defineOptions({ name: 'AppSettings' });
+import { localTime } from './localTime.mjs';
 import { version } from './package.json';
 import { message } from './locale';
 defineProps({ updateState: { type: Object, default: undefined } });
@@ -165,6 +166,10 @@ function record(e, action) {
           @change="changeUsage"
         />{{ t('Телеметрия') }}</label
       >
+      <small v-if="usage && historySync.acceptedAt">
+        {{ t('Последний приём истории рифтов сервером') }} ·
+        {{ localTime(historySync.acceptedAt, locale) }}
+      </small>
       <small v-if="usage && historySync.oversized" role="status">
         {{ t('Последний снимок истории слишком большой для отправки.') }}
       </small>
