@@ -76,7 +76,7 @@ defineExpose({ close, show });
       :aria-label="modal ? entry.title : undefined"
       @close="close"
     >
-      <header :tabindex="modal ? -1 : undefined" ref="heading">
+      <header ref="heading" :tabindex="modal ? -1 : undefined">
         <EntryArt v-if="entry.imageSrc || entry.sprite != null" :entry="entry" />
         <div>
           <strong>{{ entry.title }}</strong><small>{{
