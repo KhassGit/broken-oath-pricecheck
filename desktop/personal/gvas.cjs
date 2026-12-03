@@ -23,6 +23,7 @@ const fields = new Set([
   'PassiveNodeIds',
   'RiftMap',
   'RivenAtlas103',
+  'GemLevels',
   'Sockets',
   'SkillId',
   'Supports',
@@ -86,7 +87,22 @@ function parse(data) {
       if (flags & 4 && data.readUInt8(offset++) & 2) offset += 2;
       const end = offset + size;
       if (size < 0 || end > data.length) throw Error('Invalid property size');
-      if (fields.has(key)) result[key] = value(t);
+      if (
+        key === 'GemLevels' &&
+        t.name === 'MapProperty' &&
+        t.children[0]?.name === 'StrProperty' &&
+        t.children[1]?.name === 'IntProperty'
+      ) {
+        const removed = number();
+        if (removed < 0 || removed > 10000) throw Error('Invalid removed gem count');
+        for (let i = 0; i < removed; i++) string();
+        const count = number();
+        if (count < 0 || count > 10000) throw Error('Invalid gem count');
+        const levels = Object.create(null);
+        for (let i = 0; i < count; i++) levels[string()] = number();
+        if (offset !== end) throw Error('Invalid gem levels size');
+        result[key] = levels;
+      } else if (fields.has(key)) result[key] = value(t);
       offset = end;
     }
   }
