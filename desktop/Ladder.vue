@@ -2223,7 +2223,7 @@ summary {
 .filter-toggle {
   display: none;
 }
-@media (max-width: 780px) {
+@media (max-width: 940px) {
   .filter-toggle {
     display: block;
     text-align: left;
@@ -2338,6 +2338,11 @@ summary {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr));
   gap: 6px;
   padding: 4px 0 8px;
+}
+@media (min-width: 580px) and (max-width: 940px) {
+  .class-portraits {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 .ladder .class-portraits button {
   display: grid;
