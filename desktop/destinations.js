@@ -1,15 +1,32 @@
 import { ref } from 'vue';
+import { itemIcon } from './marketArt';
+import cubeItems from './guides/cubeItems.json';
 const key = 'favorite-destinations-v1';
 function read() {
   try {
     const rows = JSON.parse(localStorage.getItem(key) || '[]');
     if (!Array.isArray(rows)) return [];
-    return rows.filter(
+    const valid = rows.filter(
       (row) =>
         typeof row?.id === 'string' &&
         typeof row.route?.section === 'string' &&
         typeof row.title === 'string',
     );
+    for (const row of valid) {
+      const wiki = row.route.wiki;
+      if (
+        row.route.section === 'guides' &&
+        wiki?.category === 'uniqueItems' &&
+        typeof wiki.id === 'string' &&
+        wiki.id.startsWith('unique-')
+      ) {
+        const uid = wiki.id.slice(7);
+        const item = cubeItems.uniques.find((entry) => entry.id === uid);
+        const icon = itemIcon(item?.base, uid);
+        if (icon && icon !== './tray.png') row.icon = icon;
+      }
+    }
+    return valid;
   } catch {
     return [];
   }
