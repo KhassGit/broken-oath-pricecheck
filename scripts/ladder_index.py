@@ -23,16 +23,16 @@ def read(path):
             time.sleep(2**attempt)
 
 
-def index(folder):
+def index(folder, league="bt1-sc-trade"):
     file = pathlib.Path(folder) / "ladder.json"
-    ladder = read("ladder/bt1-sc-trade.json")
+    ladder = read(f"ladder/{league}.json")
     previous = json.loads(file.read_text()) if file.exists() else {}
     cached = {h["hero"]: h for h in previous.get("heroes", [])}
 
-    keystones = {k["id"] for k in read("meta/bt1-sc-trade.json")["keystones"]}
+    keystones = {k["id"] for k in read(f"meta/{league}.json")["keystones"]}
 
     def equipment(hero):
-        if not hero.get("has_build"):
+        if not hero.get("has_build") or not hero.get("build"):
             return hero
         old = cached.get(hero["hero"], {})
         if old.get("updated_at") == hero.get("updated_at") and "skill_links" in old:
@@ -102,7 +102,7 @@ def index(folder):
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
         heroes = list(pool.map(equipment, ladder["heroes"]))
     covered = sum("worn" in h for h in heroes)
-    if not covered:
+    if not covered and any(h.get("build") for h in heroes):
         raise ValueError("No public equipment profiles available")
     file.write_text(
         json.dumps(
@@ -114,4 +114,4 @@ def index(folder):
 
 
 if __name__ == "__main__":
-    index(sys.argv[1])
+    index(*sys.argv[1:])

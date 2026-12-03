@@ -57,7 +57,11 @@ SIMULATE = """heroes => heroes.map(hero => {
 def simulate(folder):
     path = pathlib.Path(folder) / "ladder.json"
     ladder = json.loads(path.read_text())
-    heroes = [h for h in ladder["heroes"] if h.get("has_build")]
+    heroes = [h for h in ladder["heroes"] if h.get("has_build") and h.get("build")]
+
+    if not heroes:
+        print("No published build profiles in this league")
+        return
 
     def profile(hero):
         try:

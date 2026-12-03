@@ -21,10 +21,17 @@ export const leagueMeta = () =>
   selectedLeague.private
     ? Promise.resolve(null)
     : leagueFile('https://api.playbrokenoath.com/v1/meta/' + selectedLeague.id + '.json', 3600000);
-export const leagueIndex = () =>
-  selectedLeague.id !== 'bt1-sc-trade'
-    ? Promise.resolve(null)
-    : leagueFile(
-        `https://raw.githubusercontent.com/KhassGit/oath.tools/market-history/ladder.json?window=${Math.floor(Date.now() / 300000)}`,
-        300000,
-      );
+export function leagueIndex(league = selectedLeague) {
+  if (league.private) return Promise.resolve(null);
+  const file =
+    league.id === 'bt1-sc-trade'
+      ? 'ladder.json'
+      : 'ladders/' + encodeURIComponent(league.id) + '/ladder.json';
+  return leagueFile(
+    'https://raw.githubusercontent.com/KhassGit/oath.tools/market-history/' +
+      file +
+      '?window=' +
+      Math.floor(Date.now() / 300000),
+    300000,
+  );
+}

@@ -301,9 +301,10 @@ else {
       tray.setToolTip('oath.tools' + (bindings.capture ? ' · ' + bindings.capture : ''));
       return { ...bindings };
     });
-    ipcMain.handle('copy-build-link', (_, id) => {
+    ipcMain.handle('copy-build-link', (_, id, source = league.id) => {
       if (typeof id !== 'string' || !/^[a-f0-9]{16}$/.test(id)) throw Error('Invalid character ID');
-      require('electron').clipboard.writeText('oathtools://build/' + league.id + '/' + id);
+      if (typeof source !== 'string' || !/^[a-z0-9-]+$/.test(source)) throw Error('Invalid league');
+      require('electron').clipboard.writeText('oathtools://build/' + source + '/' + id);
     });
     ipcMain.on('reload-wiki', (event) => {
       if (event.sender === marketWindow?.webContents) event.sender.reloadIgnoringCache();
