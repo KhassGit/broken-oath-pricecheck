@@ -12,7 +12,7 @@ import cubeItems from './cubeItems.json';
 import uniqueDrops from '../uniqueDrops.json';
 import codex from './codex.json';
 import { combatEntries } from './combatEntries';
-import { gameEntries } from './gameIndex';
+import { gameEntries, supportById } from './gameIndex';
 import mapActivities from './mapActivities.json';
 import wikiRecords from './wikiRecords.json';
 import { characterStats } from './characterStats.js';
@@ -53,6 +53,11 @@ export const database = [
     .filter((e) => !codexRedirects.has(e.id))
     .map((e) => ({
       ...e,
+      related:
+        e.related ||
+        [supportById.get(/^codex-c30_supports_(.+)_Description$/.exec(e.id)?.[1])?.id].filter(
+          Boolean,
+        ),
       ...(e.id === 'codex-dot' ? dotDetails : {}),
       ...(e.id === 'codex-increased-more'
         ? {
