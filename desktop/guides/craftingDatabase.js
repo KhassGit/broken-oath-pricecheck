@@ -71,7 +71,7 @@ export const database = [
               'With the base critical multiplier, a hit that normally deals 100 damage deals 175 on a critical strike. Raising critical chance makes those 175-damage hits more frequent. Raising the multiplier makes each critical hit stronger.|При базовом множителе попадание на 100 урона наносит 175 при крите. Шанс крита определяет, как часто выпадает такое попадание. Множитель определяет его урон.',
               'Cast on Crit can trigger a linked spell when the supported skill crits. The triggered spell must be on your skill bar and costs its full mana. See the support gem for cooldowns and totem rules.|Когда поддерживаемое умение критует, Cast on Crit может активировать связанное заклинание. Оно должно быть на панели умений и расходует полную стоимость маны. В карточке камня указаны перезарядки и условия для тотемов.',
             ],
-            aliases: [...(e.aliases || []), 'Critical Strike', 'Crits', 'крит', 'криты'],
+            aliases: [...(e.aliases || []), 'Critical Strike', 'Crit', 'Crits', 'крит', 'криты'],
             related: ['cast_on_crit'],
             damageTables: combatSourceTables(/\bcrit(?:ical|ically|s)?\b/i),
           }
