@@ -1,4 +1,5 @@
 <script setup>
+import WikiTable from './WikiTable.vue';
 import { computed, ref } from 'vue';
 import { locale } from '../locale';
 import rules from './bossRewardsData.mjs';
@@ -79,33 +80,39 @@ const branches = computed(() => ({
           : 'Example: without sigils, Deep-Forged Band has a 2% separate roll and a 1.4% jackpot roll. The combined chance is 3.372%, accounting for both succeeding together.'
       }}
     </p>
-    <table v-if="rows">
-      <thead>
-        <tr>
-          <th>{{ ru ? 'Предмет' : 'Item' }}</th>
-          <th>{{ ru ? 'Броски' : 'Rolls' }}</th>
-          <th>{{ ru ? 'За убийство' : 'Per kill' }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="r in rows" :key="r.id">
-          <td>
-            {{ r.name
-            }}<small v-if="r.id.startsWith('u200_hands_of_the_gemwright_')">{{
-              r.id.slice('u200_hands_of_the_gemwright_'.length).replaceAll('_', ' ')
-            }}</small>
-          </td>
-          <td>
-            {{
-              Object.entries(r.parts)
-                .map(([k, p]) => branches[k] + ' ' + pct(p))
-                .join(' · ')
-            }}
-          </td>
-          <td>{{ pct(r.chance) }}</td>
-        </tr>
-      </tbody>
-    </table>
+    <WikiTable
+      v-if="rows"
+      :rows="rows"
+      :headers="[ru ? 'Предмет' : 'Item', ru ? 'Броски' : 'Rolls', ru ? 'За убийство' : 'Per kill']"
+      :cell="
+        (r, i) =>
+          [
+            r.name,
+            Object.entries(r.parts)
+              .map(([k, p]) => branches[k] + ' ' + pct(p))
+              .join(' · '),
+            r.chance,
+          ][i]
+      "
+      v-slot="{ rows: sortedRows }"
+    >
+      <tr v-for="r in sortedRows" :key="r.id">
+        <td>
+          {{ r.name
+          }}<small v-if="r.id.startsWith('u200_hands_of_the_gemwright_')">{{
+            r.id.slice('u200_hands_of_the_gemwright_'.length).replaceAll('_', ' ')
+          }}</small>
+        </td>
+        <td>
+          {{
+            Object.entries(r.parts)
+              .map(([k, p]) => branches[k] + ' ' + pct(p))
+              .join(' · ')
+          }}
+        </td>
+        <td>{{ pct(r.chance) }}</td>
+      </tr>
+    </WikiTable>
     <p v-else>
       {{
         ru
