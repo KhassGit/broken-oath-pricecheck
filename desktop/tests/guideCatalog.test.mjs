@@ -79,3 +79,20 @@ test('codex aliases rank after exact titles and before partial names', () => {
   ]);
   assert.deepEqual(findGuides([critical], '', '', 'КРИТЫ'), [critical]);
 });
+
+test('codex search includes translated note bodies and expanded article paragraphs', () => {
+  const hint = {
+    category: 'codex',
+    title: 'Mana kept aside',
+    notes: [['Guide', 'Reservation Efficiency|Эффективность резервирования']],
+  };
+  const article = {
+    category: 'codex',
+    title: 'Critical strikes',
+    paragraphs: ['A hit deals 175 damage'],
+  };
+  for (const query of ['Reservation Efficiency', 'эффективность резервирования']) {
+    assert.deepEqual(findGuides([article, hint], 'codex', '', query), [hint]);
+  }
+  assert.deepEqual(findGuides([hint, article], '', '', '175 damage'), [article]);
+});
