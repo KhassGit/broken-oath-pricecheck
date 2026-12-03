@@ -8,6 +8,8 @@ Check what sellers are asking for a drop without leaving **Broken Oath**. Track 
 
 Price check recognises Flawless Rare exports, accounts for their boosted rolls when estimating tiers, and keeps Min and Max together below the modifier. With telemetry enabled, the app confirms its running version separately from gameplay reports.
 
+Opening Market from the price chart keeps the selected currency, period and price metric. Reversing a column sort returns to the first results page. Going back from an item restores the table position and keyboard focus.
+
 The compact HUD groups the latest pickup, hourly loot estimate and Rivenstone exchange quote, and shows the current Rupture Level and Riven Tier when recorded. Unique items and fixed socket runes open with their roll filters off. Select a modifier to compare specific rolls. The Wiki links Vow, Herald and curse effect to equipment and passive sources. Hover or focus a Cube ingredient to inspect it. Sigil Binding previews its output before consuming materials.
 
 The live HUD counts pickups in the last 60 minutes using the local game log clock, including pickups during an open map.
