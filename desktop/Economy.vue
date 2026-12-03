@@ -34,7 +34,7 @@ import {
   watchEffect,
 } from 'vue';
 import { locale, t } from './locale';
-import { historyPeriod, loadHistory } from './history';
+import { historyPeriod, loadHistory, medianChange } from './history';
 import CurrencyHelp from './CurrencyHelp.vue';
 import { database as wiki, dropSourcePages } from './guides/craftingDatabase.js';
 const wikiSections = {
@@ -512,10 +512,18 @@ const marketCandidates = computed(() => {
 const slots = computed(() =>
   [...new Set(marketCandidates.value.map((r) => r[3]).filter(Boolean))].sort(),
 );
+const quoteTime = computed(() =>
+  Date.parse(catalog.value.marketRows != null ? catalog.value.date : last.value),
+);
+const periodEnd = computed(() => (archived.value ? Date.parse(last.value) : refreshTime.value));
 function change(r) {
-  if (r[5] == null) return null;
-  const pts = history.value.get(key(r));
-  return pts?.length > 1 && pts[0][1] > 0 ? 100 * (r[5] / pts[0][1] - 1) : null;
+  return medianChange(
+    history.value.get(key(r)),
+    r[5],
+    quoteTime.value,
+    periodEnd.value,
+    days.value,
+  );
 }
 const focus = ref(null);
 const modQuery = ref('');
