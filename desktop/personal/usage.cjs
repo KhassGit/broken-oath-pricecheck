@@ -190,7 +190,13 @@ function startUsage(
         state.historyRevision = (state.historyRevision || 0) + 1;
         delete state.historyHash;
         save();
-        queuedHistory = { parts, hash, next: 0, revision: state.historyRevision };
+        queuedHistory = {
+          parts,
+          hash,
+          hero: history.hero,
+          next: 0,
+          revision: state.historyRevision,
+        };
       }
       const job = queuedHistory;
       const { parts, hash } = job;
@@ -213,6 +219,7 @@ function startUsage(
       else if (parts.length > 32) receipt = { ok: false, status: 413 };
       else {
         const headers = {
+          ...(job.hero ? { 'X-History-Hero': encodeURIComponent(job.hero) } : {}),
           'X-History-League': selection.league,
           'X-History-Selected-At': String(selection.selectedAt),
         };
