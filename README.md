@@ -121,7 +121,7 @@ The Ladder opens with class icons and their share of the snapshot. Select a clas
 
 The HUD shows sigil names and tiers, and values picked-up currencies at available market rates.
 
-Click back into the game to dismiss the compact result or wide search without a fade. Ctrl+D asks the foreground game to copy the hovered item. This replaces the clipboard with the game’s item text. Only a fresh game-owned copy is read. With Usage statistics enabled, failed checks report their stage and any recognized game-item export to the private diagnostics dashboard. Price check recognizes separate rarity lines and magic idol bases embedded in rolled names. Vowbound items retain their individual Vow modifiers. Filter listings by rune socket count under Search base. Weapon, armour and requirement ranges use the values of the underlying base. Expand each filter section separately. The Pseudo category can sum explicit elemental resistance rolls. A chart cursor follows the pointer while its readout shows the nearest recorded price. The Rune category matches socketed runes by name or effect and counts copies separately from native modifiers. If the export is unavailable or ambiguous, hover and retry or choose the base manually. The hotkey does not capture the screen. [Idol tooltip example](docs/idol-word-recognition.png)
+Click back into the game to dismiss the compact result or wide search without a fade. Ctrl+D asks the foreground game to copy the hovered item. This replaces the clipboard with the game’s item text. Only a fresh game-owned copy is read. With telemetry enabled, failed checks report their stage and any recognized game-item export to the private diagnostics dashboard. Price check recognizes separate rarity lines and magic idol bases embedded in rolled names. Vowbound items retain their individual Vow modifiers. Filter listings by rune socket count under Search base. Weapon, armour and requirement ranges use the values of the underlying base. Expand each filter section separately. The Pseudo category can sum explicit elemental resistance rolls. A chart cursor follows the pointer while its readout shows the nearest recorded price. The Rune category matches socketed runes by name or effect and counts copies separately from native modifiers. If the export is unavailable or ambiguous, hover and retry or choose the base manually. The hotkey does not capture the screen. [Idol tooltip example](docs/idol-word-recognition.png)
 
 [Zoomed rune](docs/zoom-retry.png) · [Wrapped idol modifier](docs/idol-skeleton-check.png) · [Unique identification](docs/stormglass-check.png)
 
@@ -131,11 +131,11 @@ For an incorrect price check, choose **Report a scan issue** and describe the ex
 
 On Windows, the hub uses software rendering and waits for its first frame before appearing over the game. If its renderer stops responding, the app attempts to reload the hub.
 
-With Usage statistics enabled, the client reports up to 24 recent Gloomsilver and Rivenstone decisions for troubleshooting, including the event time, amount and reason. Raw log lines stay on your computer.
+With telemetry enabled, the client reports up to 24 recent Gloomsilver and Rivenstone decisions for troubleshooting, including the event time, amount and reason. Raw log lines stay on your computer.
 
 HUD settings also offer a voluntary support report. Preview the latest wallet and pickup records and send the displayed excerpt to the private admin dashboard.
 
-The admin farm snapshot uses the same reset and session range as the in-game HUD. Gold pickups appear immediately. Between verified saves of the same wallet in a Rift, the HUD reconciles gold to the game’s earned counter, including bonuses. Private diagnostics include aggregate gold comparisons when Usage statistics is enabled.
+The admin farm snapshot uses the same reset and session range as the in-game HUD. Gold pickups appear immediately. Between verified saves of the same wallet in a Rift, the HUD reconciles gold to the game’s earned counter, including bonuses. Private diagnostics include aggregate gold comparisons when telemetry is enabled.
 
 The farm HUD recognizes Rift entry from zone initialization and includes Rupture milestone currency rewards with a confirmed balance change. In personal statistics, select **All wallet transactions** to inspect credits and spending from every source.
 
@@ -147,7 +147,7 @@ HUD settings can show confirmed market sales separately from Rift pickups. Criti
 
 ## Data and compatibility
 
-With Usage statistics enabled, the HUD automatically reports per-Rift Gloomsilver and Rivenstone wallet gains, HUD credits and discrepancy times. Optional diagnostic records are available at the bottom of HUD settings.
+With telemetry enabled, the HUD automatically reports per-Rift Gloomsilver and Rivenstone wallet gains, HUD credits and discrepancy times. Optional diagnostic records are available at the bottom of HUD settings.
 
 The Wiki and crafting tools include build 101 data. On Windows they also read supported tables from your installed game when the main window opens. Returning to the window after a game patch refreshes the data. New crafting operations require simulator support before they can be executed.
 
