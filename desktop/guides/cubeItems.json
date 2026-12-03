@@ -15968,8 +15968,8 @@
           "label": "X% more Damage for every 1,000 maximum Energy Shield you have (adds with similar bonuses)",
           "description": "{v}% more Damage for every 1,000 maximum Energy Shield you have (adds with similar bonuses)",
           "key": ["EnergyShieldMore", "Flat", [], false],
-          "lo": 2.0,
-          "hi": 2.5,
+          "lo": 0.4,
+          "hi": 0.5,
           "lo2": 0,
           "hi2": 0
         },
