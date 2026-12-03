@@ -55,9 +55,7 @@ function apply(data) {
   Object.assign(forge, data.forge);
   const oldNotes = new Map(codex.map((r) => [r.id, r]));
   const installedIds = new Set(data.notes.map((r) => r.id));
-  const curatedNotes = codex.filter(
-    (r) => !installedIds.has(r.id) && !r.id.startsWith('codex-c30_') && !r.id.startsWith('game-'),
-  );
+  const curatedNotes = codex.filter((r) => r.curated && !installedIds.has(r.id));
   codex.splice(
     0,
     codex.length,

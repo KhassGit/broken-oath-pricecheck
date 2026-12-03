@@ -1,6 +1,7 @@
 [
   {
     "id": "codex-item-vow",
+    "curated": true,
     "title": "Item Vows|Обеты на предметах",
     "aliases": ["Vow", "Vows", "Vowbinding", "Vowbound", "обет на предмете", "обеты на предметах"],
     "notes": [
@@ -25,6 +26,7 @@
   },
   {
     "id": "codex-vow-skills",
+    "curated": true,
     "title": "Vow skills|Умения Vow",
     "aliases": ["Vow skill", "Vow skills", "умения Vow"],
     "notes": [
@@ -37,6 +39,7 @@
   },
   {
     "id": "codex-dot",
+    "curated": true,
     "title": "Damage over time|Периодический урон",
     "aliases": ["DoT", "damage over time", "периодический урон"],
     "notes": [
@@ -49,6 +52,7 @@
   },
   {
     "id": "codex-increased-more",
+    "curated": true,
     "title": "Increased and more|Increased и more",
     "aliases": ["increased and more"],
     "notes": [

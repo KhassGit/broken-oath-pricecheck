@@ -70,13 +70,12 @@ def refresh(data, resources=()):
     save("wikiRecords.json", records)
     save("forgeReference.json", result["forge"])
     old_notes = {r["id"]: r for r in load("codex.json")}
-    curated_ids = (
-        "codex-item-vow",
-        "codex-vow-skills",
-        "codex-dot",
-        "codex-increased-more",
-    )
-    curated_notes = [old_notes[key] for key in curated_ids]
+    installed_ids = {row["id"] for row in result["notes"]}
+    curated_notes = [
+        row
+        for key, row in old_notes.items()
+        if row.get("curated") and key not in installed_ids
+    ]
     save(
         "codex.json",
         curated_notes
