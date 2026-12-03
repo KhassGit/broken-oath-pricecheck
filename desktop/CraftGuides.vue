@@ -40,7 +40,13 @@ import { computed, ref, watch, nextTick } from 'vue';
 import { locale, t } from './locale';
 import WikiHome from './guides/WikiHome.vue';
 import BasePreview from './guides/BasePreview.vue';
-import { categories, groups, findGuides, translate } from './guides/catalog.mjs';
+import {
+  categories,
+  groups,
+  findGuides,
+  normalizeWikiSearch,
+  translate,
+} from './guides/catalog.mjs';
 import {
   database,
   uniquePages,
@@ -280,18 +286,20 @@ const tableBosses = computed(() =>
 );
 const tableRows = computed(() => {
   const page = article.value;
-  const terms = tableQuery.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const terms = normalizeWikiSearch(tableQuery.value).trim().split(/\s+/).filter(Boolean);
   return (page?.rows || []).filter((row) => {
     if (tableBoss.value && !bossNames(row).includes(tableBoss.value)) return false;
     if (!terms.length) return true;
     const ids = page.variants?.[JSON.stringify(row)] || [];
-    const text = [
-      ...row.map((cell) => msg(String(cell))),
-      ...(page.statTargets ? page.headers.filter((_, i) => i > 0 && row[i] && row[i] !== '—') : []),
-      ...ids.map((id) => uniquePages.get(id)?.title || ''),
-    ]
-      .join(' ')
-      .toLowerCase();
+    const text = normalizeWikiSearch(
+      [
+        ...row.map((cell) => msg(String(cell))),
+        ...(page.statTargets
+          ? page.headers.filter((_, i) => i > 0 && row[i] && row[i] !== '—')
+          : []),
+        ...ids.map((id) => uniquePages.get(id)?.title || ''),
+      ].join(' '),
+    );
     return terms.every((term) => text.includes(term));
   });
 });
