@@ -152,16 +152,8 @@ function record(e, action) {
           t('Телеметрия, помогающая улучшать инструменты')
         }}</label
       >
-      <small v-if="usage && historySync.acceptedAt">
-        {{ locale === 'ru' ? 'История рифтов отправлена' : 'Rift history last sent' }}
-        · {{ new Date(historySync.acceptedAt).toLocaleString(locale) }}
-      </small>
       <small v-if="usage && historySync.oversized" role="status">
-        {{
-          locale === 'ru'
-            ? 'Последний снимок истории слишком большой для отправки.'
-            : 'The latest Rift history snapshot was too large to upload.'
-        }}
+        {{ t('Последний снимок истории слишком большой для отправки.') }}
       </small>
       <label
         ><input type="checkbox" :checked="pinMain" @change="changePin" />{{
