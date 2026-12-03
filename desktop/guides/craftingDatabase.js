@@ -113,7 +113,12 @@ export const database = [
   ...characterStats,
   ...ailmentPages,
   damageOverview,
-  ...damageTypes,
+  ...damageTypes.map((page) => ({
+    ...page,
+    related: ailmentPages
+      .filter((ailment) => ailment.related.includes(page.id))
+      .map((ailment) => ailment.id),
+  })),
   ...lootGuides,
   ...wikiRecords,
   ...mapActivities,

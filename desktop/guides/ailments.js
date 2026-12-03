@@ -27,7 +27,7 @@ const effects = [
   ],
 ];
 const dot = 'codex-dot';
-export const ailmentPages = effects.map(([key, title, aliases, term, damage, example]) => ({
+const damagingAilments = effects.map(([key, title, aliases, term, damage, example]) => ({
   id: 'ailment-' + key,
   category: 'codex',
   group: 'glossary',
@@ -47,6 +47,52 @@ export const ailmentPages = effects.map(([key, title, aliases, term, damage, exa
   related: [dot, damage],
   damageTables: combatSourceTables(term),
 }));
+const elementalAilments = [
+  [
+    'shock',
+    'Shock|Шок',
+    ['Shocks', 'Shocked', 'шока'],
+    /\bshock(?:s|ed|ing)?\b/i,
+    'damage-lightning',
+    'Shock increases the damage the target takes. Added Lightning gives the supported skill +10% chance to Shock.|Шок увеличивает получаемый целью урон. Added Lightning даёт связанному умению +10% шанса наложить шок.',
+    'Gathering Storm lets Shocks from the supported skill stack up to three times, for up to 75% more damage taken. The effect is halved for minion skills.|С Gathering Storm шок от связанного умения складывается до трёх раз. Цель получает до 75% больше урона. Для умений приспешников эффект вдвое слабее.',
+  ],
+  [
+    'chill',
+    'Chill|Охлаждение',
+    ['Chilled', 'Chills', 'охлаждения'],
+    /\bchill(?:s|ed|ing)?\b/i,
+    'damage-cold',
+    'Frost Nova chills nearby enemies. A Chilled target already qualifies for bonuses that say “Chilled or Frozen”.|Frost Nova охлаждает ближайших врагов. Уже при охлаждении действуют бонусы с условием «по охлаждённой или замороженной цели».',
+    'With Stormfrost, the supported skill deals 15% more Lightning damage to Chilled or Frozen enemies.|С поддержкой Stormfrost связанное умение наносит на 15% больше урона молнией по охлаждённым или замороженным врагам.',
+  ],
+  [
+    'freeze',
+    'Freeze|Заморозка',
+    ['Frozen', 'Freezing', 'заморозки'],
+    /\b(?:freez(?:e|es|ing)|frozen|brittle)\b/i,
+    'damage-cold',
+    'Cold hits build up Freeze. Stormfrost lets the supported skill build it up 60% faster.|Попадания холодом заполняют шкалу заморозки. С поддержкой Stormfrost связанное умение заполняет её на 60% быстрее.',
+    'When a Guardian or boss freeze bar fills, the target becomes Brittle for 5.5 seconds. During that window, hits supported by Frostbreak deal 50% more damage.|Когда шкала заморозки стража или босса заполнится, цель получает состояние Brittle на 5,5 секунды. В это время попадания умением с поддержкой Frostbreak наносят на 50% больше урона.',
+  ],
+];
+export const ailmentPages = [
+  ...damagingAilments,
+  ...elementalAilments.map(([key, title, aliases, term, damage, effect, example]) => ({
+    id: 'ailment-' + key,
+    category: 'codex',
+    group: 'glossary',
+    title,
+    aliases,
+    keys: aliases.join(' '),
+    recipe: title.split('|')[0],
+    imageSrc: './currency/oathshard.png',
+    headings: ['Effect|Эффект', 'Support gem interaction|Эффект камня поддержки'],
+    paragraphs: [effect, example],
+    related: [damage],
+    damageTables: combatSourceTables(term),
+  })),
+];
 export const dotDetails = {
   headings: ['Ticks|Тики', 'Scaling|Как усилить урон'],
   paragraphs: [
