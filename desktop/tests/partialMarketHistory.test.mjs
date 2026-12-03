@@ -24,3 +24,31 @@ test('partial history rows preserve available prices and usable loot floors', as
   assert.deepEqual(history[new Date(time).toISOString()].rows, rows.slice(-2));
   assert.deepEqual(historicalFloors(history, time).ring, { last: 7, days: 1 });
 });
+
+test('hourly history survives a daily feed failure and a failed empty response can retry', async (t) => {
+  let recover = false;
+  globalThis.window = { oath: { leagueState: () => ({ marketLeague: { id: 'am1-hc-trade' } }) } };
+  t.after(() => {
+    delete globalThis.window;
+  });
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    if (url.endsWith('/history.json')) throw Error('Daily feed unavailable');
+    return {
+      ok: true,
+      json: async () =>
+        recover
+          ? {
+              sample: {
+                time: '2026-12-03T08:00:00Z',
+                directQuotes: true,
+                rows: [['base', '', 'Normal', '', 'gold', 3, 2]],
+              },
+            }
+          : {},
+    };
+  });
+  await assert.rejects(loadHistory(), /Daily feed unavailable/);
+  recover = true;
+  const history = await loadHistory();
+  assert.equal(history['2026-12-03T08:00:00.000Z'].rows[0][6], 2);
+});
