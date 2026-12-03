@@ -1,5 +1,8 @@
 import rules from './bossRewardsData.mjs';
 
+const sigilBoost = (slots) => 1 + slots * 0.25;
+export const coreJackpotChance = (slots) => Math.min(1, rules.jackpot * sigilBoost(slots));
+
 // Jackpot categories are mutually exclusive. Separate reward calls can both succeed.
 export function coreRoll({ slots, rl, depth, land, level }) {
   const rows = new Map();
@@ -8,7 +11,8 @@ export function coreRoll({ slots, rl, depth, land, level }) {
     row.parts[branch] = (row.parts[branch] || 0) + probability;
     rows.set(id, row);
   }
-  const boost = 1 + slots * 0.25;
+  const boost = sigilBoost(slots);
+  const jackpot = coreJackpotChance(slots);
   const total = Object.values(rules.weights).reduce((a, b) => a + b, 0);
   for (const [kind, list] of Object.entries(rules.pools)) {
     if (kind.startsWith('land:')) continue;
@@ -23,7 +27,7 @@ export function coreRoll({ slots, rl, depth, land, level }) {
         i[0],
         i[1],
         'jackpot',
-        ((Math.min(1, rules.jackpot * boost) * rules.weights[kind]) / total) * share,
+        ((jackpot * rules.weights[kind]) / total) * share,
       );
       if (kind === 'primal' && level >= 61) add(i[0], i[1], 'primal', share * rules.corePrimal);
       if (kind === 'deep_forged')
