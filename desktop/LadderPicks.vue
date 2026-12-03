@@ -69,14 +69,16 @@ function toggle(kind, id, exclude) {
       <span class="build-count"
         >{{ profiles.length.toLocaleString(ru ? 'ru' : 'en') }}
         {{ ru ? '· билдов' : 'builds' }}</span
-      ><input
-        type="search"
-        v-model="search"
-        :placeholder="ru ? 'Найти в списках' : 'Find in lists'"
-        :aria-label="ru ? 'Поиск по сочетаниям' : 'Search combinations'"
-      />
+      >
     </header>
     <slot />
+    <input
+      class="facet-search"
+      type="search"
+      v-model="search"
+      :placeholder="ru ? 'Найти в списках' : 'Find in lists'"
+      :aria-label="ru ? 'Найти в списках' : 'Find in lists'"
+    />
     <div v-if="included.length" class="picks">
       <div class="pick-actions" v-for="r in included" :key="r.kind + r.id">
         <button
@@ -175,7 +177,7 @@ function toggle(kind, id, exclude) {
 .pick-panel header span {
   color: #a7bac5;
 }
-.pick-panel header input {
+.pick-panel .facet-search {
   margin-left: auto;
 }
 .facets {
@@ -237,7 +239,7 @@ function toggle(kind, id, exclude) {
   margin: 0;
   padding: 12px;
 }
-.pick-panel header input {
+.pick-panel .facet-search {
   width: 100%;
   margin: 3px 0;
   padding: 6px 8px;
@@ -272,7 +274,7 @@ function toggle(kind, id, exclude) {
 .pick-panel {
   box-sizing: border-box;
 }
-.pick-panel header input {
+.pick-panel .facet-search {
   box-sizing: border-box;
   min-width: 0;
   max-width: 100%;
@@ -306,12 +308,12 @@ function toggle(kind, id, exclude) {
   color: #a6bbc5;
   font-variant-numeric: tabular-nums;
 }
-.pick-panel header input {
+.pick-panel .facet-search {
   grid-column: 1/-1;
   margin: 0;
   height: 32px;
 }
-.pick-panel header input:focus-visible {
+.pick-panel .facet-search:focus-visible {
   outline: 1px solid #85cdb8;
   outline-offset: 0;
   border-color: transparent;
