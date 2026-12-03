@@ -314,11 +314,7 @@
     "weight": 90,
     "flags": [],
     "sources": [],
-    "pool": "World",
-    "favoured": {
-      "zone": "The Oathfield",
-      "weightMultiplier": 4.0
-    }
+    "pool": "World"
   },
   "galeheart_greataxe": {
     "weight": 0,
@@ -495,11 +491,7 @@
     "flags": ["Signature"],
     "sources": ["The Ash Tyrant of Massad · RL 170+", "The Core"],
     "bossDrop": true,
-    "pool": "Signature",
-    "favoured": {
-      "zone": "Death Valley",
-      "weightMultiplier": 4.0
-    }
+    "pool": "Signature"
   },
   "dawnforge_maul": {
     "weight": 10,
@@ -555,11 +547,7 @@
     "weight": 40,
     "flags": [],
     "sources": [],
-    "pool": "World",
-    "favoured": {
-      "zone": "Ashen Crypt",
-      "weightMultiplier": 4.0
-    }
+    "pool": "World"
   },
   "quiver_of_the_last_watch": {
     "weight": 2,
@@ -589,11 +577,7 @@
     "weight": 40,
     "flags": [],
     "sources": [],
-    "pool": "World",
-    "favoured": {
-      "zone": "Elder Colonnade",
-      "weightMultiplier": 4.0
-    }
+    "pool": "World"
   },
   "the_hunters_promise": {
     "weight": 40,
@@ -613,11 +597,7 @@
     "weight": 40,
     "flags": [],
     "sources": [],
-    "pool": "World",
-    "favoured": {
-      "zone": "Ancient Catacombs",
-      "weightMultiplier": 4.0
-    }
+    "pool": "World"
   },
   "the_splitting_psalm": {
     "weight": 60,
@@ -738,11 +718,7 @@
     "flags": ["Signature"],
     "sources": ["The Void Archon, Eater of Oaths · RL 170+", "The Core"],
     "bossDrop": true,
-    "pool": "Signature",
-    "favoured": {
-      "zone": "Ancient Catacombs",
-      "weightMultiplier": 4.0
-    }
+    "pool": "Signature"
   },
   "crown_of_the_seventh_verdict": {
     "weight": 4,
@@ -1099,11 +1075,7 @@
     "weight": 25,
     "flags": ["Signature"],
     "sources": ["The Core"],
-    "pool": "Signature",
-    "favoured": {
-      "zone": "Death Valley",
-      "weightMultiplier": 4.0
-    }
+    "pool": "Signature"
   },
   "dawnward_bulwark": {
     "weight": 25,
@@ -1338,11 +1310,7 @@
     "weight": 20,
     "flags": [],
     "sources": [],
-    "pool": "World",
-    "favoured": {
-      "zone": "The Oathfield",
-      "weightMultiplier": 4.0
-    }
+    "pool": "World"
   },
   "psalter_of_the_quiet_host": {
     "weight": 0,
@@ -1381,11 +1349,7 @@
     "weight": 20,
     "flags": [],
     "sources": [],
-    "pool": "World",
-    "favoured": {
-      "zone": "The Steaming Deep",
-      "weightMultiplier": 4.0
-    }
+    "pool": "World"
   },
   "rimewrit": {
     "weight": 0,
@@ -2272,11 +2236,7 @@
     "weight": 70,
     "flags": [],
     "sources": [],
-    "pool": "World",
-    "favoured": {
-      "zone": "The Steaming Deep",
-      "weightMultiplier": 4.0
-    }
+    "pool": "World"
   },
   "u200_crimson_petal_blades": {
     "weight": 25,
@@ -2340,11 +2300,7 @@
     "weight": 70,
     "flags": [],
     "sources": [],
-    "pool": "World",
-    "favoured": {
-      "zone": "Ashen Crypt",
-      "weightMultiplier": 4.0
-    }
+    "pool": "World"
   },
   "u200_the_grey_covenant": {
     "weight": 25,
@@ -2524,11 +2480,7 @@
     "weight": 70,
     "flags": [],
     "sources": [],
-    "pool": "World",
-    "favoured": {
-      "zone": "Elder Colonnade",
-      "weightMultiplier": 4.0
-    }
+    "pool": "World"
   },
   "u200_the_faltering_star": {
     "weight": 70,

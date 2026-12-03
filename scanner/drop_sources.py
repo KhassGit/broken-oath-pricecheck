@@ -7,7 +7,9 @@ def export(data):
 
     items = {}
     definitions = rows("Items/uniques.json", "uniques")
-    biomes = {row["Id"]: row["Name"] for row in rows("Rifts/biomes.json", "variants")}
+    variants = rows("Rifts/biomes.json", "variants")
+    biomes = {row["Id"]: row["Name"] for row in variants}
+    shipped = {row["Id"] for row in variants if row.get("bShipped")}
     special = {
         "ancient_catacombs": "The Ancient Catacombs",
         "gnome_realms": "The Gnome Realms",
@@ -104,6 +106,8 @@ def export(data):
 
     leans = json.loads((data / "Items/place_leans126.json").read_bytes())
     for area, uniques in leans["Places"].items():
+        if area not in shipped:
+            continue
         for uid in uniques:
             if uid in items:
                 items[uid]["favoured"] = {

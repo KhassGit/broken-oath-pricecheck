@@ -16,9 +16,7 @@
       "Greenwood Summer",
       "Greenwood Autumn",
       "Bamboo Highlands",
-      "The Oathfield",
       "Straw Tundra",
-      "Elder Colonnade",
       "Glowcap Deep"
     ],
     "signature": ["pilgrims_stride", "squires_promise", "shroud_of_the_restless_gale"]
@@ -31,42 +29,36 @@
       "Greenwood Autumn",
       "Emerald Jungle",
       "Bamboo Highlands",
-      "The Oathfield",
       "Frostfang Hold",
-      "Straw Tundra",
-      "Elder Colonnade"
+      "Straw Tundra"
     ],
     "signature": ["glacier_heart", "rimecrown_staff", "plaguewrights_grasp"]
   },
   "The Crystal Matriarch": {
-    "zones": ["Ashen Crypt", "Frozen Peaks", "The Underrealm", "Straw Tundra", "Glowcap Deep"],
+    "zones": ["Frozen Peaks", "The Underrealm", "Straw Tundra", "Glowcap Deep"],
     "signature": ["glass_soul", "stormweaver_coil", "the_last_volley"]
   },
   "The Brass Colossus": {
     "zones": [
-      "Ashen Crypt",
       "Desolated Plains",
       "Massadian Fire Lands",
       "The Underrealm",
       "Sunken Necropolis",
       "Gilded Dunes",
-      "Deepforge Halls",
-      "Ancient Catacombs",
-      "Death Valley",
-      "The Steaming Deep"
+      "Deepforge Halls"
     ],
     "signature": ["warlords_girdle", "the_snarewrights_belt", "rimecrown_staff"]
   },
   "The Void Archon": {
-    "zones": ["Ashen Crypt", "Mirefen", "The Underrealm"],
+    "zones": ["Mirefen", "The Underrealm"],
     "signature": ["eye_of_the_tempest", "ashen_crown", "gravesong"]
   },
   "The Ossuary King": {
-    "zones": ["Ashen Crypt", "The Underrealm"],
+    "zones": ["The Underrealm"],
     "signature": ["soulreaper", "vowkeeper_band", "plaguewrights_grasp"]
   },
   "The Bone Sovereign": {
-    "zones": ["Ashen Crypt", "Frozen Peaks", "Mirefen", "The Underrealm", "Straw Tundra"],
+    "zones": ["Frozen Peaks", "Mirefen", "The Underrealm", "Straw Tundra"],
     "signature": ["emberheart_vest", "veinwrit_grips", "hollowhorn"]
   },
   "The Cyclops Tyrant": {
@@ -78,15 +70,12 @@
       "Desolated Plains",
       "Emerald Jungle",
       "Bamboo Highlands",
-      "The Oathfield",
       "Frostfang Hold",
       "Straw Tundra",
       "Sunken Necropolis",
       "Gilded Dunes",
-      "Elder Colonnade",
       "Tidewood Coast",
-      "Mangrove Shallows",
-      "Death Valley"
+      "Mangrove Shallows"
     ],
     "signature": ["the_headsmans_grip", "facebreaker", "the_pilgrims_pyre"]
   },
@@ -96,10 +85,8 @@
       "Greenwood Summer",
       "Greenwood Autumn",
       "Bamboo Highlands",
-      "The Oathfield",
       "Frostfang Hold",
       "Straw Tundra",
-      "Elder Colonnade",
       "Glowcap Deep",
       "Tidewood Coast"
     ],
@@ -114,12 +101,9 @@
       "Massadian Fire Lands",
       "Emerald Jungle",
       "Bamboo Highlands",
-      "The Oathfield",
       "Gilded Dunes",
-      "Elder Colonnade",
       "Tidewood Coast",
-      "Mangrove Shallows",
-      "Death Valley"
+      "Mangrove Shallows"
     ],
     "signature": ["the_reckoners_wraps", "girdle_of_the_turning_earth", "thunderwake_maul"]
   },
@@ -139,32 +123,21 @@
   },
   "The Demon Warlord": {
     "zones": [
-      "Ashen Crypt",
       "Desolated Plains",
       "Massadian Fire Lands",
       "The Underrealm",
       "Sunken Necropolis",
       "Gilded Dunes",
-      "Deepforge Halls",
-      "Ancient Catacombs",
-      "Death Valley",
-      "The Steaming Deep"
+      "Deepforge Halls"
     ],
     "signature": ["mountainheart", "crook_of_the_vale", "shroud_of_the_restless_gale"]
   },
   "The Hellguard Captain": {
-    "zones": [
-      "Ashen Crypt",
-      "Massadian Fire Lands",
-      "The Underrealm",
-      "Deepforge Halls",
-      "Ancient Catacombs",
-      "The Steaming Deep"
-    ],
+    "zones": ["Massadian Fire Lands", "The Underrealm", "Deepforge Halls"],
     "signature": ["sindri_edge", "the_gate_that_answers", "rimeheart_wand"]
   },
   "The Vampire Lord": {
-    "zones": ["Ashen Crypt", "The Underrealm"],
+    "zones": ["The Underrealm"],
     "signature": ["thornhide", "dreadcrown", "quiver_of_the_last_watch"]
   },
   "Elysia's Ashen Wyrm": {
@@ -175,8 +148,7 @@
       "Massadian Fire Lands",
       "Frostfang Hold",
       "Straw Tundra",
-      "Gilded Dunes",
-      "Death Valley"
+      "Gilded Dunes"
     ],
     "signature": ["brokkr_fang", "wyrmblade_of_the_black_oath", "emberstride_treads"]
   },
@@ -185,15 +157,13 @@
       "Frozen Peaks",
       "Greenwood Summer",
       "Greenwood Autumn",
-      "The Oathfield",
       "Frostfang Hold",
-      "Straw Tundra",
-      "Elder Colonnade"
+      "Straw Tundra"
     ],
     "signature": ["cyclones_eye", "shadowsilk_wraps", "gravesong"]
   },
   "The Hollow Knight": {
-    "zones": ["Ashen Crypt", "The Underrealm"],
+    "zones": ["The Underrealm"],
     "signature": ["deephall_bulwark", "aegis_of_the_oath", "sr29_milky_way_kote"]
   },
   "The Centaur Chieftain": {
@@ -210,10 +180,8 @@
       "Greenwood Summer",
       "Greenwood Autumn",
       "Centaur Meadows",
-      "The Oathfield",
       "Frostfang Hold",
-      "Straw Tundra",
-      "Elder Colonnade"
+      "Straw Tundra"
     ],
     "signature": ["the_hunters_promise", "rimeheart_wand", "stonefist_wraps"]
   },
@@ -231,14 +199,7 @@
     ]
   },
   "The Shellback Tyrant": {
-    "zones": [
-      "Mirefen",
-      "Desolated Plains",
-      "Gilded Dunes",
-      "Tidewood Coast",
-      "Mangrove Shallows",
-      "Death Valley"
-    ],
+    "zones": ["Mirefen", "Desolated Plains", "Gilded Dunes", "Tidewood Coast", "Mangrove Shallows"],
     "signature": ["tidebreaker_maul", "deephall_bulwark", "mouth_of_the_mire"]
   },
   "The Drowned Captain": {
@@ -250,13 +211,7 @@
     "signature": ["webspinner_gloves", "soulsip_wraps", "veilmothers_vestment"]
   },
   "The Oathsmith": {
-    "zones": [
-      "Massadian Fire Lands",
-      "Frostfang Hold",
-      "Deepforge Halls",
-      "Ancient Catacombs",
-      "The Steaming Deep"
-    ],
+    "zones": ["Massadian Fire Lands", "Frostfang Hold", "Deepforge Halls"],
     "signature": ["hearthfire", "brokkr_fang", "sindri_edge"]
   },
   "The Void Archon, Eater of Oaths": {

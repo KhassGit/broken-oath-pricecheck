@@ -12,7 +12,8 @@ def boss_locations(data):
         names = [
             z["Name"]
             for z in zones
-            if any(row["Guardian"] == boss["Id"] for row in z.get("GuardianPool", []))
+            if z.get("bShipped")
+            and any(row["Guardian"] == boss["Id"] for row in z.get("GuardianPool", []))
         ]
         if names:
             locations[boss["Name"]] = {
