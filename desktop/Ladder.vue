@@ -855,15 +855,17 @@ defineExpose({ stepBack, bookmark });
         {{ t('Ладдер') }} › {{ t('Персонажи') }}
       </button>
       <header class="character-head">
-        <i :style="icon('class', hero.class)"></i>
-        <div>
-          <small>{{ ladderLeague.name }} · #{{ hero.rank }}</small>
-          <h1>
-            {{ hero.class }}
-            <span v-if="aspectLabel(hero.ascendancy)">· {{ aspectLabel(hero.ascendancy) }}</span>
-          </h1>
-          <small class="hero-name" :title="hero.hero">{{ characterLabel(hero) }}</small>
-          <span>{{ t('Уровень') }} {{ hero.level }} · RL {{ hero.rupture_level }}</span>
+        <div class="character-identity">
+          <i :style="icon('class', hero.class)"></i>
+          <div>
+            <small>{{ ladderLeague.name }} · #{{ hero.rank }}</small>
+            <h1>
+              {{ hero.class }}
+              <span v-if="aspectLabel(hero.ascendancy)">· {{ aspectLabel(hero.ascendancy) }}</span>
+            </h1>
+            <small class="hero-name" :title="hero.hero">{{ characterLabel(hero) }}</small>
+            <span>{{ t('Уровень') }} {{ hero.level }} · RL {{ hero.rupture_level }}</span>
+          </div>
         </div>
         <div v-if="build && !priced.length && !approximated.length" class="valuation-empty">
           <strong>{{ locale === 'ru' ? 'Стоимость экипировки' : 'Gear value' }}</strong>
@@ -1328,7 +1330,16 @@ defineExpose({ stepBack, bookmark });
   padding: 16px;
   border-radius: 8px;
 }
-.character-head i {
+.character-identity {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.character-identity i {
   width: 48px;
   height: 48px;
 }
