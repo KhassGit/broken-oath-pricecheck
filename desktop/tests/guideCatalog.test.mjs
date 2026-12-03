@@ -2,6 +2,25 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { findGuides } from '../guides/catalog.mjs';
+import { formatUniqueMod } from '../guides/formatUniqueMod.mjs';
+
+test('unique modifiers keep independent damage rolls and fixed effect durations', () => {
+  assert.equal(
+    formatUniqueMod({ label: 'Adds X to Y Physical Damage', lo: 12, hi: 18, lo2: 30, hi2: 38 }),
+    'Adds 12–18 to 30–38 Physical Damage',
+  );
+  assert.equal(
+    formatUniqueMod({
+      label: 'X% increased Movement Speed for Y seconds on Kill',
+      lo: 20,
+      hi: 30,
+      lo2: 3,
+      hi2: 3,
+    }),
+    '20–30% increased Movement Speed for 3 seconds on Kill',
+  );
+});
+
 const recipes = ['idols', 'equipment', 'uniques', 'materials'].flatMap((name) =>
   JSON.parse(readFileSync(new URL('../guides/' + name + '.json', import.meta.url), 'utf8')),
 );
