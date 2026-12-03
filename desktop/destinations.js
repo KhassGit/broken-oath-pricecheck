@@ -1,6 +1,7 @@
 import { ref } from 'vue';
 import { itemIcon } from './marketArt';
 import cubeItems from './guides/cubeItems.json';
+import { cubeRecords } from './guides/cubeRecords.js';
 const key = 'favorite-destinations-v1';
 function read() {
   try {
@@ -14,8 +15,12 @@ function read() {
     );
     for (const row of valid) {
       const wiki = row.route.wiki;
+      if (row.route.section !== 'guides') continue;
+      if (wiki?.category === 'cube' && wiki.group === 'operations') {
+        const recipe = cubeRecords.find((entry) => entry.id === wiki.id);
+        if (recipe) row.icon = './market-art/' + recipe.icon + '.webp';
+      }
       if (
-        row.route.section === 'guides' &&
         wiki?.category === 'uniqueItems' &&
         typeof wiki.id === 'string' &&
         wiki.id.startsWith('unique-')

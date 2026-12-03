@@ -17,13 +17,9 @@ import mapActivities from './mapActivities.json';
 import wikiRecords from './wikiRecords.json';
 import { characterStats } from './characterStats.js';
 import { lootGuides } from './lootGuides.js';
-import idols from './idols.json';
-import equipment from './equipment.json';
-import uniques from './uniques.json';
-import materials from './materials.json';
-import records from './cubeReference.json';
+import { cubeLabs, cubeRecords } from './cubeRecords.js';
+export { cubeLabs, cubeRecords };
 import { forgeGuides, currencyGuides } from './forgeGuides.js';
-export const cubeLabs = [...idols, ...equipment, ...uniques, ...materials];
 import { gearOps, cubeOps } from './craftSession.mjs';
 export const forgeLabIds = [
   'forge_rivenstone',
@@ -32,18 +28,6 @@ export const forgeLabIds = [
   'forge_socket',
 ];
 export const forgeLabs = forgeGuides.filter((g) => gearOps.has(g.kind));
-export const cubeRecords = records.map((r) => {
-  const lab = cubeLabs.find((g) => g.recipe === r.recipe);
-  return {
-    ...r,
-    category: 'cube',
-    group: 'operations',
-    title: lab?.title || r.recipe,
-    icon: lab?.icon || 'i_rune_gebo_r64',
-    keys: r.family + ' ' + r.keeps + ' ' + r.uses,
-    lab,
-  };
-});
 export const codexRedirects = new Map([
   ['codex-c30_Steps_22_Text', 'codex-dot'],
   ['codex-c30_Steps_19_Text', 'codex-increased-more'],
