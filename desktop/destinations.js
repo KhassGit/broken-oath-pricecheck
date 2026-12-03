@@ -3,6 +3,25 @@ import { itemIcon } from './marketArt';
 import cubeItems from './guides/cubeItems.json';
 import { cubeRecords } from './guides/cubeRecords.js';
 const key = 'favorite-destinations-v1';
+function resolveIcon(row) {
+  const wiki = row.route.wiki;
+  if (row.route.section !== 'guides') return row;
+  if (wiki?.category === 'cube' && wiki.group === 'operations') {
+    const recipe = cubeRecords.find((entry) => entry.id === wiki.id);
+    if (recipe) row.icon = './market-art/' + recipe.icon + '.webp';
+  }
+  if (
+    wiki?.category === 'uniqueItems' &&
+    typeof wiki.id === 'string' &&
+    wiki.id.startsWith('unique-')
+  ) {
+    const uid = wiki.id.slice(7);
+    const item = cubeItems.uniques.find((entry) => entry.id === uid);
+    const icon = itemIcon(item?.base, uid);
+    if (icon && icon !== './tray.png') row.icon = icon;
+  }
+  return row;
+}
 function read() {
   try {
     const rows = JSON.parse(localStorage.getItem(key) || '[]');
@@ -13,25 +32,7 @@ function read() {
         typeof row.route?.section === 'string' &&
         typeof row.title === 'string',
     );
-    for (const row of valid) {
-      const wiki = row.route.wiki;
-      if (row.route.section !== 'guides') continue;
-      if (wiki?.category === 'cube' && wiki.group === 'operations') {
-        const recipe = cubeRecords.find((entry) => entry.id === wiki.id);
-        if (recipe) row.icon = './market-art/' + recipe.icon + '.webp';
-      }
-      if (
-        wiki?.category === 'uniqueItems' &&
-        typeof wiki.id === 'string' &&
-        wiki.id.startsWith('unique-')
-      ) {
-        const uid = wiki.id.slice(7);
-        const item = cubeItems.uniques.find((entry) => entry.id === uid);
-        const icon = itemIcon(item?.base, uid);
-        if (icon && icon !== './tray.png') row.icon = icon;
-      }
-    }
-    return valid;
+    return valid.map(resolveIcon);
   } catch {
     return [];
   }
@@ -56,5 +57,5 @@ export function toggleDestination(route, title, icon) {
   const id = destinationId(route);
   const rows = read();
   if (rows.some((entry) => entry.id === id)) return removeDestination(id);
-  save([{ id, route, title, icon, savedAt: Date.now() }, ...rows], 'fav-add');
+  save([resolveIcon({ id, route, title, icon, savedAt: Date.now() }), ...rows], 'fav-add');
 }
