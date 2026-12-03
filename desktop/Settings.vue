@@ -68,11 +68,14 @@ async function toggle() {
     historySync.value = await window.oath.historySyncStatus();
   }
 }
-async function save(action, key) {
+async function save(action, key, removeButton) {
   const result = await window.oath.bindings({ action, key });
   if (result.error) {
     error.value = t('Сочетание занято');
     return;
+  }
+  if (removeButton && document.activeElement === removeButton) {
+    document.getElementById(`${bindingId}-${action}-key`)?.focus();
   }
   keys.value = result;
   editing.value = '';
@@ -191,7 +194,11 @@ function record(e, action) {
           @keydown="record($event, id)"
         >
           {{ editing === id ? t('Нажми сочетание') : keys[id] || t('Назначить') }}</button
-        ><button v-if="keys[id]" :aria-label="t('Удалить') + ' ' + t(name)" @click="save(id, '')">
+        ><button
+          v-if="keys[id]"
+          :aria-label="t('Удалить') + ' ' + t(name)"
+          @click="save(id, '', $event.currentTarget)"
+        >
           ×
         </button>
       </div>
