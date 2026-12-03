@@ -84,23 +84,32 @@ function mapLines(zone) {
 }
 const zoneFilter = ref('');
 const contentFilter = ref('');
-const contentOptions = computed(() =>
-  [...new Set(periodRuns.value.map((r) => riftContent(r.pickups)).filter(Boolean))].sort(),
-);
-const periodRuns = computed(() => {
+function recordsInPeriod(field) {
   const cutoff = days.value ? Date.now() - days.value * 86400000 : 0;
   return props.sessions
-    .flatMap((s) => s.visits || [])
-    .filter((r) => r.at >= cutoff)
-    .sort((a, b) => b.at - a.at);
-});
-const zones = computed(() =>
-  [
-    ...new Set(
-      props.sessions.flatMap((s) => (s.visits || []).map((r) => r.pickups?.zone)).filter(Boolean),
-    ),
-  ].sort(),
+    .flatMap((session) => session[field] || [])
+    .filter((row) => row.at >= cutoff);
+}
+const periodRuns = computed(() => recordsInPeriod('visits').sort((a, b) => b.at - a.at));
+const periodEvents = computed(() => recordsInPeriod('lootEvents'));
+const periodClears = computed(() => recordsInPeriod('clearReports'));
+const locationsInPeriod = computed(() => [
+  ...periodRuns.value.map((row) => row.pickups),
+  ...periodClears.value.map((row) => row.pickups),
+  ...periodEvents.value,
+]);
+const contentOptions = computed(() =>
+  [...new Set(locationsInPeriod.value.map(riftContent).filter(Boolean))].sort(),
 );
+const zones = computed(() =>
+  [...new Set(locationsInPeriod.value.map((row) => row?.zone).filter(Boolean))].sort(),
+);
+watch(zones, (options) => {
+  if (!options.includes(zoneFilter.value)) zoneFilter.value = '';
+});
+watch(contentOptions, (options) => {
+  if (!options.includes(contentFilter.value)) contentFilter.value = '';
+});
 const runs = computed(() =>
   periodRuns.value.filter(
     (r) =>
@@ -136,10 +145,8 @@ const summary = computed(() => {
     if (!r.pickups) continue;
     covered++;
   }
-  const cutoff = days.value ? Date.now() - days.value * 86400000 : 0;
-  for (const e of props.sessions.flatMap((s) => s.lootEvents || [])) {
+  for (const e of periodEvents.value) {
     if (
-      e.at < cutoff ||
       (zoneFilter.value && e.zone !== zoneFilter.value) ||
       (contentFilter.value && riftContent(e) !== contentFilter.value)
     )
@@ -360,17 +367,13 @@ function itemValue([id, n], k) {
   const rate = price(id);
   return rate === null ? null : rate * (k === 'value' ? n : 1);
 }
-const redRows = computed(() => {
-  const cutoff = days.value ? Date.now() - days.value * 86400000 : 0;
-  return props.sessions
-    .flatMap((s) => s.clearReports || [])
-    .filter(
-      (r) =>
-        r.at >= cutoff &&
-        (!zoneFilter.value || r.pickups.zone === zoneFilter.value) &&
-        (!contentFilter.value || riftContent(r.pickups) === contentFilter.value),
-    );
-});
+const redRows = computed(() =>
+  periodClears.value.filter(
+    (r) =>
+      (!zoneFilter.value || r.pickups?.zone === zoneFilter.value) &&
+      (!contentFilter.value || riftContent(r.pickups) === contentFilter.value),
+  ),
+);
 </script>
 <template>
   <section class="rift-history">
@@ -415,7 +418,7 @@ const redRows = computed(() => {
         />
       </label>
     </div>
-    <p v-if="!runs.length && !redRows.length">
+    <p v-if="!runs.length && !redRows.length && !summary.covered">
       {{
         tr(
           'No recorded Rift exits in this period.',
