@@ -239,11 +239,14 @@ async function startTracker(
       return {
         sessions,
         league: league.reportId,
-        gameLeague: league.publicIds.includes(character?.gameLeague)
-          ? character.gameLeague
-          : league.private && character?.gameLeague === league.id.slice(6)
+        gameLeague:
+          require('./characterBuild.cjs').reportGameLeague(
+            character?.gameLeague,
+            league.publicIds,
+          ) ??
+          (league.private && character?.gameLeague === league.id.slice(6)
             ? league.reportId
-            : undefined,
+            : undefined),
         ...(name &&
           !sessions.length && {
             emptyHistory: {
