@@ -114,3 +114,29 @@ test('private visits use matching SC item prices and keep manual currency rates 
   assert.equal(other.lootQuotes.referenceLeague, undefined);
   assert.equal(visitEstimate(visit, other.lootQuotes, other.date).unknown, 1);
 });
+
+test('Rift reports isolate namesakes and only wait for the selected history', () => {
+  const session = (role, gameLeague) => ({ hero: { name: 'Echo', role }, gameLeague });
+  const current = session('Mage', 'private-a');
+  const previous = session('Mage', 'private-a');
+  const legacy = session();
+  const namesake = { ...session('Mage', 'public'), offset: 100, visitOffset: 10 };
+  const state = { sessions: { current, previous, legacy } };
+  const reports = () => history.riftReportSessions(state, current);
+  assert.deepEqual(reports(), [current, previous, legacy]);
+  Object.assign(state.sessions, { namesake, warrior: session('Warrior', 'private-a') });
+  assert.deepEqual(reports(), [current, previous]);
+  Object.assign(previous, { offset: 100, visitOffset: 10 });
+  assert.equal(reports(), null);
+  assert.equal(history.riftReportSessions(state, undefined), null);
+});
+
+test('a namesake in another league does not hide an unfinished classless session', () => {
+  const current = { hero: { name: 'Echo', role: 'Mage' }, gameLeague: 'a' };
+  const old = { hero: { name: 'Echo' }, gameLeague: 'a', visitOffset: 20, offset: 100 };
+  const other = { hero: { name: 'Echo', role: 'Warrior' }, gameLeague: 'b' };
+  const state = { sessions: { current, old, other } };
+  assert.equal(history.riftReportSessions(state, current), null);
+  old.visitOffset = 100;
+  assert.deepEqual(history.riftReportSessions(state, current), [current, old]);
+});

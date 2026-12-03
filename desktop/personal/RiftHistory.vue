@@ -355,7 +355,7 @@ function visitValue(r, k) {
   if (k === 'zone') return mapLabel(r.pickups?.zone);
   if (k === 'gold') return r.pickups?.goldDropped ?? r.pickups?.goldPicked ?? null;
   if (k === 'profit') return estimates.value.get(r)?.value;
-  if (k === 'atlas') return r.pickups?.atlasNodes?.join(',');
+  if (k === 'atlas') return r.pickups?.atlasNodes?.length || null;
   if (k === 'used') return r.pickups?.usedSigils?.length ?? r.pickups?.usedCount;
   return r[k] ?? r.pickups?.[k];
 }

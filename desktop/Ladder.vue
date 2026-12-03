@@ -438,6 +438,7 @@ const modLabels = new Map(gearCatalogue.mods.map((m) => [m.id, m.label]));
 const gearTip = ref(null);
 function gearPreview(e, item, i) {
   const mods = (item.affixes || []).map((a, j) => {
+    if (!a?.id) return null;
     const key = a.id.toLowerCase();
     const ordinary = key.replace(/^riven95_/, '');
     const type = props.catalog.modTypes?.[key] || props.catalog.modTypes?.[ordinary];
@@ -471,13 +472,19 @@ function gearPreview(e, item, i) {
     else if (!a.id.startsWith('unique:') && Number.isInteger(a.tier) && a.tier >= 0)
       tag.push('T' + (a.tier + 1));
     return {
-      text: text || estimates.value?.[i]?.mods?.[j] || pretty(a.id) + ' · ' + a.value,
+      text:
+        text ||
+        estimates.value?.[i]?.mods?.[j] ||
+        [pretty(a.id), a.value].filter((part) => part != null && part !== '').join(' · '),
       tags: tag,
     };
   });
   gearTip.value.show(e.currentTarget, {
     title: name(item),
-    kind: itemSubtitle(item) + ' · ilvl ' + item.item_level,
+    market: [item.base, item.unique || '', item.rarity],
+    kind: [itemSubtitle(item), item.item_level > 0 && 'ilvl ' + item.item_level]
+      .filter(Boolean)
+      .join(' · '),
     unique: !!item.unique,
     uid: item.unique,
     imageSrc: itemIcon(item.base, item.unique || ''),
@@ -1087,14 +1094,8 @@ function shortStamp(value) {
                   v-for="{ item, i } in equipped(slot)"
                   :key="i"
                   :style="frameSize(item)"
-                  @click="
-                    gearTip.close();
-                    emit('market', [item.base, item.unique || '', item.rarity]);
-                  "
-                  @mouseenter="gearPreview($event, item, i)"
-                  @focus="gearPreview($event, item, i)"
-                  @mouseleave="gearTip.close()"
-                  @blur="gearTip.close()"
+                  aria-haspopup="dialog"
+                  @click="gearPreview($event, item, i)"
                 >
                   <img
                     v-if="itemIcon(item.base, item.unique || '')"
@@ -1110,14 +1111,8 @@ function shortStamp(value) {
               <button
                 v-for="{ item, i } in gearByPrice"
                 :key="i"
-                @click="
-                  gearTip.close();
-                  emit('market', [item.base, item.unique || '', item.rarity]);
-                "
-                @mouseenter="gearPreview($event, item, i)"
-                @focus="gearPreview($event, item, i)"
-                @mouseleave="gearTip.close()"
-                @blur="gearTip.close()"
+                aria-haspopup="dialog"
+                @click="gearPreview($event, item, i)"
               >
                 <img :src="itemIcon(item.base, item.unique || '') || './tray.png'" alt="" />{{
                   name(item)
@@ -1157,14 +1152,8 @@ function shortStamp(value) {
                       :key="i"
                       :aria-label="name(item)"
                       :style="kind === 'Idol' ? idolPositions?.[i] : undefined"
-                      @click="
-                        gearTip.close();
-                        emit('market', [item.base, item.unique || '', item.rarity]);
-                      "
-                      @mouseenter="gearPreview($event, item, i)"
-                      @focus="gearPreview($event, item, i)"
-                      @mouseleave="gearTip.close()"
-                      @blur="gearTip.close()"
+                      aria-haspopup="dialog"
+                      @click="gearPreview($event, item, i)"
                     >
                       <img
                         :src="itemIcon(item.base, item.unique || '') || './tray.png'"
@@ -1354,7 +1343,7 @@ function shortStamp(value) {
       {{ t('Снимок билда отсутствует') }}
     </p>
     <PageLoading v-else-if="!index || (hero && !build && !ladderLeague?.snapshot)" />
-    <LadderTooltip ref="gearTip" />
+    <LadderTooltip ref="gearTip" modal @market="emit('market', $event)" />
   </article>
 </template>
 <style scoped>

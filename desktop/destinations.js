@@ -1,6 +1,7 @@
 import { ref } from 'vue';
 import { itemIcon } from './marketArt';
 import cubeItems from './guides/cubeItems.json';
+import { cubeRecords } from './guides/cubeRecords.js';
 const key = 'favorite-destinations-v1';
 function read() {
   try {
@@ -14,8 +15,12 @@ function read() {
     );
     for (const row of valid) {
       const wiki = row.route.wiki;
+      if (row.route.section !== 'guides') continue;
+      if (wiki?.category === 'cube' && wiki.group === 'operations') {
+        const recipe = cubeRecords.find((entry) => entry.id === wiki.id);
+        if (recipe) row.icon = './market-art/' + recipe.icon + '.webp';
+      }
       if (
-        row.route.section === 'guides' &&
         wiki?.category === 'uniqueItems' &&
         typeof wiki.id === 'string' &&
         wiki.id.startsWith('unique-')
@@ -36,12 +41,20 @@ window.addEventListener('storage', (event) => {
   if (event.key === key || event.key === null) destinations.value = read();
 });
 export const destinationId = (route) => JSON.stringify(route);
+function save(rows, event) {
+  localStorage.setItem(key, JSON.stringify(rows));
+  destinations.value = rows;
+  window.oath.usageView(event);
+}
+export function removeDestination(id) {
+  const rows = read();
+  const remaining = rows.filter((entry) => entry.id !== id);
+  if (remaining.length === rows.length) destinations.value = rows;
+  else save(remaining, 'fav-remove');
+}
 export function toggleDestination(route, title, icon) {
   const id = destinationId(route);
   const rows = read();
-  destinations.value = rows.some((r) => r.id === id)
-    ? rows.filter((r) => r.id !== id)
-    : [{ id, route, title, icon, savedAt: Date.now() }, ...rows];
-  localStorage.setItem(key, JSON.stringify(destinations.value));
-  window.oath.usageView(destinations.value.length > rows.length ? 'fav-add' : 'fav-remove');
+  if (rows.some((entry) => entry.id === id)) return removeDestination(id);
+  save([{ id, route, title, icon, savedAt: Date.now() }, ...rows], 'fav-add');
 }

@@ -276,6 +276,10 @@ const date = computed(
   background: transparent;
   padding: 4px;
 }
+.saved-list .remove {
+  min-width: 28px;
+  min-height: 28px;
+}
 .saved-open {
   display: flex;
   align-items: center;
@@ -325,6 +329,12 @@ const date = computed(
   .saved-list td,
   .saved-list th {
     padding: 4px;
+  }
+}
+@container favorites (max-width: 440px) {
+  .saved-list td:nth-child(3) {
+    white-space: normal;
+    width: 5.5em;
   }
 }
 </style>

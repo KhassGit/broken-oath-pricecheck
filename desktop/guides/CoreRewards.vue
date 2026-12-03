@@ -31,6 +31,15 @@ const branches = computed(() => ({
   land: ru.value ? 'Зона' : 'Zone',
   chase: 'Chase',
 }));
+const tableRows = computed(() =>
+  rows.value?.map((row) => ({
+    ...row,
+    rolls: Object.entries(row.parts)
+      .map(([key, chance]) => branches.value[key] + ' ' + pct(chance))
+      .join(' · '),
+    perKill: pct(row.chance),
+  })),
+);
 </script>
 <template>
   <section class="core-rewards">
@@ -86,20 +95,11 @@ const branches = computed(() => ({
       }}
     </p>
     <WikiTable
-      v-if="rows"
+      v-show="tableRows"
       v-slot="{ rows: sortedRows }"
-      :rows="rows"
+      :rows="tableRows ?? []"
       :headers="[ru ? 'Предмет' : 'Item', ru ? 'Броски' : 'Rolls', ru ? 'За убийство' : 'Per kill']"
-      :cell="
-        (r, i) =>
-          [
-            r.name,
-            Object.entries(r.parts)
-              .map(([k, p]) => branches[k] + ' ' + pct(p))
-              .join(' · '),
-            r.chance,
-          ][i]
-      "
+      :cell="(row, i) => row[['name', 'rolls', 'chance'][i]]"
     >
       <tr v-for="r in sortedRows" :key="r.id">
         <td>
@@ -108,17 +108,11 @@ const branches = computed(() => ({
             r.id.slice('u200_hands_of_the_gemwright_'.length).replaceAll('_', ' ')
           }}</small>
         </td>
-        <td>
-          {{
-            Object.entries(r.parts)
-              .map(([k, p]) => branches[k] + ' ' + pct(p))
-              .join(' · ')
-          }}
-        </td>
-        <td>{{ pct(r.chance) }}</td>
+        <td>{{ r.rolls }}</td>
+        <td>{{ r.perKill }}</td>
       </tr>
     </WikiTable>
-    <p v-else>
+    <p v-if="!tableRows">
       {{
         ru
           ? 'Проверьте уровни. Эффективный RL должен быть не ниже RL карты.'

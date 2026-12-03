@@ -676,7 +676,8 @@ onMounted(() => {
       </div>
       <footer>
         <span v-if="catalog.date">
-          <b>●</b> {{ catalog.count.toLocaleString(locale) }} {{ t('лотов') }} ·
+          <b aria-hidden="true">●</b> {{ t('Лотов в снимке рынка') }} ·
+          {{ catalog.count?.toLocaleString(locale) ?? '—' }} ·
           <time :datetime="catalog.date">{{ localTime(catalog.date, locale) }}</time><span
             v-if="catalog.capped"
           >

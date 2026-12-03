@@ -228,7 +228,7 @@ def title_confirmed_base(above, y, header, titles, base_names):
         text = (part + " " + text).strip()
         if text in titles:
             ids = {base for base, _ in titles[text]}
-            observed = re.split(r"\btier\s+\d+", header, 1)[0].strip()
+            observed = re.split(r"\btier\s+\d+", header, maxsplit=1)[0].strip()
             matches = {
                 base
                 for name, base in base_names
@@ -939,7 +939,7 @@ def detected_rolls(lines, available, tiers=None, origins=None, *, ocr=True):
     offsets = []
     length = 0
     for raw in lines:
-        line = re.split(r"\bT[0-9]\b|\[", raw, 1)[0]
+        line = re.split(r"\bT[0-9]\b|\[", raw, maxsplit=1)[0]
         line = re.sub(r"(\d)0/0(?=\s)", r"\1%", line)
         line = re.sub(
             r"\b(\d+)% reduced maximum Life\b",

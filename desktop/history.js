@@ -9,6 +9,24 @@ async function read(name) {
   if (!response.ok) throw Error(response.status);
   return response.json();
 }
+export function historyPeriod(sortedDates, days, now, archived) {
+  const end = archived ? Date.parse(sortedDates.at(-1)) : now;
+  return sortedDates.filter((date) => {
+    const age = end - Date.parse(date);
+    return age >= 0 && age < days * 86400000;
+  });
+}
+export function medianChange(points, median, quoteTime, periodEnd, days) {
+  if (!Number.isFinite(median) || !Number.isFinite(quoteTime) || !Number.isFinite(periodEnd))
+    return null;
+  const start = periodEnd - days * 86400000;
+  if (quoteTime <= start || quoteTime > periodEnd) return null;
+  const baseline = points?.find(([day, value]) => {
+    const time = Math.round(day * 86400000);
+    return time > start && time < quoteTime && Number.isFinite(value);
+  });
+  return baseline && baseline[1] > 0 ? 100 * (median / baseline[1] - 1) : null;
+}
 export function loadHistory() {
   const { marketLeague: league } = window.oath.leagueState();
   if (!league || !/^[a-z0-9]+-(sc|hc)-trade$/.test(league.id)) return Promise.resolve({});

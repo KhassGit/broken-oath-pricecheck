@@ -1,7 +1,7 @@
 const { app, BrowserWindow, ipcMain, screen, Notification } = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const { lastCharacterSession } = require('./leagueHistory.cjs');
+const { lastCharacterSession, riftReportSessions } = require('./leagueHistory.cjs');
 const { ingest } = require('./log.cjs');
 const { checkSavedWallet, readBalances } = require('./savedWallet.cjs');
 const { credit } = require('./mapFarm.cjs');
@@ -221,13 +221,11 @@ async function startTracker(
       };
     },
     () => {
-      const recorded = Object.values(state.sessions);
-      if (recorded.some((s) => s.visitOffset != null && s.visitOffset < s.offset)) return null;
       const character = lastCharacterSession(state);
       const name = character?.hero?.name;
-      if (!name && recorded.some((s) => s.hero?.name)) return null;
+      const recorded = riftReportSessions(state, character);
+      if (!recorded) return null;
       const sessions = recorded
-        .filter((s) => !name || s.hero?.name === name)
         .map(({ visits, clearReports, lootEvents }) => ({ visits, clearReports, lootEvents }))
         .filter((s) => s.visits?.length || s.clearReports?.length || s.lootEvents?.length);
 
@@ -239,11 +237,14 @@ async function startTracker(
       return {
         sessions,
         league: league.reportId,
-        gameLeague: league.publicIds.includes(character?.gameLeague)
-          ? character.gameLeague
-          : league.private && character?.gameLeague === league.id.slice(6)
+        gameLeague:
+          require('./characterBuild.cjs').reportGameLeague(
+            character?.gameLeague,
+            league.publicIds,
+          ) ??
+          (league.private && character?.gameLeague === league.id.slice(6)
             ? league.reportId
-            : undefined,
+            : undefined),
         ...(name &&
           !sessions.length && {
             emptyHistory: {
