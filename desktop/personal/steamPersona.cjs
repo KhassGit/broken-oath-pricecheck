@@ -7,8 +7,10 @@ function personaForFolder(text, folder) {
   const account = /^(\d{17})(?:_[a-z0-9]+)?$/i.exec(folder || '')?.[1];
   if (!account) return;
   const tokens = text.match(/"(?:\\.|[^"\\])*"|[{}]/g) || [];
-  const start = tokens.indexOf('"' + account + '"');
-  if (start < 0 || tokens[start + 1] !== '{') return;
+  const start = tokens.findIndex(
+    (token, i) => token === '"' + account + '"' && tokens[i + 1] === '{',
+  );
+  if (start < 0) return;
   for (let i = start + 2; i + 1 < tokens.length && tokens[i] !== '}'; i += 2) {
     if (tokens[i] !== '"PersonaName"') continue;
     const value = tokens[i + 1]
