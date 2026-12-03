@@ -1,7 +1,10 @@
 <script setup>
 import { computed, nextTick, ref } from 'vue';
 import { locale } from './locale';
-const { current, options } = window.oath.leagueState();
+const { current, options = [] } = window.oath.leagueState();
+const leagueLabel = computed(
+  () => current?.name || (locale.value === 'ru' ? 'Выбор лиги' : 'Select league'),
+);
 const trigger = ref(null),
   menu = ref(null),
   dialog = ref(null),
@@ -14,7 +17,9 @@ const validCode = computed(() => /^[A-Z0-9]{6}$/.test(code.value));
 const existingLeague = computed(() =>
   options.find((league) => league.id === 'local:' + code.value),
 );
-const alreadySelected = computed(() => existingLeague.value?.id === current.id);
+const alreadySelected = computed(
+  () => existingLeague.value && existingLeague.value.id === current?.id,
+);
 const editingRates = ref(false),
   gold = ref(''),
   silver = ref('');
@@ -22,8 +27,8 @@ const validRate = (v) => v === '' || (Number.isFinite(v) && v > 0 && Number.isFi
 const ratesValid = computed(() => validRate(gold.value) && validRate(silver.value));
 function openRates() {
   const { rates } = window.oath.leagueState();
-  gold.value = rates.gold ?? '';
-  silver.value = rates.gloomsilver ?? '';
+  gold.value = rates?.gold ?? '';
+  silver.value = rates?.gloomsilver ?? '';
   openForm(true);
 }
 async function submit() {
@@ -82,9 +87,9 @@ async function select(id, privateCode) {
     ref="trigger"
     popovertarget="league-options"
     :aria-expanded="expanded"
-    :title="current.name"
+    :title="leagueLabel"
   >
-    <span>{{ current.name }}</span><i aria-hidden="true"></i>
+    <span>{{ leagueLabel }}</span><i aria-hidden="true"></i>
   </button>
   <Teleport to="body">
     <div
@@ -99,16 +104,19 @@ async function select(id, privateCode) {
     >
       <strong>{{ locale === 'ru' ? 'Выбор лиги' : 'Select league' }}</strong>
       <div class="league-list">
+        <small v-if="!options.length">{{
+          locale === 'ru' ? 'Список лиг пуст.' : 'No leagues available.'
+        }}</small>
         <button
           v-for="league in options"
           :key="league.id"
-          :aria-pressed="league.id === current.id"
+          :aria-pressed="league.id === current?.id"
           @click="select(league.id)"
         >
-          {{ league.name }} <span v-if="league.id === current.id" aria-hidden="true">✓</span>
+          {{ league.name }} <span v-if="league.id === current?.id" aria-hidden="true">✓</span>
         </button>
       </div>
-      <button v-if="current.private" class="private-action" @click="openRates">
+      <button v-if="current?.private" class="private-action" @click="openRates">
         {{ locale === 'ru' ? 'Курсы валют' : 'Exchange rates' }}
       </button>
       <button class="private-action" @click="openForm()">
@@ -131,7 +139,7 @@ async function select(id, privateCode) {
         }}</strong>
         <template v-if="editingRates">
           <strong id="private-title"
-            >{{ locale === 'ru' ? 'Курсы валют' : 'Exchange rates' }} · {{ current.name }}</strong
+            >{{ locale === 'ru' ? 'Курсы валют' : 'Exchange rates' }} · {{ leagueLabel }}</strong
           >
           <small>{{
             locale === 'ru'

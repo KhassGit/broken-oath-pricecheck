@@ -24,8 +24,15 @@ test('freshest active SC Trade wins over a stale automatic selection and SSF is 
     league('future-sc-trade', '2090-01-01'),
     league('new-sc-trade', '2021-01-01'),
   ];
-  t.mock.method(globalThis, 'fetch', async () => ({ ok: false }));
+  let response = { ok: false };
+  t.mock.method(globalThis, 'fetch', async () => response);
   for (const selected of [undefined, 'old-sc-trade', 'new-sc-ssf', 'local:TEST01']) {
+    if (selected === 'local:TEST01') {
+      response = {
+        ok: true,
+        json: async () => ({ leagues: leagues.filter((row) => row.hardcore || !row.trade) }),
+      };
+    }
     await fs.writeFile(file, JSON.stringify({ leagues, selected, codes: ['TEST01'] }));
     let state;
     const current = await settings.loadLeagueSettings(
