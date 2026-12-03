@@ -14,7 +14,7 @@ import UpdateBanner from './UpdateBanner.vue';
 import cubeItems from './guides/cubeItems.json';
 import uniqueDrops from './uniqueDrops.json';
 import SearchChoice from './SearchChoice.vue';
-import { comparePriceBaskets, inSilver } from './exchange';
+import { comparePriceBaskets, inSilver, unitPriceEntries } from './exchange';
 import UniqueFacts from './guides/UniqueFacts.vue';
 import { uniquePages } from './guides/craftingDatabase.js';
 import MarketDropInfo from './MarketDropInfo.vue';
@@ -1011,8 +1011,9 @@ onMounted(() => {
               <td>{{ lot.count }}</td>
               <td>
                 <span class="money"
-                  ><template v-for="([c, n], j) in Object.entries(lot.prices)" :key="c"
-                    ><span v-if="j">+</span>{{ fmt(n / lot.count) }}
+                  ><span v-if="!unitPriceEntries(lot.prices, lot.count).length">—</span
+                  ><template v-for="([c, n], j) in unitPriceEntries(lot.prices, lot.count)" :key="c"
+                    ><span v-if="j">+</span>{{ fmt(n) }}
                     <img
                       v-if="coinIcon(c)"
                       :src="coinIcon(c)"
@@ -1020,6 +1021,7 @@ onMounted(() => {
                       :title="coinName(c)"
                     /><span v-else>{{ coinName(c) }}</span></template
                   ><PriceEquivalent
+                    v-if="lot.count > 0"
                     :book="catalog.exchange || {}"
                     :prices="lot.prices"
                     :count="lot.count"
@@ -1299,11 +1301,11 @@ onMounted(() => {
         </p>
       </div>
       <footer v-if="hover.lot">
-        {{ hover.lot.seller }} ·
+        {{ hover.lot.seller || '—' }} ·
         {{
-          Object.entries(hover.lot.prices)
-            .map(([c, v]) => fmt(v / hover.lot.count) + ' ' + coinName(c))
-            .join(' + ')
+          unitPriceEntries(hover.lot.prices, hover.lot.count)
+            .map(([c, v]) => fmt(v) + ' ' + coinName(c))
+            .join(' + ') || '—'
         }}
       </footer>
       <footer v-else-if="sample">
