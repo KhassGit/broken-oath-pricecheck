@@ -50,7 +50,9 @@ watch(open, (visible, _, cleanup) => {
   window.addEventListener('resize', positionPanel);
   cleanup(() => window.removeEventListener('resize', positionPanel));
 });
-function closeFromKeyboard() {
+function closeFromKeyboard(event) {
+  if (!open.value) return;
+  event.stopPropagation();
   open.value = false;
   trigger.value.focus();
 }
@@ -104,7 +106,7 @@ function record(e, action) {
 <template>
   <div
     class="settings"
-    @keydown.esc.stop="closeFromKeyboard"
+    @keydown.esc="closeFromKeyboard"
     @focusout="
       (e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) open = false;
@@ -148,9 +150,21 @@ function record(e, action) {
         </select></label
       >
       <label
-        ><input type="checkbox" :checked="usage" @change="changeUsage" />{{
-          t('Телеметрия')
-        }}</label
+        :title="
+          t(
+            'Передаёт разработчику ник Steam, данные персонажа и фарма, статистику использования, текст нераспознанных предметов и диагностику HUD.',
+          )
+        "
+        ><input
+          type="checkbox"
+          :checked="usage"
+          :aria-description="
+            t(
+              'Передаёт разработчику ник Steam, данные персонажа и фарма, статистику использования, текст нераспознанных предметов и диагностику HUD.',
+            )
+          "
+          @change="changeUsage"
+        />{{ t('Телеметрия') }}</label
       >
       <small v-if="usage && historySync.oversized" role="status">
         {{ t('Последний снимок истории слишком большой для отправки.') }}
