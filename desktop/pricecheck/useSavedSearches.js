@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue';
-import { destinations, toggleDestination } from '../destinations';
+import { destinations, removeDestination } from '../destinations';
 import { locale, t } from '../locale';
 import { itemIcon } from '../marketArt';
 export function useSavedSearches(catalog, item, slotRules, searchBase, activeQuery) {
@@ -219,7 +219,7 @@ export function useSavedSearches(catalog, item, slotRules, searchBase, activeQue
   }
   function removeListing(id) {
     const dest = destinations.value.find((e) => e.id === id);
-    if (dest) return toggleDestination(dest.route, dest.title, dest.icon);
+    if (dest) return removeDestination(id);
     favorites.value = favorites.value.filter((entry) => entry.id !== id);
     localStorage.setItem(favoritesKey, JSON.stringify(favorites.value));
     window.oath.usageView('fav-remove');
