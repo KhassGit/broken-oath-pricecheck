@@ -78,6 +78,13 @@ function startUsage(
     }
     return state.enabled === true;
   });
+  ipcMain.handle('steam-name-setting', (_, enabled) => {
+    if (typeof enabled === 'boolean' && state.enabled) {
+      state.sharePersona = enabled;
+      save();
+    }
+    return state.sharePersona === true;
+  });
   const url = require('./usage-endpoint.json').url;
   if (testMode || !app.isPackaged || !url || !url.startsWith('https://')) return () => {};
   let lastVersionReceipt = 0;
@@ -252,7 +259,7 @@ function startUsage(
         state.shareHero === false
           ? null
           : await Promise.resolve()
-              .then(readHero)
+              .then(() => readHero(state.sharePersona === true))
               .catch(() => undefined);
       if (state.failures)
         state.failures = state.failures.filter((x) => x.at > Date.now() - 7 * 86400000);
@@ -280,6 +287,7 @@ function startUsage(
           scans: buckets(),
           views: state.views || {},
           hero,
+          ...(state.sharePersona === false ? { displayName: null } : {}),
           farm,
           hud: readHud?.(),
           update: readUpdate?.(),
