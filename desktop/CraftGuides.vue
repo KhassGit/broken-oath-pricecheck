@@ -60,6 +60,35 @@ const rewardTip = ref(null);
 const uniqueByName = new Map(
   cubeItems.uniques.filter((item) => !item.id.endsWith('_primal')).map((item) => [item.name, item]),
 );
+import StatSourceTable from './guides/StatSourceTable.vue';
+const statPages = new Map(
+  database
+    .filter(
+      (g) =>
+        ['bases', 'uniqueItems', 'materials'].includes(g.category) || g.id?.startsWith('socket-'),
+    )
+    .map((g) => [g.id, g]),
+);
+function statPage(name) {
+  return statPages.get(article.value.statTargets[name]);
+}
+function showStatItem(event, row) {
+  if (event.type === 'focus') {
+    const target = event.currentTarget;
+    requestAnimationFrame(() => {
+      if (document.activeElement === target) showStatItem({ currentTarget: target }, row);
+    });
+    return;
+  }
+  const entry = statPage(row[0]);
+  if (entry.uniqueId) return showReward(event, row[0], entry.uniqueId);
+  rewardTip.value.show(event.currentTarget, {
+    title: msg(entry.title),
+    imageSrc: entry.imageSrc,
+    kind: msg(categories[entry.category]),
+    imp: baseById.get(entry.id)?.implicit || row.slice(1).filter((cell) => cell !== '—'),
+  });
+}
 const baseById = new Map(cubeItems.bases.map((base) => [base.id, base]));
 function rewardItem(name, variant) {
   const item = variantsById.get(variant) || uniqueByName.get(name);
@@ -729,6 +758,54 @@ function dismissNav(event) {
                 </div>
               </dl>
             </template>
+            <template v-else-if="article.statTargets">
+              <p v-if="article.hasRuneBonuses" class="rune-value-note">
+                {{
+                  msg(
+                    'Rune values are halved in magic, rare and unique items.|Бонус рун в магических, редких и уникальных предметах делится пополам.|魔法、稀有和暗金物品中的符文效果减半。|마법, 희귀, 고유 아이템에서는 룬 효과가 절반입니다.',
+                  )
+                }}
+              </p>
+              <StatSourceTable
+                :key="article.id + '-items'"
+                title="Items|Предметы|物品|아이템"
+                :headers="article.headers"
+                :rows="article.rows"
+                :numeric="article.headers.slice(1).map((_, i) => i + 1)"
+                :initial="article.rows.some((r) => r[1] !== '—') ? 1 : 2"
+              >
+                <template #item="{ row }"
+                  ><button
+                    v-if="statPage(row[0])"
+                    class="unique-drop"
+                    @mouseenter="showStatItem($event, row)"
+                    @focus="showStatItem($event, row)"
+                    @mouseleave="rewardTip.close()"
+                    @blur="rewardTip.close()"
+                    @click="
+                      rewardTip.close();
+                      follow(statPage(row[0]));
+                    "
+                  >
+                    <EntryArt :entry="statPage(row[0])" /><span>{{ row[0] }}</span></button
+                  ><span v-else>{{ row[0] }}</span></template
+                >
+              </StatSourceTable>
+              <StatSourceTable
+                :key="article.id + '-tree'"
+                title="Passive tree|Пассивки дерева|天赋树|패시브 트리"
+                :headers="[
+                  'Passive|Пассивка|天赋|패시브',
+                  'Region|Ветка|区域|지역',
+                  'Modifier type|Тип бонуса|词缀类型|속성 유형',
+                  'Per node|За один узел|每个节点|노드당',
+                  'Nodes|Узлов|节点数|노드 수',
+                ]"
+                :rows="article.passiveRows"
+                :numeric="[3, 4]"
+                :initial="3"
+              />
+            </template>
             <div
               v-else-if="article.rows?.length"
               class="loot-scroll"
@@ -785,15 +862,8 @@ function dismissNav(event) {
                           alt=""
                           :src="sigilArt(row[0])"
                         />
-                        <button
-                          v-if="i === 0 && article.statTargets?.[v]"
-                          class="unique-drop"
-                          @click="follow(database.find((g) => g.id === article.statTargets[v]))"
-                        >
-                          {{ v }}
-                        </button>
                         <details
-                          v-else-if="i === 0 && article.variants?.[JSON.stringify(row)]?.length > 1"
+                          v-if="i === 0 && article.variants?.[JSON.stringify(row)]?.length > 1"
                         >
                           <summary class="unique-drop">
                             <img alt="" :src="itemIcon(...(rewardItem(v) || []))" />{{ v }} ·

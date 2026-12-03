@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 import EntryArt from './guides/EntryArt.vue';
 import LadderTooltip from './LadderTooltip.vue';
-import { locale } from './locale';
+import { locale, t } from './locale';
 import { pickCounts } from './pickRates.mjs';
 const props = defineProps(['profiles', 'rules', 'labelFor', 'previewFor']);
 const emit = defineEmits(['change', 'wiki', 'market']);
@@ -65,7 +65,7 @@ function toggle(kind, id, exclude) {
 <template>
   <section class="pick-panel">
     <header>
-      <h2>{{ ru ? 'Фильтры билдов' : 'Build filters' }}</h2>
+      <h2>{{ t('Фильтры билдов') }}</h2>
       <span class="build-count"
         >{{ profiles.length.toLocaleString(ru ? 'ru' : 'en') }}
         {{ ru ? '· билдов' : 'builds' }}</span

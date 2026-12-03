@@ -166,7 +166,11 @@ for (const line of `
 Ладдер|Ladder|排行榜|순위표
 Кто носит|Who wears it|使用者|착용자
 Профили|Profiles|档案|프로필
-Класс, навык или ID героя|Class, skill or hero ID|职业、技能或英雄 ID|직업, 스킬 또는 영웅 ID
+Минимальный EHP|Minimum EHP|最低 EHP|최소 EHP
+Фильтры билдов|Build filters|构筑筛选|빌드 필터
+Рейтинг|Rankings|排名|순위
+Индекс экипировки|Equipment index|装备索引|장비 색인
+Ник, класс, навык или ID|Name, class, skill or ID|昵称、职业、技能或 ID|닉네임, 직업, 스킬 또는 ID
 Персонажи|Characters|角色|캐릭터
 Персонаж|Character|角色|캐릭터
 Основной навык|Main skill|主技能|주요 스킬
