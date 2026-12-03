@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { locale } from '../locale';
-import { translate } from './catalog.mjs';
+import { translate, normalizeWikiSearch } from './catalog.mjs';
 const props = defineProps({
   title: String,
   headers: Array,
@@ -40,13 +40,12 @@ function bestRoll(cell) {
   return values.length ? Math.max(...values) : null;
 }
 const visible = computed(() => {
-  const terms = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const terms = normalizeWikiSearch(query.value).trim().split(/\s+/).filter(Boolean);
   return props.rows
     .filter((row) => {
-      const haystack = row
-        .map((cell, i) => (cell === '—' ? '' : tr(cell) + ' ' + tr(props.headers[i])))
-        .join(' ')
-        .toLowerCase();
+      const haystack = normalizeWikiSearch(
+        row.map((cell, i) => (cell === '—' ? '' : tr(cell) + ' ' + tr(props.headers[i]))).join(' '),
+      );
       return terms.every((t) => haystack.includes(t));
     })
     .sort((a, b) => {

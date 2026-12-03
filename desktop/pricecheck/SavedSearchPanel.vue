@@ -1,5 +1,6 @@
 <script setup>
 import { computed, nextTick, ref } from 'vue';
+import { normalizeWikiSearch } from '../guides/catalog.mjs';
 import { t, locale } from '../locale';
 const props = defineProps({ favoriteLabel: String, removeLabel: String, filteredFavorites: Array });
 const emit = defineEmits(['open', 'remove']);
@@ -21,12 +22,12 @@ const kind = (row) => row.entry.route?.section || 'search';
 const label = (row) => t(sections.find(([id]) => id === kind(row))?.[1] || 'Поиски');
 const name = (row) => row.entry.title || row.baseName;
 const matches = computed(() => {
-  const terms = query.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const terms = normalizeWikiSearch(query.value).trim().split(/\s+/).filter(Boolean);
   if (!terms.length) return props.filteredFavorites;
   return props.filteredFavorites.filter((row) => {
-    const text = [name(row), label(row), row.mods, row.baseName, ...(row.typeLabels || [])]
-      .join(' ')
-      .toLocaleLowerCase();
+    const text = normalizeWikiSearch(
+      [name(row), label(row), row.mods, row.baseName, ...(row.typeLabels || [])].join(' '),
+    );
     return terms.every((term) => text.includes(term));
   });
 });
