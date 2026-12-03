@@ -1,8 +1,8 @@
 import index from './guides/gameIndex.json';
-import bosses from './guides/bossRewards.json';
+import bosses from './guides/bossRewardsData.mjs';
 import locations from './guides/bossLocations.json';
 import catalog from './guides/dropCatalog.json';
-import guardian from './guides/guardianRoll.json';
+import guardian from './guides/guardianRollData.mjs';
 import reviewedInputs from './guides/wikiReviewed.json';
 import { wikiStatus } from './guides/wikiStatus';
 import combat from './guides/combatSnapshot.json';
@@ -10,14 +10,28 @@ import items from './guides/cubeItems.json';
 import drops from './uniqueDrops.json';
 import recipes from './guides/cubeReference.json';
 import reviewed from './guides/cubeSource.json';
-import vows from './guides/vowRules.json';
+import vows from './guides/vowRulesData.mjs';
 import forge from './guides/forgeReference.json';
 import codex from './guides/codex.json';
 import wiki from './guides/wikiRecords.json';
 
 function apply(data) {
   if (!data || !Number.isInteger(data.build) || data.build < combat.build) return;
-  if (data.bossRewards && data.bossLocations && data.dropCatalog && data.guardianRules) {
+  const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+  if (
+    ![data.recipes, data.notes, data.gems, data.supports, data.monsters, data.words].every(
+      Array.isArray,
+    ) ||
+    ![data.items, data.drops, data.forge, data.vows].every(isRecord) ||
+    ![...data.recipes, ...data.notes].every((row) => typeof row?.id === 'string')
+  )
+    return;
+  if (
+    isRecord(data.bossRewards) &&
+    isRecord(data.bossLocations) &&
+    Array.isArray(data.dropCatalog) &&
+    isRecord(data.guardianRules)
+  ) {
     Object.assign(bosses, data.bossRewards);
     for (const key of Object.keys(locations)) delete locations[key];
     Object.assign(locations, data.bossLocations);

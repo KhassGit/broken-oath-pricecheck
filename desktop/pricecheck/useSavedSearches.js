@@ -20,14 +20,26 @@ export function useSavedSearches(catalog, item, slotRules, searchBase, activeQue
   let initialFavorites = [];
   try {
     const stored = JSON.parse(localStorage.getItem(favoritesKey) || '[]');
-    if (Array.isArray(stored)) initialFavorites = stored;
+    if (Array.isArray(stored))
+      initialFavorites = stored.filter(
+        (entry) => entry?.query && typeof entry.query === 'object' && !Array.isArray(entry.query),
+      );
   } catch {}
   function cleanFavoriteTitle(title) {
-    return (title || '').replace(/^(?:Buy\s+)+/i, '').trim();
+    return (typeof title === 'string' ? title : '').replace(/^(?:Buy\s+)+/i, '').trim();
   }
   for (const entry of initialFavorites) {
-    if (Array.isArray(entry.query?.empty)) {
-      const q = entry.query;
+    const q = entry.query;
+    q.mods = Array.isArray(q.mods) ? q.mods.filter((mod) => mod && typeof mod === 'object') : [];
+    q.groups = Array.isArray(q.groups)
+      ? q.groups.filter((group) => group && typeof group === 'object')
+      : [];
+    for (const group of q.groups) {
+      group.rules = Array.isArray(group.rules)
+        ? group.rules.filter((rule) => rule && typeof rule === 'object')
+        : [];
+    }
+    if (Array.isArray(q.empty)) {
       const rules = slotRules
         .filter((r) => Number(q.empty[r.slotIndex]) > 0)
         .map((r) => ({ ...r, min: Number(q.empty[r.slotIndex]), max: '', weight: 1, tier: '' }));
@@ -43,7 +55,7 @@ export function useSavedSearches(catalog, item, slotRules, searchBase, activeQue
       delete q.empty;
     }
     entry.title = cleanFavoriteTitle(entry.title);
-    if (entry.card) {
+    if (entry.card && typeof entry.card === 'object') {
       entry.card.title = cleanFavoriteTitle(entry.card.title);
       entry.id = JSON.stringify([entry.card.title, entry.query]);
     }

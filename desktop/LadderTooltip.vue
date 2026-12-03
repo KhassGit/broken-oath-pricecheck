@@ -23,11 +23,18 @@ async function show(target, data) {
   }
   const a = target.getBoundingClientRect(),
     b = box.value.getBoundingClientRect();
-  const left =
-    a.right + b.width + 10 <= innerWidth ? a.right + 6 : Math.max(4, a.left - b.width - 6);
+  const fitsRight = a.right + 6 + b.width <= innerWidth - 4;
+  const fitsLeft = a.left - 6 - b.width >= 4;
+  let left = a.left;
+  let top = a.top;
+  if (fitsRight) left = a.right + 6;
+  else if (fitsLeft) left = a.left - b.width - 6;
+  else if (innerHeight - a.bottom >= b.height + 10 || innerHeight - a.bottom >= a.top)
+    top = a.bottom + 6;
+  else top = a.top - b.height - 6;
   position.value = {
-    left: left + 'px',
-    top: Math.max(4, Math.min(a.top, innerHeight - b.height - 4)) + 'px',
+    left: Math.max(4, Math.min(left, innerWidth - b.width - 4)) + 'px',
+    top: Math.max(4, Math.min(top, innerHeight - b.height - 4)) + 'px',
   };
 }
 function escape(e) {

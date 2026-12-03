@@ -1,18 +1,19 @@
-"""Public SC Trade aggregates only. Archive UTC hourly observations and maintain compact feeds for the overlay."""
+"""Public trade league aggregates. Archive UTC hourly observations and maintain compact feeds for the overlay."""
 
 import collections
 import concurrent.futures
 import datetime as dt
 import json
 import pathlib
+import re
 import statistics
 import sys
 from urllib.request import urlopen
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scanner"))
-from currency_quotes import exchange_rates, silver_price  # noqa: E402
+from currency_quotes import exchange_rates, silver_price
 
-API = "https://clqwoilqnxutwsvdlrth.supabase.co/storage/v1/object/public/public-api/v1/market/bt1-sc-trade/"
+API = "https://api.playbrokenoath.com/v1/"
 
 
 def fetch(path):
@@ -20,16 +21,19 @@ def fetch(path):
         return json.load(response)
 
 
-def record(folder):
-    index = fetch("index.json")
+def record(folder, league):
+    def market(path):
+        return fetch(f"market/{league}/{path}")
+
+    index = market("index.json")
     stamp = index["generated_at"]
     day = dt.date.fromisoformat(stamp[:10])
     listings = {}
     with concurrent.futures.ThreadPoolExecutor(5) as pool:
-        for page in pool.map(fetch, index["files"]):
+        for page in pool.map(market, index["files"]):
             for row in page["listings"]:
                 listings[row["id"]] = row
-    if len(listings) != index["total"] or fetch("index.json")["generated_at"] != stamp:
+    if len(listings) != index["total"] or market("index.json")["generated_at"] != stamp:
         raise RuntimeError("Market snapshot changed; retry later")
     groups = collections.defaultdict(list)
 
@@ -76,6 +80,7 @@ def record(folder):
             near,
         ]
 
+    pathlib.Path(folder).mkdir(parents=True, exist_ok=True)
     file = pathlib.Path(folder) / "history.json"
     days = json.loads(file.read_text()) if file.exists() else {}
     days = {
@@ -105,7 +110,7 @@ def archive_hour(folder, snapshot, daily_history):
     for entry in [*daily_history, snapshot]:
         if not entry.get("directQuotes"):
             continue
-        time = dt.datetime.fromisoformat(entry["time"]).astimezone(dt.timezone.utc)
+        time = dt.datetime.fromisoformat(entry["time"]).astimezone(dt.UTC)
         hour = time.replace(minute=0, second=0, microsecond=0)
         key = hour.isoformat(timespec="seconds")
         if key in recent and recent[key]["time"] >= entry["time"]:
@@ -129,5 +134,28 @@ def archive_hour(folder, snapshot, daily_history):
     recent_file.write_text(json.dumps(recent, separators=(",", ":")), encoding="utf8")
 
 
+def active_leagues():
+    now = dt.datetime.now(dt.UTC)
+    return [
+        row["id"]
+        for row in fetch("leagues.json")["leagues"]
+        if row.get("trade")
+        and re.fullmatch(r"[a-z0-9]+-(sc|hc)-trade", row["id"])
+        and dt.datetime.fromisoformat(row["starts_at"])
+        <= now
+        < dt.datetime.fromisoformat(row["ends_at"])
+    ]
+
+
 if __name__ == "__main__":
-    record(sys.argv[1])
+    if sys.argv[1:] == ["--list"]:
+        print(json.dumps(active_leagues()))
+    else:
+        root = pathlib.Path(sys.argv[1])
+        leagues = sys.argv[2:] or active_leagues()
+        for league in leagues:
+            if not re.fullmatch(r"[a-z0-9]+-(sc|hc)-trade", league):
+                raise ValueError("Invalid public trade league")
+            record(
+                root if league == "bt1-sc-trade" else root / "leagues" / league, league
+            )

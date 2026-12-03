@@ -1,4 +1,4 @@
-import vowRules from './vowRules.json' with { type: 'json' };
+import vowRules from './vowRulesData.mjs';
 import { rollMagic, awaken, infuseIdol } from './idolRoute.mjs';
 import { nextPool } from './idolProgression.mjs';
 import { rollLine } from './idolSimulator.mjs';

@@ -117,6 +117,14 @@ function parseMap(farm, line, time) {
       trace(farm, time(line), wallet[1], +wallet[4], 'outside');
     return;
   }
+  const pulse = /PopMat\d+: first (gloomsilver|rivenstone) = Inventory glyph pulse, no toast/.exec(
+    line,
+  );
+  if (pulse) {
+    const at = time(line);
+    if (at !== null) (farm.pickupPulses ||= {})[pulse[1]] = { at, open: farm.open };
+    return;
+  }
   if (/Wallet\d+: save /.test(line)) {
     reconcileGold(farm, line, time(line));
     return;

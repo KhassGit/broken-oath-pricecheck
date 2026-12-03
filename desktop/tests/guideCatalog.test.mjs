@@ -39,3 +39,14 @@ test('every guide has a working practice recipe and mismatched tiers cannot tran
   assert.equal(evaluatePractice('Rune Pressing', ['rI', 'rII', 'rI']), 'incompatible');
   assert.equal(practiceOutput('Jewel Polishing', ['cut', 'cut', 'cut']), 'faceted');
 });
+
+test('translated title prefixes and partial names precede incidental keyword matches', () => {
+  const keyword = { title: 'Help|Справка', keys: 'регенерация' };
+  const partial = { title: 'Mana|Быстрая регенерация маны' };
+  const prefix = { title: 'Life regeneration|Регенерация здоровья' };
+  assert.deepEqual(findGuides([keyword, partial, prefix], '', '', 'реген'), [
+    prefix,
+    partial,
+    keyword,
+  ]);
+});

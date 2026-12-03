@@ -1,5 +1,6 @@
 <script setup>
 import '../marketMods.css';
+import { formatUniqueMod, hasDisplayableUniqueMod } from './formatUniqueMod.mjs';
 import AffixBadge from '../AffixBadge.vue';
 import { itemIcon } from '../marketArt';
 import catalogue from './cubeItems.json';
@@ -9,24 +10,12 @@ const props = defineProps({ uid: String, artwork: Boolean });
 const items = new Map(catalogue.uniques.map((item) => [item.id, item]));
 const bases = new Map(catalogue.bases.map((item) => [item.id, item]));
 const item = computed(() => items.get(props.uid));
-const mods = computed(() =>
-  (item.value?.lines || []).filter((line) => {
-    const template = line.description || line.label;
-    return !/\bX\b/.test(template) || [line.lo, line.hi, line.lo2, line.hi2].some(Number);
-  }),
-);
+const mods = computed(() => (item.value?.lines || []).filter(hasDisplayableUniqueMod));
 function roll(line) {
   const ranges = [];
   if (line.lo !== line.hi) ranges.push(line.lo + '–' + line.hi);
   if (line.lo2 !== line.hi2) ranges.push(line.lo2 + '–' + line.hi2);
   return ranges.join(' / ') || (locale.value === 'ru' ? 'Фикс.' : 'Fixed');
-}
-function text(line) {
-  const range = (lo, hi) => (lo === hi ? String(lo) : lo + '–' + hi);
-  return (line.description || line.label)
-    .replace(/\bX\b/g, () => (line.lo || line.hi ? range(line.lo, line.hi) : '…'))
-    .replace(/\bY\b/g, () => range(line.lo2, line.hi2))
-    .replace(/\{n\}\|plural\(one=([^,]+),other=([^)]*)\)/g, '$2');
 }
 </script>
 <template>
@@ -50,9 +39,10 @@ function text(line) {
         </div>
         <ul class="readable-mods">
           <li v-for="(line, index) in mods" :key="index">
-            <span>{{ text(line) }}</span><AffixBadge kind="Unique" /><span class="roll-value">{{
-              roll(line)
-            }}</span>
+            <span>{{ formatUniqueMod(line) }}</span><AffixBadge kind="Unique" /><span
+              class="roll-value"
+              >{{ roll(line) }}</span
+            >
           </li>
         </ul>
       </div>

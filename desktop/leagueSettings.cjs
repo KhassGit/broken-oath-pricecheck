@@ -34,6 +34,7 @@ async function loadLeagueSettings(app, ipcMain, boundary) {
       name: l.name + ' · ' + (l.hardcore ? 'HC Trade' : 'SC Trade'),
       trade: l.trade,
       start: l.starts_at,
+      end: l.ends_at,
     }))
     .concat(
       codes.map((code) => ({ id: 'local:' + code, name: 'Private · ' + code, private: true })),

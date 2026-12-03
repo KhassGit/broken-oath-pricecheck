@@ -1,4 +1,4 @@
-import rules from './bossRewards.json' with { type: 'json' };
+import rules from './bossRewardsData.mjs';
 
 // Jackpot categories are mutually exclusive. Separate reward calls can both succeed.
 export function coreRoll({ slots, rl, depth, land, level }) {

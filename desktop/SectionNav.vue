@@ -23,7 +23,7 @@ function toggle() {
   menu.value.style.left = Math.max(4, Math.min(innerWidth - 180, rect.right - 176)) + 'px';
   menu.value.showPopover();
   open.value = true;
-  menu.value.querySelector('[aria-current=page],button')?.focus();
+  (menu.value.querySelector('[aria-current=page]') || menu.value.querySelector('button'))?.focus();
 }
 function navigate(id) {
   close();
@@ -141,7 +141,10 @@ const navLinks = [
   inset: auto;
   margin: 0;
   padding: 4px;
-  width: 176px;
+  box-sizing: border-box;
+  width: min(176px, calc(100vw - 8px));
+  max-height: calc(100vh - 48px);
+  overflow: auto;
   background: #1a2934;
   color: #dbe5ed;
   border: 1px solid #455e6e;

@@ -1,5 +1,5 @@
 <script setup>
-import vowRules from './vowRules.json';
+import vowRules from './vowRulesData.mjs';
 import CubeTray from './CubeTray.vue';
 import { computed, ref, watch } from 'vue';
 import SearchChoice from '../SearchChoice.vue';

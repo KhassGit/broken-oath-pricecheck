@@ -63,15 +63,25 @@ async function checkSavedWallet(dir, session, credit) {
       const delta = balances[id] - previous.balances[id];
       const add = delta - (seen - previous.direct[id]);
       const pending = farm.coop?.[id];
-      if (add > 0 && pending && add <= pending.offered - pending.picked) {
-        credit(farm, session.end, id, add);
-        require('./mapFarm.cjs').trace(farm, session.end, id, add, 'save');
-        pending.picked += add;
+      const pulse = farm.pickupPulses?.[id];
+      const firstPickup =
+        pulse?.open === farm.open && pulse.at > previous.stamp && pulse.at <= stamp;
+      // The pulse confirms one pickup, but never states the stack size.
+      const offered = pending && add <= pending.offered - pending.picked;
+      if (add > 0 && (offered || (firstPickup && add === 1))) {
+        const at = firstPickup && add === 1 ? pulse.at : session.end;
+        credit(farm, at, id, add);
+        require('./mapFarm.cjs').trace(farm, at, id, add, 'save');
+        if (offered) pending.picked += add;
         const hud = session.hudFarm,
           interval = hud?.coop?.[id];
-        if (interval && hud.open != null && add <= interval.offered - interval.picked) {
-          credit(hud, session.end, id, add);
-          interval.picked += add;
+        const hudOffer = interval && add <= interval.offered - interval.picked;
+        if (
+          hud?.open != null &&
+          (hudOffer || (firstPickup && hud.pickupPulses?.[id]?.at === pulse.at))
+        ) {
+          credit(hud, at, id, add);
+          if (hudOffer) interval.picked += add;
         }
       }
     }
