@@ -1,7 +1,7 @@
 const { app, BrowserWindow, ipcMain, screen, Notification } = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const { lastCharacterSession } = require('./leagueHistory.cjs');
+const { lastCharacterSession, riftReportSessions } = require('./leagueHistory.cjs');
 const { ingest } = require('./log.cjs');
 const { checkSavedWallet, readBalances } = require('./savedWallet.cjs');
 const { credit } = require('./mapFarm.cjs');
@@ -221,13 +221,11 @@ async function startTracker(
       };
     },
     () => {
-      const recorded = Object.values(state.sessions);
-      if (recorded.some((s) => s.visitOffset != null && s.visitOffset < s.offset)) return null;
       const character = lastCharacterSession(state);
       const name = character?.hero?.name;
-      if (!name && recorded.some((s) => s.hero?.name)) return null;
+      const recorded = riftReportSessions(state, character);
+      if (!recorded) return null;
       const sessions = recorded
-        .filter((s) => !name || s.hero?.name === name)
         .map(({ visits, clearReports, lootEvents }) => ({ visits, clearReports, lootEvents }))
         .filter((s) => s.visits?.length || s.clearReports?.length || s.lootEvents?.length);
 
