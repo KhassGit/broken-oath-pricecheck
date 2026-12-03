@@ -749,11 +749,27 @@ const redRows = computed(() =>
                         .filter(Boolean)
                         .join(' · ')
                     }}</small>
-                    <small v-for="fight in r.pickups?.guardianFights" :key="fight.at + fight.boss">
-                      {{ tr('Guardian DPS', 'DPS по стражу') }} ·
-                      {{ fight.dps.toLocaleString(locale) }} · {{ fight.seconds }}
-                      {{ tr('s', 'с') }}
-                    </small>
+                    <dl
+                      v-for="fight in r.pickups?.guardianFights"
+                      :key="fight.at + fight.boss"
+                      class="guardian-result"
+                    >
+                      <div>
+                        <dt>{{ tr('Guardian DPS', 'DPS по стражу') }}</dt>
+                        <dd :title="fight.dps.toLocaleString(locale)">
+                          {{
+                            fight.dps.toLocaleString(locale, {
+                              notation: 'compact',
+                              maximumFractionDigits: 1,
+                            })
+                          }}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{{ tr('Fight time', 'Время боя') }}</dt>
+                        <dd>{{ fight.seconds.toLocaleString(locale) }} {{ tr('s', 'с') }}</dd>
+                      </div>
+                    </dl>
                     <details v-if="r.pickups?.sigilEffects || r.pickups?.corePressure">
                       <summary>{{ tr('Run bonuses', 'Бонусы захода') }}</summary>
                       <p v-if="r.pickups.sigilEffects">Sigils — {{ r.pickups.sigilEffects }}</p>
@@ -1327,5 +1343,30 @@ details[open]:has(> .hud-section-summary) + details {
 .pickup-item :deep(.entry-art) {
   width: 28px;
   height: 28px;
+}
+.guardian-result {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0 0;
+  padding-top: 4px;
+  border-top: 1px solid #354752;
+  font-size: 12px;
+}
+.guardian-result > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 8px;
+}
+.guardian-result dt {
+  color: #afc1cb;
+}
+.guardian-result dd {
+  margin: 0;
+  color: #e4eee9;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 </style>
