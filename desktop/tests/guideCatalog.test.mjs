@@ -59,3 +59,11 @@ test('jackpot guide precedes reward sources for English and Russian spellings', 
     assert.deepEqual(findGuides([source, jackpot], '', '', query), [jackpot, source]);
   }
 });
+
+test('possessive item names rank first with straight, curly or omitted apostrophes', () => {
+  const item = { title: "Nugiyen's Bladebrew", uniqueId: 'sr29_nugiyens_bladebrew' };
+  const boss = { title: 'The Mire Colossus', keys: item.title };
+  for (const query of [item.title, 'Nugiyen’s Bladebrew', 'Nugiyens Bladebrew']) {
+    assert.deepEqual(findGuides([boss, item], '', '', query), [item, boss]);
+  }
+});
