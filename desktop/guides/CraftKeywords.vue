@@ -46,11 +46,14 @@ const segments = computed(() =>
       i % 2 && (!props.exact || text === props.text)
         ? props.current?.category === 'gems' && ['vow', 'vows'].includes(word)
           ? map.get('vow skills')
-          : !props.exact && damageWords.has(word)
-            ? props.current?.stat === 'Resist'
-              ? database.find((g) => g.id === 'stat-Resist')
-              : damageWords.get(word)
-            : map.get(word)
+          : word === 'poison' &&
+              ['codex-dot', 'codex-c30_Steps_22_Text'].includes(props.current?.id)
+            ? map.get('poisons')
+            : !props.exact && damageWords.has(word)
+              ? props.current?.stat === 'Resist'
+                ? database.find((g) => g.id === 'stat-Resist')
+                : damageWords.get(word)
+              : map.get(word)
         : null;
     return {
       text,

@@ -1,3 +1,4 @@
+import { ailmentPages, dotDetails } from './ailments.js';
 import { damageOverview, damageTypes } from './damageTypes.js';
 import { formatUniqueMod, hasDisplayableUniqueMod, uniqueItemTitle } from './formatUniqueMod.mjs';
 import { itemIcon } from '../marketArt';
@@ -46,6 +47,7 @@ export const cubeRecords = records.map((r) => {
 export const database = [
   ...codex.map((e) => ({
     ...e,
+    ...(['codex-dot', 'codex-c30_Steps_22_Text'].includes(e.id) ? dotDetails : {}),
     ...(e.id === 'codex-c30_Steps_6_Text'
       ? {
           ...characterStats.find((page) => page.id === 'stat-Resist'),
@@ -92,6 +94,7 @@ export const database = [
   ...forgeGuides,
   ...cubeRecords,
   ...characterStats,
+  ...ailmentPages,
   damageOverview,
   ...damageTypes,
   ...lootGuides,
