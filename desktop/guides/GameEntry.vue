@@ -5,6 +5,7 @@ import EntryArt from './EntryArt.vue';
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
 import MonsterScaling from './MonsterScaling.vue';
+import PinnacleLocation from './PinnacleLocation.vue';
 import RaidLocations from './RaidLocations.vue';
 import bossLocations from './bossLocations.json';
 import FlaskPool from './FlaskPool.vue';
@@ -33,6 +34,26 @@ const displayStats = computed(() => {
     return { SpellDamage: range, ...stats };
   }
   return stats;
+});
+const pinnacle = computed(() => {
+  const encounter = props.entry.encounter?.pinnacle;
+  const id = props.entry.keys;
+  const location = Object.values(bossLocations).find(
+    (row) =>
+      row.alias &&
+      (row.fragment === encounter?.fragment ||
+        (props.entry.encounter?.rewards?.length &&
+          id === row.alias.toLowerCase().replaceAll(' ', '_'))),
+  );
+  return location
+    ? {
+        level: location.unlock,
+        from: location.fragmentLevel,
+        need: location.need,
+        fragment: location.fragment,
+        land: location.land,
+      }
+    : encounter;
 });
 const raidMaps = computed(() => {
   const zones = props.entry.encounter?.guardian || props.entry.encounter?.monster || [];
@@ -97,7 +118,9 @@ const labels = {
       <CraftKeywords :text="msg(entry.desc)" :current="entry" @read="$emit('read', $event)" />
     </p>
     <section v-if="entry.encounter">
-      <h3>{{ msg('Where to find|Где искать') }}</h3>
+      <h3 v-if="entry.encounter.guardian?.length || entry.encounter.monster?.length || pinnacle">
+        {{ msg('Where to find|Где искать') }}
+      </h3>
       <RaidLocations
         v-if="Object.keys(raidMaps).length"
         :maps="raidMaps"
@@ -116,17 +139,12 @@ const labels = {
       >
         {{ msg('Rupture biomes|Биомы Разлома') }} · {{ entry.encounter.monster.join(', ') }}
       </p>
-      <p v-if="entry.encounter.pinnacle">
-        {{ msg('Pinnacle encounter|Вершинная битва') }} · RL {{ entry.encounter.pinnacle.level }}+.
-        {{
-          msg(
-            'Collect fragments from Riven Guardians starting at RL|Соберите фрагменты со стражей Riven начиная с RL',
-          )
-        }}
-        {{ entry.encounter.pinnacle.from }}.
-        {{ msg('At the Pinnacle node on the Atlas, spend|В узле Pinnacle на Атласе потратьте') }}
-        {{ entry.encounter.pinnacle.need }} × {{ entry.encounter.pinnacle.fragment }}.
-      </p>
+      <PinnacleLocation
+        v-if="pinnacle"
+        :pinnacle="pinnacle"
+        :entry="entry"
+        @read="$emit('read', $event)"
+      />
       <template v-if="entry.encounter.rewards?.length"
         ><h3>{{ msg('Pinnacle drops|Добыча вершинной битвы') }}</h3>
         <p v-for="r in entry.encounter.rewards" :key="r.name">
@@ -171,7 +189,11 @@ const labels = {
         ></template
       >
     </div>
-    <dl :class="{ gemStats: entry.category === 'gems' }" v-if="Object.keys(displayStats).length">
+    <dl
+      class="entry-stats"
+      :class="{ gemStats: entry.category === 'gems' }"
+      v-if="Object.keys(displayStats).length"
+    >
       <div
         v-for="(value, key) in displayStats"
         :key="key"
@@ -259,13 +281,13 @@ const labels = {
   color: #c4f4e3;
   cursor: pointer;
 }
-.entry dl {
+.entry .entry-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 1px;
   background: #334650;
 }
-.entry dl div {
+.entry .entry-stats > div {
   background: #1c2b36;
   padding: 10px;
 }
@@ -302,11 +324,11 @@ const labels = {
 .requirements b {
   color: #eaf1f3;
 }
-.entry dl {
+.entry .entry-stats {
   background: transparent;
   gap: 6px;
 }
-.entry dl div {
+.entry .entry-stats > div {
   border: 1px solid #324854;
   border-radius: 6px;
 }
