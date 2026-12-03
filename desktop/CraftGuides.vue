@@ -453,7 +453,7 @@ const bookmark = computed(() => {
             wiki: { mode: mode.value, category: cat, group: grp, id: entryId(article.value) },
           },
     title: msg(article.value?.title || groups[grp] || categories[cat] || modes[mode.value]),
-    icon: './' + (navArt[cat] || navArt[mode.value] || 'tray.png'),
+    icon: article.value?.imageSrc || './' + (navArt[cat] || navArt[mode.value] || 'tray.png'),
   };
 });
 defineExpose({ stepBack, atEntry, bookmark });
