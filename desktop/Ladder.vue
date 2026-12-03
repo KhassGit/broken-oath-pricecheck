@@ -655,6 +655,21 @@ const bookmark = computed(
     },
 );
 defineExpose({ stepBack, bookmark });
+const summaryDate = computed(
+  () =>
+    new Intl.DateTimeFormat(locale.value, {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }),
+);
+function shortStamp(value) {
+  const date = new Date(value);
+  return value == null || value === '' || !Number.isFinite(date.getTime())
+    ? '—'
+    : summaryDate.value.format(date);
+}
 </script>
 <template>
   <article class="ladder">
@@ -678,12 +693,12 @@ defineExpose({ stepBack, bookmark });
         <dl v-if="index">
           <div>
             <dt>{{ t('Рейтинг') }}</dt>
-            <dd>{{ localTime(index.time, locale) }}</dd>
+            <dd :title="localTime(index.time, locale)">{{ shortStamp(index.time) }}</dd>
           </div>
           <div>
             <dt>{{ t('Индекс экипировки') }}</dt>
-            <dd>
-              {{ localTime(index.equipmentTime, locale) }}
+            <dd :title="localTime(index.equipmentTime, locale)">
+              {{ shortStamp(index.equipmentTime) }}
             </dd>
           </div>
           <div>
@@ -731,16 +746,16 @@ defineExpose({ stepBack, bookmark });
             @change="pickRules = $event"
           >
             <div class="build-search-controls">
-              <label class="ehp-filter"
-                >{{ t('Минимальный EHP') }}
-                <input type="number" min="0" step="any" v-model.number="minEhp" placeholder="0" />
-              </label>
               <input
                 type="search"
                 v-model="query"
                 :placeholder="t('Ник, класс, навык или ID')"
                 :aria-label="t('Ник, класс, навык или ID')"
               />
+              <label class="ehp-filter"
+                >{{ t('Минимальный EHP') }}
+                <input type="number" min="0" step="any" v-model.number="minEhp" placeholder="0" />
+              </label>
               <button
                 v-if="cls || query || minEhp !== '' || pickRules.length || worn"
                 @click="reset"
@@ -2359,11 +2374,13 @@ summary {
 }
 .lad-intro dl {
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 8px 18px;
+  padding: 8px 12px;
+  background: #1d2e39;
+  border-radius: 5px;
 }
 .lad-intro dl > div {
-  border-left: 1px solid #405461;
-  padding-left: 10px;
+  min-width: 0;
 }
 .lad-intro dt {
   font-size: 11px;
@@ -2523,28 +2540,32 @@ summary {
   gap: 4px;
   white-space: nowrap;
 }
-.ehp-filter {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 4px;
-}
-.ehp-filter input {
-  box-sizing: border-box;
-  width: 9ch;
-  max-width: 100%;
-  padding: 3px 4px;
-  font: inherit;
-}
 .build-search-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 0 8px;
+  display: grid;
+  gap: 8px;
+  padding: 10px 0 12px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #354955;
 }
-.build-search-controls input[type='search'] {
+.build-search-controls .ehp-filter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8ch;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.build-search-controls input {
+  box-sizing: border-box;
   width: 100%;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  padding: 4px 8px;
+  background: #12202a;
+  border: 1px solid #405662;
+  border-radius: 4px;
+  color: inherit;
+  font: inherit;
 }
 @container (max-width: 490px) {
   .paperdoll:not(.sparse) {
