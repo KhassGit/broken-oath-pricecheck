@@ -425,23 +425,26 @@ async function startTracker(
         rect.width,
         s.showGraphs === false && measuredWidth ? measuredWidth : Math.round(336 * s.scale),
       ),
-      height = measuredHeight || Math.round((176 + 22 * s.coins.length) * s.scale);
+      height = Math.min(
+        rect.height,
+        measuredHeight || Math.round((176 + 22 * s.coins.length) * s.scale),
+      );
+    const maxX = rect.width - width;
+    const maxY = rect.height - height;
+    const custom = s.corner === 'custom';
+    const offsetX = custom ? s.offsetX || 0 : s.corner.endsWith('right') ? maxX - 10 : 10;
+    const offsetY = custom
+      ? s.offsetY || 0
+      : s.corner === 'left-below-party'
+        ? Math.max(10, Math.min(Math.round(rect.height * 0.44), maxY - 10))
+        : s.corner.startsWith('bottom')
+          ? maxY - 10
+          : 10;
     hud.setBounds({
       width,
       height,
-      x:
-        s.corner === 'custom'
-          ? rect.x + Math.max(0, Math.min(s.offsetX || 0, rect.width - width))
-          : rect.x + (s.corner.endsWith('right') ? rect.width - width - 10 : 10),
-      y:
-        s.corner === 'custom'
-          ? rect.y + Math.max(0, Math.min(s.offsetY || 0, rect.height - height))
-          : rect.y +
-            (s.corner === 'left-below-party'
-              ? Math.max(10, Math.min(Math.round(rect.height * 0.44), rect.height - height - 10))
-              : s.corner.startsWith('bottom')
-                ? rect.height - height - 10
-                : 10),
+      x: rect.x + Math.max(0, Math.min(offsetX, maxX)),
+      y: rect.y + Math.max(0, Math.min(offsetY, maxY)),
     });
     hud.setOpacity(s.opacity);
     hud.showInactive();
