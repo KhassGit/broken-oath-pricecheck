@@ -224,10 +224,15 @@ const returnButton = ref(null);
 let listOrigin = null;
 function openListItem(row) {
   openLots(row);
-  listOrigin = { key: key(row), category: category.value, scroll: marketSection.value.scrollTop };
+  listOrigin = {
+    key: key(row),
+    category: category.value,
+    top: marketSection.value.scrollTop,
+    left: marketSection.value.scrollLeft,
+  };
   nextTick(() => {
     if (!returnButton.value) return;
-    marketSection.value.scrollTop = 0;
+    marketSection.value.scrollTo(0, 0);
     returnButton.value.focus({ preventScroll: true });
   });
 }
@@ -246,7 +251,7 @@ function restoreList() {
   nextTick(() => {
     const section = marketSection.value;
     if (!section) return;
-    section.scrollTop = origin.scroll;
+    section.scrollTo(origin.left, origin.top);
     section
       .querySelector('[data-market-key="' + CSS.escape(origin.key) + '"] .identity')
       ?.focus({ preventScroll: true });
