@@ -749,6 +749,11 @@ const redRows = computed(() =>
                         .filter(Boolean)
                         .join(' · ')
                     }}</small>
+                    <small v-for="fight in r.pickups?.guardianFights" :key="fight.at + fight.boss">
+                      {{ tr('Guardian DPS', 'DPS по стражу') }} ·
+                      {{ fight.dps.toLocaleString(locale) }} · {{ fight.seconds }}
+                      {{ tr('s', 'с') }}
+                    </small>
                     <details v-if="r.pickups?.sigilEffects || r.pickups?.corePressure">
                       <summary>{{ tr('Run bonuses', 'Бонусы захода') }}</summary>
                       <p v-if="r.pickups.sigilEffects">Sigils — {{ r.pickups.sigilEffects }}</p>

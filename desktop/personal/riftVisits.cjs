@@ -25,6 +25,24 @@ function recordVisit(session, line, time) {
     return;
   }
   if (session.visit && !session.exit && !line.includes('zone_exit ')) {
+    if (line.includes('Clock92: guardian_fight')) {
+      const match =
+        /Display: Clock92: guardian_fight ([a-z0-9_]+) kill \| engaged ([\d.]+) s, first hit [\d.]+ s ago \| dealt (\d+) = (\d+) dps \(hero_dps \d+\)/.exec(
+          line,
+        );
+      if (match) {
+        const at = time(line);
+        const fights = (session.visit.guardianFights ||= []);
+        if (at != null && !fights.some((f) => f.at === at && f.boss === match[1]))
+          fights.push({
+            at,
+            boss: match[1],
+            seconds: Number(match[2]),
+            damage: Number(match[3]),
+            dps: Number(match[4]),
+          });
+      }
+    }
     const piles =
       /Display: LootFlow\d+: L_Zone_Rift .*?gold piles (\d+)/.exec(line) ||
       /Telemetry: map_clear queued .*?"loot_gold_piles":(\d+)/.exec(line);
