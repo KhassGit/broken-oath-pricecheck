@@ -170,6 +170,7 @@ function startUsage(
       if (Number(key) < today - 6 || Number(key) > today) delete state.scans[key];
     return state.scans;
   }
+  let newerVisitPending = false;
   async function sendHistory() {
     if (!state.enabled || historyController || !state.id) return;
     historyController = new AbortController();
@@ -251,8 +252,17 @@ function startUsage(
       // Retry the history independently of scan and farm reports.
     } finally {
       historyController = undefined;
+      if (newerVisitPending && !queuedHistory) {
+        newerVisitPending = false;
+        await sendHistory();
+      }
     }
   }
+  app.on('rift-visit-recorded', () => {
+    if (!state.enabled) return;
+    if (historyController || queuedHistory) newerVisitPending = true;
+    return sendHistory();
+  });
   setTimeout(sendHistory, 20000).unref();
   setInterval(sendHistory, 300000).unref();
   async function send() {

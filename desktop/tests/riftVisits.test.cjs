@@ -92,3 +92,26 @@ test('keep one measured Guardian kill inside its Rift even when the displayed cl
     { at: 1000, boss: 'mountain_king', seconds: 0, damage: 3089, dps: 6178 },
   ]);
 });
+
+test('direct travel between two Tundra runs records each exit and its own gold', () => {
+  const session = {};
+  let at = 0;
+  const add = (msg) => recordVisit(session, 'LogBrokenOath: ' + msg, () => at++);
+  for (const [seconds, gold] of [
+    [37, 177],
+    [52, 100],
+  ]) {
+    add('Display: TelLevel72: zone_enter L_Zone_Rift');
+    add("Display: Zone: SetZone 'The Tundra Desert' (rift): 52 packs");
+    add('Display: UXQ r60: Dragonling grabs ' + gold + ' gold - pickup_gold');
+    add('Telemetry: zone_exit Rift reason leave deaths 0');
+    add('Telemetry: zone_exit clock (r78) seconds ' + seconds + ' wall_s ' + seconds);
+  }
+  assert.deepEqual(
+    session.visits.map((visit) => [visit.pickups.zone, visit.seconds, visit.pickups.goldPicked]),
+    [
+      ['The Tundra Desert', 37, 177],
+      ['The Tundra Desert', 52, 100],
+    ],
+  );
+});

@@ -580,6 +580,7 @@ async function startTracker(
     return true;
   }
   async function tick() {
+    const previousExit = state.sessions[state.current]?.visits?.at(-1)?.at;
     let changed = false,
       catchup = false;
     try {
@@ -622,7 +623,11 @@ async function startTracker(
       status = e.code === 'ENOENT' ? 'Waiting for game log' : 'Game log unavailable';
     }
     try {
-      if (changed) await save();
+      if (changed) {
+        await save();
+        const latestExit = state.sessions[state.current]?.visits?.at(-1)?.at;
+        if (latestExit != null && latestExit !== previousExit) app.emit('rift-visit-recorded');
+      }
     } catch {
       status = 'Could not save statistics';
     }
