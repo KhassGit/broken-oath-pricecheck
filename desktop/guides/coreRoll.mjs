@@ -23,12 +23,7 @@ export function coreRoll({ slots, rl, depth, land, level }) {
     const sum = pool.reduce((a, i) => a + weight(i), 0);
     for (const i of pool) {
       const share = weight(i) / sum;
-      add(
-        i[0],
-        i[1],
-        'jackpot',
-        ((jackpot * rules.weights[kind]) / total) * share,
-      );
+      add(i[0], i[1], 'jackpot', ((jackpot * rules.weights[kind]) / total) * share);
       if (kind === 'primal' && level >= 61) add(i[0], i[1], 'primal', share * rules.corePrimal);
       if (kind === 'deep_forged')
         add(i[0], i[1], 'deep', share * Math.min(1, rules.deepForge * boost));
