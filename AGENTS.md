@@ -35,3 +35,5 @@ For every game loot UI change, check the installed game catalog and textures for
 Reuse the HUD data table and existing item, price and window controls when adding equivalent views. Keep HUD labels non-selectable and verify sortable column headers and keyboard interaction.
 
 For Wiki frontend work, use the project skill in .agents/skills/oath-frontend/SKILL.md and reuse the shared Wiki controls.
+
+For material behavior changes, use the project OpenSpec skills in `.agents/skills` to propose the change and agree with the user on concrete action → expected result scenarios before implementation. Apply the agreed change, verify those scenarios and archive the verified spec; cosmetic edits and straightforward refactors need no spec.
