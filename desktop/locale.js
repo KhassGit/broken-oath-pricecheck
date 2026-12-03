@@ -57,6 +57,7 @@ for (const line of `
 Поиски|Searches|搜索|검색
 Найти в избранном|Search favorites|搜索收藏|즐겨찾기 검색
 Ничего не найдено|No matches|没有结果|검색 결과 없음
+В этом разделе пока нет избранного|No favorites in this section yet|此分类中暂无收藏|이 섹션에는 아직 즐겨찾기가 없습니다
 Пока нет избранного|No favorites yet|暂无收藏|즐겨찾기가 없습니다
 Добавляйте записи звездой на нужной странице.|Use the star on a page to save it here.|点击页面上的星标即可收藏。|페이지의 별을 눌러 저장하세요.
 Избранное|Favorites|收藏|즐겨찾기

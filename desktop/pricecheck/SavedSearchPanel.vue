@@ -153,13 +153,19 @@ const date = computed(
         </table>
         <div v-else class="empty">
           <strong role="status">{{
-            t(filteredFavorites.length ? 'Ничего не найдено' : 'Пока нет избранного')
+            t(
+              !filteredFavorites.length
+                ? 'Пока нет избранного'
+                : section && !query.trim()
+                  ? 'В этом разделе пока нет избранного'
+                  : 'Ничего не найдено',
+            )
           }}</strong>
           <p v-if="!filteredFavorites.length">
             {{ t('Добавляйте записи звездой на нужной странице.') }}
           </p>
           <button
-            v-if="query || section"
+            v-if="filteredFavorites.length && (query || section)"
             @click="
               query = '';
               section = '';
