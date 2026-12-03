@@ -3,7 +3,7 @@ import { version } from './package.json';
 import { message } from './locale';
 defineProps({ updateState: Object });
 import WindowGlyph from './WindowGlyph.vue';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { locale, languages, t } from './locale';
 const open = ref(false),
   editing = ref(''),
@@ -13,6 +13,7 @@ const windowControl = (action) => window.oath.control(action);
 const windowGit = () => window.oath.control('github');
 const reportBug = () => window.oath.control('issues');
 const usage = ref(false);
+const historySync = ref({});
 const pinMain = ref(false);
 async function changePin(event) {
   pinMain.value = await window.oath.mainWindowOnTop(event.target.checked);
@@ -31,6 +32,28 @@ const labels = {
   hud: 'HUD',
   hudSettings: 'Настройки HUD',
 };
+const trigger = ref(null);
+const panelPosition = ref({});
+function positionPanel() {
+  const box = trigger.value.getBoundingClientRect();
+  const top = box.bottom + 4;
+  const width = Math.min(352, window.innerWidth - 16);
+  panelPosition.value = {
+    top: top + 'px',
+    left: Math.max(8, Math.min(box.right - width, window.innerWidth - width - 8)) + 'px',
+    maxHeight: Math.max(0, window.innerHeight - top - 8) + 'px',
+  };
+}
+watch(open, (visible, _, cleanup) => {
+  if (!visible) return;
+  positionPanel();
+  window.addEventListener('resize', positionPanel);
+  cleanup(() => window.removeEventListener('resize', positionPanel));
+});
+function closeFromKeyboard() {
+  open.value = false;
+  trigger.value.focus();
+}
 async function toggle() {
   open.value = !open.value;
   editing.value = '';
@@ -39,6 +62,7 @@ async function toggle() {
     pinMain.value = await window.oath.mainWindowOnTop();
     keys.value = await window.oath.bindings();
     usage.value = await window.oath.usageSetting();
+    historySync.value = await window.oath.historySyncStatus();
   }
 }
 async function save(action, key) {
@@ -74,7 +98,7 @@ function record(e, action) {
 <template>
   <div
     class="settings"
-    @keydown.esc.stop="open = false"
+    @keydown.esc.stop="closeFromKeyboard"
     @focusout="
       (e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) open = false;
@@ -82,6 +106,7 @@ function record(e, action) {
     "
   >
     <button
+      ref="trigger"
       :aria-label="t('Настройки')"
       :title="t('Настройки')"
       :aria-expanded="open"
@@ -89,7 +114,7 @@ function record(e, action) {
     >
       <WindowGlyph />
     </button>
-    <div v-if="open" class="settings-panel">
+    <div v-if="open" class="settings-panel" :style="panelPosition">
       <section class="version-row">
         <strong>oath.tools v{{ version }}</strong
         ><button :disabled="!updateState?.action" @click="windowControl(updateState.action)">
@@ -117,6 +142,17 @@ function record(e, action) {
           t('Телеметрия, помогающая улучшать инструменты')
         }}</label
       >
+      <small v-if="usage && historySync.acceptedAt">
+        {{ locale === 'ru' ? 'История рифтов отправлена' : 'Rift history last sent' }}
+        · {{ new Date(historySync.acceptedAt).toLocaleString(locale) }}
+      </small>
+      <small v-if="usage && historySync.oversized" role="status">
+        {{
+          locale === 'ru'
+            ? 'Последний снимок истории слишком большой для отправки.'
+            : 'The latest Rift history snapshot was too large to upload.'
+        }}
+      </small>
       <label
         ><input type="checkbox" :checked="pinMain" @change="changePin" />{{
           t('Основное окно поверх всех окон')
@@ -152,11 +188,10 @@ function record(e, action) {
   -webkit-app-region: no-drag;
 }
 .settings-panel {
-  position: absolute;
-  right: 0;
-  top: 100%;
+  position: fixed;
+  box-sizing: border-box;
   z-index: 30;
-  width: min(352px, calc(100vw - 32px));
+  width: min(352px, calc(100vw - 16px));
   max-height: 75vh;
   overflow: auto;
   background: #202c39;
@@ -168,17 +203,22 @@ function record(e, action) {
   display: grid;
   gap: 8px;
 }
-.settings-panel label,
-.binding {
+.settings-panel label {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
 }
 .settings-panel label select {
   margin-left: auto;
 }
+.binding {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content 24px;
+  align-items: center;
+  gap: 6px;
+}
 .binding span {
-  flex: 1;
+  overflow-wrap: anywhere;
 }
 .settings-panel b {
   border-top: 1px solid #40505e;

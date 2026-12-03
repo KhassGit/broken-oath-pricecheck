@@ -61,8 +61,8 @@ const uniqueByName = new Map(
   cubeItems.uniques.filter((item) => !item.id.endsWith('_primal')).map((item) => [item.name, item]),
 );
 const baseById = new Map(cubeItems.bases.map((base) => [base.id, base]));
-function rewardItem(name) {
-  const item = uniqueByName.get(name);
+function rewardItem(name, variant) {
+  const item = variantsById.get(variant) || uniqueByName.get(name);
   return item ? [item.base, item.id] : props.uniqueIndex?.get(name);
 }
 const variantsById = new Map(cubeItems.uniques.map((item) => [item.id, item]));
@@ -71,7 +71,13 @@ function showReward(event, name, variant) {
   const [base, uid] = item ? [item.base, item.id] : rewardItem(name);
   rewardTip.value.show(
     event.currentTarget,
-    uniqueTooltip(item, base, uid, name, msg('Unique|Уникальный предмет')),
+    uniqueTooltip(
+      item,
+      base,
+      uid,
+      uniquePages.get(uid)?.title || name,
+      msg('Unique|Уникальный предмет'),
+    ),
   );
 }
 function openReward(name, variant) {
@@ -82,6 +88,7 @@ function openReward(name, variant) {
   emit('open-unique', item ? [item.base, item.id] : rewardItem(name), article.value);
 }
 import EntryArt from './guides/EntryArt.vue';
+import uniqueDrops from './uniqueDrops.json';
 import CoreRewards from './guides/CoreRewards.vue';
 import { wikiStatus } from './guides/wikiStatus';
 import GuardianRoll from './guides/GuardianRoll.vue';
@@ -125,11 +132,12 @@ const marketPrices = computed(() => {
   }
   return prices;
 });
-function priceFor(record) {
+function priceFor(record, variant) {
   if (typeof record === 'string') {
-    const item = rewardItem(record);
+    const item = rewardItem(record, variant);
     return item && marketPrices.value.get('unique:' + item[1]);
   }
+  if (record?.uniqueId) return marketPrices.value.get('unique:' + record.uniqueId);
   if (!record || !['materials', 'bases', 'currency', 'gems'].includes(record.category)) return;
   if (record.group === 'dwarfRunes') return marketPrices.value.get('unique:' + record.id);
   return marketPrices.value.get('base:' + String(record.id).replace(/^socket-/, ''));
@@ -153,6 +161,7 @@ const guides = computed(() =>
   mode.value === 'database' ? database : mode.value === 'forge' ? forgeLabs : cubeWorkshops,
 );
 const navArt = {
+  characterStats: 'currency/oathshard.png',
   codex: 'currency/oathshard.png',
   flasks: 'wiki-nav/flasks.svg',
   bestiary: 'wiki-nav/bestiary.svg',
@@ -174,7 +183,7 @@ const navArt = {
   materials: 'market-art/i_rune_gebo_r64.webp',
 };
 const shelves = [
-  { title: 'Codex|Кодекс|百科|도감', ids: ['codex'] },
+  { title: 'Codex|Кодекс|百科|도감', ids: ['codex', 'characterStats'] },
   {
     title: 'Items & skills|Предметы и умения|物品与技能|아이템과 스킬',
     ids: [
@@ -209,31 +218,40 @@ const category = ref(''),
   article = ref(
     props.initialGuide && !props.initialGuide.bookmark ? recordFor(props.initialGuide) : null,
   );
+const tableSearchInput = ref(null);
 const tableQuery = ref('');
 const tableBoss = ref('');
 watch(article, () => {
   tableQuery.value = '';
   tableBoss.value = '';
 });
-const bossNames = (row) =>
-  String(row[1] || '')
-    .split(', ')
-    .map((s) => s.split(' · ')[0]);
+const bossNames = (row) => {
+  const ids = article.value?.variants?.[JSON.stringify(row)] || [];
+  const sources = ids.flatMap((id) => uniqueDrops[id]?.sources || []);
+  return (sources.length ? sources : [String(row[1] || '')]).map((s) => s.split(' · ')[0]);
+};
 const tableBosses = computed(() =>
   article.value?.id === 'boss-drops'
     ? [...new Set(article.value.rows.flatMap(bossNames))].sort()
     : [],
 );
-const tableRows = computed(() =>
-  (article.value?.rows || []).filter(
-    (row) =>
-      (!tableBoss.value || bossNames(row).includes(tableBoss.value)) &&
-      (!tableQuery.value.trim() ||
-        row.some((cell) =>
-          msg(String(cell)).toLowerCase().includes(tableQuery.value.trim().toLowerCase()),
-        )),
-  ),
-);
+const tableRows = computed(() => {
+  const page = article.value;
+  const terms = tableQuery.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return (page?.rows || []).filter((row) => {
+    if (tableBoss.value && !bossNames(row).includes(tableBoss.value)) return false;
+    if (!terms.length) return true;
+    const ids = page.variants?.[JSON.stringify(row)] || [];
+    const text = [
+      ...row.map((cell) => msg(String(cell))),
+      ...(page.statTargets ? page.headers.filter((_, i) => i > 0 && row[i] && row[i] !== '—') : []),
+      ...ids.map((id) => uniquePages.get(id)?.title || ''),
+    ]
+      .join(' ')
+      .toLowerCase();
+    return terms.every((term) => text.includes(term));
+  });
+});
 const subgroups = computed(() => {
   const firstEntries = new Map();
   for (const entry of guides.value) {
@@ -263,8 +281,17 @@ watch([category, group, query, mode], () => {
   limit.value = 48;
 });
 const all = computed(() => modes[mode.value]);
-const search =
-  'Search by task, recipe or material|Поиск по задаче, рецепту или материалу|搜索任务、配方或材料|목표, 레시피 또는 재료 검색';
+const search = computed(() => {
+  const scope = groups[group.value] || categories[category.value];
+  if (scope) return msg('Search in|Поиск в разделе|搜索范围|검색 범위') + ' · ' + msg(scope);
+  if (mode.value === 'database')
+    return msg(
+      'Search items, stats or mechanics|Поиск предметов, статов и механик|搜索物品、属性或机制|아이템, 능력치, 메커니즘 검색',
+    );
+  return msg(
+    'Search by task, recipe or material|Поиск по задаче, рецепту или материалу|搜索任务、配方或材料|목표, 레시피 또는 재료 검색',
+  );
+});
 const trail = [];
 const tagHistory = [];
 function showTag(tag) {
@@ -285,7 +312,22 @@ function showTag(tag) {
   nextTick(() => content.value?.focus());
 }
 function follow(entry) {
-  if (article.value && entry !== article.value) trail.push(article.value);
+  if (!entry || entry === article.value) return;
+  if (article.value) {
+    trail.push({
+      entry: article.value,
+      query: tableQuery.value,
+      boss: tableBoss.value,
+      scroll: content.value?.scrollTop || 0,
+      openGroups: Array.from(
+        content.value?.querySelectorAll('tbody details') || [],
+        (el) => el.open,
+      ),
+      tableButton: Array.from(content.value?.querySelectorAll('tbody button') || []).indexOf(
+        document.activeElement,
+      ),
+    });
+  }
   read(entry);
 }
 function browse(cat = '', sub = '') {
@@ -297,8 +339,23 @@ function browse(cat = '', sub = '') {
   article.value = null;
 }
 function stepBack() {
-  if (article.value && trail.length) read(trail.pop());
-  else if (article.value) article.value = null;
+  if (article.value && trail.length) {
+    const origin = trail.pop();
+    read(origin.entry);
+    nextTick(() => {
+      tableQuery.value = origin.query;
+      tableBoss.value = origin.boss;
+      nextTick(() => {
+        content.value?.querySelectorAll('tbody details').forEach((el, index) => {
+          el.open = Boolean(origin.openGroups[index]);
+        });
+        content.value
+          ?.querySelectorAll('tbody button')
+          [origin.tableButton]?.focus({ preventScroll: true });
+        if (content.value) content.value.scrollTop = origin.scroll;
+      });
+    });
+  } else if (article.value) article.value = null;
   else if (tagHistory.length) {
     const origin = tagHistory.pop();
     category.value = origin.category;
@@ -370,10 +427,34 @@ watch(
   },
   { immediate: true },
 );
+const navExpanded = ref(false);
+const navToggle = ref(null);
+function selectNav(event) {
+  if (!navExpanded.value || !event.target.closest('button')) return;
+  navExpanded.value = false;
+  nextTick(() => content.value?.focus());
+}
+function dismissNav(event) {
+  if (!navExpanded.value || !navToggle.value?.offsetWidth) return;
+  event.stopPropagation();
+  navExpanded.value = false;
+  navToggle.value.focus();
+}
 </script>
 <template>
-  <div class="guide-library">
-    <aside class="guide-nav" :aria-label="t('Вики')">
+  <div class="guide-library" :class="{ expanded: navExpanded }" @keydown.esc="dismissNav">
+    <button
+      class="wiki-nav-toggle"
+      ref="navToggle"
+      type="button"
+      aria-controls="wiki-navigation"
+      :aria-expanded="navExpanded"
+      @click="navExpanded = !navExpanded"
+    >
+      {{ msg('Wiki sections|Разделы вики|百科分类|위키 분류') }}
+      <span aria-hidden="true">{{ navExpanded ? '▴' : '▾' }}</span>
+    </button>
+    <aside id="wiki-navigation" @click="selectNav" class="guide-nav" :aria-label="t('Вики')">
       <h2>{{ t('Вики') }}</h2>
 
       <button
@@ -450,8 +531,8 @@ watch(
           type="search"
           v-model="query"
           @input="article = null"
-          :aria-label="msg(search)"
-          :placeholder="msg(search)"
+          :aria-label="search"
+          :placeholder="search"
       /></label>
       <nav :aria-label="msg('Breadcrumb|Путь|路径|경로')" class="crumbs">
         <button @click="browse()">{{ msg(all) }}</button><template v-if="article || category"
@@ -471,7 +552,12 @@ watch(
       <template v-if="article"
         ><div class="article-actions">
           <button class="back" @click="stepBack()">
-            ← {{ msg('Results|К списку|返回列表|목록으로') }}</button
+            ←
+            {{
+              trail.length
+                ? msg(trail.at(-1).entry.title)
+                : msg('Results|К списку|返回列表|목록으로')
+            }}</button
           ><button v-if="mode !== 'database'" class="back" @click="openRecord(article)">
             {{ msg('Database entry|Карточка в базе|资料|데이터베이스 항목') }} ›
           </button>
@@ -552,7 +638,7 @@ watch(
             @builds="$emit('builds', { ...$event, from: article })"
           />
           <article
-            v-else-if="article.photos || (article.rows && article.headers)"
+            v-else-if="article.headings || article.photos || (article.rows && article.headers)"
             class="record loot-record"
           >
             <header class="record-title">
@@ -641,20 +727,41 @@ watch(
               class="loot-scroll"
               :class="{ 'socket-stats': article.category === 'materials' }"
             >
+              <p v-if="article.hasRuneBonuses" class="rune-value-note">
+                {{
+                  msg(
+                    'Rune rows show full values. Magic, rare and unique items receive half the listed rune bonus.|В таблице указана полная сила рун. В магическом, редком или уникальном предмете руна даёт половину указанного бонуса.|表中列出符文的完整数值。魔法、稀有和暗金物品获得一半符文加成。|표에는 룬의 전체 수치가 표시됩니다. 마법, 희귀, 고유 아이템에서는 룬 효과가 절반입니다.',
+                  )
+                }}
+              </p>
               <div class="wiki-fields" v-if="article.rows.length > 1 && !article.uniqueId">
                 <label
-                  >{{ msg('Search table|Поиск по таблице')
-                  }}<input type="search" v-model="tableQuery"
+                  >{{ msg('Search table|Поиск по таблице|搜索表格|표 검색')
+                  }}<input ref="tableSearchInput" type="search" v-model="tableQuery"
                 /></label>
                 <label v-if="tableBosses.length"
-                  >{{ msg('Boss or encounter|Босс или встреча') }}
+                  >{{ msg('Boss or encounter|Босс или встреча|首领或遭遇战|보스 또는 전투') }}
                   <select v-model="tableBoss">
-                    <option value="">{{ msg('All sources|Все источники') }}</option>
+                    <option value="">
+                      {{ msg('All sources|Все источники|所有来源|모든 출처') }}
+                    </option>
                     <option v-for="name in tableBosses" :key="name">{{ name }}</option>
                   </select>
                 </label>
               </div>
-              <p v-if="!tableRows.length">{{ msg('No matches|Ничего не найдено') }}</p>
+              <div v-if="!tableRows.length" class="empty-result">
+                {{ msg('No matches|Ничего не найдено|无匹配结果|검색 결과 없음') }}
+                <button
+                  v-if="tableQuery || tableBoss"
+                  @click="
+                    tableQuery = '';
+                    tableBoss = '';
+                    tableSearchInput?.focus();
+                  "
+                >
+                  {{ t('Сбросить фильтры') }}
+                </button>
+              </div>
               <table v-else>
                 <thead>
                   <tr>
@@ -671,8 +778,15 @@ watch(
                           alt=""
                           :src="sigilArt(row[0])"
                         />
+                        <button
+                          v-if="i === 0 && article.statTargets?.[v]"
+                          class="unique-drop"
+                          @click="follow(database.find((g) => g.id === article.statTargets[v]))"
+                        >
+                          {{ v }}
+                        </button>
                         <details
-                          v-if="i === 0 && article.variants?.[JSON.stringify(row)]?.length > 1"
+                          v-else-if="i === 0 && article.variants?.[JSON.stringify(row)]?.length > 1"
                         >
                           <summary class="unique-drop">
                             <img alt="" :src="itemIcon(...(rewardItem(v) || []))" />{{ v }} ·
@@ -688,27 +802,44 @@ watch(
                             @mouseleave="rewardTip.close()"
                             @click="openReward(v, id)"
                           >
-                            {{
-                              id
-                                .split(v.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_')
-                                .at(-1)
-                                .replaceAll('_', ' ')
-                            }}
+                            {{ uniquePages.get(id)?.title || variantsById.get(id)?.name || v }}
                           </button>
                         </details>
                         <button
-                          v-else-if="i === 0 && !article.uniqueId && rewardItem(v)"
+                          v-else-if="
+                            i === 0 &&
+                            !article.uniqueId &&
+                            rewardItem(v, article.variants?.[JSON.stringify(row)]?.[0])
+                          "
                           type="button"
                           class="unique-drop"
-                          @mouseenter="showReward($event, v)"
-                          @focus="showReward($event, v)"
+                          @mouseenter="
+                            showReward($event, v, article.variants?.[JSON.stringify(row)]?.[0])
+                          "
+                          @focus="
+                            showReward($event, v, article.variants?.[JSON.stringify(row)]?.[0])
+                          "
                           @mouseleave="rewardTip.close()"
                           @blur="rewardTip.close()"
                           @click="openReward(v, article.variants?.[JSON.stringify(row)]?.[0])"
                         >
-                          <img alt="" :src="itemIcon(...rewardItem(v))" /><span>{{ v }}</span
-                          ><small v-if="priceFor(v)" class="wiki-price"
-                            ><WikiPrice :row="priceFor(v)" :exchange="exchange"
+                          <img
+                            alt=""
+                            :src="
+                              itemIcon(
+                                ...rewardItem(v, article.variants?.[JSON.stringify(row)]?.[0]),
+                              )
+                            "
+                          /><span>{{
+                            uniquePages.get(article.variants?.[JSON.stringify(row)]?.[0])?.title ||
+                            v
+                          }}</span
+                          ><small
+                            v-if="priceFor(v, article.variants?.[JSON.stringify(row)]?.[0])"
+                            class="wiki-price"
+                            ><WikiPrice
+                              :row="priceFor(v, article.variants?.[JSON.stringify(row)]?.[0])"
+                              :exchange="exchange"
                           /></small>
                         </button>
                         <span v-else-if="article.uniqueId && i === 0">{{ v }}</span><CraftKeywords
@@ -892,13 +1023,26 @@ watch(
             msg('No matching guides|Подходящих гайдов нет|没有匹配指南|일치하는 가이드가 없습니다')
           }}
           <button
+            v-if="mode === 'database' && query.trim() && (category || selectedTag)"
             @click="
-              query = '';
               browse();
               searchInput.focus();
             "
           >
-            {{ t('Сбросить фильтры') }}
+            {{ msg('Search all wiki sections|Искать по всей вики|搜索整个百科|전체 위키 검색') }}
+          </button>
+          <button
+            @click="
+              if (query) query = '';
+              else browse();
+              searchInput.focus();
+            "
+          >
+            {{
+              query
+                ? msg('Clear search|Очистить поиск|清除搜索|검색 지우기')
+                : t('Сбросить фильтры')
+            }}
           </button>
         </div></template
       >
@@ -907,6 +1051,10 @@ watch(
   </div>
 </template>
 <style scoped>
+.rune-value-note {
+  margin: 0 0 12px;
+  color: #b4c6cf;
+}
 .socket-stats table {
   table-layout: fixed;
   width: 100%;
@@ -1341,9 +1489,44 @@ watch(
   width: 18px;
   height: 18px;
 }
+.empty-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-block: 8px;
+}
+.wiki-nav-toggle {
+  display: none;
+}
+@media (max-width: 600px) {
+  .guide-library {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .wiki-nav-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+  }
+  .guide-library .guide-nav {
+    display: none;
+  }
+  .guide-library.expanded .guide-nav {
+    display: block;
+  }
+  .guide-library.expanded .guide-content {
+    display: none;
+  }
+}
 </style>
 
 <style scoped>
+.rune-value-note {
+  margin: 0 0 12px;
+  color: #b4c6cf;
+}
 .socket-stats table {
   table-layout: fixed;
   width: 100%;
@@ -1388,5 +1571,29 @@ watch(
 }
 .codex-links button:hover {
   background: #29443f;
+}
+.wiki-nav-toggle {
+  display: none;
+}
+@media (max-width: 600px) {
+  .guide-library {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .wiki-nav-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+  }
+  .guide-library .guide-nav {
+    display: none;
+  }
+  .guide-library.expanded .guide-nav {
+    display: block;
+  }
+  .guide-library.expanded .guide-content {
+    display: none;
+  }
 }
 </style>

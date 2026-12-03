@@ -1,5 +1,6 @@
 import { indexGroups } from './indexGroups.mjs';
 export const categories = {
+  characterStats: 'Character stats|Статы персонажа|角色属性|캐릭터 능력치',
   uniqueItems: 'Uniques|Уники|暗金物品|고유 아이템',
   codex: 'Mechanics codex|Кодекс механик|机制百科|메커니즘 도감',
   flasks: 'Flasks & brews|Фласки и варка|药剂|플라스크',
@@ -20,6 +21,8 @@ export const categories = {
   gear: 'Equipment|Экипировка|装备|장비',
 };
 export const groups = {
+  combatStats: 'Combat stats|Боевые характеристики',
+  attributes: 'Attributes|Атрибуты|属性|능력치',
   uniqueItems: 'Unique items|Уникальные предметы|暗金物品|고유 아이템',
   runes: 'Runes|Руны|符文|룬',
   jewels: 'Jewels|Самоцветы|珠宝|주얼',
@@ -66,13 +69,12 @@ export function findGuides(guides, category, group, query) {
   });
   const exact = query.trim().toLowerCase();
   if (!exact) return matches;
-  const rank = (guide) =>
-    guide.title.toLowerCase().split('|').includes(exact)
-      ? 0
-      : guide.title.toLowerCase().startsWith(exact)
-        ? 1
-        : guide.uniqueId && guide.title.toLowerCase().includes(exact)
-          ? 2
-          : 3;
+  const rank = (guide) => {
+    const titles = guide.title.toLowerCase().split('|');
+    if (titles.includes(exact)) return 0;
+    if (titles.some((title) => title.startsWith(exact))) return 1;
+    if (titles.some((title) => title.includes(exact))) return guide.uniqueId ? 2 : 3;
+    return 4;
+  };
   return matches.sort((a, b) => rank(a) - rank(b));
 }

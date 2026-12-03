@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { locale } from '../locale';
-import rules from './bossRewards.json';
+import rules from './bossRewardsData.mjs';
 import { coreRoll } from './coreRoll.mjs';
 const slots = ref(0);
 const rl = ref(200);

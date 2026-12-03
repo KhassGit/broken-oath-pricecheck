@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { coinIcon, coinName } from '../marketArt';
 import { inSilver } from '../exchange';
 import { locale, t } from '../locale';
@@ -13,6 +13,8 @@ const quote = computed(() => {
     return { unit: 'rivenstone', amount: silver / rate, converted: true };
   return { unit, amount, converted: false };
 });
+const failedIcon = ref(null);
+const icon = computed(() => coinIcon(quote.value.unit));
 const format = (n) =>
   new Intl.NumberFormat(locale.value, { maximumSignificantDigits: 4 }).format(n);
 </script>
@@ -22,8 +24,9 @@ const format = (n) =>
     <span class="amount" :title="format(row[5]) + ' ' + coinName(row[4])">
       {{ quote.converted ? '≈ ' : '' }}{{ format(quote.amount) }}
       <img
-        v-if="coinIcon(quote.unit)"
-        :src="coinIcon(quote.unit)"
+        v-if="icon && failedIcon !== icon"
+        :src="icon"
+        @error="failedIcon = $event.currentTarget.getAttribute('src')"
         :alt="coinName(quote.unit)"
         :title="coinName(quote.unit)"
       />

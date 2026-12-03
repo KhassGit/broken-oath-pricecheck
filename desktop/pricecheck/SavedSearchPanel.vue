@@ -14,34 +14,43 @@ const sections = [
   ['hud', 'HUD', 'currency/gold.png'],
   ['home', 'Главная', 'tray.png'],
 ];
+const searchInput = ref(null);
 const sort = ref('date'),
   descending = ref(true);
 const kind = (row) => row.entry.route?.section || 'search';
 const label = (row) => t(sections.find(([id]) => id === kind(row))?.[1] || 'Поиски');
 const name = (row) => row.entry.title || row.baseName;
+const matches = computed(() => {
+  const terms = query.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  if (!terms.length) return props.filteredFavorites;
+  return props.filteredFavorites.filter((row) => {
+    const text = [name(row), label(row), row.mods, row.baseName].join(' ').toLocaleLowerCase();
+    return terms.every((term) => text.includes(term));
+  });
+});
+function savedTime(row) {
+  const value = row.entry.savedAt;
+  if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
+  const numeric = Number(value);
+  const time = new Date(Number.isFinite(numeric) ? numeric : value).getTime();
+  return Number.isFinite(time) ? time : null;
+}
 const counts = computed(() => {
-  const n = { '': props.filteredFavorites.length };
-  for (const row of props.filteredFavorites) {
+  const n = { '': matches.value.length };
+  for (const row of matches.value) {
     const k = kind(row);
     n[k] = (n[k] || 0) + 1;
   }
   return n;
 });
 const rows = computed(() => {
-  const terms = query.value.trim().toLocaleLowerCase().split(/\s+/);
-  const data = props.filteredFavorites.filter(
-    (r) =>
-      (!section.value || section.value === kind(r)) &&
-      terms.every((term) =>
-        [name(r), label(r), r.mods, r.baseName].join(' ').toLocaleLowerCase().includes(term),
-      ),
-  );
+  const data = matches.value.filter((row) => !section.value || section.value === kind(row));
   return data.sort((a, b) => {
     let cmp;
     if (sort.value === 'date') {
-      const x = a.entry.savedAt,
-        y = b.entry.savedAt;
-      if (!x || !y) return Number(!x) - Number(!y);
+      const x = savedTime(a),
+        y = savedTime(b);
+      if (x == null || y == null) return Number(x == null) - Number(y == null);
       cmp = x - y;
     } else
       cmp = (sort.value === 'name' ? name(a) : label(a)).localeCompare(
@@ -70,6 +79,7 @@ const date = computed(
       <h1><span aria-hidden="true">★</span> {{ favoriteLabel }}</h1>
       <input
         type="search"
+        ref="searchInput"
         v-model="query"
         :placeholder="t('Найти в избранном')"
         :aria-label="t('Найти в избранном')"
@@ -116,7 +126,7 @@ const date = computed(
                 </button>
               </td>
               <td>{{ label(r) }}</td>
-              <td>{{ r.entry.savedAt ? date.format(r.entry.savedAt) : '—' }}</td>
+              <td>{{ savedTime(r) == null ? '—' : date.format(savedTime(r)) }}</td>
               <td>
                 <button
                   class="remove"
@@ -137,6 +147,16 @@ const date = computed(
           <p v-if="!filteredFavorites.length">
             {{ t('Добавляйте записи звездой на нужной странице.') }}
           </p>
+          <button
+            v-else-if="query || section"
+            @click="
+              query = '';
+              section = '';
+              searchInput.focus();
+            "
+          >
+            {{ t('Сбросить фильтры') }}
+          </button>
         </div>
       </div>
     </div>
@@ -240,7 +260,11 @@ const date = computed(
   gap: 8px;
   text-align: left;
 }
+.saved-open span {
+  overflow-wrap: anywhere;
+}
 .saved-open img {
+  flex-shrink: 0;
   width: 28px;
   height: 28px;
   object-fit: contain;
@@ -257,6 +281,9 @@ const date = computed(
 }
 .empty {
   padding: 24px;
+}
+.empty button {
+  margin-top: 8px;
 }
 .empty p {
   color: #b4c6cf;

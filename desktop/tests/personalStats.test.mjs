@@ -203,6 +203,24 @@ test('saved wallet confirms the 25 to 26 silver pickup once before the pouch log
     await saveSilver(99);
     await checkSavedWallet(dir, s, mapFarm.credit);
     assert.equal(farm.coins.gloomsilver.gain, 26);
+    s.hudFarm = mapFarm.newMap();
+    for (const f of [farm, s.hudFarm]) {
+      mapFarm.recordMap(f, 'TelLevel72: zone_enter L_Zone_Rift', () => 100);
+      mapFarm.recordMap(
+        f,
+        'PopMat32: first gloomsilver = Inventory glyph pulse, no toast',
+        () => 99500,
+      );
+    }
+    s.end = 120000;
+    await saveSilver(100);
+    await checkSavedWallet(dir, s, mapFarm.credit);
+    await saveSilver(101);
+    await checkSavedWallet(dir, s, mapFarm.credit);
+    assert.equal(farm.coins.gloomsilver.gain, 27);
+    assert.equal(s.hudFarm.coins.gloomsilver.gain, 1);
+    assert.equal(s.hudFarm.minutes[1].gloomsilver, 1);
+    assert.equal(s.hudFarm.minutes[2], undefined);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

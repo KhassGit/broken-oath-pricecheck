@@ -17,6 +17,7 @@ if (mount) {
       : id.startsWith('private-')
         ? 'Private · ' + id.slice(8, 16)
         : id;
+  const lastRefresh = shallowRef(null);
   const payload = shallowRef(null),
     error = shallowRef(false);
   createApp({
@@ -34,12 +35,23 @@ if (mount) {
                       pinned = true;
                       selected.value = e.target.value;
                       payload.value = null;
+                      error.value = false;
                       refresh();
                     },
                   },
                   groups.value.map((row) => h('option', { value: row.league }, label(row.league))),
                 ),
               ])
+            : null,
+          error.value && payload.value
+            ? h(
+                'p',
+                { role: 'status' },
+                (locale.value === 'en'
+                  ? 'Refresh failed. Last loaded '
+                  : 'Обновление не удалось. Последняя загрузка ') +
+                  lastRefresh.value.toLocaleTimeString(locale.value),
+              )
             : null,
           payload.value?.gameLeague
             ? h(
@@ -58,7 +70,7 @@ if (mount) {
               })
             : h(
                 'section',
-                error.value
+                error.value && !payload.value
                   ? locale.value === 'en'
                     ? 'Could not load Rift history'
                     : 'Не удалось загрузить историю разломов'
@@ -83,14 +95,36 @@ if (mount) {
       const items = await list.json();
       if (seq !== generation) return;
       groups.value = items;
-      if (!pinned || !items.some((x) => x.league === selected.value))
-        selected.value = items[0]?.league || 'legacy';
+      if (!pinned || !items.some((x) => x.league === selected.value)) {
+        const next = items[0]?.league || 'legacy';
+        if (selected.value !== next) payload.value = null;
+        selected.value = next;
+      }
       const res = await fetch(base + '&league=' + encodeURIComponent(selected.value), {
         cache: 'no-store',
       });
       if (!res.ok) throw Error();
-      const data = await res.json();
+      let data = await res.json();
+      if (data.historyParts !== undefined) {
+        if (
+          !Number.isInteger(data.historyParts) ||
+          data.historyParts < 2 ||
+          data.historyParts > 32 ||
+          !Number.isSafeInteger(data.revision)
+        )
+          throw Error('Invalid history manifest');
+        const parts = [];
+        for (let i = 0; i < data.historyParts; i++) {
+          if (seq !== generation) return;
+          const part = await fetch(res.url + '&revision=' + data.revision + '&member=' + i, opts);
+          if (!part.ok) throw Error('Incomplete history');
+          parts.push(await part.arrayBuffer());
+        }
+        data = JSON.parse(await new Blob(parts).text());
+        if (!Array.isArray(data.sessions)) throw Error('Invalid history');
+      }
       if (seq !== generation) return;
+      lastRefresh.value = new Date();
       payload.value = data;
       error.value = false;
     } catch {

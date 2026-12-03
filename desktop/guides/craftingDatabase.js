@@ -1,5 +1,7 @@
+import { uniqueItemTitle } from './formatUniqueMod.mjs';
 import { itemIcon } from '../marketArt';
-import bossRewards from './bossRewards.json';
+import { coreRoll } from './coreRoll.mjs';
+import bossRewards from './bossRewardsData.mjs';
 import dropCatalog from './dropCatalog.json';
 import bossLocations from './bossLocations.json';
 import sockets from './socketItems.json';
@@ -10,6 +12,7 @@ import { combatEntries } from './combatEntries';
 import { gameEntries } from './gameIndex';
 import mapActivities from './mapActivities.json';
 import wikiRecords from './wikiRecords.json';
+import { characterStats } from './characterStats.js';
 import { lootGuides } from './lootGuides.js';
 import idols from './idols.json';
 import equipment from './equipment.json';
@@ -78,6 +81,7 @@ export const database = [
   ...currencyGuides,
   ...forgeGuides,
   ...cubeRecords,
+  ...characterStats,
   ...lootGuides,
   ...wikiRecords,
   ...mapActivities,
@@ -474,13 +478,25 @@ const ratesById = new Map(
   dropCatalog.filter((r) => r.group === 'Unique').map((r) => [r.id, r.rates]),
 );
 const basesById = new Map(cubeItems.bases.map((base) => [base.id, base]));
+const exampleZones = [
+  '',
+  ...Object.keys(bossRewards.pools)
+    .filter((k) => k.startsWith('land:'))
+    .map((k) => k.slice(5)),
+];
+const coreExamples = exampleZones.map(
+  (land) =>
+    new Map(
+      coreRoll({ slots: 0, rl: 200, depth: 200, level: 84, land }).map((row) => [row.id, row]),
+    ),
+);
 for (const item of cubeItems.uniques) {
   const drop = uniqueDrops[item.id];
   const base = basesById.get(item.base)?.name || item.base;
   const sources = [...(drop?.sources || [])];
   if (drop?.favoured?.zone)
     sources.push(drop.favoured.zone + ' · ×' + drop.favoured.weightMultiplier);
-  const title = item.name + (item.id.endsWith('_primal') ? ' · Primal' : '');
+  const title = uniqueItemTitle(item);
   const page = {
     id: 'unique-' + item.id,
     category: 'uniqueItems',
@@ -538,7 +554,32 @@ for (const item of cubeItems.uniques) {
         .join('; '),
     );
   }
-  if (!rates.length) {
+  const coreReward = coreExamples[0].get(item.id);
+  if (coreReward) {
+    const regional = Object.hasOwn(coreReward.parts, 'land');
+    const summary = (lang) =>
+      (regional ? exampleZones : [''])
+        .map((zone, i) => {
+          const value = Math.max(0, coreExamples[i].get(item.id).chance).toLocaleString(lang, {
+            style: 'percent',
+            maximumFractionDigits: 4,
+          });
+          const name = zone
+            ? zone.replaceAll('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+            : lang === 'ru'
+              ? 'Обычное Ядро'
+              : 'Standard Core';
+          return regional ? name + ' · ' + value : value;
+        })
+        .join('; ');
+    page.headings.push('Core reward per kill|Награда за убийство Ядра');
+    page.paragraphs.push(
+      summary('en') +
+        ' (ilvl 84, RL 200, depth 200, 0 intact slots).|' +
+        summary('ru') +
+        ' (ilvl 84, RL 200, глубина 200, целых печатей 0).',
+    );
+  } else if (!rates.length) {
     page.headings.push('Drop chance|Шанс выпадения');
     page.paragraphs.push(
       page.related.some((id) =>
@@ -572,13 +613,28 @@ for (const page of database) {
   ];
   const variants = {};
   page.rows = page.rows.map((row) => {
-    const ids = page.variants?.[JSON.stringify(row)] || byTitle.get(row[0]) || [];
+    const knownIds = page.variants?.[JSON.stringify(row)];
+    const ids = knownIds?.length
+      ? knownIds
+      : (byTitle.get(row[0]) || []).filter(
+          (id) =>
+            page.id !== 'boss-drops' || (uniqueDrops[id]?.sources || []).join(', ') === row[1],
+        );
     const weights = new Set(ids.map((id) => uniqueDrops[id]?.weight).filter((w) => w != null));
     const chances = new Set();
+    const coreChances = new Set();
     for (const id of ids) {
-      for (const src of uniqueDrops[id]?.sources || []) {
+      const sources = uniqueDrops[id]?.sources || [];
+      const fullList = row[1] === sources.join(', ');
+      for (const src of sources) {
         const source = src.split(' · ')[0];
-        if (!row[1].includes(source)) continue;
+        if (!fullList && row[1] !== src && row[1] !== source) continue;
+        if (source === 'The Core' && coreExamples[0].has(id)) {
+          const value = coreExamples[0]
+            .get(id)
+            .chance.toLocaleString('en', { style: 'percent', maximumFractionDigits: 4 });
+          coreChances.add((ids.length > 1 ? uniquePages.get(id).title + ' · ' : '') + value);
+        }
         const odds = src.match(/1\/[\d,]+/);
         if (odds) chances.add(source + ' · ' + odds[0]);
         const boss = dropSourcePages.get(source);
@@ -590,6 +646,12 @@ for (const page of database) {
         }
       }
     }
+    if (coreChances.size)
+      chances.add(
+        'The Core · ' +
+          [...coreChances].join(' / ') +
+          ' (ilvl 84 · RL 200 · depth 200 · 0 intact slots · Standard Core)',
+      );
     const cells = [
       ...row,
       ...(hasWeight ? [] : [[...weights].join(' / ') || '—']),

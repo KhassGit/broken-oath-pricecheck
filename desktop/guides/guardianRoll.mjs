@@ -1,4 +1,4 @@
-import rules from './guardianRoll.json' with { type: 'json' };
+import rules from './guardianRollData.mjs';
 
 // Ordinary Guardian signature branch, shipping build 1163eabe, RVAs
 // 628d6e3 (level curve), 628d871 (rarity), 628d945 (Favour and cap),

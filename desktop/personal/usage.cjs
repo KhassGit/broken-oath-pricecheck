@@ -55,7 +55,12 @@ function startUsage(
     fs.writeFileSync(file + '.tmp', JSON.stringify(state));
     fs.renameSync(file + '.tmp', file);
   };
-  let controller, versionController, historyController;
+  let controller, versionController, historyController, queuedHistory;
+  const historyStatus = () => state.historyReports?.[selection?.league || 'legacy'] || {};
+  ipcMain.handle('history-sync-status', () => {
+    const report = historyStatus();
+    return { acceptedAt: report.acceptedAt, oversized: !!report.rejectedHash };
+  });
   ipcMain.handle('usage-setting', (_, enabled) => {
     if (typeof enabled === 'boolean') {
       state.enabled = enabled;
@@ -64,6 +69,7 @@ function startUsage(
         controller?.abort();
         versionController?.abort();
         historyController?.abort();
+        queuedHistory = undefined;
         delete state.scans;
         delete state.failures;
         delete state.views;
@@ -155,30 +161,77 @@ function startUsage(
   async function sendHistory() {
     if (!state.enabled || historyController || !state.id) return;
     historyController = new AbortController();
-    const timeout = setTimeout(() => historyController?.abort(), 30000);
+
     try {
-      const history = readHistory?.();
-      if (!history?.lootQuotes?.coins || (!history.quoteDate && !history.lootQuotes.offline))
-        return;
-      if (state.shareHero === false) delete history.hero;
-      const data = Buffer.from(JSON.stringify(history));
-      const hash = require('node:crypto').createHash('sha256').update(data).digest('hex');
-      if (state.historyHash === hash) return;
-      const receipt = await fetch(new URL('/rift-history', url), {
-        method: 'POST',
-        redirect: 'error',
-        headers: { 'Content-Type': 'application/octet-stream', 'X-Installation': state.id },
-        body: require('node:zlib').gzipSync(data),
-        signal: historyController.signal,
-      });
-      if (receipt.ok && state.enabled) {
-        state.historyHash = hash;
+      if (!queuedHistory) {
+        const history = readHistory?.();
+        if (!history?.lootQuotes?.coins || (!history.quoteDate && !history.lootQuotes.offline))
+          return;
+        if (state.shareHero === false) delete history.hero;
+        const data = Buffer.from(JSON.stringify(history));
+        const hash = require('node:crypto').createHash('sha256').update(data).digest('hex');
+        const report = historyStatus();
+        if (state.historyRevision && state.historyHash === hash) return;
+        if (report.rejectedHash === hash && Date.now() - report.rejectedAt < 86400000) return;
+        const parts = [];
+        for await (const part of require('./historyParts.cjs').historyParts(data)) parts.push(part);
+        if (!state.enabled || historyController.signal.aborted) return;
+        state.historyRevision = (state.historyRevision || 0) + 1;
+        delete state.historyHash;
         save();
+        queuedHistory = { parts, hash, next: 0, revision: state.historyRevision };
       }
+      const job = queuedHistory;
+      const { parts, hash } = job;
+      const report = historyStatus();
+      const post = (body, extra) =>
+        fetch(new URL('/rift-history', url), {
+          method: 'POST',
+          redirect: 'error',
+          headers: {
+            'Content-Type': 'application/octet-stream',
+            'X-Installation': state.id,
+            'X-History-Revision': String(job.revision),
+            ...extra,
+          },
+          body,
+          signal: AbortSignal.any([historyController.signal, AbortSignal.timeout(30000)]),
+        });
+      let receipt;
+      if (parts.length === 1) receipt = await post(parts[0], {});
+      else if (parts.length > 32) receipt = { ok: false, status: 413 };
+      else {
+        const headers = {
+          'X-History-League': selection.league,
+          'X-History-Selected-At': String(selection.selectedAt),
+        };
+        while (job.next < parts.length) {
+          receipt = await post(parts[job.next], { ...headers, 'X-History-Part': String(job.next) });
+          if (receipt.status !== 202) break;
+          job.next++;
+        }
+        if (job.next === parts.length) {
+          receipt = await post(Buffer.from('1'), {
+            ...headers,
+            'X-History-Complete': String(parts.length),
+          });
+          if (receipt.status === 409) queuedHistory = undefined;
+        } else if (receipt.status !== 413) return;
+      }
+      if (!state.enabled || (!receipt.ok && receipt.status !== 413)) return;
+      queuedHistory = undefined;
+      state.historyReports ||= {};
+      const league = selection?.league || 'legacy';
+      if (receipt.ok) {
+        state.historyHash = hash;
+        state.historyReports[league] = { acceptedAt: Date.now() };
+      } else {
+        state.historyReports[league] = { ...report, rejectedAt: Date.now(), rejectedHash: hash };
+      }
+      save();
     } catch {
       // Retry the history independently of scan and farm reports.
     } finally {
-      clearTimeout(timeout);
       historyController = undefined;
     }
   }

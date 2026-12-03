@@ -648,16 +648,6 @@ defineExpose({ stepBack, bookmark });
                 :placeholder="t('Класс, навык или ID героя')"
                 :aria-label="t('Класс, навык или ID героя')"
               />
-              <label class="ehp-filter"
-                >EHP ≥
-                <input
-                  type="number"
-                  min="0"
-                  step="any"
-                  v-model.number="minEhp"
-                  placeholder="0"
-                  :aria-label="locale === 'ru' ? 'Минимальный EHP' : 'Minimum EHP'"
-              /></label>
               <button
                 v-if="cls || query || minEhp !== '' || pickRules.length || worn"
                 @click="reset"
@@ -673,11 +663,7 @@ defineExpose({ stepBack, bookmark });
               >{{ t('Персонажи') }} <small>{{ fmt(list.length) }}</small></strong
             >
           </header>
-          <p v-if="index && !list.length && !error" class="nohits">
-            {{ t('Нет совпадений') }}
-            <button v-if="query" @click="query = ''">{{ t('Сбросить фильтры') }}</button>
-          </p>
-          <table v-if="list.length">
+          <table>
             <thead>
               <tr>
                 <th
@@ -688,10 +674,31 @@ defineExpose({ stepBack, bookmark });
                   <button class="sim-sort" @click="sortBy(field)">
                     {{ title }} {{ order === field ? (ascending ? '↑' : '↓') : '↕' }}
                   </button>
+                  <label v-if="field === 'ehp'" class="ehp-filter"
+                    >≥
+                    <input
+                      type="number"
+                      min="0"
+                      step="any"
+                      v-model.number="minEhp"
+                      placeholder="0"
+                      :aria-label="locale === 'ru' ? 'Минимальный EHP' : 'Minimum EHP'"
+                  /></label>
                 </th>
               </tr>
             </thead>
             <tbody>
+              <tr v-if="!list.length && !error">
+                <td :colspan="columns.length" class="nohits">
+                  {{ t('Нет совпадений') }}
+                  <button
+                    v-if="cls || query || minEhp !== '' || pickRules.length || worn"
+                    @click="reset"
+                  >
+                    {{ t('Сбросить фильтры') }}
+                  </button>
+                </td>
+              </tr>
               <tr v-for="h in visibleHeroes" :key="h.hero">
                 <td>{{ h.rank }}</td>
                 <td>
@@ -1154,15 +1161,6 @@ defineExpose({ stepBack, bookmark });
   </article>
 </template>
 <style scoped>
-.ehp-filter {
-  display: inline-flex;
-  gap: 5px;
-  align-items: center;
-  white-space: nowrap;
-}
-.ehp-filter input {
-  width: 8ch;
-}
 .sim-group {
   border-top: 1px solid #344957;
   padding: 8px 0;
@@ -1463,15 +1461,6 @@ summary {
 </style>
 
 <style scoped>
-.ehp-filter {
-  display: inline-flex;
-  gap: 5px;
-  align-items: center;
-  white-space: nowrap;
-}
-.ehp-filter input {
-  width: 8ch;
-}
 .sim-group {
   border-top: 1px solid #344957;
   padding: 8px 0;
@@ -1603,15 +1592,6 @@ summary {
 </style>
 
 <style scoped>
-.ehp-filter {
-  display: inline-flex;
-  gap: 5px;
-  align-items: center;
-  white-space: nowrap;
-}
-.ehp-filter input {
-  width: 8ch;
-}
 .sim-group {
   border-top: 1px solid #344957;
   padding: 8px 0;
@@ -1748,15 +1728,6 @@ summary {
 </style>
 
 <style scoped>
-.ehp-filter {
-  display: inline-flex;
-  gap: 5px;
-  align-items: center;
-  white-space: nowrap;
-}
-.ehp-filter input {
-  width: 8ch;
-}
 .sim-group {
   border-top: 1px solid #344957;
   padding: 8px 0;
@@ -1897,15 +1868,6 @@ summary {
 </style>
 
 <style scoped>
-.ehp-filter {
-  display: inline-flex;
-  gap: 5px;
-  align-items: center;
-  white-space: nowrap;
-}
-.ehp-filter input {
-  width: 8ch;
-}
 .sim-group {
   border-top: 1px solid #344957;
   padding: 8px 0;
@@ -2413,6 +2375,19 @@ summary {
   align-items: center;
   gap: 4px;
   white-space: nowrap;
+}
+.ehp-filter {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+.ehp-filter input {
+  box-sizing: border-box;
+  width: 9ch;
+  max-width: 100%;
+  padding: 3px 4px;
+  font: inherit;
 }
 .build-search-controls {
   display: flex;

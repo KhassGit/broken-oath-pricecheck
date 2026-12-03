@@ -80,6 +80,8 @@ Windows updates wait for the local scanner to close before installation. The set
 
 ## Wiki and crafting
 
+Open **Wiki → Character stats → Curse effect** for Guardian multipliers, a Woe of Rime example at RL 150 and 155, and items that increase curse effect. Resistance tables list fire, cold, lightning and poison separately. Boss drop tables retain your filters and expanded variants when you return from an item. [Curse effect in the Wiki](docs/wiki-curse-effect.png)
+
 Rune and jewel cards show weapon and armour effects in the catalogue. The Home currency summary shows both sides of the Rivenstone exchange and other active currencies.
 
 Browse individual runes, jewels and Dwarven runes under **Runes & jewels**. Underlined drop sources open their Wiki pages. Flask modifiers use the same affix badges as price check.

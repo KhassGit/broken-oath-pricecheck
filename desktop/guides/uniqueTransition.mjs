@@ -1,4 +1,4 @@
-import vowRules from './vowRules.json' with { type: 'json' };
+import vowRules from './vowRulesData.mjs';
 export const uniqueOps = new Set([
   'Bind',
   'RerollUnique',

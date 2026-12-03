@@ -3,7 +3,13 @@ const key = 'favorite-destinations-v1';
 function read() {
   try {
     const rows = JSON.parse(localStorage.getItem(key) || '[]');
-    return Array.isArray(rows) ? rows : [];
+    if (!Array.isArray(rows)) return [];
+    return rows.filter(
+      (row) =>
+        typeof row?.id === 'string' &&
+        typeof row.route?.section === 'string' &&
+        typeof row.title === 'string',
+    );
   } catch {
     return [];
   }

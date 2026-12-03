@@ -21,6 +21,7 @@ import MarketItemCard from './MarketItemCard.vue';
 import MarketSparkline from './MarketSparkline.vue';
 import PriceEquivalent from './PriceEquivalent.vue';
 import {
+  nextTick,
   provide,
   ref,
   computed,
@@ -217,7 +218,41 @@ provide('rift-market-item', (kind, id) => {
     open: () => openWikiUnique(target),
   };
 });
+const marketSection = ref(null);
+const returnButton = ref(null);
+let listOrigin = null;
+function openListItem(row) {
+  openLots(row);
+  listOrigin = { key: key(row), category: category.value, scroll: marketSection.value.scrollTop };
+  nextTick(() => {
+    if (!returnButton.value) return;
+    marketSection.value.scrollTop = 0;
+    returnButton.value.focus({ preventScroll: true });
+  });
+}
+function returnToList() {
+  const prior = trail.at(-1);
+  if (prior?.[0] === 'market' && prior[1] === category.value && !prior[2]) {
+    trail.pop();
+    restoring = true;
+  }
+  restoreList();
+}
+function restoreList() {
+  const origin = listOrigin;
+  back();
+  if (origin?.category !== category.value) return;
+  nextTick(() => {
+    const section = marketSection.value;
+    if (!section) return;
+    section.scrollTop = origin.scroll;
+    section
+      .querySelector('[data-market-key="' + CSS.escape(origin.key) + '"] .identity')
+      ?.focus({ preventScroll: true });
+  });
+}
 function openLots(row) {
+  listOrigin = null;
   detail.value = row;
   lots.value = null;
   lotPage.value = 0;
@@ -225,6 +260,7 @@ function openLots(row) {
   requestLots();
 }
 function back() {
+  listOrigin = null;
   detail.value = null;
   hover.value = null;
 }
@@ -358,16 +394,22 @@ function previousPage() {
   if (section === 'market') {
     category.value = cat;
     if (item) openLots(item);
-    else back();
+    else restoreList();
   }
 }
 const dates = computed(() => Object.keys(data.value).sort());
 const last = computed(() => dates.value.at(-1));
 const current = computed(() => catalog.value.marketRows ?? data.value[last.value]?.rows ?? []);
 const dayNumber = (k) => Date.parse(k) / 86400000;
-const period = computed(() =>
-  dates.value.filter((k) => dayNumber(last.value) - dayNumber(k) < days.value),
-);
+const refreshTime = ref(Date.now());
+const archived = computed(() => Date.parse(selectedLeague.end) <= refreshTime.value);
+const period = computed(() => {
+  const end = archived.value ? Date.parse(last.value) : refreshTime.value;
+  return dates.value.filter((date) => {
+    const age = end - Date.parse(date);
+    return age >= 0 && age < days.value * 86400000;
+  });
+});
 const key = (r) => JSON.stringify(r.slice(0, 5));
 const history = computed(() => {
   const result = new Map();
@@ -393,7 +435,7 @@ const currencyHistory = computed(() => {
     );
   }
   const times = [...observations.keys()].sort((a, b) => a - b);
-  const cutoff = times.at(-1) - 86400000;
+  const cutoff = (archived.value ? times.at(-1) : refreshTime.value) - 86400000;
   const result = {};
   for (const time of times) {
     if (time <= cutoff) continue;
@@ -403,14 +445,14 @@ const currencyHistory = computed(() => {
   }
   return result;
 });
+const runeItems = cubeItems.runes.map(({ name }) => ({
+  id: 'rune_' + name.toLowerCase(),
+  name,
+  slot: '',
+}));
+const runeBases = new Set(['dwarven_rune', ...runeItems.map(({ id }) => id)]);
 function group(r) {
-  return r[1]
-    ? 'Уники'
-    : r[0].includes('rune')
-      ? 'Руны'
-      : r[0].includes('idol')
-        ? 'Идолы'
-        : 'Прочее';
+  return r[1] ? 'Уники' : runeBases.has(r[0]) ? 'Руны' : r[0].includes('idol') ? 'Идолы' : 'Прочее';
 }
 function name(r) {
   return (
@@ -447,11 +489,11 @@ function categoryMatch(r) {
     group(r) === category.value ||
     Boolean(r[1] && sections[category.value]?.includes(r[3])) ||
     ((category.value === 'Руны' || category.value === 'Идолы') &&
-      r[0].includes(category.value === 'Руны' ? 'rune' : 'idol'))
+      (category.value === 'Руны' ? runeBases.has(r[0]) : r[0].includes('idol')))
   );
 }
 const coins = computed(() => currencyList(current.value.map((r) => r[4])));
-const basesById = new Map(cubeItems.bases.map((base) => [base.id, base]));
+const basesById = new Map([...runeItems, ...cubeItems.bases].map((base) => [base.id, base]));
 const marketCandidates = computed(() => {
   if (focus.value) return current.value.filter(categoryMatch);
   const quote = currency.value === 'rivenstone' ? 'gloomsilver' : currency.value;
@@ -461,7 +503,7 @@ const marketCandidates = computed(() => {
   const missingUniques = cubeItems.uniques
     .filter(({ id }) => !listed.has(id))
     .map(({ id, base }) => [base, id, 'Unique', basesById.get(base)?.slot, quote, null, null, 0]);
-  const missingBases = cubeItems.bases
+  const missingBases = [...basesById.values()]
     .filter(({ id }) => !listedBases.has(id))
     .map(({ id, slot }) => [id, '', '', slot, quote, null, null, 0]);
   return [...quoted, ...missingUniques, ...missingBases].filter(categoryMatch);
@@ -577,6 +619,7 @@ const fmt = (n) => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 
 let refreshTimer;
 onUnmounted(() => clearInterval(refreshTimer));
 async function load(background = false) {
+  refreshTime.value = Date.now();
   if (!background) loading.value = true;
   error.value = false;
   try {
@@ -797,7 +840,7 @@ onMounted(() => {
         <img class="category-icon" :src="'./' + categoryIcons[c]" alt="" />{{ t(c) }}
       </button>
     </aside>
-    <section v-if="tab === 'market'" @scroll="hover = null">
+    <section ref="marketSection" v-if="tab === 'market'" @scroll="hover = null">
       <PersonalStats v-if="category === 'personal'" /><template
         v-else-if="category === 'Валюты' && !detail"
         ><h1>{{ t('Валюты') }}</h1>
@@ -897,7 +940,7 @@ onMounted(() => {
           </tbody>
         </table></template
       ><template v-else-if="detail"
-        ><button class="return" @click="back">← {{ t('Рынок') }}</button>
+        ><button ref="returnButton" class="return" @click="returnToList">← {{ t('Рынок') }}</button>
         <MarketItemCard
           :row="detail"
           :name="name(detail)"
@@ -1015,6 +1058,10 @@ onMounted(() => {
           {{ t('Цены выставления') }} ·
           {{ (catalog.date || data[last]?.time)?.slice(0, 16).replace('T', ' ') }} UTC ·
           {{ t('Снимков за период') }}: {{ period.length }}
+          <span v-if="archived && last">
+            · {{ locale === 'ru' ? 'Архив по' : 'Archive through' }}
+            {{ last.slice(0, 10) }} UTC</span
+          >
           <span v-if="catalog.capped ?? data[last]?.capped"> · {{ t('Лимит API') }}</span>
         </p>
         <button
@@ -1098,14 +1145,20 @@ onMounted(() => {
             </tr>
           </thead>
           <tbody>
-            <tr v-for="r in shown" :key="key(r)" class="open-lots" @click="openLots(r)">
+            <tr
+              v-for="r in shown"
+              :key="key(r)"
+              :data-market-key="key(r)"
+              class="open-lots"
+              @click="openListItem(r)"
+            >
               <td>
                 <div
                   class="identity"
                   role="button"
                   tabindex="0"
-                  @keydown.enter.prevent="openLots(r)"
-                  @keydown.space.prevent="openLots(r)"
+                  @keydown.enter.prevent="openListItem(r)"
+                  @keydown.space.prevent="openListItem(r)"
                   @mouseenter="preview(r, $event)"
                   @focus="preview(r, $event)"
                   @mouseleave="leave"

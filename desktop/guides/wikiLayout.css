@@ -34,7 +34,7 @@
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  min-height: 32px;
+  height: max(34px, 2em);
   border: 1px solid var(--wiki-border);
   border-radius: 4px;
   background: #14222c;

@@ -45,7 +45,7 @@ exports.registerWikiData = (ipcMain) => {
         const data = JSON.parse(stdout);
         if (!data) return null;
         patchFile = data.root;
-        marker = await stamp();
+        marker = await stamp().catch(() => null);
         delete data.root;
         return data;
       })
