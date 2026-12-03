@@ -328,7 +328,9 @@ function compareHeroes(a, b) {
   if (a[field] == null || b[field] == null)
     return Number(a[field] == null) - Number(b[field] == null) || a.rank - b.rank;
   const display = (h) =>
-    field === 'hero' ? [h.class, h.ascendancy, h.level].join(' ') : label(h.main_skill);
+    field === 'hero'
+      ? [h.class, aspectLabel(h.ascendancy), h.name || h.hero].join(' ')
+      : label(h.main_skill);
   const diff = ['hero', 'main_skill'].includes(field)
     ? display(a).localeCompare(display(b), locale.value, { numeric: true })
     : a[field] - b[field];
@@ -346,13 +348,14 @@ const skillRows = computed(() =>
 );
 const shortDps = (n) =>
   new Intl.NumberFormat(locale.value, { notation: 'compact', maximumFractionDigits: 2 }).format(n);
+const characterLabel = (h) => h.name || 'ID ' + h.hero.slice(0, 8);
 const baseHeroes = computed(() =>
   heroes.value.filter(
     (h) =>
       (minEhp.value === '' || (h.ehp != null && h.ehp >= minEhp.value)) &&
       (!cls.value || h.class === cls.value) &&
       (!props.worn || h.worn?.includes(props.worn)) &&
-      [h.hero, h.class, h.ascendancy, label(h.main_skill), h.rank]
+      [characterLabel(h), h.hero, h.class, h.ascendancy, label(h.main_skill), h.rank]
         .join(' ')
         .toLowerCase()
         .includes(query.value.trim().toLowerCase()),
@@ -569,7 +572,7 @@ const bookmark = computed(
   () =>
     hero.value && {
       route: { section: 'ladder', hero: hero.value.hero },
-      title: [hero.value.class, aspectLabel(hero.value.ascendancy), hero.value.hero]
+      title: [hero.value.class, aspectLabel(hero.value.ascendancy), characterLabel(hero.value)]
         .filter(Boolean)
         .join(' · '),
       icon: './ladder-art/rank.svg',
@@ -587,11 +590,11 @@ defineExpose({ stepBack, bookmark });
         </div>
         <dl v-if="index">
           <div>
-            <dt>{{ locale === 'ru' ? 'Рейтинг' : 'Rankings' }}</dt>
+            <dt>{{ t('Рейтинг') }}</dt>
             <dd>{{ index.time?.slice(0, 16).replace('T', ' ') }} UTC</dd>
           </div>
           <div>
-            <dt>{{ locale === 'ru' ? 'Индекс экипировки' : 'Equipment index' }}</dt>
+            <dt>{{ t('Индекс экипировки') }}</dt>
             <dd>
               {{ index.equipmentTime?.slice(0, 16).replace('T', ' ') || '—' }}
               <template v-if="index.equipmentTime">UTC</template>
@@ -628,7 +631,7 @@ defineExpose({ stepBack, bookmark });
           aria-controls="ladder-pick-filters"
           @click="showFilters = !showFilters"
         >
-          {{ locale === 'ru' ? 'Фильтры билдов' : 'Build filters' }} {{ pickRules.length || '' }}
+          {{ t('Фильтры билдов') }} {{ pickRules.length || '' }}
           {{ showFilters ? '▴' : '▾' }}
         </button>
         <div v-if="index" id="ladder-pick-filters">
@@ -645,8 +648,8 @@ defineExpose({ stepBack, bookmark });
               <input
                 type="search"
                 v-model="query"
-                :placeholder="t('Класс, навык или ID героя')"
-                :aria-label="t('Класс, навык или ID героя')"
+                :placeholder="t('Ник, класс, навык или ID')"
+                :aria-label="t('Ник, класс, навык или ID')"
               />
               <button
                 v-if="cls || query || minEhp !== '' || pickRules.length || worn"
@@ -682,7 +685,7 @@ defineExpose({ stepBack, bookmark });
                       step="any"
                       v-model.number="minEhp"
                       placeholder="0"
-                      :aria-label="locale === 'ru' ? 'Минимальный EHP' : 'Minimum EHP'"
+                      :aria-label="t('Минимальный EHP')"
                   /></label>
                 </th>
               </tr>
@@ -711,7 +714,7 @@ defineExpose({ stepBack, bookmark });
                       ></span
                     >
                   </button>
-                  <small v-if="h.name" class="hero-name">{{ h.name }}</small>
+                  <small class="hero-name" :title="h.hero">{{ characterLabel(h) }}</small>
                 </td>
                 <td>{{ h.level }}</td>
                 <td>{{ h.rupture_level }}</td>
@@ -775,7 +778,7 @@ defineExpose({ stepBack, bookmark });
             {{ hero.class }}
             <span v-if="aspectLabel(hero.ascendancy)">· {{ aspectLabel(hero.ascendancy) }}</span>
           </h1>
-          <small v-if="hero.name" class="hero-name">{{ hero.name }}</small>
+          <small class="hero-name" :title="hero.hero">{{ characterLabel(hero) }}</small>
           <span>{{ t('Уровень') }} {{ hero.level }} · RL {{ hero.rupture_level }}</span>
         </div>
         <div v-if="build" class="valuations">

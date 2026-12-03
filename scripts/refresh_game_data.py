@@ -23,7 +23,28 @@ def load(name):
     return json.loads((GUIDES / name).read_bytes())
 
 
+def refresh_passives(data):
+    tree = json.loads((data / "Gameplay/passive_tree.json").read_bytes())
+    grouped = {}
+    for node in tree["nodes"]:
+        for mod in node.get("Mods", []):
+            key = (
+                mod["Stat"],
+                node["Name"],
+                node["Region"],
+                mod["Mode"],
+                tuple(mod["Tags"]),
+                mod["Value"],
+            )
+            grouped.setdefault(key, set()).add(node["Id"])
+    stats = {}
+    for (stat, name, region, mode, tags, value), ids in grouped.items():
+        stats.setdefault(stat, []).append([name, region, mode, tags, value, len(ids)])
+    save("passiveStatSources.json", stats)
+
+
 def refresh(data):
+    refresh_passives(data)
     save("bossRewards.json", boss_rewards(data))
     result = project(data)
     save("bossLocations.json", boss_locations(data))
