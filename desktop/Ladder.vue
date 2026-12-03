@@ -477,6 +477,7 @@ function gearPreview(e, item, i) {
   });
   gearTip.value.show(e.currentTarget, {
     title: name(item),
+    market: [item.base, item.unique || '', item.rarity],
     kind: itemSubtitle(item) + ' · ilvl ' + item.item_level,
     unique: !!item.unique,
     uid: item.unique,
@@ -1087,14 +1088,8 @@ function shortStamp(value) {
                   v-for="{ item, i } in equipped(slot)"
                   :key="i"
                   :style="frameSize(item)"
-                  @click="
-                    gearTip.close();
-                    emit('market', [item.base, item.unique || '', item.rarity]);
-                  "
-                  @mouseenter="gearPreview($event, item, i)"
-                  @focus="gearPreview($event, item, i)"
-                  @mouseleave="gearTip.close()"
-                  @blur="gearTip.close()"
+                  aria-haspopup="dialog"
+                  @click="gearPreview($event, item, i)"
                 >
                   <img
                     v-if="itemIcon(item.base, item.unique || '')"
@@ -1110,14 +1105,8 @@ function shortStamp(value) {
               <button
                 v-for="{ item, i } in gearByPrice"
                 :key="i"
-                @click="
-                  gearTip.close();
-                  emit('market', [item.base, item.unique || '', item.rarity]);
-                "
-                @mouseenter="gearPreview($event, item, i)"
-                @focus="gearPreview($event, item, i)"
-                @mouseleave="gearTip.close()"
-                @blur="gearTip.close()"
+                aria-haspopup="dialog"
+                @click="gearPreview($event, item, i)"
               >
                 <img :src="itemIcon(item.base, item.unique || '') || './tray.png'" alt="" />{{
                   name(item)
@@ -1157,14 +1146,8 @@ function shortStamp(value) {
                       :key="i"
                       :aria-label="name(item)"
                       :style="kind === 'Idol' ? idolPositions?.[i] : undefined"
-                      @click="
-                        gearTip.close();
-                        emit('market', [item.base, item.unique || '', item.rarity]);
-                      "
-                      @mouseenter="gearPreview($event, item, i)"
-                      @focus="gearPreview($event, item, i)"
-                      @mouseleave="gearTip.close()"
-                      @blur="gearTip.close()"
+                      aria-haspopup="dialog"
+                      @click="gearPreview($event, item, i)"
                     >
                       <img
                         :src="itemIcon(item.base, item.unique || '') || './tray.png'"
@@ -1354,7 +1337,7 @@ function shortStamp(value) {
       {{ t('Снимок билда отсутствует') }}
     </p>
     <PageLoading v-else-if="!index || (hero && !build && !ladderLeague?.snapshot)" />
-    <LadderTooltip ref="gearTip" />
+    <LadderTooltip ref="gearTip" modal @market="emit('market', $event)" />
   </article>
 </template>
 <style scoped>

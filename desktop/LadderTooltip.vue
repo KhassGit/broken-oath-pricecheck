@@ -4,10 +4,13 @@ import drops from './uniqueDrops.json';
 import AffixBadge from './AffixBadge.vue';
 import { ref, nextTick, onMounted, onUnmounted } from 'vue';
 import EntryArt from './guides/EntryArt.vue';
+const props = defineProps({ modal: Boolean });
+const emit = defineEmits(['market']);
 const entry = ref(null),
   box = ref(null),
   position = ref({});
 function close() {
+  if (props.modal && box.value?.open) box.value.close();
   entry.value = null;
 }
 async function show(target, data) {
@@ -19,6 +22,10 @@ async function show(target, data) {
   await nextTick();
   if (!box.value || !target.isConnected) {
     close();
+    return;
+  }
+  if (props.modal) {
+    box.value.showModal();
     return;
   }
   const a = target.getBoundingClientRect(),
@@ -41,6 +48,7 @@ function escape(e) {
   if (e.key === 'Escape') close();
 }
 onMounted(() => {
+  if (props.modal) return;
   window.addEventListener('keydown', escape);
   window.addEventListener('scroll', close, true);
   window.addEventListener('resize', close);
@@ -54,13 +62,16 @@ defineExpose({ close, show });
 </script>
 <template>
   <Teleport to="body"
-    ><aside
+    ><component
+      :is="modal ? 'dialog' : 'aside'"
       v-if="entry"
       ref="box"
       class="lad-tip"
       :class="{ unique: entry.unique }"
       :style="position"
-      role="tooltip"
+      :role="modal ? undefined : 'tooltip'"
+      :aria-label="modal ? entry.title : undefined"
+      @close="close"
     >
       <header>
         <EntryArt v-if="entry.imageSrc || entry.sprite != null" :entry="entry" />
@@ -78,7 +89,18 @@ defineExpose({ close, show });
         /></span>
       </div>
       <small v-if="entry.usage">{{ entry.usage }}</small>
-    </aside></Teleport
+      <footer v-if="modal">
+        <button
+          type="button"
+          @click="
+            emit('market', entry.market);
+            close();
+          "
+        >
+          Market</button
+        ><button type="button" @click="close">Close</button>
+      </footer>
+    </component></Teleport
   >
 </template>
 <style scoped>
@@ -140,5 +162,20 @@ defineExpose({ close, show });
   flex-wrap: wrap;
   justify-content: end;
   gap: 3px;
+}
+dialog.lad-tip {
+  pointer-events: auto;
+  width: min(460px, 94vw);
+  max-height: 85vh;
+  overflow: auto;
+}
+dialog::backdrop {
+  background: #0008;
+}
+footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
 }
 </style>
