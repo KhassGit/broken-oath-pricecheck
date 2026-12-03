@@ -43,13 +43,7 @@ const types = [
   ],
 ];
 const elemental = new Set(['Fire', 'Cold', 'Lightning']);
-export const damageTypes = types.map(([type, ru, status, description]) => {
-  // The game also uses "fire" as a verb for shooting and triggering skills.
-  const typeTerm = type === 'Fire' ? 'Fire(?!\\s+(?:\\d|a\\s+volley|at\\s+most))' : type;
-  const term = new RegExp(
-    '\\b(?:' + [typeTerm, status, ...(elemental.has(type) ? ['Elemental'] : [])].join('|') + ')\\b',
-    'i',
-  );
+export function combatSourceTables(term, type = null) {
   const tables = [];
   function table(title, headers, rows, group) {
     if (rows.length)
@@ -114,7 +108,7 @@ export const damageTypes = types.map(([type, ru, status, description]) => {
           (g) =>
             g.tags.some((t) => term.test(t)) ||
             term.test(g.desc) ||
-            (type !== 'Physical' && g.stats.DamageType === type) ||
+            (type && type !== 'Physical' && g.stats.DamageType === type) ||
             (type === 'Physical' && g.stats.DamageType === type && g.stats.Effectiveness > 0),
         )
         .map((g) => ({ id: g.id, cells: [g.name, g.desc] })),
@@ -138,6 +132,15 @@ export const damageTypes = types.map(([type, ru, status, description]) => {
     nodes,
     'passives',
   );
+  return tables;
+}
+export const damageTypes = types.map(([type, ru, status, description]) => {
+  // The game also uses "fire" as a verb for shooting and triggering skills.
+  const typeTerm = type === 'Fire' ? 'Fire(?!\\s+(?:\\d|a\\s+volley|at\\s+most))' : type;
+  const term = new RegExp(
+    '\\b(?:' + [typeTerm, status, ...(elemental.has(type) ? ['Elemental'] : [])].join('|') + ')\\b',
+    'i',
+  );
   return {
     id: 'damage-' + type.toLowerCase(),
     category: 'damageTypes',
@@ -148,7 +151,7 @@ export const damageTypes = types.map(([type, ru, status, description]) => {
     imageSrc: './currency/oathshard.png',
     headings: ['Mechanics and status effects|Механика и состояния'],
     paragraphs: [description],
-    damageTables: tables,
+    damageTables: combatSourceTables(term, type),
   };
 });
 export const damageOverview = {

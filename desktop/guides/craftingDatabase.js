@@ -1,3 +1,4 @@
+import { ailmentPages, dotDetails } from './ailments.js';
 import { damageOverview, damageTypes } from './damageTypes.js';
 import { formatUniqueMod, hasDisplayableUniqueMod, uniqueItemTitle } from './formatUniqueMod.mjs';
 import { itemIcon } from '../marketArt';
@@ -43,22 +44,40 @@ export const cubeRecords = records.map((r) => {
     lab,
   };
 });
+export const codexRedirects = new Map([
+  ['codex-c30_Steps_22_Text', 'codex-dot'],
+  ['codex-c30_Steps_19_Text', 'codex-increased-more'],
+]);
 export const database = [
-  ...codex.map((e) => ({
-    ...e,
-    ...(e.id === 'codex-c30_Steps_6_Text'
-      ? {
-          ...characterStats.find((page) => page.id === 'stat-Resist'),
-          id: e.id,
-          title: 'Resistances|Сопротивления',
-          aliases: e.aliases,
-        }
-      : {}),
-    category: 'codex',
-    group: 'glossary',
-    recipe: e.title.split('|')[0],
-    keys: (e.aliases || []).join(' '),
-  })),
+  ...codex
+    .filter((e) => !codexRedirects.has(e.id))
+    .map((e) => ({
+      ...e,
+      ...(e.id === 'codex-dot' ? dotDetails : {}),
+      ...(e.id === 'codex-increased-more'
+        ? {
+            notes: [
+              ...e.notes,
+              [
+                'Modifier wording|Формулировка модификатора|词缀说明|속성 설명',
+                'If a more modifier explicitly adds with similar bonuses, combine those bonuses before applying the multiplier.|Если в модификаторе more указано, что он складывается с аналогичными бонусами, сложите их перед применением множителя.|如果总增词缀注明与同类加成相加，请先将这些加成相加，再应用倍率。|같은 종류의 보너스와 합산한다고 명시된 more 속성은 해당 보너스를 먼저 더한 뒤 배율을 적용합니다.',
+              ],
+            ],
+          }
+        : {}),
+      ...(e.id === 'codex-c30_Steps_6_Text'
+        ? {
+            ...characterStats.find((page) => page.id === 'stat-Resist'),
+            id: e.id,
+            title: 'Resistances|Сопротивления',
+            aliases: e.aliases,
+          }
+        : {}),
+      category: 'codex',
+      group: 'glossary',
+      recipe: e.title.split('|')[0],
+      keys: (e.aliases || []).join(' '),
+    })),
   {
     id: 'forge-t0-riven',
     category: 'codex',
@@ -92,8 +111,14 @@ export const database = [
   ...forgeGuides,
   ...cubeRecords,
   ...characterStats,
+  ...ailmentPages,
   damageOverview,
-  ...damageTypes,
+  ...damageTypes.map((page) => ({
+    ...page,
+    related: ailmentPages
+      .filter((ailment) => ailment.related.includes(page.id))
+      .map((ailment) => ailment.id),
+  })),
   ...lootGuides,
   ...wikiRecords,
   ...mapActivities,

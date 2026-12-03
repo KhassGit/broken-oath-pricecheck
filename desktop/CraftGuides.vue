@@ -49,6 +49,7 @@ import {
 } from './guides/catalog.mjs';
 import {
   database,
+  codexRedirects,
   uniquePages,
   forgeLabs,
   cubeWorkshops,
@@ -504,8 +505,8 @@ watch(
     if (!mark) return;
     mode.value = mark.mode;
     browse(mark.category, mark.group);
-    const entry =
-      mark.id && guides.value.find((g) => entryId(g) === mark.id && g.category === mark.category);
+    const id = (mark.category === 'codex' && codexRedirects.get(mark.id)) || mark.id;
+    const entry = id && guides.value.find((g) => entryId(g) === id && g.category === mark.category);
     if (entry) article.value = entry;
   },
   { immediate: true },
