@@ -843,6 +843,21 @@ else {
       }
     });
     const handleLaunch = (args) => {
+      const market = args
+        .map((arg) =>
+          /^oathtools:\/\/market\/([a-z0-9_]{1,160})\/(?:unique\/([a-z0-9_]{1,160})|(base))\/?$/i.exec(
+            arg,
+          ),
+        )
+        .find(Boolean);
+      if (market) {
+        openSection('market', [
+          market[1].toLowerCase(),
+          (market[2] || '').toLowerCase(),
+          market[2] ? 'Unique' : 'Normal',
+        ]);
+        return;
+      }
       const match = args
         .map((arg) => /^oathtools:\/\/build\/([a-z0-9-]+)\/([a-f0-9]{16})\/?$/i.exec(arg))
         .find(Boolean);
