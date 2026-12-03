@@ -259,7 +259,9 @@ Forge Potential 41 / 41"""
         from unittest.mock import patch
 
         fresh = "Gravecut\nTitan Edge\nRarity: Unique · Two-Handed Sword\n--------\nAdds 43 to 96 Physical Damage"
-        legacy = fresh + "\nOlder roll: Red Reawakening rolls it again in today's ranges"
+        legacy = (
+            fresh + "\nOlder roll: Red Reawakening rolls it again in today's ranges"
+        )
         with (
             patch.object(p, "foreground_game", return_value=True),
             patch("clipboard_item.fresh_text", side_effect=[legacy, fresh]),
