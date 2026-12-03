@@ -95,9 +95,9 @@ const tableRows = computed(() =>
       }}
     </p>
     <WikiTable
-      v-if="tableRows"
+      v-show="tableRows"
       v-slot="{ rows: sortedRows }"
-      :rows="tableRows"
+      :rows="tableRows ?? []"
       :headers="[ru ? 'Предмет' : 'Item', ru ? 'Броски' : 'Rolls', ru ? 'За убийство' : 'Per kill']"
       :cell="(row, i) => row[['name', 'rolls', 'chance'][i]]"
     >
@@ -112,7 +112,7 @@ const tableRows = computed(() =>
         <td>{{ r.perKill }}</td>
       </tr>
     </WikiTable>
-    <p v-else>
+    <p v-if="!tableRows">
       {{
         ru
           ? 'Проверьте уровни. Эффективный RL должен быть не ниже RL карты.'
