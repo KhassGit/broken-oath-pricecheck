@@ -6,6 +6,8 @@ Check what sellers are asking for a drop without leaving **Broken Oath**. Track 
 
 ![Price check, Market, Wiki, Ladder, Cube and Forge, and Rift history](docs/showcase/oath-tools-english-interface-deck.png)
 
+Rift history syncs when a visit ends and retries pending uploads after a restart. The HUD reconciles wallet material pickups, including Clockwork Cogs. Wiki item cards and tooltips show base stats, and unique search results preview matching modifiers. The Wiki also covers gold gambling at the Settler Wagon.
+
 Price check recognises Flawless Rare exports, accounts for their boosted rolls when estimating tiers, and keeps Min and Max together below the modifier. With telemetry enabled, the app confirms its running version separately from gameplay reports.
 
 Opening Market from the price chart keeps the selected currency, period and price metric. Reversing a column sort returns to the first results page. Going back from an item restores the table position and keyboard focus.
