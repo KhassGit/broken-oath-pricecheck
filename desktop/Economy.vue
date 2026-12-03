@@ -853,7 +853,12 @@ onMounted(() => {
         <img class="category-icon" :src="'./' + categoryIcons[c]" alt="" />{{ t(c) }}
       </button>
     </aside>
-    <section v-if="tab === 'market'" ref="marketSection" @scroll="hover = null">
+    <section
+      v-if="tab === 'market'"
+      ref="marketSection"
+      class="market-content"
+      @scroll="hover = null"
+    >
       <PersonalStats v-if="category === 'personal'" /><template
         v-else-if="category === 'Валюты' && !detail"
         ><h1>{{ t('Валюты') }}</h1>
@@ -1359,6 +1364,9 @@ onMounted(() => {
 }
 .hub-heading .window-bar {
   min-height: 40px;
+}
+.market-content {
+  container: market-content / inline-size;
 }
 .economy {
   height: 100vh;

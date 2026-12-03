@@ -180,9 +180,9 @@ button[aria-pressed='true'] {
 .build-summary :deep(.usage button) {
   margin: 2px 4px 2px 0;
 }
-@media (max-width: 860px) {
+@container market-content (max-width: 640px) {
   .card {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>
