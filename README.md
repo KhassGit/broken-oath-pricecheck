@@ -42,6 +42,8 @@ In Settings, turn off **Keep main window on top** to let other apps cover the ma
 
 Character stat articles list equipment and passive tree nodes in separate searchable tables. Hover an item for its modifiers. Sort a bonus column by its best roll or a passive by its bonus per node. [Curse effect sources](docs/wiki-stat-sources.png)
 
+The Curse effect article links to curse gems and their supports. Returning from a source restores both table filters and sort orders. Map activities now cover Loot Slimes and how to distinguish guarded chests. [Loot Slime](docs/wiki-loot-slime.png) and [guarded chest](desktop/public/wiki-events/guarded-chest.png)
+
 Bookmark a Cube recipe to reopen it directly from Favorites. Returning to Wiki search results places keyboard focus on the item you opened. [Cube recipe bookmark](docs/cube-recipe-bookmark.png)
 
 **Other shortcuts:** **Ctrl+Shift+F** starts a fresh search, **Ctrl+Shift+D** reopens price check, and **Esc** hides it. In **Settings → Shortcuts**, you can also bind Home, Wiki and HUD settings. Use F1–F24 or a letter or digit with Ctrl, Alt or Shift. Leaving the shortcut field or pressing Escape cancels the edit. [Shortcut editor](docs/shortcut-editor.png)
