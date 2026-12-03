@@ -1,8 +1,15 @@
 const fs = require('node:fs/promises');
+const { createHash } = require('node:crypto');
 const path = require('node:path');
 const { parse } = require('./gvas.cjs');
 
-async function characterBuild(folder, hero, gameLeague) {
+function reportGameLeague(id, publicIds) {
+  if (publicIds.includes(id)) return id;
+  if (typeof id === 'string' && /^cl-[a-f0-9]+$/i.test(id))
+    return 'private-' + createHash('sha256').update(id).digest('hex').slice(0, 16);
+}
+
+async function characterBuild(folder, hero, gameLeague, publicIds = []) {
   const files = (await fs.readdir(folder)).filter((f) => /^BO_Char_[a-f0-9]{32}\.sav$/i.test(f));
   const matches = [];
   for (const file of files) {
@@ -21,6 +28,7 @@ async function characterBuild(folder, hero, gameLeague) {
         name: hero.name,
         role: r.Summary.ClassId,
         build: {
+          gameLeague: reportGameLeague(r.Summary.League, publicIds),
           at: Math.trunc(stat.mtimeMs),
           level: r.Summary.Level,
           main: valid(r.MainSkillPin) ? r.MainSkillPin : '',
@@ -59,4 +67,4 @@ async function characterBuild(folder, hero, gameLeague) {
   }
   return matches.length === 1 ? matches[0] : undefined;
 }
-module.exports = { characterBuild };
+module.exports = { characterBuild, reportGameLeague };

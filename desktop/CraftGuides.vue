@@ -533,7 +533,7 @@ function dismissNav(event) {
         </div>
       </div>
       <button v-if="mode !== 'database' && (category || article)" @click="browse()">
-        ← {{ msg('All recipes|Все рецепты|全部配方|모든 레시피') }}
+        {{ msg('All recipes|Все рецепты|全部配方|모든 레시피') }}
       </button>
       <section
         v-for="shelf in mode === 'database'
@@ -607,13 +607,11 @@ function dismissNav(event) {
       <template v-if="article"
         ><div class="article-actions">
           <button class="back" @click="stepBack()">
-            ←
             {{
               trail.length
                 ? msg(trail.at(-1).entry.title)
-                : msg('Results|К списку|返回列表|목록으로')
-            }}</button
-          ><button v-if="mode !== 'database'" class="back" @click="openRecord(article)">
+                : msg('Results list|Список результатов|结果列表|결과 목록')
+            }}</button><button v-if="mode !== 'database'" class="back" @click="openRecord(article)">
             {{ msg('Database entry|Карточка в базе|资料|데이터베이스 항목') }} ›
           </button>
           <button
@@ -1101,11 +1099,10 @@ function dismissNav(event) {
           <small class="result-count">{{ results.length }}</small>
         </h1>
         <button v-if="selectedTag" class="back" @click="stepBack()">
-          ←
           {{
             msg(
               tagHistory.length
-                ? 'Back to entry|К статье|返回条目|항목으로'
+                ? 'Related article|Связанная статья|相关条目|관련 문서'
                 : 'Wiki home|Главная вики|百科首页|위키 홈',
             )
           }}

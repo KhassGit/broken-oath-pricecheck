@@ -935,7 +935,9 @@ onMounted(() => {
           </tbody>
         </table></template
       ><template v-else-if="detail"
-        ><button ref="returnButton" class="return" @click="returnToList">← {{ t('Рынок') }}</button>
+        ><button ref="returnButton" class="return" @click="returnToList">
+          {{ t('Рынок') }} › {{ t(category) }}
+        </button>
         <MarketItemCard
           :reference-market="selectedLeague.private && marketLeague?.name"
           :row="detail"
