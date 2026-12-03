@@ -15,16 +15,30 @@ export function loadHistory() {
   const prefix = league.id === 'bt1-sc-trade' ? '' : 'leagues/' + league.id + '/';
   const cached = feeds.get(prefix);
   if (cached && Date.now() < cached.expires) return cached.request;
-  const request = Promise.all([
+  const request = Promise.allSettled([
     read(prefix + 'history.json'),
-    read(prefix + 'recent-hours.json').catch(() => ({})),
+    read(prefix + 'recent-hours.json'),
   ])
-    .then(([days, hours]) => {
-      return Object.fromEntries(
-        [...Object.values(days), ...Object.values(hours)]
-          .filter((day) => day.directQuotes)
-          .map((day) => [new Date(day.time).toISOString(), day]),
-      );
+    .then((results) => {
+      const snapshots = {};
+      const sources = results.filter((result) => result.status === 'fulfilled');
+      for (const day of sources.flatMap((source) => Object.values(source.value ?? {}))) {
+        if (!day?.directQuotes || !Array.isArray(day.rows)) continue;
+        const time = new Date(day.time ?? NaN);
+        if (!Number.isFinite(time.getTime())) continue;
+        const date = time.toISOString();
+        const rows = day.rows.filter(
+          (row) =>
+            Array.isArray(row) &&
+            typeof row[0] === 'string' &&
+            typeof row[4] === 'string' &&
+            (Number.isFinite(row[5]) || Number.isFinite(row[6])),
+        );
+        snapshots[date] = { ...day, time: date, rows };
+      }
+      const failure = results.find((result) => result.status === 'rejected');
+      if (failure && !Object.keys(snapshots).length) throw failure.reason;
+      return snapshots;
     })
     .catch((error) => {
       if (feeds.get(prefix)?.request === request) feeds.delete(prefix);

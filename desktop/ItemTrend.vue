@@ -15,12 +15,18 @@ const data = shallowRef({}),
   status = ref('');
 const loadFailed = computed(() => status.value === 'Не удалось загрузить историю');
 watch(days, (n) => localStorage.setItem('trend-days', String(n)));
+let requestVersion = 0;
 async function load() {
+  const version = ++requestVersion;
+  data.value = {};
   try {
     status.value = 'Загрузка…';
-    data.value = await loadHistory();
+    const history = await loadHistory();
+    if (version !== requestVersion) return;
+    data.value = history;
     status.value = '';
   } catch {
+    if (version !== requestVersion) return;
     status.value = 'Не удалось загрузить историю';
   }
 }

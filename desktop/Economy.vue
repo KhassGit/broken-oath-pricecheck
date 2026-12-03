@@ -613,6 +613,12 @@ watch(
   [low, category, currency, query, dropQuery, modQuery, slot, min, sort, days],
   () => (page.value = 0),
 );
+watch(
+  () => rows.value.length,
+  (length) => {
+    page.value = Math.min(page.value, Math.max(0, Math.ceil(length / 50) - 1));
+  },
+);
 const shown = computed(() => rows.value.slice(page.value * 50, page.value * 50 + 50));
 const fmt = (n) => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(n);
 let refreshTimer;
@@ -1126,7 +1132,7 @@ onMounted(() => {
         <PageLoading v-if="loading" />
         <p v-else-if="error">
           {{ t('Не удалось загрузить историю') }}
-          <button @click="load">{{ t('Повторить') }}</button>
+          <button @click="load()">{{ t('Повторить') }}</button>
         </p>
         <table v-if="!loading && (!error || rows.length)">
           <thead>
