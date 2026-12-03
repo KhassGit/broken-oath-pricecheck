@@ -456,6 +456,7 @@ def item(
     warnings=None,
     socket_info=None,
     roll_bonus=0,
+    older_roll=False,
     background=False,
 ):
     global current
@@ -471,6 +472,7 @@ def item(
         warnings,
         socket_info,
         roll_bonus,
+        older_roll,
     )
     rows = [r for r in market[1] if not base or base == r[0] or (uid and uid == r[1])]
     catalog = collections.defaultdict(set)
@@ -645,6 +647,7 @@ def item(
         },
         rolls=rolls,
         implicit=implicits,
+        olderRoll=older_roll,
         scanWarnings=warnings or [],
         lines=lines,
         source=source,
@@ -685,6 +688,7 @@ def capture():
             *copied,
             socket_info=clipboard_sockets(text),
             roll_bonus=roll_bonus(text),
+            older_roll=bool(re.search(r"(?im)^\s*older roll:", text)),
         )
     else:
         emit(
