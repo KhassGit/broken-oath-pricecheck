@@ -6,6 +6,7 @@ const props = defineProps({
   sortId: String,
   headerIcons: Object,
   rows: Array,
+  emptyText: String,
   initial: String,
   value: Function,
   identify: Function,
@@ -21,7 +22,7 @@ function choose(k) {
   if (props.sortId) sorts?.set(props.sortId, { key: k, asc: asc.value });
 }
 const ordered = computed(() =>
-  [...props.rows].sort((a, b) => {
+  [...(props.rows ?? [])].sort((a, b) => {
     const x = props.value(a, key.value),
       y = props.value(b, key.value);
     if (x == null || y == null) return Number(x == null) - Number(y == null);
@@ -82,7 +83,7 @@ defineExpose({ reveal });
                 height="18"
                 alt=""
               />
-              {{ locale === 'ru' ? c[2] : c[1] }}
+              <span class="sort-label">{{ locale === 'ru' ? c[2] : c[1] }}</span>
               <span class="sort-arrow" aria-hidden="true">{{
                 key === c[0] ? (asc ? '↑' : '↓') : '↕'
               }}</span></span
@@ -92,6 +93,11 @@ defineExpose({ reveal });
       </tr>
     </thead>
     <tbody>
+      <tr v-if="!visible.length">
+        <td :colspan="columns.length" class="table-empty">
+          {{ emptyText || (locale === 'ru' ? 'Нет записей' : 'No records') }}
+        </td>
+      </tr>
       <template v-for="r in visible" :key="identify(r)"
         ><tr>
           <slot :row="r" />
@@ -186,6 +192,10 @@ defineExpose({ reveal });
 .hud-data-table :is(td, th):nth-child(-n + 2) {
   text-align: left;
 }
+.hud-data-table td.table-empty {
+  padding: 12px 10px;
+  color: #b2c0cb;
+}
 .hud-data-table th {
   padding: 0;
 }
@@ -208,8 +218,13 @@ defineExpose({ reveal });
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  white-space: nowrap;
+  max-width: 100%;
+  white-space: normal;
   color: inherit;
+}
+.hud-data-table th button .sort-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .hud-data-table th button .sort-arrow {
   flex: none;

@@ -48,6 +48,24 @@ test('income uses current cross-rates, positive receipts and actual log duration
   assert.equal(rivenRate('ember', {}), null);
 });
 
+test('income distinguishes missing receipts from a completed session with zero pickups', () => {
+  const session = { start: 0, end: 60000, complete: true };
+  assert.deepEqual(income(undefined, undefined), {
+    total: null,
+    perHour: null,
+    points: [],
+    missing: [],
+  });
+  assert.equal(income([session], null, 'gold').total, null);
+  assert.equal(income([{ ...session, coins: {} }], null, 'gold').total, 0);
+  const receipts = income(
+    [{ ...session, coins: { rivenstone: { gain: 2 }, gold: { gain: 4 } } }],
+    null,
+  );
+  assert.equal(receipts.total, 2);
+  assert.deepEqual(receipts.missing, ['gold']);
+});
+
 test('legacy saved totals are retained while reconstructing minute history', async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'oath-income-'));
   try {

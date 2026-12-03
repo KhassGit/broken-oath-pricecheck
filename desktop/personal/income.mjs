@@ -1,6 +1,7 @@
 // Market rates are Gloomsilver per unit. A gold ask is gold per unit instead.
 export function rivenRate(coin, book) {
   if (coin === 'rivenstone') return 1;
+  if (!book) return null;
   const riven = book.rivenstone?.buy;
   if (coin === 'gold' && book.rivenstone?.goldAsk > 0) return 1 / book.rivenstone.goldAsk;
   if (coin !== 'gloomsilver' && book[coin]?.rivenAsk > 0 && !(riven > 0 && book[coin]?.rate > 0))
@@ -43,6 +44,7 @@ function logTimestampToInstant(timestamp) {
   ).getTime();
 }
 export function income(sessions, book, pickupCurrency = null) {
+  sessions ??= [];
   const rateFor = (id) => (pickupCurrency ? Number(id === pickupCurrency) : rivenRate(id, book));
   let total = 0,
     priced = false,
@@ -53,8 +55,8 @@ export function income(sessions, book, pickupCurrency = null) {
     sessions.length > 0 &&
     sessions.every((s) => s.complete && Number.isFinite(s.start) && Number.isFinite(s.end));
   for (const s of sessions) {
-    for (const [id, coin] of Object.entries(s.coins)) {
-      if (!coin.gain) continue;
+    for (const [id, coin] of Object.entries(s.coins ?? {})) {
+      if (!coin?.gain) continue;
       const rate = rateFor(id);
       if (rate === null) missing.add(id);
       else {
@@ -73,7 +75,7 @@ export function income(sessions, book, pickupCurrency = null) {
     }
     byTime.set(s.end, byTime.get(s.end) || 0);
   }
-  if (pickupCurrency && complete) priced = true;
+  if (pickupCurrency && complete && sessions.every((s) => s.coins != null)) priced = true;
   let cumulative = 0;
   return {
     total: priced ? total : null,

@@ -16,20 +16,23 @@ export function lootEstimate(
   const recent = new Set(Array.from({ length: 60 }, (_, i) => gameLogMinute(minute - i)));
   const rows = new Map();
   function add(kind, id, total, hour) {
+    total = Number.isFinite(total) && total > 0 ? total : 0;
+    hour = Number.isFinite(hour) && hour > 0 ? hour : 0;
+    if (!total && !hour) return;
     const key = kind + ':' + id;
     const row = rows.get(key) || { kind, id, total: 0, hour: 0 };
     row.total += total;
     row.hour += hour;
     rows.set(key, row);
   }
-  for (const session of sessions) {
-    for (const [id, coin] of Object.entries(session.coins || {})) add('coin', id, coin.gain, 0);
+  for (const session of sessions ?? []) {
+    for (const [id, coin] of Object.entries(session.coins || {})) add('coin', id, coin?.gain, 0);
     for (const [key, counts] of Object.entries(session.minutes || {})) {
       if (recent.has(+key))
-        for (const [id, count] of Object.entries(counts)) add('coin', id, 0, count);
+        for (const [id, count] of Object.entries(counts ?? {})) add('coin', id, 0, count);
     }
     for (const [key, counts] of Object.entries(session.itemMinutes || {})) {
-      for (const [id, count] of Object.entries(counts))
+      for (const [id, count] of Object.entries(counts ?? {}))
         if (supported(id)) add('item', id, count, recent.has(+key) ? count : 0);
     }
   }
@@ -80,7 +83,8 @@ export function visitEstimate(r, quotes, date) {
     for (const [id, n] of Object.entries(amounts || {})) {
       const rate =
         kind === 'coins' && id === 'rivenstone' ? 1 : fresh ? quotes?.[kind]?.[id]?.rate : null;
-      const quantity = kind === 'coins' ? n.gain : n;
+      const quantity = kind === 'coins' ? n?.gain : n;
+      if (!Number.isFinite(quantity) || quantity <= 0) continue;
       lines.push({ kind, id, quantity, value: rate > 0 ? rate * quantity : null });
       if (rate > 0) {
         priced++;

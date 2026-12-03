@@ -66,31 +66,32 @@ const gemRoll = { skill_level: '+3', skill_level_bow: '+3', skill_level_2h: '+4'
         <option value="">{{ ru ? 'Все варианты' : 'All variants' }}</option>
       </select>
     </div>
-    <div class="results" v-if="matches.length">
+    <div class="results">
       <WikiTable
         :rows="matches"
         :headers="[ru ? 'Модификатор' : 'Modifier', 'T1', 'T0']"
         :cell="(m, i) => [m.label, m.tiers[1]?.[1], gemRoll[m.id] ?? m.tiers[0]?.[1]][i]"
-        v-slot="{ rows: sortedRows }"
       >
-        <tr v-for="m in sortedRows" :key="m.id">
-          <td>
-            <AffixBadge :kind="m.side" /> {{ m.label
-            }}<small
-              >{{ m.id }} · {{ m.tags.join(', ')
-              }}<template v-if="m.exclude.length">
-                · {{ ru ? 'кроме' : 'except' }} {{ m.exclude.join(', ') }}</template
-              ></small
-            >
-          </td>
-          <td>{{ roll(m.tiers[1]) }}</td>
-          <td>{{ gemRoll[m.id] ?? roll(m.tiers[0]) }}</td>
-        </tr>
+        <template #default="{ rows: sortedRows }">
+          <tr v-for="m in sortedRows" :key="m.id">
+            <td>
+              <AffixBadge :kind="m.side" /> {{ m.label
+              }}<small
+                >{{ m.id }} · {{ m.tags.join(', ')
+                }}<template v-if="m.exclude.length">
+                  · {{ ru ? 'кроме' : 'except' }} {{ m.exclude.join(', ') }}</template
+                ></small
+              >
+            </td>
+            <td>{{ roll(m.tiers[1]) }}</td>
+            <td>{{ gemRoll[m.id] ?? roll(m.tiers[0]) }}</td>
+          </tr>
+        </template>
+        <template #empty>{{
+          ru ? 'По этим фильтрам модификаторов нет.' : 'No modifiers match these filters.'
+        }}</template>
       </WikiTable>
     </div>
-    <p v-else>
-      {{ ru ? 'По этим фильтрам модификаторов нет.' : 'No modifiers match these filters.' }}
-    </p>
   </section>
 </template>
 <style scoped>

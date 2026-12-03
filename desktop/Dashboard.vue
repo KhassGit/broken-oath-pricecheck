@@ -28,16 +28,16 @@ onUnmounted(() => {
   stopped = true;
   clearTimeout(timer);
 });
-const farm = computed(() => stats.value?.sessions.find((s) => s.id === stats.value.current)?.farm);
+const farm = computed(() => stats.value?.sessions?.find((s) => s.id === stats.value.current)?.farm);
 const estimate = computed(() =>
-  income(farm.value ? [farm.value] : [], props.catalog.exchange || {}),
+  income(farm.value ? [farm.value] : [], props.catalog?.exchange || {}),
 );
 const format = (v) =>
   v == null ? '—' : v.toLocaleString(locale.value, { maximumFractionDigits: 2 });
-const quote = computed(() => props.catalog.exchange?.rivenstone);
+const quote = computed(() => props.catalog?.exchange?.rivenstone);
 const exchangeRows = computed(() =>
-  Object.entries(props.catalog.exchange || {})
-    .filter(([id, q]) => id !== 'rivenstone' && (q.buy > 0 || q.sell > 0))
+  Object.entries(props.catalog?.exchange || {})
+    .filter(([id, q]) => id !== 'rivenstone' && (q?.buy > 0 || q?.sell > 0))
     .sort(
       ([a, x], [b, y]) =>
         (y.buyN || 0) + (y.sellN || 0) - (x.buyN || 0) - (x.sellN || 0) || a.localeCompare(b),
@@ -46,7 +46,9 @@ const exchangeRows = computed(() =>
 );
 const priceText = (n) =>
   n > 0 ? n.toLocaleString(locale.value, { maximumSignificantDigits: 4 }) : '—';
-const silver = computed(() => farm.value?.coins.gloomsilver?.gain ?? 0);
+const silver = computed(() =>
+  farm.value?.coins ? (farm.value.coins.gloomsilver?.gain ?? 0) : null,
+);
 const tr = (en, ru) => (locale.value === 'ru' ? ru : en);
 const latest = computed(() =>
   (stats.value?.sessions || [])
@@ -77,7 +79,7 @@ const links = [
         <span class="heading">{{ t('Фарм за сессию') }} <i>↗</i></span>
         <strong>{{
           estimate.total == null
-            ? farm
+            ? silver != null
               ? format(silver) + ' Gloomsilver'
               : t('Нет данных')
             : '≈ ' + format(estimate.total) + ' Rivenstone'
@@ -107,8 +109,7 @@ const links = [
           ></span
         >
         <span v-if="estimate.total != null" class="raw"
-          >{{ t('Подобрано на картах') }} ·
-          {{ format(farm ? farm.coins.gloomsilver?.gain || 0 : null) }} Gloomsilver</span
+          >{{ t('Подобрано на картах') }} · {{ format(silver) }} Gloomsilver</span
         >
       </button>
       <button class="metric visit" :disabled="!latest" @click="$emit('open', 'visit', latest.at)">
@@ -194,27 +195,32 @@ const links = [
         <span class="heading"
           ><img :src="coinIcon('rivenstone')" alt="" />{{ t('Валюты') }}<i>↗</i></span
         >
-        <span class="exchange-unit"
-          ><img :src="coinIcon('gloomsilver')" alt="" /> Gloomsilver / 1</span
-        >
-        <span class="exchange-row exchange-head"
-          ><span>{{ t('Валюта') }}</span
-          ><span>{{ t('Купить за') }}</span
-          ><span>{{ t('Продать за') }}</span></span
-        >
-        <span
-          v-for="[id, q] in [['rivenstone', quote || {}], ...exchangeRows]"
-          :key="id"
-          class="exchange-row"
-        >
-          <span><img v-if="coinIcon(id)" :src="coinIcon(id)" alt="" />{{ coinName(id) }}</span
-          ><b>{{ priceText(q.buy) }}</b
-          ><b>{{ priceText(q.sell) }}</b>
-        </span>
-        <small v-if="!quote?.buy && !exchangeRows.length && !quote?.sell">{{
-          catalog.date ? t('Нет предложений за Gloomsilver') : t('Нет данных')
+        <template v-if="quote?.buy > 0 || quote?.sell > 0 || exchangeRows.length">
+          <span class="exchange-unit"
+            ><img :src="coinIcon('gloomsilver')" alt="" /> Gloomsilver / 1</span
+          >
+          <span class="exchange-row exchange-head"
+            ><span>{{ t('Валюта') }}</span
+            ><span>{{ t('Купить за') }}</span
+            ><span>{{ t('Продать за') }}</span></span
+          >
+          <span
+            v-for="[id, q] in [
+              ...(quote?.buy > 0 || quote?.sell > 0 ? [['rivenstone', quote]] : []),
+              ...exchangeRows,
+            ]"
+            :key="id"
+            class="exchange-row"
+          >
+            <span><img v-if="coinIcon(id)" :src="coinIcon(id)" alt="" />{{ coinName(id) }}</span
+            ><b>{{ priceText(q.buy) }}</b
+            ><b>{{ priceText(q.sell) }}</b>
+          </span>
+        </template>
+        <small v-else>{{
+          catalog?.date ? t('Нет предложений за Gloomsilver') : t('Нет данных')
         }}</small>
-        <small v-if="catalog.date">{{ new Date(catalog.date).toLocaleString(locale) }}</small>
+        <small v-if="catalog?.date">{{ new Date(catalog.date).toLocaleString(locale) }}</small>
       </button>
     </div>
     <nav>

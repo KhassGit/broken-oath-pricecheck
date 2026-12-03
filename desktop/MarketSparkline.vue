@@ -12,23 +12,31 @@ const props = defineProps({
 const selected = ref(null);
 const width = computed(() => (props.large ? 720 : 100));
 const height = computed(() => (props.large ? 128 : 26));
-const prices = computed(() => props.points.map(([, price]) => price));
+const observations = computed(() =>
+  (props.points ?? []).filter(
+    (p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]),
+  ),
+);
+const prices = computed(() => observations.value.map(([, price]) => price));
 const low = computed(() =>
-  Math.min(...prices.value, ...(props.large ? props.points.map((p) => p[2]) : [])),
+  Math.min(
+    ...prices.value,
+    ...(props.large ? observations.value.map((p) => p[2]).filter(Number.isFinite) : []),
+  ),
 );
 const high = computed(() => Math.max(...prices.value));
 const chart = computed(() => {
-  const start = props.points[0]?.[0],
-    span = props.points.at(-1)?.[0] - start;
+  const start = observations.value[0]?.[0],
+    span = observations.value.at(-1)?.[0] - start;
   const pad = props.large ? 10 : 4;
   const y = (value) =>
     high.value === low.value
       ? height.value / 2
       : pad + ((height.value - 2 * pad) * (high.value - value)) / (high.value - low.value);
-  return props.points.map(([day, price, minimum, count]) => ({
+  return observations.value.map(([day, price, minimum, count]) => ({
     minimum,
     count,
-    minY: props.large ? y(minimum) : null,
+    minY: props.large && Number.isFinite(minimum) ? y(minimum) : null,
     day,
     price,
     x: span ? pad + ((width.value - 2 * pad) * (day - start)) / span : width.value / 2,
@@ -36,15 +44,23 @@ const chart = computed(() => {
   }));
 });
 const fillId = 'market-fill-' + useId();
-const segments = computed(() => {
+function groupsFor(axis) {
   const groups = [];
+  let gap = false;
   for (const p of chart.value) {
+    if (p[axis] == null) {
+      gap = true;
+      continue;
+    }
     const previous = groups.at(-1)?.at(-1);
-    if (!previous || p.day - previous.day >= 2) groups.push([]);
+    if (gap || !previous || p.day - previous.day >= 2) groups.push([]);
+    gap = false;
     groups.at(-1).push(p);
   }
   return groups;
-});
+}
+const segments = computed(() => groupsFor('y'));
+const minimumSegments = computed(() => groupsFor('minY'));
 const markers = computed(() =>
   segments.value.flatMap((group) => {
     if (group.length === 1) return group;
@@ -86,7 +102,10 @@ function curve(points, axis) {
     })
     .join(' ');
 }
-const path = (axis) => segments.value.map((group) => curve(group, axis)).join(' ');
+const path = (axis) =>
+  (axis === 'minY' ? minimumSegments.value : segments.value)
+    .map((group) => curve(group, axis))
+    .join(' ');
 const area = computed(() =>
   segments.value
     .filter((g) => g.length > 1)
@@ -129,7 +148,7 @@ function move(event) {
 }
 </script>
 <template>
-  <div class="spark" :class="{ large }" @pointerleave="selected = null">
+  <div v-if="chart.length" class="spark" :class="{ large }" @pointerleave="selected = null">
     <div v-if="large" class="scale" :class="{ flat: high === low }">
       <span>{{ price(high) }}</span><span v-if="high !== low">{{ price(low) }}</span>
     </div>
@@ -175,7 +194,14 @@ function move(event) {
           vector-effect="non-scaling-stroke"
           stroke-width="1.7"
         />
-        <circle v-for="p in chart" :key="p.day" :cx="p.x" :cy="p.minY" r="2" fill="#f4bd75" />
+        <circle
+          v-for="p in minimumSegments.flat()"
+          :key="p.day"
+          :cx="p.x"
+          :cy="p.minY"
+          r="2"
+          fill="#f4bd75"
+        />
       </template>
       <line
         v-if="active"
@@ -202,11 +228,16 @@ function move(event) {
       }}
       {{ currency
       }}<template v-if="large">
-        · {{ t('Мин.') }} {{ price(active.minimum) }} {{ currency }} · {{ t('Лотов') }}
-        {{ active.count }}</template
+        <template v-if="active.minY != null"
+          >· {{ t('Мин.') }} {{ price(active.minimum) }} {{ currency }}</template
+        >
+        <template v-if="active.count != null"
+          >· {{ t('Лотов') }} {{ active.count }}</template
+        ></template
       ></span
     >
   </div>
+  <span v-else>{{ t('Нет наблюдений') }}</span>
 </template>
 <style scoped>
 .spark {
