@@ -336,14 +336,17 @@ const pickRules = ref(
     .map((kind) => ({ kind, id: props.link[kind], exclude: false })),
 );
 function reset() {
-  minEhp.value = '';
+  minimums.value = {};
   pickRules.value = [];
   query.value = '';
   cls.value = '';
   sortBy('rank', false);
   if (props.worn) emit('clear');
 }
-const minEhp = ref('');
+const minimums = ref({});
+const activeMinimums = computed(() =>
+  Object.entries(minimums.value).filter(([, v]) => Number.isFinite(v) && v >= 0),
+);
 const ascending = ref(true);
 const columns = computed(() => [
   ['rank', '#'],
@@ -394,7 +397,11 @@ const characterLabel = (h) => h.name || 'ID ' + h.hero.slice(0, 8);
 const baseHeroes = computed(() =>
   heroes.value.filter(
     (h) =>
-      (minEhp.value === '' || (h.ehp != null && h.ehp >= minEhp.value)) &&
+      activeMinimums.value.every(([field, min]) => {
+        const gear = field === 'gear_value' ? gearValues.value[h.hero] : null;
+        const value = field === 'gear_value' ? (gear?.count ? gear.value : null) : h[field];
+        return value != null && value >= min;
+      }) &&
       (!cls.value || h.class === cls.value) &&
       (!props.worn || h.worn?.includes(props.worn)) &&
       [characterLabel(h), h.hero, h.class, h.ascendancy, label(h.main_skill), h.rank]
@@ -499,12 +506,18 @@ const list = computed(() => [...filteredHeroes.value].sort(compareHeroes));
 const visibleHeroes = computed(() => list.value.slice(page.value * 50, (page.value + 1) * 50));
 const gearValues = useLadderValues(
   heroes,
-  computed(() => (order.value === 'gear_value' ? filteredHeroes.value : visibleHeroes.value)),
+  computed(() =>
+    activeMinimums.value.some(([field]) => field === 'gear_value')
+      ? heroes.value
+      : order.value === 'gear_value'
+        ? filteredHeroes.value
+        : visibleHeroes.value,
+  ),
   () => (ladderLeague.value.id === selectedLeague.id ? props.historyData : null),
   () => props.catalog.exchange,
   loadBuild,
 );
-watch([cls, query, order, minEhp], () => (page.value = 0));
+watch([cls, query, order, activeMinimums], () => (page.value = 0));
 function icon(kind, id) {
   const sheet = art[kind],
     i = kind === 'class' ? sheet.order.indexOf(id) : sheet.idx[id];
@@ -752,12 +765,30 @@ function shortStamp(value) {
                 :placeholder="t('Ник, класс, навык или ID')"
                 :aria-label="t('Ник, класс, навык или ID')"
               />
-              <label class="ehp-filter"
-                >{{ t('Минимальный EHP') }}
-                <input type="number" min="0" step="any" v-model.number="minEhp" placeholder="0" />
-              </label>
+              <details class="stat-limits">
+                <summary>
+                  {{ locale === 'ru' ? 'Минимальные значения' : 'Minimum values'
+                  }}<b v-if="activeMinimums.length"> · {{ activeMinimums.length }}</b>
+                </summary>
+                <label
+                  v-for="[field, title] in columns.filter(
+                    ([id]) => !['rank', 'hero', 'main_skill'].includes(id),
+                  )"
+                  :key="field"
+                  class="ehp-filter"
+                >
+                  {{ title
+                  }}<input
+                    type="number"
+                    min="0"
+                    step="any"
+                    v-model.number="minimums[field]"
+                    placeholder="—"
+                  />
+                </label>
+              </details>
               <button
-                v-if="cls || query || minEhp !== '' || pickRules.length || worn"
+                v-if="cls || query || activeMinimums.length || pickRules.length || worn"
                 @click="reset"
               >
                 {{ t('Сбросить фильтры') }}
@@ -790,7 +821,7 @@ function shortStamp(value) {
                 <td :colspan="columns.length" class="nohits">
                   {{ t('Нет совпадений') }}
                   <button
-                    v-if="cls || query || minEhp !== '' || pickRules.length || worn"
+                    v-if="cls || query || activeMinimums.length || pickRules.length || worn"
                     @click="reset"
                   >
                     {{ t('Сбросить фильтры') }}
@@ -2546,6 +2577,13 @@ summary {
   padding: 10px 0 12px;
   margin-bottom: 10px;
   border-bottom: 1px solid #354955;
+}
+.stat-limits summary {
+  cursor: pointer;
+  padding: 4px 0;
+}
+.stat-limits[open] .ehp-filter {
+  margin-top: 6px;
 }
 .build-search-controls .ehp-filter {
   display: grid;
