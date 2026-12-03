@@ -58,6 +58,7 @@ export function findGuides(guides, category, group, query) {
   const terms = exact.split(/\s+/).filter(Boolean);
   const matches = guides.filter((g) => {
     if ((category && g.category !== category) || (group && g.group !== group)) return false;
+    if (!terms.length) return true;
     const text = normalizeWikiSearch(
       [
         categories[g.category],
@@ -68,6 +69,7 @@ export function findGuides(guides, category, group, query) {
         g.outcome,
         g.keys,
         ...(g.aliases || []),
+        ...(g.category === 'codex' ? (g.paragraphs ?? g.notes?.flat() ?? []) : []),
       ].join(' '),
     );
     return terms.every((term) => text.includes(term));
