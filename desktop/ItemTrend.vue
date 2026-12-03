@@ -44,20 +44,23 @@ const periodDates = computed(() => {
   const end = Date.parse(dates.value.at(-1));
   return dates.value.filter((date) => end - Date.parse(date) < days.value * 86400000);
 });
+const metric = ref('ask');
+const priceColumn = computed(() => (metric.value === 'ask' ? 6 : 5));
+function quoteFor(date, currency) {
+  return data.value[date].rows.find(
+    (row) => row[4] === currency && matchesItem(row) && Number.isFinite(row[priceColumn.value]),
+  );
+}
 const unit = computed(() => {
   if (p.coin !== 'rivenstone') return p.coin || 'gloomsilver';
-  const direct = periodDates.value.some((date) =>
-    data.value[date].rows.some((row) => row[4] === 'rivenstone' && matchesItem(row)),
-  );
+  const direct = periodDates.value.some((date) => quoteFor(date, 'rivenstone'));
   return direct ? 'rivenstone' : 'gloomsilver';
 });
-const metric = ref('ask');
 const points = computed(() => {
   const pts = [];
   for (const date of periodDates.value) {
-    const row = data.value[date].rows.find((r) => r[4] === unit.value && matchesItem(r));
-    const price = row?.[metric.value === 'ask' ? 6 : 5];
-    if (Number.isFinite(price)) pts.push({ date, price, rarity: row[2] });
+    const row = quoteFor(date, unit.value);
+    if (row) pts.push({ date, price: row[priceColumn.value], rarity: row[2] });
   }
   return pts;
 });
