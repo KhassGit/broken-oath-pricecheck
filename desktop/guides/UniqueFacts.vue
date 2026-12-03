@@ -85,6 +85,7 @@ function roll(line) {
   object-fit: contain;
 }
 .facts-body {
+  container-type: inline-size;
   min-width: 0;
 }
 .facts-body > h3:first-child {
@@ -130,6 +131,24 @@ function roll(line) {
   text-align: end;
   font-variant-numeric: tabular-nums;
   color: #e4bc76;
+}
+@container (max-width: 320px) {
+  .roll-table {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .roll-head {
+    display: none;
+  }
+  .roll-table .readable-mods li {
+    row-gap: 4px;
+  }
+  .readable-mods li > span:first-child {
+    grid-column: 1 / -1;
+    overflow-wrap: anywhere;
+  }
+  .readable-mods .affix-badge {
+    justify-self: start;
+  }
 }
 .unique-facts p {
   margin: 10px 0 0;
