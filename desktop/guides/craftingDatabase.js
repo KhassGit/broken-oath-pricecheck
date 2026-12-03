@@ -536,6 +536,18 @@ for (const item of cubeItems.uniques) {
   page.paragraphs.push(String(item.level ?? '—'));
   if (drop?.weight === 0)
     page.paragraphs[1] = 'Outside the world pool · weight 0|Вне общего пула · вес 0';
+  if (drop?.favoured?.zone === 'The Core') {
+    page.headings.push('Where to farm|Где фармить');
+    const multiplier = drop.favoured.weightMultiplier;
+    page.paragraphs.push(
+      'Place a Core Sigil in the map’s Core slot and enter The Core. When this item is eligible for a weighted unique drop there, its weight is multiplied by ' +
+        multiplier +
+        '.|' +
+        'Поставьте Core Sigil в слот Core на карте и войдите в The Core. Если предмет доступен при взвешенном выборе уника в этой зоне, его вес умножается на ' +
+        multiplier +
+        '.',
+    );
+  }
   const rates = ratesById.get(item.id) || [];
   if (rates.length)
     page.paragraphs[2] =

@@ -105,13 +105,17 @@ def export(data):
             entry["pool"] = "World"
 
     leans = json.loads((data / "Items/place_leans126.json").read_bytes())
+    farm_names = {area: biomes[area] for area in shipped}
+    core = json.loads((data / "Rifts/core_ruptures.json").read_bytes())
+    if core["Enabled"] and not core["LandPoolOn"]:
+        farm_names[core["Variant"]] = core["Name"]
     for area, uniques in leans["Places"].items():
-        if area not in shipped:
+        if area not in farm_names:
             continue
         for uid in uniques:
             if uid in items:
                 items[uid]["favoured"] = {
-                    "zone": biomes[area],
+                    "zone": farm_names[area],
                     "weightMultiplier": leans["Mult"],
                 }
     return items
