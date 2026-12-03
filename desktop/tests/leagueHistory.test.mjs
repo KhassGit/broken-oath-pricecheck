@@ -43,7 +43,20 @@ test('private A → B → A isolates visits in a shared log and persists indepen
   const pub = await start();
   await choose(null, 'AAAAAA');
   const a = await start();
+  assert.equal(a.marketLeague.id, 'am1-sc-trade');
+  assert.equal(pub.marketLeague.id, pub.id);
   await rates(1000, 100);
+  assert.throws(() => rates(2000, 0), /Invalid rate/);
+  assert.equal(a.rates().gold, 1000);
+  assert.equal(a.rates().gloomsilver, 100);
+  const settingsFile = path.join(dir, 'league-selection.json');
+  await fs.mkdir(settingsFile + '.tmp');
+  await assert.rejects(choose(null, 'FAILED'));
+  await fs.rmdir(settingsFile + '.tmp');
+  await rates(1000, 100);
+  const afterFailure = JSON.parse(await fs.readFile(settingsFile, 'utf8'));
+  assert.deepEqual(afterFailure.codes, ['AAAAAA']);
+  assert.equal(afterFailure.periods.at(-1).id, a.id);
   await run(1);
   await choose(null, 'BBBBBB');
   const b = await start();
@@ -75,4 +88,7 @@ test('private A → B → A isolates visits in a shared log and persists indepen
       assert.equal(rivenRate('gold', market.exchange), market.lootQuotes.coins.gold.rate);
     }
   }
+  await choose(pub.id);
+  const saved = JSON.parse(await fs.readFile(path.join(dir, 'league-selection.json'), 'utf8'));
+  assert.equal(saved.manual, false);
 });

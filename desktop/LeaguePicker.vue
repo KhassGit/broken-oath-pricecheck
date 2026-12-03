@@ -1,5 +1,5 @@
 <script setup>
-import { nextTick, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { locale } from './locale';
 const { current, options } = window.oath.leagueState();
 const trigger = ref(null),
@@ -8,10 +8,18 @@ const trigger = ref(null),
   field = ref(null);
 const code = ref(''),
   expanded = ref(false),
+  pending = ref(false),
   error = ref('');
+const validCode = computed(() => /^[A-Z0-9]{6}$/.test(code.value));
+const existingLeague = computed(() =>
+  options.find((league) => league.id === 'local:' + code.value),
+);
+const alreadySelected = computed(() => existingLeague.value?.id === current.id);
 const editingRates = ref(false),
   gold = ref(''),
   silver = ref('');
+const validRate = (v) => v === '' || (Number.isFinite(v) && v > 0 && Number.isFinite(1 / v));
+const ratesValid = computed(() => validRate(gold.value) && validRate(silver.value));
 function openRates() {
   const { rates } = window.oath.leagueState();
   gold.value = rates.gold ?? '';
@@ -19,7 +27,13 @@ function openRates() {
   openForm(true);
 }
 async function submit() {
-  if (!editingRates.value) return select(null, code.value);
+  if (!editingRates.value) {
+    if (validCode.value && !alreadySelected.value) return select(null, code.value);
+    return;
+  }
+  if (pending.value || !ratesValid.value) return;
+  pending.value = true;
+  error.value = '';
   try {
     await window.oath.saveLeagueRates({
       gold: gold.value === '' ? null : Number(gold.value),
@@ -28,6 +42,8 @@ async function submit() {
     dialog.value.close();
   } catch {
     error.value = locale.value === 'ru' ? 'Не удалось сохранить курсы.' : 'Could not save rates.';
+  } finally {
+    pending.value = false;
   }
 }
 function positionMenu() {
@@ -45,6 +61,9 @@ function openForm(rates = false) {
   nextTick(() => field.value.focus());
 }
 async function select(id, privateCode) {
+  if (pending.value) return;
+  pending.value = true;
+  error.value = '';
   try {
     await window.oath.selectLeague(id, privateCode);
     menu.value.hidePopover();
@@ -52,6 +71,8 @@ async function select(id, privateCode) {
   } catch {
     error.value =
       locale.value === 'ru' ? 'Не удалось сохранить выбор.' : 'Could not save your selection.';
+  } finally {
+    pending.value = false;
   }
 }
 </script>
@@ -99,7 +120,10 @@ async function select(id, privateCode) {
       class="league-panel league-dialog"
       ref="dialog"
       aria-labelledby="private-title"
-      @close="trigger.focus()"
+      @close="
+        error = '';
+        trigger.focus();
+      "
     >
       <form @submit.prevent="submit">
         <strong id="private-title" v-if="!editingRates">{{
@@ -111,11 +135,31 @@ async function select(id, privateCode) {
           >
           <small>{{
             locale === 'ru'
-              ? 'Количество за 1 Rivenstone. Пустое поле оставляет валюту без оценки.'
-              : 'Units per 1 Rivenstone. Leave blank for an unpriced currency.'
+              ? 'Сколько единиц валюты стоит 1 Rivenstone для HUD и истории лута. Оставьте поле пустым, если курс неизвестен.'
+              : 'Units per Rivenstone for your HUD and loot history. Leave blank if the rate is unknown.'
           }}</small>
-          <label>Gold<input ref="field" v-model="gold" type="number" step="any" min="0" /></label>
-          <label>Gloomsilver<input v-model="silver" type="number" step="any" min="0" /></label>
+          <label
+            >Gold<input
+              ref="field"
+              v-model="gold"
+              :aria-invalid="!validRate(gold)"
+              type="number"
+              step="any"
+              min="0"
+          /></label>
+          <label
+            >Gloomsilver<input
+              v-model="silver"
+              :aria-invalid="!validRate(silver)"
+              type="number"
+              step="any"
+              min="0"
+          /></label>
+          <small v-if="!ratesValid" role="status">{{
+            locale === 'ru'
+              ? 'Введите положительный курс или оставьте поле пустым.'
+              : 'Enter a positive rate or leave the field blank.'
+          }}</small>
         </template>
         <label v-else
           >{{ locale === 'ru' ? 'Код лиги' : 'League code' }}
@@ -126,38 +170,53 @@ async function select(id, privateCode) {
               code = $event.target.value.trim().toUpperCase();
               $event.target.value = code;
             "
+            :aria-invalid="Boolean(code) && !validCode"
+            :aria-describedby="code && !validCode ? 'league-code-hint' : undefined"
             placeholder="ABC123"
-            maxlength="6"
             pattern="[A-Z0-9]{6}"
             required
             autocomplete="off"
             spellcheck="false"
           />
         </label>
-        <small v-if="!editingRates">{{
+        <small v-if="!editingRates && code && !validCode" id="league-code-hint">{{
           locale === 'ru'
-            ? 'Лига появится только на этом ПК. После добавления приложение перезапустится.'
-            : 'This league will appear only on this PC. Adding it restarts the overlay.'
+            ? 'Код должен содержать 6 символов: латинские буквы или цифры.'
+            : 'Enter 6 letters (A–Z) or digits (0–9).'
+        }}</small>
+        <small v-if="!editingRates && existingLeague" role="status">{{
+          alreadySelected
+            ? locale === 'ru'
+              ? 'Эта лига уже выбрана.'
+              : 'This league is already selected.'
+            : locale === 'ru'
+              ? 'Эта лига уже в списке. Можно переключиться на неё.'
+              : 'This league is already in your list. You can switch to it.'
+        }}</small>
+        <small v-else-if="!editingRates">{{
+          locale === 'ru'
+            ? 'Код сохранится на этом ПК. После перезапуска рынок и прайсчек покажут цены активной SC Trade.'
+            : 'The code stays on this PC. After restart, the market and price check use prices from the active SC Trade league.'
         }}</small>
         <small v-if="error" role="alert">{{ error }}</small>
         <div class="dialog-actions">
           <button type="button" @click="dialog.close()">
             {{ locale === 'ru' ? 'Отмена' : 'Cancel' }}</button><button
             class="confirm"
-            :disabled="
-              editingRates
-                ? [gold, silver].some((v) => v !== '' && !(v > 0))
-                : !/^[A-Z0-9]{6}$/.test(code)
-            "
+            :disabled="pending || (editingRates ? !ratesValid : !validCode || alreadySelected)"
           >
             {{
               editingRates
                 ? locale === 'ru'
                   ? 'Сохранить'
                   : 'Save'
-                : locale === 'ru'
-                  ? 'Добавить'
-                  : 'Add league'
+                : existingLeague
+                  ? locale === 'ru'
+                    ? 'Выбрать лигу'
+                    : 'Select league'
+                  : locale === 'ru'
+                    ? 'Добавить'
+                    : 'Add league'
             }}
           </button>
         </div>
@@ -257,6 +316,9 @@ button.league-trigger {
   text-align: left;
   background: #243744;
   color: #afe3d6;
+}
+.private-action + .private-action {
+  margin-top: 6px;
 }
 .league-dialog {
   margin: auto;

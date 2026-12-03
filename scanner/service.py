@@ -29,6 +29,7 @@ from zoom_ocr import enlarged_tooltip_lines
 from catalog import (
     item_dir,
     SOCKET_RUNES,
+    is_socket_rune,
     UNIQUE_FLAVOUR,
     render_mod,
     search_template,
@@ -299,7 +300,7 @@ def load_catalog():
                 origin_ids[origin].add(
                     f"{row[1]}/{mid}" if mid.startswith("unique:") else mid
                 )
-    hud = hud_market(market[1], book)
+    hud = hud_market(market[1], book, SOCKET_RUNES)
     if p.MARKET_LEAGUE == "offline":
         hud["lootQuotes"]["offline"] = True
     if len(market) >= 5:
@@ -560,6 +561,7 @@ def item(
                 listing_ranks(row),
                 row[10] if len(row) > 10 else None,
                 row[12] if len(row) > 12 else {},
+                row[13] if len(row) > 13 else None,
             ]
         )
     for name, ids in catalog.items():
@@ -785,7 +787,7 @@ def scan(path, image, cursor):
             ),
             title,
         )
-    if base.startswith("rune_"):
+    if is_socket_rune(base):
         rarity = ""
         title = p.BASE.get(base, base)
         if p.norm(anchor["text"]).endswith(" rune") and not title.lower().endswith(
@@ -793,7 +795,12 @@ def scan(path, image, cursor):
         ):
             title += " Rune"
     if uid:
-        title = p.UNIQUE[uid][0]
+        prefix = (
+            "Emberforged "
+            if p.norm(title or anchor["text"]).startswith("emberforged ")
+            else ""
+        )
+        title = prefix + p.UNIQUE[uid][0]
     if not title:
         title = p.BASE[base]
     left, top = p.pos(anchor["x"]), p.pos(anchor["y"])
@@ -949,6 +956,7 @@ def main():
                             listing_ranks(row),
                             row[10] if len(row) > 10 else None,
                             row[12] if len(row) > 12 else {},
+                            row[13] if len(row) > 13 else None,
                         ]
                     )
                 emit("search-rows", rows=rows, date=market[0])

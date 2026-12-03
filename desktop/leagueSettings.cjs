@@ -46,17 +46,19 @@ async function loadLeagueSettings(app, ipcMain, boundary) {
         l.trade && !l.hardcore && Date.parse(l.starts_at) <= now && now < Date.parse(l.ends_at),
     )
     .sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at))[0];
+  const softcore =
+    options.find((l) => l.id === active?.id) || options.find((l) => l.id === 'am1-sc-trade');
   const previous = options.find((l) => l.id === saved.selected);
-  let manual =
+  const manual =
     !!previous &&
     (previous.private ||
       saved.manual === true ||
       (saved.manual === undefined &&
         leagues.some((l) => l.id === previous.id && l.hardcore && now < Date.parse(l.ends_at))));
   const current = (manual && previous) ||
-    options.find((l) => l.id === active?.id) ||
-    options.find((l) => l.id === 'am1-sc-trade') ||
+    softcore ||
     options[0] || { id: 'offline', name: 'Offline', trade: false };
+  const marketLeague = current.private ? softcore : current;
   const periods = saved.periods || [];
   const rates = saved.rates || {};
   const aliases = saved.aliases || {};
@@ -64,16 +66,16 @@ async function loadLeagueSettings(app, ipcMain, boundary) {
     aliases[current.id] = require('node:crypto').randomUUID();
   if (periods.at(-1)?.id !== current.id)
     periods.push({ id: current.id, at: Date.now(), from: await boundary() });
-  function save(selected) {
+  function save(selected, changes = {}) {
     fs.writeFileSync(
       file + '.tmp',
-      JSON.stringify({ selected, manual, codes, leagues, periods, rates, aliases }),
+      JSON.stringify({ selected, manual, codes, leagues, periods, rates, aliases, ...changes }),
     );
     fs.renameSync(file + '.tmp', file);
   }
   save(current.id);
   ipcMain.on('league-state', (event) => {
-    event.returnValue = { current, options, rates: rates[current.id] || {} };
+    event.returnValue = { current, marketLeague, options, rates: rates[current.id] || {} };
   });
   ipcMain.handle('league-rates', (_, values) => {
     if (!current.private) throw Error('Private league required');
@@ -97,26 +99,22 @@ async function loadLeagueSettings(app, ipcMain, boundary) {
     if (code !== undefined) {
       if (typeof code !== 'string' || !/^[A-Z0-9]{6}$/.test(code))
         throw Error('Invalid league code');
-      if (!codes.includes(code)) codes.push(code);
       id = 'local:' + code;
     } else if (!options.some((l) => l.id === id)) throw Error('Unknown league');
     if (id !== current.id) {
-      periods.push({ id, at: Date.now(), from: await boundary() });
-      const wasManual = manual;
-      manual = id !== active?.id;
-      try {
-        save(id);
-      } catch (e) {
-        manual = wasManual;
-        periods.pop();
-        throw e;
-      }
+      const period = { id, at: Date.now(), from: await boundary() };
+      save(id, {
+        codes: code && !codes.includes(code) ? [...codes, code] : codes,
+        periods: [...periods, period],
+        manual: id !== softcore?.id,
+      });
       app.relaunch();
       app.quit();
     }
   });
   return {
     ...current,
+    marketLeague,
     periods,
     publicIds: leagues.map((l) => l.id),
     reportId: current.private ? 'private-' + aliases[current.id] : current.id,

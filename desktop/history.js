@@ -10,8 +10,8 @@ async function read(name) {
   return response.json();
 }
 export function loadHistory() {
-  const league = window.oath.leagueState().current;
-  if (league.private || !/^[a-z0-9]+-(sc|hc)-trade$/.test(league.id)) return Promise.resolve({});
+  const { marketLeague: league } = window.oath.leagueState();
+  if (!league || !/^[a-z0-9]+-(sc|hc)-trade$/.test(league.id)) return Promise.resolve({});
   const prefix = league.id === 'bt1-sc-trade' ? '' : 'leagues/' + league.id + '/';
   const cached = feeds.get(prefix);
   if (cached && Date.now() < cached.expires) return cached.request;

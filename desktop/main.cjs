@@ -742,7 +742,10 @@ else {
       {
         windowsHide: true,
         stdio: ['pipe', 'pipe', 'ignore'],
-        env: { ...process.env, OATH_MARKET_LEAGUE: league.trade ? league.id : 'offline' },
+        env: {
+          ...process.env,
+          OATH_MARKET_LEAGUE: league.marketLeague?.trade ? league.marketLeague.id : 'offline',
+        },
       },
     );
     app.on('offer-sound', (volume) => {
@@ -763,6 +766,7 @@ else {
     });
     let awaitingScan = false;
     readline.createInterface({ input: worker.stdout }).on('line', (line) => {
+      if (app.isQuitting) return;
       let data;
       try {
         data = JSON.parse(line);

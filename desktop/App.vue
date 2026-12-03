@@ -1,4 +1,6 @@
 <script setup>
+import { localTime } from './localTime.mjs';
+import { matchesUnique } from './pricecheck/listingFilters.mjs';
 import LeaguePicker from './LeaguePicker.vue';
 import { coinIcon, coinName, itemIcon } from './marketArt';
 import { baseStatSections } from './pricecheck/baseStats.mjs';
@@ -249,6 +251,7 @@ onMounted(() => {
   window.oath.listen(receive);
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || wideSearch.value || e.defaultPrevented) return;
+    if (document.querySelector(':modal, :popover-open')) return;
     if (e.target.closest?.('input, select, textarea, [contenteditable=true]')) return;
     const editor = e.target.closest?.('details.rule-edit[open]');
     if (editor) editor.open = false;
@@ -654,7 +657,11 @@ onMounted(() => {
           :display="display"
           :selected-count="selectedCount"
           :exact-count="
-            item.uid && !display.length ? item.rows?.filter((row) => row[1] === item.uid).length : 0
+            item.uid && !display.length
+              ? item.rows?.filter((row) =>
+                  matchesUnique(row, item.uid, /^Emberforged /i.test(item.title)),
+                ).length
+              : 0
           "
           @show-exact="clearFilters"
           :coins="coins"
@@ -668,12 +675,16 @@ onMounted(() => {
         />
       </div>
       <footer>
-        <span
-          ><b>●</b> {{ catalog.count.toLocaleString(locale) }} {{ t('лотов') }} ·
-          {{ catalog.date?.slice(11, 16) || '…' }} UTC<span v-if="catalog.capped">
+        <span v-if="catalog.date">
+          <b>●</b> {{ catalog.count.toLocaleString(locale) }} {{ t('лотов') }} ·
+          <time :datetime="catalog.date">{{ localTime(catalog.date, locale) }}</time><span
+            v-if="catalog.capped"
+          >
             · {{ t('лимит выдачи API') }}</span
-          ></span
-        ><button
+          >
+        </span>
+        <span v-else>{{ t('Снимок рынка ещё не получен') }}</span>
+        <button
           v-if="updateState.action !== 'install'"
           :disabled="!updateState.action"
           @click="updateApp"

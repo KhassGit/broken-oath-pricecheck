@@ -46,11 +46,12 @@ async function toggle() {
     return;
   }
   query.value = '';
-  active.value = 0;
+  active.value = Math.max(0, matches.value.indexOf(chosen.value));
   open.value = true;
   place();
   await nextTick();
   input.value?.focus({ preventScroll: true });
+  panel.value?.querySelector('.current')?.scrollIntoView({ block: 'nearest' });
 }
 defineExpose({
   openPicker: () => {

@@ -4,7 +4,7 @@ import { coinIcon, coinName } from '../marketArt';
 import { inSilver } from '../exchange';
 import { locale, t } from '../locale';
 
-const props = defineProps({ row: Array, exchange: Object });
+const props = defineProps({ row: Array, exchange: Object, source: String });
 const quote = computed(() => {
   const [, , , , unit, amount] = props.row;
   const rate = props.exchange?.rivenstone?.rate;
@@ -17,18 +17,24 @@ const failedIcon = ref(null);
 const icon = computed(() => coinIcon(quote.value.unit));
 const format = (n) =>
   new Intl.NumberFormat(locale.value, { maximumSignificantDigits: 4 }).format(n);
+const tooltip = computed(() => {
+  const original = format(props.row[5]) + ' ' + coinName(props.row[4]);
+  const converted = quote.value.converted
+    ? ' ≈ ' + format(quote.value.amount) + ' ' + coinName(quote.value.unit)
+    : '';
+  return [original + converted, props.source].filter(Boolean).join(' · ');
+});
 </script>
 <template>
   <span class="median"
     >{{ t('Медиана') }} ·
-    <span class="amount" :title="format(row[5]) + ' ' + coinName(row[4])">
+    <span class="amount" :title="tooltip">
       {{ quote.converted ? '≈ ' : '' }}{{ format(quote.amount) }}
       <img
         v-if="icon && failedIcon !== icon"
         :src="icon"
         @error="failedIcon = $event.currentTarget.getAttribute('src')"
         :alt="coinName(quote.unit)"
-        :title="coinName(quote.unit)"
       />
       <template v-else>{{ coinName(quote.unit) }}</template>
     </span>

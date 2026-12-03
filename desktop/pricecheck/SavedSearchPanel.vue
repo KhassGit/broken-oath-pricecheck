@@ -24,7 +24,9 @@ const matches = computed(() => {
   const terms = query.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   if (!terms.length) return props.filteredFavorites;
   return props.filteredFavorites.filter((row) => {
-    const text = [name(row), label(row), row.mods, row.baseName].join(' ').toLocaleLowerCase();
+    const text = [name(row), label(row), row.mods, row.baseName, ...(row.typeLabels || [])]
+      .join(' ')
+      .toLocaleLowerCase();
     return terms.every((term) => text.includes(term));
   });
 });

@@ -158,6 +158,7 @@ const props = defineProps({
   initialGuide: Object,
   uniqueIndex: Map,
   marketRows: Array,
+  priceSource: String,
   exchange: Object,
 });
 const emit = defineEmits(['open-unique', 'builds']);
@@ -620,7 +621,7 @@ function dismissNav(event) {
             class="back wiki-price"
             @click="emit('open-unique', articlePrice, article)"
           >
-            <WikiPrice :row="articlePrice" :exchange="exchange" /> ↗
+            <WikiPrice :source="priceSource" :row="articlePrice" :exchange="exchange" /> ↗
           </button>
         </div>
         <div
@@ -951,6 +952,7 @@ function dismissNav(event) {
                             v-if="priceFor(v, article.variants?.[JSON.stringify(row)]?.[0])"
                             class="wiki-price"
                             ><WikiPrice
+                              :source="priceSource"
                               :row="priceFor(v, article.variants?.[JSON.stringify(row)]?.[0])"
                               :exchange="exchange"
                           /></small>
@@ -1119,7 +1121,7 @@ function dismissNav(event) {
               ><small>{{ msg(categories[g.category]) }} · {{ msg(groups[g.group]) }}</small
               ><strong>{{ msg(g.title) }}</strong
               ><small v-if="priceFor(g)" class="wiki-price"
-                ><WikiPrice :row="priceFor(g)" :exchange="exchange" /></small
+                ><WikiPrice :source="priceSource" :row="priceFor(g)" :exchange="exchange" /></small
               ><BasePreview v-if="g.category === 'bases'" :entry="g" /><template v-else
                 ><span v-for="line in previewLines(g)" :key="line" class="card-effect">{{
                   line

@@ -29,6 +29,19 @@ export function hudFarms(sessions) {
     return [farm];
   });
 }
+// Session timestamps store the game's local clock fields in a UTC-shaped number.
+function logTimestampToInstant(timestamp) {
+  const d = new Date(timestamp);
+  return new Date(
+    d.getUTCFullYear(),
+    d.getUTCMonth(),
+    d.getUTCDate(),
+    d.getUTCHours(),
+    d.getUTCMinutes(),
+    d.getUTCSeconds(),
+    d.getUTCMilliseconds(),
+  ).getTime();
+}
 export function income(sessions, book, pickupCurrency = null) {
   const rateFor = (id) => (pickupCurrency ? Number(id === pickupCurrency) : rivenRate(id, book));
   let total = 0,
@@ -67,7 +80,9 @@ export function income(sessions, book, pickupCurrency = null) {
     perHour: priced && duration > 0 ? (total * 3600000) / duration : null,
     missing: [...missing],
     points: priced
-      ? [...byTime].sort((a, b) => a[0] - b[0]).map(([t, v]) => [t / 86400000, (cumulative += v)])
+      ? [...byTime]
+          .sort((a, b) => a[0] - b[0])
+          .map(([t, v]) => [logTimestampToInstant(t) / 86400000, (cumulative += v)])
       : [],
   };
 }

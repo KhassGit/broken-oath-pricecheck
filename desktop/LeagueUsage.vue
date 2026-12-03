@@ -1,5 +1,6 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { localTime } from './localTime.mjs';
+import { computed, watch, ref } from 'vue';
 import { leagueIndex, leagueMeta, selectedLeague } from './leagueData';
 import { locale } from './locale';
 import EntryArt from './guides/EntryArt.vue';
@@ -13,17 +14,28 @@ const ru = computed(() => locale.value === 'ru');
 const gems = new Map(
   gameEntries.filter((x) => x.category === 'gems').map((x) => [x.group + '/' + x.id, x]),
 );
-async function load() {
-  failure.value = false;
-  await Promise.all(
-    [
-      props.unique
-        ? leagueIndex().then((x) => (index.value = x))
-        : leagueMeta().then((x) => (meta.value = x)),
-    ].map((p) => p.catch(() => (failure.value = true))),
-  );
-}
-onMounted(load);
+const loading = ref(false);
+const retry = ref(0);
+watch(
+  [() => Boolean(props.unique), retry],
+  async ([forUnique], _, onCleanup) => {
+    let current = true;
+    onCleanup(() => {
+      current = false;
+    });
+    failure.value = false;
+    loading.value = true;
+    try {
+      const data = await (forUnique ? leagueIndex() : leagueMeta());
+      if (current) (forUnique ? index : meta).value = data;
+    } catch {
+      if (current) failure.value = true;
+    } finally {
+      if (current) loading.value = false;
+    }
+  },
+  { immediate: true },
+);
 const pairs = computed(() =>
   (meta.value?.supports || [])
     .filter((r) => (props.skill ? r.skill === props.skill : r.support === props.support))
@@ -64,7 +76,7 @@ const other = (r) =>
     <template v-if="unique && index">
       <p>
         {{ wearers.length }} / {{ index.covered }} · {{ selectedLeague.name }} ·
-        {{ index.time?.slice(0, 16).replace('T', ' ') }} UTC
+        {{ localTime(index.time, locale) }}
       </p>
       <button v-for="[id, n] in top" :key="id" @click="$emit('builds', { skill: id, unique })">
         <EntryArt v-if="gems.has('active/' + id)" :entry="gems.get('active/' + id)" />{{
@@ -76,7 +88,7 @@ const other = (r) =>
     <template v-else-if="!unique && meta">
       <small
         >{{ selectedLeague.name }} · {{ meta.window_days }} {{ ru ? 'дн.' : 'days' }} ·
-        {{ meta.generated_at?.slice(0, 16).replace('T', ' ') }} UTC</small
+        {{ localTime(meta.generated_at, locale) }}</small
       >
       <p v-if="!pairs.length">
         {{ ru ? 'В этом снимке связок нет.' : 'No links in this snapshot.' }}
@@ -94,11 +106,13 @@ const other = (r) =>
         </button>
       </div>
     </template>
-    <button v-if="failure" @click="load">
-      {{ ru ? 'Повторить загрузку' : 'Retry loading' }}</button><small
-      v-else-if="unique ? !index : !meta"
-      >{{ ru ? 'Загрузка…' : 'Loading…' }}</small
-    >
+    <button v-if="failure" @click="retry++">
+      {{ ru ? 'Повторить загрузку' : 'Retry loading' }}</button><small v-else-if="loading">{{
+      ru ? 'Загрузка…' : 'Loading…'
+    }}</small>
+    <small v-else-if="unique ? !index : !meta">{{
+      ru ? 'Для этой лиги нет снимка билдов.' : 'No build snapshot is available for this league.'
+    }}</small>
   </section>
 </template>
 <style scoped>

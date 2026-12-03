@@ -12,14 +12,14 @@ class LootQuotes(unittest.TestCase):
             "rivenstone": {"rate": 1000, "goldAsk": 300000},
             "gold": {"rate": 0.005},
         }
-        coins = hud_market([], book)["lootQuotes"]["coins"]
+        coins = hud_market([], book, {})["lootQuotes"]["coins"]
         self.assertAlmostEqual(coins["gold"]["rate"] * 200000, 1)
         self.assertAlmostEqual(coins["gloomsilver"]["rate"] * 1000, 1)
         del book["gold"]
         self.assertAlmostEqual(
-            hud_market([], book)["lootQuotes"]["coins"]["gold"]["rate"] * 300000, 1
+            hud_market([], book, {})["lootQuotes"]["coins"]["gold"]["rate"] * 300000, 1
         )
-        self.assertEqual(hud_market([], {})["lootQuotes"]["coins"], {})
+        self.assertEqual(hud_market([], {}, {})["lootQuotes"]["coins"], {})
 
     def test_sellers_and_price_spread(self):
         def row(seller, price):
@@ -37,8 +37,16 @@ class LootQuotes(unittest.TestCase):
         rows = [row("A", 18), row("a", 30), row("B", 90)]
 
         def quote():
-            return hud_market(rows, {})["lootQuotes"]["items"]["chase"]
+            return hud_market(rows, {}, {})["lootQuotes"]["items"]["chase"]
 
         self.assertEqual(quote(), dict(low=18, high=90, sellers=2))
         rows.extend([row("C", 19), row("D", 20)])
         self.assertEqual(quote()["rate"], 18)
+
+    def test_only_socket_runes_receive_normal_rune_quotes(self):
+        rows = [
+            [base, "", "Normal", {}, {"rivenstone": 2}, "seller", 84, 1]
+            for base in ("rune_othala", "rune_ring", "rune_dagger_1")
+        ]
+        items = hud_market(rows, {}, {"othala"})["lootQuotes"]["items"]
+        self.assertEqual(items, {"rune_othala": {"low": 2, "high": 2, "sellers": 1}})

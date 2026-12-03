@@ -24,7 +24,7 @@ def add_order(orders, key, seller, price):
         orders[key][seller] = min(price, orders[key].get(seller, price))
 
 
-def hud_market(rows, book):
+def hud_market(rows, book, socket_runes):
     offers = []
     exchange = defaultdict(dict)
     for base, _, _, _, prices, seller, _, count, *_ in rows:
@@ -80,7 +80,11 @@ def hud_market(rows, book):
         key = None
         if uid and str(row[2]).lower() == "unique":
             key = "item:" + uid
-        elif base.startswith("rune_") and str(row[2]).lower() == "normal":
+        elif (
+            base.startswith("rune_")
+            and base[5:] in socket_runes
+            and str(row[2]).lower() == "normal"
+        ):
             key = "item:" + base
         elif base.startswith("matpack_"):
             key = base

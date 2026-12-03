@@ -92,12 +92,22 @@ function roll(line) {
   margin: 0;
   color: #98c3ee;
 }
+.roll-table {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(7ch, max-content);
+  column-gap: 8px;
+}
 .roll-head,
+.roll-table .readable-mods,
 .roll-table .readable-mods li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(7ch, auto);
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  column-gap: inherit;
+}
+.roll-head,
+.roll-table .readable-mods li {
   align-items: baseline;
-  gap: 8px;
 }
 .roll-head {
   font-size: 12px;

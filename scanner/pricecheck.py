@@ -28,7 +28,14 @@ if not re.fullmatch(r"[a-z0-9-]{1,60}", MARKET_LEAGUE):
     MARKET_LEAGUE = "offline"
 CACHE_FILE = "market-" + MARKET_LEAGUE + ".gz"
 API = "https://api.playbrokenoath.com/v1/"
-from catalog import load, search_template, BASE_IMPLICITS, AFFIX_DEFS, PRIMAL_UNIQUES
+from catalog import (
+    is_socket_rune,
+    load,
+    search_template,
+    BASE_IMPLICITS,
+    AFFIX_DEFS,
+    PRIMAL_UNIQUES,
+)
 
 BASE, UNIQUE, LABEL = load()
 PLURAL_TEMPLATES = {search_template(v): v for v in LABEL.values() if "|plural(" in v}
@@ -116,6 +123,7 @@ def compact(x):
                 ]
             )
         },
+        it.get("forged79"),
     ]
 
 
@@ -142,7 +150,7 @@ def download(cache):
         and len(cache) > 3
         and cache[3] == league["id"]
         and cache[0] == idx["generated_at"]
-        and (not cache[1] or len(cache[1][0]) >= 13)
+        and (not cache[1] or len(cache[1][0]) >= 14)
     ):
         return cache
     with concurrent.futures.ThreadPoolExecutor(6) as workers:
@@ -419,7 +427,7 @@ def candidates(lines, cursor):
         )
         for n, b in base_names:
             exact = text in (n, n + " rune", n + " material")
-            if b.startswith("rune_") and text in (n, n + " rune"):
+            if is_socket_rune(b) and text in (n, n + " rune"):
                 found.append(
                     (
                         distance - 500 if text.endswith(" rune") else distance + 40,
@@ -430,7 +438,8 @@ def candidates(lines, cursor):
                     )
                 )
             elif exact and (
-                b.startswith(("rune_", "matpack_"))
+                is_socket_rune(b)
+                or b.startswith("matpack_")
                 or hint
                 or any("item level" in v for v in nearby)
             ):

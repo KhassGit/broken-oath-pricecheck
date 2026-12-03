@@ -133,20 +133,28 @@ export function useSavedSearches(catalog, item, slotRules, searchBase, activeQue
       base = q.searchBase || q.base || '',
       uid = q.exact ? q.uid || '' : '';
     const baseName = catalog.value.bases[base] || base;
-    const category = uid
-      ? 2
-      : /rune/i.test(baseName + ' ' + base)
-        ? 3
-        : /idol/i.test(baseName + ' ' + base)
-          ? 4
-          : base
-            ? 5
-            : 6;
+    const slot = catalog.value.baseFilters?.[base]?.[0];
+    const isRune = slot
+      ? ['Rune', 'DwarvenRune'].includes(slot)
+      : base.startsWith('rune_') || base === 'dwarven_rune';
+    const isIdol = slot ? slot === 'Idol' : /idol/i.test(base);
+    const category = uid ? 2 : isRune ? 3 : isIdol ? 4 : base ? 5 : 6;
     const mods = [...q.mods, ...q.groups.flatMap((g) => g.rules || [])]
       .map((m) => m.label)
       .filter(Boolean)
       .join(' · ');
-    return { entry, category, mods, baseName, icon: itemIcon(base, uid) || './tray.png' };
+    const typeLabels = [];
+    if (uid) typeLabels.push(favoriteUI.value[2]);
+    if (isRune) typeLabels.push(favoriteUI.value[3]);
+    if (isIdol) typeLabels.push(favoriteUI.value[4]);
+    return {
+      entry,
+      category,
+      mods,
+      baseName,
+      typeLabels,
+      icon: itemIcon(base, uid) || './tray.png',
+    };
   }
   const filteredFavorites = computed(() =>
     [...destinations.value, ...favorites.value].map(favoriteView),

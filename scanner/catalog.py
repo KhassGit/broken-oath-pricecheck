@@ -66,6 +66,10 @@ SOCKET_RUNES = {}
 UNIQUE_FLAVOUR = {}
 
 
+def is_socket_rune(base):
+    return base.startswith("rune_") and base[5:] in SOCKET_RUNES
+
+
 def display_number(value):
     if not isinstance(value, float):
         return str(value)

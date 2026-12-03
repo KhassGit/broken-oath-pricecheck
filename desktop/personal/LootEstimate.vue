@@ -63,6 +63,8 @@ const fmt = (n) =>
     : n.toLocaleString(locale.value, { maximumFractionDigits: n > 0 && n < 0.01 ? 5 : 2 });
 const confidence = (r) => {
   if (r.kind === 'coin' && r.id === 'rivenstone') return '';
+  if (props.quotes?.manual && r.kind === 'coin' && r.rate !== null)
+    return tr('Manual exchange rate', 'Ручной курс');
   if (!r.quote) return tr('No comparable asks', 'Нет сопоставимых лотов');
   if (!stats.value.fresh) return tr('Snapshot older than 6 h', 'Снимок старше 6 ч');
   if (r.quote.sellers < 3) return tr('Thin market', 'Мало продавцов');
@@ -92,7 +94,8 @@ const description = computed(() =>
 );
 function columnValue(r, k) {
   if (k === 'name') return name(r);
-  if (k === 'value') return r.rate === null ? null : r.hour * r.rate;
+  if (k === 'value')
+    return r.rate === null ? null : r[scope.value === 'all' ? 'total' : 'hour'] * r.rate;
   if (k === 'ask') return r.quote?.low;
   if (k === 'sellers') return r.quote?.sellers;
   return r[k];
@@ -119,7 +122,7 @@ function columnValue(r, k) {
       <span
         >{{ tr('Estimated since reset', 'Оценка после сброса') }}
         <strong
-          >{{ fmt(stats.priced || stats.rows.some((r) => r.rate !== null) ? stats.total : null) }}
+          >{{ fmt(stats.rows.some((r) => r.rate !== null) ? stats.total : null) }}
           <img :src="coinIcon('rivenstone')" alt="Rivenstone" /></strong
       ></span>
       <nav class="value-scopes">
@@ -148,7 +151,9 @@ function columnValue(r, k) {
           ['rate', 'Unit price', 'За штуку'],
           ['ask', 'Asking price', 'Цена лота'],
           ['sellers', 'Sellers', 'Продавцы'],
-          ['value', 'Hour value', 'Сумма за час'],
+          scope === 'all'
+            ? ['value', 'Total value', 'Сумма после сброса']
+            : ['value', 'Hour value', 'Сумма за час'],
         ]"
         initial="value"
         :value="columnValue"
@@ -180,7 +185,7 @@ function columnValue(r, k) {
           <small v-if="confidence(r)">{{ confidence(r) }}</small>
         </td>
         <td class="ask-cell">
-          <template v-if="r.quote"
+          <template v-if="r.quote?.low != null"
             ><span
               >{{ fmt(r.quote.low)
               }}<template v-if="fmt(r.quote.low) !== fmt(r.quote.high)"
@@ -190,7 +195,7 @@ function columnValue(r, k) {
           ><template v-else>—</template>
         </td>
         <td>{{ r.quote?.sellers ?? '—' }}</td>
-        <td>{{ fmt(r.rate === null ? null : r.rate * r.hour) }}</td>
+        <td>{{ fmt(columnValue(r, 'value')) }}</td>
       </HudDataTable>
       <p v-if="!breakdown.length">
         {{ tr('No pickups in this selection', 'Нет подборов в этой выборке') }}

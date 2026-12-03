@@ -1,9 +1,15 @@
 <script setup>
-import { computed, ref, shallowRef, onBeforeUnmount } from 'vue';
+import { computed, ref, shallowRef, watch, onBeforeUnmount } from 'vue';
 import { itemIcon, coinIcon, coinName } from '../marketArt';
 import SearchChoice from '../SearchChoice.vue';
 import PriceEquivalent from '../PriceEquivalent.vue';
 import { locale, t } from '../locale';
+const { current, marketLeague } = window.oath.leagueState();
+const referenceLabel = computed(() =>
+  current.private && marketLeague
+    ? t('���������� ���� ��������� ����') + ' � ' + marketLeague.name
+    : '',
+);
 const props = defineProps({
   display: Array,
   selectedCount: Number,
@@ -19,6 +25,12 @@ const primalIds = computed(() => new Set(props.catalog.primalUniques));
 const currency = defineModel('currency', { type: String });
 defineEmits(['toggleConversions', 'showExact']);
 const section = ref(null);
+const pageSize = 250;
+const visibleLimit = ref(pageSize);
+watch(
+  () => props.display,
+  () => (visibleLimit.value = pageSize),
+);
 function focusResults() {
   section.value?.scrollIntoView({ block: 'start' });
   section.value?.focus({ preventScroll: true });
@@ -27,6 +39,11 @@ function clearTip() {
   holdTip();
   lotTip.value = null;
   window.oath.lotPreview(null);
+}
+function dismissTip(event) {
+  if (!lotTip.value) return;
+  event.stopPropagation();
+  clearTip();
 }
 function receiveCard(data) {
   if (lotTip.value?.id !== data.id) return;
@@ -63,7 +80,7 @@ function inspectLot(row, event) {
   holdTip();
   const id = row[9]?.[0];
   if (id == null) {
-    lotTip.value = null;
+    clearTip();
     return;
   }
   const rect = event.currentTarget.getBoundingClientRect();
@@ -119,6 +136,10 @@ function inspectLot(row, event) {
       /><small>{{ t('Продавцов') }} {{ countSeller }}</small>
     </div>
 
+    <small v-if="!display.length && referenceLabel" class="market-source">
+      {{ referenceLabel }}
+    </small>
+
     <table class="table-stripped" v-if="display.length">
       <colgroup>
         <col style="width: 54%" />
@@ -126,6 +147,9 @@ function inspectLot(row, event) {
         <col style="width: 3.3em" />
       </colgroup>
       <thead>
+        <tr v-if="referenceLabel">
+          <td colspan="3" class="market-source">{{ referenceLabel }}</td>
+        </tr>
         <tr>
           <th class="aw-heading">
             <div>{{ t('Цена за шт.') }} ↑</div>
@@ -136,14 +160,14 @@ function inspectLot(row, event) {
       </thead>
       <tbody>
         <tr
-          v-for="(r, i) in display.slice(0, 250)"
+          v-for="(r, i) in display.slice(0, visibleLimit)"
           :key="r[9]?.[0] ?? i"
           tabindex="0"
           @mouseenter="inspectLot(r, $event)"
           @mouseleave="leaveTip"
           @focus="inspectLot(r, $event)"
           @blur="leaveTip"
-          @keydown.esc.stop="clearTip"
+          @keydown.esc="dismissTip"
         >
           <td>
             <template v-for="([c, n], j) in Object.entries(r[4])" :key="c"
@@ -169,9 +193,20 @@ function inspectLot(row, event) {
         </tr>
       </tbody>
     </table>
+    <button
+      v-if="display.length > visibleLimit"
+      class="more-listings"
+      type="button"
+      @click="visibleLimit += pageSize"
+    >
+      {{ t('Показать ещё лоты') }} · {{ Math.min(pageSize, display.length - visibleLimit) }}
+    </button>
 
     <p v-if="loading" class="empty">
       {{ t('Загрузка…') }}
+    </p>
+    <p v-else-if="!catalog.date && !display.length" class="empty">
+      {{ t('Снимок рынка ещё не получен') }}
     </p>
     <p v-else-if="!display.length" class="empty">
       {{ t('В полученном снимке нет совпадений.') }}

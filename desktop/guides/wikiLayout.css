@@ -79,6 +79,7 @@
 }
 
 .wiki-item-facts {
+  container-type: inline-size;
   margin: 12px 0 16px;
 }
 .wiki-item-facts > div {
@@ -96,4 +97,11 @@
   margin: 0;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+@container (max-width: 22rem) {
+  .wiki-item-facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
 }

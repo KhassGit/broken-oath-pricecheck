@@ -24,13 +24,16 @@ const inputs = reactive({
   sigilBonus: 0,
   favour: false,
 });
+const valid = (key, min, max) => {
+  const value = inputs[key];
+  return (
+    Number.isFinite(value) &&
+    value >= min &&
+    (max == null || (Number.isInteger(value) && value <= max))
+  );
+};
 const result = computed(() =>
-  fields.every(
-    ([key, , , min, max]) =>
-      Number.isFinite(inputs[key]) &&
-      inputs[key] >= min &&
-      (!max || (Number.isInteger(inputs[key]) && inputs[key] <= max)),
-  )
+  fields.every(([key, , , min, max]) => valid(key, min, max))
     ? guardianRoll(props.items, inputs)
     : null,
 );
@@ -50,8 +53,23 @@ const pct = (n) =>
     <div class="wiki-fields">
       <label v-for="[key, en, russian, min, max] in fields" :key="key"
         >{{ ru ? russian : en
-        }}<input type="number" v-model.number="inputs[key]" :min="min" :max="max"
-      /></label>
+        }}<input
+          type="number"
+          v-model.number="inputs[key]"
+          :min="min"
+          :max="max"
+          :step="max == null ? 'any' : 1"
+          :aria-invalid="!valid(key, min, max)"
+        /><small v-if="!valid(key, min, max)">{{
+          max == null
+            ? ru
+              ? 'Введите число от 0.'
+              : 'Enter zero or a positive number.'
+            : ru
+              ? 'Введите целое число от 1 до 100.'
+              : 'Enter a whole number from 1 to 100.'
+        }}</small></label
+      >
       <label class="wiki-check"
         ><span>Guardian’s Favour ×3</span><input type="checkbox" v-model="inputs.favour"
       /></label>

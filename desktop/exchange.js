@@ -9,3 +9,14 @@ export function inSilver(prices, count, book) {
   }
   return total / count;
 }
+
+export function comparePriceBaskets(a, countA, b, countB) {
+  const coins = Object.keys(a).sort();
+  const group = coins.join('+').localeCompare(Object.keys(b).sort().join('+'));
+  if (group) return group;
+  for (const coin of coins) {
+    const difference = a[coin] / countA - b[coin] / countB;
+    if (difference) return difference;
+  }
+  return 0;
+}
