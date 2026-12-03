@@ -12,9 +12,11 @@ exports.setup = (send, version, requestInstall, diagnostic = () => {}) => {
 
   autoUpdater.autoDownload = false;
   autoUpdater.autoInstallOnAppQuit = true;
-  autoUpdater.on('download-progress', (progress) =>
-    report('Обновление · ' + Math.floor(progress.percent) + '%'),
-  );
+  autoUpdater.on('download-progress', ({ percent }) => {
+    if (Number.isFinite(percent)) {
+      report('Обновление · ' + Math.min(100, Math.max(0, Math.floor(percent))) + '%');
+    }
+  });
   function failed(error) {
     const reason = String(error?.code || error?.message || '');
     const code =
@@ -23,8 +25,9 @@ exports.setup = (send, version, requestInstall, diagnostic = () => {}) => {
           /\b(?:ERR_[A-Z_]+|E(?:ACCES|PERM|NOSPC|CONNRESET|NOTFOUND|TIMEDOUT)|HTTP[_ ]?[45]\d{2})\b/i,
         )?.[0]
         ?.toUpperCase() || 'UNKNOWN';
-    diagnostic('failed', target, code);
     console.error('Application update failed:', error?.code || error?.message);
+    if (checking && readyVersion && !installing) return;
+    diagnostic('failed', target, code);
     installing = false;
     readyVersion = undefined;
     report('Повторить проверку GitHub', 'check');
@@ -43,7 +46,11 @@ exports.setup = (send, version, requestInstall, diagnostic = () => {}) => {
     try {
       if (!readyVersion) report('Проверяю GitHub…');
       const result = await autoUpdater.checkForUpdates();
-      if (!result?.isUpdateAvailable) {
+      if (result == null) {
+        if (!readyVersion) report('Повторить проверку GitHub', 'check');
+        return;
+      }
+      if (!result.isUpdateAvailable) {
         if (!readyVersion) report('v' + version + ' · актуально', 'check');
         return;
       }

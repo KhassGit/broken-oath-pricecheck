@@ -57,3 +57,41 @@ test('confirmed market payouts deduplicate by sale ID and do not enter pickup co
   assert.deepEqual(Object.values(f.marketSales), [{ coin: 'rivenstone', amount: 1, at: 10000 }]);
   assert.deepEqual(f.coins, {});
 });
+
+test('a failed background check preserves the downloaded installer action', async () => {
+  const updater = new EventEmitter();
+  const api = {};
+  const states = [];
+  let tick;
+  let installs = 0;
+  updater.checkForUpdates = async () => ({ isUpdateAvailable: true, updateInfo: { version: '2' } });
+  updater.downloadUpdate = async () => {};
+  updater.quitAndInstall = () => installs++;
+  runInNewContext(readFileSync(new URL('../updater-source.cjs', import.meta.url), 'utf8'), {
+    exports: api,
+    require: () => ({ autoUpdater: updater }),
+    setInterval(fn) {
+      tick = fn;
+      return { unref() {} };
+    },
+    console: { error() {} },
+  });
+  const action = api.setup(
+    (state) => states.push(state),
+    '1',
+    (install) => install(),
+  );
+  await new Promise((resolve) => setImmediate(resolve));
+  updater.checkForUpdates = async () => {
+    const error = new Error('ECONNRESET');
+    updater.emit('error', error);
+    throw error;
+  };
+  await tick();
+  action('state');
+  assert.equal(states.at(-1).action, 'install');
+  assert.equal(states.at(-1).version, '2');
+  action('install');
+  action('install');
+  assert.equal(installs, 1);
+});
