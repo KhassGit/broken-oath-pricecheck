@@ -574,6 +574,14 @@ const estimates = computed(() => {
 });
 const byPrice = ref(false);
 const showFilters = ref(false);
+const filterCount = computed(
+  () =>
+    pickRules.value.length +
+    activeMinimums.value.length +
+    Number(Boolean(cls.value)) +
+    Number(Boolean(query.value.trim())) +
+    Number(Boolean(props.worn)),
+);
 const gearByPrice = computed(() => {
   const value = (i) => estimates.value[i]?.price ?? estimates.value[i]?.approx ?? -1;
   return [...indexedGear.value].sort((a, b) => value(b.i) - value(a.i) || a.i - b.i);
@@ -745,7 +753,7 @@ function shortStamp(value) {
           aria-controls="ladder-pick-filters"
           @click="showFilters = !showFilters"
         >
-          {{ t('Фильтры билдов') }} {{ pickRules.length || '' }}
+          {{ t('Фильтры билдов') }} {{ filterCount || '' }}
           {{ showFilters ? '▴' : '▾' }}
         </button>
         <div v-if="index" id="ladder-pick-filters">
@@ -787,10 +795,7 @@ function shortStamp(value) {
                   />
                 </label>
               </details>
-              <button
-                v-if="cls || query || activeMinimums.length || pickRules.length || worn"
-                @click="reset"
-              >
+              <button v-if="filterCount" @click="reset">
                 {{ t('Сбросить фильтры') }}
               </button>
             </div></LadderPicks
@@ -820,10 +825,7 @@ function shortStamp(value) {
               <tr v-if="!list.length && !error">
                 <td :colspan="columns.length" class="nohits">
                   {{ t('Нет совпадений') }}
-                  <button
-                    v-if="cls || query || activeMinimums.length || pickRules.length || worn"
-                    @click="reset"
-                  >
+                  <button v-if="filterCount" @click="reset">
                     {{ t('Сбросить фильтры') }}
                   </button>
                 </td>
