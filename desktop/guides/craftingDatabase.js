@@ -495,8 +495,18 @@ for (const item of cubeItems.uniques) {
   const drop = uniqueDrops[item.id];
   const base = basesById.get(item.base)?.name || item.base;
   const sources = [...(drop?.sources || [])];
-  if (drop?.favoured?.zone)
-    sources.push(drop.favoured.zone + ' · ×' + drop.favoured.weightMultiplier);
+  if (drop?.favoured?.zone) {
+    const { zone, weightMultiplier } = drop.favoured;
+    sources.push(
+      zone +
+        ' · ' +
+        drop.weight +
+        ' × ' +
+        weightMultiplier +
+        ' = ' +
+        drop.weight * weightMultiplier,
+    );
+  }
   const title = uniqueItemTitle(item);
   const page = {
     id: 'unique-' + item.id,
