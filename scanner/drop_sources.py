@@ -7,7 +7,9 @@ def export(data):
 
     items = {}
     definitions = rows("Items/uniques.json", "uniques")
-    biomes = {row["Id"]: row["Name"] for row in rows("Rifts/biomes.json", "variants")}
+    variants = rows("Rifts/biomes.json", "variants")
+    biomes = {row["Id"]: row["Name"] for row in variants}
+    shipped = {row["Id"] for row in variants if row.get("bShipped")}
     special = {
         "ancient_catacombs": "The Ancient Catacombs",
         "gnome_realms": "The Gnome Realms",
@@ -103,11 +105,17 @@ def export(data):
             entry["pool"] = "World"
 
     leans = json.loads((data / "Items/place_leans126.json").read_bytes())
+    farm_names = {area: biomes[area] for area in shipped}
+    core = json.loads((data / "Rifts/core_ruptures.json").read_bytes())
+    if core["Enabled"] and not core["LandPoolOn"]:
+        farm_names[core["Variant"]] = core["Name"]
     for area, uniques in leans["Places"].items():
+        if area not in farm_names:
+            continue
         for uid in uniques:
             if uid in items:
                 items[uid]["favoured"] = {
-                    "zone": biomes[area],
+                    "zone": farm_names[area],
                     "weightMultiplier": leans["Mult"],
                 }
     return items
