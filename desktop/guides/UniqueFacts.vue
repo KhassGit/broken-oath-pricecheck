@@ -5,11 +5,13 @@ import AffixBadge from '../AffixBadge.vue';
 import { itemIcon } from '../marketArt';
 import catalogue from './cubeItems.json';
 import { computed } from 'vue';
+import { baseProperties } from './baseProperties.mjs';
 import { locale } from '../locale';
 const props = defineProps({ uid: { type: String, default: undefined }, artwork: Boolean });
 const items = new Map(catalogue.uniques.map((item) => [item.id, item]));
 const bases = new Map(catalogue.bases.map((item) => [item.id, item]));
 const item = computed(() => items.get(props.uid));
+const baseLines = computed(() => baseProperties(item.value?.base, locale.value));
 const mods = computed(() => (item.value?.lines || []).filter(hasDisplayableUniqueMod));
 function roll(line) {
   const ranges = [];
@@ -24,6 +26,12 @@ function roll(line) {
       <img :src="itemIcon(item.base, item.id)" :alt="item.name" />
     </div>
     <div class="facts-body">
+      <template v-if="baseLines.length">
+        <h3>{{ locale === 'ru' ? 'Базовые характеристики' : 'Base stats' }}</h3>
+        <ul class="implicit">
+          <li v-for="line in baseLines" :key="line">{{ line }}</li>
+        </ul>
+      </template>
       <template v-if="bases.get(item.base)?.implicit?.length">
         <h3>{{ locale === 'ru' ? 'Свойства базы' : 'Base implicits' }}</h3>
         <ul class="implicit">
