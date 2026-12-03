@@ -2,7 +2,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { parse } = require('./gvas.cjs');
 
-async function characterBuild(folder, hero) {
+async function characterBuild(folder, hero, gameLeague) {
   const files = (await fs.readdir(folder)).filter((f) => /^BO_Char_[a-f0-9]{32}\.sav$/i.test(f));
   const matches = [];
   for (const file of files) {
@@ -11,6 +11,7 @@ async function characterBuild(folder, hero) {
       const stat = await fs.stat(full);
       if (stat.size > 16 * 1024 * 1024) continue;
       const r = parse(await fs.readFile(full)).props.Record;
+      if (gameLeague && r.Summary.League !== gameLeague) continue;
       if (r.Summary.Name !== hero.name || (hero.role && r.Summary.ClassId !== hero.role)) continue;
       const valid = (x) => typeof x === 'string' && x.length <= 96 && x && x !== 'None';
       const equipped = (r.Items || [])
@@ -28,6 +29,9 @@ async function characterBuild(folder, hero) {
             .slice(0, 32)
             .map((s) => [s.SkillId, ...(s.Supports || []).filter(valid).slice(0, 8)]),
           gear: equipped.map((i) => [i.EquippedSlot, valid(i.UniqueID) ? i.UniqueID : i.BaseID]),
+          atlasNodes: Array.isArray(r.RiftMap?.RivenAtlas103)
+            ? r.RiftMap.RivenAtlas103.filter(valid)
+            : undefined,
           passives: (r.PassiveNodeIds || []).filter(valid),
           items: equipped.map((i) => ({
             slot: i.EquippedSlot,
