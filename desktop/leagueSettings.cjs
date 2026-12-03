@@ -21,7 +21,7 @@ async function loadLeagueSettings(app, ipcMain, boundary) {
     if (response.ok) {
       const feed = await response.json();
       const rows = feed.leagues.filter((l) => /^[a-z0-9-]+$/.test(l.id));
-      if (rows.length) leagues = rows;
+      if (rows.some((league) => league.trade && !league.hardcore)) leagues = rows;
     }
   } catch {
     /* The last public listing also works offline. */
