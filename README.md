@@ -10,7 +10,7 @@ Price check recognises Flawless Rare exports, accounts for their boosted rolls w
 
 Opening Market from the price chart keeps the selected currency, period and price metric. Reversing a column sort returns to the first results page. Going back from an item restores the table position and keyboard focus.
 
-The compact HUD groups the latest pickup, hourly loot estimate and Rivenstone exchange quote, and shows the current Rupture Level and Riven Tier when recorded. Unique items and fixed socket runes open with their roll filters off. Select a modifier to compare specific rolls. The Wiki links Vow, Herald and curse effect to equipment and passive sources. Hover or focus a Cube ingredient to inspect it. Sigil Binding previews its output before consuming materials.
+The compact HUD groups the latest pickup, hourly loot estimate and Rivenstone exchange quote, and shows the current Rupture Level and Riven Tier when recorded. Unique items and fixed socket runes open with their roll filters off. Select a modifier to compare specific rolls. The Wiki links Vow, Herald and curse effect to equipment and passive sources. Open [Damage over time](docs/showcase/wiki-damage-over-time.png) to explore Poison, Ignite and Bleeding. Cold and Lightning damage pages link to Chill, Freeze and Shock. Support mechanics in the Codex link to their gem cards. Hover or focus a Cube ingredient to inspect it. Sigil Binding previews its output before consuming materials.
 
 The live HUD counts pickups in the last 60 minutes using the local game log clock, including pickups during an open map.
 
