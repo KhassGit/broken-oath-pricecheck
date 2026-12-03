@@ -1,19 +1,19 @@
 import { computed } from 'vue';
 import { currencyList } from '../marketArt';
-import { comparePriceBaskets, inSilver } from '../exchange';
+import { comparePriceBaskets, inSilver, unitPriceEntries } from '../exchange';
 export function useOfferPrices(hits, currency, catalog, buyout) {
-  const coins = computed(() => currencyList(hits.value.flatMap((r) => Object.keys(r[4]))));
+  const coins = computed(() => currencyList(hits.value.flatMap((r) => Object.keys(r[4] ?? {}))));
   function silver(r) {
     return inSilver(r[4], r[7], catalog.value.exchange) ?? Infinity;
   }
   const display = computed(() =>
     hits.value
-      .filter((r) => !currency.value || r[4][currency.value] != null)
+      .filter((r) => !currency.value || r[4]?.[currency.value] != null)
       .filter((r) => {
         const { min, max } = buyout.value;
         if (min === '' && max === '') return true;
         const amount = currency.value
-          ? Object.keys(r[4]).length === 1
+          ? unitPriceEntries(r[4], r[7]).length === 1
             ? r[4][currency.value] / r[7]
             : NaN
           : silver(r);
@@ -27,17 +27,19 @@ export function useOfferPrices(hits, currency, catalog, buyout) {
       .sort(
         (a, b) =>
           silver(a) - silver(b) ||
-          Number(!!a[4].rivenstone) - Number(!!b[4].rivenstone) ||
+          Number(!unitPriceEntries(a[4], a[7]).length) -
+            Number(!unitPriceEntries(b[4], b[7]).length) ||
+          Number(!!a[4]?.rivenstone) - Number(!!b[4]?.rivenstone) ||
           comparePriceBaskets(a[4], a[7], b[4], b[7]),
       ),
   );
   const groups = computed(() => {
     const g = {};
     for (const r of display.value) {
-      const entries = Object.entries(r[4]);
+      const entries = unitPriceEntries(r[4], r[7]);
       if (entries.length !== 1) continue;
       const [c, n] = entries[0];
-      (g[c] ??= []).push(n / r[7]);
+      (g[c] ??= []).push(n);
     }
     return Object.entries(g)
       .sort((a, b) => b[1].length - a[1].length)

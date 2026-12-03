@@ -2,12 +2,13 @@
 import { computed, ref, shallowRef, watch, onBeforeUnmount } from 'vue';
 import { itemIcon, coinIcon, coinName } from '../marketArt';
 import SearchChoice from '../SearchChoice.vue';
+import { unitPriceEntries } from '../exchange';
 import PriceEquivalent from '../PriceEquivalent.vue';
 import { locale, t } from '../locale';
 const { current, marketLeague } = window.oath.leagueState();
 const referenceLabel = computed(() =>
   current.private && marketLeague
-    ? t('���������� ���� ��������� ����') + ' � ' + marketLeague.name
+    ? t('Справочные цены публичной лиги') + ' · ' + marketLeague.name
     : '',
 );
 const props = defineProps({
@@ -57,8 +58,8 @@ function receiveCard(data) {
     base: row[0],
     uid: row[1],
     rarity: row[2],
-    baseName: props.catalog.bases[row[0]],
-    uniqueName: props.catalog.uniques[row[1]]?.[0],
+    baseName: props.catalog.bases?.[row[0]],
+    uniqueName: props.catalog.uniques?.[row[1]]?.[0],
     primal: primalIds.value.has(row[1]),
     implicits: props.catalog.implicits?.[row[0]] || [],
     y,
@@ -170,26 +171,27 @@ function inspectLot(row, event) {
           @keydown.esc="dismissTip"
         >
           <td>
-            <template v-for="([c, n], j) in Object.entries(r[4])" :key="c"
+            <span v-if="!unitPriceEntries(r[4], r[7]).length">—</span>
+            <template v-for="([c, n], j) in unitPriceEntries(r[4], r[7])" :key="c"
               ><span v-if="j"> + </span
               ><span class="ask-price" :title="coinName(c)"
                 ><img v-if="coinIcon(c)" class="coin" :src="coinIcon(c)" :alt="coinName(c)" /><b>{{
-                  fmt(n / r[7])
+                  fmt(n)
                 }}</b
                 ><span class="currency-name">{{ coinName(c) }}</span></span
               ></template
             ><span v-if="primalIds.has(r[1])" class="primal-label">Primal</span
             ><PriceEquivalent
-              v-if="showConversions"
+              v-if="showConversions && r[7] > 0"
               :book="catalog.exchange || {}"
               :prices="r[4]"
               :count="r[7]"
             />
           </td>
           <td>
-            {{ r[5] }}<small v-if="!searchBase">{{ catalog.bases[r[0]] || r[0] }}</small>
+            {{ r[5] || '—' }}<small v-if="!searchBase">{{ catalog.bases?.[r[0]] || r[0] }}</small>
           </td>
-          <td>{{ r[6] }}</td>
+          <td>{{ r[6] ?? '—' }}</td>
         </tr>
       </tbody>
     </table>

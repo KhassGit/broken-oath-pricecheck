@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { t, locale } from '../locale';
 const props = defineProps({ favoriteLabel: String, removeLabel: String, filteredFavorites: Array });
 const emit = defineEmits(['open', 'remove']);
@@ -30,6 +30,14 @@ const matches = computed(() => {
     return terms.every((term) => text.includes(term));
   });
 });
+async function removeFavorite(event, id) {
+  const button = event.currentTarget;
+  const row = button.closest('tr');
+  const next = (row.nextElementSibling || row.previousElementSibling)?.querySelector('.remove');
+  emit('remove', id);
+  await nextTick();
+  if (!button.isConnected) (next?.isConnected ? next : searchInput.value)?.focus();
+}
 function savedTime(row) {
   const value = row.entry.savedAt;
   if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
@@ -134,7 +142,7 @@ const date = computed(
                   class="remove"
                   :title="removeLabel"
                   :aria-label="removeLabel + ' · ' + name(r)"
-                  @click="emit('remove', r.entry.id)"
+                  @click="removeFavorite($event, r.entry.id)"
                 >
                   ×
                 </button>
@@ -143,14 +151,14 @@ const date = computed(
           </tbody>
         </table>
         <div v-else class="empty">
-          <strong>{{
+          <strong role="status">{{
             t(filteredFavorites.length ? 'Ничего не найдено' : 'Пока нет избранного')
           }}</strong>
           <p v-if="!filteredFavorites.length">
             {{ t('Добавляйте записи звездой на нужной странице.') }}
           </p>
           <button
-            v-else-if="query || section"
+            v-if="query || section"
             @click="
               query = '';
               section = '';

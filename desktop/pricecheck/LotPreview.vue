@@ -1,20 +1,32 @@
 <script setup>
-import { shallowRef, nextTick, onMounted } from 'vue';
+import { computed, shallowRef, nextTick, onMounted } from 'vue';
 import { t } from '../locale';
 import { itemIcon } from '../marketArt';
 import AffixBadge from '../AffixBadge.vue';
 const payload = shallowRef(null);
+const subtitle = computed(() => {
+  const item = payload.value;
+  if (!item?.card) return '';
+  return [
+    item.rarity && t(item.rarity),
+    item.baseName || item.base,
+    item.card.level != null && item.card.level !== '' ? 'ilvl ' + item.card.level : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+});
 window.oath.listen(async (data) => {
   if (data.kind !== 'lot-preview') return;
   payload.value = data;
   await nextTick();
-  window.oath.previewHeight(data.serial, document.querySelector('aside').scrollHeight + 2);
+  const tip = document.querySelector('aside');
+  if (tip && payload.value === data) window.oath.previewHeight(data.serial, tip.scrollHeight + 2);
 });
 onMounted(() => window.oath.lotReady());
 </script>
 <template>
   <aside
-    v-if="payload"
+    v-if="payload?.card"
     class="listing-card oath-item-tip"
     role="tooltip"
     :data-rarity="payload.rarity?.toLowerCase()"
@@ -23,11 +35,13 @@ onMounted(() => window.oath.lotReady());
       <img :src="itemIcon(payload.base, payload.uid) || './tray.png'" alt="" />
       <div>
         <strong>{{
-          payload.card.title || payload.uniqueName || payload.baseName || payload.base
-        }}</strong><small
-          >{{ t(payload.rarity) }} · {{ payload.baseName || payload.base }} · ilvl
-          {{ payload.card.level
-          }}<span v-if="payload.primal" class="primal-label">Primal</span></small
+          payload.card.title ||
+          payload.uniqueName ||
+          payload.baseName ||
+          payload.base ||
+          t('Предмет')
+        }}</strong><small v-if="subtitle || payload.primal"
+          >{{ subtitle }}<span v-if="payload.primal" class="primal-label">Primal</span></small
         >
       </div>
     </header>
@@ -43,10 +57,10 @@ onMounted(() => window.oath.lotReady());
     <div v-if="payload.card.sockets > 0" class="lot-implicit">
       {{ t('Гнёзда для рун') }} · {{ payload.card.sockets }}
     </div>
-    <div v-if="!payload.card.mods.length && !payload.implicits.length" class="lot-implicit">
+    <div v-if="!payload.card.mods?.length && !payload.implicits?.length" class="lot-implicit">
       {{ t('В лоте нет модификаторов') }}
     </div>
-    <footer>{{ t('Продавец') }} · {{ payload.card.seller }}</footer>
+    <footer v-if="payload.card.seller">{{ t('Продавец') }} · {{ payload.card.seller }}</footer>
   </aside>
 </template>
 <style scoped src="./ListingResults.css"></style>
