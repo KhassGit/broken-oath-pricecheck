@@ -20,6 +20,10 @@ for (const [source, entry] of dropSourcePages) {
   const alias = source.replace(/^The /i, '').toLowerCase();
   if (!map.has(alias)) map.set(alias, entry);
 }
+const damageWords = new Map(
+  database.filter((g) => g.category === 'damageTypes').map((g) => [g.id.slice(7), g]),
+);
+for (const [word, page] of damageWords) if (!map.has(word)) map.set(word, page);
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const pattern = new RegExp(
   '(?<![\\p{L}\\p{N}_])(' +
@@ -42,7 +46,11 @@ const segments = computed(() =>
       i % 2 && (!props.exact || text === props.text)
         ? props.current?.category === 'gems' && ['vow', 'vows'].includes(word)
           ? map.get('vow skills')
-          : map.get(word)
+          : !props.exact && damageWords.has(word)
+            ? props.current?.stat === 'Resist'
+              ? database.find((g) => g.id === 'stat-Resist')
+              : damageWords.get(word)
+            : map.get(word)
         : null;
     return {
       text,

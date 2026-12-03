@@ -76,6 +76,15 @@ const statPages = new Map(
     )
     .map((g) => [g.id, g]),
 );
+const damageTargets = new Map(
+  database.map((entry) => [
+    (entry.category === 'gems' ? entry.group : entry.category) + ':' + entry.id,
+    entry,
+  ]),
+);
+function damageTarget(table, row) {
+  return damageTargets.get(table.group + ':' + table.targets.get(row));
+}
 function statPage(name) {
   return statPages.get(article.value.statTargets[name]);
 }
@@ -210,6 +219,7 @@ const guides = computed(() =>
   mode.value === 'database' ? database : mode.value === 'forge' ? forgeLabs : cubeWorkshops,
 );
 const navArt = {
+  damageTypes: 'currency/oathshard.png',
   characterStats: 'currency/oathshard.png',
   codex: 'currency/oathshard.png',
   flasks: 'wiki-nav/flasks.svg',
@@ -232,7 +242,7 @@ const navArt = {
   materials: 'market-art/i_rune_gebo_r64.webp',
 };
 const shelves = [
-  { title: 'Codex|Кодекс|百科|도감', ids: ['codex', 'characterStats'] },
+  { title: 'Codex|Кодекс|百科|도감', ids: ['codex', 'characterStats', 'damageTypes'] },
   {
     title: 'Items & skills|Предметы и умения|物品与技能|아이템과 스킬',
     ids: [
@@ -815,7 +825,36 @@ function dismissNav(event) {
                 </div>
               </dl>
             </template>
-            <template v-else-if="article.statTargets">
+            <StatSourceTable
+              v-if="article.penaltyRows"
+              :key="article.id + '-penalty'"
+              title="Rupture Level penalty|Штраф по уровню разлома"
+              :headers="['RL', 'Penalty (points)|Штраф (пункты)', 'Needed for 75%|Нужно для 75%']"
+              :rows="article.penaltyRows"
+              :numeric="[1, 2]"
+            />
+            <template v-if="article.damageTables">
+              <StatSourceTable
+                v-for="table in article.damageTables"
+                :key="article.id + table.group"
+                :title="table.title"
+                :headers="table.headers"
+                :rows="table.rows"
+                :numeric="table.group === 'passives' ? [3] : []"
+              >
+                <template #item="{ row }">
+                  <button
+                    v-if="damageTarget(table, row)"
+                    class="unique-drop"
+                    @click="follow(damageTarget(table, row))"
+                  >
+                    <EntryArt :entry="damageTarget(table, row)" />{{ msg(row[0]) }}
+                  </button>
+                  <span v-else>{{ msg(row[0]) }}</span>
+                </template>
+              </StatSourceTable>
+            </template>
+            <template v-if="article.statTargets">
               <p v-if="article.hasRuneBonuses" class="rune-value-note">
                 {{
                   msg(
@@ -866,7 +905,7 @@ function dismissNav(event) {
               />
             </template>
             <div
-              v-else-if="article.rows?.length"
+              v-else-if="article.rows?.length && article.id !== 'catacomb-destinations'"
               class="loot-scroll"
               :class="{ 'socket-stats': article.category === 'materials' }"
             >

@@ -1,5 +1,6 @@
 import { indexGroups } from './indexGroups.mjs';
 export const categories = {
+  damageTypes: 'Damage types|Типы урона|伤害类型|피해 유형',
   characterStats: 'Character stats|Статы персонажа|角色属性|캐릭터 능력치',
   uniqueItems: 'Uniques|Уники|暗金物品|고유 아이템',
   codex: 'Mechanics codex|Кодекс механик|机制百科|메커니즘 도감',
