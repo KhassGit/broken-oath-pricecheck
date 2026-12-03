@@ -13,6 +13,9 @@ async function characterBuild(folder, hero) {
       const r = parse(await fs.readFile(full)).props.Record;
       if (r.Summary.Name !== hero.name || (hero.role && r.Summary.ClassId !== hero.role)) continue;
       const valid = (x) => typeof x === 'string' && x.length <= 96 && x && x !== 'None';
+      const equipped = (r.Items || [])
+        .filter((item) => valid(item.EquippedSlot) && valid(item.BaseID))
+        .slice(0, 40);
       matches.push({
         name: hero.name,
         role: r.Summary.ClassId,
@@ -24,10 +27,26 @@ async function characterBuild(folder, hero) {
             .filter((s) => valid(s.SkillId))
             .slice(0, 32)
             .map((s) => [s.SkillId, ...(s.Supports || []).filter(valid).slice(0, 8)]),
-          gear: (r.Items || [])
-            .filter((i) => valid(i.EquippedSlot) && valid(i.BaseID))
-            .slice(0, 40)
-            .map((i) => [i.EquippedSlot, valid(i.UniqueID) ? i.UniqueID : i.BaseID]),
+          gear: equipped.map((i) => [i.EquippedSlot, valid(i.UniqueID) ? i.UniqueID : i.BaseID]),
+          passives: (r.PassiveNodeIds || []).filter(valid),
+          items: equipped.map((i) => ({
+            slot: i.EquippedSlot,
+            base: i.BaseID,
+            unique: valid(i.UniqueID) ? i.UniqueID : '',
+            name: valid(i.Name) ? i.Name : '',
+            rarity: i.Rarity,
+            quality: i.Quality,
+            baseGrade: i.BaseGrade95,
+            runes: (i.Runes || []).filter(valid),
+            affixes: (i.Affixes || [])
+              .filter((a) => valid(a.AffixId))
+              .map((a) => ({
+                id: a.AffixId,
+                tier: a.Tier,
+                v: a.Value,
+                v2: a.Value2,
+              })),
+          })),
         },
       });
     } catch {
