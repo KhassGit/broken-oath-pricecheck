@@ -387,6 +387,7 @@ function follow(entry) {
       ),
       itemTable: itemTable.value?.snapshot(),
       passiveTable: passiveTable.value?.snapshot(),
+      articleLink: document.activeElement?.dataset.articleLink,
       gemId: document.activeElement?.dataset.gemId,
       tableButton: Array.from(content.value?.querySelectorAll('tbody button') || []).indexOf(
         document.activeElement,
@@ -416,9 +417,13 @@ function stepBack() {
         content.value?.querySelectorAll('tbody details').forEach((el, index) => {
           el.open = Boolean(origin.openGroups[index]);
         });
-        const originButton = origin.gemId
-          ? content.value?.querySelector('[data-gem-id="' + CSS.escape(origin.gemId) + '"]')
-          : content.value?.querySelectorAll('tbody button')[origin.tableButton];
+        const originButton = origin.articleLink
+          ? content.value?.querySelector(
+              '[data-article-link="' + CSS.escape(origin.articleLink) + '"]',
+            )
+          : origin.gemId
+            ? content.value?.querySelector('[data-gem-id="' + CSS.escape(origin.gemId) + '"]')
+            : content.value?.querySelectorAll('tbody button')[origin.tableButton];
         originButton?.focus({ preventScroll: true });
         if (content.value) content.value.scrollTop = origin.scroll;
       });
@@ -807,12 +812,18 @@ function dismissNav(event) {
                 class="back"
                 v-for="entry in activityLinks"
                 :key="entry.id"
-                @click="read(entry)"
+                :data-article-link="entry.id"
+                @click="follow(entry)"
               >
                 {{ msg(entry.title) }} ›
               </button>
             </nav>
-            <button v-if="relatedArticle" class="back" @click="read(relatedArticle)">
+            <button
+              v-if="relatedArticle"
+              class="back"
+              :data-article-link="relatedArticle.id"
+              @click="follow(relatedArticle)"
+            >
               {{ msg(relatedArticle.title) }} ›
             </button>
             <template v-if="article.id === 'catacomb-destinations'">
