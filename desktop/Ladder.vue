@@ -18,6 +18,22 @@ import { locale, t } from './locale';
 import { coinIcon, coinName, itemIcon } from './marketArt';
 const props = defineProps(['catalog', 'worn', 'appraisal', 'historyData', 'link']);
 const emit = defineEmits(['clear', 'wiki', 'market', 'sharedOpened']);
+const leagueOptions = window.oath.leagueState().options.filter((league) => !league.private);
+const ladderLeague = ref(
+  selectedLeague.private
+    ? window.oath.leagueState().marketLeague || leagueOptions[0]
+    : selectedLeague,
+);
+let requestVersion = 0;
+function switchLadder(event) {
+  const league = leagueOptions.find((entry) => entry.id === event.target.value);
+  if (!league) return;
+  ladderLeague.value = league;
+  index.value = hero.value = build.value = null;
+  reset();
+  page.value = 0;
+  load();
+}
 const index = ref(null),
   hero = ref(null),
   build = ref(null),
@@ -154,12 +170,18 @@ const autoPlaced = computed(() =>
   ),
 );
 async function load() {
+  const version = ++requestVersion;
+  if (!ladderLeague.value) return;
   error.value = false;
   try {
     const [shared, latest] = await Promise.allSettled([
-      leagueIndex(),
-      leagueFile('https://api.playbrokenoath.com/v1/ladder/' + selectedLeague.id + '.json', 900000),
+      leagueIndex(ladderLeague.value),
+      leagueFile(
+        'https://api.playbrokenoath.com/v1/ladder/' + ladderLeague.value.id + '.json',
+        900000,
+      ),
     ]);
+    if (version !== requestVersion) return;
     const snapshot = shared.value,
       live = latest.value;
     if (!live && !snapshot) throw Error('Snapshot unavailable');
@@ -178,11 +200,11 @@ async function load() {
     if (hero.value)
       hero.value = index.value.heroes.find((h) => h.hero === hero.value.hero) || hero.value;
   } catch {
-    error.value = true;
+    if (version === requestVersion) error.value = true;
   }
 }
 function price() {
-  if (build.value && hero.value)
+  if (ladderLeague.value.id === selectedLeague.id && build.value && hero.value)
     window.oath.appraise({
       hero: hero.value.hero,
       items: JSON.parse(JSON.stringify(build.value.items)),
@@ -190,7 +212,7 @@ function price() {
 }
 async function loadBuild(h) {
   if (
-    !h.build?.startsWith('builds/' + selectedLeague.id + '/') ||
+    !h.build?.startsWith('builds/' + ladderLeague.value.id + '/') ||
     !/^builds\/[a-z0-9-]+\/[\w-]+\/[a-f0-9]+\.json$/i.test(h.build)
   )
     throw Error('profile path');
@@ -203,7 +225,9 @@ async function open(h) {
   build.value = null;
   error.value = false;
   try {
+    const version = requestVersion;
     const result = await loadBuild(h);
+    if (version !== requestVersion) return;
     if (hero.value?.hero !== h.hero) return;
     profileUpdated.value = result.updated_at;
     measured.value = result.measured;
@@ -218,7 +242,7 @@ let feedbackTimer;
 async function copyBuildLink() {
   const id = hero.value?.hero;
   if (!id) return;
-  await window.oath.copyBuildLink(id);
+  await window.oath.copyBuildLink(id, ladderLeague.value.id);
   shareFeedback.value = t('Скопировано');
   clearTimeout(feedbackTimer);
   feedbackTimer = setTimeout(() => (shareFeedback.value = ''), 1800);
@@ -246,7 +270,7 @@ async function openBuilder() {
     classId: h.class,
     level: h.level,
     name: h.class + ' #' + h.rank,
-    league: selectedLeague.id,
+    league: ladderLeague.value.id,
     rupture: h.rupture_level,
     mainSkill: b.main_skill || h.main_skill,
     passives: b.passive_nodes.filter((id) => !id.startsWith('start_')),
@@ -310,9 +334,9 @@ const columns = computed(() => [
   ['level', t('Уровень')],
   ['rupture_level', 'RL'],
   ['main_skill', t('Основной навык')],
-  ['guardian_dps_median', 'Guardian DPS'],
-  ['sim_dps', 'Sim DPS'],
-  ['ehp', 'EHP ≈'],
+  ['guardian_dps_median', locale.value === 'ru' ? 'DPS по Стражу' : 'Guardian DPS'],
+  ['sim_dps', locale.value === 'ru' ? 'Расчётный DPS' : 'Simulated DPS'],
+  ['ehp', 'EHP'],
   ['gear_value', t('Стоимость снаряжения')],
 ]);
 function sortBy(field, toggle = true) {
@@ -439,7 +463,7 @@ const visibleHeroes = computed(() => list.value.slice(page.value * 50, (page.val
 const gearValues = useLadderValues(
   heroes,
   computed(() => (order.value === 'gear_value' ? filteredHeroes.value : visibleHeroes.value)),
-  () => props.historyData,
+  () => (ladderLeague.value.id === selectedLeague.id ? props.historyData : null),
   () => props.catalog.exchange,
   loadBuild,
 );
@@ -487,7 +511,12 @@ const historical = computed(() => {
   return found;
 });
 const estimates = computed(() => {
-  if (!hero.value || props.appraisal?.hero !== hero.value.hero) return [];
+  if (
+    ladderLeague.value.id !== selectedLeague.id ||
+    !hero.value ||
+    props.appraisal?.hero !== hero.value.hero
+  )
+    return [];
   return props.appraisal.items.map((estimate, i) => {
     const old = historical.value.get(build.value?.items[i]?.unique?.toLowerCase());
     return estimate.price == null && old ? { ...estimate, ...old } : estimate;
@@ -539,7 +568,7 @@ watch(
 );
 watch([query, index], ([text, rankings]) => {
   const match = /^oathtools:\/\/build\/([a-z0-9-]+)\/([a-f0-9]{16})\/?$/i.exec(text.trim());
-  if (!match || match[1] !== selectedLeague.id || !rankings) return;
+  if (!match || match[1] !== ladderLeague.value.id || !rankings) return;
   const found = rankings.heroes.find((h) => h.hero === match[2].toLowerCase());
   missingSharedBuild.value = !found;
   if (found) {
@@ -587,7 +616,11 @@ defineExpose({ stepBack, bookmark });
       ><header class="lad-intro">
         <div>
           <h1>{{ t('Ладдер') }}</h1>
-          <span>{{ selectedLeague.name }}</span>
+          <select :value="ladderLeague?.id" :aria-label="t('Лига')" @change="switchLadder">
+            <option v-for="league in leagueOptions" :key="league.id" :value="league.id">
+              {{ league.name }}
+            </option>
+          </select>
         </div>
         <dl v-if="index">
           <div>
@@ -645,6 +678,10 @@ defineExpose({ stepBack, bookmark });
             @change="pickRules = $event"
           >
             <div class="build-search-controls">
+              <label class="ehp-filter"
+                >{{ t('Минимальный EHP') }}
+                <input type="number" min="0" step="any" v-model.number="minEhp" placeholder="0" />
+              </label>
               <input
                 type="search"
                 v-model="query"
@@ -677,16 +714,6 @@ defineExpose({ stepBack, bookmark });
                   <button class="sim-sort" @click="sortBy(field)">
                     {{ title }} {{ order === field ? (ascending ? '↑' : '↓') : '↕' }}
                   </button>
-                  <label v-if="field === 'ehp'" class="ehp-filter"
-                    >≥
-                    <input
-                      type="number"
-                      min="0"
-                      step="any"
-                      v-model.number="minEhp"
-                      placeholder="0"
-                      :aria-label="t('Минимальный EHP')"
-                  /></label>
                 </th>
               </tr>
             </thead>
@@ -705,7 +732,11 @@ defineExpose({ stepBack, bookmark });
               <tr v-for="h in visibleHeroes" :key="h.hero">
                 <td>{{ h.rank }}</td>
                 <td>
-                  <button class="character-label" :disabled="!h.has_build" @click="open(h)">
+                  <button
+                    class="character-label"
+                    :disabled="!h.has_build || !h.build"
+                    @click="open(h)"
+                  >
                     <i class="sprite" :style="icon('class', h.class)"></i
                     ><span
                       >{{ h.class
@@ -773,7 +804,7 @@ defineExpose({ stepBack, bookmark });
       <header class="character-head">
         <i :style="icon('class', hero.class)"></i>
         <div>
-          <small>{{ selectedLeague.name }} · #{{ hero.rank }}</small>
+          <small>{{ ladderLeague.name }} · #{{ hero.rank }}</small>
           <h1>
             {{ hero.class }}
             <span v-if="aspectLabel(hero.ascendancy)">· {{ aspectLabel(hero.ascendancy) }}</span>

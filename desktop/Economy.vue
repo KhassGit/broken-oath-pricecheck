@@ -772,7 +772,7 @@ onMounted(() => {
       v-if="tab === 'guides'"
     /><Ladder
       ref="ladderPanel"
-      v-if="!selectedLeague.private && (tab === 'ladder' || profileArticle)"
+      v-if="tab === 'ladder' || profileArticle"
       v-show="tab === 'ladder'"
       @wiki="openProfileArticle"
       @market="openWikiUnique($event, null)"
@@ -784,13 +784,7 @@ onMounted(() => {
       :history-data="data"
       @clear="worn = ''"
     />
-    <p v-if="tab === 'ladder' && selectedLeague.private">
-      {{
-        locale === 'ru'
-          ? 'Для приватных лиг нет публичного ладдера.'
-          : 'Private leagues have no public ladder.'
-      }}
-    </p>
+
     <aside v-if="tab === 'market'">
       <button
         :class="{ active: category === 'personal' }"
