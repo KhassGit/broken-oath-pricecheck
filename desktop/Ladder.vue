@@ -821,7 +821,7 @@ defineExpose({ stepBack, bookmark });
           error = false;
         "
       >
-        ‹ {{ t('Персонажи') }}
+        {{ t('Ладдер') }} › {{ t('Персонажи') }}
       </button>
       <header class="character-head">
         <i :style="icon('class', hero.class)"></i>
