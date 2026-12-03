@@ -1,5 +1,22 @@
 export const lootGuides = [
   {
+    id: 'jackpot',
+    relatedGuide: 'core',
+    category: 'loot',
+    group: 'sources',
+    recipe: 'Jackpot',
+    title: 'Jackpot|Джекпот',
+    imageSrc: './mechanics/world.webp',
+    keys: 'jack pot джек пот джекпот The Core Gnome Realms',
+    headings: ['The Core hoard|Сокровищница Ядра', 'Item sources|Источники предмета'],
+    paragraphs: [
+      'The hoard rolls for a bonus reward. With no intact sigils the chance is 16.8%. Each intact slot adds 4.2 percentage points: two slots give 25.2%. On success the game picks one reward category by weight, then an eligible reward from that category.|Сокровищница делает бросок на дополнительную награду. Без целых печатей шанс 16,8%. Каждый целый слот добавляет 4,2 процентного пункта: с двумя слотами шанс 25,2%. При успехе игра выбирает одну категорию по весу, затем награду среди доступных в этой категории.',
+      'The Core · jackpot on an item means it can appear in that reward pool. For its individual chance, open The Core and choose your fight conditions. The Gnome Realms · jackpot is a separate source.|Пометка The Core · jackpot означает, что предмет может выпасть из этого пула. Его личный шанс можно посмотреть на странице The Core, выставив условия боя. The Gnome Realms · jackpot обозначает отдельный источник.',
+    ],
+    headers: [],
+    rows: [],
+  },
+  {
     id: 'item-rarity-and-quantity',
     category: 'loot',
     group: 'sources',
