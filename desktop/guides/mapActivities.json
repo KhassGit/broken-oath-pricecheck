@@ -256,5 +256,45 @@
       "Speak to Hobb to trade before the departure timer above him runs out.|Поговори с Хоббом, пока не закончился таймер над ним."
     ],
     "related": []
+  },
+  {
+    "id": "map-loot-slime",
+    "category": "activities",
+    "group": "ruptures",
+    "title": "Loot Slime|Лут-слайм|宝藏史莱姆|전리품 슬라임",
+    "recipe": "Loot Slime",
+    "keys": "loot slime slimeling treasure слизень слайм сокровищ добыча звон монет Slimeheart Idol",
+    "imageSrc": "./mechanics/boss.webp",
+    "headings": [
+      "Listen for coins|Как заметить|留意金币声|동전 소리",
+      "Follow the split|Кого догонять|追击分裂的小史莱姆|분열 후 추격",
+      "Slimeheart Idol|Slimeheart Idol|Slimeheart Idol|Slimeheart Idol"
+    ],
+    "paragraphs": [
+      "Listen for a repeating coin jingle within 26 m. The slime flees and has no attacks.|В радиусе 26 м слышен периодический звон монет. Слайм убегает и не атакует.|在 26 米内可以听见间歇响起的金币声。史莱姆会逃跑，没有攻击技能。|26m 안에서는 동전 소리가 주기적으로 들립니다. 슬라임은 공격하지 않고 도망칩니다.",
+      "When the large slime splits, chase the smaller Loot Slimelings. Their run speed is 470 versus 430 for the large slime.|Когда большой слайм разделится, догоняй маленьких Loot Slimeling. Они быстрее: скорость бега 470 против 430 у большого.|大史莱姆分裂后，追击小史莱姆。小史莱姆的奔跑速度为 470，大史莱姆为 430。|큰 슬라임이 분열하면 작은 슬라임을 쫓으세요. 달리기 속도는 작은 개체가 470, 큰 개체가 430입니다.",
+      "With Slimeheart Idol, each monster you kill has a 1 in 250 chance (0.4%) to burst into a Loot Slimeling. This roll belongs to the idol.|Со Slimeheart Idol каждое твоё убийство монстра с шансом 1 из 250 (0,4%) создаёт маленького Loot Slimeling. Это шанс срабатывания идола.|装备 Slimeheart Idol 时，你击杀的怪物有 1/250（0.4%）的概率生成小史莱姆。这是神像效果的触发概率。|Slimeheart Idol 착용 시 직접 처치한 몬스터마다 1/250(0.4%) 확률로 작은 슬라임이 생깁니다. 이 확률은 우상의 발동률입니다."
+    ],
+    "related": ["bestiary-loot_slime", "bestiary-loot_slime_small", "unique-u200_slimeheart_idol"]
+  },
+  {
+    "id": "guarded-chest-observation",
+    "category": "activities",
+    "group": "ruptures",
+    "title": "Guarded treasure chest|Сундук под охраной|有守卫的宝箱|수호 몬스터가 있는 상자",
+    "recipe": "Guarded treasure chest",
+    "keys": "strongbox cursed hoard chest treasure ember satyr сундук охрана клад монстры",
+    "imageSrc": "./wiki-events/guarded-chest.png",
+    "headings": ["How to tell the encounters apart|Как различить встречи|如何区分遭遇|조우 구분법"],
+    "paragraphs": [
+      "Strongbox has two waves of guards. Cursed Hoard starts a 35-second fight when opened. At 10, 22 and 36 kills the reward increases. At the final threshold or when time runs out, Orsk, the Hoard-Warden appears.|У Strongbox две волны охраны. У Cursed Hoard открытие сундука запускает бой на 35 секунд. Награда растёт на 10, 22 и 36 убийствах. При достижении последнего порога или по окончании таймера появляется Orsk, the Hoard-Warden.|Strongbox 有两波守卫。打开 Cursed Hoard 会开始 35 秒战斗，击杀 10、22、36 个敌人会提高奖励。达到最后一档或时间耗尽时，Orsk 出现。|Strongbox에는 두 차례 수호 몬스터가 등장합니다. Cursed Hoard를 열면 35초 전투가 시작되고, 10·22·36마리 처치 시 보상이 증가합니다. 마지막 단계에 도달하거나 시간이 끝나면 Orsk가 등장합니다."
+    ],
+    "related": ["cursed-hoard", "observed-gold-chest"],
+    "photos": [
+      {
+        "src": "./wiki-events/guarded-chest.png",
+        "caption": "Ember Satyr beside the chest. The encounter name is not visible.|Ember Satyr у сундука. Название встречи в кадре не видно.|宝箱旁的 Ember Satyr。画面中未显示遭遇名称。|상자 옆의 Ember Satyr. 화면에 조우 이름은 보이지 않습니다."
+      }
+    ]
   }
 ]

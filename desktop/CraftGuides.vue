@@ -89,6 +89,16 @@ function showStatItem(event, row) {
     imp: baseById.get(entry.id)?.implicit || row.slice(1).filter((cell) => cell !== '—'),
   });
 }
+const curseGemGroups = [
+  [
+    'Curse gems|Камни проклятий|诅咒技能宝石|저주 스킬 젬',
+    database.filter((g) => g.group === 'active' && g.tags?.includes('Curse')),
+  ],
+  [
+    'Supports with curse effects|Камни поддержки с эффектами проклятий|具有诅咒效果的辅助宝石|저주 효과가 있는 보조 젬',
+    database.filter((g) => g.group === 'support' && /\b(woes?|curses?|sentences?)\b/i.test(g.desc)),
+  ],
+];
 const baseById = new Map(cubeItems.bases.map((base) => [base.id, base]));
 function rewardItem(name, variant) {
   const item = variantsById.get(variant) || uniqueByName.get(name);
@@ -247,6 +257,8 @@ const category = ref(''),
   article = ref(
     props.initialGuide && !props.initialGuide.bookmark ? recordFor(props.initialGuide) : null,
   );
+const itemTable = ref(null);
+const passiveTable = ref(null);
 const tableSearchInput = ref(null);
 const tableQuery = ref('');
 const tableBoss = ref('');
@@ -352,6 +364,9 @@ function follow(entry) {
         content.value?.querySelectorAll('tbody details') || [],
         (el) => el.open,
       ),
+      itemTable: itemTable.value?.snapshot(),
+      passiveTable: passiveTable.value?.snapshot(),
+      gemId: document.activeElement?.dataset.gemId,
       tableButton: Array.from(content.value?.querySelectorAll('tbody button') || []).indexOf(
         document.activeElement,
       ),
@@ -372,15 +387,18 @@ function stepBack() {
     const origin = trail.pop();
     read(origin.entry);
     nextTick(() => {
+      if (origin.itemTable) itemTable.value?.restore(origin.itemTable);
+      if (origin.passiveTable) passiveTable.value?.restore(origin.passiveTable);
       tableQuery.value = origin.query;
       tableBoss.value = origin.boss;
       nextTick(() => {
         content.value?.querySelectorAll('tbody details').forEach((el, index) => {
           el.open = Boolean(origin.openGroups[index]);
         });
-        content.value
-          ?.querySelectorAll('tbody button')
-          [origin.tableButton]?.focus({ preventScroll: true });
+        const originButton = origin.gemId
+          ? content.value?.querySelector('[data-gem-id="' + CSS.escape(origin.gemId) + '"]')
+          : content.value?.querySelectorAll('tbody button')[origin.tableButton];
+        originButton?.focus({ preventScroll: true });
         if (content.value) content.value.scrollTop = origin.scroll;
       });
     });
@@ -736,6 +754,22 @@ function dismissNav(event) {
                 <figcaption>{{ msg(photo.caption) }}</figcaption>
               </figure>
             </div>
+            <template v-if="article.id === 'stat-CurseEffect'">
+              <section v-for="[heading, gems] in curseGemGroups" :key="heading">
+                <h3>{{ msg(heading) }}</h3>
+                <nav class="event-links" :aria-label="msg(heading)">
+                  <button
+                    class="back curse-gem"
+                    :data-gem-id="gem.id"
+                    v-for="gem in gems"
+                    :key="gem.id"
+                    @click="follow(gem)"
+                  >
+                    <EntryArt :entry="gem" />{{ msg(gem.title) }}
+                  </button>
+                </nav>
+              </section>
+            </template>
             <nav v-if="activityLinks.length" class="event-links">
               <button
                 class="back"
@@ -767,6 +801,7 @@ function dismissNav(event) {
                 }}
               </p>
               <StatSourceTable
+                ref="itemTable"
                 :key="article.id + '-items'"
                 title="Items|Предметы|物品|아이템"
                 :headers="article.headers"
@@ -792,6 +827,7 @@ function dismissNav(event) {
                 >
               </StatSourceTable>
               <StatSourceTable
+                ref="passiveTable"
                 :key="article.id + '-tree'"
                 title="Passive tree|Пассивки дерева|天赋树|패시브 트리"
                 :headers="[
@@ -1405,6 +1441,15 @@ function dismissNav(event) {
 .event-gallery figcaption {
   padding: 6px 0;
   color: #b9c9d3;
+}
+.curse-gem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.curse-gem .entry-art {
+  width: 20px;
+  height: 20px;
 }
 .event-links {
   display: flex;

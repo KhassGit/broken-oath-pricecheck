@@ -12,6 +12,14 @@ const props = defineProps({
 const column = ref(props.initial ?? 0);
 const descending = ref(props.numeric.includes(column.value));
 const query = ref('');
+defineExpose({
+  snapshot: () => ({ column: column.value, descending: descending.value, query: query.value }),
+  restore(state) {
+    column.value = state.column;
+    descending.value = state.descending;
+    query.value = state.query;
+  },
+});
 const tr = (s) => translate(String(s), locale.value);
 function toggle(i) {
   descending.value = column.value === i ? !descending.value : props.numeric.includes(i);
