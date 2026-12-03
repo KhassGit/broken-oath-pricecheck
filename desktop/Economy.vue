@@ -599,6 +599,10 @@ const rows = computed(() =>
         (name(r) + ' ' + r[0] + ' ' + r[1]).toLowerCase().includes(query.value.toLowerCase()),
     )
     .sort((a, b) => {
+      if (sort.value === 0) {
+        const byName = name(a).localeCompare(name(b), locale.value, { numeric: true });
+        return descending.value ? -byName : byName;
+      }
       const value = (r) => (sort.value === 8 ? change(r) : r[sort.value]);
       const x = value(a),
         y = value(b);
@@ -610,7 +614,7 @@ const rows = computed(() =>
     }),
 );
 function order(i) {
-  descending.value = sort.value === i ? !descending.value : true;
+  descending.value = sort.value === i ? !descending.value : i !== 0;
   sort.value = i;
 }
 watch(
@@ -1142,18 +1146,22 @@ onMounted(() => {
         <table v-if="!loading && (!error || rows.length)">
           <thead>
             <tr>
-              <th>{{ t('Предмет') }}</th>
               <th
                 :class="{ sorted: sort === i }"
                 v-for="[i, k] in [
+                  [0, 'Предмет'],
                   [5, 'Медиана'],
                   [6, 'Мин.'],
                   [8, 'За период'],
                   [7, 'Лотов'],
                 ]"
+                :key="i"
+                scope="col"
+                :aria-sort="sort === i ? (descending ? 'descending' : 'ascending') : undefined"
               >
-                <button @click="order(i)">
-                  {{ t(k) }} {{ sort === i ? (descending ? '↓' : '↑') : '' }}
+                <button type="button" @click="order(i)">
+                  {{ t(k) }}
+                  <span aria-hidden="true">{{ sort === i ? (descending ? '↓' : '↑') : '↕' }}</span>
                 </button>
               </th>
               <th>{{ t('Динамика') }}</th>
