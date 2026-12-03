@@ -207,6 +207,10 @@ onBeforeUnmount(() => {
   width: 100%;
   padding: 6px;
 }
+.choice-results button span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .choice-panel button.current,
 .choice-panel button:hover {
   background: #344654;
