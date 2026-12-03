@@ -63,8 +63,8 @@ async function ingest(file, state, segment) {
       }
     }
     // Rebuild time buckets from retained logs without crediting old balances twice.
-    const timeline = session.timelineOffset ?? 0,
-      map = session.mapOffset ?? 0;
+    const timeline = Math.max(start, session.timelineOffset ?? start),
+      map = Math.max(start, session.mapOffset ?? start);
     if (session.visitVersion !== 16) {
       session.visitVersion = 16;
       delete session.pendingLevels;
@@ -80,8 +80,8 @@ async function ingest(file, state, segment) {
       delete session.visit;
       delete session.exit;
     }
-    const visit = session.visitOffset ?? 0;
-    const itemOffset = session.itemOffset ?? 0;
+    const visit = Math.max(start, session.visitOffset ?? start);
+    const itemOffset = Math.max(start, session.itemOffset ?? start);
     const cursor = Math.min(itemOffset, visit, timeline, map, session.offset);
     const limit = Math.min(
       size,
@@ -94,7 +94,8 @@ async function ingest(file, state, segment) {
     const end = buffer.subarray(0, bytesRead).lastIndexOf(10) + 1;
     if (!end) return false;
     const lines = buffer.toString('utf8', 0, end).split('\n');
-    for (const line of lines) {
+    // Replaying older pickup or visit records must preserve the latest character and league.
+    for (const line of historyOnly ? [] : lines) {
       const binding = /AtlasAcct\d+: .*? bound in league (\S+)/.exec(line);
       if (binding) session.gameLeague = binding[1];
       const own =
