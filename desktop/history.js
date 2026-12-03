@@ -20,11 +20,22 @@ export function loadHistory() {
     read(prefix + 'recent-hours.json').catch(() => ({})),
   ])
     .then(([days, hours]) => {
-      return Object.fromEntries(
-        [...Object.values(days), ...Object.values(hours)]
-          .filter((day) => day.directQuotes)
-          .map((day) => [new Date(day.time).toISOString(), day]),
-      );
+      const snapshots = {};
+      for (const day of [...Object.values(days ?? {}), ...Object.values(hours ?? {})]) {
+        if (!day?.directQuotes || !Array.isArray(day.rows)) continue;
+        const time = new Date(day.time ?? NaN);
+        if (!Number.isFinite(time.getTime())) continue;
+        const date = time.toISOString();
+        const rows = day.rows.filter(
+          (row) =>
+            Array.isArray(row) &&
+            typeof row[0] === 'string' &&
+            typeof row[4] === 'string' &&
+            (Number.isFinite(row[5]) || Number.isFinite(row[6])),
+        );
+        snapshots[date] = { ...day, time: date, rows };
+      }
+      return snapshots;
     })
     .catch((error) => {
       if (feeds.get(prefix)?.request === request) feeds.delete(prefix);

@@ -1,5 +1,6 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
+import { unitPriceEntries } from '../exchange';
 import PriceEquivalent from '../PriceEquivalent.vue';
 import ItemTrend from '../ItemTrend.vue';
 const { current, marketLeague } = window.oath.leagueState();
@@ -16,6 +17,7 @@ const props = defineProps({
   showConversions: Boolean,
   exchange: Object,
 });
+const prices = computed(() => unitPriceEntries(props.offer?.[4], props.offer?.[7]));
 const ranges = ref(false);
 watch(
   () => props.item,
@@ -43,20 +45,21 @@ const fmt = (n) => Number(n.toFixed(2)).toLocaleString(locale.value);
         ><template v-else>{{ t('Цена за шт.') }}</template>
       </div>
       <div class="offer-amount">
-        <span v-for="([coin, amount], i) in Object.entries(offer[4])" :key="coin"
-          ><em v-if="i">+</em><b>{{ fmt(amount / offer[7]) }}</b
+        <span v-if="!prices.length">—</span>
+        <span v-for="([coin, amount], i) in prices" :key="coin"
+          ><em v-if="i">+</em><b>{{ fmt(amount) }}</b
           ><img v-if="coinIcon(coin)" :src="coinIcon(coin)" :alt="coinName(coin)" />{{
             coinName(coin)
           }}</span
         >
         <PriceEquivalent
-          v-if="showConversions"
+          v-if="showConversions && prices.length"
           :book="exchange || {}"
           :prices="offer[4]"
           :count="offer[7]"
         />
       </div>
-      <div class="offer-seller">
+      <div v-if="offer[5]" class="offer-seller">
         {{ t('Продавец') }} <strong>{{ offer[5] }}</strong>
       </div>
     </div>
