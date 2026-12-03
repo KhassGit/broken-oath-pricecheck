@@ -22,7 +22,12 @@ const msg = (text) => translate(text, locale.value);
       <dt>{{ msg('Entry cost|Цена входа') }}</dt>
       <dd>
         {{ pinnacle.need }} ×
-        <CraftKeywords exact :text="pinnacle.fragment" :current="entry" @read="$emit('read', $event)" />
+        <CraftKeywords
+          exact
+          :text="pinnacle.fragment"
+          :current="entry"
+          @read="$emit('read', $event)"
+        />
       </dd>
     </div>
     <div>
