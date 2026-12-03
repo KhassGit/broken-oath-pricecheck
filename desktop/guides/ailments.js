@@ -94,10 +94,15 @@ export const ailmentPages = [
   })),
 ];
 export const dotDetails = {
-  headings: ['Ticks|Тики', 'Scaling|Как усилить урон'],
+  headings: [
+    'Ticks|Тики',
+    'Scaling|Как усилить урон',
+    ...damagingAilments.map((page) => page.title),
+  ],
   paragraphs: [
     'Poison, Ignite and Bleed deal damage in ticks. Ticks do not trigger on-hit effects or leech.|Отравление, поджог и кровотечение наносят урон тиками. Тики не активируют эффекты при попадании и похищение.',
-    'Damage over time and the corresponding ailment modifiers increase tick damage. Critical strikes do not directly increase it. Deep Wounds gives the supported skill +40% to Damage over Time Multiplier.|Модификаторы периодического урона и соответствующего состояния усиливают тики. Критический удар сам по себе их не усиливает. Deep Wounds даёт связанному умению +40% к множителю периодического урона.',
+    'Damage over time and the corresponding ailment modifiers increase tick damage. Critical strikes do not directly increase it.|Модификаторы периодического урона и соответствующего состояния усиливают тики. Критический удар сам по себе их не усиливает.',
+    ...damagingAilments.map((page) => page.paragraphs[1]),
   ],
   imageSrc: './currency/oathshard.png',
   damageTables: combatSourceTables(/\bdamage over time\b/i),
