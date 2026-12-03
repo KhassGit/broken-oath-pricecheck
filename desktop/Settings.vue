@@ -128,24 +128,18 @@ function record(e, action) {
     </button>
     <div v-if="open" class="settings-panel" :style="panelPosition">
       <section class="version-row">
-        <strong>oath.tools v{{ version }}</strong
-        ><button
-          :aria-disabled="!updateState?.action"
-          @click="updateState?.action && windowControl(updateState.action)"
-        >
+        <strong>oath.tools v{{ version }}</strong>
+        <button v-if="updateState?.action" @click="windowControl(updateState.action)">
           {{
-            updateState?.action === 'install'
-              ? t('Перезапустить сейчас')
-              : updateState?.action === 'check'
-                ? t('Проверить обновления')
-                : message(updateState?.message || '')
-          }}</button
-        ><small
-          v-if="
-            updateState?.action && updateState.message && updateState.message !== 'Проверить GitHub'
-          "
-          >{{ message(updateState.message) }}</small
-        >
+            updateState.action === 'install' ? t('Перезапустить сейчас') : t('Проверить обновления')
+          }}
+        </button>
+        <small v-if="updateState?.action === 'install' && updateState.version">
+          v{{ updateState.version }}
+        </small>
+        <small v-else-if="updateState?.message && updateState.message !== 'Проверить GitHub'">
+          {{ message(updateState.message) }}
+        </small>
       </section>
       <label
         >{{ t('Язык') }}
