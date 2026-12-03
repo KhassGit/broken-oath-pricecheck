@@ -45,22 +45,17 @@ For an in-app entry whose renderer has no history section yet, include the table
 
 ## Local checks
 
-With Node.js 22.12+ and Python 3.14 available:
+With Node.js 22.13+ and Python 3.14 on Windows, run from the repository root:
 
 ```powershell
-cd desktop
-npm ci --ignore-scripts
+npm --prefix desktop ci --ignore-scripts
+python -m pip install -r requirements-dev.txt
 npm run check
-cd ..
-python -m venv build-env
-.\build-env\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\build-env\Scripts\python.exe -m ruff format --check scanner scripts
-.\build-env\Scripts\python.exe -m compileall -q scanner scripts
 ```
 
-For a filter change, run `npm run test:watch` in `desktop/`, add a listing that reproduces the case, and edit the matching rule until the test passes. These tests run directly in Node.js without a game, browser or API credentials. The final `npm run check` command runs formatting, tests and the production renderer build.
+The check runs frontend formatting, JavaScript and Vue lint, Node tests, a temporary production build, Python formatting, lint, compilation, clipboard replay and HUD quote tests. On Windows with the local game catalog, the check also runs the OCR suite, which needs the scanner dependencies. Run it separately with `python tests/test_ocr_word_boundaries.py` on a configured Windows machine.
 
-Use `npm run format` in `desktop/` to apply frontend formatting. Use `python -m ruff format scanner scripts` with the development environment active to format Python. GitHub runs the checks for pull requests. Test Ctrl+D in the packaged Windows app using a hovered item and its game-generated clipboard text. For changes to in-game market search, also verify that Windows OCR locates the form controls.
+Apply formatting separately with `npm --prefix desktop run format` or `python -m ruff format scanner scripts tests`. Test Ctrl+D in the packaged Windows app using a hovered item and its game-generated clipboard text. For changes to in-game market search, also verify that Windows OCR locates the form controls.
 
 ## Build from source
 

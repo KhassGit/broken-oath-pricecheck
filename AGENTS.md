@@ -35,3 +35,11 @@ For every game loot UI change, check the installed game catalog and textures for
 Reuse the HUD data table and existing item, price and window controls when adding equivalent views. Keep HUD labels non-selectable and verify sortable column headers and keyboard interaction.
 
 For Wiki frontend work, use the project skill in .agents/skills/oath-frontend/SKILL.md and reuse the shared Wiki controls.
+
+## Quality and review
+
+Follow the project formatters and linters. Separate UI, domain logic and file I/O where it simplifies the code. Run `npm run check` from the repository root before handoff.
+
+For material behavior changes, agree with the user on examples of actions and expected results before implementation, then verify them. Use OpenSpec if the project adopts it and update the spec with verified behavior. Cosmetic edits and straightforward refactors need no spec.
+
+Invoke the project code-reviewer once before handoff for changes spanning multiple parts of the application or risking data loss or significant breakage. Skip automatic review for small edits. Invoke it on an explicit review request, including “сделай ревью”.

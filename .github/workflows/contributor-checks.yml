@@ -18,17 +18,10 @@ jobs:
       - name: Install desktop dependencies
         working-directory: desktop
         run: npm ci --ignore-scripts
-      - name: Check format, run regression tests and build the renderer
-        working-directory: desktop
-        run: npm run check
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
       - name: Install Python formatter
         run: python -m pip install -r requirements-dev.txt
-      - name: Check Python formatting
-        run: python -m ruff format --check scanner scripts
-      - name: Compile Python sources
-        run: python -m compileall -q scanner scripts
-      - name: Replay captured game clipboard formats
-        run: python scripts/check_game_exports.py
+      - name: Check project
+        run: npm run check

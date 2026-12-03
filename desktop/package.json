@@ -8,8 +8,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "node --test",
-    "check": "npm run format:check && npm test && npm run build",
-    "test:watch": "node --test --watch"
+    "check": "npm --prefix .. run check",
+    "test:watch": "node --test --watch",
+    "lint": "eslint . --max-warnings 0"
   },
   "dependencies": {
     "electron-updater": "^6.8.11",
@@ -17,8 +18,13 @@
     "vue-i18n": "^11.0.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@vitejs/plugin-vue": "^6.0.0",
     "electron-builder": "^26.18.0",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-vue": "^10.13.0",
+    "globals": "^17.15.0",
     "postcss": "^8.5.0",
     "prettier": "3.10.1",
     "rcedit": "^4.0.1",

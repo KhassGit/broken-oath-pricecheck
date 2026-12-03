@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "scripts": {
+    "check": "python -B scripts/check.py"
+  }
+}
