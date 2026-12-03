@@ -62,7 +62,20 @@ function apply(data) {
     0,
     codex.length,
     ...curatedNotes,
-    ...data.notes.map((r) => ({ ...oldNotes.get(r.id), ...r })),
+    ...data.notes.map((row) => {
+      const previous = oldNotes.get(row.id);
+      const record = { ...previous, ...row };
+      if (previous && row.id.startsWith('codex-')) {
+        const keepTranslation = (text, bundled) =>
+          bundled?.split('|')[0] === text ? bundled : text;
+        record.title = keepTranslation(row.title, previous.title);
+        record.notes = row.notes.map(([heading, text], i) => [
+          heading,
+          keepTranslation(text, previous.notes?.[i]?.[1]),
+        ]);
+      }
+      return record;
+    }),
   );
   index.gems = data.gems;
   index.supports = data.supports;
