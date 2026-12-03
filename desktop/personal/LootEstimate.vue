@@ -25,6 +25,7 @@ async function openBreakdown(event) {
   try {
     history.value = historicalFloors(await loadHistory());
   } catch {
+    // Keep the last available prices when the history request fails.
   } finally {
     fetching = false;
   }

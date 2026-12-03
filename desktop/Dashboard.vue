@@ -1,4 +1,5 @@
 <script setup>
+defineOptions({ name: 'ProjectDashboard' });
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { locale, t } from './locale';
 import { visitDuration, visitEstimate, sigilName } from './personal/visitSummary.mjs';
@@ -98,7 +99,9 @@ const links = [
           :locale="locale"
         />
         <span v-if="estimate.points.length" class="farm-axis"
-          ><span v-for="point in [estimate.points[0], estimate.points.at(-1)]"
+          ><span
+            v-for="(point, endpoint) in [estimate.points[0], estimate.points.at(-1)]"
+            :key="endpoint"
             >{{
               new Date(point[0] * 86400000).toLocaleTimeString(locale, {
                 hour: '2-digit',

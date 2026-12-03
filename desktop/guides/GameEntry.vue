@@ -221,14 +221,16 @@ const labels = {
     <FlaskPool v-if="entry.pool" :entry="entry" :key="entry.id" />
     <section v-if="entry.attacks?.length">
       <h3>{{ msg('Attacks|Атаки') }}</h3>
-      <div v-for="a in entry.attacks">
+      <div v-for="(a, index) in entry.attacks" :key="index">
         {{ a.Kind }} · ×{{ a.Damage ?? '—' }} · {{ a.Cooldown ?? '—' }} s
       </div>
     </section>
     <section v-if="entry.defenceLinks">
       <h3>{{ msg('Defences|Защита') }}</h3>
       <div class="tags">
-        <button v-for="d in defences" @click="$emit('read', d)">{{ msg(d.title) }} ›</button>
+        <button v-for="d in defences" :key="d.id" @click="$emit('read', d)">
+          {{ msg(d.title) }} ›
+        </button>
       </div>
     </section>
     <LeagueUsage

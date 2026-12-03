@@ -1,4 +1,5 @@
 <script setup>
+defineOptions({ name: 'FavoriteBookmark' });
 import { computed } from 'vue';
 import { destinations, destinationId, toggleDestination } from './destinations';
 import { t } from './locale';

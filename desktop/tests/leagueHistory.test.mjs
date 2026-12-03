@@ -75,7 +75,9 @@ test('private A → B → A isolates visits in a shared log and persists indepen
   ]) {
     const state = { sessions: {} };
     for (const seg of history.segments(back.periods, league.id))
-      while (await log.ingest(file, state, seg)) {}
+      while (await log.ingest(file, state, seg)) {
+        // Drain every chunk of this segment before inspecting the visits.
+      }
     const visits = Object.values(state.sessions).flatMap((s) => s.visits || []);
     assert.equal(visits.length, count);
     const market = history.privateMarket(null, league.rates());

@@ -1,4 +1,5 @@
 <script setup>
+defineOptions({ name: 'CharacterLadder' });
 import gearCatalogue from './guides/cubeItems.json';
 import { hasDisplayableUniqueMod } from './guides/formatUniqueMod.mjs';
 import { localTime } from './localTime.mjs';

@@ -1,4 +1,5 @@
 <script setup>
+defineOptions({ name: 'AppSettings' });
 import { version } from './package.json';
 import { message } from './locale';
 defineProps({ updateState: Object });

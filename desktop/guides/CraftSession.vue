@@ -153,7 +153,9 @@ function estimate() {
         )
       )
         hit++;
-    } catch {}
+    } catch {
+      // Rejected rolls count as misses in this sample.
+    }
   }
   odds.value = hit + ' / ' + runs + ' · ' + ((100 * hit) / runs).toFixed(1) + '%';
 }
@@ -279,7 +281,7 @@ function changeBase(id) {
         ><label
           >{{ msg('Rarity|Редкость')
           }}<select v-model="item.rarity" @change="item.rows = []">
-            <option v-for="r in ['Normal', 'Magic', 'Rare', 'Unique']">{{ r }}</option>
+            <option v-for="r in ['Normal', 'Magic', 'Rare', 'Unique']" :key="r">{{ r }}</option>
           </select></label
         ><label v-if="item.rarity === 'Unique'"
           >Unique<SearchChoice
@@ -321,7 +323,7 @@ function changeBase(id) {
       ><label v-if="recipe.recipe.startsWith('Family')"
         >{{ msg('Jewel family|Семейство самоцвета')
         }}<select v-model="family">
-          <option v-for="f in new Set(data.jewels.map((j) => j.family))">{{ f }}</option>
+          <option v-for="f in new Set(data.jewels.map((j) => j.family))" :key="f">{{ f }}</option>
         </select></label
       ><label v-if="recipe.id === 'forge_gloom_anneal'"
         >RL<input type="number" v-model.number="rl"
@@ -330,7 +332,7 @@ function changeBase(id) {
     <div class="fields">
       <label v-if="recipe.recipe === 'Resist Turning'"
         >Lowest resist<select v-model="element">
-          <option v-for="e in ['Fire', 'Cold', 'Lightning', 'Poison']">{{ e }}</option>
+          <option v-for="e in ['Fire', 'Cold', 'Lightning', 'Poison']" :key="e">{{ e }}</option>
         </select></label
       ><label v-if="recipe.kind === 'Bind'"
         >Unique<SearchChoice
@@ -427,7 +429,7 @@ function changeBase(id) {
         Forge Potential <b>{{ item.potential }}</b> · Grade {{ item.grade }} · Quality
         {{ item.quality }}% · Sockets {{ item.sockets }}
       </div>
-      <div v-if="unique" v-for="(l, i) in unique.lines">
+      <div v-for="(l, i) in unique?.lines" :key="i">
         {{ l.label.replace('X', item.values[i][0]).replace('Y', item.values[i][1]) }}
       </div>
       <div v-if="item.rows.length" class="affix-columns">
@@ -459,7 +461,7 @@ function changeBase(id) {
       <summary>
         {{ msg('Materials and step history|Материалы и история шагов') }} · {{ item.steps.length }}
       </summary>
-      <span v-for="(n, c) in item.spent" :key="c">{{ n }} × {{ coinName(c) }}　</span>
+      <span v-for="(n, c) in item.spent" :key="c">{{ n }} × {{ coinName(c) }}&#x3000;</span>
       <ol>
         <li v-for="(s, i) in item.steps" :key="i">{{ s.name }} · −{{ s.potential }} FP</li>
       </ol>

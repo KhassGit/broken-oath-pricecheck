@@ -65,7 +65,9 @@ else {
                 'utf8',
               ),
             ).gameFiles;
-          } catch {}
+          } catch {
+            // Probe the installed game paths when no cached location is available.
+          }
           activeLog = (await resolveGameFiles(probe, last, process.env.BROKEN_OATH_SAVED)).log;
         }
         return logBoundary(activeLog);
@@ -249,7 +251,9 @@ else {
     let bindings = { ...defaults };
     try {
       Object.assign(bindings, JSON.parse(fs.readFileSync(settingsPath, 'utf8')));
-    } catch {}
+    } catch {
+      // Keep the default bindings when the saved settings cannot be read.
+    }
     function captureKey() {
       if (worker?.stdin.writable)
         worker.stdin.write(
@@ -444,7 +448,9 @@ else {
     let savedLanguage = '';
     try {
       savedLanguage = fs.readFileSync(languagePath, 'utf8').trim();
-    } catch {}
+    } catch {
+      // Use the system language when the saved preference is unavailable.
+    }
     ipcMain.on('get-language', (event) => {
       event.returnValue = supported.includes(savedLanguage) ? savedLanguage : '';
     });
@@ -707,7 +713,10 @@ else {
       if (event.sender !== win.webContents || !worker?.stdin.writable) return;
       if (
         ![query?.name, query?.mods].every(
-          (s) => typeof s === 'string' && s.length <= 250 && !/[\x00-\x1f\x7f]/.test(s),
+          (s) =>
+            typeof s === 'string' &&
+            s.length <= 250 &&
+            Array.from(s).every((char) => char >= ' ' && char !== '\x7f'),
         ) ||
         !['', 'rare', 'magic', 'unique'].includes(query.rarity)
       ) {

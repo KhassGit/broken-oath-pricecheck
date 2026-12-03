@@ -95,7 +95,10 @@ function apply() {
         ><label
           >{{ msg('Rarity|Редкость')
           }}<select v-model="rarity">
-            <option v-for="r in socket ? ['Magic', 'Rare'] : ['Normal', 'Magic', 'Rare', 'Unique']">
+            <option
+              v-for="r in socket ? ['Magic', 'Rare'] : ['Normal', 'Magic', 'Rare', 'Unique']"
+              :key="r"
+            >
               {{ r }}
             </option>
           </select></label
@@ -112,7 +115,7 @@ function apply() {
     </p>
     <div class="cost">
       <img v-if="base" :src="itemIcon(base.id)" alt="" /><span>{{ base?.name }}</span
-      ><span v-for="[c, n] in guide.costs"
+      ><span v-for="[c, n] in guide.costs" :key="c"
         ><img :src="coinIcon(c)" alt="" /> {{ n }} {{ coinName(c) }}</span
       >
     </div>

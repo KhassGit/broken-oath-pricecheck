@@ -79,6 +79,7 @@ const matches = (n) =>
         <svg :viewBox="bounds" role="img" :aria-label="t('Пассивы')">
           <path
             v-for="(d, i) in path"
+            :key="i"
             :d="d"
             fill="none"
             :stroke="i ? '#86dcc2' : '#42515c'"

@@ -699,6 +699,7 @@ const redRows = computed(() =>
           <div ref="visitsPanel" v-if="section === 'visits'" class="history-pane">
             <div v-if="adminAnalytics" class="gold-filters">
               <b>{{ tr('Gold', 'Золото') }}</b><button
+                :key="key"
                 v-for="[key, label] in [
                   ['', tr('All', 'Все')],
                   ['assigned', tr('Drop recorded', 'Записан дроп')],
@@ -770,7 +771,7 @@ const redRows = computed(() =>
                       </div>
                       <div>
                         <dt>{{ tr('Fight time', 'Время боя') }}</dt>
-                        <dd>{{ fight.seconds.toLocaleString(locale) }} {{ tr('s', 'с') }}</dd>
+                        <dd>{{ fight.seconds.toLocaleString(locale) }}&nbsp;{{ tr('s', 'с') }}</dd>
                       </div>
                     </dl>
                     <details v-if="r.pickups?.sigilEffects || r.pickups?.corePressure">
@@ -904,8 +905,8 @@ const redRows = computed(() =>
                   <tr v-if="sigilRow === r.at">
                     <td :colspan="visitCols.length" class="atlas-panel">
                       <template
-                        v-for="breakdown in [sigilBreakdown(r.pickups.usedSigils)]"
-                        :key="r.at"
+                        v-for="(breakdown, index) in [sigilBreakdown(r.pickups.usedSigils)]"
+                        :key="index"
                       >
                         <strong
                           >{{ tr('Sigils used', 'Использованные сигилы') }} ·

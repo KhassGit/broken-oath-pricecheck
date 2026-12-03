@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, shallowRef, watch, onBeforeUnmount } from 'vue';
-import { itemIcon, coinIcon, coinName } from '../marketArt';
+import { coinIcon, coinName } from '../marketArt';
 import SearchChoice from '../SearchChoice.vue';
 import { unitPriceEntries } from '../exchange';
 import PriceEquivalent from '../PriceEquivalent.vue';

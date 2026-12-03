@@ -1,4 +1,5 @@
 <script setup>
+defineOptions({ name: 'MarketEconomy' });
 import { localTime } from './localTime.mjs';
 import './marketMods.css';
 import LeaguePicker from './LeaguePicker.vue';
@@ -362,7 +363,7 @@ const route = computed(() => [
 ]);
 watch(
   route,
-  ([section, category, item], previous) => {
+  ([section, , item], previous) => {
     const view = section === 'market' && item ? 'item-detail' : section;
     if (!previous || previous[0] !== section || section === 'market') window.oath.usageView(view);
   },

@@ -5,8 +5,7 @@ import { computed, ref, watch } from 'vue';
 const props = defineProps({ guide: Object });
 const source = ref('Tier III sigils'),
   level = ref(100),
-  log = ref([]),
-  sampled = ref(false);
+  log = ref([]);
 watch(
   () => props.guide,
   (g) => {
@@ -64,6 +63,7 @@ function apply() {
               'Oath Sigil T1',
               'Oath Sigil T2',
             ]"
+            :key="s"
           >
             {{ s }}
           </option>

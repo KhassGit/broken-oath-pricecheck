@@ -1,5 +1,4 @@
 const fs = require('node:fs/promises');
-const path = require('node:path');
 const { createHash } = require('node:crypto');
 
 const { newMap, recordMap } = require('./mapFarm.cjs');

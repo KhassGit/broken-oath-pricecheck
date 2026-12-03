@@ -339,7 +339,7 @@ const fmt = (n) => n.toLocaleString(locale.value);
         <select v-model="scope">
           <option value="all">{{ tr('All sessions', 'Все сессии') }}</option>
           <option value="current">{{ tr('Current game log', 'Текущая сессия') }}</option>
-          <option v-for="s in [...data.sessions].reverse()" :value="s.id">
+          <option v-for="s in [...data.sessions].reverse()" :key="s.id" :value="s.id">
             {{ s.date }} · {{ s.id.slice(0, 6) }}
           </option>
         </select></label
@@ -676,7 +676,7 @@ const fmt = (n) => n.toLocaleString(locale.value);
               >{{ tr('Monitor', 'Монитор') }}
               <select :value="settings.display" @change="change('display', +$event.target.value)">
                 <option :value="0">{{ tr('Automatic', 'Автоматически') }}</option>
-                <option v-for="d in data.displays" :value="d.id">{{ d.name }}</option>
+                <option v-for="d in data.displays" :key="d.id" :value="d.id">{{ d.name }}</option>
               </select></label
             ><label
               >{{ tr('Position', 'Положение') }}
