@@ -76,7 +76,11 @@ test('a failed background check preserves the downloaded installer action', asyn
     },
     console: { error() {} },
   });
-  const action = api.setup((state) => states.push(state), '1', (install) => install());
+  const action = api.setup(
+    (state) => states.push(state),
+    '1',
+    (install) => install(),
+  );
   await new Promise((resolve) => setImmediate(resolve));
   updater.checkForUpdates = async () => {
     const error = new Error('ECONNRESET');
