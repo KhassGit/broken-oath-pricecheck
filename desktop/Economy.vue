@@ -609,7 +609,7 @@ function order(i) {
   sort.value = i;
 }
 watch(
-  [low, category, currency, query, dropQuery, modQuery, slot, min, sort, days],
+  [low, category, currency, query, dropQuery, modQuery, slot, min, sort, descending, days],
   () => (page.value = 0),
 );
 watch(
