@@ -3,7 +3,7 @@ import { version } from './package.json';
 import { message } from './locale';
 defineProps({ updateState: Object });
 import WindowGlyph from './WindowGlyph.vue';
-import { ref, watch } from 'vue';
+import { ref, useId, watch } from 'vue';
 import { locale, languages, t } from './locale';
 const open = ref(false),
   editing = ref(''),
@@ -32,6 +32,7 @@ const labels = {
   hud: 'HUD',
   hudSettings: 'Настройки HUD',
 };
+const bindingId = useId();
 const trigger = ref(null);
 const panelPosition = ref({});
 function positionPanel() {
@@ -176,7 +177,9 @@ function record(e, action) {
       >
       <b>{{ t('Горячие клавиши') }}</b>
       <div v-for="(name, id) in labels" :key="id" class="binding">
-        <span>{{ t(name) }}</span><button
+        <span :id="`${bindingId}-${id}-action`">{{ t(name) }}</span><button
+          :id="`${bindingId}-${id}-key`"
+          :aria-labelledby="`${bindingId}-${id}-action ${bindingId}-${id}-key`"
           @click="
             editing = id;
             error = '';
