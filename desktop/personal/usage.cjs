@@ -68,6 +68,23 @@ function startUsage(
     save();
   }
   let controller, versionController, historyController, queuedHistory;
+  const pendingFile = path.join(app.getPath('userData'), 'rift-upload.pending');
+  let newerVisitPending = false;
+  if (state.enabled && state.id) {
+    try {
+      const job = require('node:v8').deserialize(fs.readFileSync(pendingFile));
+      if (
+        job.installation === state.id &&
+        job.revision === state.historyRevision &&
+        !state.historyHash
+      ) {
+        queuedHistory = job;
+        newerVisitPending = true;
+      }
+    } catch {
+      // A missing or unreadable pending snapshot can be rebuilt from the local history.
+    }
+  }
   const historyStatus = () => state.historyReports?.[selection?.league || 'legacy'] || {};
   ipcMain.handle('history-sync-status', () => {
     const report = historyStatus();
@@ -86,6 +103,10 @@ function startUsage(
         delete state.views;
       }
       save();
+      if (!enabled) {
+        fs.rmSync(pendingFile, { force: true });
+        fs.rmSync(pendingFile + '.tmp', { force: true });
+      }
     }
     return state.enabled === true;
   });
@@ -170,7 +191,6 @@ function startUsage(
       if (Number(key) < today - 6 || Number(key) > today) delete state.scans[key];
     return state.scans;
   }
-  let newerVisitPending = false;
   async function sendHistory() {
     if (!state.enabled || historyController || !state.id) return;
     historyController = new AbortController();
@@ -191,17 +211,29 @@ function startUsage(
         state.historyRevision = (state.historyRevision || 0) + 1;
         delete state.historyHash;
         save();
-        queuedHistory = {
+        const job = {
+          installation: state.id,
+          selection,
           parts,
           hash,
           hero: history.hero,
           next: 0,
           revision: state.historyRevision,
         };
+        if (parts.length <= 32) {
+          try {
+            fs.writeFileSync(pendingFile + '.tmp', require('node:v8').serialize(job));
+            fs.renameSync(pendingFile + '.tmp', pendingFile);
+          } catch {
+            // Keep the live upload working when the retry file cannot be saved.
+          }
+        }
+        queuedHistory = job;
       }
       const job = queuedHistory;
       const { parts, hash } = job;
-      const report = historyStatus();
+      const league = job.selection?.league || 'legacy';
+      const report = state.historyReports?.[league] || {};
       const post = (body, extra) =>
         fetch(new URL('/rift-history', url), {
           method: 'POST',
@@ -221,8 +253,8 @@ function startUsage(
       else {
         const headers = {
           ...(job.hero ? { 'X-History-Hero': encodeURIComponent(job.hero) } : {}),
-          'X-History-League': selection.league,
-          'X-History-Selected-At': String(selection.selectedAt),
+          'X-History-League': job.selection.league,
+          'X-History-Selected-At': String(job.selection.selectedAt),
         };
         while (job.next < parts.length) {
           receipt = await post(parts[job.next], { ...headers, 'X-History-Part': String(job.next) });
@@ -234,13 +266,12 @@ function startUsage(
             ...headers,
             'X-History-Complete': String(parts.length),
           });
-          if (receipt.status === 409) queuedHistory = undefined;
+          if (receipt.status === 409) job.next = 0;
         } else if (receipt.status !== 413) return;
       }
       if (!state.enabled || (!receipt.ok && receipt.status !== 413)) return;
       queuedHistory = undefined;
       state.historyReports ||= {};
-      const league = selection?.league || 'legacy';
       if (receipt.ok) {
         state.historyHash = hash;
         state.historyReports[league] = { acceptedAt: Date.now() };
@@ -248,6 +279,7 @@ function startUsage(
         state.historyReports[league] = { ...report, rejectedAt: Date.now(), rejectedHash: hash };
       }
       save();
+      fs.rmSync(pendingFile, { force: true });
     } catch {
       // Retry the history independently of scan and farm reports.
     } finally {

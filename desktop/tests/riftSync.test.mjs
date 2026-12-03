@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
@@ -75,4 +75,87 @@ test('Rift sync sends visits before prices arrive and refreshes the same visits 
   await sending;
   assert.equal(reports.length, 4);
   assert.deepEqual(reports[3], snapshot);
+});
+
+test('restart in another league delivers the pending Rift before the current snapshot', async (t) => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'rift-retry-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(
+    path.join(dir, 'usage.json'),
+    JSON.stringify({ enabled: true, id: 'test', telemetryRevision: 3 }),
+  );
+  let sync;
+  t.mock.method(globalThis, 'setInterval', (fn) => {
+    if (fn.name === 'sendHistory') sync = fn;
+    return { unref() {} };
+  });
+  t.mock.method(globalThis, 'setTimeout', () => ({ unref() {} }));
+  const posted = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(new URL(url).pathname, '/rift-history');
+    posted.push([
+      JSON.parse(gunzipSync(options.body)).league,
+      options.headers['X-History-Revision'],
+    ]);
+    return new Response(null, { status: posted.length === 1 ? 503 : 204 });
+  });
+  for (const league of ['A', 'B']) {
+    usage.startUsage(
+      { getPath: () => dir, on() {}, isPackaged: true },
+      { handle() {}, on() {} },
+      false,
+      null,
+      null,
+      null,
+      null,
+      () => ({ league, sessions: [{ visits: [{ at: 123 }] }] }),
+      { league, selectedAt: 1 },
+    );
+    await sync();
+  }
+  await sync();
+  assert.deepEqual(posted, [
+    ['A', '1'],
+    ['A', '1'],
+    ['B', '2'],
+  ]);
+});
+
+test('disabling telemetry clears failed Rift uploads and keeps retries off after restart', async (t) => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'rift-disabled-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(
+    path.join(dir, 'usage.json'),
+    JSON.stringify({ enabled: true, id: 'test', telemetryRevision: 3 }),
+  );
+  let sync;
+  const handlers = new Map();
+  t.mock.method(globalThis, 'setInterval', (fn) => {
+    if (fn.name === 'sendHistory') sync = fn;
+    return { unref() {} };
+  });
+  t.mock.method(globalThis, 'setTimeout', () => ({ unref() {} }));
+  const post = t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 503 }));
+  const start = () =>
+    usage.startUsage(
+      { getPath: () => dir, on() {}, isPackaged: true },
+      { handle: (name, fn) => handlers.set(name, fn), on() {} },
+      false,
+      null,
+      null,
+      null,
+      null,
+      () => ({ league: 'A', sessions: [{ visits: [{ at: 123 }] }] }),
+      { league: 'A', selectedAt: 1 },
+    );
+  start();
+  await sync();
+  const pending = path.join(dir, 'rift-upload.pending');
+  assert.equal(existsSync(pending), true);
+  handlers.get('usage-setting')(null, false);
+  assert.equal(existsSync(pending), false);
+  start();
+  assert.equal(handlers.get('usage-setting')(), false);
+  await sync();
+  assert.equal(post.mock.callCount(), 1);
 });
