@@ -1,4 +1,4 @@
-import { damageTypes } from './damageTypes.js';
+import { damageOverview, damageTypes } from './damageTypes.js';
 import { formatUniqueMod, hasDisplayableUniqueMod, uniqueItemTitle } from './formatUniqueMod.mjs';
 import { itemIcon } from '../marketArt';
 import { guardianRoll } from './guardianRoll.mjs';
@@ -92,6 +92,7 @@ export const database = [
   ...forgeGuides,
   ...cubeRecords,
   ...characterStats,
+  damageOverview,
   ...damageTypes,
   ...lootGuides,
   ...wikiRecords,

@@ -88,15 +88,14 @@ function damageTarget(table, row) {
 function statPage(name) {
   return statPages.get(article.value.statTargets[name]);
 }
-function showStatItem(event, row) {
+function showStatItem(event, row, entry) {
   if (event.type === 'focus') {
     const target = event.currentTarget;
     requestAnimationFrame(() => {
-      if (document.activeElement === target) showStatItem({ currentTarget: target }, row);
+      if (document.activeElement === target) showStatItem({ currentTarget: target }, row, entry);
     });
     return;
   }
-  const entry = statPage(row[0]);
   if (entry.uniqueId) return showReward(event, row[0], entry.uniqueId);
   rewardTip.value.show(event.currentTarget, {
     title: msg(entry.title),
@@ -846,7 +845,15 @@ function dismissNav(event) {
                   <button
                     v-if="damageTarget(table, row)"
                     class="unique-drop"
-                    @click="follow(damageTarget(table, row))"
+                    @mouseenter="showStatItem($event, row, damageTarget(table, row))"
+                    @focus="showStatItem($event, row, damageTarget(table, row))"
+                    @mouseleave="rewardTip.close()"
+                    @blur="rewardTip.close()"
+                    @keydown.esc="rewardTip.close()"
+                    @click="
+                      rewardTip.close();
+                      follow(damageTarget(table, row));
+                    "
                   >
                     <EntryArt :entry="damageTarget(table, row)" />{{ msg(row[0]) }}
                   </button>
@@ -875,8 +882,8 @@ function dismissNav(event) {
                   ><button
                     v-if="statPage(row[0])"
                     class="unique-drop"
-                    @mouseenter="showStatItem($event, row)"
-                    @focus="showStatItem($event, row)"
+                    @mouseenter="showStatItem($event, row, statPage(row[0]))"
+                    @focus="showStatItem($event, row, statPage(row[0]))"
                     @mouseleave="rewardTip.close()"
                     @blur="rewardTip.close()"
                     @click="
