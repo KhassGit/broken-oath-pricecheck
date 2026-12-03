@@ -165,13 +165,17 @@ async function startTracker(
         at,
       };
     },
-    async () => {
+    async (sharePersona) => {
       const session = lastCharacterSession(state);
       if (!session?.hero) return;
       const hero = { ...session.hero };
       const folder =
         session.characterFolder || (session.stashFile && path.dirname(session.stashFile));
       if (folder) {
+        const displayName = sharePersona
+          ? await require('./steamPersona.cjs').steamPersona(folder)
+          : undefined;
+        if (displayName) hero.displayName = displayName;
         const profile = await require('./characterBuild.cjs')
           .characterBuild(
             path.join(saved, 'SaveGames', folder),
@@ -180,7 +184,7 @@ async function startTracker(
             league.publicIds,
           )
           .catch(() => undefined);
-        if (profile?.role) return profile;
+        if (profile?.role) return { ...profile, displayName: hero.displayName };
       }
       return hero.role ? hero : undefined;
     },
