@@ -19,6 +19,12 @@ import { coinIcon, coinName, itemIcon } from './marketArt';
 const props = defineProps(['catalog', 'worn', 'appraisal', 'historyData', 'link']);
 const emit = defineEmits(['clear', 'wiki', 'market', 'sharedOpened']);
 const leagueOptions = window.oath.leagueState().options.filter((league) => !league.private);
+const archive = {
+  id: 'bt1-sc-trade',
+  name: 'The Bleeding Trial · SC Trade',
+  snapshot:
+    'https://raw.githubusercontent.com/KhassGit/oath.tools/093db30f0c0ea8923ca8273e3a9325b9c66c4965/ladder.json',
+};
 const ladderLeague = ref(
   selectedLeague.private
     ? window.oath.leagueState().marketLeague || leagueOptions[0]
@@ -26,7 +32,10 @@ const ladderLeague = ref(
 );
 let requestVersion = 0;
 function switchLadder(event) {
-  const league = leagueOptions.find((entry) => entry.id === event.target.value);
+  const league =
+    event.target.value === 'archive'
+      ? archive
+      : leagueOptions.find((entry) => entry.id === event.target.value);
   if (!league) return;
   ladderLeague.value = league;
   index.value = hero.value = build.value = null;
@@ -174,6 +183,11 @@ async function load() {
   if (!ladderLeague.value) return;
   error.value = false;
   try {
+    if (ladderLeague.value.snapshot) {
+      const snapshot = await leagueFile(ladderLeague.value.snapshot, 86400000);
+      if (version === requestVersion) index.value = { ...snapshot, equipmentTime: snapshot.time };
+      return;
+    }
     const [shared, latest] = await Promise.allSettled([
       leagueIndex(ladderLeague.value),
       leagueFile(
@@ -223,6 +237,7 @@ async function open(h) {
   shareFeedback.value = '';
   hero.value = h;
   build.value = null;
+  if (ladderLeague.value.snapshot) return;
   error.value = false;
   try {
     const version = requestVersion;
@@ -616,10 +631,17 @@ defineExpose({ stepBack, bookmark });
       ><header class="lad-intro">
         <div>
           <h1>{{ t('Ладдер') }}</h1>
-          <select :value="ladderLeague?.id" :aria-label="t('Лига')" @change="switchLadder">
+          <select
+            :value="ladderLeague?.snapshot ? 'archive' : ladderLeague?.id"
+            :aria-label="t('Лига')"
+            @change="switchLadder"
+          >
             <option v-for="league in leagueOptions" :key="league.id" :value="league.id">
               {{ league.name }}
             </option>
+            <optgroup :label="locale === 'ru' ? 'Архив' : 'Archive'">
+              <option value="archive">{{ archive.name }}</option>
+            </optgroup>
           </select>
         </div>
         <dl v-if="index">
@@ -734,7 +756,7 @@ defineExpose({ stepBack, bookmark });
                 <td>
                   <button
                     class="character-label"
-                    :disabled="!h.has_build || !h.build"
+                    :disabled="!ladderLeague.snapshot && (!h.has_build || !h.build)"
                     @click="open(h)"
                   >
                     <i class="sprite" :style="icon('class', h.class)"></i
@@ -860,13 +882,40 @@ defineExpose({ stepBack, bookmark });
           >
         </div>
 
-        <button class="share-build" @click="copyBuildLink">
+        <button v-if="!ladderLeague.snapshot" class="share-build" @click="copyBuildLink">
           {{ shareFeedback || t('Ссылка на билд') }}
         </button>
         <button v-if="build" class="openbuilder" @click="openBuilder">
           {{ t('Открыть в билдере') }} ↗
         </button>
       </header>
+      <section v-if="ladderLeague.snapshot" class="archive-summary">
+        <p>
+          {{ locale === 'ru' ? 'Архивный снимок' : 'Archived snapshot' }} ·
+          {{ localTime(index.time, locale) }}
+        </p>
+        <h2>{{ t('Экипировка') }} · {{ hero.gear_keys?.length || 0 }}</h2>
+        <ul v-if="hero.gear_keys?.length">
+          <li v-for="([base, unique, rarity], i) in hero.gear_keys" :key="i">
+            {{ wornName(unique || base) }} · {{ rarity }}
+          </li>
+        </ul>
+        <p v-else>
+          {{
+            locale === 'ru'
+              ? 'Экипировка отсутствует в снимке.'
+              : 'No equipment recorded in this snapshot.'
+          }}
+        </p>
+        <h2>{{ locale === 'ru' ? 'Умения и поддержки' : 'Skills and supports' }}</h2>
+        <ul>
+          <li v-for="(supports, skill) in hero.skill_links" :key="skill">
+            <strong>{{ label(skill) }}</strong><span v-if="supports.length">
+              · {{ supports.map(label).join(', ') }}</span
+            >
+          </li>
+        </ul>
+      </section>
       <section v-if="build && measured" class="battle-stats">
         <strong
           >{{ locale === 'ru' ? 'Бои со Стражем' : 'Guardian fights' }} · {{ measured.window_days }}
@@ -1190,11 +1239,18 @@ defineExpose({ stepBack, bookmark });
       {{ t('Не удалось загрузить историю') }}
       <button @click="hero ? open(hero) : load()">{{ t('Повторить') }}</button>
     </p>
-    <PageLoading v-else-if="!index || (hero && !build)" />
+    <PageLoading v-else-if="!index || (hero && !build && !ladderLeague?.snapshot)" />
     <LadderTooltip ref="gearTip" />
   </article>
 </template>
 <style scoped>
+.archive-summary {
+  padding: 16px;
+}
+.archive-summary ul {
+  padding-inline-start: 20px;
+  line-height: 1.65;
+}
 .sim-group {
   border-top: 1px solid #344957;
   padding: 8px 0;
