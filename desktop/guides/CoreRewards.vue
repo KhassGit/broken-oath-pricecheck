@@ -3,7 +3,7 @@ import WikiTable from './WikiTable.vue';
 import { computed, ref } from 'vue';
 import { locale } from '../locale';
 import rules from './bossRewardsData.mjs';
-import { coreRoll } from './coreRoll.mjs';
+import { coreJackpotChance, coreRoll } from './coreRoll.mjs';
 const slots = ref(0);
 const rl = ref(200);
 const depth = ref(200);
@@ -22,6 +22,7 @@ const rows = computed(() =>
       })
     : null,
 );
+const band = computed(() => rows.value?.find((row) => row.id === 'deep_forged_band'));
 const pct = (n) => n.toLocaleString(locale.value, { style: 'percent', maximumFractionDigits: 6 });
 const branches = computed(() => ({
   jackpot: 'Jackpot',
@@ -73,11 +74,15 @@ const branches = computed(() => ({
         </select></label
       >
     </div>
-    <p>
+    <p role="status">
+      {{ ru ? 'Шанс джекпота Ядра' : 'Core jackpot chance' }} ·
+      <strong>{{ pct(coreJackpotChance(slots)) }}</strong>
+    </p>
+    <p v-if="band">
       {{
         ru
-          ? 'Пример: без печатей Deep-Forged Band имеет 2% из отдельного броска и 1,4% из джекпота. За бой это 3,372% с учётом того, что оба броска могут сработать вместе.'
-          : 'Example: without sigils, Deep-Forged Band has a 2% separate roll and a 1.4% jackpot roll. The combined chance is 3.372%, accounting for both succeeding together.'
+          ? `Deep-Forged Band при выбранных условиях: отдельный бросок — ${pct(band.parts.deep)}, через джекпот — ${pct(band.parts.jackpot)}. Шанс получить хотя бы одно кольцо за бой — ${pct(band.chance)}.`
+          : `Deep-Forged Band with these settings: ${pct(band.parts.deep)} from its separate roll and ${pct(band.parts.jackpot)} from the jackpot. Chance of at least one ring per kill: ${pct(band.chance)}.`
       }}
     </p>
     <WikiTable
