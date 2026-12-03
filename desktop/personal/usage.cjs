@@ -177,8 +177,8 @@ function startUsage(
     try {
       if (!queuedHistory) {
         const history = readHistory?.();
-        if (!history?.lootQuotes?.coins || (!history.quoteDate && !history.lootQuotes.offline))
-          return;
+        // Visits are available before the market has supplied its first quote.
+        if (!history) return;
         const data = Buffer.from(JSON.stringify(history));
         const hash = require('node:crypto').createHash('sha256').update(data).digest('hex');
         const report = historyStatus();
