@@ -10,6 +10,16 @@ const fields = new Set([
   'EquippedSlot',
   'BaseID',
   'UniqueID',
+  'Rarity',
+  'Affixes',
+  'AffixId',
+  'Tier',
+  'Value',
+  'Value2',
+  'Quality',
+  'BaseGrade95',
+  'Runes',
+  'PassiveNodeIds',
   'Sockets',
   'SkillId',
   'Supports',
@@ -47,6 +57,11 @@ function parse(data) {
   function value(t) {
     if (t.name === 'StructProperty') return properties();
     if (t.name === 'IntProperty') return number();
+    if (t.name === 'FloatProperty') {
+      const result = data.readFloatLE(offset);
+      offset += 4;
+      return result;
+    }
     if (t.name === 'ArrayProperty') {
       const n = number();
       if (n < 0 || n > 10000) throw Error('Invalid build array');
