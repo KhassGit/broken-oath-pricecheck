@@ -58,7 +58,9 @@ export const database = [
         [supportById.get(/^codex-c30_supports_(.+)_Description$/.exec(e.id)?.[1])?.id].filter(
           Boolean,
         ),
-      ...(e.id === 'codex-dot' ? dotDetails : {}),
+      ...(e.id === 'codex-dot'
+        ? { ...dotDetails, aliases: [...e.aliases, 'Урон со временем'] }
+        : {}),
       ...(e.id === 'codex-c30_Steps_23_Text'
         ? {
             headings: [
