@@ -96,3 +96,17 @@ test('codex search includes translated note bodies and expanded article paragrap
   }
   assert.deepEqual(findGuides([hint, article], '', '', '175 damage'), [article]);
 });
+
+test('expanded codex articles keep their headings, notes and examples searchable', () => {
+  const guide = {
+    category: 'codex',
+    title: 'Guide',
+    headings: ['Scaling'],
+    paragraphs: ['Hits'],
+    notes: [['Modifier', 'Reservation']],
+    playerExamples: [['Example', 'Огненный удар']],
+  };
+  for (const query of ['scaling', 'hits', 'reservation', 'огненный удар']) {
+    assert.deepEqual(findGuides([guide], 'codex', '', query), [guide]);
+  }
+});

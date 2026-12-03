@@ -69,7 +69,9 @@ export function findGuides(guides, category, group, query) {
         g.outcome,
         g.keys,
         ...(g.aliases || []),
-        ...(g.category === 'codex' ? (g.paragraphs ?? g.notes?.flat() ?? []) : []),
+        ...(g.category === 'codex'
+          ? [g.headings, g.paragraphs, g.notes, g.playerExamples].flat(2)
+          : []),
       ].join(' '),
     );
     return terms.every((term) => text.includes(term));
