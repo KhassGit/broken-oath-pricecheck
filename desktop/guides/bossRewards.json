@@ -423,6 +423,7 @@
     "land:sigil_unmade": [["chaos_heart_of_entropy", "Heart of Entropy", 1, 84]]
   },
   "corePrimal": 0.05,
+  "lordPrimal": 0.08,
   "deepForge": 0.04,
   "coreChase": [
     ["u200_hands_of_the_gemwright_afterimage_chain", "Hands of the Gemwright", 150, 188250],

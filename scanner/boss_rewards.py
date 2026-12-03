@@ -7,6 +7,7 @@ def boss_rewards(data):
     def read(path):
         return json.loads((data / path).read_bytes())
 
+    loot = read("Gameplay/scaling.json")["Loot"]
     pinnacle = read("Rifts/pinnacle91.json")
     core = read("Rifts/core_ruptures.json")
     uniques = read("Items/uniques.json")["uniques"]
@@ -93,7 +94,8 @@ def boss_rewards(data):
         "jackpot": core["JackpotChance"],
         "weights": core["JackpotWeights"],
         "pools": pools,
-        "corePrimal": read("Gameplay/scaling.json")["Loot"]["CorePrimalChance"],
+        "corePrimal": loot["CorePrimalChance"],
+        "lordPrimal": loot["LordPrimalChance"],
         "deepForge": core["DeepForgeChance"],
         "coreChase": [
             [r["Unique"], names[r["Unique"]], r["MinRL"], r["OneIn"]]
