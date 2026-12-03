@@ -77,11 +77,7 @@ async function save(action, key) {
 }
 function record(e, action) {
   if (editing.value !== action) return;
-  if (e.key === 'Tab') {
-    editing.value = '';
-    error.value = '';
-    return;
-  }
+  if (e.key === 'Tab') return;
   e.preventDefault();
   e.stopPropagation();
   if (e.key === 'Escape') {
@@ -91,6 +87,7 @@ function record(e, action) {
   }
   const key = e.code.replace(/^Key|^Digit/g, '');
   if (
+    e.metaKey ||
     !/^(?:[A-Z0-9]|F(?:[1-9]|1[0-9]|2[0-4]))$/.test(key) ||
     !(e.ctrlKey || e.altKey || e.shiftKey || /^F\d+$/.test(key))
   ) {
@@ -176,6 +173,10 @@ function record(e, action) {
         <span>{{ t(name) }}</span><button
           @click="
             editing = id;
+            error = '';
+          "
+          @blur="
+            editing = '';
             error = '';
           "
           @keydown="record($event, id)"
