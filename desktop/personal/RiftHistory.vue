@@ -151,6 +151,7 @@ const summary = computed(() => {
     }
     if (e.type === 'sigil' || e.type === 'core') {
       const key = JSON.stringify([e.start ?? e.at, e.zone, e.sigilKey ?? e.id]);
+      const variant = e.sigilKey ? sigilName(e.sigilKey) : null;
       const row = sigilEvents.get(key) || {
         key,
         name: e.id,
@@ -158,8 +159,9 @@ const summary = computed(() => {
         at: e.at,
         start: e.start,
         count: 0,
-        tip: e.sigilKey
-          ? sigilName(e.sigilKey).text
+        downside: variant?.downsides.join(' · '),
+        tip: variant
+          ? variant.text
           : e.type === 'core'
             ? tr('Opens The Core', 'Открывает The Core')
             : e.id,
@@ -572,7 +574,12 @@ const redRows = computed(() => {
                     width="28"
                     height="28"
                     alt=""
-                  />{{ row.name }}</span
+                  /><span
+                    >{{ row.name
+                    }}<small v-if="row.downside" class="sigil-downside">{{
+                      row.downside
+                    }}</small></span
+                  ></span
                 >
               </td>
               <td class="map-cell">
@@ -1302,6 +1309,11 @@ details[open]:has(> .hud-section-summary) + details {
   gap: 8px;
   cursor: help;
   overflow-wrap: anywhere;
+}
+.sigil-downside {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
 }
 .pickup-item :deep(.entry-art) {
   width: 28px;
