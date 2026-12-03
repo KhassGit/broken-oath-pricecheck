@@ -11,7 +11,7 @@ Bug reports, translations, documentation and code contributions are welcome. [Op
 | Examples of expected search results | [listingFilters.test.mjs](desktop/tests/listingFilters.test.mjs) exercises the same filtering function used by the live overlay. |
 | Market, Ladder or crafting guides | [Economy.vue](desktop/Economy.vue), [Ladder.vue](desktop/Ladder.vue), [CraftGuides.vue](desktop/CraftGuides.vue) |
 | Interface translations | [locale.js](desktop/locale.js). Craft guide translations live alongside their recipe steps. |
-| OCR, game data or in-game search | [scanner](scanner/). The scanner emits item and market updates through [service.py](scanner/service.py). |
+| Clipboard item parsing, game data or in-game search | [scanner](scanner/). The scanner emits item and market updates through [service.py](scanner/service.py). |
 | Windows shortcuts, tray or window behavior | [main.cjs](desktop/main.cjs). The renderer calls it through [preload.cjs](desktop/preload.cjs). |
 | Player instructions | [docs](docs/) and the player guide links in the README |
 
@@ -60,7 +60,7 @@ python -m venv build-env
 
 For a filter change, run `npm run test:watch` in `desktop/`, add a listing that reproduces the case, and edit the matching rule until the test passes. These tests run directly in Node.js without a game, browser or API credentials. The final `npm run check` command runs formatting, tests and the production renderer build.
 
-Use `npm run format` in `desktop/` to apply frontend formatting. Use `python -m ruff format scanner scripts` with the development environment active to format Python. GitHub runs the checks for pull requests. To exercise OCR and Windows hotkeys, build and launch the Windows application and test against an English item tooltip.
+Use `npm run format` in `desktop/` to apply frontend formatting. Use `python -m ruff format scanner scripts` with the development environment active to format Python. GitHub runs the checks for pull requests. Test Ctrl+D in the packaged Windows app using a hovered item and its game-generated clipboard text. For changes to in-game market search, also verify that Windows OCR locates the form controls.
 
 ## Build from source
 
