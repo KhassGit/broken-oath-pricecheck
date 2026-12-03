@@ -86,6 +86,7 @@ defineExpose({ close, show });
   position: fixed;
   z-index: 9999;
   pointer-events: none;
+  overflow-wrap: anywhere;
   width: min(310px, 90vw);
   box-sizing: border-box;
   max-height: 96vh;
