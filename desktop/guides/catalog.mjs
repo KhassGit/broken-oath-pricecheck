@@ -50,13 +50,14 @@ export function translate(text, lang) {
   const parts = text.split('|');
   return parts[{ en: 0, ru: 1, zh: 2, ko: 3 }[lang]] || parts[0];
 }
+export const normalizeWikiSearch = (text) => text.toLowerCase().replace(/['’‘ʼ＇]/gu, '');
+
 export function findGuides(guides, category, group, query) {
-  const normalize = (text) => text.toLowerCase().replace(/['’‘ʼ＇]/gu, '');
-  const exact = normalize(query).trim();
+  const exact = normalizeWikiSearch(query).trim();
   const terms = exact.split(/\s+/).filter(Boolean);
   const matches = guides.filter((g) => {
     if ((category && g.category !== category) || (group && g.group !== group)) return false;
-    const text = normalize(
+    const text = normalizeWikiSearch(
       [
         categories[g.category],
         groups[g.group],
@@ -71,7 +72,7 @@ export function findGuides(guides, category, group, query) {
   });
   if (!exact) return matches;
   const rank = (guide) => {
-    const titles = normalize(guide.title).split('|');
+    const titles = normalizeWikiSearch(guide.title).split('|');
     if (titles.includes(exact) || titles.includes(terms.join(''))) return 0;
     if (titles.some((title) => title.startsWith(exact))) return 1;
     if (titles.some((title) => title.includes(exact))) return guide.uniqueId ? 2 : 3;
