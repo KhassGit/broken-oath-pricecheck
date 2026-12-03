@@ -28,7 +28,7 @@ async function firstRunTelemetry(app, dialog) {
     cancelId: 1,
   });
   const enabled = response === 0 && checkboxChecked;
-  fs.writeFileSync(file + '.tmp', JSON.stringify({ enabled }));
+  fs.writeFileSync(file + '.tmp', JSON.stringify({ enabled, telemetryRevision: 2 }));
   fs.renameSync(file + '.tmp', file);
 }
 function startUsage(
@@ -43,7 +43,7 @@ function startUsage(
   selection,
 ) {
   const file = path.join(app.getPath('userData'), 'usage.json');
-  let state = { enabled: false };
+  let state = { enabled: false, telemetryRevision: 2 };
   try {
     state = JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch (error) {
@@ -53,8 +53,9 @@ function startUsage(
     fs.writeFileSync(file + '.tmp', JSON.stringify(state));
     fs.renameSync(file + '.tmp', file);
   };
-  if ('sharePersona' in state || 'shareHero' in state) {
-    if (state.sharePersona === false || state.shareHero === false) state.enabled = false;
+  if (state.telemetryRevision !== 2) {
+    if (state.sharePersona !== true || state.shareHero === false) state.enabled = false;
+    state.telemetryRevision = 2;
     delete state.sharePersona;
     delete state.shareHero;
     save();
