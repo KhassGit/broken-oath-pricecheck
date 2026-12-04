@@ -17,6 +17,7 @@ import codex from './guides/codex.json';
 import wiki from './guides/wikiRecords.json';
 import passives from './guides/passiveStatSources.json';
 import { applyPassiveStatSources, loadWikiSources } from './guides/installedPassives.mjs';
+import { shouldUseInstalledCatalog } from './guides/bundledCatalog.mjs';
 
 import bundledPassives from './guides/passiveStatSourcesVersion.json';
 
@@ -73,12 +74,17 @@ function apply(data) {
       return record;
     }),
   );
-  index.gems = data.gems;
-  index.supports = data.supports;
+  const currentCatalog = shouldUseInstalledCatalog(data.build);
+  if (currentCatalog) {
+    index.gems = data.gems;
+    index.supports = data.supports;
+    wiki.find((r) => r.id === 'oathwords').rows = data.words;
+  }
   combat.monsters.monsters = data.monsters;
   if (data.scaling) combat.scaling = data.scaling;
   combat.build = data.build;
-  Object.assign(items, data.items);
+  for (const [family, entries] of Object.entries(data.items))
+    if (family !== 'uniques' || currentCatalog) items[family] = entries;
   if (data.build > passiveBuild && applyPassiveStatSources(passives, data.passiveStatSources)) {
     passiveBuild = data.build;
     wikiStatus.publicPassives = null;
@@ -87,7 +93,6 @@ function apply(data) {
   Object.assign(drops, data.drops);
   recipes.splice(0, recipes.length, ...next);
   Object.assign(vows, data.vows);
-  wiki.find((r) => r.id === 'oathwords').rows = data.words;
 }
 
 // Apply data before the guide modules build search indexes and simulator pools.
