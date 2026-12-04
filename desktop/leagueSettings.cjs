@@ -32,11 +32,10 @@ async function loadLeagueSettings(app, ipcMain, boundary) {
   const past = [...new Map(archived.map((row) => [row.id, row])).values()];
   const codes = (saved.codes || []).filter((c) => /^[A-Z0-9]{6}$/.test(c));
   const options = [...leagues, ...past]
-    .filter((l) => l.trade)
     .map((l) => {
-      const mode = l.hardcore ? 'HC Trade' : 'SC Trade';
+      const mode = (l.hardcore ? 'HC ' : 'SC ') + (l.trade ? 'Trade' : 'SSF');
       const version =
-        /-(\d+)$/.exec(l.season || '')?.[1] || /^am(\d+)-(?:sc|hc)-trade$/.exec(l.id)?.[1];
+        /-(\d+)$/.exec(l.season || '')?.[1] || /^am(\d+)-(?:sc|hc)-(?:trade|ssf)$/.exec(l.id)?.[1];
       return {
         id: l.id,
         name: l.name + ' · ' + mode,
@@ -69,7 +68,11 @@ async function loadLeagueSettings(app, ipcMain, boundary) {
   const current = (manual && previous) ||
     softcore ||
     options[0] || { id: 'offline', name: 'Offline', trade: false };
-  const marketLeague = current.private ? softcore : current;
+  const marketLeague = current.private
+    ? softcore
+    : current.trade
+      ? current
+      : options.find((l) => l.trade && l.id === current.id.replace(/-ssf$/, '-trade'));
   const periods = saved.periods || [];
   const rates = saved.rates || {};
   const aliases = saved.aliases || {};

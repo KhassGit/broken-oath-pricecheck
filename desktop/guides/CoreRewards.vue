@@ -3,6 +3,7 @@ import WikiTable from './WikiTable.vue';
 import { computed, ref } from 'vue';
 import { locale } from '../locale';
 import rules from './bossRewardsData.mjs';
+import { wikiStatus } from './wikiStatus';
 import { coreJackpotChance, coreRoll } from './coreRoll.mjs';
 const slots = ref(0);
 const rl = ref(200);
@@ -83,6 +84,13 @@ const tableRows = computed(() =>
         </select></label
       >
     </div>
+    <p v-if="!wikiStatus.verified" role="note">
+      {{
+        ru
+          ? 'Оценка не проверена для этого патча. Калькулятор не учитывает Core Pressure.'
+          : 'Unverified estimate for this patch. This calculator does not account for Core Pressure.'
+      }}
+    </p>
     <p role="status">
       {{ ru ? 'Шанс джекпота Ядра' : 'Core jackpot chance' }} ·
       <strong>{{ pct(coreJackpotChance(slots)) }}</strong>

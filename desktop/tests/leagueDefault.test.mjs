@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import settings from '../leagueSettings.cjs';
-test('freshest active SC Trade wins over a stale automatic selection and SSF is hidden offline', async (t) => {
+test('freshest active SC Trade wins over a stale automatic selection and keeps known SSF choices', async (t) => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'league-default-'));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
   const file = path.join(dir, 'league-selection.json');
@@ -52,7 +52,7 @@ test('freshest active SC Trade wins over a stale automatic selection and SSF is 
     assert.equal(current.marketLeague.id, state.marketLeague.id);
     assert.equal(state.marketLeague.name, 'new-sc-trade · SC Trade');
     if (current.private) assert.equal(current.name, 'Private · TEST01');
-    assert(!state.options.some((x) => x.id.endsWith('-ssf')));
+    assert(state.options.some((x) => x.id === 'new-sc-ssf' && !x.trade));
   }
 });
 
@@ -97,4 +97,34 @@ test('same-name Alpha Online seasons show versions without changing IDs or selec
       ['am2-hc-trade', 'Alpha Online v2 · HC Trade'],
     ],
   );
+});
+
+test('SSF uses the same season and difficulty public market without changing personal identity', async (t) => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'league-ssf-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const leagues = ['am1-hc-trade', 'am2-hc-trade', 'am2-hc-ssf', 'am2-sc-ssf'].map((id) => ({
+    id,
+    name: 'Alpha Online',
+    trade: id.endsWith('-trade'),
+    hardcore: id.includes('-hc-'),
+  }));
+  t.mock.method(globalThis, 'fetch', async () => ({ ok: false }));
+  for (const [selected, expected] of [
+    ['am2-hc-ssf', 'am2-hc-trade'],
+    ['am2-sc-ssf', undefined],
+  ]) {
+    await fs.writeFile(
+      path.join(dir, 'league-selection.json'),
+      JSON.stringify({ leagues, selected, manual: true }),
+    );
+    const current = await settings.loadLeagueSettings(
+      { getPath: () => dir },
+      { on() {}, handle() {} },
+      async () => ({}),
+    );
+    assert.equal(current.id, selected);
+    assert.equal(current.reportId, selected);
+    assert.equal(current.marketLeague?.id, expected);
+    assert.match(current.displayName, /Alpha Online v2.*SSF/);
+  }
 });

@@ -9,6 +9,7 @@ import { leagueFile, leagueIndex, selectedLeague } from './leagueData';
 import { gameEntries } from './guides/gameIndex';
 import LadderTooltip from './LadderTooltip.vue';
 import { fossilCells, placeIdols } from './ladderIdols.mjs';
+import { isArchivedLeague, useArchivedLadder } from './ladderArchive.mjs';
 import inventorySizes from './guides/inventorySizes.json';
 import SlotPrice from './SlotPrice.vue';
 import LadderPicks from './LadderPicks.vue';
@@ -67,7 +68,7 @@ const wikiPages = new Map(
   ]),
 );
 const wiki = (kind, id) => wikiPages.get(kind + '/' + id);
-const root = 'https://clqwoilqnxutwsvdlrth.supabase.co/storage/v1/object/public/public-api/v1/';
+const root = 'https://api.playbrokenoath.com/v1/';
 
 const pretty = (id) =>
   String(id || '—')
@@ -222,7 +223,11 @@ async function load() {
     const snapshot = shared.value,
       live = latest.value;
     if (!live && !snapshot) throw Error('Snapshot unavailable');
-    if (!live || (snapshot && Date.parse(snapshot.time) >= Date.parse(live.generated_at)))
+    if (
+      !live ||
+      useArchivedLadder(ladderLeague.value, snapshot, live) ||
+      (snapshot && Date.parse(snapshot.time) >= Date.parse(live.generated_at))
+    )
       index.value = { ...snapshot, equipmentTime: snapshot.time };
     else {
       const byId = new Map((snapshot?.heroes || []).map((h) => [h.hero, h]));
@@ -277,9 +282,11 @@ async function open(h) {
     measured.value = result.measured;
     build.value = result.build;
     price();
-  } catch {
-    if (!league.snapshot && league === ladderLeague.value && hero.value?.hero === h.hero)
-      buildError.value = true;
+  } catch (error) {
+    if (!league.snapshot && league === ladderLeague.value && hero.value?.hero === h.hero) {
+      if (isArchivedLeague(league) && /^40[04]$/.test(error?.message)) missingSnapshot.value = true;
+      else buildError.value = true;
+    }
   }
 }
 const shareFeedback = ref('');
@@ -771,7 +778,7 @@ function shortStamp(value) {
             @change="switchLadder"
           >
             <option v-for="league in leagueOptions" :key="league.id" :value="league.id">
-              {{ league.name }}
+              {{ league.displayName || league.name }}
             </option>
             <optgroup :label="t('Архив')">
               <option value="archive">{{ archive.name }}</option>
@@ -982,7 +989,7 @@ function shortStamp(value) {
         <div class="character-identity">
           <i :style="icon('class', hero.class)"></i>
           <div>
-            <small>{{ ladderLeague.name }} · #{{ hero.rank }}</small>
+            <small>{{ ladderLeague.displayName || ladderLeague.name }} · #{{ hero.rank }}</small>
             <h1>
               {{ hero.class }}
               <span v-if="aspectLabel(hero.ascendancy)">· {{ aspectLabel(hero.ascendancy) }}</span>
@@ -1049,6 +1056,13 @@ function shortStamp(value) {
           >
         </div>
 
+        <p v-if="hero.sim_dps != null" class="snapshot-note">
+          {{
+            locale === 'ru'
+              ? 'Sim DPS рассчитан внешним Broken Oath Builder. Версия формулы для этого значения неизвестна.'
+              : 'Sim DPS is estimated by Broken Oath Builder. The formula revision for this result is unknown.'
+          }}
+        </p>
         <button v-if="!ladderLeague.snapshot" class="share-build" @click="copyBuildLink">
           {{ shareFeedback || t('Ссылка на билд') }}
         </button>

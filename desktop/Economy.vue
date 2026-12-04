@@ -378,6 +378,10 @@ watch(route, (next, previous) => {
   restoring = false;
 });
 const { current: selectedLeague, marketLeague } = window.oath.leagueState();
+const referenceMarket =
+  marketLeague?.id !== selectedLeague.id
+    ? marketLeague?.displayName || marketLeague?.name
+    : undefined;
 const fromFavorites = ref(false);
 function previousPage() {
   if (fromFavorites.value) {
@@ -792,7 +796,7 @@ onMounted(() => {
       ref="guidePanel"
       :unique-index="uniqueIndex"
       :market-rows="current"
-      :price-source="selectedLeague.private ? marketLeague?.name : undefined"
+      :price-source="referenceMarket"
       :exchange="catalog.exchange"
       :initial-guide="guideEntry"
       @builds="linkedBuilds"
@@ -974,7 +978,7 @@ onMounted(() => {
         </button>
         <MarketItemCard
           v-model:days="days"
-          :reference-market="selectedLeague.private && marketLeague?.name"
+          :reference-market="referenceMarket"
           :row="detail"
           :name="name(detail)"
           :base="catalog.bases[detail[0]] || basesById.get(detail[0])?.name"
@@ -1015,7 +1019,7 @@ onMounted(() => {
         <p>
           {{ t('Предложения') }}
           <template v-if="lots?.ready">· {{ ordered.length }}</template> · {{ t('Все валюты') }}
-          <span v-if="selectedLeague.private && marketLeague">· {{ marketLeague.name }}</span>
+          <span v-if="referenceMarket">· {{ referenceMarket }}</span>
           <span v-if="lots?.date">· {{ localTime(lots.date, locale) }}</span>
         </p>
         <PageLoading v-if="!lots || (!lots.ready && lots.date)" />
@@ -1095,8 +1099,8 @@ onMounted(() => {
           <button v-if="focus" :title="t('Все предметы')" @click="focus = null">×</button>
         </h1>
         <p>
-          <template v-if="selectedLeague.private && marketLeague"
-            >{{ t('Справочные цены публичной лиги') }} · {{ marketLeague.name }} · </template
+          <template v-if="referenceMarket"
+            >{{ t('Справочные цены публичной лиги') }} · {{ referenceMarket }} · </template
           >{{ t('Цены выставления') }} · {{ localTime(catalog.date || data[last]?.time, locale) }} ·
           {{ t('Снимков за период') }}: {{ period.length }}
           <span v-if="archived && last">

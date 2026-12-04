@@ -66,3 +66,22 @@ treated as a public release. The remaining substantive checks are the changed
 runtime inputs and formulas above, followed by packaged replay on the final
 SHA and an auto-update check from 1.4.217 after publication. Public Latest and
 its update metadata currently still serve 1.4.217.
+
+### Release candidate follow-up
+
+The existing in-game guide describes 10% more jackpot chance per Core Pressure
+step. The calculator has no Pressure input and applies a 25% boost per intact
+slot. The interaction, cap and eligibility are not established. The Core UI
+now calls the output an unverified estimate. The two Halo ranges remain
+separately attributed; no verified live roll is claimed.
+
+The public v1 SC Trade ladder returned zero heroes after the reset but the
+project's saved index had 533 rows. An empty live feed no longer hides a saved
+index for an ended league. The sampled old detailed profile returned HTTP 400
+on both public endpoints; the archive stores summary fields, not complete
+equipment, and no full archived build was recovered. A sampled v2 build loaded
+successfully via the official API. Builder currently serves its shell with
+`app.js?v=690`; this does not establish a formula version for saved DPS scores.
+
+The Patch 102 hotfix 1 bundled passive projection uses the same public-only
+projector as the live Wiki. It does not update the combat or loot baseline.

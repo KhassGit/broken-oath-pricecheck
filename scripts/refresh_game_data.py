@@ -12,7 +12,7 @@ from boss_locations import boss_locations
 from boss_rewards import boss_rewards
 from drop_catalog import catalog
 from guide_localization import GuideStrings, localize_note
-from wiki_data import passive_stat_sources, project
+from wiki_data import project
 
 
 def save(name, value):
@@ -73,7 +73,6 @@ def refresh_passives(data):
         "itemTypePassives.json",
         item_type_passives(tree["nodes"], load("cubeItems.json")["bases"]),
     )
-    save("passiveStatSources.json", passive_stat_sources(data))
 
 
 def refresh(data, resources=()):

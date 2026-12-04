@@ -724,7 +724,10 @@ function dismissNav(event) {
         {{ wikiStatus.publicPassives.build }}, {{ msg('hotfix|хотфикс') }}
         {{ wikiStatus.publicPassives.hotfix }}.
         {{ msg('Data: Broken Oath public API|Данные: публичный API Broken Oath') }}
-        <template v-if="wikiStatus.publicPassives.cached">
+        <template v-if="wikiStatus.publicPassives.bundled">
+          ({{ msg('bundled copy|встроенная копия') }})
+        </template>
+        <template v-else-if="wikiStatus.publicPassives.cached">
           ({{ msg('saved copy|сохранённая копия') }})
         </template>
       </p>

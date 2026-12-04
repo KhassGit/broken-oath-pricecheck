@@ -18,7 +18,10 @@ import wiki from './guides/wikiRecords.json';
 import passives from './guides/passiveStatSources.json';
 import { applyPassiveStatSources, loadWikiSources } from './guides/installedPassives.mjs';
 
-let passiveBuild = combat.build;
+import bundledPassives from './guides/passiveStatSourcesVersion.json';
+
+let passiveBuild = bundledPassives.build;
+wikiStatus.publicPassives = { ...bundledPassives, bundled: true };
 
 function apply(data) {
   if (!data || !Number.isInteger(data.build) || data.build < combat.build) return;
@@ -76,7 +79,10 @@ function apply(data) {
   if (data.scaling) combat.scaling = data.scaling;
   combat.build = data.build;
   Object.assign(items, data.items);
-  if (applyPassiveStatSources(passives, data.passiveStatSources)) passiveBuild = data.build;
+  if (data.build > passiveBuild && applyPassiveStatSources(passives, data.passiveStatSources)) {
+    passiveBuild = data.build;
+    wikiStatus.publicPassives = null;
+  }
   for (const id of Object.keys(drops)) delete drops[id];
   Object.assign(drops, data.drops);
   recipes.splice(0, recipes.length, ...next);
@@ -93,7 +99,11 @@ async function start() {
       () => api.publicWikiPassives?.(),
       apply,
       (slice) => {
-        if (slice?.build >= passiveBuild && applyPassiveStatSources(passives, slice.passives))
+        if (
+          slice?.build >= passiveBuild &&
+          (slice.build !== bundledPassives.build || slice.hotfix >= bundledPassives.hotfix) &&
+          applyPassiveStatSources(passives, slice.passives)
+        )
           wikiStatus.publicPassives = slice;
       },
       (source, error) => console.warn('Wiki ' + source + ' data unavailable', error),
