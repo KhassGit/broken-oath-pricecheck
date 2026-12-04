@@ -8,6 +8,10 @@ const props = defineProps({
   entry: { type: Object, default: undefined },
 });
 defineEmits(['read']);
+const mapExamples = {
+  'Straw Tundra': ['Frozen Crags', 'Glacial Col', 'Rimed Peaks'],
+  'Gilded Dunes': ['Gilded Tombs', 'Red Oasis'],
+};
 const extra = computed(() =>
   props.zones.filter((z) => !Object.values(props.maps).flat().includes(z)),
 );
@@ -28,13 +32,13 @@ const extra = computed(() =>
           /></span>
         </dd>
       </div>
-      <div v-if="extra.length">
-        <dt>{{ locale === 'ru' ? 'Другие земли' : 'Other lands' }}</dt>
-        <dd>
-          <span v-for="land in extra" :key="land"
-            ><CraftKeywords :text="land" :current="entry" @read="$emit('read', $event)"
-          /></span>
+      <div v-for="land in extra" :key="land">
+        <dt><CraftKeywords :text="land" :current="entry" @read="$emit('read', $event)" /></dt>
+        <dd v-if="mapExamples[land]">
+          {{ locale === 'ru' ? 'Примеры карт из лога игры' : 'Map examples from game logs' }} ·
+          {{ mapExamples[land].join(', ') }}
         </dd>
+        <dd v-else>{{ locale === 'ru' ? 'Название карты неизвестно' : 'Map title unknown' }}</dd>
       </div>
     </dl>
     <small>{{

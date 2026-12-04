@@ -1,11 +1,12 @@
 const fs = require('node:fs/promises');
+const currencies = new Set(require('./currencies.json'));
 const rules = [
   /Wallet\d+: save .*? - (wallet at bind \d+, earned \d+, spent \d+ -> want \d+, wallet \d+, hero \d+ \(AUDIT (?:OK|FAIL)\))/,
-  /UXQ r\d+: (Dragonling grabs (?:(?:gloomsilver|rivenstone):)?\d+ gold) - pickup_gold/,
+  /UXQ r\d+: (Dragonling grabs (?:(?<coin>[a-z0-9_]+):)?\d+ gold) - pickup_gold/,
   /UXQ r\d+: (gold \d+ walked over) at .*pickup_gold/,
-  /Pouch\d+: ((?:gold|gloomsilver|rivenstone) \d+ -> \d+ \([+-]\d+\))/,
-  /COOP: (my drop (?:4 \d+|8 (?:gloomsilver|rivenstone):\d+) from the host)/,
-  /CraftStep\d+: (RL \d+ gift (?:gold|gloomsilver|rivenstone) x\d+ \(have \d+ -> \d+\))/,
+  /Pouch\d+: ((?<coin>[a-z0-9_]+) \d+ -> \d+ \([+-]\d+\))/,
+  /COOP: (my drop (?:4 \d+|8 (?<coin>[a-z0-9_]+):\d+) from the host)/,
+  /CraftStep\d+: (RL \d+ gift (?<coin>[a-z0-9_]+) x\d+ \(have \d+ -> \d+\))/,
   /TelLevel\d+: (zone_enter L_[A-Za-z0-9_]+)/,
   /Telemetry: (zone_exit Rift)/,
 ];
@@ -22,7 +23,7 @@ async function walletSample(file) {
       if (!timestamp || !line.includes('LogBrokenOath:')) continue;
       for (const rule of rules) {
         const match = rule.exec(line);
-        if (match) {
+        if (match && (!match.groups?.coin || currencies.has(match.groups.coin))) {
           rows.push(timestamp[1] + ' ' + match[1]);
           break;
         }

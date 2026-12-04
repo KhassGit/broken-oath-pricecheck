@@ -10,7 +10,27 @@ from boss_rewards import boss_rewards
 from cube_workbook import workbook
 from drop_catalog import catalog as drop_catalog
 from drop_sources import export as drop_sources
-from wiki_inputs import CODE_INPUTS, code_hashes
+from wiki_inputs import CODE_INPUTS, INPUT_AREAS, input_snapshot
+
+
+def passive_stat_sources(data):
+    tree = json.loads((data / "Gameplay/passive_tree.json").read_bytes())
+    grouped = {}
+    for node in tree["nodes"]:
+        for mod in node.get("Mods", []):
+            key = (
+                mod["Stat"],
+                node["Name"],
+                node["Region"],
+                mod["Mode"],
+                tuple(mod["Tags"]),
+                mod["Value"],
+            )
+            grouped.setdefault(key, set()).add(node["Id"])
+    stats = {}
+    for (stat, name, region, mode, tags, value), ids in grouped.items():
+        stats.setdefault(stat, []).append([name, region, mode, tags, value, len(ids)])
+    return stats
 
 
 def project(data):
@@ -271,6 +291,7 @@ def project(data):
         "forge": forge_data,
         "notes": notes,
         "words": words,
+        "passiveStatSources": passive_stat_sources(data),
         "gems": [gem(r) for r in tables("skills.json", "skills") if r["Id"] in homes],
         "supports": [gem(r, True) for r in tables("supports.json", "supports")],
         "monsters": monsters,
@@ -290,7 +311,7 @@ def revision(data):
             stat = path.stat()
             digest.update(f"{key}:{stat.st_size}:{stat.st_mtime_ns}".encode())
 
-    for folder in ("Catalog", "Gameplay", "Items", "Rifts", "UI", "Zones"):
+    for folder in INPUT_AREAS:
         for path in sorted((data / folder).rglob("*.json")):
             stat = path.stat()
 
@@ -313,7 +334,7 @@ def installed():
     before = revision(data)
 
     result = project(data)
-    result["codeHashes"] = code_hashes(data)
+    result["inputDigest"] = input_snapshot(data)["inputDigest"]
     result.update(
         bossRewards=boss_rewards(data),
         bossLocations=boss_locations(data),

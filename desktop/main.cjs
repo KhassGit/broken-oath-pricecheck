@@ -73,7 +73,9 @@ else {
         return logBoundary(activeLog);
       },
     );
-    require('./wiki-data.cjs').registerWikiData(ipcMain);
+    require('./wiki-data.cjs').registerWikiData(ipcMain, app.getPath('userData'), (url, options) =>
+      require('electron').net.fetch(url, options),
+    );
     let readHud = () => undefined;
     let farmSample = () => null;
     let heroSample = () => undefined;

@@ -34,7 +34,7 @@ import {
   watchEffect,
 } from 'vue';
 import { locale, t } from './locale';
-import { loadHistory } from './history';
+import { historyPeriod, loadHistory, medianChange } from './history';
 import CurrencyHelp from './CurrencyHelp.vue';
 import { database as wiki, dropSourcePages } from './guides/craftingDatabase.js';
 const wikiSections = {
@@ -378,6 +378,10 @@ watch(route, (next, previous) => {
   restoring = false;
 });
 const { current: selectedLeague, marketLeague } = window.oath.leagueState();
+const referenceMarket =
+  marketLeague?.id !== selectedLeague.id
+    ? marketLeague?.displayName || marketLeague?.name
+    : undefined;
 const fromFavorites = ref(false);
 function previousPage() {
   if (fromFavorites.value) {
@@ -408,13 +412,9 @@ const current = computed(() => catalog.value.marketRows ?? data.value[last.value
 const dayNumber = (k) => Date.parse(k) / 86400000;
 const refreshTime = ref(Date.now());
 const archived = computed(() => Date.parse(marketLeague?.end) <= refreshTime.value);
-const period = computed(() => {
-  const end = archived.value ? Date.parse(last.value) : refreshTime.value;
-  return dates.value.filter((date) => {
-    const age = end - Date.parse(date);
-    return age >= 0 && age < days.value * 86400000;
-  });
-});
+const period = computed(() =>
+  historyPeriod(dates.value, days.value, refreshTime.value, archived.value),
+);
 const key = (r) => JSON.stringify(r.slice(0, 5));
 const history = computed(() => {
   const result = new Map();
@@ -439,10 +439,11 @@ const currencyHistory = computed(() => {
     observations.set(live, rates);
   }
   const times = [...observations.keys()].sort((a, b) => a - b);
-  const cutoff = (archived.value ? times.at(-1) : refreshTime.value) - 86400000;
+  const end = archived.value ? times.at(-1) : refreshTime.value;
+  const cutoff = end - 86400000;
   const result = {};
   for (const time of times) {
-    if (time <= cutoff) continue;
+    if (time <= cutoff || time > end) continue;
     for (const [coin, rate] of Object.entries(observations.get(time))) {
       if (rate > 0) (result[coin] ||= []).push([time / 86400000, rate]);
     }
@@ -515,10 +516,18 @@ const marketCandidates = computed(() => {
 const slots = computed(() =>
   [...new Set(marketCandidates.value.map((r) => r[3]).filter(Boolean))].sort(),
 );
+const quoteTime = computed(() =>
+  Date.parse(catalog.value.marketRows != null ? catalog.value.date : last.value),
+);
+const periodEnd = computed(() => (archived.value ? Date.parse(last.value) : refreshTime.value));
 function change(r) {
-  if (r[5] == null) return null;
-  const pts = history.value.get(key(r));
-  return pts?.length > 1 && pts[0][1] > 0 ? 100 * (r[5] / pts[0][1] - 1) : null;
+  return medianChange(
+    history.value.get(key(r)),
+    r[5],
+    quoteTime.value,
+    periodEnd.value,
+    days.value,
+  );
 }
 const focus = ref(null);
 const modQuery = ref('');
@@ -707,6 +716,12 @@ onMounted(() => {
       min.value = 1;
       slot.value = '';
       page.value = 0;
+      if (d.rarity) {
+        const row = current.value.find(
+          (r) => r[0] === d.base && r[1] === d.uid && r[2] === d.rarity && r[4] === d.coin,
+        );
+        openLots(row || [d.base, d.uid, d.rarity, '', d.coin]);
+      }
     }
   });
   load();
@@ -774,14 +789,14 @@ onMounted(() => {
     </div>
     <Dashboard v-if="tab === 'home'" :catalog="catalog" @open="fromDashboard" />
     <section v-if="tab === 'hud'" style="grid-column: 1/-1; min-width: 0">
-      <PersonalStats setup-hud :target-visit="targetVisit" />
+      <PersonalStats setup-hud :target-visit="targetVisit" @visit-revealed="targetVisit = null" />
     </section>
     <CraftGuides
       v-if="tab === 'guides'"
       ref="guidePanel"
       :unique-index="uniqueIndex"
       :market-rows="current"
-      :price-source="selectedLeague.private ? marketLeague?.name : undefined"
+      :price-source="referenceMarket"
       :exchange="catalog.exchange"
       :initial-guide="guideEntry"
       @builds="linkedBuilds"
@@ -853,7 +868,12 @@ onMounted(() => {
         <img class="category-icon" :src="'./' + categoryIcons[c]" alt="" />{{ t(c) }}
       </button>
     </aside>
-    <section v-if="tab === 'market'" ref="marketSection" @scroll="hover = null">
+    <section
+      v-if="tab === 'market'"
+      ref="marketSection"
+      class="market-content"
+      @scroll="hover = null"
+    >
       <PersonalStats v-if="category === 'personal'" /><template
         v-else-if="category === 'Валюты' && !detail"
         ><h1>{{ t('Валюты') }}</h1>
@@ -958,11 +978,14 @@ onMounted(() => {
         </button>
         <MarketItemCard
           v-model:days="days"
-          :reference-market="selectedLeague.private && marketLeague?.name"
+          :reference-market="referenceMarket"
           :row="detail"
           :name="name(detail)"
           :base="catalog.bases[detail[0]] || basesById.get(detail[0])?.name"
+          :history-loading="loading"
+          :history-error="error"
           :points="history.get(key(detail)) || []"
+          @retry-history="load()"
         >
           <template #actions>
             <button
@@ -996,7 +1019,7 @@ onMounted(() => {
         <p>
           {{ t('Предложения') }}
           <template v-if="lots?.ready">· {{ ordered.length }}</template> · {{ t('Все валюты') }}
-          <span v-if="selectedLeague.private && marketLeague">· {{ marketLeague.name }}</span>
+          <span v-if="referenceMarket">· {{ referenceMarket }}</span>
           <span v-if="lots?.date">· {{ localTime(lots.date, locale) }}</span>
         </p>
         <PageLoading v-if="!lots || (!lots.ready && lots.date)" />
@@ -1076,8 +1099,8 @@ onMounted(() => {
           <button v-if="focus" :title="t('Все предметы')" @click="focus = null">×</button>
         </h1>
         <p>
-          <template v-if="selectedLeague.private && marketLeague"
-            >{{ t('Справочные цены публичной лиги') }} · {{ marketLeague.name }} · </template
+          <template v-if="referenceMarket"
+            >{{ t('Справочные цены публичной лиги') }} · {{ referenceMarket }} · </template
           >{{ t('Цены выставления') }} · {{ localTime(catalog.date || data[last]?.time, locale) }} ·
           {{ t('Снимков за период') }}: {{ period.length }}
           <span v-if="archived && last">
@@ -1234,7 +1257,7 @@ onMounted(() => {
                   /><small v-else>{{ coinName(r[4]) }}</small>
                 </div>
                 <small
-                  v-if="i === 6 && r[8] != null"
+                  v-if="i === 6 && r[6] != null && r[8] != null"
                   class="near"
                   :title="t('От минимума до +10% включительно')"
                   >{{ t('Лотов до +10%') }} · {{ r[8] }}</small
@@ -1359,6 +1382,9 @@ onMounted(() => {
 }
 .hub-heading .window-bar {
   min-height: 40px;
+}
+.market-content {
+  container: market-content / inline-size;
 }
 .economy {
   height: 100vh;

@@ -65,10 +65,11 @@ const fmt = (n, compactFrom = 100000) =>
     <template v-if="coins"
       ><section v-for="c in pickups" :key="c.id" :class="c.id">
         <header :title="coinName(c.id)">
-          <img v-if="coinIcon(c.id)" :src="coinIcon(c.id)" alt="" /><span
-            v-if="!minimal || !coinIcon(c.id)"
-            >{{ coinName(c.id) }}</span
-          >
+          <img
+            v-if="coinIcon(c.id)"
+            :src="coinIcon(c.id)"
+            :alt="minimal ? coinName(c.id) : ''"
+          /><span v-if="!minimal || !coinIcon(c.id)">{{ coinName(c.id) }}</span>
         </header>
         <strong :title="ru ? 'Подобрано с начала замера' : 'Picked up since reset'">{{
           fmt(c.total, compact ? (c.id === 'gold' ? 1000000 : Infinity) : 100000)

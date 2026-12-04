@@ -34,6 +34,7 @@ const settingsSections = [
   ['placement', 'Position', 'Положение'],
   ['telemetry', 'Diagnostics', 'Диагностика'],
 ];
+defineEmits(['visit-revealed']);
 const props = defineProps({ setupHud: Boolean, targetVisit: { type: Number, default: undefined } });
 const source = ref('map'),
   shortcut = ref('');
@@ -87,13 +88,20 @@ watch(panel, (element, previous, onCleanup) => {
   onCleanup(() => observer.disconnect());
 });
 let timer, stopHudUpdates;
+let refreshSequence = 0;
+let lastApplied = 0;
 async function refresh() {
+  const request = ++refreshSequence;
   try {
-    data.value = await window.oath.stats();
+    const snapshot = await window.oath.stats();
+    if (request <= lastApplied) return;
+    data.value = snapshot;
     error.value = false;
   } catch {
+    if (request <= lastApplied) return;
     error.value = true;
   }
+  lastApplied = request;
 }
 onMounted(() => {
   window.oath.bindings().then((v) => (shortcut.value = v.hud || ''));
@@ -111,6 +119,7 @@ function refreshVisible() {
   if (!document.hidden) refresh();
 }
 onUnmounted(() => {
+  lastApplied = Infinity;
   document.removeEventListener('visibilitychange', refreshVisible);
   clearInterval(timer);
   stopHudUpdates?.();
@@ -207,7 +216,7 @@ const lastItem = computed(
 const totals = computed(() => {
   const out = {};
   for (const session of selected.value) {
-    for (const [id, c] of Object.entries(session.coins)) {
+    for (const [id, c] of Object.entries(session.coins ?? {})) {
       const r = (out[id] ||= { gain: 0, spent: 0 });
       r.gain += c.gain;
       r.spent += c.spent;
@@ -323,7 +332,13 @@ const fmt = (n) => n.toLocaleString(locale.value);
       </button>
     </nav>
     <PageLoading v-if="!settings && !error" />
-    <p v-if="error">{{ tr('Tracker unavailable', 'Трекер недоступен') }}</p>
+    <p v-if="error" role="status">
+      {{
+        settings
+          ? tr('Showing last available tracker data', 'Показаны последние доступные данные трекера')
+          : tr('Tracker unavailable', 'Трекер недоступен')
+      }}
+    </p>
     <template v-if="settings">
       <label v-if="!setupHud"
         >{{ tr('Source', 'Источник') }}
@@ -344,20 +359,38 @@ const fmt = (n) => n.toLocaleString(locale.value);
           </option>
         </select></label
       >
-      <button v-if="setupHud && hubTab === 'history'" @click="toggleLegacy">
+      <button v-if="setupHud && hubTab === 'history' && data.legacyAvailable" @click="toggleLegacy">
         {{
           legacy
             ? tr('Show selected league', 'Показать выбранную лигу')
-            : tr('Earlier history · league unknown', 'Ранняя история · лига неизвестна')
+            : tr('Earlier history (unverified)', 'Старая история (не проверена)')
         }}
       </button>
-      <RiftHistory v-if="setupHud && hubTab === 'history' && legacy" :sessions="legacy" />
+      <template v-if="setupHud && hubTab === 'history' && legacy">
+        <p>
+          {{
+            tr(
+              'Earlier snapshots are not included in verified totals.',
+              'Старые снимки не входят в проверенные итоги.',
+            )
+          }}
+        </p>
+        <template v-for="(legacySessions, index) in legacy" :key="index">
+          <RiftHistory v-if="legacySessions" :sessions="legacySessions" />
+          <p v-else>
+            {{
+              tr('The earlier snapshot could not be read.', 'Не удалось прочитать старый снимок.')
+            }}
+          </p>
+        </template>
+      </template>
       <RiftHistory
         v-else-if="setupHud && hubTab === 'history'"
         :sessions="data.sessions"
         :target-visit="targetVisit"
         :quotes="data.lootQuotes"
         :date="data.quoteDate"
+        @visit-revealed="$emit('visit-revealed', $event)"
       />
       <template v-if="!setupHud || hubTab === 'currency'">
         <div v-if="setupHud" class="session-actions">

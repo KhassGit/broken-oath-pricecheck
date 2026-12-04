@@ -92,3 +92,69 @@ test('keep one measured Guardian kill inside its Rift even when the displayed cl
     { at: 1000, boss: 'mountain_king', seconds: 0, damage: 3089, dps: 6178 },
   ]);
 });
+
+test('direct travel between two Tundra runs records each exit and its own gold', () => {
+  const session = {};
+  let at = 0;
+  const add = (msg) => recordVisit(session, 'LogBrokenOath: ' + msg, () => at++);
+  for (const [seconds, gold] of [
+    [37, 177],
+    [52, 100],
+  ]) {
+    add('Display: TelLevel72: zone_enter L_Zone_Rift');
+    add("Display: Zone: SetZone 'The Tundra Desert' (rift): 52 packs");
+    add('Display: UXQ r60: Dragonling grabs ' + gold + ' gold - pickup_gold');
+    add('Telemetry: zone_exit Rift reason leave deaths 0');
+    add('Telemetry: zone_exit clock (r78) seconds ' + seconds + ' wall_s ' + seconds);
+  }
+  assert.deepEqual(
+    session.visits.map((visit) => [visit.pickups.zone, visit.seconds, visit.pickups.goldPicked]),
+    [
+      ['The Tundra Desert', 37, 177],
+      ['The Tundra Desert', 52, 100],
+    ],
+  );
+});
+
+test('sigil effects supply a missing count and preserve a recorded start count of zero', () => {
+  for (const previous of [undefined, 0]) {
+    const session = { visit: { start: 0, usedCount: previous } };
+    recordVisit(
+      session,
+      "LogBrokenOath: Display: Sigil: the run's juice (4 sigils): quantity +40%",
+      () => 1,
+    );
+    assert.equal(session.visit.usedCount, previous ?? 4);
+    assert.equal(session.visit.sigilEffects, 'quantity +40%');
+  }
+});
+
+test('announcing the next Core before the previous exit preserves both visits', () => {
+  const session = {};
+  let at = 100;
+  const add = (msg) => recordVisit(session, 'LogBrokenOath: ' + msg, () => ++at);
+  const announce = (seed) =>
+    add(
+      'Display: Rift: entering The Core (core_gravewatch, map, RL 200 / ML 84, seed ' + seed + ')',
+    );
+  const enter = () => add('Display: TelLevel72: zone_enter L_Zone_Rift');
+  const exit = (seconds) => {
+    add('Telemetry: zone_exit Rift reason leave deaths 0');
+    add('Telemetry: zone_exit clock (r78) seconds ' + seconds + ' wall_s ' + seconds);
+  };
+  announce(101);
+  enter();
+  add('Display: UXQ r60: Dragonling grabs 11 gold - pickup_gold');
+  announce(102);
+  exit(42);
+  enter();
+  add('Display: UXQ r60: Dragonling grabs 23 gold - pickup_gold');
+  exit(61);
+  assert.deepEqual(
+    session.visits.map(({ seconds, pickups }) => [pickups.zone, seconds, pickups.goldPicked]),
+    [
+      ['The Core', 42, 11],
+      ['The Core', 61, 23],
+    ],
+  );
+});

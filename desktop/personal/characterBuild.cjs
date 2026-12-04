@@ -1,7 +1,7 @@
 const fs = require('node:fs/promises');
 const { createHash } = require('node:crypto');
 const path = require('node:path');
-const { parse } = require('./gvas.cjs');
+const gvas = require('./gvas.cjs');
 
 function reportGameLeague(id, publicIds) {
   if (publicIds.includes(id)) return id;
@@ -10,6 +10,8 @@ function reportGameLeague(id, publicIds) {
 }
 
 async function characterBuild(folder, hero, gameLeague, publicIds = []) {
+  // A name alone never identifies the source league of a build.
+  if (!gameLeague) return;
   const files = (await fs.readdir(folder)).filter((f) => /^BO_Char_[a-f0-9]{32}\.sav$/i.test(f));
   const matches = [];
   for (const file of files) {
@@ -17,8 +19,8 @@ async function characterBuild(folder, hero, gameLeague, publicIds = []) {
       const full = path.join(folder, file);
       const stat = await fs.stat(full);
       if (stat.size > 16 * 1024 * 1024) continue;
-      const r = parse(await fs.readFile(full)).props.Record;
-      if (gameLeague && r.Summary.League !== gameLeague) continue;
+      const r = gvas.parse(await fs.readFile(full)).props.Record;
+      if (r.Summary.League !== gameLeague) continue;
       if (r.Summary.Name !== hero.name || (hero.role && r.Summary.ClassId !== hero.role)) continue;
       const valid = (x) => typeof x === 'string' && x.length <= 96 && x && x !== 'None';
       const equipped = (r.Items || [])

@@ -8,10 +8,19 @@ const props = defineProps({
   name: { type: String, default: undefined },
   base: { type: String, default: undefined },
   points: { type: Array, default: undefined },
+  historyLoading: Boolean,
+  historyError: Boolean,
   referenceMarket: { type: [String, Boolean], default: undefined },
 });
+defineEmits(['retry-history']);
 const days = defineModel('days', { type: Number });
 const art = computed(() => itemIcon(props.row[0], props.row[1]));
+const latest = computed(() =>
+  props.points?.findLast(
+    (p) =>
+      Array.isArray(p) && Number.isFinite(p[0]) && (Number.isFinite(p[1]) || Number.isFinite(p[2])),
+  ),
+);
 </script>
 <template>
   <article class="card">
@@ -39,13 +48,13 @@ const art = computed(() => itemIcon(props.row[0], props.row[1]));
       >
       <header>
         <div>
-          <span v-if="points.length" class="median">{{ t('Медиана') }}</span>
-          <b v-if="points.length"
-            >{{ points.at(-1)[1].toLocaleString(locale) }}
+          <span v-if="Number.isFinite(latest?.[1])" class="median">{{ t('Медиана') }}</span>
+          <b v-if="Number.isFinite(latest?.[1])"
+            >{{ latest[1].toLocaleString(locale) }}
             <img v-if="coinIcon(row[4])" :src="coinIcon(row[4])" alt="" /> {{ coinName(row[4]) }}</b
           >
-          <span v-if="points.length" class="minimum"
-            >{{ t('Мин.') }} {{ points.at(-1)[2].toLocaleString(locale) }}</span
+          <span v-if="Number.isFinite(latest?.[2])" class="minimum"
+            >{{ t('Мин.') }} {{ latest[2].toLocaleString(locale) }} {{ coinName(row[4]) }}</span
           >
         </div>
         <div class="period">
@@ -55,13 +64,18 @@ const art = computed(() => itemIcon(props.row[0], props.row[1]));
         </div>
       </header>
       <MarketSparkline
-        v-if="points.length"
+        v-if="latest"
         large
         :points="points"
         :currency="coinName(row[4])"
         :locale="locale"
       />
-      <p v-else>{{ t('Нет наблюдений') }}</p>
+      <p v-if="historyLoading && !latest" role="status">{{ t('Загрузка…') }}</p>
+      <p v-else-if="historyError" role="status">
+        {{ t('Не удалось загрузить историю') }}
+        <button type="button" @click="$emit('retry-history')">{{ t('Повторить') }}</button>
+      </p>
+      <p v-else-if="!latest">{{ t('Нет наблюдений') }}</p>
     </div>
     <slot name="facts" />
     <div v-if="$slots.usage" class="build-summary"><slot name="usage" /></div>
@@ -180,9 +194,9 @@ button[aria-pressed='true'] {
 .build-summary :deep(.usage button) {
   margin: 2px 4px 2px 0;
 }
-@media (max-width: 860px) {
+@container market-content (max-width: 640px) {
   .card {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

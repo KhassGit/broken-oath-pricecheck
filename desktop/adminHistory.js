@@ -24,7 +24,7 @@ if (mount) {
     setup() {
       return () =>
         h('div', [
-          groups.value.length
+          groups.value.length > 1
             ? h('label', [
                 locale.value === 'en' ? 'League ' : 'Лига ',
                 h(
@@ -42,7 +42,12 @@ if (mount) {
                   groups.value.map((row) => h('option', { value: row.league }, label(row.league))),
                 ),
               ])
-            : null,
+            : groups.value.length === 1 && selected.value !== payload.value?.gameLeague
+              ? h(
+                  'small',
+                  (locale.value === 'en' ? 'League · ' : 'Лига · ') + label(selected.value),
+                )
+              : null,
           error.value && payload.value
             ? h(
                 'p',
@@ -85,12 +90,14 @@ if (mount) {
         ]);
     },
   }).mount(mount);
+  let loading = false;
   async function refresh() {
+    loading = true;
     const seq = ++generation;
     try {
       const base = '/rift-history?profile=' + encodeURIComponent(profile);
-      const opts = { cache: 'no-store' };
-      const list = await fetch(base + '&leagues=1', opts);
+      const options = () => ({ cache: 'no-store', signal: AbortSignal.timeout(180000) });
+      const list = await fetch(base + '&leagues=1', options());
       if (!list.ok) throw Error();
       const items = await list.json();
       if (seq !== generation) return;
@@ -100,9 +107,7 @@ if (mount) {
         if (selected.value !== next) payload.value = null;
         selected.value = next;
       }
-      const res = await fetch(base + '&league=' + encodeURIComponent(selected.value), {
-        cache: 'no-store',
-      });
+      const res = await fetch(base + '&league=' + encodeURIComponent(selected.value), options());
       if (!res.ok) throw Error();
       let data = await res.json();
       if (data.historyParts !== undefined) {
@@ -116,7 +121,10 @@ if (mount) {
         const parts = [];
         for (let i = 0; i < data.historyParts; i++) {
           if (seq !== generation) return;
-          const part = await fetch(res.url + '&revision=' + data.revision + '&member=' + i, opts);
+          const part = await fetch(
+            res.url + '&revision=' + data.revision + '&member=' + i,
+            options(),
+          );
           if (!part.ok) throw Error('Incomplete history');
           parts.push(await part.arrayBuffer());
         }
@@ -129,8 +137,12 @@ if (mount) {
       error.value = false;
     } catch {
       if (seq === generation) error.value = true;
+    } finally {
+      if (seq === generation) loading = false;
     }
   }
   refresh();
-  setInterval(refresh, 60000);
+  setInterval(() => {
+    if (!loading) refresh();
+  }, 60000);
 }

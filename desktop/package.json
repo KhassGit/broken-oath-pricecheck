@@ -1,6 +1,6 @@
 {
   "name": "oath-pricecheck",
-  "version": "1.4.212",
+  "version": "1.4.218",
   "main": "main.cjs",
   "private": true,
   "scripts": {
@@ -8,7 +8,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "node --test",
-    "check": "npm run format:check && npm run lint && npm test && npm run build",
+    "check": "npm --prefix .. run check",
     "test:watch": "node --test --watch",
     "lint": "eslint . --max-warnings 0"
   },

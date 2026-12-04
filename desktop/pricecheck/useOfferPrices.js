@@ -6,9 +6,15 @@ export function useOfferPrices(hits, currency, catalog, buyout) {
   function silver(r) {
     return inSilver(r[4], r[7], catalog.value.exchange) ?? Infinity;
   }
+  const currencyHits = computed(() =>
+    currency.value ? hits.value.filter((row) => row[4]?.[currency.value] != null) : hits.value,
+  );
+  const emptyPriceReason = computed(() => {
+    if (display.value.length || !hits.value.length) return '';
+    return currencyHits.value.length ? 'price' : 'currency';
+  });
   const display = computed(() =>
-    hits.value
-      .filter((r) => !currency.value || r[4]?.[currency.value] != null)
+    currencyHits.value
       .filter((r) => {
         const { min, max } = buyout.value;
         if (min === '' && max === '') return true;
@@ -59,5 +65,5 @@ export function useOfferPrices(hits, currency, catalog, buyout) {
     () => new Set(display.value.map((r) => r[5]?.trim().toLowerCase()).filter(Boolean)).size,
   );
 
-  return { coins, display, groups, countSeller };
+  return { coins, display, groups, countSeller, emptyPriceReason };
 }

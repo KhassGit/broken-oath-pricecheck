@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadHistory } from '../history.js';
+import { historyPeriod, loadHistory, medianChange } from '../history.js';
 import { historicalFloors } from '../personal/historicalFloors.mjs';
 
 test('partial history rows preserve available prices and usable loot floors', async (t) => {
@@ -51,4 +51,26 @@ test('hourly history survives a daily feed failure and a failed empty response c
   recover = true;
   const history = await loadHistory();
   assert.equal(history['2026-12-03T08:00:00.000Z'].rows[0][6], 2);
+});
+
+test('live chart windows expire stale quotes while archived windows end at the last snapshot', () => {
+  const dates = ['2026-12-01T10:00:00Z', '2026-12-02T10:00:00Z'];
+  const now = Date.parse('2026-12-03T10:00:00Z');
+  assert.deepEqual(historyPeriod(dates, 1, now, false), []);
+  assert.deepEqual(historyPeriod(dates, 1, now, true), dates.slice(-1));
+  assert.deepEqual(historyPeriod([...dates, '2026-12-04T10:00:00Z'], 7, now, false), dates);
+});
+
+test('median change compares distinct quotes within the window and skips missing medians', () => {
+  const end = Date.UTC(2026, 11, 3);
+  const pts = [0, 1, 2, 3].map((hours) => [
+    (end - (3 - hours) * 3600000) / 86400000,
+    [null, 8, 12, 16][hours],
+  ]);
+  assert.equal(medianChange(pts, 16, end, end, 1), 100);
+  assert.equal(medianChange(pts.slice(-1), 16, end, end, 1), null);
+  assert.equal(medianChange(pts, 0, end, end, 1), -100);
+  assert.equal(medianChange(pts, 16, end - 86400000, end, 1), null);
+  assert.equal(medianChange(pts, 16, end + 1, end, 1), null);
+  assert.equal(medianChange([[pts[0][0], 0]], 16, end, end, 1), null);
 });

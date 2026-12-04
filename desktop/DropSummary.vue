@@ -2,6 +2,12 @@
 import { computed } from 'vue';
 import { locale } from './locale';
 import drops from './uniqueDrops.json';
+import { wikiStatus } from './guides/wikiStatus.js';
+const looksLikeOdds = (source) => /\b1\/[\d,]+|\d+(?:[.,]\d+)?%/.test(source);
+const estimateMarker = (source) =>
+  !wikiStatus.verified && looksLikeOdds(source)
+    ? (ru.value ? 'Непроверенная оценка: ' : 'Unverified estimate: ') + source
+    : source;
 const props = defineProps({ drop: { type: Object, default: undefined }, origin: Boolean });
 const ru = computed(() => locale.value === 'ru');
 const lowest = Math.min(
@@ -19,7 +25,10 @@ const league = window.oath?.leagueState?.().current.name;
     v-if="drop"
     class="drop-summary"
     :title="
-      [...drop.sources, league && (ru ? 'Лига поиска: ' : 'Search league: ') + league]
+      [
+        ...drop.sources.map(estimateMarker),
+        league && (ru ? 'Лига поиска: ' : 'Search league: ') + league,
+      ]
         .filter(Boolean)
         .join('\n')
     "
@@ -31,7 +40,7 @@ const league = window.oath?.leagueState?.().current.name;
     }}</span>
     <span v-else-if="pool">{{ pool }}</span>
     <span v-for="flag in drop.flags.filter((f) => f !== drop.pool)" :key="flag">{{ flag }}</span>
-    <span v-if="origin && drop.sources.length">{{ drop.sources[0] }}</span>
+    <span v-if="origin && drop.sources.length">{{ estimateMarker(drop.sources[0]) }}</span>
   </small>
 </template>
 <style scoped>

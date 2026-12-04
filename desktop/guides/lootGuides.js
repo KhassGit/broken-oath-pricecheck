@@ -1,9 +1,35 @@
-import { coreJackpotChance } from './coreRoll.mjs';
+import { coreEstimateCaveat, coreJackpotChance } from './coreRoll.mjs';
 
 const jackpotPercent = (slots, locale) =>
   coreJackpotChance(slots).toLocaleString(locale, { style: 'percent', maximumFractionDigits: 2 });
 
 export const lootGuides = [
+  {
+    id: 'wagon-gamble',
+    related: [
+      'unique-templars_troth',
+      'unique-u200_the_mana_ward_signet',
+      'unique-u200_the_faltering_star',
+    ],
+    category: 'loot',
+    group: 'sources',
+    recipe: 'Wagon Gamble',
+    title: 'Wagon Gamble|Гембл за золото в Wagon',
+    imageSrc: './currency/gold.png',
+    keys: 'Settler Wagon Gamble Grukk sealed crates gambling primal вагон повозка гембл азарт ящики праймал глобальный пул',
+    headings: [
+      'Where to buy|Где купить',
+      'Can a crate roll Primal?|Может ли выпасть Primal?',
+      'Which uniques can you get?|Какие уники можно получить?',
+    ],
+    paragraphs: [
+      'Clear Rupture Level 20 to unlock Sealed Crates. Open Gamble at the Settler Wagon, select a crate for the equipment slot you want and check its gold price before buying. Each crate rolls one item. The price depends on the crate and progression.|Пройди разлом 20-го уровня (RL 20), чтобы открыть ящики Грукка. Открой вкладку Gamble в Settler Wagon, выбери ящик нужного слота и проверь цену в золоте перед покупкой. Из ящика выпадает один предмет. Цена зависит от ящика и прогресса.',
+      'The game rules for Grukk’s Sealed Crates explicitly exclude Primal. Equipment crates roll Normal, Magic, Rare or Unique.|Правила игры для ящиков Грукка прямо исключают Primal. Ящик экипировки может дать обычный, магический, редкий или уникальный предмет.',
+      "Ring crates have produced Templar's Troth, The Mana-Ward Signet and The Faltering Star in game logs. All three belong to the World pool. The Underrealm gives The Faltering Star a higher drop weight there, but Ring crates can also award it. Eligibility for boss-exclusive and other non-world uniques is unverified. For a specific chase item, check Known sources on its page before spending gold.|В игровом логе из ящиков Ring выпали Templar's Troth, The Mana-Ward Signet и The Faltering Star. Все три входят в глобальный пул (World). В The Underrealm у The Faltering Star повышен вес выпадения, но кольцо также можно получить из ящика Ring. Выпадение боссовых эксклюзивов и других уников вне глобального пула не подтверждено. Перед тратой золота на конкретный уник проверь источники на его странице.",
+    ],
+    headers: [],
+    rows: [],
+  },
   {
     id: 'jackpot',
     relatedGuide: 'core',
@@ -15,7 +41,7 @@ export const lootGuides = [
     keys: 'jack pot джек пот джекпот The Core Gnome Realms',
     headings: ['The Core hoard|Сокровищница Ядра', 'Item sources|Источники предмета'],
     paragraphs: [
-      `The hoard rolls for a bonus reward. With no intact sigils the chance is ${jackpotPercent(0, 'en')}. Two intact slots raise it to ${jackpotPercent(2, 'en')}. On success the game picks one reward category by weight, then an eligible reward from that category.|Сокровищница делает бросок на дополнительную награду. Без целых печатей шанс ${jackpotPercent(0, 'ru')}. С двумя целыми слотами он вырастает до ${jackpotPercent(2, 'ru')}. При успехе игра выбирает одну категорию по весу, затем награду среди доступных в этой категории.`,
+      `${coreEstimateCaveat.en} The hoard rolls for a bonus reward. With no intact sigils the chance is ${jackpotPercent(0, 'en')}. Two intact slots raise it to ${jackpotPercent(2, 'en')}. On success the game picks one reward category by weight, then an eligible reward from that category.|${coreEstimateCaveat.ru} Сокровищница делает бросок на дополнительную награду. Без целых печатей шанс ${jackpotPercent(0, 'ru')}. С двумя целыми слотами он вырастает до ${jackpotPercent(2, 'ru')}. При успехе игра выбирает одну категорию по весу, затем награду среди доступных в этой категории.`,
       'The Core · jackpot on an item means it can appear in that reward pool. For its individual chance, open The Core and choose your fight conditions. The Gnome Realms · jackpot is a separate source.|Пометка The Core · jackpot означает, что предмет может выпасть из этого пула. Его личный шанс можно посмотреть на странице The Core, выставив условия боя. The Gnome Realms · jackpot обозначает отдельный источник.',
     ],
     headers: [],
@@ -72,6 +98,8 @@ export const lootGuides = [
       'The icon identifies the boss reward. Base counts below come from the chart data. Hover a destination for its final count, including the depth bonus every 25 columns and the ×1.5 Restless modifier.|Значок определяет награду босса. В таблице базовые количества. Наведи курсор на узел перед поездкой: карточка учитывает бонус каждые 25 колонок и множитель Restless ×1,5.|图标表示首领奖励。下表为基础数量。悬停查看每25列深度加成与 Restless ×1.5 后的实际数量。|아이콘은 보스 보상입니다. 표는 기본 수량이며 목적지에 마우스를 올리면 25열마다의 보너스와 Restless ×1.5를 반영한 수량을 볼 수 있습니다.',
       'Red and Core show one reward. The Core icon enters the base pool at column 10. The Entrance is the starting position.|Red и Core показывают по одной награде. Core входит в базовый пул с колонки 10. The Entrance — стартовая позиция.|Red 与 Core 各显示一份奖励。Core 从第10列进入基础池。The Entrance 是起点。|Red와 Core는 보상 하나를 표시합니다. Core는 10열부터 기본 풀에 등장합니다. The Entrance는 출발점입니다.',
     ],
+    uniqueRewardNote:
+      'Target Red nodes for a Catacombs red. From RL 100, Guardians also roll for a chase red: 3% base chance, or 12% for the Deep Hall Warden. A Deep Hall appears every 10 columns. Level and depth modify the roll; individual item odds are unknown.|Для фарма уникальных предметов катакомб выбирай узлы Red. С RL 100 Страж также может дать Chase-предмет: базовый шанс 3%, у Стража Deep Hall — 12%. Deep Hall встречается каждые 10 колонок. Уровень и глубина меняют шанс; вероятность конкретного уника неизвестна.|选择 Red 节点获取墓穴红装。从 RL 100 起，守卫另有基础 3% 的概率掉落追逐红装，深厅典狱长为 12%。每 10 列出现深厅。等级和深度会影响概率，单件物品概率未知。|Red 노드에서 지하묘지 붉은 장비를 노리세요. RL 100부터 수호자의 추격 붉은 장비 기본 확률은 3%, 심층 감시자는 12%입니다. 심층 전당은 10열마다 등장합니다. 레벨과 깊이가 확률에 영향을 주며 개별 아이템 확률은 알려지지 않았습니다.',
     headers: ['Node|Узел|节点|노드', 'Boss reward|Награда босса|首领奖励|보스 보상'],
     rows: [
       [

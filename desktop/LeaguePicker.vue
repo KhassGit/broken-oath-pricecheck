@@ -3,7 +3,10 @@ import { computed, nextTick, ref } from 'vue';
 import { locale } from './locale';
 const { current, options = [] } = window.oath.leagueState();
 const leagueLabel = computed(
-  () => current?.name || (locale.value === 'ru' ? 'Выбор лиги' : 'Select league'),
+  () =>
+    current?.displayName ||
+    current?.name ||
+    (locale.value === 'ru' ? 'Выбор лиги' : 'Select league'),
 );
 const trigger = ref(null),
   menu = ref(null),
@@ -113,7 +116,8 @@ async function select(id, privateCode) {
           :aria-pressed="league.id === current?.id"
           @click="select(league.id)"
         >
-          {{ league.name }} <span v-if="league.id === current?.id" aria-hidden="true">✓</span>
+          {{ league.displayName || league.name }}
+          <span v-if="league.id === current?.id" aria-hidden="true">✓</span>
         </button>
       </div>
       <button v-if="current?.private" class="private-action" @click="openRates">

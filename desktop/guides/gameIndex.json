@@ -5822,6 +5822,7 @@
     },
     {
       "id": "idol_pebble",
+      "cells": 1,
       "name": "Pebble Idol",
       "slot": "Idol",
       "kind": "Idol 1x1",
@@ -5833,6 +5834,7 @@
     },
     {
       "id": "idol_chisel",
+      "cells": 2,
       "name": "Chisel Idol",
       "slot": "Idol",
       "kind": "Idol 1x2",
@@ -5844,6 +5846,7 @@
     },
     {
       "id": "idol_ingot",
+      "cells": 2,
       "name": "Ingot Idol",
       "slot": "Idol",
       "kind": "Idol  2x1",
@@ -5855,6 +5858,7 @@
     },
     {
       "id": "idol_pick",
+      "cells": 3,
       "name": "Pick Idol",
       "slot": "Idol",
       "kind": "Idol 1x3",
@@ -5866,6 +5870,7 @@
     },
     {
       "id": "idol_seam",
+      "cells": 3,
       "name": "Seam Idol",
       "slot": "Idol",
       "kind": "Idol  3x1",
@@ -5877,6 +5882,7 @@
     },
     {
       "id": "idol_pillar",
+      "cells": 4,
       "name": "Pillar Idol",
       "slot": "Idol",
       "kind": "Idol 1x4",
@@ -5888,6 +5894,7 @@
     },
     {
       "id": "idol_tunnel",
+      "cells": 4,
       "name": "Tunnel Idol",
       "slot": "Idol",
       "kind": "Idol  4x1",
@@ -5899,6 +5906,7 @@
     },
     {
       "id": "idol_ancestor",
+      "cells": 4,
       "name": "Ancestor Idol",
       "slot": "Idol",
       "kind": "Grand Idol  2x2",
@@ -9479,8 +9487,8 @@
         "Attribute": "Int",
         "DamageType": "Lightning",
         "ManaCost": 5,
-        "SpellMin": 9.65,
-        "SpellMax": 28.95,
+        "SpellMin": 19.3,
+        "SpellMax": 57.9,
         "Delivery": "Chain",
         "Chains": 1,
         "CastTime": 0.5,
@@ -9514,7 +9522,7 @@
         "DamageType": "Physical",
         "ManaCost": 7,
         "Delivery": "Slam",
-        "Effectiveness": 6.9368,
+        "Effectiveness": 17.342,
         "GemwrightRL": 1
       },
       "home": ["Warrior", "Paladin"],
@@ -9544,7 +9552,7 @@
         "ManaCost": 7,
         "Cooldown": 0.9,
         "Delivery": "Leap",
-        "Effectiveness": 2.898,
+        "Effectiveness": 3.6225,
         "GemwrightRL": 1
       },
       "home": ["Warrior", "Paladin"],
@@ -9559,8 +9567,8 @@
         "Attribute": "Int",
         "DamageType": "Fire",
         "ManaCost": 6,
-        "SpellMin": 90.1264,
-        "SpellMax": 145.5798,
+        "SpellMin": 257.76,
+        "SpellMax": 416.36,
         "Delivery": "Projectile",
         "CastTime": 0.52,
         "GemwrightRL": 1
@@ -9583,8 +9591,8 @@
         "Attribute": "Int",
         "DamageType": "Cold",
         "ManaCost": 6,
-        "SpellMin": 40.7484,
-        "SpellMax": 65.1974,
+        "SpellMin": 162.95,
+        "SpellMax": 260.72,
         "Delivery": "Nova",
         "CastTime": 0.6,
         "GemwrightRL": 1
@@ -9601,8 +9609,8 @@
         "Attribute": "Int",
         "DamageType": "Lightning",
         "ManaCost": 9,
-        "SpellMin": 42.882,
-        "SpellMax": 142.947,
+        "SpellMin": 120.07,
+        "SpellMax": 400.25,
         "Delivery": "Chain",
         "Chains": 4,
         "CastTime": 0.65,
@@ -9677,14 +9685,14 @@
     {
       "id": "toll_of_dread",
       "name": "Toll of Dread",
-      "desc": "Ring a toll: enemies in the area take Poison damage, 10% more per Dread on their Woes (three or more Woes count as two), then lose those Woes. Your Sentence on a foe it hits ends and gives its charge.",
+      "desc": "Ring a toll: enemies in the area take Poison damage, 10% more per Dread on each of their Woes, then lose those Woes. Your Sentence on a foe it hits ends and gives its charge.",
       "tags": ["Spell", "Area", "Poison"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Poison",
         "ManaCost": 14,
-        "SpellMin": 31,
-        "SpellMax": 48,
+        "SpellMin": 62.0,
+        "SpellMax": 96.0,
         "Cooldown": 1.0,
         "Delivery": "Toll",
         "CastTime": 0.5,
@@ -10152,8 +10160,8 @@
         "Attribute": "Int",
         "DamageType": "Fire",
         "ManaCost": 10,
-        "SpellMin": 5.0,
-        "SpellMax": 15.0,
+        "SpellMin": 10.0,
+        "SpellMax": 30.0,
         "Cooldown": 1.0,
         "Delivery": "Summon",
         "CastTime": 0.45,
@@ -10177,8 +10185,8 @@
         "Attribute": "Dex",
         "DamageType": "Cold",
         "ManaCost": 10,
-        "SpellMin": 4.0,
-        "SpellMax": 12.0,
+        "SpellMin": 8.0,
+        "SpellMax": 24.0,
         "Cooldown": 1.0,
         "Delivery": "Summon",
         "CastTime": 0.45,
@@ -10196,8 +10204,8 @@
         "Attribute": "Str",
         "DamageType": "Lightning",
         "ManaCost": 10,
-        "SpellMin": 2.0,
-        "SpellMax": 18.0,
+        "SpellMin": 4.0,
+        "SpellMax": 36.0,
         "Cooldown": 1.0,
         "Delivery": "Summon",
         "CastTime": 0.45,
@@ -10304,8 +10312,8 @@
         "Attribute": "Int",
         "DamageType": "Lightning",
         "ManaCost": 4,
-        "SpellMin": 8.6016,
-        "SpellMax": 19.3536,
+        "SpellMin": 25.8,
+        "SpellMax": 58.07,
         "Delivery": "Spin",
         "CastTime": 0.4,
         "GemwrightRL": 1
@@ -10322,8 +10330,8 @@
         "Attribute": "Int",
         "DamageType": "Fire",
         "ManaCost": 8,
-        "SpellMin": 6,
-        "SpellMax": 10,
+        "SpellMin": 12.0,
+        "SpellMax": 20.0,
         "Cooldown": 1.2,
         "Delivery": "Blink",
         "CastTime": 0.3,
@@ -10341,8 +10349,8 @@
         "Attribute": "Int",
         "DamageType": "Cold",
         "ManaCost": 14,
-        "SpellMin": 3.434,
-        "SpellMax": 8.014,
+        "SpellMin": 21.29,
+        "SpellMax": 49.69,
         "Cooldown": 1.0,
         "Delivery": "Orb",
         "CastTime": 0.55,
@@ -10360,8 +10368,8 @@
         "Attribute": "Int",
         "DamageType": "Lightning",
         "ManaCost": 10,
-        "SpellMin": 8.1397,
-        "SpellMax": 26.4537,
+        "SpellMin": 46.8033,
+        "SpellMax": 152.1088,
         "Cooldown": 1.0,
         "Delivery": "Brand",
         "CastTime": 0.5,
@@ -10379,8 +10387,8 @@
         "Attribute": "Int",
         "DamageType": "Fire",
         "ManaCost": 9,
-        "SpellMin": 19.8352,
-        "SpellMax": 60.9224,
+        "SpellMin": 51.57,
+        "SpellMax": 158.39,
         "Cooldown": 1.0,
         "Delivery": "Brand",
         "CastTime": 0.5,
@@ -10404,8 +10412,8 @@
         "Attribute": "Int",
         "DamageType": "Cold",
         "ManaCost": 10,
-        "SpellMin": 7.728,
-        "SpellMax": 23.184,
+        "SpellMin": 46.37,
+        "SpellMax": 139.1,
         "Cooldown": 1.0,
         "Delivery": "Brand",
         "CastTime": 0.5,
@@ -10423,8 +10431,8 @@
         "Attribute": "Int",
         "DamageType": "Poison",
         "ManaCost": 10,
-        "SpellMin": 4.62,
-        "SpellMax": 16.17,
+        "SpellMin": 12.01,
+        "SpellMax": 42.04,
         "Cooldown": 1.0,
         "Delivery": "Brand",
         "CastTime": 0.5,
@@ -10495,8 +10503,8 @@
         "Attribute": "Int",
         "DamageType": "Physical",
         "ManaCost": 12,
-        "SpellMin": 4.1,
-        "SpellMax": 12.3,
+        "SpellMin": 9.43,
+        "SpellMax": 28.29,
         "Cooldown": 1.0,
         "Delivery": "Brand",
         "CastTime": 0.5,
@@ -10514,8 +10522,8 @@
         "Attribute": "Int",
         "DamageType": "Fire",
         "ManaCost": 14,
-        "SpellMin": 19.71,
-        "SpellMax": 59.13,
+        "SpellMin": 39.42,
+        "SpellMax": 118.26,
         "Delivery": "Nova",
         "CastTime": 0.5,
         "GemwrightRL": 15
@@ -10532,8 +10540,8 @@
         "Attribute": "Int",
         "DamageType": "Poison",
         "ManaCost": 7,
-        "SpellMin": 26.775,
-        "SpellMax": 42.525,
+        "SpellMin": 53.55,
+        "SpellMax": 85.05,
         "Delivery": "Projectile",
         "CastTime": 0.5,
         "GemwrightRL": 15
@@ -10550,8 +10558,8 @@
         "Attribute": "Int",
         "DamageType": "Physical",
         "ManaCost": 8,
-        "SpellMin": 5,
-        "SpellMax": 8.75,
+        "SpellMin": 10.0,
+        "SpellMax": 17.5,
         "Cooldown": 1.0,
         "Delivery": "Summon",
         "CastTime": 0.45,
@@ -10569,8 +10577,8 @@
         "Attribute": "Int",
         "DamageType": "Physical",
         "ManaCost": 14,
-        "SpellMin": 5.52,
-        "SpellMax": 11.04,
+        "SpellMin": 11.04,
+        "SpellMax": 22.08,
         "Cooldown": 1.0,
         "Delivery": "Summon",
         "CastTime": 0.45,
@@ -10588,8 +10596,8 @@
         "Attribute": "Int",
         "DamageType": "Poison",
         "ManaCost": 2,
-        "SpellMin": 9.0,
-        "SpellMax": 15.0,
+        "SpellMin": 18.0,
+        "SpellMax": 30.0,
         "Delivery": "Beam",
         "Chains": 3,
         "CastTime": 0.3,
@@ -10613,8 +10621,8 @@
         "Attribute": "Int",
         "DamageType": "Poison",
         "ManaCost": 7,
-        "SpellMin": 4,
-        "SpellMax": 7,
+        "SpellMin": 8.0,
+        "SpellMax": 14.0,
         "Cooldown": 1.2,
         "Delivery": "Blink",
         "CastTime": 0.25,
@@ -10632,8 +10640,8 @@
         "Attribute": "Int",
         "DamageType": "Physical",
         "ManaCost": 20,
-        "SpellMin": 9.936,
-        "SpellMax": 18.216,
+        "SpellMin": 19.872,
+        "SpellMax": 36.432,
         "Cooldown": 2.0,
         "Delivery": "Summon",
         "CastTime": 0.45,
@@ -10645,14 +10653,14 @@
     {
       "id": "summon_flame_golem",
       "name": "Flame Golem",
-      "desc": "Raise a flame golem that takes hits. Near it, your minions deal up to 12.5% more damage and slain foes burst for up to 6% of their life (counted up to Rupture Level 150). One Golem at a time (more with Legion of One or items); two of one kind lend one blessing.",
+      "desc": "Raise a flame golem that takes hits. Near it, your minions deal up to 12.5% more damage and slain foes burst for up to 6% of their life. One Golem at a time (more with Legion of One or items); two of one kind lend one blessing.",
       "tags": ["Spell", "Minion", "Fire"],
       "stats": {
         "Attribute": "Str",
         "DamageType": "Fire",
         "ManaCost": 20,
-        "SpellMin": 9.936,
-        "SpellMax": 18.216,
+        "SpellMin": 19.872,
+        "SpellMax": 36.432,
         "Cooldown": 2.0,
         "Delivery": "Summon",
         "CastTime": 0.45,
@@ -10664,14 +10672,14 @@
     {
       "id": "summon_ice_golem",
       "name": "Ice Golem",
-      "desc": "Raise an ice golem that takes hits. Near it, you gain up to 31% more armour, and foes are Chilled up to 15% and deal up to 8% less damage (half on Guardians). One Golem at a time (more with Legion of One or items); two of one kind lend one blessing.",
+      "desc": "Raise an ice golem that takes hits. Near it, you gain up to 31% more armour against hits, and foes are Chilled up to 15% and deal up to 8% less damage (half on Guardians). One Golem at a time (more with Legion of One or items); two of one kind lend one blessing.",
       "tags": ["Spell", "Minion", "Cold"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Cold",
         "ManaCost": 20,
-        "SpellMin": 9.936,
-        "SpellMax": 18.216,
+        "SpellMin": 19.872,
+        "SpellMax": 36.432,
         "Cooldown": 2.0,
         "Delivery": "Summon",
         "CastTime": 0.45,
@@ -10689,8 +10697,8 @@
         "Attribute": "Dex",
         "DamageType": "Lightning",
         "ManaCost": 20,
-        "SpellMin": 9.936,
-        "SpellMax": 18.216,
+        "SpellMin": 19.872,
+        "SpellMax": 36.432,
         "Cooldown": 2.0,
         "Delivery": "Summon",
         "CastTime": 0.45,
@@ -10708,8 +10716,8 @@
         "Attribute": "Int",
         "DamageType": "Poison",
         "ManaCost": 20,
-        "SpellMin": 9.936,
-        "SpellMax": 18.216,
+        "SpellMin": 19.872,
+        "SpellMax": 36.432,
         "Cooldown": 2.0,
         "Delivery": "Summon",
         "CastTime": 0.45,
@@ -10721,14 +10729,14 @@
     {
       "id": "summon_zombie",
       "name": "Raise Zombie",
-      "desc": "Drag zombies out of the ground. They hit hard and every fourth blow slams the ground around their foe.",
+      "desc": "Drag zombies out of the ground. They hit hard and every fourth blow slams the ground around their foe. From gem level 20, while it is on your bar, up to 5 corpses within 4 metres, dead for under 6 seconds, count as minions for minion count bonuses.",
       "tags": ["Spell", "Minion", "Physical"],
       "stats": {
         "Attribute": "Int",
         "DamageType": "Physical",
         "ManaCost": 14,
-        "SpellMin": 9,
-        "SpellMax": 16.5,
+        "SpellMin": 18.0,
+        "SpellMax": 33.0,
         "Cooldown": 1.0,
         "Delivery": "Summon",
         "CastTime": 0.45,
@@ -10771,8 +10779,8 @@
         "Attribute": "Int",
         "DamageType": "Poison",
         "ManaCost": 12,
-        "SpellMin": 9.5625,
-        "SpellMax": 15.9375,
+        "SpellMin": 19.125,
+        "SpellMax": 31.875,
         "Cooldown": 0.5,
         "Delivery": "Aura",
         "CastTime": 0.3,
@@ -10857,8 +10865,8 @@
         "Attribute": "Int",
         "DamageType": "Fire",
         "ManaCost": 12,
-        "SpellMin": 23.4,
-        "SpellMax": 35.1,
+        "SpellMin": 46.8,
+        "SpellMax": 70.2,
         "Delivery": "CorpseBurst",
         "CastTime": 0.55,
         "GemwrightRL": 25
@@ -10875,7 +10883,7 @@
     {
       "id": "gravefeast",
       "name": "Gravefeast",
-      "desc": "Hold to feed fresh corpses near your aim to your minions: each makes them deal 1% more damage and act 0.5% faster for 10 seconds, up to 10 corpses (20 at gem level 20).",
+      "desc": "Hold to feed fresh corpses near your aim to your minions: each makes them deal 1% more damage and act 0.5% faster for 10 seconds.",
       "tags": ["Spell", "Minion", "Corpse", "Channelling", "Duration"],
       "stats": {
         "Attribute": "Int",
@@ -10910,14 +10918,14 @@
     {
       "id": "judgement",
       "name": "Judgement",
-      "desc": "Holy bolts crash down on the target and the enemies nearest it, one after another. Counts as a Skyfall skill.",
+      "desc": "Holy bolts crash down on the target and the enemies nearest it, one after another. Counts as a Skyfall skill. From gem level 15, its strikes fall again 0.4 seconds later for 10% of the damage.",
       "tags": ["Spell", "Area", "Holy"],
       "stats": {
         "Attribute": "Str",
         "DamageType": "Physical",
         "ManaCost": 9,
-        "SpellMin": 40.6233,
-        "SpellMax": 63.4711,
+        "SpellMin": 97.4959,
+        "SpellMax": 152.3306,
         "Delivery": "Skyfall",
         "CastTime": 0.55,
         "GemwrightRL": 1
@@ -10940,8 +10948,8 @@
         "Attribute": "Str",
         "DamageType": "Physical",
         "ManaCost": 8,
-        "SpellMin": 12.7399,
-        "SpellMax": 22.2958,
+        "SpellMin": 55.3803,
+        "SpellMax": 96.9198,
         "Cooldown": 0.5,
         "Delivery": "Orbit",
         "CastTime": 0.35,
@@ -10959,7 +10967,7 @@
     {
       "id": "hammerstorm",
       "name": "Hammerstorm",
-      "desc": "For 6 seconds your spinning hammers gain 2 more hammers, reach 35% farther and deal 10% more damage.",
+      "desc": "For 6 seconds your spinning hammers gain 2 more hammers, turn 20% faster, reach 35% farther and deal 10% more damage.",
       "tags": ["Spell", "Duration", "Holy"],
       "stats": {
         "Attribute": "Str",
@@ -10982,8 +10990,8 @@
         "Attribute": "Str",
         "DamageType": "Physical",
         "ManaCost": 9,
-        "SpellMin": 3.45,
-        "SpellMax": 5.75,
+        "SpellMin": 6.9,
+        "SpellMax": 11.5,
         "Cooldown": 3.0,
         "Delivery": "Ground",
         "CastTime": 0.45,
@@ -11001,7 +11009,7 @@
     {
       "id": "holy_charge",
       "name": "Holy Charge",
-      "desc": "Charge behind your shield and stun the first enemy in your path. The ground where you stop burns with holy light for 2 seconds: enemies on it take 35% of the hit twice a second and are slowed 15%. You regenerate 2% life a second on it.",
+      "desc": "Charge behind your shield and stun the first enemy in your path. The ground where you stop glows with holy light for 2 seconds: enemies on it take 35% of the hit twice a second and are slowed 15%. You regenerate 2% life a second on it.",
       "tags": ["Attack", "Melee", "Movement", "Holy", "Shield", "Area", "Duration"],
       "stats": {
         "Attribute": "Str",
@@ -11033,8 +11041,8 @@
         "Attribute": "Str",
         "DamageType": "Physical",
         "ManaCost": 15,
-        "SpellMin": 6,
-        "SpellMax": 11,
+        "SpellMin": 18.0,
+        "SpellMax": 33.0,
         "Cooldown": 1.5,
         "Delivery": "Summon",
         "CastTime": 0.45,
@@ -11053,8 +11061,8 @@
         "Attribute": "Str",
         "DamageType": "Fire",
         "ManaCost": 14,
-        "SpellMin": 10.391,
-        "SpellMax": 18.1843,
+        "SpellMin": 36.3685,
+        "SpellMax": 63.645,
         "Cooldown": 0.5,
         "Delivery": "Aura",
         "CastTime": 0.3,
@@ -11136,7 +11144,7 @@
         "DamageType": "Physical",
         "ManaCost": 7,
         "Delivery": "Projectile",
-        "Effectiveness": 6.3196,
+        "Effectiveness": 10.1114,
         "GemwrightRL": 25
       },
       "home": ["Ranger", "Samurai"],
@@ -11153,7 +11161,7 @@
         "DamageType": "Physical",
         "ManaCost": 6,
         "Delivery": "Projectile",
-        "Effectiveness": 4.1334,
+        "Effectiveness": 11.4637,
         "GemwrightRL": 1
       },
       "home": ["Ranger"],
@@ -11168,7 +11176,7 @@
     {
       "id": "arrow_rain",
       "name": "Rain of Arrows",
-      "desc": "Fire a volley into the sky that rains down on the target area, striking every enemy inside three times.",
+      "desc": "Fire a volley into the sky that rains down on the target area, striking every enemy inside three times. Not a Projectile.",
       "tags": ["Attack", "Area", "Bow", "Rain"],
       "stats": {
         "Attribute": "Dex",
@@ -11177,7 +11185,7 @@
         "ManaCost": 10,
         "Cooldown": 0.6,
         "Delivery": "Rain",
-        "Effectiveness": 2.2963,
+        "Effectiveness": 3.2148,
         "GemwrightRL": 1
       },
       "home": ["Ranger"],
@@ -11231,7 +11239,7 @@
         "ManaCost": 12,
         "Cooldown": 0.6,
         "Delivery": "Totem",
-        "Effectiveness": 2.5053,
+        "Effectiveness": 3.2569,
         "GemwrightRL": 1
       },
       "home": ["Ranger"],
@@ -11254,7 +11262,7 @@
         "DamageType": "Poison",
         "ManaCost": 7,
         "Delivery": "Projectile",
-        "Effectiveness": 3.1911,
+        "Effectiveness": 4.4675,
         "GemwrightRL": 15
       },
       "home": ["Ranger"],
@@ -11271,7 +11279,7 @@
         "DamageType": "Fire",
         "ManaCost": 7,
         "Delivery": "Projectile",
-        "Effectiveness": 4.5,
+        "Effectiveness": 6.525,
         "GemwrightRL": 15
       },
       "home": ["Ranger"],
@@ -11305,7 +11313,7 @@
         "DamageType": "Physical",
         "ManaCost": 6,
         "Delivery": "Melee",
-        "Effectiveness": 1.0005,
+        "Effectiveness": 1.2506,
         "GemwrightRL": 15
       },
       "home": ["Samurai"],
@@ -11323,7 +11331,7 @@
         "ManaCost": 7,
         "Cooldown": 1.2,
         "Delivery": "Charge",
-        "Effectiveness": 3.9803,
+        "Effectiveness": 4.3783,
         "GemwrightRL": 1
       },
       "home": ["Samurai"],
@@ -11340,7 +11348,7 @@
         "DamageType": "Physical",
         "ManaCost": 9,
         "Delivery": "Melee",
-        "Effectiveness": 2.7518,
+        "Effectiveness": 3.3022,
         "GemwrightRL": 1
       },
       "home": ["Ranger", "Samurai"],
@@ -11405,7 +11413,7 @@
         "ManaCost": 8,
         "Cooldown": 0.5,
         "Delivery": "Orbit",
-        "Effectiveness": 1.7077,
+        "Effectiveness": 2.3054,
         "GemwrightRL": 1
       },
       "home": ["Samurai"],
@@ -11422,7 +11430,7 @@
         "DamageType": "Physical",
         "ManaCost": 9,
         "Delivery": "Melee",
-        "Effectiveness": 1.0626,
+        "Effectiveness": 1.6424,
         "GemwrightRL": 15
       },
       "home": ["Samurai"],
@@ -11432,7 +11440,7 @@
       "id": "sheathe",
       "name": "Sheathe",
       "desc": "Burst every enemy Iaido Thrust has marked, nearest first. A new cut adds 25% of its hit to a mark, other hits 8%.",
-      "tags": ["Attack", "Melee", "Area"],
+      "tags": ["Attack", "Melee", "Area", "Sheathe"],
       "stats": {
         "Attribute": "Dex",
         "WeaponKinds": ["OneHandSword", "Dagger", "Claw", "Fist", "DualBlades", "TwoHandSword"],
@@ -11487,7 +11495,7 @@
         "ManaCost": 8,
         "Cooldown": 0.9,
         "Delivery": "Leap",
-        "Effectiveness": 3.4,
+        "Effectiveness": 4.42,
         "GemwrightRL": 1
       },
       "home": ["Samurai"],
@@ -11548,7 +11556,7 @@
     {
       "id": "earthshatter",
       "name": "Earthshatter",
-      "desc": "Slam a fissure into the ground toward the cursor. Enemies it kills leave a rock spike that shatters a moment later.",
+      "desc": "Slam a fissure into the ground toward the cursor. Enemies it kills leave a rock spike that shatters a moment later. From gem level 20, they leave one more spike.",
       "tags": ["Attack", "Melee", "Slam", "Area"],
       "stats": {
         "Attribute": "Str",
@@ -11565,7 +11573,7 @@
         "ManaCost": 10,
         "Cooldown": 1.2,
         "Delivery": "Slam",
-        "Effectiveness": 5.8963,
+        "Effectiveness": 16.5833,
         "GemwrightRL": 1
       },
       "home": ["Warrior", "Paladin"],
@@ -11574,7 +11582,7 @@
     {
       "id": "rending_slam",
       "name": "Rending Slam",
-      "desc": "Slam a two-handed weapon down: a shockwave runs toward the cursor, hitting every enemy on its line. Adds 4% of your maximum life to its base damage.",
+      "desc": "Slam a two-handed weapon down: a shockwave runs toward the cursor, hitting every enemy on its line.",
       "tags": ["Attack", "Melee", "Slam", "Area", "Physical"],
       "stats": {
         "Attribute": "Str",
@@ -11582,7 +11590,7 @@
         "DamageType": "Physical",
         "ManaCost": 8,
         "Delivery": "Slam",
-        "Effectiveness": 2.7,
+        "Effectiveness": 3.934,
         "GemwrightRL": 15
       },
       "home": ["Warrior", "Paladin"],
@@ -11666,7 +11674,7 @@
     {
       "id": "added_lightning",
       "name": "Added Lightning",
-      "desc": "Adds 1 to 6 lightning damage, scaled by gem level. +10% chance to Shock.",
+      "desc": "Adds 1 to 6 lightning damage, scaled by gem level. +10% chance to Shock, on top of the 6% base.",
       "tags": ["Spell", "Attack"],
       "stats": {
         "Attribute": "Dex",
@@ -11678,7 +11686,7 @@
     {
       "id": "added_poison",
       "name": "Added Poison",
-      "desc": "Adds 1 to 6 poison damage, scaled by gem level. Penetrates 10% poison resistance. Any hit with poison damage can poison; minions at half strength.",
+      "desc": "Adds 1 to 6 poison damage, scaled by gem level. Penetrates 10% poison resistance. Its hits have the 10% base chance to Poison; minions at half strength.",
       "tags": ["Attack", "Spell"],
       "stats": {
         "Attribute": "Int",
@@ -11691,7 +11699,7 @@
     {
       "id": "added_fire",
       "name": "Added Fire",
-      "desc": "Spells gain 2 to 5 fire damage, scaled by gem level. Every skill gains 30% of its physical damage (before conversion) as extra fire damage.",
+      "desc": "Spells gain 2 to 5 fire damage, scaled by gem level. Every skill gains 30% of its physical damage (before conversion) as extra fire damage. Fire hits have a 6% base chance to Ignite.",
       "tags": ["Attack", "Melee", "Slam", "Minion", "Spell"],
       "stats": {
         "Attribute": "Str",
@@ -11912,7 +11920,7 @@
     {
       "id": "bloodlust_support",
       "name": "Bloodlust",
-      "desc": "Melee skills only. Each kill grants 1 Bloodlust stack (up to 50): 1% increased melee damage, 0.2% increased melee attack speed and 0.1% increased movement speed. Minion kills grant it half the time.",
+      "desc": "Melee skills only. Each kill grants 1 Bloodlust stack (up to 50): 0.5% more melee damage, 0.2% increased melee attack speed and 0.1% increased movement speed. Minion kills grant it half the time. Its more damage adds together with your other engines into one more.",
       "tags": ["Melee"],
       "stats": {
         "Attribute": "Str",
@@ -11975,7 +11983,7 @@
     {
       "id": "totem_support",
       "name": "Spell Totem",
-      "desc": "Casting places a totem (1 at a time, 8 s) that casts the spell at the nearest enemy every 0.8 s, whatever your cast speed. 35% less damage. Only Projectile, Chain, Nova and Skyfall spells can use it, not Sparks, Orbiting Hammers, Living Orb or Winter Orb. Spell Echo echoes the totem's casts at 20% less damage each. A Totem's Judgement strikes for 60% of your own cast.",
+      "desc": "Casting places a totem (1 at a time, 8 s) that casts the spell at the nearest enemy every 0.8 s, whatever your cast speed. 35% less damage. Only for Projectile, Chain, Nova and Skyfall spells, not Sparks, Orbiting Hammers, Living Orb or Winter Orb. Spell Echo echoes the totem's casts at 20% less damage each. A Totem's Judgement strikes for 60% of your own cast.",
       "tags": ["Spell"],
       "stats": {
         "Attribute": "Int",
@@ -11988,7 +11996,7 @@
     {
       "id": "arrow_totem",
       "name": "Arrow Totem",
-      "desc": "Firing places a totem (1 at a time, lasts 8 s) that shoots the bow skill at the nearest enemy every 0.8 s instead of you. 60% less damage. Arrow-firing bow skills only. Works with Multiple Totems.",
+      "desc": "Firing places a totem (1 at a time, lasts 8 s) that shoots the bow skill at the nearest enemy every 0.8 s instead of you. 50% less damage. Arrow-firing bow skills only. Works with Multiple Totems.",
       "tags": ["Bow"],
       "stats": {
         "Attribute": "Dex",
@@ -12013,7 +12021,7 @@
     {
       "id": "bone_guard",
       "name": "Bone Guard",
-      "desc": "Minions have 20% more life, 50% more armour and regenerate 2.5% life per second. While one is within 9 m, you have 30% more armour plus 10 per level, and regenerate 1% life per second.",
+      "desc": "Minions have 20% more life, 50% more armour and regenerate 2.5% life per second. While one is within 9 m, you have 30% more armour against hits, plus 10 per level, and regenerate 1% life per second.",
       "tags": ["Minion"],
       "stats": {
         "Attribute": "Str",
@@ -12085,7 +12093,7 @@
     {
       "id": "skyfall",
       "name": "Skyfall",
-      "desc": "The skill drops onto its target from above. For Projectile, Chain, Spark and Nova spells, projectile attacks, Earthshatter and Ballista volleys; not Crescent Slash, Orbiting Hammers, Living Orb or Winter Orb. Hits each enemy once per use; extra projectiles merge into one bigger strike. 20% less damage.",
+      "desc": "Drops the skill onto its target from above. Hits each enemy once per use; extra projectiles merge into one bigger strike. Uses Skyfall damage bonuses, not Projectile ones. 20% less damage. For Projectile, Chain, Spark and Nova spells, projectile attacks, Earthshatter and Ballista volleys; not Crescent Slash, Orbiting Hammers, Living Orb or Winter Orb.",
       "tags": ["Projectile", "Chain", "Nova", "Brand"],
       "stats": {
         "Attribute": "Int",
@@ -12148,7 +12156,7 @@
     {
       "id": "deathblow",
       "name": "Deathblow",
-      "desc": "125% increased Critical Strike damage. Minion skills: half strength.",
+      "desc": "+18% Critical Strike Multiplier. Minion skills: half strength.",
       "tags": ["Attack", "Spell"],
       "stats": {
         "Attribute": "Int",
@@ -12161,7 +12169,7 @@
     {
       "id": "orbit",
       "name": "Orbit",
-      "desc": "Projectiles circle you for 1.5 s, then each flies at the nearest enemy. Spells gain +1 projectile and deal 40% less damage; attacks deal 50% less damage. Up to 24 circle at once. Repeat hits on one enemy from the same cast deal 95% less damage (attacks 97% less). Not for Orbiting Hammers or Winter Orb.",
+      "desc": "Projectiles circle you for 1.5 s, then each flies at the nearest enemy. Spells gain +1 projectile. 40% less damage. Up to 24 circle at once. Repeat hits on one enemy from the same cast deal 95% less damage (attacks 97% less). Not for Orbiting Hammers or Winter Orb.",
       "tags": ["Projectile"],
       "stats": {
         "Attribute": "Int",
@@ -12174,7 +12182,7 @@
     {
       "id": "channel_mastery",
       "name": "Unbroken Channel",
-      "desc": "Up to 25% more damage, ramping in over the first second of each channel. 20% less channelling cost.",
+      "desc": "Up to 25% more damage, ramping in over the first second of each channel. 10% less channelling cost.",
       "tags": ["Channelling"],
       "stats": {
         "Attribute": "Int",
@@ -12235,7 +12243,7 @@
     {
       "id": "rain_support",
       "name": "Rain",
-      "desc": "Projectiles rain down on the target area instead, striking every enemy inside three times (four with 4 or more projectiles). 50% less damage. Ballista bolts rain down twice. Not for Crescent Slash, Orbiting Hammers or Winter Orb.",
+      "desc": "Projectiles rain down on a 2 m circle at the target area instead, striking every enemy inside three times (four with 4 or more projectiles). 50% less damage. Ballista bolts rain down twice. Not for Crescent Slash, Orbiting Hammers or Winter Orb.",
       "tags": ["Projectile"],
       "stats": {
         "Attribute": "Dex",
@@ -12248,7 +12256,7 @@
     {
       "id": "trap_support",
       "name": "Trap",
-      "desc": "Throws the skill as a trap (up to 3, 16 s each) that goes off when an enemy comes within 4 m and re-arms after about 1 s. 12% more Trap damage, 25% increased damage. Each strike is its own hit at 35% less damage, the first at 40% more. A Ballista springs up where its trap goes off. With a Totem gem: no trap, only the 25% increased. Works with Ember Spark, Rime Spark and Venom Spark, not Storm Spark, Crescent Slash, Orbiting Hammers, Living Orb or Winter Orb.",
+      "desc": "Throws the skill as a trap (max 3 total, 16 s each) that goes off when an enemy comes within 4 m and re-arms after about 1 s. 12% more Trap damage, 25% increased damage. Each strike is its own hit at 35% less damage, the first at 40% more. A Ballista springs up where its trap goes off and stands 8 s. With a Totem gem: no trap, only the 25% increased. Works with Ember Spark, Rime Spark and Venom Spark; not Storm Spark, Crescent Slash, Orbiting Hammers, Living Orb or Winter Orb.",
       "tags": ["Projectile", "Nova", "Chain"],
       "stats": {
         "Attribute": "Dex",
@@ -12313,7 +12321,7 @@
     {
       "id": "cast_on_crit",
       "name": "Cast on Crit",
-      "desc": "Link a spell and it casts whenever this skill crits. Link nothing and it fires off your skills' crits: a spell casts itself when another skill crits (once per 0.3 s), an attack strikes again (once per 0.75 s, 58% less damage in all; Cyclone instead hits every enemy around it again). All Cast on Crit together fire at most once per 0.15 s. Triggered skills must be on your skill bar, pay full mana, deal 25% less damage and never spend your last 20% of mana. On a totem or Ballista: its linked spell only, once per second. A Trap on the linked spell is ignored: it is cast as itself.",
+      "desc": "Link a spell: it casts when this skill crits. Link nothing: a spell casts itself when another skill crits (once per 0.3 s), an attack strikes again (once per 0.75 s, 50% less damage in all; Cyclone hits all around). All Cast on Crit together fire once per 0.15 s at most. Triggered skills must be on your skill bar, pay full mana, deal 10% less damage and never spend your last 20% of mana. On a totem or Ballista: its linked spell only, once per second. Traps on the linked spell are ignored.",
       "tags": ["Attack", "Spell"],
       "stats": {
         "Attribute": "Dex",
@@ -12377,7 +12385,7 @@
     {
       "id": "living_storm",
       "name": "Gathering Storm",
-      "desc": "Shocks from this skill stack: 2 more Shocks on an enemy (3 in all), up to 75% more damage taken. +25% chance to Shock with Lightning hits. Minion skills: half strength.",
+      "desc": "Shocks from this skill stack: 2 more Shocks on an enemy (3 in all), added up in full. +25% chance to Shock with Lightning hits. Minion skills: half strength.",
       "tags": ["Attack", "Spell"],
       "stats": {
         "Attribute": "Dex",
@@ -12403,7 +12411,7 @@
     {
       "id": "shatter",
       "name": "Shatter",
-      "desc": "Chilled or Frozen enemies this skill kills shatter for 12% of their maximum Life (counted up to Rupture Level 150) as Cold damage to enemies within 3.5 m, chilling them; enemies the burst kills shatter too. 20% increased effect of Chill. Minions: half strength.",
+      "desc": "Chilled or Frozen enemies this skill kills shatter for 6% of their maximum Life as Cold damage to enemies within 3.5 m. 20% increased effect of Chill. Minions: half strength.",
       "tags": ["Attack", "Spell"],
       "stats": {
         "Attribute": "Dex",
@@ -12529,7 +12537,7 @@
     {
       "id": "funeral_pyre",
       "name": "Funeral Pyre",
-      "desc": "Enemies the skill's hits kill burst for 15% of their maximum Life as Fire damage within 2.5 m (Rupture Level 200 Life at most, bosses 150), scaled by the skill's increased and more damage. Not a hit; never chains.",
+      "desc": "Enemies the skill's hits kill burst for 15% of their maximum Life as Fire damage within 2.5 m. Counts at most Rupture Level 200 Life, Unique and Guardian enemies in full. Scaled by its increased and more damage. Not a hit; never chains.",
       "tags": ["Attack", "Spell"],
       "stats": {
         "Attribute": "Int",
@@ -12616,7 +12624,7 @@
     {
       "id": "grave_conscription",
       "name": "Grave Conscription",
-      "desc": "Enemies killed by this attack have a 25% chance to rise as your Zombie while you have fewer than 4 (at most once every 0.5 seconds). Your minion damage and life apply to them.",
+      "desc": "Enemies killed by this attack have a 25% chance to rise as your Zombie while you are below your Zombie limit (at most once every 0.5 seconds). Your minion damage and life apply to them.",
       "tags": ["Attack"],
       "stats": {
         "Attribute": "Str",
@@ -12717,7 +12725,7 @@
     {
       "id": "spreading_pyre",
       "name": "Spreading Pyre",
-      "desc": "The corpse burst leaps to the nearest fresh corpse in its radius, up to 3 times, each for 70% of the one before (Pyre Burst at gem level 20: 20%, 14%, 9.8%, 6.9% of the slain enemy's life, counted at Rupture Level 200 at most, bosses 150). Enemies it kills leave corpses it can leap to.",
+      "desc": "The corpse burst leaps to the nearest fresh corpse up to 3 times, each at 70% of the last. Pyre Burst at gem level 20: 20%, 14%, 9.8%, 6.9% of the slain enemy's life, counted at Rupture Level 200 at most, Unique and Guardian enemies in full. Its kills leave corpses to leap to.",
       "tags": ["Corpse"],
       "stats": {
         "Attribute": "Int",
@@ -12765,7 +12773,7 @@
     {
       "id": "killer_instinct",
       "name": "Killer Instinct",
-      "desc": "Minions from this skill gain +2% base critical strike chance, 100% increased critical strike chance and 50% increased Critical Strike damage.",
+      "desc": "Minions from this skill gain +2% base critical strike chance, 100% increased critical strike chance and +7% Critical Strike Multiplier.",
       "tags": ["Minion"],
       "stats": {
         "Attribute": "Dex",
@@ -12777,7 +12785,7 @@
     {
       "id": "ironclad_fury",
       "name": "Ironclad Fury",
-      "desc": "0.25% more damage per 1,000 Armour you have (40,000 Armour: 10% more). Works on any attack or spell, totems and traps included.",
+      "desc": "0.15% more damage per 1,000 Armour you have (40,000 Armour: 6% more). Works on any attack or spell, totems and traps included.",
       "tags": ["Attack", "Spell"],
       "stats": {
         "Attribute": "Str",
@@ -12924,7 +12932,7 @@
     {
       "id": "pale_apprentices",
       "name": "Pale Apprentices",
-      "desc": "Enemies the linked spell kills have a 20% chance to rise as your Skeletal Mage (up to 3, at most every 0.5 s). They use your minion damage and life, and the supports linked to Summon Skeletal Mage.",
+      "desc": "Enemies the linked spell kills have a 20% chance to rise as your Skeletal Mage (up to your Skeletal Mage limit, at most every 0.5 s). They use your minion damage and life, and the supports linked to Summon Skeletal Mage.",
       "tags": ["Spell"],
       "stats": {
         "Attribute": "Int",
@@ -12963,7 +12971,7 @@
     {
       "id": "kindled_remains",
       "name": "Kindled Remains",
-      "desc": "Each pulse or hit bursts up to 3 fresh corpses within 2.5 m (4 a second at most). Each burst hits within 2 m as the skill's damage type for a share of the corpse's life (12.6% below Rupture Level 50, 25.2% at 50-99, 28.8% from 100), scaled by the skill's increased and more damage. Cannot crit.",
+      "desc": "Each pulse or hit bursts up to 3 fresh corpses within 2.5 m (4 a second at most). Each burst hits within 2 m as the skill's damage type for a share of the corpse's life (12.6% below Rupture Level 50, 25.2% at 50-99, 28.8% from 100). Scaled by the skill's increased and more damage. Cannot crit.",
       "tags": ["Area", "Melee", "Channelling"],
       "stats": {
         "Attribute": "Str",
@@ -12976,7 +12984,7 @@
     {
       "id": "chaos",
       "name": "Chaos",
-      "desc": "40% of each hit becomes Entropy: Chaos damage (10% more) that ignores Armour and elemental Resistance. No Ailments or Leech. Not for minion skills.",
+      "desc": "21% of each hit becomes Entropy: Chaos damage (7% more) that ignores Armour and elemental Resistance. No Ailments or Leech. Not for minion skills.",
       "tags": ["Attack", "Spell"],
       "stats": {
         "Attribute": "Int",
@@ -12988,7 +12996,7 @@
     {
       "id": "entropic_focus",
       "name": "Entropic Focus",
-      "desc": "Entropy this skill lays implodes for 22% more damage.",
+      "desc": "Entropy this skill lays implodes for 8% more damage.",
       "tags": ["Attack", "Spell"],
       "stats": {
         "Attribute": "Int",
@@ -13012,7 +13020,7 @@
     {
       "id": "gathering_dark",
       "name": "Gathering Dark",
-      "desc": "Entropy from this skill implodes after 6 s instead of 3, for 20% more damage. Sheathe, Iaido Thrust and Grave Debt still implode it early.",
+      "desc": "Entropy from this skill implodes after 6 s instead of 3, for 14% more damage. Sheathe, Iaido Thrust and Grave Debt still implode it early.",
       "tags": ["Attack", "Spell"],
       "stats": {
         "Attribute": "Int",
@@ -13036,7 +13044,7 @@
     {
       "id": "pact_of_ruin",
       "name": "Pact of Ruin",
-      "desc": "Costs life instead of mana, with 30% more cost. Another 15% of the hit becomes Entropy on the enemy instead of striking, and this skill's Entropy implodes for 6% more damage.",
+      "desc": "Costs life instead of mana, with 30% more cost. Another 10% of the hit becomes Entropy on the enemy instead of striking, and this skill's Entropy implodes for 4% more damage.",
       "tags": ["Attack", "Spell"],
       "stats": {
         "Attribute": "Str",

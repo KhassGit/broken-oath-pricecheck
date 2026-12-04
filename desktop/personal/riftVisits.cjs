@@ -2,7 +2,7 @@ const { newMap, recordMap, capitalLocation } = require('./mapFarm.cjs');
 const BEGIN = /LogBrokenOath: Display: SigTel\d+: Rift start slotted /;
 const EXIT = /LogBrokenOath: Telemetry: zone_exit (\w+) reason (\w+)/;
 const CLOCK = /LogBrokenOath: Telemetry: zone_exit clock .* wall_s (\d+)/;
-function recordVisit(session, line, time) {
+function recordVisit(session, line, time, requireStart = false) {
   const runLevels =
     /Display: (?:RivenTier\d+: enter RL (\d+) RT (-?\d+)\b|Online: run \S+ started \(RL (\d+), Riven Tier (-?\d+)\))/.exec(
       line,
@@ -172,7 +172,8 @@ function recordVisit(session, line, time) {
         at !== null &&
         time(line) >= at &&
         time(line) - at < 1000 &&
-        Number.isSafeInteger(seconds)
+        Number.isSafeInteger(seconds) &&
+        (!requireStart || session.visit)
       ) {
         const visits = (session.visits ||= []);
         if (visits.at(-1)?.at !== at) {
@@ -263,7 +264,10 @@ function recordVisit(session, line, time) {
   const loadout = session.nextVisit || session.visit;
   if (loadout) {
     const sigilEffects = /Display: Sigil: the run's juice \((\d+) sigils?\): (.+)/.exec(line);
-    if (sigilEffects) loadout.sigilEffects = sigilEffects[2].trim();
+    if (sigilEffects) {
+      loadout.sigilEffects = sigilEffects[2].trim();
+      loadout.usedCount ??= Number(sigilEffects[1]);
+    }
     const equipped = /Display: Sigil: (\d+) slotted into \S+ \(([^)]*)\)/.exec(line);
     if (equipped) {
       const ids = equipped[2].trim().split(/\s+/).filter(Boolean);

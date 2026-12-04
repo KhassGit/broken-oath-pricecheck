@@ -1,11 +1,18 @@
+import { itemTypes } from './itemTypes.js';
 import { ailmentPages, dotDetails } from './ailments.js';
 import { combatSourceTables, damageOverview, damageTypes } from './damageTypes.js';
 import { formatUniqueMod, hasDisplayableUniqueMod, uniqueItemTitle } from './formatUniqueMod.mjs';
 import { itemIcon } from '../marketArt';
 import { guardianRoll } from './guardianRoll.mjs';
-import { coreRoll } from './coreRoll.mjs';
+import { wikiStatus } from './wikiStatus.js';
+const estimate = wikiStatus.verified
+  ? { en: '', ru: '' }
+  : { en: 'Unverified estimate: ', ru: 'Непроверенная оценка: ' };
+import { coreEstimateCaveat, coreRoll } from './coreRoll.mjs';
+import { uniqueSourceLines } from './uniqueSourceLines.mjs';
 import bossRewards from './bossRewardsData.mjs';
 import dropCatalog from './dropCatalog.json';
+import { namedDropExamples } from './namedDropExamples.mjs';
 import bossLocations from './bossLocations.json';
 import sockets from './socketItems.json';
 import cubeItems from './cubeItems.json';
@@ -17,13 +24,9 @@ import mapActivities from './mapActivities.json';
 import wikiRecords from './wikiRecords.json';
 import { characterStats } from './characterStats.js';
 import { lootGuides } from './lootGuides.js';
-import idols from './idols.json';
-import equipment from './equipment.json';
-import uniques from './uniques.json';
-import materials from './materials.json';
-import records from './cubeReference.json';
+import { cubeLabs, cubeRecords } from './cubeRecords.js';
+export { cubeLabs, cubeRecords };
 import { forgeGuides, currencyGuides } from './forgeGuides.js';
-export const cubeLabs = [...idols, ...equipment, ...uniques, ...materials];
 import { gearOps, cubeOps } from './craftSession.mjs';
 export const forgeLabIds = [
   'forge_rivenstone',
@@ -32,18 +35,6 @@ export const forgeLabIds = [
   'forge_socket',
 ];
 export const forgeLabs = forgeGuides.filter((g) => gearOps.has(g.kind));
-export const cubeRecords = records.map((r) => {
-  const lab = cubeLabs.find((g) => g.recipe === r.recipe);
-  return {
-    ...r,
-    category: 'cube',
-    group: 'operations',
-    title: lab?.title || r.recipe,
-    icon: lab?.icon || 'i_rune_gebo_r64',
-    keys: r.family + ' ' + r.keeps + ' ' + r.uses,
-    lab,
-  };
-});
 export const codexRedirects = new Map([
   ['codex-c30_Steps_22_Text', 'codex-dot'],
   ['codex-c30_Steps_19_Text', 'codex-increased-more'],
@@ -134,6 +125,7 @@ export const database = [
   ...currencyGuides,
   ...forgeGuides,
   ...cubeRecords,
+  ...itemTypes,
   ...characterStats,
   ...ailmentPages,
   damageOverview,
@@ -228,9 +220,11 @@ for (const [name, rows] of pools) {
   const variants = Object.fromEntries(
     rows.map((row) => [JSON.stringify(row), [...dropVariants.get(JSON.stringify(row))]]),
   );
-  let encounter = entries.find((g) =>
-    g.title.split('|').some((t) => norm(t) === norm(encounterTitles[key] || name)),
+  const title = norm(encounterTitles[key] || name);
+  const candidates = entries.filter((entry) =>
+    entry.title.split('|').some((label) => norm(label) === title),
   );
+  let encounter = candidates.find((entry) => entry.category === 'mechanics') || candidates[0];
   if (!encounter && sourceNotes[name]) {
     encounter = {
       id: 'encounter-' + key,
@@ -396,7 +390,9 @@ for (const [name, location] of Object.entries(bossLocations)) {
     'Item|Предмет',
     'Requirement|Условие',
     'Item drop weight|Вес предмета',
-    'Chance per kill|Шанс за убийство',
+    wikiStatus.verified
+      ? 'Chance per kill|Шанс за убийство'
+      : 'Estimated chance per kill (unverified)|Оценка шанса за убийство (не проверена)',
   ];
   page.headings = ['Where to find|Где искать', 'Drop pool|Пул добычи'];
   page.paragraphs = [
@@ -455,7 +451,7 @@ worldDropPage.headings.push(
 );
 worldDropPage.paragraphs.push(
   'Ordinary random uniques unlock at monster level 5. For one ordinary gear attempt, multiply its gear-drop probability by the probability of a unique on that roll and the item’s share among eligible uniques. Slot selection and level can restrict the candidates. In the Massadian Fire Lands both Wildfire Coil and Rampart of Embers get ×4 weight in the unique pick. A Guardian has separate red rolls: the game log records +25% Guardian red chance with one intact sigil, and the per-slot bonus also applies to the Core jackpot. The recorded RedRate103 global multiplier was ×0.50. The published table alone cannot establish the final per-kill probability.|Обычный случайный уник доступен с 5-го уровня монстра. Для одной попытки умножаются три вероятности: получить бросок экипировки, получить на нём уник и выбрать нужный предмет среди допущенных. Слот и уровень могут ограничивать выбор. В Massadian Fire Lands у Wildfire Coil и Rampart of Embers вес при выборе уника умножается на 4. У Стража отдельные броски: с одной целой печатью журнал показывает +25% к шансу красного предмета Стража. Бонус за слоты действует и на джекпот Ядра. В проверенном журнале глобальный множитель RedRate103 равен ×0,50. Для итогового шанса за убийство одной таблицы весов недостаточно.',
-  'The named-source table chase_sources113.json defines a separate OneIn roll when the specified boss and level requirements match. Aegis of the Unbowed Saint has a base roll of 1/40 (2.5%) from the Last Jarl at RL 170+. Mardoth’s Last Pebble has 1/6600 (0.01515%) from a Riven Guardian at Riven Tier 50+. These are the source-table odds before any applicable runtime adjustments.|В chase_sources113.json задан отдельный бросок OneIn при подходящем боссе и уровне. У Aegis of the Unbowed Saint базовый шанс с Last Jarl при RL 170+ равен 1/40 (2,5%). У Mardoth’s Last Pebble с Riven Guardian при Riven Tier 50+ — 1/6600 (0,01515%). Это значения таблицы источников до возможных поправок во время игры.',
+  namedDropExamples(dropCatalog),
 );
 
 const rateGroups = {
@@ -606,6 +602,7 @@ for (const item of cubeItems.uniques) {
     headers: [],
     rows: [],
     uniqueId: item.id,
+    sourceLines: uniqueSourceLines(drop),
   };
   if (drop?.pool && drop?.weight != null)
     page.paragraphs[1] =
@@ -653,8 +650,10 @@ for (const item of cubeItems.uniques) {
   }
   if (drop?.pool === 'Primal' && sources.includes('Riven Lord')) {
     page.headings.push('Where to farm|Где фармить');
+    const lordChance = (lang) =>
+      bossRewards.lordPrimal.toLocaleString(lang, { style: 'percent', maximumFractionDigits: 4 });
     page.paragraphs.push(
-      "Open The Core with a Core Sigil in a map's Core slot, or kill a Riven Lord in the Atlas. Each Lord rolls an 8% chance for the Primal pool. An ordinary eligible unique roll can also become Primal (0.02% from ilvl 61). The item must qualify for that roll.|Откройте Ядро, вставив Core Sigil в слот Core на карте, или убейте Ривен-лорда в Атласе. У каждого лорда есть 8% на бросок по пулу Primal. Обычный бросок уника с ilvl 61 также может стать Primal с шансом 0,02%. Для конкретного предмета должен подходить уровень добычи.",
+      `Open The Core with a Core Sigil in a map's Core slot, or kill a Riven Lord in the Atlas. Each Lord has a ${lordChance('en')} chance to roll the Primal pool. An ordinary eligible unique roll can also become Primal (0.02% from ilvl 61). The item must qualify for that roll.|Откройте Ядро, вставив Core Sigil в слот Core на карте, или убейте Ривен-лорда в Атласе. У каждого лорда есть ${lordChance('ru')} на бросок по пулу Primal. Обычный бросок уника с ilvl 61 также может стать Primal с шансом 0,02%. Для конкретного предмета должен подходить уровень добычи.`,
     );
   }
   const guardians = [...new Set(sources.map((source) => dropSourcePages.get(source)))].filter(
@@ -675,12 +674,14 @@ for (const item of cubeItems.uniques) {
       chance.toLocaleString(lang, { style: 'percent', maximumSignificantDigits: 4 });
     page.headings.push('Ordinary Guardian kill · example|Обычное убийство стража · пример');
     page.paragraphs.push(
-      guardian.title.split('|')[0] +
+      estimate.en +
+        guardian.title.split('|')[0] +
         ' · ' +
         percent('en') +
         ' (hero, monster and drop level ' +
         level +
         ', no rarity, sigil bonus or Favour).|' +
+        estimate.ru +
         (guardian.title.split('|')[1] || guardian.title.split('|')[0]) +
         ' · ' +
         percent('ru') +
@@ -709,8 +710,12 @@ for (const item of cubeItems.uniques) {
         .join('; ');
     page.headings.push('Core reward per kill|Награда за убийство Ядра');
     page.paragraphs.push(
-      summary('en') +
+      coreEstimateCaveat.en +
+        ' ' +
+        summary('en') +
         ' (ilvl 84, RL 200, depth 200, 0 intact slots).|' +
+        coreEstimateCaveat.ru +
+        ' ' +
         summary('ru') +
         ' (ilvl 84, RL 200, глубина 200, целых печатей 0).',
     );
@@ -726,6 +731,79 @@ for (const item of cubeItems.uniques) {
   }
   uniquePages.set(item.id, page);
   database.push(page);
+}
+
+const rewardConditions = {
+  jackpot: ['jackpot', 'джекпот', '大奖', '잭팟'],
+  'wave chest': ['wave chest', 'сундук за волны', '波次宝箱', '웨이브 상자'],
+  'any kill in eligible Ruptures': [
+    'any kill in eligible Ruptures',
+    'любое убийство в подходящих разломах',
+    '在符合条件的裂隙中击杀任意敌人',
+    '조건에 맞는 균열에서 적 처치',
+  ],
+};
+
+function rewardLocations(locations) {
+  return [0, 1, 2, 3]
+    .map((language) =>
+      locations
+        .map((location) =>
+          location
+            .split(' · ')
+            .map((part) => {
+              if (part.startsWith('×'))
+                return (
+                  ['pool weight', 'вес в пуле', '掉落池权重', '드롭 풀 가중치'][language] +
+                  ' ' +
+                  part
+                );
+              return rewardConditions[part]?.[language] ?? part;
+            })
+            .join(' · '),
+        )
+        .join(', '),
+    )
+    .join('|');
+}
+
+// Keep reward conditions from the catalog, including jackpots and wave chests.
+for (const guide of database.filter((entry) => entry.category === 'mechanics')) {
+  const sources = new Set([
+    ...[...dropSourcePages].filter(([, page]) => page.id === guide.id).map(([name]) => name),
+  ]);
+  const drops = [];
+  const rows = [];
+  for (const page of uniquePages.values()) {
+    const drop = uniqueDrops[page.uniqueId];
+    const locations = (drop?.sources || []).filter((name) => sources.has(name.split(' · ')[0]));
+    if (drop?.favoured && sources.has(drop.favoured.zone))
+      locations.push(drop.favoured.zone + ' · ×' + drop.favoured.weightMultiplier);
+    if (!locations.length) continue;
+    drops.push(page);
+    rows.push([
+      page.title,
+      page.paragraphs[0],
+      rewardLocations(locations),
+      drop.flags?.includes('Chase') ? 'Chase' : '—',
+    ]);
+  }
+  if (!rows.length) continue;
+  guide.damageTables = [
+    ...(guide.damageTables || []),
+    {
+      group: 'uniqueItems',
+      title: 'Unique drops|Уникальная добыча|暗金掉落|고유 아이템 드롭',
+      headers: [
+        'Unique|Уник|暗金|고유 아이템',
+        'Base|База|基底|베이스',
+        'Source|Источник|来源|출처',
+        'Chase',
+      ],
+      rows,
+      targets: new Map(rows.map((row, i) => [row, drops[i].id])),
+    },
+  ];
 }
 
 // Source overview tables share the same catalog identities as their item cards.
@@ -744,7 +822,9 @@ for (const page of database) {
   page.headers = [
     ...page.headers,
     ...(hasWeight ? [] : ['Catalog weight|Вес в каталоге']),
-    'Chance by source|Шанс по источнику',
+    wikiStatus.verified
+      ? 'Chance by source|Шанс по источнику'
+      : 'Estimated chance by source (unverified)|Оценка шанса по источнику (не проверена)',
   ];
   const variants = {};
   page.rows = page.rows.map((row) => {
@@ -773,7 +853,7 @@ for (const page of database) {
         const odds = src.match(/1\/[\d,]+/);
         if (odds) chances.add(source + ' · ' + odds[0]);
         const boss = dropSourcePages.get(source);
-        if (boss?.headers?.[3]?.startsWith('Chance per kill')) {
+        if (/chance per kill/i.test(boss?.headers?.[3] || '')) {
           for (const reward of boss.rows.filter(
             (r) => boss.variants?.[JSON.stringify(r)]?.includes(id) && r[3] !== '—',
           ))
@@ -785,7 +865,8 @@ for (const page of database) {
       chances.add(
         'The Core · ' +
           [...coreChances].join(' / ') +
-          ' (ilvl 84 · RL 200 · depth 200 · 0 intact slots · Standard Core)',
+          ' (ilvl 84 · RL 200 · depth 200 · 0 intact slots · Standard Core). ' +
+          coreEstimateCaveat.en,
       );
     const cells = [
       ...row,

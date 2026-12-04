@@ -47,6 +47,39 @@ function lastCharacterSession(state) {
   return latest;
 }
 
+function riftReportSessions(state, character) {
+  const recorded = Object.values(state.sessions);
+  const name = character?.hero?.name;
+  if (!name && recorded.some((s) => s.hero?.name)) return null;
+  const candidates = recorded.filter((s) => !name || s.hero?.name === name);
+  const compatible = (a, b) => !a || !b || a === b;
+  const sessions = candidates.filter((s) => {
+    if (!name || s === character) return true;
+    const league = character.gameLeague && s.gameLeague;
+    const role = character.hero?.role && s.hero?.role;
+    if (
+      !compatible(s.gameLeague, character.gameLeague) ||
+      !compatible(s.hero?.role, character.hero?.role)
+    )
+      return false;
+    const ambiguous = (a, b, values) => (!a || !b) && new Set(values.filter(Boolean)).size > 1;
+    return (
+      !ambiguous(
+        s.gameLeague,
+        character.gameLeague,
+        candidates.filter((c) => compatible(c.hero?.role, role)).map((c) => c.gameLeague),
+      ) &&
+      !ambiguous(
+        s.hero?.role,
+        character.hero?.role,
+        candidates.filter((c) => compatible(c.gameLeague, league)).map((c) => c.hero?.role),
+      )
+    );
+  });
+  if (sessions.some((s) => s.visitOffset != null && s.visitOffset < s.offset)) return null;
+  return sessions;
+}
+
 function privateMarket(catalog, rates, marketLeague) {
   const snapshot = catalog?.lootQuotes;
   const reference =
@@ -73,4 +106,4 @@ function privateMarket(catalog, rates, marketLeague) {
     },
   };
 }
-module.exports = { logBoundary, segments, lastCharacterSession, privateMarket };
+module.exports = { logBoundary, segments, lastCharacterSession, riftReportSessions, privateMarket };

@@ -1,30 +1,11 @@
+import currencies from './personal/currencies.json';
 import art from './art.json';
 import bundled from './localArt.json';
 const local = new Set(bundled.items);
 const catalog = new Set(bundled.catalog);
-const currencies = [
-  'gloomsilver',
-  'rivenstone',
-  'bog_amber',
-  'cog',
-  'core_ember',
-  'deepstone',
-  'ember',
-  'forgeheart',
-  'frost_iron',
-  'gold',
-  'heartwood',
-  'oathcinder',
-  'oathshard',
-  'oathsteel',
-  'rivet',
-  'rune',
-  'scar',
-  'sunstone',
-  'suture',
-  'whetstone',
-];
+
 const coinNames = {
+  cog: 'Clockwork Cog',
   gold: 'Gold',
   rune: 'Glyph Shard',
   core_ember: 'Core Ember',

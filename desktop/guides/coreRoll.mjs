@@ -1,5 +1,10 @@
 import rules from './bossRewardsData.mjs';
 
+export const coreEstimateCaveat = {
+  en: 'Unverified estimate; does not account for Core Pressure.',
+  ru: 'Непроверенная оценка; Core Pressure не учитывается.',
+};
+
 const sigilBoost = (slots) => 1 + slots * 0.25;
 export const coreJackpotChance = (slots) => Math.min(1, rules.jackpot * sigilBoost(slots));
 

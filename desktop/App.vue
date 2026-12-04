@@ -165,6 +165,7 @@ const {
   pick,
   selectedCount,
   coins,
+  emptyPriceReason,
   display,
   groups,
   countSeller,
@@ -656,6 +657,7 @@ onMounted(() => {
           ref="offersSection"
           v-model:currency="currency"
           :display="display"
+          :empty-price-reason="emptyPriceReason"
           :selected-count="selectedCount"
           :exact-count="
             item.uid && !display.length
@@ -676,7 +678,8 @@ onMounted(() => {
       </div>
       <footer>
         <span v-if="catalog.date">
-          <b>●</b> {{ catalog.count.toLocaleString(locale) }} {{ t('лотов') }} ·
+          <b aria-hidden="true">●</b> {{ t('Лотов в снимке рынка') }} ·
+          {{ catalog.count?.toLocaleString(locale) ?? '—' }} ·
           <time :datetime="catalog.date">{{ localTime(catalog.date, locale) }}</time><span
             v-if="catalog.capped"
           >

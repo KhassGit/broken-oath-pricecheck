@@ -13,6 +13,12 @@ After each patch, push the tested commit to GitHub and publish the matching tagg
 - Keep each pull request focused. Include reproduction steps for bugs and explain user-visible changes. For reviews, address or discuss actionable comments before marking them resolved.
 - Contributors may use the optional tools listed in CONTRIBUTING.md. Keep every required check runnable from the command line by a contributor without an AI assistant.
 
+## Local disk usage
+
+- Check `git status` and `git worktree list` before starting. Reuse an available checkout for sequential tasks. Use a linked worktree for concurrent edits so the checkouts share Git history.
+- Use small, focused commits as recovery points for your own tracked changes. Leave unrelated edits and untracked files with their owner. Avoid copying the repository, dependencies or release staging folders as a backup.
+- Run routine checks in the existing checkout. For packaging, reuse a staging directory only when its tooling supports a clean rebuild. Before retiring a staging directory, verify its owner, contents and published release assets. A clean Git status does not account for ignored artifacts.
+
 ## File and module boundaries
 
 - Keep App.vue responsible for composing screens and connecting desktop events. Put new price-check behavior in desktop/pricecheck. Use useItemScope for base selection, useOfferPrices for offer summaries and useSavedSearches for favorite queries. Keep Sales Board query formatting in boardQuery.mjs.
@@ -36,6 +42,12 @@ Reuse the HUD data table and existing item, price and window controls when addin
 
 For Wiki frontend work, use the project skill in .agents/skills/oath-frontend/SKILL.md and reuse the shared Wiki controls.
 
+## Quality and review
+
+Follow the project formatters and linters. Separate UI, domain logic and file I/O where it simplifies the code. Run `npm run check` from the repository root before handoff.
+
 For material behavior changes, use the project OpenSpec skills in `.agents/skills` to propose the change and agree with the user on concrete action → expected result scenarios before implementation. Apply the agreed change, verify those scenarios and archive the verified spec; cosmetic edits and straightforward refactors need no spec.
+
+Invoke the project code-reviewer once before handoff for changes spanning multiple parts of the application or risking data loss or significant breakage. Skip automatic review for small edits. Invoke it on an explicit review request, including “сделай ревью”.
 
 Use [evidence-check](.agents/skills/evidence-check/SKILL.md) to recheck consequential technical conclusions, disputed facts, or test results. Accept preferences and routine edits directly. Keep confirmed findings, correct only disproved parts, state evidence gaps, and continue independent work without arguing for its own sake.
