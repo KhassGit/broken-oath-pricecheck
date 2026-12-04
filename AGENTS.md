@@ -49,3 +49,5 @@ Follow the project formatters and linters. Separate UI, domain logic and file I/
 For material behavior changes, use the project OpenSpec skills in `.agents/skills` to propose the change and agree with the user on concrete action → expected result scenarios before implementation. Apply the agreed change, verify those scenarios and archive the verified spec; cosmetic edits and straightforward refactors need no spec.
 
 Invoke the project code-reviewer once before handoff for changes spanning multiple parts of the application or risking data loss or significant breakage. Skip automatic review for small edits. Invoke it on an explicit review request, including “сделай ревью”.
+
+Use [evidence-check](.agents/skills/evidence-check/SKILL.md) to recheck consequential technical conclusions, disputed facts, or test results. Accept preferences and routine edits directly. Keep confirmed findings, correct only disproved parts, state evidence gaps, and continue independent work without arguing for its own sake.
