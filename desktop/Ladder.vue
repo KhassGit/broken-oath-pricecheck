@@ -1018,9 +1018,20 @@ function shortStamp(value) {
           {{ localTime(index.time, locale) }}
         </p>
         <h2>{{ t('Экипировка') }} · {{ hero.gear_keys?.length ?? '—' }}</h2>
-        <ul v-if="hero.gear_keys?.length">
-          <li v-for="([base, unique, rarity], i) in hero.gear_keys" :key="i">
-            {{ wornName(unique || base) }} · {{ rarity }}
+        <ul v-if="hero.gear_keys?.length" class="archive-gear">
+          <li
+            v-for="([base, unique, rarity], i) in hero.gear_keys"
+            :key="i"
+            class="gear-cell"
+            :data-rarity="rarity?.toLowerCase()"
+          >
+            <img v-if="itemIcon(base, unique)" :src="itemIcon(base, unique)" alt="" />
+            <span
+              ><strong>{{ wornName(unique || base) }}</strong>
+              <small>{{
+                [rarity && t(rarity), unique && wornName(base)].filter(Boolean).join(' · ')
+              }}</small>
+            </span>
           </li>
         </ul>
         <p v-else>
@@ -1030,11 +1041,29 @@ function shortStamp(value) {
         <p v-if="!Object.keys(hero.skill_links || {}).length">
           {{ t('В снимке нет данных об умениях.') }}
         </p>
-        <ul v-else>
-          <li v-for="(supports, skill) in hero.skill_links" :key="skill">
-            <strong>{{ label(skill) }}</strong><span v-if="supports.length">
-              · {{ supports.map(label).join(', ') }}</span
-            >
+        <ul v-else class="skill-grid">
+          <li
+            v-for="(supports, skill) in hero.skill_links"
+            :key="skill"
+            class="skill-card"
+            :class="{ primary: skill === hero.main_skill }"
+          >
+            <div class="skill-heading">
+              <i v-if="icon('gem', skill)" :style="icon('gem', skill)" aria-hidden="true"></i
+              ><b>{{ label(skill) }}</b>
+            </div>
+            <div class="supports">
+              <span
+                v-for="(id, j) in (supports || []).filter(
+                  (x) => x && x !== 'hidden' && x !== 'None',
+                )"
+                :key="j"
+              >
+                <img v-if="itemIcon('support_' + id)" :src="itemIcon('support_' + id)" alt="" />{{
+                  label(id)
+                }}
+              </span>
+            </div>
           </li>
         </ul>
       </section>
@@ -1374,8 +1403,40 @@ function shortStamp(value) {
   padding: 16px;
 }
 .archive-summary ul {
-  padding-inline-start: 20px;
-  line-height: 1.65;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.archive-gear {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 8px;
+}
+.archive-gear > li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid #364b59;
+  border-radius: 5px;
+  background: #20303b;
+}
+.archive-gear img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+.archive-gear span {
+  grid-column: 2;
+}
+.archive-gear strong {
+  color: var(--ink, inherit);
+}
+.archive-gear small {
+  display: block;
+  color: #b6c8cf;
 }
 .sim-group {
   border-top: 1px solid #344957;

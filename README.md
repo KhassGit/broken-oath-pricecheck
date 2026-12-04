@@ -6,6 +6,8 @@ Check what sellers are asking for a drop without leaving **Broken Oath**. Track 
 
 ![Price check, Market, Wiki, Ladder, Cube and Forge, and Rift history](docs/showcase/oath-tools-english-interface-deck.png)
 
+[Archived Ladder builds](docs/showcase/ladder-archive-equipment.png) show equipment icons, rarity and unique item bases in a responsive grid. Each archived skill groups its linked supports.
+
 League mechanic pages list unique rewards with their bases and recorded drop conditions. Rift history compares HUD pickups with recorded wallet changes for tracked materials, including Clockwork Cogs. The dashboard keeps the last available tracker data during a temporary refresh failure.
 
 Browse Wiki item bases by [weapon family and grip](docs/showcase/wiki-weapon-grip.png), armour defence, off-hand type or idol size. [Unique result cards](docs/showcase/wiki-unique-glove-modifiers.png) show modifier ranges directly in the list. Matching modifiers appear first when you search.
