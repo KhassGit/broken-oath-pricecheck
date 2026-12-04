@@ -719,11 +719,23 @@ function dismissNav(event) {
       </section>
     </aside>
     <section ref="content" class="guide-content" tabindex="-1">
+      <p v-if="wikiStatus.publicPassives" role="status">
+        {{ msg('Passive tables|Таблицы пассивок') }}: {{ msg('Patch|Патч') }}
+        {{ wikiStatus.publicPassives.build }}, {{ msg('hotfix|хотфикс') }}
+        {{ wikiStatus.publicPassives.hotfix }}.
+        {{ msg('Data: Broken Oath public API|Данные: публичный API Broken Oath') }}
+        <template v-if="wikiStatus.publicPassives.bundled">
+          ({{ msg('bundled copy|встроенная копия') }})
+        </template>
+        <template v-else-if="wikiStatus.publicPassives.cached">
+          ({{ msg('saved copy|сохранённая копия') }})
+        </template>
+      </p>
       <p v-if="!wikiStatus.verified" role="status">
         {{
           locale === 'ru'
-            ? 'Проверить версию формул дропа для этой установки не удалось. Проценты — справочный расчёт по последней проверенной версии.'
-            : 'Drop formulas are unverified for this installation. Percentages use the last reviewed rules.'
+            ? 'Формулы дропа для этой установки не проверены. Оценки могут сочетать новые таблицы игры с прежней логикой расчёта.'
+            : 'Drop formulas are unverified for this installation. Estimates may combine newer game tables with older calculation rules.'
         }}
       </p>
       <label class="library-search"

@@ -5,7 +5,12 @@ const exec = promisify(execFile);
 
 // A single import serves windows opened together. Each subsequent Wiki opening
 // checks the installation again, including Steam libraries moved since launch.
-exports.registerWikiData = (ipcMain) => {
+exports.registerWikiData = (ipcMain, userData, fetcher) => {
+  const publicPassives = createPublicWikiPassives(
+    path.join(userData, 'wiki-public-passives-v1.json'),
+    fetcher,
+  );
+  ipcMain.handle('public-wiki-passives', () => publicPassives());
   let pending, patchFile, marker;
   const stamp = async () => {
     const fs = require('node:fs/promises');
@@ -56,3 +61,169 @@ exports.registerWikiData = (ipcMain) => {
     return pending;
   });
 };
+
+const passiveApi = 'https://api.playbrokenoath.com/v1/game-data/';
+const refreshInterval = 5 * 60 * 1000;
+const maxTree = 4 * 1024 * 1024;
+
+async function readJsonBody(response, limit) {
+  if (!response.ok || !response.body) throw new Error('Public Wiki data unavailable');
+  const chunks = [];
+  let size = 0;
+  const reader = response.body.getReader();
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > limit) throw new Error('Public Wiki data exceeds limit');
+      chunks.push(Buffer.from(value));
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+  }
+  return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+}
+
+function selectPassiveIndex(index) {
+  if (
+    index?.schema !== 2 ||
+    !Number.isSafeInteger(index.game_build) ||
+    index.game_build < 1 ||
+    !Number.isSafeInteger(index.hotfix) ||
+    index.hotfix < 0 ||
+    !Number.isFinite(Date.parse(index.game_data_updated_at)) ||
+    !Array.isArray(index.files) ||
+    !index.files.includes('passive_tree.json')
+  )
+    throw new Error('Unknown public Wiki schema');
+  return { build: index.game_build, hotfix: index.hotfix, updated: index.game_data_updated_at };
+}
+
+function projectPublicPassives(tree) {
+  if (!Array.isArray(tree?.nodes) || !tree.nodes.length) throw new Error('Missing passive tree');
+  const groups = new Map();
+  for (const node of tree.nodes) {
+    if (!node || node.Id === 'hidden' || node.Name === 'hidden') continue;
+    if (!Array.isArray(node.Mods) && node.Mods !== undefined) throw new Error('Invalid passives');
+    for (const mod of node.Mods || []) {
+      if (mod?.Stat === 'hidden' || mod?.Mode === 'hidden' || mod?.Tags?.includes?.('hidden'))
+        continue;
+      if (
+        typeof node.Id !== 'string' ||
+        typeof node.Name !== 'string' ||
+        typeof node.Region !== 'string' ||
+        typeof mod?.Stat !== 'string' ||
+        !/^[A-Za-z0-9_]+$/.test(mod.Stat) ||
+        mod.Stat === '__proto__' ||
+        typeof mod.Mode !== 'string' ||
+        !Array.isArray(mod.Tags) ||
+        !mod.Tags.every((tag) => typeof tag === 'string') ||
+        !Number.isFinite(mod.Value)
+      )
+        throw new Error('Invalid passive modifier');
+      const key = JSON.stringify([mod.Stat, node.Name, node.Region, mod.Mode, mod.Tags, mod.Value]);
+      if (!groups.has(key)) groups.set(key, new Set());
+      groups.get(key).add(node.Id);
+    }
+  }
+  if (!groups.size) throw new Error('Empty passive tree');
+  const table = Object.create(null);
+  for (const [key, ids] of groups) {
+    const [stat, ...row] = JSON.parse(key);
+    (table[stat] ||= []).push([...row, ids.size]);
+  }
+  return table;
+}
+
+function comparePassiveVersion(a, b) {
+  return a.build - b.build || a.hotfix - b.hotfix || Date.parse(a.updated) - Date.parse(b.updated);
+}
+
+function createPublicWikiPassives(cacheFile, fetcher = globalThis.fetch, now = Date.now) {
+  const fs = require('node:fs/promises');
+  let pending;
+  let lastCheck = -Infinity;
+  let snapshot;
+  let result;
+  return () => {
+    pending ??= (async () => {
+      if (now() - lastCheck < refreshInterval) return result;
+      lastCheck = now();
+      if (!snapshot) {
+        try {
+          if ((await fs.stat(cacheFile)).size > maxTree) throw new Error('Wiki cache too large');
+          const saved = JSON.parse(await fs.readFile(cacheFile, 'utf8'));
+          if (
+            saved.schema === 1 &&
+            Number.isSafeInteger(saved.build) &&
+            Number.isSafeInteger(saved.hotfix) &&
+            Number.isFinite(Date.parse(saved.updated))
+          )
+            snapshot = {
+              schema: 1,
+              build: saved.build,
+              hotfix: saved.hotfix,
+              updated: saved.updated,
+              passives: projectPublicPassives(saved.tree),
+              tree: saved.tree,
+            };
+        } catch {
+          /* No valid saved snapshot yet. */
+        }
+      }
+      const show = (cached) => {
+        if (!snapshot) return null;
+        const { build, hotfix, updated, passives } = snapshot;
+        return { build, hotfix, updated, passives, cached };
+      };
+      try {
+        const signal = AbortSignal.timeout(2800);
+        const get = async (name, size) =>
+          readJsonBody(
+            await fetcher(passiveApi + name, { signal, redirect: 'error', credentials: 'omit' }),
+            size,
+          );
+        const readIndex = async () => selectPassiveIndex(await get('index.json', 128 * 1024));
+        const first = await readIndex();
+        const comparison = snapshot ? comparePassiveVersion(first, snapshot) : 1;
+        if (comparison < 0) return (result = show(true));
+        if (comparison === 0) return (result = show(false));
+        const raw = await get('passive_tree.json', maxTree);
+        // Keep only the public fields required to build the passive rows.
+        const tree = {
+          nodes: raw.nodes.map((node) => ({
+            Id: node.Id,
+            Name: node.Name,
+            Region: node.Region,
+            Mods: node.Mods?.map((mod) => ({
+              Stat: mod.Stat,
+              Mode: mod.Mode,
+              Tags: mod.Tags,
+              Value: mod.Value,
+            })),
+          })),
+        };
+        const passives = projectPublicPassives(tree);
+        if (comparePassiveVersion(await readIndex(), first) !== 0)
+          throw new Error('Public Wiki data changed during refresh');
+        snapshot = { schema: 1, ...first, tree, passives };
+        try {
+          await fs.writeFile(cacheFile + '.tmp', JSON.stringify({ schema: 1, ...first, tree }));
+          await fs.rename(cacheFile + '.tmp', cacheFile);
+        } catch {
+          /* A read-only profile can still run with live data. */
+        }
+        return (result = show(false));
+      } catch {
+        return (result = show(true));
+      }
+    })().finally(() => {
+      pending = undefined;
+    });
+    return pending;
+  };
+}
+
+exports.createPublicWikiPassives = createPublicWikiPassives;
+exports.projectPublicPassives = projectPublicPassives;
