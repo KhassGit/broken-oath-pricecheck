@@ -20,7 +20,7 @@ After each patch, push the tested commit to GitHub and publish the matching tagg
 - During review, name the responsibility of each changed module. When a change adds another responsibility, split it in the same patch. Avoid generic helpers or numbered file fragments.
 - Store guide records by category under desktop/guides. Keep catalog search separate from article rendering. Check a new guide through category navigation and a material search, verify its recipe and illustrations, and supply all supported languages.
 
-Use a per-run temporary directory for packaged QA and preview copies. Shut down the test application and clean up its extracted build and disposable profile in a finally block, including on failed assertions. Keep screenshots in their intended destination outside that directory.
+For packaged QA, share one build verified against its file inventory across runs. Give each run its own profile, saves and logs. Copy the build only for tests that modify its files. Close owned processes and remove disposable run state in finally; retire a temporary build after its last run. Keep screenshots outside both. Verify reuse with python scripts/check_packaged_reuse.py PATH_TO_RELEASE_ZIP: the second run must use the same executable while the archive is unavailable.
 
 When changing catalogue cards or detail screens, connect displayed tags and categories to matching results where a destination exists. Check the visible filter, keyboard activation, and the return path to the originating entry.
 
