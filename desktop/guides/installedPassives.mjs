@@ -28,3 +28,27 @@ export function applyPassiveStatSources(bundled, installed) {
   for (const [key, rows] of entries) bundled[key] = rows;
   return true;
 }
+
+// Import the installed data first, without making it a dependency of the public slice.
+export async function loadWikiSources(
+  readInstalled,
+  readPublic,
+  applyInstalled,
+  applyPublic,
+  warn,
+) {
+  const sources = await Promise.allSettled([
+    Promise.resolve().then(readInstalled),
+    Promise.resolve().then(readPublic),
+  ]);
+  const names = ['installed', 'public'];
+  const apply = [applyInstalled, applyPublic];
+  for (const [i, source] of sources.entries()) {
+    try {
+      if (source.status === 'rejected') throw source.reason;
+      apply[i](source.value);
+    } catch (error) {
+      warn(names[i], error);
+    }
+  }
+}
