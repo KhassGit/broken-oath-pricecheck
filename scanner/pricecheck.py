@@ -926,9 +926,13 @@ def roll_pattern(name, display, ocr):
     # The compact idol tooltip omits the skill explanation and minion cap.
     if name.startswith("+X to maximum Skeleton Warriors ("):
         pattern = r"(?<!\w)" + numbers + r"\s+to\s+maximum\s+skeleton\s+warriors\b"
-    if name.startswith("+X to maximum Traps for each Trap skill ("):
+    if name.startswith(
+        ("+X to maximum Traps for each Trap skill (", "+X to maximum Traps (shared by")
+    ):
+        # The same idol affix has a shorter, differently worded pre-102 tooltip.
         pattern = (
-            r"\b" + numbers + r"\s+to\s+maximum\s+traps\s+for\s+each\s+trap\s+skill\b"
+            r"(?<!\w)" + numbers + r"\s+to\s+maximum\s+traps\s+"
+            r"(?:for\s+each\s+trap\s+skill|shared\s+by\s+all\s+your\s+trap\s+skills)\b"
         )
     return re.compile(pattern)
 

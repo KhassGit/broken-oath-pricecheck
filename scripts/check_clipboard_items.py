@@ -1,5 +1,6 @@
 """Exercise the actual item catalog with generated exports and captured game exports."""
 
+import json
 import re
 import sys
 import unittest
@@ -7,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scanner"))
 import pricecheck as p
-from catalog import BASE_FILTERS, BASE_IMPLICITS
+from catalog import BASE_FILTERS, BASE_IMPLICITS, item_dir
 from clipboard_item import parse_item, roll_bonus
 
 
@@ -18,6 +19,17 @@ def parse(text):
 
 
 class ClipboardItems(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        items = item_dir()
+        cls.patch = (
+            json.loads((items.parent / "Gameplay/changed_patch.json").read_bytes())[
+                "patch"
+            ]
+            if items
+            else 0
+        )
+
     def test_flawless_header_and_oathsworn_tiers(self):
         from unittest.mock import patch
 
@@ -30,7 +42,19 @@ class ClipboardItems(unittest.TestCase):
         with patch.object(service, "emit") as send:
             service.item(*parse(boots), roll_bonus=roll_bonus(boots))
         tiers = send.call_args.kwargs["tiers"]
-        self.assertEqual(tiers["X% increased Energy Shield"][0], "≈T0")
+        if self.patch == 102:
+            self.assertEqual(
+                send.call_args.kwargs["rolls"]["X% increased Energy Shield"], ["120"]
+            )
+            self.assertNotIn("X% increased Energy Shield", tiers)
+            with patch.object(service, "emit") as current:
+                service.item(*parse(boots.replace("120%", "118%")), roll_bonus=22)
+            self.assertEqual(
+                current.call_args.kwargs["tiers"]["X% increased Energy Shield"][0],
+                "≈T0",
+            )
+        else:
+            self.assertEqual(tiers["X% increased Energy Shield"][0], "≈T0")
         self.assertEqual(tiers["+X to Dexterity"][0], "≈T1")
 
     def test_all_catalog_bases(self):
@@ -96,10 +120,20 @@ Forge Potential 41 / 41"""
         for label, tier in [
             ("X% increased Fire Damage", "≈T3"),
             ("X% increased Mana Regeneration Rate", "≈T1"),
-            ("+X% to Poison Resistance", "≈T0"),
-            ("Your Minions have +X% to Critical Strike Multiplier", "≈T3"),
         ]:
             self.assertEqual(item["tiers"][label][0], tier)
+        poison = "+X% to Poison Resistance"
+        minion = "Your Minions have +X% to Critical Strike Multiplier"
+        if self.patch == 102:
+            self.assertEqual(item["rolls"][poison], ["57"])
+            self.assertNotIn(poison, item["tiers"])
+            self.assertNotIn(minion, item["tiers"])
+            with patch.object(service, "emit") as current:
+                service.item(*parse(text.replace("57%", "53%")), roll_bonus=8)
+            self.assertEqual(current.call_args.kwargs["tiers"][poison][0], "≈T0")
+        else:
+            self.assertEqual(item["tiers"][poison][0], "≈T0")
+            self.assertEqual(item["tiers"][minion][0], "≈T3")
         self.assertEqual(
             item["rolls"]["Your Minions have +X% to Critical Strike Multiplier"], ["24"]
         )

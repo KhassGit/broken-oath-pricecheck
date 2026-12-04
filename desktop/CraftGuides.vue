@@ -731,8 +731,8 @@ function dismissNav(event) {
       <p v-if="!wikiStatus.verified" role="status">
         {{
           locale === 'ru'
-            ? 'Проверить версию формул дропа для этой установки не удалось. Проценты — справочный расчёт по последней проверенной версии.'
-            : 'Drop formulas are unverified for this installation. Percentages use the last reviewed rules.'
+            ? 'Формулы дропа для этой установки не проверены. Оценки могут сочетать новые таблицы игры с прежней логикой расчёта.'
+            : 'Drop formulas are unverified for this installation. Estimates may combine newer game tables with older calculation rules.'
         }}
       </p>
       <label class="library-search"

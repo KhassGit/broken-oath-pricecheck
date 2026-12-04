@@ -8,6 +8,7 @@ import { coreRoll } from './coreRoll.mjs';
 import { uniqueSourceLines } from './uniqueSourceLines.mjs';
 import bossRewards from './bossRewardsData.mjs';
 import dropCatalog from './dropCatalog.json';
+import { namedDropExamples } from './namedDropExamples.mjs';
 import bossLocations from './bossLocations.json';
 import sockets from './socketItems.json';
 import cubeItems from './cubeItems.json';
@@ -444,7 +445,7 @@ worldDropPage.headings.push(
 );
 worldDropPage.paragraphs.push(
   'Ordinary random uniques unlock at monster level 5. For one ordinary gear attempt, multiply its gear-drop probability by the probability of a unique on that roll and the item’s share among eligible uniques. Slot selection and level can restrict the candidates. In the Massadian Fire Lands both Wildfire Coil and Rampart of Embers get ×4 weight in the unique pick. A Guardian has separate red rolls: the game log records +25% Guardian red chance with one intact sigil, and the per-slot bonus also applies to the Core jackpot. The recorded RedRate103 global multiplier was ×0.50. The published table alone cannot establish the final per-kill probability.|Обычный случайный уник доступен с 5-го уровня монстра. Для одной попытки умножаются три вероятности: получить бросок экипировки, получить на нём уник и выбрать нужный предмет среди допущенных. Слот и уровень могут ограничивать выбор. В Massadian Fire Lands у Wildfire Coil и Rampart of Embers вес при выборе уника умножается на 4. У Стража отдельные броски: с одной целой печатью журнал показывает +25% к шансу красного предмета Стража. Бонус за слоты действует и на джекпот Ядра. В проверенном журнале глобальный множитель RedRate103 равен ×0,50. Для итогового шанса за убийство одной таблицы весов недостаточно.',
-  'The named-source table chase_sources113.json defines a separate OneIn roll when the specified boss and level requirements match. Aegis of the Unbowed Saint has a base roll of 1/40 (2.5%) from the Last Jarl at RL 170+. Mardoth’s Last Pebble has 1/6600 (0.01515%) from a Riven Guardian at Riven Tier 50+. These are the source-table odds before any applicable runtime adjustments.|В chase_sources113.json задан отдельный бросок OneIn при подходящем боссе и уровне. У Aegis of the Unbowed Saint базовый шанс с Last Jarl при RL 170+ равен 1/40 (2,5%). У Mardoth’s Last Pebble с Riven Guardian при Riven Tier 50+ — 1/6600 (0,01515%). Это значения таблицы источников до возможных поправок во время игры.',
+  namedDropExamples(dropCatalog),
 );
 
 const rateGroups = {
