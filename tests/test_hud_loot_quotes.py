@@ -39,7 +39,7 @@ class LootQuotes(unittest.TestCase):
         def quote():
             return hud_market(rows, {}, {})["lootQuotes"]["items"]["chase"]
 
-        self.assertEqual(quote(), dict(low=18, high=90, sellers=2))
+        self.assertEqual(quote(), {"low": 18, "high": 90, "sellers": 2})
         rows.extend([row("C", 19), row("D", 20)])
         self.assertEqual(quote()["rate"], 18)
 

@@ -1,9 +1,9 @@
 """Read a fresh item export from the foreground game, then release the clipboard."""
 
 import ctypes
-from ctypes import wintypes
 import re
 import time
+from ctypes import wintypes
 
 
 def one_typo(left, right):
@@ -45,12 +45,16 @@ def repair_unique_line(line, templates):
                 return line
             if mistakes == 1:
                 numbers = iter(rolls)
-                candidates.add(re.sub(r"\b[XY]\b", lambda _: next(numbers), template))
+                candidates.add(
+                    re.sub(
+                        r"\b[XY]\b", lambda _, values=numbers: next(values), template
+                    )
+                )
     return candidates.pop() + separator + suffix if len(candidates) == 1 else line
 
 
 ROLL_GRADE = re.compile(
-    r"(?:[A-Z]+ )+RARE\s*·\s*its rolled lines count (\d+)% more", re.I
+    r"(?:[A-Z]+ )+RARE\s*·\s*its rolled lines count (\d+)% more", re.IGNORECASE
 )
 
 
@@ -89,7 +93,7 @@ def parse_item(text, bases, uniques, intrinsic, slots, primal_ids=(), flavours=N
     if len(lines) < 2:
         return
     header = re.fullmatch(
-        r"(.+?)\s*·\s*(Normal|Magic|Rare|Unique)(?:\s+(.+))?", lines[1], re.I
+        r"(.+?)\s*·\s*(Normal|Magic|Rare|Unique)(?:\s+(.+))?", lines[1], re.IGNORECASE
     )
     body_start = 2
     if header:
@@ -103,7 +107,7 @@ def parse_item(text, bases, uniques, intrinsic, slots, primal_ids=(), flavours=N
         rarity_line = re.fullmatch(
             r"Rarity:\s*(Normal|Magic|Rare|Unique)(?:\s*·\s*(.+))?",
             lines[body_start - 1],
-            re.I,
+            re.IGNORECASE,
         )
         if not rarity_line:
             return
@@ -206,13 +210,17 @@ def parse_item(text, bases, uniques, intrinsic, slots, primal_ids=(), flavours=N
         ):
             continue
         if re.match(
-            r"^(Sockets?:|Forge Potential\b|Crafted:|Runes give\b)", rows[0], re.I
+            r"^(Sockets?:|Forge Potential\b|Crafted:|Runes give\b)",
+            rows[0],
+            re.IGNORECASE,
         ):
             continue
         block = []
         for row in rows:
             if re.match(
-                r"^(Sockets?:|Forge Potential\b|Crafted:|Runes give\b)", row, re.I
+                r"^(Sockets?:|Forge Potential\b|Crafted:|Runes give\b)",
+                row,
+                re.IGNORECASE,
             ):
                 break
             if not row.casefold().startswith(

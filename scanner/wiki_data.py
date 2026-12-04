@@ -1,23 +1,16 @@
 """Project the installed game tables into the schemas consumed by the Wiki and Cube."""
 
 import hashlib
-
 import json
-
 import os
 
-from pathlib import Path
-
-
 import catalog
-from boss_rewards import boss_rewards
-from wiki_inputs import code_hashes, CODE_INPUTS
 from boss_locations import boss_locations
-from drop_catalog import catalog as drop_catalog
-
+from boss_rewards import boss_rewards
 from cube_workbook import workbook
-
+from drop_catalog import catalog as drop_catalog
 from drop_sources import export as drop_sources
+from wiki_inputs import CODE_INPUTS, code_hashes
 
 
 def project(data):
@@ -55,18 +48,18 @@ def project(data):
 
     def gem(r, support=False):
 
-        result = dict(
-            id=r["Id"],
-            name=r["Name"],
-            desc=r.get("Description", ""),
-            tags=r.get("RequiresAnyTag" if support else "Tags", []),
-            stats=fields(
+        result = {
+            "id": r["Id"],
+            "name": r["Name"],
+            "desc": r.get("Description", ""),
+            "tags": r.get("RequiresAnyTag" if support else "Tags", []),
+            "stats": fields(
                 r,
                 "Attribute Level ManaMultiplier ExcludeTags"
                 if support
                 else "Attribute WeaponKinds DamageType ManaCost SpellMin SpellMax Cooldown Delivery Chains Effectiveness CastTime",
             ),
-        )
+        }
 
         if not result["stats"].get("ExcludeTags"):
             result["stats"].pop("ExcludeTags", None)
@@ -110,20 +103,20 @@ def project(data):
 
     for r in cube["recipes"]:
         recipes.append(
-            dict(
-                id=r["Id"],
-                recipe=r["Name"],
-                family=r["Family"],
-                op=r["Op"],
-                ingredients=r.get("Recipe83", r.get("Recipe", "")),
-                outcome=r.get("Result83", r.get("Result", "")),
-                keeps=r.get("Keeps", ""),
-                uses=r.get("UsesUp83", r.get("UsesUp", "")),
-                rules=fields(
+            {
+                "id": r["Id"],
+                "recipe": r["Name"],
+                "family": r["Family"],
+                "op": r["Op"],
+                "ingredients": r.get("Recipe83", r.get("Recipe", "")),
+                "outcome": r.get("Result83", r.get("Result", "")),
+                "keeps": r.get("Keeps", ""),
+                "uses": r.get("UsesUp83", r.get("UsesUp", "")),
+                "rules": fields(
                     r,
                     "Count MinTier MaxTier JewelTier JewelMaxTier Jewels RuneTier Runes Rarity RuneSet OutTier Families Oathmark",
                 ),
-            )
+            }
         )
 
     words = [
@@ -147,38 +140,39 @@ def project(data):
             costs.append([r["Mat2"], r["Mat2Cost"]])
 
         operations.append(
-            dict(
-                id=key,
-                name=r["Name"],
-                kind=r["Kind"],
-                group=r["Group"],
-                text=r["Text"],
-                costs=costs,
-                potential=r.get("Potential"),
-                unlock=r.get("FoundIn", ""),
-                v2cost=v2["Cost"].get(key),
-                v2rl=v2["Unlock"].get(key),
-                secret=key in v2["Secret"],
-                affixes=r.get("Affixes", []),
-                grade=r.get("Tier", 1),
-            )
+            {
+                "id": key,
+                "name": r["Name"],
+                "kind": r["Kind"],
+                "group": r["Group"],
+                "text": r["Text"],
+                "costs": costs,
+                "potential": r.get("Potential"),
+                "unlock": r.get("FoundIn", ""),
+                "v2cost": v2["Cost"].get(key),
+                "v2rl": v2["Unlock"].get(key),
+                "secret": key in v2["Secret"],
+                "affixes": r.get("Affixes", []),
+                "grade": r.get("Tier", 1),
+            }
         )
 
-    forge_data = dict(
-        materials=[
-            dict(id=m["Id"], name=m["Name"], text=m["Text"]) for m in forge["Materials"]
+    forge_data = {
+        "materials": [
+            {"id": m["Id"], "name": m["Name"], "text": m["Text"]}
+            for m in forge["Materials"]
         ],
-        recipes=operations,
-    )
+        "recipes": operations,
+    }
 
     guide_rows = read("UI/guide30.json")["Rows"]
 
     notes = [
-        dict(
-            id="codex-" + r["Id"],
-            title=r["Title"],
-            notes=[["In-game guide|Игровой справочник", r["Text"]]],
-        )
+        {
+            "id": "codex-" + r["Id"],
+            "title": r["Title"],
+            "notes": [["In-game guide|Игровой справочник", r["Text"]]],
+        }
         for r in guide_rows
         if r.get("Text") and r.get("Title")
     ]
@@ -186,7 +180,7 @@ def project(data):
     def article(key, title, rows):
 
         if rows:
-            notes.append(dict(id="game-" + key, title=title, notes=rows))
+            notes.append({"id": "game-" + key, "title": title, "notes": rows})
 
     article(
         "dragonling-aspects",
@@ -271,20 +265,20 @@ def project(data):
     scaling["guardianDps"] = (
         flow["ModelDpsByRLR65"] if flow["R65"]["Curves"] else flow["ModelDpsByRL"]
     )
-    return dict(
-        scaling=scaling,
-        build=build,
-        forge=forge_data,
-        notes=notes,
-        words=words,
-        gems=[gem(r) for r in tables("skills.json", "skills") if r["Id"] in homes],
-        supports=[gem(r, True) for r in tables("supports.json", "supports")],
-        monsters=monsters,
-        recipes=recipes,
-        vows=cube["Rules"]["Vows83"],
-        items=workbook(),
-        drops=drop_sources(data),
-    )
+    return {
+        "scaling": scaling,
+        "build": build,
+        "forge": forge_data,
+        "notes": notes,
+        "words": words,
+        "gems": [gem(r) for r in tables("skills.json", "skills") if r["Id"] in homes],
+        "supports": [gem(r, True) for r in tables("supports.json", "supports")],
+        "monsters": monsters,
+        "recipes": recipes,
+        "vows": cube["Rules"]["Vows83"],
+        "items": workbook(),
+        "drops": drop_sources(data),
+    }
 
 
 def revision(data):

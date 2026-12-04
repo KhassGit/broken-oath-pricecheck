@@ -1,12 +1,13 @@
 """Apply a user-reviewed query to the visible Sales Board Buy form."""
 
 import ctypes
+import time
 from ctypes import wintypes
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import time
-from PIL import ImageGrab
+
 import pricecheck as p
+from PIL import ImageGrab
 
 
 def controls(lines):
@@ -218,9 +219,8 @@ def apply(name, mods, rarity=""):
         fields = read()
         if not all(k in fields for k in ["name", "mods", "search"]):
             return error
-        if rarity:
-            if rarity not in fields or not click(fields[rarity]):
-                return error
+        if rarity and (rarity not in fields or not click(fields[rarity])):
+            return error
         for key, value in [("mods", mods), ("name", name)]:
             if value:
                 if not click(fields[key]) or p.user.GetForegroundWindow() != hwnd:

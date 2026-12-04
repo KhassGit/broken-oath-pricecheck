@@ -2,9 +2,9 @@
 
 import json
 import os
-from pathlib import Path
 import re
 import winreg
+from pathlib import Path
 
 
 def item_dir():

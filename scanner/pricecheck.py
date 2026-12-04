@@ -1,23 +1,19 @@
-from bisect import bisect_right
-from functools import lru_cache
 import collections
 import concurrent.futures
 import ctypes
-from ctypes import wintypes
 import gzip
 import json
 import os
 import pathlib
-import queue
 import re
-import statistics
 import subprocess
 import tempfile
-import threading
-import time
 import unicodedata
+from bisect import bisect_right
+from ctypes import wintypes
+from functools import lru_cache
 from urllib.request import urlopen
-from PIL import ImageGrab
+
 from tier_badges import read_badges
 from verify_badges import verify_badges
 
@@ -29,12 +25,12 @@ if not re.fullmatch(r"[a-z0-9-]{1,60}", MARKET_LEAGUE):
 CACHE_FILE = "market-" + MARKET_LEAGUE + ".gz"
 API = "https://api.playbrokenoath.com/v1/"
 from catalog import (
+    AFFIX_DEFS,
+    BASE_IMPLICITS,
+    PRIMAL_UNIQUES,
     is_socket_rune,
     load,
     search_template,
-    BASE_IMPLICITS,
-    AFFIX_DEFS,
-    PRIMAL_UNIQUES,
 )
 
 BASE, UNIQUE, LABEL = load()
@@ -193,6 +189,7 @@ def recognize(path):
             str(path),
         ],
         capture_output=True,
+        check=False,
         creationflags=0x08000000,
         timeout=18,
     )
@@ -507,7 +504,7 @@ def compact_riven_lines(image, left, top, stop):
         if detected_rolls([text], riven_templates()):
             recovered.append(text + " T0")
             # Retain the text for a longer hybrid label on the next line.
-            if not re.search(r"\band\s*$", text, re.I):
+            if not re.search(r"\band\s*$", text, re.IGNORECASE):
                 paragraph.clear()
     return recovered
 
@@ -617,7 +614,7 @@ def item_lines(lines, index, image=None, base="", body_left=None, warnings=None)
             top < pos(line["y"]) < stop and left + 120 < pos(line["x"]) < left + 475
         ):
             continue
-        match = re.match(r"^(?:T|1)([0-9IlL])\s*(?:\[|$)", line["text"], re.I)
+        match = re.match(r"^(?:T|1)([0-9IlL])\s*(?:\[|$)", line["text"], re.IGNORECASE)
         if match:
             tier_marks.append((pos(line["y"]), match[1] if match[1].isdigit() else "1"))
     if image is not None:
@@ -632,10 +629,10 @@ def item_lines(lines, index, image=None, base="", body_left=None, warnings=None)
             continue
         if base == "dwarven_rune" and norm(s["text"]).startswith("market "):
             continue
-        text = re.sub(r"\bofyour\b", "of your", s["text"], flags=re.I)
+        text = re.sub(r"\bofyour\b", "of your", s["text"], flags=re.IGNORECASE)
         text = re.sub(r"\bT[IlL](?=\s*\[)", "T1", text)
-        text = re.sub(r"\bi\s+ncreased\b", "increased", text, flags=re.I)
-        annotation = re.match(r"^(?:T|1)([0-9OIl])\s*\[", text, re.I)
+        text = re.sub(r"\bi\s+ncreased\b", "increased", text, flags=re.IGNORECASE)
+        annotation = re.match(r"^(?:T|1)([0-9OIl])\s*\[", text, re.IGNORECASE)
         if annotation and annotation[1].upper() in ("0", "O") and image is not None:
             # A roll can wrap above its tier. Keep a complete first pass and
             # stop the recovery crop at the preceding tier to isolate this affix.
@@ -650,7 +647,9 @@ def item_lines(lines, index, image=None, base="", body_left=None, warnings=None)
                     if (
                         crop_top < ey < y - 19
                         and -35 <= pos(earlier["x"]) - left < 475
-                        and re.match(r"^(?:T|1)[0-9OIl]\s*\[", earlier["text"], re.I)
+                        and re.match(
+                            r"^(?:T|1)[0-9OIl]\s*\[", earlier["text"], re.IGNORECASE
+                        )
                     ):
                         crop_top = int(ey) + 16
                 strip = image.crop(
@@ -695,7 +694,11 @@ def item_lines(lines, index, image=None, base="", body_left=None, warnings=None)
                 )
                 >= 3
             )
-        if image is not None and re.match(r"^to\s", text, re.I) and x > left + 35:
+        if (
+            image is not None
+            and re.match(r"^to\s", text, re.IGNORECASE)
+            and x > left + 35
+        ):
             # Recover a coloured number omitted by Windows OCR.
             strip = image.crop(
                 (
@@ -711,7 +714,9 @@ def item_lines(lines, index, image=None, base="", body_left=None, warnings=None)
                     lambda v: 255 if v > 180 else 0
                 ).save(file)
                 prefix = " ".join(row["text"] for row in recognize(file)).strip()
-                number = re.match(r"^([+-]?\d+(?:[.,]\d+)?%?)\s+to\b", prefix, re.I)
+                number = re.match(
+                    r"^([+-]?\d+(?:[.,]\d+)?%?)\s+to\b", prefix, re.IGNORECASE
+                )
                 if number:
                     text = number[1] + " " + text
         if text.lstrip().startswith(("•", "♦", "◆")) and not any(
@@ -720,11 +725,11 @@ def item_lines(lines, index, image=None, base="", body_left=None, warnings=None)
             blue = True
         canonical = norm(text)
         if canonical not in intrinsic:
-            for candidate in intrinsic:
+            for candidate, original_text in intrinsic.items():
                 pattern = r"\s+".join(map(re.escape, candidate.split()))
                 if re.fullmatch(split_word_pattern(pattern), canonical):
                     canonical = candidate
-                    text = intrinsic[candidate]
+                    text = original_text
                     break
         if canonical in intrinsic and not any(
             re.search(r"\bT\d\b", v) for v in explicit
@@ -889,7 +894,9 @@ def roll_pattern(name, display, ocr):
     numbers = (
         r"([+-]?[0-9oil]+(?:[.,][0-9oil]+)?)" if ocr else r"([+-]?\d+(?:[.,]\d+)?)"
     )
-    plural = re.search(r"\{n\}\|plural\(one=(\w+),other=(\w+)\)", display, re.I)
+    plural = re.search(
+        r"\{n\}\|plural\(one=(\w+),other=(\w+)\)", display, re.IGNORECASE
+    )
     if plural:
         display = (
             display[: plural.start()] + "pluralword" + display[plural.end() :]
@@ -938,11 +945,11 @@ def detected_rolls(lines, available, tiers=None, origins=None, *, ocr=True):
             r"\b(\d+)% reduced maximum Life\b",
             r"-\1% increased maximum Life",
             line,
-            flags=re.I,
+            flags=re.IGNORECASE,
         )
         if not ocr:
             reduced = re.match(
-                r"^(\d+(?:\.\d+)?)% reduced (.+?)(?=\s+\(|\s+·|$)", line, re.I
+                r"^(\d+(?:\.\d+)?)% reduced (.+?)(?=\s+\(|\s+·|$)", line, re.IGNORECASE
             )
             if (
                 reduced
@@ -979,20 +986,20 @@ def detected_rolls(lines, available, tiers=None, origins=None, *, ocr=True):
                         vow = re.search(
                             r"\bVow\s+([1-9])\s*[·•|:-]?\s*(?:T[0-9]\b|\d+(?:\.\d+)?%\))",
                             raw,
-                            re.I,
+                            re.IGNORECASE,
                         )
                         if vow:
                             origins[name] = "Vow " + vow[1]
-                        elif re.search(r"\(Oathsworn\)", raw, re.I):
+                        elif re.search(r"\(Oathsworn\)", raw, re.IGNORECASE):
                             origins[name] = "Oathsworn"
                         elif re.search(
                             r"\bCrafted\s*(?:[·•|:-]\s*)?(?:T[0-9])?\s*\)?\s*$",
                             raw,
-                            re.I,
+                            re.IGNORECASE,
                         ):
                             origins[name] = "Crafted"
                 for raw in lines[start : end + 1]:
-                    mark = re.search(r"\bT([0-9])\b", raw, re.I)
+                    mark = re.search(r"\bT([0-9])\b", raw, re.IGNORECASE)
                     if mark:
                         observed = re.search(
                             r"\[(\d+(?:[.,]\d+)?)\s*[-–]\s*(\d+(?:[.,]\d+)?)\]",

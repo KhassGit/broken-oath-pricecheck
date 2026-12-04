@@ -7,9 +7,8 @@ import pathlib
 import sys
 from urllib.error import HTTPError
 
-from playwright.sync_api import sync_playwright
-
 from ladder_index import read
+from playwright.sync_api import sync_playwright
 
 SIMULATE = """heroes => heroes.map(hero => {
   const ch = window.BOLadderChar(hero), gd = window.GD, rl = hero.rupture_level;
