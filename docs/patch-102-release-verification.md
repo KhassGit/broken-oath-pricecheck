@@ -42,6 +42,17 @@ parameters. The Builder's version is not pinned in that job. Verify and label
 its revision and game-data version separately; the packaged application tests
 do not establish live Ladder DPS accuracy.
 
+### Cube rename replay
+
+The installed export changed the name of eight previously supported rows. Two
+red operations changed only the displayed name and now retain their existing
+simulator routes by matching the entire reviewed record apart from the name.
+Six other renamed rows changed their material or retention descriptions and
+do not inherit the previous route. The two entirely new sigil operations also
+remain reference-only. A replay of the actual installed projection passed
+these distinctions; it is not evidence that the game executes the changed
+operations under the old rules.
+
 ## Release gate
 
 The installed-game check still exits 1. The game review manifest must not be

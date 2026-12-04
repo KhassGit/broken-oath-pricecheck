@@ -10,6 +10,7 @@ import items from './guides/cubeItems.json';
 import drops from './uniqueDrops.json';
 import recipes from './guides/cubeReference.json';
 import reviewed from './guides/cubeSource.json';
+import { mergeInstalledCubeRecords } from './guides/installedCubeRecords.mjs';
 import vows from './guides/vowRulesData.mjs';
 import forge from './guides/forgeReference.json';
 import codex from './guides/codex.json';
@@ -45,17 +46,7 @@ function apply(data) {
       ([key, hash]) => data.codeHashes?.[key] === hash,
     );
   }
-  const previous = new Map(reviewed.map((r) => [r.id, r]));
-  const curated = new Map(recipes.map((r) => [r.id, r]));
-  const next = data.recipes.map((row) => {
-    const baseline = previous.get(row.id);
-    const record = { ...row };
-    for (const key of ['ingredients', 'outcome', 'keeps', 'uses']) {
-      if (baseline && baseline[key] === row[key])
-        record[key] = curated.get(row.id)?.[key] ?? row[key];
-    }
-    return record;
-  });
+  const next = mergeInstalledCubeRecords(data.recipes, reviewed, recipes);
   Object.assign(forge, data.forge);
   const oldNotes = new Map(codex.map((r) => [r.id, r]));
   const installedIds = new Set(data.notes.map((r) => r.id));

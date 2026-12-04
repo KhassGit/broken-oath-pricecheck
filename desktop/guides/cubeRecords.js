@@ -11,9 +11,9 @@ export const cubeRecords = records.map((r) => {
     ...r,
     category: 'cube',
     group: 'operations',
-    title: lab?.title || r.recipe,
+    title: r.displayRecipe || lab?.title || r.recipe,
     icon: lab?.icon || 'i_rune_gebo_r64',
-    keys: r.family + ' ' + r.keeps + ' ' + r.uses,
+    keys: [r.recipe, r.family, r.keeps, r.uses].filter(Boolean).join(' '),
     lab,
   };
 });
