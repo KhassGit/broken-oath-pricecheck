@@ -9,6 +9,7 @@ import { leagueFile, leagueIndex, selectedLeague } from './leagueData';
 import { gameEntries } from './guides/gameIndex';
 import LadderTooltip from './LadderTooltip.vue';
 import { fossilCells, placeIdols } from './ladderIdols.mjs';
+import { compareRuptureProgress, formatRuptureProgress } from './ladderProgress.mjs';
 import { isArchivedLeague, useArchivedLadder } from './ladderArchive.mjs';
 import inventorySizes from './guides/inventorySizes.json';
 import SlotPrice from './SlotPrice.vue';
@@ -231,7 +232,11 @@ async function load() {
       index.value = { ...snapshot, equipmentTime: snapshot.time };
     else {
       const byId = new Map((snapshot?.heroes || []).map((h) => [h.hero, h]));
-      const heroes = live.heroes.map((h) => ({ ...byId.get(h.hero), ...h }));
+      const heroes = live.heroes.map((h) => ({
+        ...byId.get(h.hero),
+        ...h,
+        riven_tier: h.riven_tier,
+      }));
       index.value = {
         time: live.generated_at,
         equipmentTime: snapshot?.time,
@@ -405,6 +410,7 @@ function sortBy(field, toggle = true) {
 function compareHeroes(a, b) {
   const field = order.value;
   if (field === 'gear_value') return compareGearValues(a, b, gearValues.value, ascending.value);
+  if (field === 'rupture_level') return compareRuptureProgress(a, b, ascending.value);
   if (a[field] == null || b[field] == null)
     return Number(a[field] == null) - Number(b[field] == null) || a.rank - b.rank;
   const display = (h) =>
@@ -893,7 +899,10 @@ function shortStamp(value) {
                   :aria-sort="order === field ? (ascending ? 'ascending' : 'descending') : 'none'"
                 >
                   <button class="sim-sort" @click="sortBy(field)">
-                    {{ title }} {{ order === field ? (ascending ? '↑' : '↓') : '↕' }}
+                    {{
+                      field === 'rupture_level' ? (locale === 'ru' ? 'Разлом' : 'Rupture') : title
+                    }}
+                    {{ order === field ? (ascending ? '↑' : '↓') : '↕' }}
                   </button>
                 </th>
               </tr>
@@ -926,7 +935,7 @@ function shortStamp(value) {
                   <small class="hero-name" :title="h.hero">{{ characterLabel(h) }}</small>
                 </td>
                 <td>{{ h.level ?? '—' }}</td>
-                <td>{{ h.rupture_level ?? '—' }}</td>
+                <td>{{ formatRuptureProgress(h) }}</td>
                 <td>
                   <i
                     v-if="icon('gem', h.main_skill)"
