@@ -1784,30 +1784,6 @@ summary {
 </style>
 
 <style scoped>
-.lad-league-summary {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
-  gap: 1px;
-  margin: 0 0 12px;
-  overflow: hidden;
-  border: 1px solid #344957;
-  border-radius: 8px;
-  background: #344957;
-}
-.lad-league-summary > div {
-  padding: 9px 12px;
-  background: #20313b;
-}
-.lad-league-summary dt,
-.lad-league-summary small {
-  color: #b6c8cf;
-}
-.lad-league-summary dd {
-  margin: 3px 0;
-  color: #e8c996;
-  font-size: 1.15em;
-  font-weight: 700;
-}
 .sim-group {
   border-top: 1px solid #344957;
   padding: 8px 0;
@@ -1939,30 +1915,6 @@ summary {
 </style>
 
 <style scoped>
-.lad-league-summary {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
-  gap: 1px;
-  margin: 0 0 12px;
-  overflow: hidden;
-  border: 1px solid #344957;
-  border-radius: 8px;
-  background: #344957;
-}
-.lad-league-summary > div {
-  padding: 9px 12px;
-  background: #20313b;
-}
-.lad-league-summary dt,
-.lad-league-summary small {
-  color: #b6c8cf;
-}
-.lad-league-summary dd {
-  margin: 3px 0;
-  color: #e8c996;
-  font-size: 1.15em;
-  font-weight: 700;
-}
 .sim-group {
   border-top: 1px solid #344957;
   padding: 8px 0;
@@ -2106,30 +2058,6 @@ summary {
 </style>
 
 <style scoped>
-.lad-league-summary {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
-  gap: 1px;
-  margin: 0 0 12px;
-  overflow: hidden;
-  border: 1px solid #344957;
-  border-radius: 8px;
-  background: #344957;
-}
-.lad-league-summary > div {
-  padding: 9px 12px;
-  background: #20313b;
-}
-.lad-league-summary dt,
-.lad-league-summary small {
-  color: #b6c8cf;
-}
-.lad-league-summary dd {
-  margin: 3px 0;
-  color: #e8c996;
-  font-size: 1.15em;
-  font-weight: 700;
-}
 .sim-group {
   border-top: 1px solid #344957;
   padding: 8px 0;
@@ -2270,30 +2198,6 @@ summary {
 </style>
 
 <style scoped>
-.lad-league-summary {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
-  gap: 1px;
-  margin: 0 0 12px;
-  overflow: hidden;
-  border: 1px solid #344957;
-  border-radius: 8px;
-  background: #344957;
-}
-.lad-league-summary > div {
-  padding: 9px 12px;
-  background: #20313b;
-}
-.lad-league-summary dt,
-.lad-league-summary small {
-  color: #b6c8cf;
-}
-.lad-league-summary dd {
-  margin: 3px 0;
-  color: #e8c996;
-  font-size: 1.15em;
-  font-weight: 700;
-}
 .sim-group {
   border-top: 1px solid #344957;
   padding: 8px 0;
