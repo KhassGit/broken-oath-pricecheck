@@ -166,6 +166,9 @@ async function startTracker(
       if (folder) {
         const displayName = await require('./steamPersona.cjs').steamPersona(folder);
         if (displayName) hero.displayName = displayName;
+        // The UI's selected league is not evidence that the game saved a build there.
+        const boundLeague = league.private ? league.id.slice(6) : league.id;
+        if (session.gameLeague !== boundLeague) return hero.role ? hero : undefined;
         const profile = await require('./characterBuild.cjs')
           .characterBuild(
             path.join(saved, 'SaveGames', folder),
@@ -174,7 +177,12 @@ async function startTracker(
             league.publicIds,
           )
           .catch(() => undefined);
-        if (profile?.role) return { ...profile, displayName: hero.displayName };
+        if (profile?.role)
+          return {
+            ...profile,
+            build: { ...profile.build, gameLeague: league.reportId },
+            displayName: hero.displayName,
+          };
       }
       return hero.role ? hero : undefined;
     },

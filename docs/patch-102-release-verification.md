@@ -85,3 +85,15 @@ successfully via the official API. Builder currently serves its shell with
 
 The Patch 102 hotfix 1 bundled passive projection uses the same public-only
 projector as the live Wiki. It does not update the combat or loot baseline.
+
+Offline Wiki also bundles the public fields of 104 skill gems, 115 support gems,
+461 unique item records, and 63 Oathwords. Gem stat fields and Oathword rune/base
+tuples were compared against the installed export. The pinnacle void crown
+name differs in the public and installed exports, so its original bundled text
+was preserved. The raw unique modifier ranges agree; this does not prove that
+every in-game tooltip or applied modifier uses those numbers. Forge and drop
+runtime formulas have not been marked verified.
+
+The Windows portable on c53047d displayed bundled passives with public fetch
+and local import unavailable, switched between live Alpha v2 and saved v1 rows,
+and used v2 SC Trade as an explicitly separate reference for v2 SC SSF.
