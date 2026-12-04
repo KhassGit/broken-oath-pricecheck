@@ -14,7 +14,14 @@ import vows from './guides/vowRulesData.mjs';
 import forge from './guides/forgeReference.json';
 import codex from './guides/codex.json';
 import wiki from './guides/wikiRecords.json';
+import passives from './guides/passiveStatSources.json';
+import { applyPassiveStatSources, loadWikiSources } from './guides/installedPassives.mjs';
 import { shouldUseInstalledCatalog } from './guides/bundledCatalog.mjs';
+
+import bundledPassives from './guides/passiveStatSourcesVersion.json';
+
+let passiveBuild = bundledPassives.build;
+wikiStatus.publicPassives = { ...bundledPassives, bundled: true };
 
 function apply(data) {
   if (!data || !Number.isInteger(data.build) || data.build < combat.build) return;
@@ -87,6 +94,10 @@ function apply(data) {
   combat.build = data.build;
   for (const [family, entries] of Object.entries(data.items))
     if (family !== 'uniques' || currentCatalog) items[family] = entries;
+  if (data.build > passiveBuild && applyPassiveStatSources(passives, data.passiveStatSources)) {
+    passiveBuild = data.build;
+    wikiStatus.publicPassives = null;
+  }
   for (const id of Object.keys(drops)) delete drops[id];
   Object.assign(drops, data.drops);
   recipes.splice(0, recipes.length, ...next);
@@ -96,11 +107,21 @@ function apply(data) {
 // Apply data before the guide modules build search indexes and simulator pools.
 async function start() {
   if (location.search.includes('economy')) {
-    try {
-      apply(await window.oath.installedWikiData());
-    } catch (error) {
-      console.warn('Using bundled Wiki data', error);
-    }
+    const api = window.oath;
+    await loadWikiSources(
+      () => api.installedWikiData(),
+      () => api.publicWikiPassives?.(),
+      apply,
+      (slice) => {
+        if (
+          slice?.build >= passiveBuild &&
+          (slice.build !== bundledPassives.build || slice.hotfix >= bundledPassives.hotfix) &&
+          applyPassiveStatSources(passives, slice.passives)
+        )
+          wikiStatus.publicPassives = slice;
+      },
+      (source, error) => console.warn('Wiki ' + source + ' data unavailable', error),
+    );
     // Refresh on return to the window, without interrupting an active craft.
     window.addEventListener('focus', async () => {
       if (await window.oath.wikiPatchChanged()) window.oath.reloadWiki();

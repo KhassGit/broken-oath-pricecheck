@@ -73,22 +73,6 @@ def refresh_passives(data):
         "itemTypePassives.json",
         item_type_passives(tree["nodes"], load("cubeItems.json")["bases"]),
     )
-    grouped = {}
-    for node in tree["nodes"]:
-        for mod in node.get("Mods", []):
-            key = (
-                mod["Stat"],
-                node["Name"],
-                node["Region"],
-                mod["Mode"],
-                tuple(mod["Tags"]),
-                mod["Value"],
-            )
-            grouped.setdefault(key, set()).add(node["Id"])
-    stats = {}
-    for (stat, name, region, mode, tags, value), ids in grouped.items():
-        stats.setdefault(stat, []).append([name, region, mode, tags, value, len(ids)])
-    save("passiveStatSources.json", stats)
 
 
 def refresh(data, resources=()):
