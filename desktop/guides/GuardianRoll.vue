@@ -2,6 +2,7 @@
 import { computed, reactive } from 'vue';
 import { locale } from '../locale';
 import { guardianRoll } from './guardianRoll.mjs';
+import { wikiStatus } from './wikiStatus.js';
 const props = defineProps({ items: { type: Array, default: undefined } });
 const ru = computed(() => locale.value === 'ru');
 const fields = [
@@ -42,6 +43,13 @@ const pct = (n) =>
 </script>
 <template>
   <section class="guardian-roll">
+    <p v-if="!wikiStatus.verified" role="note">
+      {{
+        ru
+          ? 'Непроверенная оценка шанса Стража для этой версии игры.'
+          : 'Unverified Guardian drop estimate for this game version.'
+      }}
+    </p>
     <h2>{{ ru ? 'Именная награда за обычное убийство' : 'Signature reward per ordinary kill' }}</h2>
     <p>
       {{

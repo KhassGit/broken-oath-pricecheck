@@ -10,7 +10,7 @@ from boss_rewards import boss_rewards
 from cube_workbook import workbook
 from drop_catalog import catalog as drop_catalog
 from drop_sources import export as drop_sources
-from wiki_inputs import CODE_INPUTS, code_hashes
+from wiki_inputs import CODE_INPUTS, INPUT_AREAS, input_snapshot
 
 
 def passive_stat_sources(data):
@@ -311,7 +311,7 @@ def revision(data):
             stat = path.stat()
             digest.update(f"{key}:{stat.st_size}:{stat.st_mtime_ns}".encode())
 
-    for folder in ("Catalog", "Gameplay", "Items", "Rifts", "UI", "Zones"):
+    for folder in INPUT_AREAS:
         for path in sorted((data / folder).rglob("*.json")):
             stat = path.stat()
 
@@ -334,7 +334,7 @@ def installed():
     before = revision(data)
 
     result = project(data)
-    result["codeHashes"] = code_hashes(data)
+    result["inputDigest"] = input_snapshot(data)["inputDigest"]
     result.update(
         bossRewards=boss_rewards(data),
         bossLocations=boss_locations(data),

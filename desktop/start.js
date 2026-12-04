@@ -3,7 +3,9 @@ import bosses from './guides/bossRewardsData.mjs';
 import locations from './guides/bossLocations.json';
 import catalog from './guides/dropCatalog.json';
 import guardian from './guides/guardianRollData.mjs';
-import reviewedInputs from './guides/wikiReviewed.json';
+import formulaReviews from './guides/wikiReviewed.json';
+import acceptedInputs from '../scripts/game-data-baseline.json';
+import { assessWikiReview } from './guides/wikiReview.mjs';
 import { wikiStatus } from './guides/wikiStatus';
 import combat from './guides/combatSnapshot.json';
 import items from './guides/cubeItems.json';
@@ -46,9 +48,7 @@ function apply(data) {
     Object.assign(locations, data.bossLocations);
     catalog.splice(0, catalog.length, ...data.dropCatalog);
     Object.assign(guardian, data.guardianRules);
-    wikiStatus.verified = Object.entries(reviewedInputs).every(
-      ([key, hash]) => data.codeHashes?.[key] === hash,
-    );
+    Object.assign(wikiStatus, assessWikiReview(data.inputDigest, acceptedInputs, formulaReviews));
   }
   const next = mergeInstalledCubeRecords(data.recipes, reviewed, recipes);
   Object.assign(forge, data.forge);

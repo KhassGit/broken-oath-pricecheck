@@ -4,6 +4,10 @@ import { combatSourceTables, damageOverview, damageTypes } from './damageTypes.j
 import { formatUniqueMod, hasDisplayableUniqueMod, uniqueItemTitle } from './formatUniqueMod.mjs';
 import { itemIcon } from '../marketArt';
 import { guardianRoll } from './guardianRoll.mjs';
+import { wikiStatus } from './wikiStatus.js';
+const estimate = wikiStatus.verified
+  ? { en: '', ru: '' }
+  : { en: 'Unverified estimate: ', ru: 'Непроверенная оценка: ' };
 import { coreEstimateCaveat, coreRoll } from './coreRoll.mjs';
 import { uniqueSourceLines } from './uniqueSourceLines.mjs';
 import bossRewards from './bossRewardsData.mjs';
@@ -386,7 +390,9 @@ for (const [name, location] of Object.entries(bossLocations)) {
     'Item|Предмет',
     'Requirement|Условие',
     'Item drop weight|Вес предмета',
-    'Chance per kill|Шанс за убийство',
+    wikiStatus.verified
+      ? 'Chance per kill|Шанс за убийство'
+      : 'Estimated chance per kill (unverified)|Оценка шанса за убийство (не проверена)',
   ];
   page.headings = ['Where to find|Где искать', 'Drop pool|Пул добычи'];
   page.paragraphs = [
@@ -668,12 +674,14 @@ for (const item of cubeItems.uniques) {
       chance.toLocaleString(lang, { style: 'percent', maximumSignificantDigits: 4 });
     page.headings.push('Ordinary Guardian kill · example|Обычное убийство стража · пример');
     page.paragraphs.push(
-      guardian.title.split('|')[0] +
+      estimate.en +
+        guardian.title.split('|')[0] +
         ' · ' +
         percent('en') +
         ' (hero, monster and drop level ' +
         level +
         ', no rarity, sigil bonus or Favour).|' +
+        estimate.ru +
         (guardian.title.split('|')[1] || guardian.title.split('|')[0]) +
         ' · ' +
         percent('ru') +
@@ -814,7 +822,9 @@ for (const page of database) {
   page.headers = [
     ...page.headers,
     ...(hasWeight ? [] : ['Catalog weight|Вес в каталоге']),
-    'Chance by source|Шанс по источнику',
+    wikiStatus.verified
+      ? 'Chance by source|Шанс по источнику'
+      : 'Estimated chance by source (unverified)|Оценка шанса по источнику (не проверена)',
   ];
   const variants = {};
   page.rows = page.rows.map((row) => {
@@ -843,7 +853,7 @@ for (const page of database) {
         const odds = src.match(/1\/[\d,]+/);
         if (odds) chances.add(source + ' · ' + odds[0]);
         const boss = dropSourcePages.get(source);
-        if (boss?.headers?.[3]?.startsWith('Chance per kill')) {
+        if (/chance per kill/i.test(boss?.headers?.[3] || '')) {
           for (const reward of boss.rows.filter(
             (r) => boss.variants?.[JSON.stringify(r)]?.includes(id) && r[3] !== '—',
           ))

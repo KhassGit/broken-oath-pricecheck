@@ -60,7 +60,7 @@ fresh in-game execution of every operation.
 
 ## Release gate
 
-The installed-game check still exits 1. The game review manifest must not be
+The original installed-game check exited 1 before input acceptance was separated from formula review. The game review manifest must not be
 updated merely to clear the comparison, and downloadable QA files must not be
 treated as a public release. The remaining substantive checks are the changed
 runtime inputs and formulas above, followed by packaged replay on the final
@@ -97,3 +97,11 @@ runtime formulas have not been marked verified.
 The Windows portable on c53047d displayed bundled passives with public fetch
 and local import unavailable, switched between live Alpha v2 and saved v1 rows,
 and used v2 SC Trade as an explicitly separate reference for v2 SC SSF.
+
+### Input acceptance and formula review are separate
+
+The release input manifest pins the exact Patch 102 tables and runtime files.
+A changed, added, or removed file fails the default build gate. Accepting
+those inputs does not update the formula registry, which contains no confirmed
+Patch 102 digest. Core and Guardian estimates, calculated source columns, and
+market odds remain labelled unverified. Catalog weights are not odds.

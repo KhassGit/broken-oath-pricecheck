@@ -42,3 +42,21 @@ The channel SHALL contain only reviewed public Wiki fields and version metadata.
 
 - **WHEN** a maintainer exports a snapshot and a reader downloads it
 - **THEN** the snapshot contains no machine-specific fields and the reader sends only a request for the public data artifact
+
+### Requirement: Input acceptance does not verify formulas
+
+The release check SHALL reject any change to the accepted data or runtime
+files. The Wiki SHALL require independent evidence for a formula review and
+label unverified estimates where shown.
+
+#### Scenario: Accepted Patch 102 has unreviewed formulas
+
+- **GIVEN** the installed files match the accepted Patch 102 input manifest
+- **AND** there is no independent formula review for that digest
+- **WHEN** the player opens a drop estimate
+- **THEN** the input check passes and the estimate remains labelled unverified
+
+#### Scenario: Steam changes one input after acceptance
+
+- **WHEN** a tracked table or runtime file changes, is added or is removed
+- **THEN** the default build input check fails until the new inputs are reviewed
