@@ -4,7 +4,7 @@ import { combatSourceTables, damageOverview, damageTypes } from './damageTypes.j
 import { formatUniqueMod, hasDisplayableUniqueMod, uniqueItemTitle } from './formatUniqueMod.mjs';
 import { itemIcon } from '../marketArt';
 import { guardianRoll } from './guardianRoll.mjs';
-import { coreRoll } from './coreRoll.mjs';
+import { coreEstimateCaveat, coreRoll } from './coreRoll.mjs';
 import { uniqueSourceLines } from './uniqueSourceLines.mjs';
 import bossRewards from './bossRewardsData.mjs';
 import dropCatalog from './dropCatalog.json';
@@ -702,8 +702,12 @@ for (const item of cubeItems.uniques) {
         .join('; ');
     page.headings.push('Core reward per kill|Награда за убийство Ядра');
     page.paragraphs.push(
-      summary('en') +
+      coreEstimateCaveat.en +
+        ' ' +
+        summary('en') +
         ' (ilvl 84, RL 200, depth 200, 0 intact slots).|' +
+        coreEstimateCaveat.ru +
+        ' ' +
         summary('ru') +
         ' (ilvl 84, RL 200, глубина 200, целых печатей 0).',
     );
@@ -851,7 +855,8 @@ for (const page of database) {
       chances.add(
         'The Core · ' +
           [...coreChances].join(' / ') +
-          ' (ilvl 84 · RL 200 · depth 200 · 0 intact slots · Standard Core)',
+          ' (ilvl 84 · RL 200 · depth 200 · 0 intact slots · Standard Core). ' +
+          coreEstimateCaveat.en,
       );
     const cells = [
       ...row,

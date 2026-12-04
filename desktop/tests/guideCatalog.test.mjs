@@ -143,3 +143,13 @@ test('exact base name precedes an item type alias', () => {
   const base = { category: 'bases', title: 'Dwarven Rune' };
   assert.deepEqual(findGuides([type, base], '', '', 'Dwarven Rune'), [base, type]);
 });
+
+test('the jackpot guide qualifies both localized estimates before giving numbers', async () => {
+  const { lootGuides } = await import('../guides/lootGuides.js');
+  const { coreEstimateCaveat } = await import('../guides/coreRoll.mjs');
+  const [english, russian] = lootGuides
+    .find((guide) => guide.id === 'jackpot')
+    .paragraphs[0].split('|');
+  assert.ok(english.startsWith(coreEstimateCaveat.en));
+  assert.ok(russian.startsWith(coreEstimateCaveat.ru));
+});
