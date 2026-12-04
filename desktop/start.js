@@ -14,6 +14,8 @@ import vows from './guides/vowRulesData.mjs';
 import forge from './guides/forgeReference.json';
 import codex from './guides/codex.json';
 import wiki from './guides/wikiRecords.json';
+import passives from './guides/passiveStatSources.json';
+import { applyPassiveStatSources } from './guides/installedPassives.mjs';
 
 function apply(data) {
   if (!data || !Number.isInteger(data.build) || data.build < combat.build) return;
@@ -81,6 +83,7 @@ function apply(data) {
   if (data.scaling) combat.scaling = data.scaling;
   combat.build = data.build;
   Object.assign(items, data.items);
+  applyPassiveStatSources(passives, data.passiveStatSources);
   for (const id of Object.keys(drops)) delete drops[id];
   Object.assign(drops, data.drops);
   recipes.splice(0, recipes.length, ...next);
@@ -92,7 +95,14 @@ function apply(data) {
 async function start() {
   if (location.search.includes('economy')) {
     try {
-      apply(await window.oath.installedWikiData());
+      const [local, published] = await Promise.allSettled([
+        window.oath.installedWikiData(),
+        window.oath.publicWikiPassives?.(),
+      ]);
+      if (local.status === 'fulfilled') apply(local.value);
+      const slice = published.status === 'fulfilled' && published.value;
+      if (slice?.build >= combat.build && applyPassiveStatSources(passives, slice.passives))
+        wikiStatus.publicPassives = slice;
     } catch (error) {
       console.warn('Using bundled Wiki data', error);
     }

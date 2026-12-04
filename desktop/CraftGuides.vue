@@ -719,6 +719,15 @@ function dismissNav(event) {
       </section>
     </aside>
     <section ref="content" class="guide-content" tabindex="-1">
+      <p v-if="wikiStatus.publicPassives" role="status">
+        {{ msg('Passive tables|Таблицы пассивок') }}: {{ msg('Patch|Патч') }}
+        {{ wikiStatus.publicPassives.build }}, {{ msg('hotfix|хотфикс') }}
+        {{ wikiStatus.publicPassives.hotfix }}.
+        {{ msg('Data: Broken Oath public API|Данные: публичный API Broken Oath') }}
+        <template v-if="wikiStatus.publicPassives.cached">
+          ({{ msg('saved copy|сохранённая копия') }})
+        </template>
+      </p>
       <p v-if="!wikiStatus.verified" role="status">
         {{
           locale === 'ru'
@@ -879,7 +888,14 @@ function dismissNav(event) {
             <dl v-if="article.uniqueId" class="wiki-item-facts">
               <div v-for="(line, index) in article.paragraphs" :key="article.headings[index]">
                 <dt>{{ msg(article.headings[index]) }}</dt>
-                <dd><CraftKeywords :text="msg(line)" :current="article" @read="follow" /></dd>
+                <dd v-if="index === 2 && article.sourceLines?.length">
+                  <div v-for="source in article.sourceLines" :key="source">
+                    <CraftKeywords :text="msg(source)" :current="article" @read="follow" />
+                  </div>
+                </dd>
+                <dd v-else>
+                  <CraftKeywords :text="msg(line)" :current="article" @read="follow" />
+                </dd>
               </div>
             </dl>
             <div v-else-if="article.paragraphs.length" class="reading-notes">

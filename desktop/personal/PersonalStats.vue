@@ -359,14 +359,31 @@ const fmt = (n) => n.toLocaleString(locale.value);
           </option>
         </select></label
       >
-      <button v-if="setupHud && hubTab === 'history'" @click="toggleLegacy">
+      <button v-if="setupHud && hubTab === 'history' && data.legacyAvailable" @click="toggleLegacy">
         {{
           legacy
             ? tr('Show selected league', 'Показать выбранную лигу')
-            : tr('Earlier history · league unknown', 'Ранняя история · лига неизвестна')
+            : tr('Earlier history (unverified)', 'Старая история (не проверена)')
         }}
       </button>
-      <RiftHistory v-if="setupHud && hubTab === 'history' && legacy" :sessions="legacy" />
+      <template v-if="setupHud && hubTab === 'history' && legacy">
+        <p>
+          {{
+            tr(
+              'Earlier snapshots are not included in verified totals.',
+              'Старые снимки не входят в проверенные итоги.',
+            )
+          }}
+        </p>
+        <template v-for="(legacySessions, index) in legacy" :key="index">
+          <RiftHistory v-if="legacySessions" :sessions="legacySessions" />
+          <p v-else>
+            {{
+              tr('The earlier snapshot could not be read.', 'Не удалось прочитать старый снимок.')
+            }}
+          </p>
+        </template>
+      </template>
       <RiftHistory
         v-else-if="setupHud && hubTab === 'history'"
         :sessions="data.sessions"

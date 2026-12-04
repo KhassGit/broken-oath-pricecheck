@@ -5,6 +5,7 @@ import { formatUniqueMod, hasDisplayableUniqueMod, uniqueItemTitle } from './for
 import { itemIcon } from '../marketArt';
 import { guardianRoll } from './guardianRoll.mjs';
 import { coreRoll } from './coreRoll.mjs';
+import { uniqueSourceLines } from './uniqueSourceLines.mjs';
 import bossRewards from './bossRewardsData.mjs';
 import dropCatalog from './dropCatalog.json';
 import bossLocations from './bossLocations.json';
@@ -594,6 +595,7 @@ for (const item of cubeItems.uniques) {
     headers: [],
     rows: [],
     uniqueId: item.id,
+    sourceLines: uniqueSourceLines(drop),
   };
   if (drop?.pool && drop?.weight != null)
     page.paragraphs[1] =

@@ -140,3 +140,66 @@ test('a namesake in another league does not hide an unfinished classless session
   old.visitOffset = 100;
   assert.deepEqual(history.riftReportSessions(state, current), [current, old]);
 });
+
+test('the same character in two public leagues keeps separate wallet history', async (t) => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'public-league-check-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const old = 'old-sc-trade';
+  const next = 'new-sc-trade';
+  const leagues = [
+    { id: old, name: 'Old', trade: true, starts_at: '2000-01-01', ends_at: '2001-01-01' },
+    { id: next, name: 'New', trade: true, starts_at: '2020-01-01', ends_at: '2099-01-01' },
+  ];
+  t.mock.method(globalThis, 'fetch', async () => ({ ok: true, json: async () => ({ leagues }) }));
+  await fs.writeFile(
+    path.join(dir, 'league-selection.json'),
+    JSON.stringify({ selected: old, manual: true }),
+  );
+  const file = path.join(dir, 'BrokenOath.log');
+  await fs.writeFile(file, 'x'.repeat(520) + '\n');
+
+  const handlers = {};
+  const start = () =>
+    settings.loadLeagueSettings(
+      { getPath: () => dir, relaunch() {}, quit() {} },
+      { on() {}, handle: (name, fn) => (handlers[name] = fn) },
+      () => history.logBoundary(file),
+    );
+  async function add(id, minute, gain) {
+    const lines = [
+      'AtlasAcct1: character bound in league ' + id,
+      'COOP: my hero SameHero (Mage) loaded, record packed',
+      'Pouch1: gold 0 -> ' + gain + ' (+' + gain + ')',
+    ];
+    await fs.appendFile(
+      file,
+      lines
+        .map(
+          (msg, i) =>
+            '[2026.12.04-10.0' + minute + '.01:00' + i + ']LogBrokenOath: Display: ' + msg + '\n',
+        )
+        .join(''),
+    );
+  }
+  assert.equal((await start()).id, old);
+  await add(old, 1, 100);
+  await handlers['league-select'](null, next);
+  const current = await start();
+  assert.equal(current.id, next);
+  await add(next, 2, 900);
+
+  for (const [id, gain] of [
+    [old, 100],
+    [next, 900],
+  ]) {
+    const state = { sessions: {} };
+    for (const segment of history.segments(current.periods, id))
+      while (await log.ingest(file, state, segment)) {
+        // Drain the entire segment.
+      }
+    const [session] = Object.values(state.sessions);
+    assert.equal(session.hero.name, 'SameHero');
+    assert.equal(session.gameLeague, id);
+    assert.equal(session.coins.gold.gain, gain);
+  }
+});

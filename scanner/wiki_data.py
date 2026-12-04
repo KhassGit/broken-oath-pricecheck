@@ -13,6 +13,26 @@ from drop_sources import export as drop_sources
 from wiki_inputs import CODE_INPUTS, code_hashes
 
 
+def passive_stat_sources(data):
+    tree = json.loads((data / "Gameplay/passive_tree.json").read_bytes())
+    grouped = {}
+    for node in tree["nodes"]:
+        for mod in node.get("Mods", []):
+            key = (
+                mod["Stat"],
+                node["Name"],
+                node["Region"],
+                mod["Mode"],
+                tuple(mod["Tags"]),
+                mod["Value"],
+            )
+            grouped.setdefault(key, set()).add(node["Id"])
+    stats = {}
+    for (stat, name, region, mode, tags, value), ids in grouped.items():
+        stats.setdefault(stat, []).append([name, region, mode, tags, value, len(ids)])
+    return stats
+
+
 def project(data):
 
     def read(rel):
@@ -271,6 +291,7 @@ def project(data):
         "forge": forge_data,
         "notes": notes,
         "words": words,
+        "passiveStatSources": passive_stat_sources(data),
         "gems": [gem(r) for r in tables("skills.json", "skills") if r["Id"] in homes],
         "supports": [gem(r, True) for r in tables("supports.json", "supports")],
         "monsters": monsters,

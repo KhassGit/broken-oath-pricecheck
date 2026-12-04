@@ -167,6 +167,12 @@ With telemetry enabled, the HUD automatically reports per-Rift Gloomsilver and R
 
 The Wiki and crafting tools include build 101 data. On Windows they also read supported tables from your installed game when the main window opens. Returning to the window after a game patch refreshes the data. New crafting operations require simulator support before they can be executed.
 
+The Wiki checks the [Broken Oath public API](https://api.playbrokenoath.com/) for passive stat sources and shows the patch and hotfix used. This works without an updated Steam installation. The public passive data does not verify crafting or drop formulas.
+
+The league picker distinguishes Alpha Online v1 and v2. Personal history uses the league recorded at login; sessions without that evidence are not counted in a selected league. Earlier snapshots are kept separately.
+
+Unique item Sources list the catalog base weight and favoured location multipliers separately from reward chances.
+
 - Windows 10/11 x64. Item text is processed locally. The app discovers game data in Steam libraries. Set `BROKEN_OATH_ITEMS` to your `BrokenOath/Data/Items` directory for a custom installation. The HUD reads logs and character saves from `%LOCALAPPDATA%/BrokenOath/Saved`, independently of the Steam library. If the game writes them elsewhere, set `BROKEN_OATH_SAVED` to the folder containing `Logs` and `SaveGames`, then restart oath.tools.
 - The market feed is checked about every five minutes. Market opens on a 24-hour view. With minimum listings set to zero, you can browse the [item catalogue](docs/market.png) and [boss drops](docs/market-drops.png) even in a private league. A dash means no price is available in the selected currency. Set minimum listings to one to see only quoted items. Open an item for its artwork, median and minimum price history, and listings. The API may cap its snapshot. All prices refer to active asking prices. Ladder equipment is indexed hourly and individual builds are fetched when opened. [Broken Oath public API](https://api.playbrokenoath.com/)
 - Market cache is stored in `%LOCALAPPDATA%/BrokenOathPricecheck`. The installer bundles common game artwork. Additional catalogue images may be fetched from Broken Oath Builder.

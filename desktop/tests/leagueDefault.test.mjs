@@ -55,3 +55,46 @@ test('freshest active SC Trade wins over a stale automatic selection and SSF is 
     assert(!state.options.some((x) => x.id.endsWith('-ssf')));
   }
 });
+
+test('same-name Alpha Online seasons show versions without changing IDs or selection', async (t) => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'league-names-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const rows = [1, 2].flatMap((version) =>
+    [false, true].map((hardcore) => ({
+      id: 'am' + version + (hardcore ? '-hc-trade' : '-sc-trade'),
+      name: 'Alpha Online',
+      season: 'alpha-main-' + version,
+      trade: true,
+      hardcore,
+      starts_at: version === 1 ? '2000-01-01' : '2020-01-01',
+      ends_at: version === 1 ? '2020-01-01' : '2099-01-01',
+    })),
+  );
+  let online = false;
+  const event = {};
+  t.mock.method(globalThis, 'fetch', async () => ({
+    ok: online,
+    json: async () => ({ leagues: rows }),
+  }));
+  const load = () =>
+    settings.loadLeagueSettings(
+      { getPath: () => dir },
+      { on: (_, fn) => fn(event), handle() {} },
+      async () => ({}),
+    );
+  assert.equal((await load()).displayName, 'Alpha Online v1 · SC Trade');
+  online = true;
+  const active = await load();
+  assert.equal(active.id, 'am2-sc-trade');
+  assert.equal(active.name, 'Alpha Online · SC Trade');
+  assert.equal(active.displayName, 'Alpha Online v2 · SC Trade');
+  assert.deepEqual(
+    event.returnValue.options.map(({ id, displayName }) => [id, displayName]),
+    [
+      ['am1-sc-trade', 'Alpha Online v1 · SC Trade'],
+      ['am1-hc-trade', 'Alpha Online v1 · HC Trade'],
+      ['am2-sc-trade', 'Alpha Online v2 · SC Trade'],
+      ['am2-hc-trade', 'Alpha Online v2 · HC Trade'],
+    ],
+  );
+});
