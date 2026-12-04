@@ -1,0 +1,83 @@
+name: Windows package check
+
+on:
+  push:
+    branches:
+      - 'release/v*'
+    paths-ignore:
+      - '**/*.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-package-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Install check and build dependencies
+        run: |
+          python -m pip install -r requirements-dev.txt -r scanner/requirements-build.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm --prefix desktop ci --ignore-scripts --no-audit --no-fund
+      - name: Check project
+        run: npm run check
+      - name: Build Windows packages from the reviewed bundled data
+        run: ./scripts/build.ps1
+      - name: Check package names, checksums and version
+        run: |
+          $version = (Get-Content desktop/package.json -Raw | ConvertFrom-Json).version
+          $files = @('oath.tools-Setup.exe', 'oath.tools-Windows-x64.zip', 'oath.tools-Setup.exe.blockmap', 'SHA256SUMS.txt', 'latest.yml')
+          foreach ($file in $files) {
+            if (!(Test-Path "release/$file" -PathType Leaf) -or !(Get-Item "release/$file").Length) {
+              throw "Missing or empty package file: $file"
+            }
+          }
+          $hashes = Get-Content release/SHA256SUMS.txt
+          foreach ($file in $files[0..1]) {
+            $hash = (Get-FileHash "release/$file" -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($hashes -notcontains "$hash  $file") { throw "SHA256 mismatch: $file" }
+          }
+          $latest = Get-Content release/latest.yml -Raw
+          if ($latest -notmatch "(?m)^version: $([regex]::Escape($version))\s*$") {
+            throw "Updater metadata does not match package version $version"
+          }
+          $stream = [IO.File]::OpenRead((Resolve-Path release/oath.tools-Setup.exe))
+          try { $sha512 = [Convert]::ToBase64String([Security.Cryptography.SHA512]::HashData($stream)) }
+          finally { $stream.Dispose() }
+          if ($latest -notmatch "(?m)^sha512: $([regex]::Escape($sha512))\s*$") {
+            throw 'Updater SHA512 does not match the installer'
+          }
+          $portable = tar -xOf release/oath.tools-Windows-x64.zip oath.tools/resources/app/package.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (($portable | ConvertFrom-Json).version -ne $version) {
+            throw 'Portable package has the wrong version'
+          }
+      - name: Save QA packages (not a public release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: oath-tools-windows-qa
+          path: |
+            release/oath.tools-Setup.exe
+            release/oath.tools-Setup.exe.blockmap
+            release/oath.tools-Windows-x64.zip
+            release/SHA256SUMS.txt
+            release/latest.yml
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
