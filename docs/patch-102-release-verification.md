@@ -45,13 +45,18 @@ do not establish live Ladder DPS accuracy.
 ### Cube rename replay
 
 The installed export changed the name of eight previously supported rows. Two
-red operations changed only the displayed name and now retain their existing
-simulator routes by matching the entire reviewed record apart from the name.
-Six other renamed rows changed their material or retention descriptions and
-do not inherit the previous route. The two entirely new sigil operations also
-remain reference-only. A replay of the actual installed projection passed
-these distinctions; it is not evidence that the game executes the changed
-operations under the old rules.
+red operations changed only the displayed name. Five now explicitly name
+Quality among the preserved attributes; replaying the old simulator with
+Quality 20 verified that it already retains it in all five cases. Socket
+Boring now spells out one rune plus one jewel; the structured price and socket
+limits are unchanged. The two-rune Blank Slate action remains separate.
+Public and installed recipe records agreed for all eight.
+
+The importer now preserves their simulator route only for those exact
+changes; a different material price, retention rule, or operation remains
+outside the compatibility rule. The two new sigil operations remain
+reference-only. This checks documented input and simulator behavior, not a
+fresh in-game execution of every operation.
 
 ## Release gate
 
