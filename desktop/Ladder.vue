@@ -10,6 +10,7 @@ import { gameEntries } from './guides/gameIndex';
 import LadderTooltip from './LadderTooltip.vue';
 import { fossilCells, placeIdols } from './ladderIdols.mjs';
 import { compareRuptureProgress, formatRuptureProgress } from './ladderProgress.mjs';
+import { summarizeLadder } from './ladderSummary.mjs';
 import { isArchivedLeague, useArchivedLadder } from './ladderArchive.mjs';
 import inventorySizes from './guides/inventorySizes.json';
 import SlotPrice from './SlotPrice.vue';
@@ -765,6 +766,12 @@ const summaryDate = computed(
       minute: '2-digit',
     }),
 );
+const leagueSummary = computed(() => summarizeLadder(index.value?.heroes ?? []));
+const leagueSummaryMetrics = computed(() => [
+  [t('Лучший DPS по стражу'), leagueSummary.value.guardianDps, t('Игровая медиана')],
+  [t('Лучший расчётный DPS'), leagueSummary.value.simDps, t('Оценка Builder, не замер в бою')],
+  [t('Максимальный EHP'), leagueSummary.value.ehp, t('Оценка Builder')],
+]);
 function shortStamp(value) {
   const date = new Date(value);
   return value == null || value === '' || !Number.isFinite(date.getTime())
@@ -811,6 +818,28 @@ function shortStamp(value) {
           </div>
         </dl>
       </header>
+      <dl v-if="index" class="lad-league-summary">
+        <div>
+          <dt>{{ t('Лига') }}</dt>
+          <dd>{{ ladderLeague.displayName || ladderLeague.name }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('Героев в рейтинге') }}</dt>
+          <dd>{{ fmt(leagueSummary.ranked) }}</dd>
+          <small>{{ t('С закрытым разломом') }}</small>
+        </div>
+        <div>
+          <dt>{{ t('Самый глубокий разлом') }}</dt>
+          <dd>{{ leagueSummary.deepest ? formatRuptureProgress(leagueSummary.deepest) : '—' }}</dd>
+        </div>
+        <div v-for="[title, value, note] in leagueSummaryMetrics" :key="title">
+          <dt>{{ title }}</dt>
+          <dd :title="value == null ? '' : fmt(value)">
+            {{ value == null ? '—' : shortDps(value) }}
+          </dd>
+          <small>{{ value == null ? t('Нет данных') : note }}</small>
+        </div>
+      </dl>
       <button v-if="worn" @click="$emit('clear')">
         {{ t('Кто носит') }} · {{ catalog.uniques[worn]?.[0] || pretty(worn) }} ×
       </button>
@@ -1422,6 +1451,30 @@ function shortStamp(value) {
   </article>
 </template>
 <style scoped>
+.lad-league-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 1px;
+  margin: 0 0 12px;
+  overflow: hidden;
+  border: 1px solid #344957;
+  border-radius: 8px;
+  background: #344957;
+}
+.lad-league-summary > div {
+  padding: 9px 12px;
+  background: #20313b;
+}
+.lad-league-summary dt,
+.lad-league-summary small {
+  color: #b6c8cf;
+}
+.lad-league-summary dd {
+  margin: 3px 0;
+  color: #e8c996;
+  font-size: 1.15em;
+  font-weight: 700;
+}
 .sim-group {
   border-top: 1px solid #344957;
   padding: 8px 0;

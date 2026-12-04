@@ -21,6 +21,15 @@ watch(
 );
 const messages = {};
 for (const line of `
+Героев в рейтинге|Heroes ranked|上榜角色|순위에 오른 영웅
+С закрытым разломом|With a Rupture completed|已完成裂隙|균열 완료
+Самый глубокий разлом|Deepest Rupture|最深裂隙|가장 깊은 균열
+Лучший DPS по стражу|Top Guardian DPS|最高守卫 DPS|최고 수호자 DPS
+Лучший расчётный DPS|Highest estimated DPS|最高预估 DPS|최고 추정 DPS
+Максимальный EHP|Highest estimated EHP|最高预估有效生命|최고 추정 유효 체력
+Игровая медиана|In-game median|游戏内中位数|게임 내 중앙값
+Оценка Builder, не замер в бою|Builder estimate, not measured in combat|Builder 估算，非实战测量|Builder 추정치, 전투 실측 아님
+Оценка Builder|Builder estimate|Builder 估算|Builder 추정치
 В этом снимке нет данных о модификаторах предметов.|This snapshot does not contain item modifiers.|此快照未记录物品词缀。|이 스냅샷에는 아이템 속성이 기록되지 않았습니다.
 В снимке нет данных о модификаторах|No modifier data in this snapshot|此快照没有词缀数据|이 스냅샷에는 속성 데이터가 없습니다
 В лоте нет модификаторов|No modifiers in this listing|此挂单没有词缀|이 매물에는 속성이 없습니다
