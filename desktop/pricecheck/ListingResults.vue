@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, shallowRef, watch, onBeforeUnmount } from 'vue';
-import { itemIcon, coinIcon, coinName } from '../marketArt';
+import { coinIcon, coinName } from '../marketArt';
 import SearchChoice from '../SearchChoice.vue';
 import { unitPriceEntries } from '../exchange';
 import PriceEquivalent from '../PriceEquivalent.vue';
@@ -12,14 +12,14 @@ const referenceLabel = computed(() =>
     : '',
 );
 const props = defineProps({
-  display: Array,
-  selectedCount: Number,
-  exactCount: Number,
-  coins: Array,
-  countSeller: Number,
+  display: { type: Array, default: undefined },
+  selectedCount: { type: Number, default: undefined },
+  exactCount: { type: Number, default: undefined },
+  coins: { type: Array, default: undefined },
+  countSeller: { type: Number, default: undefined },
   showConversions: Boolean,
-  catalog: Object,
-  searchBase: String,
+  catalog: { type: Object, default: undefined },
+  searchBase: { type: String, default: undefined },
   loading: Boolean,
 });
 const primalIds = computed(() => new Set(props.catalog.primalUniques));
@@ -91,15 +91,15 @@ function inspectLot(row, event) {
 }
 </script>
 <template>
-  <section class="listings" ref="section" tabindex="-1">
+  <section ref="section" class="listings" tabindex="-1">
     <h2 aria-live="polite">
       {{ t('Предложения') }} <span>{{ display.length }}</span><small v-if="selectedCount"
         >{{ t('По выбранным модам') }} · {{ selectedCount }}</small
       >
       <small
+        v-if="display.length && catalog.exchange?.rivenstone?.rate"
         class="rate-note"
         :style="{ visibility: showConversions ? 'visible' : 'hidden' }"
-        v-if="display.length && catalog.exchange?.rivenstone?.rate"
         >1 Rivenstone ≈ {{ fmt(catalog.exchange.rivenstone.rate) }} Gloomsilver</small
       >
     </h2>
@@ -141,7 +141,7 @@ function inspectLot(row, event) {
       {{ referenceLabel }}
     </small>
 
-    <table class="table-stripped" v-if="display.length">
+    <table v-if="display.length" class="table-stripped">
       <colgroup>
         <col style="width: 54%" />
         <col />

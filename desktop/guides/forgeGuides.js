@@ -1,5 +1,5 @@
 import forge from './forgeReference.json';
-import { coinIcon, coinName } from '../marketArt.js';
+import { coinIcon } from '../marketArt.js';
 
 const descriptions = {
   ember:

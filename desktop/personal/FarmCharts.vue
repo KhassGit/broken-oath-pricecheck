@@ -6,11 +6,11 @@ import { locale } from '../locale';
 import LootEstimate from './LootEstimate.vue';
 import MarketSparkline from '../MarketSparkline.vue';
 const props = defineProps({
-  sessions: Array,
-  quotes: Object,
-  quoteDate: String,
-  book: Object,
-  coins: Array,
+  sessions: { type: Array, default: undefined },
+  quotes: { type: Object, default: undefined },
+  quoteDate: { type: String, default: undefined },
+  book: { type: Object, default: undefined },
+  coins: { type: Array, default: undefined },
   hideQuote: Boolean,
   hideGraphs: Boolean,
   compact: Boolean,
@@ -78,8 +78,8 @@ const fmt = (n, compactFrom = 100000) =>
           {{ minimal ? (ru ? '/ч' : '/h') : ru ? 'за 60 мин' : 'last 60 min' }}</small
         >
         <MarketSparkline
-          smooth
           v-if="!hideGraphs && c.points.length"
+          smooth
           :points="c.points"
           :currency="coinName(c.id) + (ru ? '/ч' : '/h')"
           :locale="locale"
@@ -111,15 +111,15 @@ const fmt = (n, compactFrom = 100000) =>
           ></small
         >
         <MarketSparkline
-          smooth
           v-if="c.id === 'rivenstone' && silverFallback && silver.points.length"
+          smooth
           :points="silver.points"
           currency="Gloomsilver"
           :locale="locale"
         />
         <MarketSparkline
-          smooth
           v-else-if="c.points.length"
+          smooth
           :points="c.points"
           :currency="coinName(c.id)"
           :locale="locale"

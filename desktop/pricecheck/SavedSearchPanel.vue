@@ -2,7 +2,11 @@
 import { computed, nextTick, ref } from 'vue';
 import { normalizeWikiSearch } from '../guides/catalog.mjs';
 import { t, locale } from '../locale';
-const props = defineProps({ favoriteLabel: String, removeLabel: String, filteredFavorites: Array });
+const props = defineProps({
+  favoriteLabel: { type: String, default: undefined },
+  removeLabel: { type: String, default: undefined },
+  filteredFavorites: { type: Array, default: undefined },
+});
 const emit = defineEmits(['open', 'remove']);
 const query = defineModel('filter', { type: String });
 const section = defineModel('category', { type: [String, Number] });
@@ -89,9 +93,9 @@ const date = computed(
     <header>
       <h1><span aria-hidden="true">★</span> {{ favoriteLabel }}</h1>
       <input
-        type="search"
         ref="searchInput"
         v-model="query"
+        type="search"
         :placeholder="t('Найти в избранном')"
         :aria-label="t('Найти в избранном')"
       />

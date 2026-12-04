@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { gameEntries } from './gameIndex';
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
-const props = defineProps({ entry: Object });
+const props = defineProps({ entry: { type: Object, default: undefined } });
 const byName = new Map(gameEntries.filter((e) => e.category === 'bases').map((e) => [e.name, e]));
 const original = computed(() => {
   const name = props.entry.name.replace(/^(Core Touched |Ashen )/, '');

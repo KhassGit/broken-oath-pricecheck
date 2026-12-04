@@ -53,7 +53,9 @@ async function startTracker(
       settings = JSON.parse(
         await fs.readFile(path.join(app.getPath('userData'), 'personal-stats-v1.json'), 'utf8'),
       ).settings;
-    } catch {}
+    } catch {
+      // Start with the default settings when the previous snapshot cannot be read.
+    }
     state = { sessions: {}, settings: { ...defaults, ...settings } };
   }
   async function locate(probeNow) {

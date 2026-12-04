@@ -6,7 +6,7 @@ import { fits } from './cubeCraft.mjs';
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
 import { coinName, coinIcon, itemIcon } from '../marketArt.js';
-const props = defineProps({ guide: Object });
+const props = defineProps({ guide: { type: Object, default: undefined } });
 const msg = (s) => translate(s, locale.value);
 const id = computed(() => props.guide.id),
   riven = computed(() => id.value === 'forge_rivenstone'),
@@ -95,14 +95,17 @@ function apply() {
         ><label
           >{{ msg('Rarity|Редкость')
           }}<select v-model="rarity">
-            <option v-for="r in socket ? ['Magic', 'Rare'] : ['Normal', 'Magic', 'Rare', 'Unique']">
+            <option
+              v-for="r in socket ? ['Magic', 'Rare'] : ['Normal', 'Magic', 'Rare', 'Unique']"
+              :key="r"
+            >
               {{ r }}
             </option>
           </select></label
         ><label
           >{{
             socket ? msg('Current sockets|Сейчас гнёзд') : msg('Current quality|Текущее качество')
-          }}<input type="number" min="0" :max="cap" v-model.number="current" /></label
+          }}<input v-model.number="current" type="number" min="0" :max="cap" /></label
       ></template>
     </div>
     <p v-if="riven && mod">
@@ -112,7 +115,7 @@ function apply() {
     </p>
     <div class="cost">
       <img v-if="base" :src="itemIcon(base.id)" alt="" /><span>{{ base?.name }}</span
-      ><span v-for="[c, n] in guide.costs"
+      ><span v-for="[c, n] in guide.costs" :key="c"
         ><img :src="coinIcon(c)" alt="" /> {{ n }} {{ coinName(c) }}</span
       >
     </div>

@@ -5,7 +5,7 @@ import { currencyGuides } from './guides/forgeGuides';
 import { translate } from './guides/catalog.mjs';
 import { locale } from './locale';
 import idols from './guides/idols.json';
-const props = defineProps({ coin: String });
+const props = defineProps({ coin: { type: String, default: undefined } });
 const emit = defineEmits(['read']);
 const entry = computed(() => currencyGuides.find((g) => g.id === props.coin));
 const recipes = computed(() => [

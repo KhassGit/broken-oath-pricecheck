@@ -4,7 +4,12 @@ import { income } from './income.mjs';
 import MarketSparkline from '../MarketSparkline.vue';
 import { coinName, coinIcon } from '../marketArt';
 import { locale } from '../locale';
-const props = defineProps({ sessions: Array, book: Object, compact: Boolean, quoteDate: String });
+const props = defineProps({
+  sessions: { type: Array, default: undefined },
+  book: { type: Object, default: undefined },
+  compact: Boolean,
+  quoteDate: { type: String, default: undefined },
+});
 const value = computed(() => income(props.sessions, props.book));
 const fmt = (n) =>
   n === null ? '—' : n.toLocaleString(locale.value, { maximumFractionDigits: 2 });

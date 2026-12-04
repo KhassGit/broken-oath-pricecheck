@@ -2,10 +2,10 @@
 import { ref, computed, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import { t } from './locale';
 const props = defineProps({
-  modelValue: [String, Number],
+  modelValue: { type: [String, Number], default: undefined },
   options: { type: Array, required: true },
-  label: String,
-  placeholder: String,
+  label: { type: String, default: undefined },
+  placeholder: { type: String, default: undefined },
   panelMinWidth: { type: Number, default: 210 },
 });
 const emit = defineEmits(['update:modelValue']);
@@ -90,8 +90,8 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <button
-    type="button"
     ref="trigger"
+    type="button"
     class="choice-trigger"
     :aria-label="label || chosen?.label"
     aria-haspopup="dialog"
@@ -105,10 +105,10 @@ onBeforeUnmount(() => {
   ><Teleport to="body"
     ><div
       v-if="open"
+      ref="panel"
       class="choice-panel"
       role="dialog"
       :aria-label="label || chosen?.label"
-      ref="panel"
       :style="position"
       @keydown.esc.stop.prevent="close"
       @focusout="
@@ -119,8 +119,8 @@ onBeforeUnmount(() => {
     >
       <input
         ref="input"
-        type="search"
         v-model="query"
+        type="search"
         :placeholder="t('Поиск по названию')"
         :aria-label="t('Поиск по названию')"
         @input="active = 0"

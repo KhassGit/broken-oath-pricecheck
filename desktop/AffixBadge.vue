@@ -1,5 +1,5 @@
 <script setup>
-defineProps({ kind: String });
+defineProps({ kind: { type: String, default: undefined } });
 </script>
 <template>
   <span v-if="kind" class="affix-badge" :data-kind="kind.toLowerCase()">{{ kind }}</span>

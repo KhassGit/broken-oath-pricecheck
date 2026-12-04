@@ -45,7 +45,7 @@ For an in-app entry whose renderer has no history section yet, include the table
 
 ## Local checks
 
-With Node.js 22.12+ and Python 3.14 available:
+With Node.js 22.13+ (22.x) or Node.js 24+ and Python 3.14 available:
 
 ```powershell
 cd desktop
@@ -58,7 +58,7 @@ python -m venv build-env
 .\build-env\Scripts\python.exe -m compileall -q scanner scripts
 ```
 
-For a filter change, run `npm run test:watch` in `desktop/`, add a listing that reproduces the case, and edit the matching rule until the test passes. These tests run directly in Node.js without a game, browser or API credentials. The final `npm run check` command runs formatting, tests and the production renderer build.
+For a filter change, run `npm run test:watch` in `desktop/`, add a listing that reproduces the case, and edit the matching rule until the test passes. These tests run directly in Node.js without a game, browser or API credentials. The final `npm run check` command checks formatting, runs ESLint (including Vue, with zero warnings allowed), runs the tests and builds the production renderer.
 
 Use `npm run format` in `desktop/` to apply frontend formatting. Use `python -m ruff format scanner scripts` with the development environment active to format Python. GitHub runs the checks for pull requests. Test Ctrl+D in the packaged Windows app using a hovered item and its game-generated clipboard text. For changes to in-game market search, also verify that Windows OCR locates the form controls.
 

@@ -1,4 +1,5 @@
 <script setup>
+defineOptions({ name: 'CharacterLadder' });
 import gearCatalogue from './guides/cubeItems.json';
 import { hasDisplayableUniqueMod } from './guides/formatUniqueMod.mjs';
 import { localTime } from './localTime.mjs';
@@ -18,7 +19,13 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import art from './ladderArt.json';
 import { locale, t } from './locale';
 import { coinIcon, coinName, itemIcon } from './marketArt';
-const props = defineProps(['catalog', 'worn', 'appraisal', 'historyData', 'link']);
+const props = defineProps({
+  catalog: { type: Object, default: undefined },
+  worn: { type: String, default: undefined },
+  appraisal: { type: Object, default: undefined },
+  historyData: { type: Object, default: undefined },
+  link: { type: Object, default: undefined },
+});
 const emit = defineEmits(['clear', 'wiki', 'market', 'sharedOpened']);
 const leagueOptions = window.oath.leagueState().options.filter((league) => !league.private);
 const archive = {
@@ -775,8 +782,8 @@ function shortStamp(value) {
           >
             <div class="build-search-controls">
               <input
-                type="search"
                 v-model="query"
+                type="search"
                 :placeholder="t('Ник, класс, навык или ID')"
                 :aria-label="t('Ник, класс, навык или ID')"
               />
@@ -794,10 +801,10 @@ function shortStamp(value) {
                 >
                   {{ title
                   }}<input
+                    v-model.number="minimums[field]"
                     type="number"
                     min="0"
                     step="any"
-                    v-model.number="minimums[field]"
                     placeholder="—"
                   />
                 </label>
@@ -1300,8 +1307,8 @@ function shortStamp(value) {
                 )"
                 :key="j"
                 ><img
-                  :title="label(id)"
                   v-if="itemIcon('support_' + id)"
+                  :title="label(id)"
                   :src="itemIcon('support_' + id)"
                   alt=""
                 /><button
@@ -1314,8 +1321,8 @@ function shortStamp(value) {
               >
             </div>
             <div
-              class="conduit"
               v-if="s.conduit_link && !['hidden', 'None'].includes(s.conduit_link)"
+              class="conduit"
             >
               <span>{{ t('Вызывает') }}</span><i
                 v-if="icon('gem', s.conduit_link)"
@@ -1332,10 +1339,10 @@ function shortStamp(value) {
           </section>
         </div>
         <CharacterTree
+          :key="hero.hero"
           :hero-class="hero.class"
           :icon="icon"
           :build="build"
-          :key="hero.hero"
         /> </template
     ></template>
     <p v-if="missingSharedBuild">{{ t('Персонаж отсутствует в текущем ладдере') }}</p>

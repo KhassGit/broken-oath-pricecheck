@@ -197,7 +197,7 @@ for (const page of characterStats) {
     }
     for (const [slot, text] of socketRows) {
       if (!/^(Weapon|Armour)\|/.test(slot)) continue;
-      for (const effect of text.split(/, (?=[+\-]?\d|[A-Z])/)) {
+      for (const effect of text.split(/, (?=[+-]?\d|[A-Z])/)) {
         const label = effect.replace(/^(\d+) Flat (\w+) Resist$/, '+$1% to $2 Resistance');
         add(templates.get(shape(label)), slot.split('|')[0] + ': ' + label);
       }

@@ -1,8 +1,13 @@
 <script setup>
+defineOptions({ name: 'FavoriteBookmark' });
 import { computed } from 'vue';
 import { destinations, destinationId, toggleDestination } from './destinations';
 import { t } from './locale';
-const props = defineProps({ route: Object, title: String, icon: String });
+const props = defineProps({
+  route: { type: Object, default: undefined },
+  title: { type: String, default: undefined },
+  icon: { type: String, default: undefined },
+});
 const saved = computed(() =>
   destinations.value.some((entry) => entry.id === destinationId(props.route)),
 );

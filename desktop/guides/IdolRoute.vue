@@ -5,11 +5,11 @@ import { translate } from './catalog.mjs';
 import { nextPool } from './idolProgression.mjs';
 import { simulateRoute } from './idolRoute.mjs';
 const props = defineProps({
-  pools: Object,
-  level: Number,
-  first: Object,
-  rank: Number,
-  families: Array,
+  pools: { type: Object, default: undefined },
+  level: { type: Number, default: undefined },
+  first: { type: Object, default: undefined },
+  rank: { type: Number, default: undefined },
+  families: { type: Array, default: undefined },
 });
 const msg = (s) => translate(s, locale.value);
 const chosen = ref(''),

@@ -3,7 +3,7 @@ import DropSummary from './DropSummary.vue';
 import { dropSourcePages, worldDropPage } from './guides/craftingDatabase';
 defineEmits(['read']);
 import { t } from './locale';
-defineProps({ dropInfo: Object });
+defineProps({ dropInfo: { type: Object, default: undefined } });
 </script>
 <template>
   <div v-if="dropInfo" class="drop-info">

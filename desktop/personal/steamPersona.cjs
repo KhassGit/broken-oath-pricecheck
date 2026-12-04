@@ -17,7 +17,7 @@ function personaForFolder(text, folder) {
       .slice(1, -1)
       .replace(/\\(["\\])/g, '$1')
       .trim();
-    if (value && value.length <= 96 && !/[\x00-\x1f]/.test(value)) return value;
+    if (value && value.length <= 96 && Array.from(value).every((char) => char >= ' ')) return value;
   }
 }
 async function steamPersona(folder) {

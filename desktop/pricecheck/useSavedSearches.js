@@ -24,7 +24,9 @@ export function useSavedSearches(catalog, item, slotRules, searchBase, activeQue
       initialFavorites = stored.filter(
         (entry) => entry?.query && typeof entry.query === 'object' && !Array.isArray(entry.query),
       );
-  } catch {}
+  } catch {
+    // Use an empty favorites list when local storage is unavailable or invalid.
+  }
   function cleanFavoriteTitle(title) {
     return (typeof title === 'string' ? title : '').replace(/^(?:Buy\s+)+/i, '').trim();
   }

@@ -3,7 +3,7 @@ import { computed, ref } from 'vue';
 import { locale } from '../locale';
 import AffixBadge from '../AffixBadge.vue';
 import { vessels } from './combatEntries';
-const props = defineProps({ entry: Object });
+const props = defineProps({ entry: { type: Object, default: undefined } });
 const ru = computed(() => locale.value === 'ru');
 const vessel = ref(''),
   search = ref(''),
@@ -64,7 +64,7 @@ const effect = (m, t) => m.Text.replaceAll('{v}', t.Value).replaceAll('{v2}', t.
       >{{ ru ? 'Сосуд' : 'Vessel' }}
       <select v-model="vessel">
         <option value="">{{ ru ? 'Все сосуды' : 'All vessels' }}</option>
-        <option v-for="v in vessels" :value="v.Id">{{ v.Name }}</option>
+        <option v-for="v in vessels" :key="v.Id" :value="v.Id">{{ v.Name }}</option>
       </select></label
     >
     <select v-model="source" :aria-label="ru ? 'Источник мода' : 'Modifier source'">
@@ -85,7 +85,7 @@ const effect = (m, t) => m.Text.replaceAll('{v}', t.Value).replaceAll('{v2}', t.
       }}
     </p>
     <p v-if="!rows.length">{{ ru ? 'Нет подходящих модов' : 'No matching modifiers' }}</p>
-    <template v-for="kind in Object.keys(kinds)"
+    <template v-for="kind in Object.keys(kinds)" :key="kind"
       ><section v-if="rows.some((m) => m.Kind === kind)">
         <h3>{{ kind }} · {{ rows.filter((m) => m.Kind === kind).length }}</h3>
         <details v-for="m in rows.filter((x) => x.Kind === kind)" :key="m.Id">
@@ -96,7 +96,7 @@ const effect = (m, t) => m.Text.replaceAll('{v}', t.Value).replaceAll('{v2}', t.
           </summary>
           <p v-if="m.Weight">{{ ru ? 'Вес в пуле' : 'Roll weight' }} · {{ m.Weight }}</p>
           <p v-if="m.Material">{{ ru ? 'Материал' : 'Material' }} · {{ m.Material }}</p>
-          <div v-for="tier in m.Tiers">
+          <div v-for="tier in m.Tiers" :key="tier.Tier">
             <AffixBadge :kind="'T' + tier.Tier" /> · RL {{ tier.MinRL }} · {{ effect(m, tier) }}
           </div>
         </details>

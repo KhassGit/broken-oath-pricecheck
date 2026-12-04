@@ -1,7 +1,11 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { locale, t } from '../locale';
-const props = defineProps({ headers: Array, rows: Array, cell: Function });
+const props = defineProps({
+  headers: { type: Array, default: undefined },
+  rows: { type: Array, default: undefined },
+  cell: { type: Function, default: undefined },
+});
 const column = ref(-1);
 const descending = ref(false);
 function value(row, i) {

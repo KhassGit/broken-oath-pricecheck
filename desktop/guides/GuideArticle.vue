@@ -3,7 +3,7 @@ import IdolSimulator from './IdolSimulator.vue';
 import PracticeCube from './PracticeCube.vue';
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
-defineProps({ guide: Object, referenceOnly: Boolean });
+defineProps({ guide: { type: Object, default: undefined }, referenceOnly: Boolean });
 const msg = (text) => translate(text, locale.value);
 </script>
 <template>

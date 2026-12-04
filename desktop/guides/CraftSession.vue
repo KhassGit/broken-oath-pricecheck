@@ -11,7 +11,10 @@ import { workpiece as item, commitStep, undoStep, resetItem } from './workpiece.
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
 import { itemIcon, coinIcon, coinName } from '../marketArt.js';
-const props = defineProps({ guide: Object, recipes: Array });
+const props = defineProps({
+  guide: { type: Object, default: undefined },
+  recipes: { type: Array, default: undefined },
+});
 const msg = (s) => translate(s, locale.value);
 const editor = ref(null),
   basePicker = ref(null);
@@ -153,7 +156,9 @@ function estimate() {
         )
       )
         hit++;
-    } catch {}
+    } catch {
+      // Rejected rolls count as misses in this sample.
+    }
   }
   odds.value = hit + ' / ' + runs + ' · ' + ((100 * hit) / runs).toFixed(1) + '%';
 }
@@ -233,7 +238,7 @@ function changeBase(id) {
       </button>
     </div>
     <template v-else
-      ><button @click="showCompatible = !showCompatible" :aria-expanded="showCompatible">
+      ><button :aria-expanded="showCompatible" @click="showCompatible = !showCompatible">
         {{ msg('Recipes for this item|Рецепты для этого предмета') }}
       </button>
       <div v-if="showCompatible" class="recipe-shelf">
@@ -252,8 +257,8 @@ function changeBase(id) {
     >
     <p>{{ msg(recipe.outcome) }}</p>
     <details
-      ref="editor"
       v-if="!item.steps.length"
+      ref="editor"
       :open="editing"
       @toggle="editing = $event.target.open"
     >
@@ -268,8 +273,8 @@ function changeBase(id) {
             @update:model-value="changeBase" /></label
         ><label
           >ilvl<input
-            type="number"
             v-model.number="item.level"
+            type="number"
             min="1"
             max="100"
             @change="
@@ -279,7 +284,7 @@ function changeBase(id) {
         ><label
           >{{ msg('Rarity|Редкость')
           }}<select v-model="item.rarity" @change="item.rows = []">
-            <option v-for="r in ['Normal', 'Magic', 'Rare', 'Unique']">{{ r }}</option>
+            <option v-for="r in ['Normal', 'Magic', 'Rare', 'Unique']" :key="r">{{ r }}</option>
           </select></label
         ><label v-if="item.rarity === 'Unique'"
           >Unique<SearchChoice
@@ -287,15 +292,15 @@ function changeBase(id) {
             :options="data.uniques.map((u) => ({ value: u.id, label: u.name }))"
             @update:model-value="equip" /></label
         ><label
-          >Base Grade<input type="number" min="1" max="100" v-model.number="item.grade" /></label
+          >Base Grade<input v-model.number="item.grade" type="number" min="1" max="100" /></label
         ><label
-          >Forge Potential<input type="number" min="0" v-model.number="item.potential" /></label
+          >Forge Potential<input v-model.number="item.potential" type="number" min="0" /></label
         ><label
           >{{ msg('Quality|Качество')
-          }}<input type="number" min="0" v-model.number="item.quality" /></label
+          }}<input v-model.number="item.quality" type="number" min="0" /></label
         ><label
           >{{ msg('Empty sockets|Пустые сокеты')
-          }}<input type="number" min="0" v-model.number="item.sockets"
+          }}<input v-model.number="item.sockets" type="number" min="0"
         /></label>
       </div>
       <DonorEditor
@@ -321,16 +326,16 @@ function changeBase(id) {
       ><label v-if="recipe.recipe.startsWith('Family')"
         >{{ msg('Jewel family|Семейство самоцвета')
         }}<select v-model="family">
-          <option v-for="f in new Set(data.jewels.map((j) => j.family))">{{ f }}</option>
+          <option v-for="f in new Set(data.jewels.map((j) => j.family))" :key="f">{{ f }}</option>
         </select></label
       ><label v-if="recipe.id === 'forge_gloom_anneal'"
-        >RL<input type="number" v-model.number="rl"
+        >RL<input v-model.number="rl" type="number"
       /></label>
     </div>
     <div class="fields">
       <label v-if="recipe.recipe === 'Resist Turning'"
         >Lowest resist<select v-model="element">
-          <option v-for="e in ['Fire', 'Cold', 'Lightning', 'Poison']">{{ e }}</option>
+          <option v-for="e in ['Fire', 'Cold', 'Lightning', 'Poison']" :key="e">{{ e }}</option>
         </select></label
       ><label v-if="recipe.kind === 'Bind'"
         >Unique<SearchChoice
@@ -341,13 +346,13 @@ function changeBase(id) {
               .map((u) => ({ value: u.id, label: u.name }))
           " /></label
       ><label v-if="recipe.id === 'forge_redforge'"
-        >Red Forge №<input type="number" min="1" v-model.number="forgeNumber" /></label
+        >Red Forge №<input v-model.number="forgeNumber" type="number" min="1" /></label
       ><label
         v-if="
           ['Red Retempering', 'Retempering'].includes(recipe.recipe) ||
           recipe.recipe.startsWith('Runesmith')
         "
-        >Monster level<input type="number" v-model.number="ml" /></label
+        >Monster level<input v-model.number="ml" type="number" /></label
       ><label v-if="recipe.recipe === 'Vowbinding: the Mark'"
         >Core Touched<SearchChoice
           v-model="mark"
@@ -414,8 +419,8 @@ function changeBase(id) {
           v-model="target"
           :options="mods.map((m) => ({ value: m.id, label: m.label }))"
           placeholder="Modifier"
-        /><label>Tier ≤<input type="number" v-model.number="rank" min="0" /></label
-        ><label>Roll ≥<input type="number" v-model.number="min" /></label
+        /><label>Tier ≤<input v-model.number="rank" type="number" min="0" /></label
+        ><label>Roll ≥<input v-model.number="min" type="number" /></label
         ><button :disabled="!!preview || !target" @click="estimate">500 ×</button
         ><output>{{ odds }}</output>
       </div>
@@ -427,16 +432,16 @@ function changeBase(id) {
         Forge Potential <b>{{ item.potential }}</b> · Grade {{ item.grade }} · Quality
         {{ item.quality }}% · Sockets {{ item.sockets }}
       </div>
-      <div v-if="unique" v-for="(l, i) in unique.lines">
+      <div v-for="(l, i) in unique?.lines" :key="i">
         {{ l.label.replace('X', item.values[i][0]).replace('Y', item.values[i][1]) }}
       </div>
       <div v-if="item.rows.length" class="affix-columns">
         <section v-for="side in ['Prefix', 'Suffix']" :key="side">
           <h3>{{ side === 'Prefix' ? msg('Prefixes|Префиксы') : msg('Suffixes|Суффиксы') }}</h3>
           <component
+            :is="needsLine ? 'button' : 'div'"
             v-for="r in item.rows.filter((row) => row.side === side)"
             :key="r.id"
-            :is="needsLine ? 'button' : 'div'"
             class="affix-line"
             :aria-pressed="needsLine ? selected === r.id : undefined"
             @click="needsLine && (selected = r.id)"
@@ -459,7 +464,7 @@ function changeBase(id) {
       <summary>
         {{ msg('Materials and step history|Материалы и история шагов') }} · {{ item.steps.length }}
       </summary>
-      <span v-for="(n, c) in item.spent" :key="c">{{ n }} × {{ coinName(c) }}　</span>
+      <span v-for="(n, c) in item.spent" :key="c">{{ n }} × {{ coinName(c) }}&#x3000;</span>
       <ol>
         <li v-for="(s, i) in item.steps" :key="i">{{ s.name }} · −{{ s.potential }} FP</li>
       </ol>

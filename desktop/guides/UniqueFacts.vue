@@ -6,7 +6,7 @@ import { itemIcon } from '../marketArt';
 import catalogue from './cubeItems.json';
 import { computed } from 'vue';
 import { locale } from '../locale';
-const props = defineProps({ uid: String, artwork: Boolean });
+const props = defineProps({ uid: { type: String, default: undefined }, artwork: Boolean });
 const items = new Map(catalogue.uniques.map((item) => [item.id, item]));
 const bases = new Map(catalogue.bases.map((item) => [item.id, item]));
 const item = computed(() => items.get(props.uid));
