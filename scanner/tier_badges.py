@@ -75,7 +75,7 @@ def read_badges(image, left, top, stop, recognize, pos):
                 path = Path(tmp) / "tiers.png"
                 sheet.save(path)
                 for row in recognize(path):
-                    match = re.search(r"\bT\s*([0-9IlO])\b", row["text"], re.I)
+                    match = re.search(r"\bT\s*([0-9IlO])\b", row["text"], re.IGNORECASE)
                     i = round((pos(row["y"]) - 22) / 88)
                     if match and 0 <= i < len(batch):
                         digit = (

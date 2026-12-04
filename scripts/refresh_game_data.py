@@ -7,11 +7,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GUIDES = ROOT / "desktop/guides"
 sys.path.insert(0, str(ROOT / "scanner"))
+from boss_locations import boss_locations
+from boss_rewards import boss_rewards
+from drop_catalog import catalog
 from guide_localization import GuideStrings, localize_note
 from wiki_data import project
-from boss_rewards import boss_rewards
-from boss_locations import boss_locations
-from drop_catalog import catalog
 
 
 def save(name, value):

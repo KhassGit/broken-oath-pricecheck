@@ -15,15 +15,19 @@ def boss_rewards(data):
     sources = read("Items/chase_sources113.json")["Sources"]
     reserved = {r["Unique"] for r in sources}
     pools = {}
+
+    def add(row, category, weight=1):
+        item_id = row["Id"]
+        pools.setdefault(category, []).append(
+            [item_id, names[item_id], weight, row["Level"]]
+        )
+
     for r in uniques:
         uid = r["Id"]
         base = bases.get(r["BaseId"])
 
-        def add(category, weight=1):
-            pools.setdefault(category, []).append([uid, names[uid], weight, r["Level"]])
-
         if r.get("Primal") and r.get("DropWeight", 0) > 0:
-            add("primal", r["DropWeight"])
+            add(r, "primal", r["DropWeight"])
         if not base:
             continue
         if r["BaseId"] == "dwarven_rune" and not r.get("Core"):
@@ -44,19 +48,19 @@ def boss_rewards(data):
                 and max(m.get("Max", 0), m["Mod"].get("Value", 0)) >= 1
                 for m in r["Mods"]
             )
-            add("dwarven_red", 0.125 if counted else 1)
+            add(r, "dwarven_red", 0.125 if counted else 1)
         # Shipping DefaultGame.ini, r114.REDS RetiredPool38.
         if (
             r.get("Core") in ("sigil_unmade", "sundered_sky")
             and uid != "core_oathwardens_chain"
         ):
-            add("land:" + r["Core"])
+            add(r, "land:" + r["Core"])
         if uid.startswith("community_"):
-            add("community_red")
+            add(r, "community_red")
         if base["Slot"] == "Idol" and not r.get("Core") and uid not in reserved:
-            add("idol_unique")
+            add(r, "idol_unique")
         if r.get("DwarvenSockets", 0) > 0 and not r.get("Chase"):
-            add("deep_forged")
+            add(r, "deep_forged")
         if not r.get("Core") and (
             r.get("Signature")
             or (
@@ -67,7 +71,7 @@ def boss_rewards(data):
                 )
             )
         ):
-            add("signature_red")
+            add(r, "signature_red")
     bosses = {}
     for boss in pinnacle["Bosses"]:
         pool = boss["Uniques"]

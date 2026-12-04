@@ -106,7 +106,7 @@ def index(folder, league="bt1-sc-trade"):
         raise ValueError("No public equipment profiles available")
     file.write_text(
         json.dumps(
-            dict(time=ladder["generated_at"], heroes=heroes, covered=covered),
+            {"time": ladder["generated_at"], "heroes": heroes, "covered": covered},
             separators=(",", ":"),
         )
     )

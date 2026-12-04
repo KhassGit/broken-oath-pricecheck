@@ -1,13 +1,13 @@
 """Exercise the actual item catalog with generated exports and captured game exports."""
 
-from pathlib import Path
 import re
 import sys
 import unittest
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scanner"))
 import pricecheck as p
-from catalog import BASE_IMPLICITS, BASE_FILTERS
+from catalog import BASE_FILTERS, BASE_IMPLICITS
 from clipboard_item import parse_item, roll_bonus
 
 
@@ -20,6 +20,7 @@ def parse(text):
 class ClipboardItems(unittest.TestCase):
     def test_flawless_header_and_oathsworn_tiers(self):
         from unittest.mock import patch
+
         import service
 
         grade = "FLAWLESS RARE · its rolled lines count 22% more"
@@ -66,8 +67,9 @@ class ClipboardItems(unittest.TestCase):
                 self.assertEqual(parse(text)[:2], (base, uid))
 
     def test_great_rare_mire_whisper(self):
-        import service
         from unittest.mock import patch
+
+        import service
 
         text = """Mire Whisper
 Agate Amulet · Rare
@@ -117,6 +119,7 @@ Forge Potential 41 / 41"""
 
     def test_pricecheck_entry_point(self):
         from unittest.mock import patch
+
         import service
 
         sample = (Path(__file__).parent / "fixtures" / "doom-shroud.txt").read_text(
@@ -151,6 +154,7 @@ Forge Potential 41 / 41"""
 
     def test_unique_mod_values(self):
         import json
+
         from catalog import display_number, item_dir, render_mod, search_template
 
         records = json.loads((item_dir() / "uniques.json").read_bytes())["uniques"]
@@ -173,6 +177,7 @@ Forge Potential 41 / 41"""
 
     def test_vowbound_search_values(self):
         from unittest.mock import patch
+
         import service
 
         text = (Path(__file__).parent / "fixtures/last-legion.txt").read_text(
@@ -188,6 +193,7 @@ Forge Potential 41 / 41"""
 
     def test_socket_effects_are_separate_from_native_affixes(self):
         from unittest.mock import patch
+
         import service
 
         text = (Path(__file__).parent / "fixtures/sorrow-bite.txt").read_text(
@@ -255,8 +261,9 @@ Forge Potential 41 / 41"""
         self.assertEqual(parsed[4], ["Adds 43 to 96 Physical Damage"])
 
     def test_older_roll_survives_refresh_and_clears_on_next_scan(self):
-        import service
         from unittest.mock import patch
+
+        import service
 
         fresh = "Gravecut\nTitan Edge\nRarity: Unique · Two-Handed Sword\n--------\nAdds 43 to 96 Physical Damage"
         legacy = (
@@ -276,8 +283,9 @@ Forge Potential 41 / 41"""
             self.assertFalse(send.call_args.kwargs["olderRoll"])
 
     def test_fixed_unique_text_does_not_add_mythic_roll(self):
-        import service
         from unittest.mock import patch
+
+        import service
 
         uid = "u200_mamushi_knuckles"
         name, base, mods = p.UNIQUE[uid]

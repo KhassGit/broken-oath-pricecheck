@@ -1,6 +1,6 @@
 import json
-import catalog
 
+import catalog
 
 # Advanced in-game tooltip evidence, keyed by stable item and modifier identity.
 VERIFIED_ROLLS = {
@@ -54,16 +54,16 @@ def workbook():
         ]
 
     bases = [
-        dict(
-            id=b["Id"],
-            name=b["Name"],
-            level=b.get("Level", 1),
-            slot=b["Slot"],
-            kind=b.get("Class"),
-            tags=b.get("Tags", []),
-            implicit=catalog.BASE_IMPLICITS.get(b["Id"], []),
-            art=b.get("Art", b["Id"]),
-        )
+        {
+            "id": b["Id"],
+            "name": b["Name"],
+            "level": b.get("Level", 1),
+            "slot": b["Slot"],
+            "kind": b.get("Class"),
+            "tags": b.get("Tags", []),
+            "implicit": catalog.BASE_IMPLICITS.get(b["Id"], []),
+            "art": b.get("Art", b["Id"]),
+        }
         for b in read("item_bases", "bases")
     ]
     shards = {r["Unique"]: r["N"] for r in read("red_shards", "Shards")}
@@ -90,17 +90,17 @@ def workbook():
                 )
             )
         reds.append(
-            dict(
-                id=u["Id"],
-                name=u["Name"],
-                base=u["BaseId"],
-                level=u["Level"],
-                shards=shards.get(u["Id"], 0),
-                dropWeight=u["DropWeight"],
-                flavour=u.get("Flavour", ""),
-                art=u.get("Art", u["Id"]),
-                lines=lines,
-            )
+            {
+                "id": u["Id"],
+                "name": u["Name"],
+                "base": u["BaseId"],
+                "level": u["Level"],
+                "shards": shards.get(u["Id"], 0),
+                "dropWeight": u["DropWeight"],
+                "flavour": u.get("Flavour", ""),
+                "art": u.get("Art", u["Id"]),
+                "lines": lines,
+            }
         )
     jewels = read("runes", "jewels")
     mods = []
@@ -149,31 +149,33 @@ def workbook():
             )
         ]
         mods.append(
-            dict(
-                id=k,
-                label=labels[k],
-                side=a["Type"],
-                group=a["Group"],
-                key=signature(mod),
-                tags=a.get("BaseTags", []),
-                exclude=a.get("ExcludeTags", []),
-                tiers=tiers,
-                weight=a["Weight"],
-                families=families,
-            )
+            {
+                "id": k,
+                "label": labels[k],
+                "side": a["Type"],
+                "group": a["Group"],
+                "key": signature(mod),
+                "tags": a.get("BaseTags", []),
+                "exclude": a.get("ExcludeTags", []),
+                "tiers": tiers,
+                "weight": a["Weight"],
+                "families": families,
+            }
         )
-    return dict(
-        bases=bases,
-        uniques=reds,
-        mods=mods,
-        jewels=[
-            dict(
-                name=j["Name"],
-                tier=j["Tier"],
-                family=j["Name"].split()[1],
-                weight=j["Weight"],
-            )
+    return {
+        "bases": bases,
+        "uniques": reds,
+        "mods": mods,
+        "jewels": [
+            {
+                "name": j["Name"],
+                "tier": j["Tier"],
+                "family": j["Name"].split()[1],
+                "weight": j["Weight"],
+            }
             for j in jewels
         ],
-        runes=[dict(name=j["Name"], tier=j["Tier"]) for j in read("runes", "runes")],
-    )
+        "runes": [
+            {"name": j["Name"], "tier": j["Tier"]} for j in read("runes", "runes")
+        ],
+    }

@@ -1,9 +1,9 @@
 """Replay a stash ring against two closer equipped-ring OCR headers."""
 
-from pathlib import Path
 import sys
-from unittest.mock import patch
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scanner"))
 import service
@@ -17,7 +17,7 @@ def card(x, y, title, roll, comparison=""):
         (0, 102, f"+{roll} to maximum Life T1 [1-99]"),
         (0, 155, "Requires Level 64"),
     ]
-    return [dict(text=text, x=[x + dx], y=[y + dy]) for dx, dy, text in rows]
+    return [{"text": text, "x": [x + dx], "y": [y + dy]} for dx, dy, text in rows]
 
 
 class ComparisonTests(unittest.TestCase):
@@ -58,7 +58,7 @@ class ComparisonTests(unittest.TestCase):
                     if row["text"] == "Rare Prismatic Ring":
                         row["text"] = "Unique Runed Circlet"
                 if primal:
-                    lines.append(dict(x=[x], y=[180], text="PRIMAL"))
+                    lines.append({"x": [x], "y": [180], "text": "PRIMAL"})
                 return lines
 
             lines = unique(60, "", hovered_primal) + unique(
@@ -73,9 +73,9 @@ class ComparisonTests(unittest.TestCase):
 
     def test_wrapped_unique_title(self):
         lines = [
-            dict(x=[541], y=[437], text="Wyrmblade"),
-            dict(x=[542], y=[470], text="of the Black Oath"),
-            dict(x=[542], y=[502], text="Unique Oathkeeper Blade · Tier 2"),
+            {"x": [541], "y": [437], "text": "Wyrmblade"},
+            {"x": [542], "y": [470], "text": "of the Black Oath"},
+            {"x": [542], "y": [502], "text": "Unique Oathkeeper Blade · Tier 2"},
         ]
         item = self.scan(lines, (915, 573)).kwargs
         self.assertEqual(item["uid"], "wyrmblade_of_the_black_oath")
@@ -83,13 +83,13 @@ class ComparisonTests(unittest.TestCase):
 
     def test_clipped_unique_header_requires_matching_base(self):
         rows = [
-            dict(x=[301], y=[342], text="hadowsilk Wraps"),
-            dict(x=[301], y=[367], text="nique Hunter Gloves - Tier"),
+            {"x": [301], "y": [342], "text": "hadowsilk Wraps"},
+            {"x": [301], "y": [367], "text": "nique Hunter Gloves - Tier"},
         ]
         self.assertEqual(self.scan(rows, (580, 360)).kwargs["uid"], "shadowsilk_wraps")
         self.assertEqual(
             self.scan(
-                rows + [dict(x=[301], y=[387], text="PRIMAL")], (580, 360)
+                rows + [{"x": [301], "y": [387], "text": "PRIMAL"}], (580, 360)
             ).kwargs["uid"],
             "shadowsilk_wraps_primal",
         )
@@ -98,21 +98,21 @@ class ComparisonTests(unittest.TestCase):
 
     def test_three_line_title(self):
         rows = ["Wyrmblade", "of the Black", "Oath", "Unique Oathkeeper Blade"]
-        lines = [dict(x=[60], y=[25 + 33 * i], text=t) for i, t in enumerate(rows)]
+        lines = [{"x": [60], "y": [25 + 33 * i], "text": t} for i, t in enumerate(rows)]
         self.assertEqual(
             self.scan(lines, (52, 85)).kwargs["uid"], "wyrmblade_of_the_black_oath"
         )
 
     def test_wrapped_emberforged_title(self):
         rows = ["Emberforged The", "Debt Collector", "Unique Astral Codex · Tier 2"]
-        lines = [dict(x=[60], y=[25 + 33 * i], text=t) for i, t in enumerate(rows)]
+        lines = [{"x": [60], "y": [25 + 33 * i], "text": t} for i, t in enumerate(rows)]
         self.assertEqual(
             self.scan(lines, (52, 85)).kwargs["uid"], "chaos_debt_collector"
         )
 
     def test_wrapped_rare_base(self):
         rows = ["Gloom Halo", "Rare Core Touched", "Phantom Circlet"]
-        lines = [dict(x=[60], y=[40 + 32 * i], text=t) for i, t in enumerate(rows)]
+        lines = [{"x": [60], "y": [40 + 32 * i], "text": t} for i, t in enumerate(rows)]
         self.assertEqual(
             self.scan(lines, (52, 85)).kwargs["base"], "ct_linger_leather_helm_7"
         )
@@ -126,7 +126,7 @@ class ComparisonTests(unittest.TestCase):
                 (430, 170, "Item Level 84"),
                 (marker_x, 231, "PRIMAL"),
             ]
-            lines = [dict(x=[x], y=[y], text=t) for x, y, t in rows]
+            lines = [{"x": [x], "y": [y], "text": t} for x, y, t in rows]
             self.assertEqual(self.scan(lines, (50, 84)).kwargs["uid"], expected)
 
     def test_only_comparison_visible(self):
@@ -144,8 +144,8 @@ class UniqueOcrReplay(unittest.TestCase):
             ("Winter Crowx", "Steeel Helmet"),
         ):
             lines = [
-                dict(text=name, x=20, y=20),
-                dict(text="Unique " + base, x=20, y=48),
+                {"text": name, "x": 20, "y": 20},
+                {"text": "Unique " + base, "x": 20, "y": 48},
             ]
             self.assertFalse(
                 service.p.equipment_candidates(
@@ -165,12 +165,12 @@ class UniqueOcrReplay(unittest.TestCase):
             fixture = Path(__file__).parent / "fixtures" / filename
             calls = []
 
-            def failed_first(path):
+            def failed_first(path, calls=calls):
                 calls.append(path.name)
                 if len(calls) == 1:
                     return [
-                        dict(text="Unreadab1e", x=10, y=16),
-                        dict(text="Maqic Unreadab1e", x=12, y=48),
+                        {"text": "Unreadab1e", "x": 10, "y": 16},
+                        {"text": "Maqic Unreadab1e", "x": 12, "y": 48},
                     ]
                 return read(path)
 
@@ -192,22 +192,23 @@ class UniqueOcrReplay(unittest.TestCase):
         from PIL import Image
         from zoom_ocr import enlarged_tooltip_lines
 
-        original = [dict(x=50, y=20, text="CURRENTLY EQUIPPED")]
+        original = [{"x": 50, "y": 20, "text": "CURRENTLY EQUIPPED"}]
         enlarged = [
-            dict(x=[100], y=[90], text="Dreadcrown"),
-            dict(x=100, y=140, text="Unique Runed Circlet"),
-            dict(x=900, y=90, text="Ash Hold"),
+            {"x": [100], "y": [90], "text": "Dreadcrown"},
+            {"x": 100, "y": 140, "text": "Unique Runed Circlet"},
+            {"x": 900, "y": 90, "text": "Ash Hold"},
         ]
         rows = enlarged_tooltip_lines(
             Image.new("RGB", (640, 300)), original, lambda path: enlarged
         )
-        self.assertEqual(rows, [dict(x=450, y=45, text="Ash Hold")])
+        self.assertEqual(rows, [{"x": 450, "y": 45, "text": "Ash Hold"}])
 
     def test_title_and_base_recovery(self):
-        from PIL import Image
         from pathlib import Path
         from unittest.mock import patch
+
         import service
+        from PIL import Image
 
         for filename, uid in (
             ("stormglass.png", "stormglass_circlet_primal"),

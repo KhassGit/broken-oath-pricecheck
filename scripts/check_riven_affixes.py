@@ -1,15 +1,14 @@
 """Audit Riven rolls against the locally installed game's current affix catalog."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 from textwrap import wrap
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scanner"))
-from PIL import Image
-
 import pricecheck
 import service
 from catalog import AFFIX_DEFS, render_mod
+from PIL import Image
 
 
 def main():
