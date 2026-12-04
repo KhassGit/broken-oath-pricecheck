@@ -2,6 +2,25 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { findGuides } from '../guides/catalog.mjs';
+import { formatUniqueMod } from '../guides/formatUniqueMod.mjs';
+
+test('unique modifiers keep independent damage rolls and fixed effect durations', () => {
+  assert.equal(
+    formatUniqueMod({ label: 'Adds X to Y Physical Damage', lo: 12, hi: 18, lo2: 30, hi2: 38 }),
+    'Adds 12–18 to 30–38 Physical Damage',
+  );
+  assert.equal(
+    formatUniqueMod({
+      label: 'X% increased Movement Speed for Y seconds on Kill',
+      lo: 20,
+      hi: 30,
+      lo2: 3,
+      hi2: 3,
+    }),
+    '20–30% increased Movement Speed for 3 seconds on Kill',
+  );
+});
+
 const recipes = ['idols', 'equipment', 'uniques', 'materials'].flatMap((name) =>
   JSON.parse(readFileSync(new URL('../guides/' + name + '.json', import.meta.url), 'utf8')),
 );
@@ -109,4 +128,28 @@ test('expanded codex articles keep their headings, notes and examples searchable
   for (const query of ['scaling', 'hits', 'reservation', 'огненный удар']) {
     assert.deepEqual(findGuides([guide], 'codex', '', query), [guide]);
   }
+});
+
+test('wiki search ranks the same base first across word-separating hyphens', () => {
+  const ring = { category: 'bases', group: 'Ring', title: 'Two-Stone Ring' };
+  const partial = { ...ring, title: 'Two-Stone Ring fragment' };
+  for (const query of ['Two-Stone Ring', 'Two‑Stone Ring', 'two stone ring']) {
+    assert.equal(findGuides([partial, ring], 'bases', 'Ring', query)[0], ring);
+  }
+});
+
+test('exact base name precedes an item type alias', () => {
+  const type = { category: 'itemTypes', title: 'Dwarven runes', aliases: ['Dwarven Rune'] };
+  const base = { category: 'bases', title: 'Dwarven Rune' };
+  assert.deepEqual(findGuides([type, base], '', '', 'Dwarven Rune'), [base, type]);
+});
+
+test('the jackpot guide qualifies both localized estimates before giving numbers', async () => {
+  const { lootGuides } = await import('../guides/lootGuides.js');
+  const { coreEstimateCaveat } = await import('../guides/coreRoll.mjs');
+  const [english, russian] = lootGuides
+    .find((guide) => guide.id === 'jackpot')
+    .paragraphs[0].split('|');
+  assert.ok(english.startsWith(coreEstimateCaveat.en));
+  assert.ok(russian.startsWith(coreEstimateCaveat.ru));
 });

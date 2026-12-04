@@ -56,7 +56,7 @@ export function income(sessions, book, pickupCurrency = null) {
     sessions.every((s) => s.complete && Number.isFinite(s.start) && Number.isFinite(s.end));
   for (const s of sessions) {
     for (const [id, coin] of Object.entries(s.coins ?? {})) {
-      if (!coin?.gain) continue;
+      if (!coin?.gain || (pickupCurrency && id !== pickupCurrency)) continue;
       const rate = rateFor(id);
       if (rate === null) missing.add(id);
       else {

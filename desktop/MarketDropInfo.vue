@@ -1,13 +1,23 @@
 <script setup>
 import DropSummary from './DropSummary.vue';
+import { wikiStatus } from './guides/wikiStatus.js';
 import { dropSourcePages, worldDropPage } from './guides/craftingDatabase';
 defineEmits(['read']);
-import { t } from './locale';
+import { locale, t } from './locale';
 defineProps({ dropInfo: { type: Object, default: undefined } });
 </script>
 <template>
   <div v-if="dropInfo" class="drop-info">
     <DropSummary :drop="dropInfo" />
+    <small
+      v-if="
+        !wikiStatus.verified &&
+        dropInfo.sources.some((source) => /\b1\/[\d,]+|\d+(?:[.,]\d+)?%/.test(source))
+      "
+      role="note"
+    >
+      {{ locale === 'ru' ? 'Непроверенная оценка шанса дропа' : 'Unverified drop estimate' }}
+    </small>
     <small v-for="source in dropInfo.sources" :key="source"
       >{{ t('Источник') }} ·
       <button

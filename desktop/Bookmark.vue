@@ -1,7 +1,7 @@
 <script setup>
 defineOptions({ name: 'FavoriteBookmark' });
 import { computed } from 'vue';
-import { destinations, destinationId, toggleDestination } from './destinations';
+import { destinations, destinationId, setDestinationSaved } from './destinations';
 import { t } from './locale';
 const props = defineProps({
   route: { type: Object, default: undefined },
@@ -15,10 +15,11 @@ const saved = computed(() =>
 <template>
   <button
     class="bookmark"
+    type="button"
     :aria-pressed="saved"
-    :title="t('Избранное') + ' · ' + title"
+    :title="t(saved ? 'Из избранного' : 'В избранное') + ' · ' + title"
     :aria-label="t('Избранное') + ' · ' + title"
-    @click="toggleDestination(route, title, icon)"
+    @click="setDestinationSaved(route, title, icon, !saved)"
   >
     {{ saved ? '★' : '☆' }}
   </button>

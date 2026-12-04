@@ -6,6 +6,14 @@ Check what sellers are asking for a drop without leaving **Broken Oath**. Track 
 
 ![Price check, Market, Wiki, Ladder, Cube and Forge, and Rift history](docs/showcase/oath-tools-english-interface-deck.png)
 
+[Archived Ladder builds](docs/showcase/ladder-archive-equipment.png) use the same equipment slots, idol layout and linked skill cards as live builds. Hover or focus an item to inspect it. Summary-only snapshots flag missing item modifiers and label unique modifier ranges from the catalog.
+
+League mechanic pages list unique rewards with their bases and recorded drop conditions. Rift history compares HUD pickups with recorded wallet changes for tracked materials, including Clockwork Cogs. The dashboard keeps the last available tracker data during a temporary refresh failure.
+
+Browse Wiki item bases by [weapon family and grip](docs/showcase/wiki-weapon-grip.png), armour defence, off-hand type or idol size. [Unique result cards](docs/showcase/wiki-unique-glove-modifiers.png) show modifier ranges directly in the list. Matching modifiers appear first when you search.
+
+Rift history syncs when a visit ends and retries pending uploads after a restart. The HUD reconciles wallet material pickups, including Clockwork Cogs. Wiki item cards and tooltips show base stats, and unique search results preview matching modifiers. The Wiki also covers gold gambling at the Settler Wagon.
+
 Price check recognises Flawless Rare exports, accounts for their boosted rolls when estimating tiers, and keeps Min and Max together below the modifier. With telemetry enabled, the app confirms its running version separately from gameplay reports.
 
 Opening Market from the price chart keeps the selected currency, period and price metric. Reversing a column sort returns to the first results page. Going back from an item restores the table position and keyboard focus.
@@ -158,6 +166,12 @@ HUD settings can show confirmed market sales separately from Rift pickups. Criti
 With telemetry enabled, the HUD automatically reports per-Rift Gloomsilver and Rivenstone wallet gains, HUD credits and discrepancy times. Optional diagnostic records are available at the bottom of HUD settings.
 
 The Wiki and crafting tools include build 101 data. On Windows they also read supported tables from your installed game when the main window opens. Returning to the window after a game patch refreshes the data. New crafting operations require simulator support before they can be executed.
+
+The Wiki checks the [Broken Oath public API](https://api.playbrokenoath.com/) for passive stat sources and shows the patch and hotfix used. This works without an updated Steam installation. The public passive data does not verify crafting or drop formulas.
+
+The league picker distinguishes Alpha Online v1 and v2. Personal history uses the league recorded at login; sessions without that evidence are not counted in a selected league. Earlier snapshots are kept separately.
+
+Unique item Sources list the catalog base weight and favoured location multipliers separately from reward chances.
 
 - Windows 10/11 x64. Item text is processed locally. The app discovers game data in Steam libraries. Set `BROKEN_OATH_ITEMS` to your `BrokenOath/Data/Items` directory for a custom installation. The HUD reads logs and character saves from `%LOCALAPPDATA%/BrokenOath/Saved`, independently of the Steam library. If the game writes them elsewhere, set `BROKEN_OATH_SAVED` to the folder containing `Logs` and `SaveGames`, then restart oath.tools.
 - The market feed is checked about every five minutes. Market opens on a 24-hour view. With minimum listings set to zero, you can browse the [item catalogue](docs/market.png) and [boss drops](docs/market-drops.png) even in a private league. A dash means no price is available in the selected currency. Set minimum listings to one to see only quoted items. Open an item for its artwork, median and minimum price history, and listings. The API may cap its snapshot. All prices refer to active asking prices. Ladder equipment is indexed hourly and individual builds are fetched when opened. [Broken Oath public API](https://api.playbrokenoath.com/)

@@ -1,10 +1,10 @@
 <script setup>
 import { localTime } from './localTime.mjs';
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, onUnmounted, ref, shallowRef, watch } from 'vue';
 import { locale, t } from './locale';
 import { coinIcon, coinName } from './marketArt';
 import MarketSparkline from './MarketSparkline.vue';
-import { loadHistory } from './history';
+import { historyPeriod, loadHistory } from './history';
 const p = defineProps({
   item: { type: Object, default: undefined },
   coin: { type: String, default: undefined },
@@ -45,10 +45,19 @@ function matchesItem(row) {
     (!tier.value || row[2] === tier.value)
   );
 }
-const periodDates = computed(() => {
-  const end = Date.parse(dates.value.at(-1));
-  return dates.value.filter((date) => end - Date.parse(date) < days.value * 86400000);
-});
+const now = ref(Date.now());
+const clock = setInterval(() => {
+  now.value = Date.now();
+}, 60000);
+onUnmounted(() => clearInterval(clock));
+const periodDates = computed(() =>
+  historyPeriod(
+    dates.value,
+    days.value,
+    now.value,
+    Date.parse(window.oath.leagueState().marketLeague?.end) <= now.value,
+  ),
+);
 const metric = ref('ask');
 const priceColumn = computed(() => (metric.value === 'ask' ? 6 : 5));
 function quoteFor(date, currency) {

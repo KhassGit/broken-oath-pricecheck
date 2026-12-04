@@ -45,22 +45,19 @@ For an in-app entry whose renderer has no history section yet, include the table
 
 ## Local checks
 
-With Node.js 22.13+ (22.x) or Node.js 24+ and Python 3.14 available:
+With Node.js 22.13+ (22.x) or Node.js 24+ and Python 3.14 on Windows, run from the repository root:
 
 ```powershell
-cd desktop
-npm ci --ignore-scripts
+npm --prefix desktop ci --ignore-scripts
+python -m pip install -r requirements-dev.txt
 npm run check
-cd ..
-python -m venv build-env
-.\build-env\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\build-env\Scripts\python.exe -m ruff format --check scanner scripts
-.\build-env\Scripts\python.exe -m compileall -q scanner scripts
 ```
 
-For a filter change, run `npm run test:watch` in `desktop/`, add a listing that reproduces the case, and edit the matching rule until the test passes. These tests run directly in Node.js without a game, browser or API credentials. The final `npm run check` command checks formatting, runs ESLint (including Vue, with zero warnings allowed), runs the tests and builds the production renderer.
+For a filter change, run `npm run test:watch` in `desktop/` with a reproducing listing. The tests do not require API credentials.
 
-Use `npm run format` in `desktop/` to apply frontend formatting. Use `python -m ruff format scanner scripts` with the development environment active to format Python. GitHub runs the checks for pull requests. Test Ctrl+D in the packaged Windows app using a hovered item and its game-generated clipboard text. For changes to in-game market search, also verify that Windows OCR locates the form controls.
+The check runs frontend formatting, JavaScript and Vue lint, Node tests, a temporary production build, Python formatting, lint, compilation, clipboard replay and HUD quote tests. On Windows with the local game catalog, the check also runs the OCR suite, which needs the scanner dependencies. Run it separately with `python tests/test_ocr_word_boundaries.py` on a configured Windows machine.
+
+Apply formatting separately with `npm --prefix desktop run format` or `python -m ruff format scanner scripts tests`. Test Ctrl+D in the packaged Windows app using a hovered item and its game-generated clipboard text. For changes to in-game market search, also verify that Windows OCR locates the form controls.
 
 ## Build from source
 
@@ -122,6 +119,6 @@ To replay the image on Windows, run the packaged application with `--tooltip-fil
 
 ## Reviewing a Broken Oath update
 
-From the repository root, run `python scripts/check_game_patch.py "C:/path/to/BrokenOath/Data"`. The report lists added, changed and removed input tables and the affected features. A difference returns exit code 1. Compare the new game data with the bundled Wiki, drop sources, crafting recipes, prices and ladder calculations. Check renamed identifiers and links as well as added and removed entries. Run `python scripts/refresh_game_data.py "C:/path/to/BrokenOath/Data"` to rebuild bundled Wiki and crafting records using the same importer as the desktop client. Review any new operation, eligibility rule or formula in the simulator, and verify representative pages in the packaged app. Once the affected data has been reviewed and updated, rerun with `--record` and commit the new baseline with the changes. The baseline tracks table changes; it does not regenerate the Wiki or validate hand-written descriptions.
+From the repository root, run `python scripts/check_game_patch.py "C:/path/to/BrokenOath/Data"`. The report lists added, changed and removed input tables and the affected features. A difference returns exit code 1. Compare the new game data with the bundled Wiki, drop sources, crafting recipes, prices and ladder calculations. Check renamed identifiers and links as well as added and removed entries. Run `python scripts/refresh_game_data.py "C:/path/to/BrokenOath/Data"` to rebuild bundled Wiki and crafting records using the same importer as the desktop client. Review any new operation, eligibility rule or formula in the simulator, and verify representative pages in the packaged app. Once the affected data has been reviewed and updated, rerun with `--record-inputs` and commit the new baseline with the reviewed changes. It pins the exact tables and shipped runtime together; additions, deletions, or byte changes fail the default check. Input acceptance does not verify formulas. Only a separate evidence-backed review can add that exact input digest to `desktop/guides/wikiReviewed.json`; an empty list leaves estimates marked unverified.
 
 For a critical update, prefix the GitHub release title with [critical]. Keep that prefix on superseding releases while the critical rollout is required. Clients continue polling Latest when a previous update is ready.

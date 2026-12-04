@@ -402,7 +402,12 @@ export function usePriceSearch() {
     ),
   );
 
-  const { coins, display, groups, countSeller } = useOfferPrices(hits, currency, catalog, buyout);
+  const { coins, display, groups, countSeller, emptyPriceReason } = useOfferPrices(
+    hits,
+    currency,
+    catalog,
+    buyout,
+  );
   const currentBase = computed(() => catalog.value.bases[item.value?.base] || '');
   function clearFilters() {
     enabledImplicits.value = [];
@@ -494,6 +499,7 @@ export function usePriceSearch() {
     implicitRows,
     selectedCount,
     coins,
+    emptyPriceReason,
     display,
     groups,
     countSeller,

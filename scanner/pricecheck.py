@@ -228,7 +228,7 @@ def title_confirmed_base(above, y, header, titles, base_names):
         text = (part + " " + text).strip()
         if text in titles:
             ids = {base for base, _ in titles[text]}
-            observed = re.split(r"\btier\s+\d+", header, 1)[0].strip()
+            observed = re.split(r"\btier\s+\d+", header, maxsplit=1)[0].strip()
             matches = {
                 base
                 for name, base in base_names
@@ -926,9 +926,13 @@ def roll_pattern(name, display, ocr):
     # The compact idol tooltip omits the skill explanation and minion cap.
     if name.startswith("+X to maximum Skeleton Warriors ("):
         pattern = r"(?<!\w)" + numbers + r"\s+to\s+maximum\s+skeleton\s+warriors\b"
-    if name.startswith("+X to maximum Traps for each Trap skill ("):
+    if name.startswith(
+        ("+X to maximum Traps for each Trap skill (", "+X to maximum Traps (shared by")
+    ):
+        # The same idol affix has a shorter, differently worded pre-102 tooltip.
         pattern = (
-            r"\b" + numbers + r"\s+to\s+maximum\s+traps\s+for\s+each\s+trap\s+skill\b"
+            r"(?<!\w)" + numbers + r"\s+to\s+maximum\s+traps\s+"
+            r"(?:for\s+each\s+trap\s+skill|shared\s+by\s+all\s+your\s+trap\s+skills)\b"
         )
     return re.compile(pattern)
 
@@ -939,7 +943,7 @@ def detected_rolls(lines, available, tiers=None, origins=None, *, ocr=True):
     offsets = []
     length = 0
     for raw in lines:
-        line = re.split(r"\bT[0-9]\b|\[", raw, 1)[0]
+        line = re.split(r"\bT[0-9]\b|\[", raw, maxsplit=1)[0]
         line = re.sub(r"(\d)0/0(?=\s)", r"\1%", line)
         line = re.sub(
             r"\b(\d+)% reduced maximum Life\b",

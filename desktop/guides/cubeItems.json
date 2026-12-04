@@ -6604,7 +6604,7 @@
     {
       "id": "windwhisper",
       "name": "Windwhisper",
-      "base": "fletchers_quiver",
+      "base": "hunters_quiver",
       "level": 12,
       "shards": 0,
       "dropWeight": 80,
@@ -6647,8 +6647,8 @@
           "label": "Projectiles Pierce X additional Targets",
           "description": "Projectiles Pierce {v} additional Targets",
           "key": ["Pierce", "Flat", ["Projectile"], false],
-          "lo": 2,
-          "hi": 2,
+          "lo": 3,
+          "hi": 3,
           "lo2": 0,
           "hi2": 0
         }
@@ -6854,8 +6854,8 @@
     {
       "id": "oathbreaker",
       "name": "Oathbreaker",
-      "base": "greatsword_3",
-      "level": 40,
+      "base": "greatsword_7",
+      "level": 82,
       "shards": 0,
       "dropWeight": 0,
       "flavour": "The deep smiths had a word for a vow that ends loudly: Carnage.",
@@ -6888,8 +6888,8 @@
         {
           "label": "Ground Slam, Earthshatter and Rending Slam spike lines run X {n}|plural(one=step,other=steps) further",
           "key": ["WaveCount", "Flat", ["Slam"], false],
-          "lo": 3,
-          "hi": 3,
+          "lo": 2,
+          "hi": 2,
           "lo2": 0,
           "hi2": 0
         },
@@ -6936,6 +6936,14 @@
           "key": ["ItemOath114", "Flat", ["NoFlask"], false],
           "lo": 10,
           "hi": 10,
+          "lo2": 0,
+          "hi2": 0
+        },
+        {
+          "label": "X% more Slam Damage with Slam Skills",
+          "key": ["Damage", "More", ["Slam"], false],
+          "lo": 80,
+          "hi": 80,
           "lo2": 0,
           "hi2": 0
         }
@@ -7761,8 +7769,8 @@
         {
           "label": "+X to maximum Skeleton Warriors (Summon Skeletons and Gravereap; 36 Minions at most)",
           "key": ["MinionCap", "Flat", ["skeleton_warrior"], false],
-          "lo": 4,
-          "hi": 4,
+          "lo": 2,
+          "hi": 2,
           "lo2": 0,
           "hi2": 0
         },
@@ -7903,8 +7911,8 @@
         {
           "label": "+X orbiting {n}|plural(one=projectile,other=projectiles) per cast (Blade Vortex, Orbiting Hammers and the Orbit support)",
           "key": ["OrbitCount", "Flat", [], false],
-          "lo": 2,
-          "hi": 2,
+          "lo": 1,
+          "hi": 1,
           "lo2": 0,
           "hi2": 0
         },
@@ -8096,10 +8104,10 @@
           "hi2": 0
         },
         {
-          "label": "Lightning Arrow and any Bow skill linked to Chain leap to 2 additional enemies",
+          "label": "Lightning Arrow and any Bow skill linked to Chain leap to 1 additional enemy",
           "key": ["Chains", "Flat", ["Bow", "Chain"], false],
-          "lo": 2,
-          "hi": 2,
+          "lo": 1,
+          "hi": 1,
           "lo2": 0,
           "hi2": 0
         },
@@ -8151,12 +8159,12 @@
           "hi2": 74
         },
         {
-          "label": "Lightning Bow Attack kills grant a Fury charge (at most 2 a second)",
+          "label": "Lightning Bow Attack kills grant a Fury charge",
           "key": ["Trigger", "Trigger", ["Bow", "Fury", "Kill", "Lightning"], false],
           "lo": 100,
           "hi": 100,
-          "lo2": 0.5,
-          "hi2": 0.5
+          "lo2": 0,
+          "hi2": 0
         }
       ]
     },
@@ -8166,12 +8174,12 @@
       "base": "chain_belt",
       "level": 24,
       "shards": 0,
-      "dropWeight": 2,
+      "dropWeight": 0,
       "flavour": "The siege-wrights of the Sylvan march carried this, not swords.",
       "art": "engineers_lodestone",
       "lines": [
         {
-          "label": "+X to maximum Ballistas and Totems (Ballistas and Arrow Totems share one total of 7, each extra past 7 gives them 5% more damage; spell Totems share 11)",
+          "label": "+X to maximum Ballistas and Totems (Ballistas and Arrow Totems share one total of 7, spell Totems one total of 11; each extra past its total gives them 5% more damage)",
           "key": ["TotemCount", "Flat", [], false],
           "lo": 1,
           "hi": 1,
@@ -8658,7 +8666,7 @@
       "art": "ironroot_signet",
       "lines": [
         {
-          "label": "+X to maximum Ballistas and Totems (Ballistas and Arrow Totems share one total of 7, each extra past 7 gives them 5% more damage; spell Totems share 11)",
+          "label": "+X to maximum Ballistas and Totems (Ballistas and Arrow Totems share one total of 7, spell Totems one total of 11; each extra past its total gives them 5% more damage)",
           "key": ["TotemCount", "Flat", [], false],
           "lo": 0,
           "hi": 0,
@@ -8915,7 +8923,7 @@
       "art": "shatterglass_pendant",
       "lines": [
         {
-          "label": "Enemies you kill with non-Physical damage burst for X% of their maximum Life as that damage within 2.5 metres (Life up to Rupture Level 150)",
+          "label": "Enemies you kill with non-Physical damage burst for X% of their maximum Life as that damage within 2.5 metres",
           "key": ["DeathBurst", "Flat", [], false],
           "lo": 4,
           "hi": 6,
@@ -9095,15 +9103,15 @@
       "base": "tome_3",
       "level": 30,
       "shards": 0,
-      "dropWeight": 4,
+      "dropWeight": 0,
       "flavour": "Bright things do not die quietly.",
       "art": "wpn_u_lightsworn",
       "lines": [
         {
           "label": "+X to maximum Holy Elementals (36 Minions at most)",
           "key": ["MinionCap", "Flat", ["holy_elemental"], false],
-          "lo": 2,
-          "hi": 2,
+          "lo": 1,
+          "hi": 1,
           "lo2": 0,
           "hi2": 0
         },
@@ -9250,7 +9258,7 @@
           "hi2": 0
         },
         {
-          "label": "Skyfall strikes fall once more 0.4 seconds later for X% of their Damage (sources add up, to at most 100%)",
+          "label": "Skyfall strikes fall once more 0.4 seconds later for X% of their Damage (sources add up)",
           "key": ["SkyfallRepeat", "Flat", [], false],
           "lo": 40,
           "hi": 50,
@@ -9297,7 +9305,7 @@
       "base": "sunstone_amulet",
       "level": 72,
       "shards": 6,
-      "dropWeight": 6,
+      "dropWeight": 0,
       "flavour": "The only oath in the world never broken.",
       "art": "the_oath_unbroken",
       "lines": [
@@ -9458,10 +9466,10 @@
           "hi2": 0
         },
         {
-          "label": "30% more maximum Life",
+          "label": "15% more maximum Life",
           "key": ["Life", "More", [], false],
-          "lo": 30,
-          "hi": 30,
+          "lo": 15,
+          "hi": 15,
           "lo2": 0,
           "hi2": 0
         }
@@ -9762,8 +9770,8 @@
         {
           "label": "+X to Level of all Minion Skill Gems",
           "key": ["SkillLevel", "Flat", ["Minion"], false],
-          "lo": 1,
-          "hi": 1,
+          "lo": 2,
+          "hi": 2,
           "lo2": 0,
           "hi2": 0
         }
@@ -9839,8 +9847,8 @@
         {
           "label": "X% increased Cold Damage",
           "key": ["Damage", "Inc", ["Cold"], false],
-          "lo": 35,
-          "hi": 45,
+          "lo": 70,
+          "hi": 90,
           "lo2": 0,
           "hi2": 0
         },
@@ -10277,7 +10285,7 @@
       "art": "ring_of_echoing_oaths",
       "lines": [
         {
-          "label": "Your Spell Skills are Supported by Spell Echo (15% less Damage, 10% less Cast Speed)",
+          "label": "Your Spell Skills are Supported by Spell Echo (25% less Damage, 10% less Cast Speed)",
           "key": ["GrantSupport", "Flag", ["Spell", "spell_echo"], false],
           "lo": 1,
           "hi": 1,
@@ -10323,10 +10331,10 @@
         {
           "label": "Adds X to Y Physical Damage",
           "key": ["AddedDamage", "Flat", ["Physical"], true],
-          "lo": 56,
-          "hi": 70,
-          "lo2": 116,
-          "hi2": 136
+          "lo": 76,
+          "hi": 94,
+          "lo2": 157,
+          "hi2": 184
         },
         {
           "label": "X% increased Attack Speed",
@@ -10360,8 +10368,8 @@
         {
           "label": "X% increased Physical Damage",
           "key": ["Damage", "Inc", ["Physical"], true],
-          "lo": 110,
-          "hi": 135,
+          "lo": 148,
+          "hi": 182,
           "lo2": 0,
           "hi2": 0
         }
@@ -10752,7 +10760,7 @@
       "art": "ra_the_thousand_sparks",
       "lines": [
         {
-          "label": "+X to maximum Sparks (at most 27 Sparks)",
+          "label": "+X to maximum Sparks (at most 27 Sparks; each extra past 27 gives them 5% more damage)",
           "key": ["BrandCount", "Flat", [], false],
           "lo": 0,
           "hi": 0,
@@ -10859,12 +10867,12 @@
       "base": "sylvan_quiver",
       "level": 40,
       "shards": 0,
-      "dropWeight": 2,
+      "dropWeight": 0,
       "flavour": "Plant the bolts and hold the wall.",
       "art": "ra_quiver_of_the_last_watch",
       "lines": [
         {
-          "label": "+X to maximum Ballistas and Totems (Ballistas and Arrow Totems share one total of 7, each extra past 7 gives them 5% more damage; spell Totems share 11)",
+          "label": "+X to maximum Ballistas and Totems (Ballistas and Arrow Totems share one total of 7, spell Totems one total of 11; each extra past its total gives them 5% more damage)",
           "key": ["TotemCount", "Flat", [], false],
           "lo": 1,
           "hi": 1,
@@ -11103,15 +11111,15 @@
       "base": "citrine_amulet",
       "level": 44,
       "shards": 0,
-      "dropWeight": 4,
+      "dropWeight": 0,
       "flavour": "Its light shows the dead where to aim.",
       "art": "ossuary_lantern",
       "lines": [
         {
           "label": "+X to maximum Skeletal Mages (Summon Skeletal Mage and Marrow Lance; 36 Minions at most)",
           "key": ["MinionCap", "Flat", ["skeleton_wizard"], false],
-          "lo": 2,
-          "hi": 2,
+          "lo": 1,
+          "hi": 1,
           "lo2": 0,
           "hi2": 0
         },
@@ -11217,7 +11225,7 @@
       "base": "twostone_ring",
       "level": 48,
       "shards": 0,
-      "dropWeight": 60,
+      "dropWeight": 0,
       "flavour": "One voice starts the psalm. Both walls finish it.",
       "art": "the_splitting_psalm",
       "lines": [
@@ -11313,23 +11321,23 @@
       "base": "brigandine_helm_4",
       "level": 52,
       "shards": 0,
-      "dropWeight": 4,
+      "dropWeight": 0,
       "flavour": "She stopped walking at last. The light never did.",
       "art": "ra_halo_of_the_restless_saint",
       "lines": [
         {
           "label": "+X orbiting {n}|plural(one=projectile,other=projectiles) per cast (Blade Vortex, Orbiting Hammers and the Orbit support)",
           "key": ["OrbitCount", "Flat", [], false],
-          "lo": 2,
-          "hi": 2,
+          "lo": 1,
+          "hi": 1,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "+X to maximum orbiting projectiles (Blade Vortex, Orbiting Hammers and the Orbit support)",
           "key": ["OrbitMax", "Flat", [], false],
-          "lo": 2,
-          "hi": 2,
+          "lo": 1,
+          "hi": 1,
           "lo2": 0,
           "hi2": 0
         },
@@ -11361,8 +11369,8 @@
           "label": "Orbiting skills deal X% more Damage while you stand still",
           "description": "Orbiting skills deal {v}% more Damage while you stand still",
           "key": ["OrbitStillMore", "Flat", [], false],
-          "lo": 40,
-          "hi": 50,
+          "lo": 30,
+          "hi": 35,
           "lo2": 0,
           "hi2": 0
         }
@@ -11447,7 +11455,7 @@
           "hi2": 0
         },
         {
-          "label": "Enemies you kill with non-Physical damage burst for X% of their maximum Life as that damage within 2.5 metres (Life up to Rupture Level 150)",
+          "label": "Enemies you kill with non-Physical damage burst for X% of their maximum Life as that damage within 2.5 metres",
           "key": ["DeathBurst", "Flat", [], false],
           "lo": 0,
           "hi": 0,
@@ -11529,8 +11537,8 @@
         {
           "label": "+X% to Critical Strike Multiplier",
           "key": ["CritMulti", "Flat", [], false],
-          "lo": 40,
-          "hi": 55,
+          "lo": 12,
+          "hi": 17,
           "lo2": 0,
           "hi2": 0
         },
@@ -11571,7 +11579,7 @@
       "art": "the_wolfs_due",
       "lines": [
         {
-          "label": "Critical strikes on Rare, Unique and Guardian enemies grant Bloodlust (at most 4 a second). Bloodlust falls off twice as fast",
+          "label": "Critical strikes on Rare, Unique and Guardian enemies grant Bloodlust. Bloodlust gained this way falls off twice as fast",
           "key": ["BloodlustOnBossCrit", "Flat", [], false],
           "lo": 1,
           "hi": 1,
@@ -11683,7 +11691,7 @@
       "art": "the_snarewrights_belt",
       "lines": [
         {
-          "label": "Your Projectile, Chain and Nova Spells and Ember Spark are Supported by Trap (not Winter Orb, Living Orb, Storm Spark or the Glacial Shards attack)",
+          "label": "Your Projectile, Chain and Nova Spells and Ember Spark are Supported by Trap (35% less damage a strike; not Winter Orb, Living Orb, Storm Spark or the Glacial Shards attack)",
           "key": ["GrantSupport", "Flag", ["Spell", "trap_support"], false],
           "lo": 1,
           "hi": 1,
@@ -11737,8 +11745,8 @@
         {
           "label": "X% increased Damage with Shield Skills",
           "key": ["Damage", "Inc", ["Shield"], false],
-          "lo": 80,
-          "hi": 100,
+          "lo": 160,
+          "hi": 200,
           "lo2": 0,
           "hi2": 0
         },
@@ -11784,7 +11792,7 @@
       "art": "ra_the_reckoner_s_wraps",
       "lines": [
         {
-          "label": "Your kills grant a Fury charge (at most 2 a second)",
+          "label": "Your kills grant a Fury charge",
           "key": ["FuryOnKill59", "Flat", [], false],
           "lo": 1,
           "hi": 1,
@@ -11831,12 +11839,12 @@
       "base": "sunstone_amulet",
       "level": 76,
       "shards": 0,
-      "dropWeight": 4,
+      "dropWeight": 0,
       "flavour": "The first dawn was promised. The second one you call yourself.",
       "art": "ra_reliquary_of_the_second_dawn",
       "lines": [
         {
-          "label": "Every Holy spell hit calls a pillar of dawn on the enemy for 100% of the hit as Fire damage (0.15 s cooldown, 0.3 s on the same enemy)",
+          "label": "Every Holy spell hit calls a pillar of dawn on the enemy for 35% of the hit as Fire damage (0.15 s cooldown, 0.3 s on the same enemy)",
           "key": [
             "Trigger",
             "Trigger",
@@ -11847,7 +11855,7 @@
               "Hit",
               "Holy",
               "Nth=1",
-              "Pct=100",
+              "Pct=35",
               "PerTarget=0.3",
               "Spell"
             ],
@@ -11987,8 +11995,8 @@
         {
           "label": "X% increased Attack Attack Speed",
           "key": ["AttackSpeed", "Inc", ["Attack"], false],
-          "lo": 14,
-          "hi": 18,
+          "lo": 28,
+          "hi": 36,
           "lo2": 0,
           "hi2": 0
         },
@@ -12076,7 +12084,7 @@
       "base": "staff_15",
       "level": 76,
       "shards": 0,
-      "dropWeight": 4,
+      "dropWeight": 0,
       "flavour": "Twice the orbs pass in silence. The third time, frost.",
       "art": "heart_of_the_white_silence",
       "lines": [
@@ -12089,7 +12097,7 @@
           "hi2": 0
         },
         {
-          "label": "Every third Orb hit also deals 100% of it as Cold damage within 2.4 metres (0.15 s cooldown, 0.3 s on the same enemy)",
+          "label": "Every third Winter Orb hit also deals 100% of it as Cold damage within 2.4 metres (0.15 s cooldown, 0.3 s on the same enemy)",
           "key": [
             "Trigger",
             "Trigger",
@@ -12338,15 +12346,15 @@
       "base": "volley_quiver",
       "level": 76,
       "shards": 0,
-      "dropWeight": 4,
+      "dropWeight": 0,
       "flavour": "Eight storms were caught in it. The ninth has not made up its mind.",
       "art": "ra_quiver_of_the_ninth_storm",
       "lines": [
         {
           "label": "Lightning Bow Skills chain X additional {n}|plural(one=time,other=times)",
           "key": ["Chains", "Flat", ["Bow", "Lightning"], false],
-          "lo": 2,
-          "hi": 2,
+          "lo": 1,
+          "hi": 1,
           "lo2": 0,
           "hi2": 0
         },
@@ -12526,12 +12534,12 @@
       "base": "volley_quiver",
       "level": 76,
       "shards": 0,
-      "dropWeight": 4,
+      "dropWeight": 0,
       "flavour": "She swore the wall would fall first, then built one more engine.",
       "art": "ra_the_siege_wright_s_vow",
       "lines": [
         {
-          "label": "+X to maximum Ballistas and Totems (Ballistas and Arrow Totems share one total of 7, each extra past 7 gives them 5% more damage; spell Totems share 11)",
+          "label": "+X to maximum Ballistas and Totems (Ballistas and Arrow Totems share one total of 7, spell Totems one total of 11; each extra past its total gives them 5% more damage)",
           "key": ["TotemCount", "Flat", [], false],
           "lo": 1,
           "hi": 1,
@@ -12600,15 +12608,15 @@
       "base": "wand_6",
       "level": 76,
       "shards": 0,
-      "dropWeight": 4,
+      "dropWeight": 0,
       "flavour": "Every skull in the ossuary knows the hymn.",
       "art": "the_ossuary_chorus",
       "lines": [
         {
           "label": "+X to maximum Skeleton Warriors (Summon Skeletons and Gravereap; 36 Minions at most)",
           "key": ["MinionCap", "Flat", ["skeleton_warrior"], false],
-          "lo": 2,
-          "hi": 2,
+          "lo": 1,
+          "hi": 1,
           "lo2": 0,
           "hi2": 0
         },
@@ -12677,7 +12685,7 @@
       "art": "ra_the_widow_s_patience",
       "lines": [
         {
-          "label": "+X to maximum Traps for each Trap skill (at most 10 each)",
+          "label": "+X to maximum Traps (shared by all your Trap skills, at most 10 Traps; each extra past 10 gives them 5% more damage)",
           "key": ["TrapCount", "Flat", [], false],
           "lo": 0,
           "hi": 0,
@@ -12687,8 +12695,8 @@
         {
           "label": "Traps re-arm X% faster",
           "key": ["TrapRearm", "Inc", [], false],
-          "lo": 50,
-          "hi": 65,
+          "lo": 15,
+          "hi": 20,
           "lo2": 0,
           "hi2": 0
         },
@@ -12727,8 +12735,8 @@
         {
           "label": "Each Trap further down a chain reaction deals X% more damage",
           "key": ["TrapChainLink", "Flat", [], false],
-          "lo": 8,
-          "hi": 12,
+          "lo": 2,
+          "hi": 3,
           "lo2": 0,
           "hi2": 0
         }
@@ -12748,8 +12756,8 @@
           "label": "Every 12th Poison you or your Minions apply to an enemy makes your Poisons on it deal X% of their remaining damage at once",
           "description": "Every 12th Poison you or your Minions apply to an enemy makes your Poisons on it deal {v}% of their remaining damage at once",
           "key": ["PoisonBurst76", "Flat", [], false],
-          "lo": 10,
-          "hi": 15,
+          "lo": 5,
+          "hi": 7,
           "lo2": 0,
           "hi2": 0
         },
@@ -12799,11 +12807,10 @@
           "hi2": 0
         },
         {
-          "label": "Your Golems' blessings add up and are X% stronger",
-          "description": "Your Golems' blessings add up and are {v}% stronger",
+          "label": "",
           "key": ["GolemAuraStack76", "Flat", [], false],
-          "lo": 20,
-          "hi": 30,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
@@ -12852,7 +12859,7 @@
           "hi2": 0
         },
         {
-          "label": "+X to maximum Traps for each Trap skill (at most 10 each)",
+          "label": "+X to maximum Traps (shared by all your Trap skills, at most 10 Traps; each extra past 10 gives them 5% more damage)",
           "key": ["TrapCount", "Flat", [], false],
           "lo": 1,
           "hi": 1,
@@ -12911,8 +12918,8 @@
         {
           "label": "X% increased Slam Damage with Slam Skills",
           "key": ["Damage", "Inc", ["Slam"], false],
-          "lo": 30,
-          "hi": 40,
+          "lo": 60,
+          "hi": 80,
           "lo2": 0,
           "hi2": 0
         },
@@ -12953,7 +12960,7 @@
       "art": "ra_bina_s_spotter_s_helm",
       "lines": [
         {
-          "label": "+X to maximum Ballistas and Totems (Ballistas and Arrow Totems share one total of 7, each extra past 7 gives them 5% more damage; spell Totems share 11)",
+          "label": "+X to maximum Ballistas and Totems (Ballistas and Arrow Totems share one total of 7, spell Totems one total of 11; each extra past its total gives them 5% more damage)",
           "key": ["TotemCount", "Flat", [], false],
           "lo": 1,
           "hi": 1,
@@ -13008,7 +13015,7 @@
       "base": "wand_7",
       "level": 76,
       "shards": 0,
-      "dropWeight": 6,
+      "dropWeight": 0,
       "flavour": "A short fire, lit everywhere at once.",
       "art": "ra_cinderwick",
       "lines": [
@@ -13022,7 +13029,7 @@
           "hi2": 0
         },
         {
-          "label": "+X to maximum Sparks (at most 27 Sparks)",
+          "label": "+X to maximum Sparks (at most 27 Sparks; each extra past 27 gives them 5% more damage)",
           "key": ["BrandCount", "Flat", [], false],
           "lo": 1,
           "hi": 1,
@@ -13352,8 +13359,8 @@
         {
           "label": "Ballistas and Totems fire X% faster",
           "key": ["TotemSpeed", "Inc", [], false],
-          "lo": 8,
-          "hi": 10,
+          "lo": 16,
+          "hi": 20,
           "lo2": 0,
           "hi2": 0
         },
@@ -13450,7 +13457,7 @@
       "art": "dwarven_rune",
       "lines": [
         {
-          "label": "+X to maximum Ballistas and Totems (Ballistas and Arrow Totems share one total of 7, each extra past 7 gives them 5% more damage; spell Totems share 11)",
+          "label": "+X to maximum Ballistas and Totems (Ballistas and Arrow Totems share one total of 7, spell Totems one total of 11; each extra past its total gives them 5% more damage)",
           "key": ["TotemCount", "Flat", [], false],
           "lo": 1,
           "hi": 1,
@@ -13810,7 +13817,7 @@
       "art": "dwarven_rune",
       "lines": [
         {
-          "label": "+X to maximum Traps for each Trap skill (at most 10 each)",
+          "label": "+X to maximum Traps (shared by all your Trap skills, at most 10 Traps; each extra past 10 gives them 5% more damage)",
           "key": ["TrapCount", "Flat", [], false],
           "lo": 1,
           "hi": 1,
@@ -13928,8 +13935,8 @@
         {
           "label": "Ballistas and Totems fire X% faster",
           "key": ["TotemSpeed", "Inc", [], false],
-          "lo": 8,
-          "hi": 12,
+          "lo": 16,
+          "hi": 24,
           "lo2": 0,
           "hi2": 0
         },
@@ -14034,7 +14041,7 @@
       "art": "dwarven_rune",
       "lines": [
         {
-          "label": "Skyfall strikes fall once more 0.4 seconds later for X% of their Damage (sources add up, to at most 100%)",
+          "label": "Skyfall strikes fall once more 0.4 seconds later for X% of their Damage (sources add up)",
           "key": ["SkyfallRepeat", "Flat", [], false],
           "lo": 15,
           "hi": 15,
@@ -14160,8 +14167,8 @@
         {
           "label": "X% increased Area Damage",
           "key": ["Damage", "Inc", ["Area"], false],
-          "lo": 25,
-          "hi": 35,
+          "lo": 50,
+          "hi": 70,
           "lo2": 0,
           "hi2": 0
         },
@@ -14201,16 +14208,16 @@
         {
           "label": "Adds X to Y Physical Damage",
           "key": ["AddedDamage", "Flat", ["Physical"], true],
-          "lo": 30,
-          "hi": 40,
-          "lo2": 80,
-          "hi2": 95
+          "lo": 38,
+          "hi": 51,
+          "lo2": 102,
+          "hi2": 122
         },
         {
           "label": "X% increased Physical Damage",
           "key": ["Damage", "Inc", ["Physical"], true],
-          "lo": 160,
-          "hi": 190,
+          "lo": 205,
+          "hi": 243,
           "lo2": 0,
           "hi2": 0
         },
@@ -14321,16 +14328,16 @@
         {
           "label": "Adds X to Y Physical Damage",
           "key": ["AddedDamage", "Flat", ["Physical"], true],
-          "lo": 18,
-          "hi": 26,
-          "lo2": 46,
-          "hi2": 58
+          "lo": 26,
+          "hi": 37,
+          "lo2": 66,
+          "hi2": 83
         },
         {
           "label": "X% increased Physical Damage",
           "key": ["Damage", "Inc", ["Physical"], true],
-          "lo": 150,
-          "hi": 180,
+          "lo": 214,
+          "hi": 257,
           "lo2": 0,
           "hi2": 0
         },
@@ -14495,8 +14502,8 @@
         {
           "label": "+X to Level of all Skill Gems",
           "key": ["SkillLevel", "Flat", [], false],
-          "lo": 1,
-          "hi": 1,
+          "lo": 2,
+          "hi": 2,
           "lo2": 0,
           "hi2": 0
         },
@@ -14556,8 +14563,8 @@
         {
           "label": "+X to Level of all Skill Gems",
           "key": ["SkillLevel", "Flat", [], false],
-          "lo": 1,
-          "hi": 1,
+          "lo": 2,
+          "hi": 2,
           "lo2": 0,
           "hi2": 0
         },
@@ -14616,8 +14623,8 @@
         {
           "label": "X% increased Attack Attack Speed",
           "key": ["AttackSpeed", "Inc", ["Attack"], false],
-          "lo": 10,
-          "hi": 14,
+          "lo": 20,
+          "hi": 28,
           "lo2": 0,
           "hi2": 0
         },
@@ -14714,7 +14721,7 @@
           "hi2": 0
         },
         {
-          "label": "While you move, a fresh corpse within 1.5 metres is consumed for a Fury charge (at most 2 a second)",
+          "label": "While you move, fresh corpses within 1.5 metres are consumed to keep your Fury charges full",
           "key": ["CorpseFury", "Flag", [], false],
           "lo": 1,
           "hi": 1,
@@ -14838,10 +14845,10 @@
         {
           "label": "Adds X to Y Lightning Spell Damage",
           "key": ["AddedDamage", "Flat", ["Lightning", "Spell"], false],
-          "lo": 48,
-          "hi": 58,
-          "lo2": 96,
-          "hi2": 116
+          "lo": 61,
+          "hi": 74,
+          "lo2": 122,
+          "hi2": 147
         },
         {
           "label": "X% more Spell Damage for every 10% increased Cast Speed you have (adds with similar bonuses)",
@@ -14875,8 +14882,8 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 12,
-          "hi": 16,
+          "lo": 24,
+          "hi": 32,
           "lo2": 0,
           "hi2": 0
         },
@@ -14961,8 +14968,8 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 10,
-          "hi": 14,
+          "lo": 20,
+          "hi": 28,
           "lo2": 0,
           "hi2": 0
         },
@@ -15021,8 +15028,8 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 8,
-          "hi": 12,
+          "lo": 16,
+          "hi": 24,
           "lo2": 0,
           "hi2": 0
         },
@@ -15447,10 +15454,10 @@
           "hi2": 0
         },
         {
-          "label": "Damage Penetrates X% Cold Resistance",
-          "key": ["Penetration", "Flat", ["Cold"], false],
-          "lo": 6,
-          "hi": 8,
+          "label": "+X {n}|plural(one=Afterimage,other=Afterimages) on Melee Attacks (each repeats the blow at 40% damage; past 3, the extra ones add their damage to the 3 that swing)",
+          "key": ["Afterimages", "Flat", ["Melee"], false],
+          "lo": 1,
+          "hi": 1,
           "lo2": 0,
           "hi2": 0
         },
@@ -15463,10 +15470,10 @@
           "hi2": 0
         },
         {
-          "label": "Oath of Stillness: each second you stand still, 2% more damage (10% at most). Moving breaks it",
-          "key": ["ItemOath114", "Flat", ["Still"], false],
-          "lo": 10,
-          "hi": 10,
+          "label": "Oath of Stillness: each second you stand still, 6% increased damage (30% at most). Moving breaks it",
+          "key": ["ItemOathInc114", "Flat", ["Still"], false],
+          "lo": 30,
+          "hi": 30,
           "lo2": 0,
           "hi2": 0
         }
@@ -15525,8 +15532,8 @@
         {
           "label": "X% increased Cold Damage",
           "key": ["Damage", "Inc", ["Cold"], false],
-          "lo": 20,
-          "hi": 30,
+          "lo": 40,
+          "hi": 60,
           "lo2": 0,
           "hi2": 0
         }
@@ -15596,8 +15603,8 @@
       "art": "ra_the_red_harvest",
       "lines": [
         {
-          "label": "Enemies that die while Bleeding from you burst for X% of their maximum Life as Physical damage within 3.5 metres (counted up to Rupture Level 150)",
-          "description": "Enemies that die while Bleeding from you burst for {v}% of their maximum Life as Physical damage within 3.5 metres (counted up to Rupture Level 150)",
+          "label": "Enemies that die while Bleeding from you burst for X% of their maximum Life as Physical damage within 3.5 metres",
+          "description": "Enemies that die while Bleeding from you burst for {v}% of their maximum Life as Physical damage within 3.5 metres",
           "key": ["BleedBurst", "Flat", [], false],
           "lo": 5,
           "hi": 7,
@@ -15847,10 +15854,10 @@
           "hi2": 0
         },
         {
-          "label": "X% increased effect of Fortified stacks (35% less damage taken from hits at most)",
+          "label": "X% increased effect of Fortified stacks against hits",
           "key": ["FortifyEffect", "Inc", [], false],
-          "lo": 20,
-          "hi": 30,
+          "lo": 7,
+          "hi": 10,
           "lo2": 0,
           "hi2": 0
         },
@@ -16064,7 +16071,7 @@
           "hi2": 0
         },
         {
-          "label": "+X to maximum Fortified stacks (each 1% less damage taken from hits, 35% at most)",
+          "label": "+X to maximum Fortified stacks (each 1.1% less damage taken from hits)",
           "key": ["FortifyMax", "Flat", [], false],
           "lo": 5,
           "hi": 5,
@@ -16152,7 +16159,7 @@
       "art": "ra_the_third_thunder",
       "lines": [
         {
-          "label": "+X to maximum Sparks (at most 27 Sparks)",
+          "label": "+X to maximum Sparks (at most 27 Sparks; each extra past 27 gives them 5% more damage)",
           "key": ["BrandCount", "Flat", [], false],
           "lo": 0,
           "hi": 0,
@@ -16276,8 +16283,8 @@
           "label": "While all your Sparks are of one Spark skill, they strike X% faster",
           "description": "While all your Sparks are of one Spark skill, they strike {v}% faster",
           "key": ["TrogNote100", "Flat", [], false],
-          "lo": 70,
-          "hi": 85,
+          "lo": 20,
+          "hi": 25,
           "lo2": 0,
           "hi2": 0
         },
@@ -16291,7 +16298,7 @@
           "hi2": 0
         },
         {
-          "label": "+X to maximum Sparks (at most 27 Sparks)",
+          "label": "+X to maximum Sparks (at most 27 Sparks; each extra past 27 gives them 5% more damage)",
           "key": ["BrandCount", "Flat", [], false],
           "lo": 1,
           "hi": 1,
@@ -16317,8 +16324,8 @@
         {
           "label": "+X% to Critical Strike Multiplier",
           "key": ["CritMulti", "Flat", [], false],
-          "lo": 30,
-          "hi": 36,
+          "lo": 9,
+          "hi": 11,
           "lo2": 0,
           "hi2": 0
         },
@@ -16345,18 +16352,18 @@
         {
           "label": "X% increased Physical Damage",
           "key": ["Damage", "Inc", ["Physical"], true],
-          "lo": 195,
-          "hi": 195,
+          "lo": 390,
+          "hi": 390,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "Adds X to Y Physical Damage",
           "key": ["AddedDamage", "Flat", ["Physical"], true],
-          "lo": 42,
-          "hi": 42,
-          "lo2": 88,
-          "hi2": 88
+          "lo": 83,
+          "hi": 83,
+          "lo2": 175,
+          "hi2": 175
         },
         {
           "label": "+X to Level of all Melee Skill Gems",
@@ -16437,8 +16444,8 @@
         {
           "label": "X% increased Spell Damage",
           "key": ["Damage", "Inc", ["Spell"], false],
-          "lo": 25,
-          "hi": 25,
+          "lo": 40,
+          "hi": 40,
           "lo2": 0,
           "hi2": 0
         },
@@ -16583,8 +16590,8 @@
         {
           "label": "X% increased Cold Damage",
           "key": ["Damage", "Inc", ["Cold"], false],
-          "lo": 35,
-          "hi": 35,
+          "lo": 135,
+          "hi": 135,
           "lo2": 0,
           "hi2": 0
         },
@@ -16739,8 +16746,8 @@
         {
           "label": "X% more Cold Damage",
           "key": ["Damage", "More", ["Cold"], false],
-          "lo": 90,
-          "hi": 90,
+          "lo": 131,
+          "hi": 131,
           "lo2": 0,
           "hi2": 0
         },
@@ -16753,7 +16760,7 @@
           "hi2": 0
         },
         {
-          "label": "Enemies you kill with non-Physical damage burst for X% of their maximum Life as that damage within 2.5 metres (Life up to Rupture Level 150)",
+          "label": "Enemies you kill with non-Physical damage burst for X% of their maximum Life as that damage within 2.5 metres",
           "key": ["DeathBurst", "Flat", [], false],
           "lo": 0,
           "hi": 0,
@@ -16792,7 +16799,7 @@
       "base": "wand_7",
       "level": 76,
       "shards": 0,
-      "dropWeight": 1,
+      "dropWeight": 0,
       "flavour": "A short fire, lit everywhere at once.",
       "art": "ra_cinderwick",
       "lines": [
@@ -16806,7 +16813,7 @@
           "hi2": 0
         },
         {
-          "label": "+X to maximum Sparks (at most 27 Sparks)",
+          "label": "+X to maximum Sparks (at most 27 Sparks; each extra past 27 gives them 5% more damage)",
           "key": ["BrandCount", "Flat", [], false],
           "lo": 1,
           "hi": 1,
@@ -17004,8 +17011,8 @@
         {
           "label": "X% increased Physical Damage",
           "key": ["Damage", "Inc", ["Physical"], true],
-          "lo": 150,
-          "hi": 180,
+          "lo": 189,
+          "hi": 227,
           "lo2": 0,
           "hi2": 0
         },
@@ -17026,7 +17033,7 @@
           "hi2": 0
         },
         {
-          "label": "Enemies that die while Bleeding from you burst for X% of their maximum Life as Physical damage within 3.5 metres (counted up to Rupture Level 150)",
+          "label": "Enemies that die while Bleeding from you burst for X% of their maximum Life as Physical damage within 3.5 metres",
           "key": ["BleedBurst", "Flat", [], false],
           "lo": 0,
           "hi": 0,
@@ -17052,10 +17059,10 @@
         {
           "label": "Adds X to Y Physical Damage",
           "key": ["AddedDamage", "Flat", ["Physical"], true],
-          "lo": 36,
-          "hi": 43,
-          "lo2": 64,
-          "hi2": 79
+          "lo": 45,
+          "hi": 54,
+          "lo2": 81,
+          "hi2": 100
         },
         {
           "label": "X% increased Critical Strike Chance",
@@ -17126,10 +17133,11 @@
           "hi2": 0
         },
         {
-          "label": "+X to Dexterity",
-          "key": ["Dex", "Flat", [], false],
-          "lo": 15,
-          "hi": 25,
+          "label": "Enemies that die while Bleeding from you burst for X% of their maximum Life as Physical damage within 3.5 metres",
+          "description": "Enemies that die while Bleeding from you burst for {v}% of their maximum Life as Physical damage within 3.5 metres",
+          "key": ["BleedBurst", "Flat", [], false],
+          "lo": 5,
+          "hi": 7,
           "lo2": 0,
           "hi2": 0
         },
@@ -17156,8 +17164,8 @@
         {
           "label": "X% increased Physical Damage",
           "key": ["Damage", "Inc", ["Physical"], true],
-          "lo": 110,
-          "hi": 140,
+          "lo": 165,
+          "hi": 210,
           "lo2": 0,
           "hi2": 0
         },
@@ -17204,10 +17212,10 @@
         {
           "label": "Adds X to Y Physical Damage",
           "key": ["AddedDamage", "Flat", ["Physical"], true],
-          "lo": 43,
-          "hi": 52,
-          "lo2": 77,
-          "hi2": 95
+          "lo": 64,
+          "hi": 78,
+          "lo2": 116,
+          "hi2": 142
         },
         {
           "label": "Your Critical Strikes always Poison",
@@ -17393,24 +17401,24 @@
         {
           "label": "X% increased Physical Damage",
           "key": ["Damage", "Inc", ["Physical"], true],
-          "lo": 140,
-          "hi": 170,
+          "lo": 230,
+          "hi": 279,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "Adds X to Y Physical Damage",
           "key": ["AddedDamage", "Flat", ["Physical"], true],
-          "lo": 26,
-          "hi": 34,
-          "lo2": 70,
-          "hi2": 84
+          "lo": 43,
+          "hi": 56,
+          "lo2": 115,
+          "hi2": 138
         },
         {
           "label": "+X% to Critical Strike Multiplier",
           "key": ["CritMulti", "Flat", [], false],
-          "lo": 25,
-          "hi": 35,
+          "lo": 8,
+          "hi": 11,
           "lo2": 0,
           "hi2": 0
         },
@@ -17475,7 +17483,7 @@
           "hi2": 0
         },
         {
-          "label": "Enemies that die while Bleeding from you burst for X% of their maximum Life as Physical damage within 3.5 metres (counted up to Rupture Level 150)",
+          "label": "Enemies that die while Bleeding from you burst for X% of their maximum Life as Physical damage within 3.5 metres",
           "key": ["BleedBurst", "Flat", [], false],
           "lo": 0,
           "hi": 0,
@@ -17538,8 +17546,8 @@
         {
           "label": "X% increased Physical Damage",
           "key": ["Damage", "Inc", ["Physical"], true],
-          "lo": 145,
-          "hi": 175,
+          "lo": 239,
+          "hi": 289,
           "lo2": 0,
           "hi2": 0
         },
@@ -17570,10 +17578,10 @@
         {
           "label": "Adds X to Y Physical Damage",
           "key": ["AddedDamage", "Flat", ["Physical"], true],
-          "lo": 24,
-          "hi": 30,
-          "lo2": 52,
-          "hi2": 62
+          "lo": 40,
+          "hi": 50,
+          "lo2": 86,
+          "hi2": 102
         },
         {
           "label": "+X to Dexterity",
@@ -17644,10 +17652,10 @@
           "hi2": 0
         },
         {
-          "label": "+X to Strength",
-          "key": ["Str", "Flat", [], false],
-          "lo": 25,
-          "hi": 35,
+          "label": "Chilled or Frozen enemies you kill shatter for X% of their maximum Life as Cold damage within 3.5 metres",
+          "key": ["ShatterOnKill", "Flat", [], false],
+          "lo": 12,
+          "hi": 12,
           "lo2": 0,
           "hi2": 0
         },
@@ -17758,8 +17766,8 @@
         {
           "label": "+X% to Critical Strike Multiplier",
           "key": ["CritMulti", "Flat", [], false],
-          "lo": 25,
-          "hi": 35,
+          "lo": 8,
+          "hi": 11,
           "lo2": 0,
           "hi2": 0
         },
@@ -17780,10 +17788,11 @@
           "hi2": 0
         },
         {
-          "label": "+X to Dexterity",
-          "key": ["Dex", "Flat", [], false],
-          "lo": 20,
-          "hi": 30,
+          "label": "Enemies that die while Bleeding from you burst for X% of their maximum Life as Physical damage within 3.5 metres",
+          "description": "Enemies that die while Bleeding from you burst for {v}% of their maximum Life as Physical damage within 3.5 metres",
+          "key": ["BleedBurst", "Flat", [], false],
+          "lo": 5,
+          "hi": 7,
           "lo2": 0,
           "hi2": 0
         },
@@ -17886,8 +17895,8 @@
         {
           "label": "+X% to Critical Strike Multiplier",
           "key": ["CritMulti", "Flat", [], false],
-          "lo": 20,
-          "hi": 30,
+          "lo": 6,
+          "hi": 9,
           "lo2": 0,
           "hi2": 0
         },
@@ -17968,10 +17977,10 @@
           "hi2": 0
         },
         {
-          "label": "+X to Intelligence",
-          "key": ["Int", "Flat", [], false],
-          "lo": 15,
-          "hi": 25,
+          "label": "Your Minions explode on death for X% of their maximum Life as Fire damage",
+          "key": ["MinionDeathBurst", "Flat", [], false],
+          "lo": 8,
+          "hi": 10,
           "lo2": 0,
           "hi2": 0
         }
@@ -18014,16 +18023,17 @@
         {
           "label": "+X% to Critical Strike Multiplier",
           "key": ["CritMulti", "Flat", [], false],
-          "lo": 25,
-          "hi": 35,
+          "lo": 8,
+          "hi": 11,
           "lo2": 0,
           "hi2": 0
         },
         {
-          "label": "+X to Dexterity",
-          "key": ["Dex", "Flat", [], false],
-          "lo": 15,
-          "hi": 25,
+          "label": "Enemies that die while Bleeding from you burst for X% of their maximum Life as Physical damage within 3.5 metres",
+          "description": "Enemies that die while Bleeding from you burst for {v}% of their maximum Life as Physical damage within 3.5 metres",
+          "key": ["BleedBurst", "Flat", [], false],
+          "lo": 5,
+          "hi": 7,
           "lo2": 0,
           "hi2": 0
         },
@@ -18096,10 +18106,11 @@
           "hi2": 0
         },
         {
-          "label": "+X to Strength",
-          "key": ["Str", "Flat", [], false],
-          "lo": 25,
-          "hi": 35,
+          "label": "Enemies that die while Bleeding from you burst for X% of their maximum Life as Physical damage within 3.5 metres",
+          "description": "Enemies that die while Bleeding from you burst for {v}% of their maximum Life as Physical damage within 3.5 metres",
+          "key": ["BleedBurst", "Flat", [], false],
+          "lo": 5,
+          "hi": 7,
           "lo2": 0,
           "hi2": 0
         },
@@ -18126,8 +18137,8 @@
         {
           "label": "X% increased Physical Damage",
           "key": ["Damage", "Inc", ["Physical"], true],
-          "lo": 110,
-          "hi": 140,
+          "lo": 136,
+          "hi": 174,
           "lo2": 0,
           "hi2": 0
         },
@@ -18174,10 +18185,10 @@
         {
           "label": "Adds X to Y Physical Damage",
           "key": ["AddedDamage", "Flat", ["Physical"], true],
-          "lo": 44,
-          "hi": 54,
-          "lo2": 80,
-          "hi2": 98
+          "lo": 55,
+          "hi": 67,
+          "lo2": 99,
+          "hi2": 122
         },
         {
           "label": "Enemies hit by Soul Rend take X% more Damage from your Minions instead of 10%",
@@ -18211,8 +18222,8 @@
         {
           "label": "X% increased Physical Damage",
           "key": ["Damage", "Inc", ["Physical"], true],
-          "lo": 165,
-          "hi": 195,
+          "lo": 264,
+          "hi": 312,
           "lo2": 0,
           "hi2": 0
         },
@@ -18233,8 +18244,8 @@
           "hi2": 0
         },
         {
-          "label": "Enemies that die while Bleeding from you burst for X% of their maximum Life as Physical damage within 3.5 metres (counted up to Rupture Level 150)",
-          "description": "Enemies that die while Bleeding from you burst for {v}% of their maximum Life as Physical damage within 3.5 metres (counted up to Rupture Level 150)",
+          "label": "Enemies that die while Bleeding from you burst for X% of their maximum Life as Physical damage within 3.5 metres",
+          "description": "Enemies that die while Bleeding from you burst for {v}% of their maximum Life as Physical damage within 3.5 metres",
           "key": ["BleedBurst", "Flat", [], false],
           "lo": 5,
           "hi": 7,
@@ -18260,10 +18271,10 @@
         {
           "label": "Adds X to Y Physical Damage",
           "key": ["AddedDamage", "Flat", ["Physical"], true],
-          "lo": 33,
-          "hi": 40,
-          "lo2": 59,
-          "hi2": 72
+          "lo": 53,
+          "hi": 64,
+          "lo2": 94,
+          "hi2": 115
         }
       ]
     },
@@ -18457,8 +18468,8 @@
         {
           "label": "+X% to Critical Strike Multiplier",
           "key": ["CritMulti", "Flat", [], false],
-          "lo": 25,
-          "hi": 35,
+          "lo": 8,
+          "hi": 11,
           "lo2": 0,
           "hi2": 0
         },
@@ -18479,10 +18490,10 @@
           "hi2": 0
         },
         {
-          "label": "+X to Intelligence",
-          "key": ["Int", "Flat", [], false],
-          "lo": 20,
-          "hi": 30,
+          "label": "Chilled or Frozen enemies you kill shatter for X% of their maximum Life as Cold damage within 3.5 metres",
+          "key": ["ShatterOnKill", "Flat", [], false],
+          "lo": 12,
+          "hi": 12,
           "lo2": 0,
           "hi2": 0
         },
@@ -18517,8 +18528,8 @@
         {
           "label": "+X% to Critical Strike Multiplier",
           "key": ["CritMulti", "Flat", [], false],
-          "lo": 25,
-          "hi": 35,
+          "lo": 8,
+          "hi": 11,
           "lo2": 0,
           "hi2": 0
         },
@@ -18555,7 +18566,7 @@
           "hi2": 0
         },
         {
-          "label": "Your kills grant a Fury charge (at most 2 a second)",
+          "label": "Your kills grant a Fury charge",
           "key": ["FuryOnKill59", "Flat", [], false],
           "lo": 1,
           "hi": 1,
@@ -18615,11 +18626,11 @@
           "hi2": 0
         },
         {
-          "label": "Your Woes are X% stronger for each of your living minions (20% at most)",
-          "description": "Your Woes are {v}% stronger for each of your living minions (20% at most)",
+          "label": "Your Woes are X% stronger for each of your living minions",
+          "description": "Your Woes are {v}% stronger for each of your living minions",
           "key": ["WoeEffectPerMinion", "Flat", [], false],
-          "lo": 2,
-          "hi": 2,
+          "lo": 0.75,
+          "hi": 0.75,
           "lo2": 0,
           "hi2": 0
         }
@@ -18636,7 +18647,7 @@
       "art": "ra_the_long_battery",
       "lines": [
         {
-          "label": "+X to maximum Ballistas and Totems (Ballistas and Arrow Totems share one total of 7, each extra past 7 gives them 5% more damage; spell Totems share 11)",
+          "label": "+X to maximum Ballistas and Totems (Ballistas and Arrow Totems share one total of 7, spell Totems one total of 11; each extra past its total gives them 5% more damage)",
           "key": ["TotemCount", "Flat", [], false],
           "lo": 0,
           "hi": 0,
@@ -18684,10 +18695,11 @@
           "hi2": 0
         },
         {
-          "label": "X% more Totem Damage",
-          "key": ["Damage", "More", ["Totem"], false],
-          "lo": 14,
-          "hi": 14,
+          "label": "Ballistas and Totems deal X% increased Damage for each Ballista or Totem you have",
+          "description": "Ballistas and Totems deal {v}% increased Damage for each Ballista or Totem you have",
+          "key": ["TotemCountInc29", "Flat", [], false],
+          "lo": 3,
+          "hi": 4,
           "lo2": 0,
           "hi2": 0
         }
@@ -18706,8 +18718,8 @@
         {
           "label": "X% more Totem Damage",
           "key": ["Damage", "More", ["Totem"], false],
-          "lo": 8,
-          "hi": 12,
+          "lo": 16,
+          "hi": 24,
           "lo2": 0,
           "hi2": 0
         },
@@ -18854,8 +18866,8 @@
         {
           "label": "+X% to Damage over Time Multiplier (your Ignites, Poisons and Bleeds)",
           "key": ["DotMulti", "Flat", [], false],
-          "lo": 20,
-          "hi": 28,
+          "lo": 12,
+          "hi": 16,
           "lo2": 0,
           "hi2": 0
         },
@@ -19003,7 +19015,7 @@
       "base": "heartblood_ring",
       "level": 80,
       "shards": 0,
-      "dropWeight": 1,
+      "dropWeight": 0,
       "flavour": "No one ever spoke this oath, so no one could break it.",
       "art": "ra_the_oath_unspoken",
       "lines": [
@@ -19055,7 +19067,7 @@
       "base": "plate_gloves_4",
       "level": 40,
       "shards": 0,
-      "dropWeight": 4,
+      "dropWeight": 0,
       "flavour": "One blow for the stone. One more to be sure.",
       "art": "ra_quarrybreaker_fists",
       "lines": [
@@ -19477,7 +19489,7 @@
       "art": "siegewatch_hood",
       "lines": [
         {
-          "label": "+X to maximum Ballistas and Totems (Ballistas and Arrow Totems share one total of 7, each extra past 7 gives them 5% more damage; spell Totems share 11)",
+          "label": "+X to maximum Ballistas and Totems (Ballistas and Arrow Totems share one total of 7, spell Totems one total of 11; each extra past its total gives them 5% more damage)",
           "key": ["TotemCount", "Flat", [], false],
           "lo": 1,
           "hi": 1,
@@ -19516,12 +19528,12 @@
       "base": "leather_boots_4",
       "level": 40,
       "shards": 0,
-      "dropWeight": 25,
+      "dropWeight": 0,
       "flavour": "Where you were, you still are. For a heartbeat.",
       "art": "ra_windstep_tabi",
       "lines": [
         {
-          "label": "+X {n}|plural(one=Afterimage,other=Afterimages) on Melee Attacks (each repeats the blow at 40% damage, each one past 3 adds 10%)",
+          "label": "+X {n}|plural(one=Afterimage,other=Afterimages) on Melee Attacks (each repeats the blow at 40% damage; past 3, the extra ones add their damage to the 3 that swing)",
           "key": ["Afterimages", "Flat", ["Movement"], false],
           "lo": 0,
           "hi": 0,
@@ -19573,7 +19585,7 @@
       "art": "snarewrights_sash",
       "lines": [
         {
-          "label": "+X to maximum Traps for each Trap skill (at most 10 each)",
+          "label": "+X to maximum Traps (shared by all your Trap skills, at most 10 Traps; each extra past 10 gives them 5% more damage)",
           "key": ["TrapCount", "Flat", [], false],
           "lo": 1,
           "hi": 1,
@@ -19700,7 +19712,7 @@
       "id": "pyrewardens_mantle",
       "name": "Pyrewarden's Mantle",
       "base": "plate_chest_4",
-      "level": 40,
+      "level": 76,
       "shards": 0,
       "dropWeight": 0,
       "flavour": "The pyre is a prayer that answers itself.",
@@ -19710,8 +19722,8 @@
           "label": "Your Ignites stack: X more on each enemy",
           "description": "Your Ignites stack: {v} more on each enemy",
           "key": ["IgniteStacks", "Flat", [], false],
-          "lo": 1,
-          "hi": 1,
+          "lo": 3,
+          "hi": 3,
           "lo2": 0,
           "hi2": 0
         },
@@ -19847,7 +19859,7 @@
       "art": "ra_grave_psalter",
       "lines": [
         {
-          "label": "Enemies you kill with non-Physical damage burst for X% of their maximum Life as that damage within 2.5 metres (Life up to Rupture Level 150)",
+          "label": "Enemies you kill with non-Physical damage burst for X% of their maximum Life as that damage within 2.5 metres",
           "key": ["DeathBurst", "Flat", [], false],
           "lo": 0,
           "hi": 0,
@@ -19888,10 +19900,11 @@
           "hi2": 0
         },
         {
-          "label": "Your hits on a boss leave a Husk at its feet (at most 1 a second)",
+          "label": "Your hits on a boss have a X% chance to leave a Husk at its feet",
+          "description": "Your hits on a boss have a {v}% chance to leave a Husk at its feet",
           "key": ["BossHusk", "Flat", [], false],
-          "lo": 1,
-          "hi": 1,
+          "lo": 25,
+          "hi": 25,
           "lo2": 0,
           "hi2": 0
         }
@@ -20020,7 +20033,7 @@
       "id": "the_penitent_knuckle",
       "name": "The Penitent Knuckle",
       "base": "bloodstone_ring",
-      "level": 58,
+      "level": 76,
       "shards": 0,
       "dropWeight": 0,
       "flavour": "He broke his hand on the chapel floor, begging forgiveness.",
@@ -20077,6 +20090,15 @@
           "key": ["Life", "Flat", [], false],
           "lo": 40,
           "hi": 60,
+          "lo2": 0,
+          "hi2": 0
+        },
+        {
+          "label": "Your Bleeds stack up to X more times on each enemy. Each extra Bleed deals 65% less",
+          "description": "Your Bleeds stack up to {v} more times on each enemy. Each extra Bleed deals 65% less",
+          "key": ["BleedStacks", "Flat", [], false],
+          "lo": 4,
+          "hi": 4,
           "lo2": 0,
           "hi2": 0
         }
@@ -20547,10 +20569,10 @@
       "art": "ra_the_wyrmling_s_second_heart",
       "lines": [
         {
-          "label": "Your Dragonling's Aspect has 150% increased effect",
-          "key": ["AspectEffect124", "Flat", [], false],
-          "lo": 150,
-          "hi": 150,
+          "label": "Your Dragonling's crowns after the first cost no Ascension points",
+          "key": ["FreeCrownsNG", "Flat", [], false],
+          "lo": 1,
+          "hi": 1,
           "lo2": 0,
           "hi2": 0
         },
@@ -20601,8 +20623,8 @@
         {
           "label": "+X to Level of all Skill Gems",
           "key": ["SkillLevel", "Flat", [], false],
-          "lo": 1,
-          "hi": 1,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
@@ -20645,8 +20667,8 @@
         {
           "label": "+X to Level of all Skill Gems",
           "key": ["SkillLevel", "Flat", [], false],
-          "lo": 1,
-          "hi": 1,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
@@ -20689,8 +20711,8 @@
         {
           "label": "+X to Level of all Skill Gems",
           "key": ["SkillLevel", "Flat", [], false],
-          "lo": 1,
-          "hi": 1,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
@@ -20733,8 +20755,8 @@
         {
           "label": "+X to Level of all Skill Gems",
           "key": ["SkillLevel", "Flat", [], false],
-          "lo": 1,
-          "hi": 1,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
@@ -20777,8 +20799,8 @@
         {
           "label": "+X to Level of all Skill Gems",
           "key": ["SkillLevel", "Flat", [], false],
-          "lo": 1,
-          "hi": 1,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
@@ -20821,8 +20843,8 @@
         {
           "label": "+X to Level of all Skill Gems",
           "key": ["SkillLevel", "Flat", [], false],
-          "lo": 1,
-          "hi": 1,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
@@ -20865,8 +20887,8 @@
         {
           "label": "+X to Level of all Skill Gems",
           "key": ["SkillLevel", "Flat", [], false],
-          "lo": 1,
-          "hi": 1,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
@@ -20909,8 +20931,8 @@
         {
           "label": "+X to Level of all Skill Gems",
           "key": ["SkillLevel", "Flat", [], false],
-          "lo": 1,
-          "hi": 1,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
@@ -20953,8 +20975,8 @@
         {
           "label": "+X to Level of all Skill Gems",
           "key": ["SkillLevel", "Flat", [], false],
-          "lo": 1,
-          "hi": 1,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
@@ -20997,8 +21019,8 @@
         {
           "label": "+X to Level of all Skill Gems",
           "key": ["SkillLevel", "Flat", [], false],
-          "lo": 1,
-          "hi": 1,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
@@ -21041,8 +21063,8 @@
         {
           "label": "+X to Level of all Skill Gems",
           "key": ["SkillLevel", "Flat", [], false],
-          "lo": 1,
-          "hi": 1,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
@@ -21085,8 +21107,8 @@
         {
           "label": "+X to Level of all Skill Gems",
           "key": ["SkillLevel", "Flat", [], false],
-          "lo": 1,
-          "hi": 1,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
@@ -21129,8 +21151,8 @@
         {
           "label": "+X to Level of all Skill Gems",
           "key": ["SkillLevel", "Flat", [], false],
-          "lo": 1,
-          "hi": 1,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
@@ -21173,8 +21195,8 @@
         {
           "label": "+X to Level of all Skill Gems",
           "key": ["SkillLevel", "Flat", [], false],
-          "lo": 1,
-          "hi": 1,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
@@ -21217,8 +21239,8 @@
         {
           "label": "+X to Level of all Skill Gems",
           "key": ["SkillLevel", "Flat", [], false],
-          "lo": 1,
-          "hi": 1,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
@@ -21261,16 +21283,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -21305,16 +21327,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -21349,16 +21371,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -21393,16 +21415,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -21437,16 +21459,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -21481,16 +21503,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -21525,16 +21547,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -21569,16 +21591,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -21613,16 +21635,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -21647,7 +21669,7 @@
           "hi2": 0
         },
         {
-          "label": "Your Spell skills are Supported by Spell Echo (15% less Damage, 10% less Cast Speed)",
+          "label": "Your Spell skills are Supported by Spell Echo (25% less Damage, 10% less Cast Speed)",
           "key": ["GrantSupport", "Flag", ["spell_echo"], false],
           "lo": 1,
           "hi": 1,
@@ -21657,16 +21679,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -21701,16 +21723,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -21745,16 +21767,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -21789,16 +21811,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -21833,16 +21855,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -21877,16 +21899,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -21921,16 +21943,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -21965,16 +21987,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -22009,16 +22031,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -22053,16 +22075,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -22097,16 +22119,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -22131,7 +22153,7 @@
           "hi2": 0
         },
         {
-          "label": "Your Spell skills are Supported by Spell Echo (15% less Damage, 10% less Cast Speed)",
+          "label": "Your Spell skills are Supported by Spell Echo (25% less Damage, 10% less Cast Speed)",
           "key": ["GrantSupport", "Flag", ["spell_echo"], false],
           "lo": 1,
           "hi": 1,
@@ -22141,16 +22163,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -22185,16 +22207,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -22229,16 +22251,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -22273,16 +22295,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -22317,16 +22339,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -22361,16 +22383,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -22405,16 +22427,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -22449,16 +22471,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -22493,16 +22515,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -22537,16 +22559,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -22571,7 +22593,7 @@
           "hi2": 0
         },
         {
-          "label": "Your Spell skills are Supported by Spell Echo (15% less Damage, 10% less Cast Speed)",
+          "label": "Your Spell skills are Supported by Spell Echo (25% less Damage, 10% less Cast Speed)",
           "key": ["GrantSupport", "Flag", ["spell_echo"], false],
           "lo": 1,
           "hi": 1,
@@ -22581,16 +22603,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -22625,16 +22647,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -22669,16 +22691,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -22713,16 +22735,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -22757,16 +22779,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -22801,16 +22823,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -22845,16 +22867,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -22889,16 +22911,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -22933,16 +22955,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -22967,7 +22989,7 @@
           "hi2": 0
         },
         {
-          "label": "Your Spell skills are Supported by Spell Echo (15% less Damage, 10% less Cast Speed)",
+          "label": "Your Spell skills are Supported by Spell Echo (25% less Damage, 10% less Cast Speed)",
           "key": ["GrantSupport", "Flag", ["spell_echo"], false],
           "lo": 1,
           "hi": 1,
@@ -22977,16 +22999,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -23021,16 +23043,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -23065,16 +23087,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -23109,16 +23131,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -23153,16 +23175,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -23197,16 +23219,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -23241,16 +23263,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -23285,16 +23307,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -23319,7 +23341,7 @@
           "hi2": 0
         },
         {
-          "label": "Your Spell skills are Supported by Spell Echo (15% less Damage, 10% less Cast Speed)",
+          "label": "Your Spell skills are Supported by Spell Echo (25% less Damage, 10% less Cast Speed)",
           "key": ["GrantSupport", "Flag", ["spell_echo"], false],
           "lo": 1,
           "hi": 1,
@@ -23329,16 +23351,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -23373,16 +23395,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -23417,16 +23439,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -23461,16 +23483,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -23505,16 +23527,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -23549,16 +23571,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -23593,16 +23615,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -23627,7 +23649,7 @@
           "hi2": 0
         },
         {
-          "label": "Your Spell skills are Supported by Spell Echo (15% less Damage, 10% less Cast Speed)",
+          "label": "Your Spell skills are Supported by Spell Echo (25% less Damage, 10% less Cast Speed)",
           "key": ["GrantSupport", "Flag", ["spell_echo"], false],
           "lo": 1,
           "hi": 1,
@@ -23637,16 +23659,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -23681,16 +23703,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -23725,16 +23747,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -23769,16 +23791,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -23813,16 +23835,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -23857,16 +23879,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -23891,7 +23913,7 @@
           "hi2": 0
         },
         {
-          "label": "Your Spell skills are Supported by Spell Echo (15% less Damage, 10% less Cast Speed)",
+          "label": "Your Spell skills are Supported by Spell Echo (25% less Damage, 10% less Cast Speed)",
           "key": ["GrantSupport", "Flag", ["spell_echo"], false],
           "lo": 1,
           "hi": 1,
@@ -23901,16 +23923,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -23945,16 +23967,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -23989,16 +24011,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -24033,16 +24055,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -24067,7 +24089,7 @@
           "hi2": 0
         },
         {
-          "label": "Your Spell skills are Supported by Spell Echo (15% less Damage, 10% less Cast Speed)",
+          "label": "Your Spell skills are Supported by Spell Echo (25% less Damage, 10% less Cast Speed)",
           "key": ["GrantSupport", "Flag", ["spell_echo"], false],
           "lo": 1,
           "hi": 1,
@@ -24077,16 +24099,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -24121,16 +24143,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -24165,16 +24187,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -24199,7 +24221,7 @@
           "hi2": 0
         },
         {
-          "label": "Your Spell skills are Supported by Spell Echo (15% less Damage, 10% less Cast Speed)",
+          "label": "Your Spell skills are Supported by Spell Echo (25% less Damage, 10% less Cast Speed)",
           "key": ["GrantSupport", "Flag", ["spell_echo"], false],
           "lo": 1,
           "hi": 1,
@@ -24209,16 +24231,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -24253,16 +24275,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -24297,16 +24319,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -24331,7 +24353,7 @@
           "hi2": 0
         },
         {
-          "label": "Your Spell skills are Supported by Spell Echo (15% less Damage, 10% less Cast Speed)",
+          "label": "Your Spell skills are Supported by Spell Echo (25% less Damage, 10% less Cast Speed)",
           "key": ["GrantSupport", "Flag", ["spell_echo"], false],
           "lo": 1,
           "hi": 1,
@@ -24341,16 +24363,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -24385,16 +24407,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -24411,7 +24433,7 @@
       "art": "ra_hands_of_the_gemwright",
       "lines": [
         {
-          "label": "Your Spell skills are Supported by Spell Echo (15% less Damage, 10% less Cast Speed)",
+          "label": "Your Spell skills are Supported by Spell Echo (25% less Damage, 10% less Cast Speed)",
           "key": ["GrantSupport", "Flag", ["spell_echo"], false],
           "lo": 1,
           "hi": 1,
@@ -24429,16 +24451,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -24455,7 +24477,7 @@
       "art": "ra_hands_of_the_gemwright",
       "lines": [
         {
-          "label": "Your Spell skills are Supported by Spell Echo (15% less Damage, 10% less Cast Speed)",
+          "label": "Your Spell skills are Supported by Spell Echo (25% less Damage, 10% less Cast Speed)",
           "key": ["GrantSupport", "Flag", ["spell_echo"], false],
           "lo": 1,
           "hi": 1,
@@ -24473,16 +24495,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -24517,16 +24539,16 @@
         {
           "label": "X% increased Attack Speed",
           "key": ["AttackSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "X% increased Cast Speed",
           "key": ["CastSpeed", "Inc", [], false],
-          "lo": 6,
-          "hi": 10,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         }
@@ -24657,8 +24679,8 @@
         {
           "label": "+X% to Critical Strike Multiplier",
           "key": ["CritMulti", "Flat", [], false],
-          "lo": 12,
-          "hi": 18,
+          "lo": 4,
+          "hi": 6,
           "lo2": 0,
           "hi2": 0
         }
@@ -24822,12 +24844,12 @@
           "hi2": 0
         },
         {
-          "label": "Blocking grants a Fury charge (1 s cooldown)",
+          "label": "Blocking grants a Fury charge",
           "key": ["Trigger", "Trigger", ["Block", "Fury"], false],
           "lo": 100,
           "hi": 100,
-          "lo2": 1,
-          "hi2": 1
+          "lo2": 0,
+          "hi2": 0
         }
       ]
     },
@@ -24875,12 +24897,12 @@
           "hi2": 0
         },
         {
-          "label": "Slam kills on Shocked enemies grant a Fury charge (at most 2 a second)",
+          "label": "Slam kills on Shocked enemies grant a Fury charge",
           "key": ["Trigger", "Trigger", ["Fury", "Kill", "Slam", "VsShocked"], false],
           "lo": 100,
           "hi": 100,
-          "lo2": 0.5,
-          "hi2": 0.5
+          "lo2": 0,
+          "hi2": 0
         }
       ]
     },
@@ -25132,7 +25154,7 @@
       "base": "silk_gloves_7",
       "level": 84,
       "shards": 0,
-      "dropWeight": 5,
+      "dropWeight": 0,
       "flavour": "Two threads in one hand, each pulled a little looser.",
       "art": "ra_the_woeweaver_s_grasp",
       "lines": [
@@ -25266,12 +25288,12 @@
           "hi2": 0
         },
         {
-          "label": "Kills on Frozen enemies grant a Fury charge (at most 2 a second)",
+          "label": "Kills on Frozen enemies grant a Fury charge",
           "key": ["Trigger", "Trigger", ["Fury", "Kill", "VsFrozen"], false],
           "lo": 100,
           "hi": 100,
-          "lo2": 0.5,
-          "hi2": 0.5
+          "lo2": 0,
+          "hi2": 0
         },
         {
           "label": "X% increased Physical Damage",
@@ -25317,8 +25339,8 @@
         {
           "label": "+X% to Critical Strike Multiplier for Spells",
           "key": ["CritMulti", "Flat", ["Spell"], false],
-          "lo": 20,
-          "hi": 30,
+          "lo": 6,
+          "hi": 9,
           "lo2": 0,
           "hi2": 0
         },
@@ -25503,12 +25525,12 @@
           "hi2": 0
         },
         {
-          "label": "Every fifth Flurry hit grants a Fury charge (1 s cooldown)",
+          "label": "Every fifth Flurry hit grants a Fury charge",
           "key": ["Trigger", "Trigger", ["Fury", "Hit", "Nth=5", "flurry"], false],
           "lo": 100,
           "hi": 100,
-          "lo2": 1,
-          "hi2": 1
+          "lo2": 0,
+          "hi2": 0
         },
         {
           "label": "X% increased Physical Damage",
@@ -25652,8 +25674,8 @@
         {
           "label": "Your Poisons deal X% increased damage",
           "key": ["PoisonDamage", "Inc", [], false],
-          "lo": 20,
-          "hi": 30,
+          "lo": 40,
+          "hi": 60,
           "lo2": 0,
           "hi2": 0
         },
@@ -25699,7 +25721,7 @@
       "base": "idol_ancestor",
       "level": 80,
       "shards": 0,
-      "dropWeight": 5,
+      "dropWeight": 0,
       "flavour": "Sworn on the anvil. The ring answers when the hammers turn.",
       "art": "ra_seal_of_the_hammerbearer",
       "lines": [
@@ -25788,7 +25810,7 @@
       "base": "idol_ancestor",
       "level": 80,
       "shards": 0,
-      "dropWeight": 5,
+      "dropWeight": 0,
       "flavour": "The draw is the fight. The rest is cleaning the blade.",
       "art": "ra_seal_of_the_iaido_master",
       "lines": [
@@ -25801,8 +25823,8 @@
           "hi2": 0
         },
         {
-          "label": "Grants Still Water: while you stand still your hits deal 25% more damage",
-          "key": ["Dragonling", "Flag", ["Asc71_StillWater"], false],
+          "label": "Grants Moonlit Stance: your Critical Strikes on Rare, Unique and Guardian enemies deal 15% more damage",
+          "key": ["Dragonling", "Flag", ["Asc71_MoonlitStance"], false],
           "lo": 0,
           "hi": 0,
           "lo2": 0,
@@ -26300,12 +26322,12 @@
           "hi2": 0
         },
         {
-          "label": "Kills on Shocked enemies grant a Fury charge (at most 2 a second)",
+          "label": "Kills on Shocked enemies grant a Fury charge",
           "key": ["Trigger", "Trigger", ["Fury", "Kill", "VsShocked"], false],
           "lo": 100,
           "hi": 100,
-          "lo2": 0.5,
-          "hi2": 0.5
+          "lo2": 0,
+          "hi2": 0
         }
       ]
     },
@@ -26416,7 +26438,7 @@
       "art": "ra_shard_of_the_fourth_spark",
       "lines": [
         {
-          "label": "+X to maximum Sparks (at most 27 Sparks)",
+          "label": "+X to maximum Sparks (at most 27 Sparks; each extra past 27 gives them 5% more damage)",
           "key": ["BrandCount", "Flat", [], false],
           "lo": 1,
           "hi": 1,
@@ -26652,8 +26674,8 @@
         {
           "label": "X% increased Channelling Damage",
           "key": ["Damage", "Inc", ["Channelling"], false],
-          "lo": 25,
-          "hi": 35,
+          "lo": 50,
+          "hi": 70,
           "lo2": 0,
           "hi2": 0
         },
@@ -26909,8 +26931,8 @@
         {
           "label": "+X% to Critical Strike Multiplier",
           "key": ["CritMulti", "Flat", [], false],
-          "lo": 20,
-          "hi": 30,
+          "lo": 6,
+          "hi": 9,
           "lo2": 0,
           "hi2": 0
         },
@@ -26938,7 +26960,7 @@
       "base": "silk_helm_7",
       "level": 82,
       "shards": 0,
-      "dropWeight": 25,
+      "dropWeight": 0,
       "flavour": "One skull sings the note. The rest of the grave takes up the harmony.",
       "art": "ra_bone_choir_diadem",
       "lines": [
@@ -26975,11 +26997,11 @@
           "hi2": 0
         },
         {
-          "label": "Your Woes are X% stronger for each of your living minions (20% at most)",
-          "description": "Your Woes are {v}% stronger for each of your living minions (20% at most)",
+          "label": "Your Woes are X% stronger for each of your living minions",
+          "description": "Your Woes are {v}% stronger for each of your living minions",
           "key": ["WoeEffectPerMinion", "Flat", [], false],
-          "lo": 1,
-          "hi": 1,
+          "lo": 0.35,
+          "hi": 0.35,
           "lo2": 0,
           "hi2": 0
         }
@@ -27050,8 +27072,8 @@
         {
           "label": "+X% to Critical Strike Multiplier for Spells",
           "key": ["CritMulti", "Flat", ["Spell"], false],
-          "lo": 20,
-          "hi": 30,
+          "lo": 6,
+          "hi": 9,
           "lo2": 0,
           "hi2": 0
         },
@@ -27179,7 +27201,7 @@
           "hi2": 0
         },
         {
-          "label": "While you move, a fresh corpse within 1.5 metres is consumed for a Fury charge (at most 2 a second)",
+          "label": "While you move, fresh corpses within 1.5 metres are consumed to keep your Fury charges full",
           "key": ["CorpseFury", "Flag", [], false],
           "lo": 1,
           "hi": 1,
@@ -27326,8 +27348,8 @@
         {
           "label": "Your Bleeds deal X% increased damage",
           "key": ["BleedDamage", "Inc", [], false],
-          "lo": 20,
-          "hi": 30,
+          "lo": 40,
+          "hi": 60,
           "lo2": 0,
           "hi2": 0
         },
@@ -27441,8 +27463,8 @@
         {
           "label": "+X% to Critical Strike Multiplier for Spells",
           "key": ["CritMulti", "Flat", ["Spell"], false],
-          "lo": 25,
-          "hi": 35,
+          "lo": 8,
+          "hi": 11,
           "lo2": 0,
           "hi2": 0
         },
@@ -27522,12 +27544,12 @@
           "hi2": 0
         },
         {
-          "label": "Kills on Burning enemies grant a Fury charge (at most 2 a second)",
+          "label": "Kills on Burning enemies grant a Fury charge",
           "key": ["Trigger", "Trigger", ["Fury", "Kill", "VsBurning"], false],
           "lo": 100,
           "hi": 100,
-          "lo2": 0.5,
-          "hi2": 0.5
+          "lo2": 0,
+          "hi2": 0
         }
       ]
     },
@@ -27574,8 +27596,8 @@
         {
           "label": "X% increased Projectile Damage",
           "key": ["Damage", "Inc", ["Projectile"], false],
-          "lo": 20,
-          "hi": 30,
+          "lo": 40,
+          "hi": 60,
           "lo2": 0,
           "hi2": 0
         },
@@ -28260,12 +28282,12 @@
           "hi2": 0
         },
         {
-          "label": "Slam kills on Maimed enemies grant a Fury charge (at most 2 a second)",
+          "label": "Slam kills on Maimed enemies grant a Fury charge",
           "key": ["Trigger", "Trigger", ["Fury", "Kill", "Slam", "VsMaimed"], false],
           "lo": 100,
           "hi": 100,
-          "lo2": 0.5,
-          "hi2": 0.5
+          "lo2": 0,
+          "hi2": 0
         }
       ]
     },
@@ -28306,8 +28328,8 @@
         {
           "label": "Orbiting blades and hammers turn X% faster",
           "key": ["OrbitRate", "Inc", [], false],
-          "lo": 10,
-          "hi": 15,
+          "lo": 5,
+          "hi": 8,
           "lo2": 0,
           "hi2": 0
         }
@@ -28482,8 +28504,8 @@
         {
           "label": "X% increased Projectile Damage",
           "key": ["Damage", "Inc", ["Projectile"], false],
-          "lo": 30,
-          "hi": 40,
+          "lo": 60,
+          "hi": 80,
           "lo2": 0,
           "hi2": 0
         },
@@ -28573,16 +28595,16 @@
         {
           "label": "Adds X to Y Physical Damage",
           "key": ["AddedDamage", "Flat", ["Physical"], true],
-          "lo": 34,
-          "hi": 42,
-          "lo2": 74,
-          "hi2": 88
+          "lo": 41,
+          "hi": 51,
+          "lo2": 90,
+          "hi2": 106
         },
         {
           "label": "X% increased Physical Damage",
           "key": ["Damage", "Inc", ["Physical"], true],
-          "lo": 160,
-          "hi": 190,
+          "lo": 194,
+          "hi": 230,
           "lo2": 0,
           "hi2": 0
         },
@@ -28599,8 +28621,8 @@
           "label": "With Blood Ledger, your Slams implode Entropy for X% more Chaos damage",
           "description": "With Blood Ledger, your Slams implode Entropy for {v}% more Chaos damage",
           "key": ["EntropySlamMore", "Flat", [], false],
-          "lo": 20,
-          "hi": 20,
+          "lo": 14,
+          "hi": 14,
           "lo2": 0,
           "hi2": 0
         }
@@ -28769,7 +28791,7 @@
       "base": "garnet_ring",
       "level": 68,
       "shards": 0,
-      "dropWeight": 1,
+      "dropWeight": 0,
       "flavour": "Lightning, caught on a cold morning and held.",
       "art": "stormfrost_band_primal",
       "lines": [
@@ -28838,15 +28860,15 @@
       "base": "topaz_ring",
       "level": 68,
       "shards": 0,
-      "dropWeight": 1,
+      "dropWeight": 0,
       "flavour": "The bolt passes from one to the next and loses nothing.",
       "art": "stormweaver_coil_primal",
       "lines": [
         {
           "label": "Chain Skills chain X additional {n}|plural(one=time,other=times)",
           "key": ["Chains", "Flat", ["Chain"], false],
-          "lo": 2,
-          "hi": 2,
+          "lo": 1,
+          "hi": 1,
           "lo2": 0,
           "hi2": 0
         },
@@ -28932,7 +28954,7 @@
       "base": "leather_gloves_2",
       "level": 68,
       "shards": 0,
-      "dropWeight": 1,
+      "dropWeight": 0,
       "flavour": "The threads hum. Something is listening.",
       "art": "ra_webspinner_gloves",
       "lines": [
@@ -29012,10 +29034,10 @@
     {
       "id": "windwhisper_primal",
       "name": "Windwhisper",
-      "base": "fletchers_quiver",
+      "base": "hunters_quiver",
       "level": 68,
       "shards": 0,
-      "dropWeight": 1,
+      "dropWeight": 0,
       "flavour": "Each arrow goes through the first and on to the next.",
       "art": "qvr_windwhisper",
       "lines": [
@@ -29055,8 +29077,8 @@
           "label": "Projectiles Pierce X additional Targets",
           "description": "Projectiles Pierce {v} additional Targets",
           "key": ["Pierce", "Flat", ["Projectile"], false],
-          "lo": 2,
-          "hi": 2,
+          "lo": 3,
+          "hi": 3,
           "lo2": 0,
           "hi2": 0
         },
@@ -29084,15 +29106,15 @@
       "base": "leather_gloves_2",
       "level": 68,
       "shards": 0,
-      "dropWeight": 1,
+      "dropWeight": 0,
       "flavour": "Spun in a room with no light, by hands too quick to see.",
       "art": "ra_shadowsilk_wraps",
       "lines": [
         {
           "label": "+X to maximum orbiting projectiles (Blade Vortex, Orbiting Hammers and the Orbit support)",
           "key": ["OrbitMax", "Flat", [], false],
-          "lo": 4,
-          "hi": 4,
+          "lo": 1,
+          "hi": 1,
           "lo2": 0,
           "hi2": 0
         },
@@ -29123,8 +29145,8 @@
         {
           "label": "Orbiting blades and hammers turn X% faster",
           "key": ["OrbitRate", "Inc", [], false],
-          "lo": 30,
-          "hi": 30,
+          "lo": 0,
+          "hi": 0,
           "lo2": 0,
           "hi2": 0
         },
@@ -29152,12 +29174,12 @@
       "base": "oathbound_girdle",
       "level": 78,
       "shards": 0,
-      "dropWeight": 1,
+      "dropWeight": 0,
       "flavour": "Every engine on the line makes the next one louder.",
       "art": "ra_the_long_battery",
       "lines": [
         {
-          "label": "+X to maximum Ballistas and Totems (Ballistas and Arrow Totems share one total of 7, each extra past 7 gives them 5% more damage; spell Totems share 11)",
+          "label": "+X to maximum Ballistas and Totems (Ballistas and Arrow Totems share one total of 7, spell Totems one total of 11; each extra past its total gives them 5% more damage)",
           "key": ["TotemCount", "Flat", [], false],
           "lo": 1,
           "hi": 1,
@@ -29207,8 +29229,8 @@
         {
           "label": "+X to maximum Life",
           "key": ["Life", "Flat", [], false],
-          "lo": 30,
-          "hi": 50,
+          "lo": 48,
+          "hi": 80,
           "lo2": 0,
           "hi2": 0
         },
@@ -29237,7 +29259,7 @@
       "base": "moonstone_amulet",
       "level": 68,
       "shards": 0,
-      "dropWeight": 1,
+      "dropWeight": 0,
       "flavour": "Hold it to your ear. Snow is still falling inside.",
       "art": "wintercall_orb_primal",
       "lines": [
@@ -29305,12 +29327,12 @@
       "base": "moonsilver_ring",
       "level": 68,
       "shards": 0,
-      "dropWeight": 1,
+      "dropWeight": 0,
       "flavour": "The first two are a warning. The third is the answer.",
       "art": "ra_the_third_thunder",
       "lines": [
         {
-          "label": "+X to maximum Sparks (at most 27 Sparks)",
+          "label": "+X to maximum Sparks (at most 27 Sparks; each extra past 27 gives them 5% more damage)",
           "key": ["BrandCount", "Flat", [], false],
           "lo": 1,
           "hi": 1,
@@ -29389,7 +29411,7 @@
       "base": "silk_helm_4",
       "level": 68,
       "shards": 0,
-      "dropWeight": 1,
+      "dropWeight": 0,
       "flavour": "Grief sits on one brow, and the Dread comes quicker.",
       "art": "ra_dreadcrown",
       "lines": [
@@ -29404,8 +29426,8 @@
         {
           "label": "X% increased effect of your Curses",
           "key": ["CurseEffect", "Inc", [], false],
-          "lo": 35,
-          "hi": 35,
+          "lo": 10,
+          "hi": 10,
           "lo2": 0,
           "hi2": 0
         },
@@ -29466,15 +29488,15 @@
       "base": "silk_helm_2",
       "level": 68,
       "shards": 0,
-      "dropWeight": 1,
+      "dropWeight": 0,
       "flavour": "It smoulders where the king's thoughts burned.",
       "art": "ashen_crown_primal",
       "lines": [
         {
           "label": "Projectile Fire Skills fire X additional {n}|plural(one=Projectile,other=Projectiles)",
           "key": ["Projectiles", "Flat", ["Fire", "Projectile"], false],
-          "lo": 2,
-          "hi": 2,
+          "lo": 1,
+          "hi": 1,
           "lo2": 0,
           "hi2": 0
         },
@@ -29557,15 +29579,15 @@
       "base": "silk_helm_4",
       "level": 68,
       "shards": 0,
-      "dropWeight": 1,
+      "dropWeight": 0,
       "flavour": "Seven cold moons, and a night that will not end until they do.",
       "art": "orrery_of_the_long_night_primal",
       "lines": [
         {
           "label": "+X maximum Winter Orbs",
           "key": ["OrbCount", "Flat", [], false],
-          "lo": 2,
-          "hi": 2,
+          "lo": 1,
+          "hi": 1,
           "lo2": 0,
           "hi2": 0
         },
@@ -29633,15 +29655,15 @@
       "base": "bone_talisman",
       "level": 68,
       "shards": 0,
-      "dropWeight": 1,
+      "dropWeight": 0,
       "flavour": "Ring it once and they rise. Ring it twice and they rise burning.",
       "art": "charnel_bell_primal",
       "lines": [
         {
           "label": "+X to maximum Skeleton Warriors (Summon Skeletons and Gravereap; 36 Minions at most)",
           "key": ["MinionCap", "Flat", ["skeleton_warrior"], false],
-          "lo": 3,
-          "hi": 3,
+          "lo": 2,
+          "hi": 2,
           "lo2": 0,
           "hi2": 0
         },
@@ -29710,12 +29732,12 @@
       "base": "copper_band",
       "level": 68,
       "shards": 0,
-      "dropWeight": 1,
+      "dropWeight": 0,
       "flavour": "It takes root slowly. Try pulling it out.",
       "art": "ironroot_signet_primal",
       "lines": [
         {
-          "label": "+X to maximum Ballistas and Totems (Ballistas and Arrow Totems share one total of 7, each extra past 7 gives them 5% more damage; spell Totems share 11)",
+          "label": "+X to maximum Ballistas and Totems (Ballistas and Arrow Totems share one total of 7, spell Totems one total of 11; each extra past its total gives them 5% more damage)",
           "key": ["TotemCount", "Flat", [], false],
           "lo": 1,
           "hi": 1,
@@ -29778,7 +29800,7 @@
       "base": "silk_helm_3",
       "level": 68,
       "shards": 0,
-      "dropWeight": 1,
+      "dropWeight": 0,
       "flavour": "Lightning strikes twice when it likes the spot.",
       "art": "ra_stormglass_circlet",
       "lines": [
@@ -29847,12 +29869,12 @@
       "base": "leather_boots_4",
       "level": 68,
       "shards": 0,
-      "dropWeight": 1,
+      "dropWeight": 0,
       "flavour": "Where you were, you still are. For a heartbeat.",
       "art": "ra_windstep_tabi",
       "lines": [
         {
-          "label": "+X {n}|plural(one=Afterimage,other=Afterimages) on Melee Attacks (each repeats the blow at 40% damage, each one past 3 adds 10%)",
+          "label": "+X {n}|plural(one=Afterimage,other=Afterimages) on Melee Attacks (each repeats the blow at 40% damage; past 3, the extra ones add their damage to the 3 that swing)",
           "key": ["Afterimages", "Flat", ["Movement"], false],
           "lo": 1,
           "hi": 1,
@@ -29915,15 +29937,15 @@
       "base": "silk_gloves_4",
       "level": 68,
       "shards": 0,
-      "dropWeight": 1,
+      "dropWeight": 0,
       "flavour": "Ten fingers, ten storms. Each a little smaller.",
       "art": "ra_the_thousand_sparks",
       "lines": [
         {
-          "label": "+X to maximum Sparks (at most 27 Sparks)",
+          "label": "+X to maximum Sparks (at most 27 Sparks; each extra past 27 gives them 5% more damage)",
           "key": ["BrandCount", "Flat", [], false],
-          "lo": 3,
-          "hi": 3,
+          "lo": 2,
+          "hi": 2,
           "lo2": 0,
           "hi2": 0
         },
@@ -29991,23 +30013,23 @@
       "base": "ritual_gloves_6",
       "level": 76,
       "shards": 0,
-      "dropWeight": 1,
+      "dropWeight": 0,
       "flavour": "She waited where they would walk.",
       "art": "ra_the_widow_s_patience",
       "lines": [
         {
-          "label": "+X to maximum Traps for each Trap skill (at most 10 each)",
+          "label": "+X to maximum Traps (shared by all your Trap skills, at most 10 Traps; each extra past 10 gives them 5% more damage)",
           "key": ["TrapCount", "Flat", [], false],
-          "lo": 2,
-          "hi": 2,
+          "lo": 1,
+          "hi": 1,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "Traps re-arm X% faster",
           "key": ["TrapRearm", "Inc", [], false],
-          "lo": 65,
-          "hi": 65,
+          "lo": 20,
+          "hi": 20,
           "lo2": 0,
           "hi2": 0
         },
@@ -30046,16 +30068,16 @@
         {
           "label": "Each Trap further down a chain reaction deals X% more damage",
           "key": ["TrapChainLink", "Flat", [], false],
-          "lo": 12,
-          "hi": 12,
+          "lo": 3,
+          "hi": 3,
           "lo2": 0,
           "hi2": 0
         },
         {
           "label": "+X to maximum Life",
           "key": ["Life", "Flat", [], false],
-          "lo": 30,
-          "hi": 50,
+          "lo": 42,
+          "hi": 70,
           "lo2": 0,
           "hi2": 0
         },
@@ -30075,7 +30097,7 @@
       "base": "mace1h_2",
       "level": 68,
       "shards": 0,
-      "dropWeight": 1,
+      "dropWeight": 0,
       "flavour": "Don't stop. The hammers hit harder when they have to catch up.",
       "art": "thunderwake_maul_primal",
       "lines": [
@@ -30152,7 +30174,7 @@
       "base": "stormfeather_quiver",
       "level": 68,
       "shards": 0,
-      "dropWeight": 1,
+      "dropWeight": 0,
       "flavour": "Stitched from a hide the storm wore first.",
       "art": "ra_thunderhide_quiver",
       "lines": [
@@ -30426,7 +30448,7 @@
           "hi2": 0
         },
         {
-          "label": "X% increased Damage while standing still",
+          "label": "X% increased StandingStill Damage while standing still",
           "key": ["Damage", "Inc", ["StandingStill"], false],
           "lo": 60,
           "hi": 90,
@@ -30449,7 +30471,7 @@
       "base": "idol_ancestor",
       "level": 80,
       "shards": 0,
-      "dropWeight": 5,
+      "dropWeight": 0,
       "flavour": "Ash is fire that has finished speaking.",
       "art": "ra_seal_of_the_pyromancer",
       "lines": [
@@ -30462,7 +30484,7 @@
           "hi2": 0
         },
         {
-          "label": "Grants Pyre: enemies you kill with a Fire hit burst for 10% of their maximum Life (counted up to Rupture Level 150, no pack bonus) as Fire damage within 2.5 metres",
+          "label": "Grants Pyre: enemies you kill with a Fire hit burst for 10% of their maximum Life as Fire damage within 2.5 metres",
           "key": ["Dragonling", "Flag", ["Asc71_Pyre"], false],
           "lo": 0,
           "hi": 0,
@@ -30493,12 +30515,12 @@
       "base": "idol_ancestor",
       "level": 80,
       "shards": 0,
-      "dropWeight": 5,
+      "dropWeight": 0,
       "flavour": "He ruled nothing that lived. It was a large kingdom.",
       "art": "ra_seal_of_the_plague_lord",
       "lines": [
         {
-          "label": "Grants Virulence: Rare, Unique and Guardian enemies hold up to 60 of your Poisons instead of 40",
+          "label": "Grants Virulence: your Poisons deal their damage 33% faster",
           "key": ["Dragonling", "Flag", ["Asc71_Virulence"], false],
           "lo": 0,
           "hi": 0,
@@ -30537,12 +30559,12 @@
       "base": "idol_ancestor",
       "level": 80,
       "shards": 0,
-      "dropWeight": 5,
+      "dropWeight": 0,
       "flavour": "Strike the ground once and it strikes back.",
       "art": "ra_heart_of_the_earthbreaker",
       "lines": [
         {
-          "label": "Grants Aftershock: your Slams hit the same ground again 0.6 seconds later for 40% of their damage",
+          "label": "Grants Aftershock: each Slam quakes once more around the first enemy it hits, 0.6 seconds later, for 30% of that hit",
           "key": ["Dragonling", "Flag", ["Asc71_Aftershock"], false],
           "lo": 0,
           "hi": 0,
@@ -30550,7 +30572,7 @@
           "hi2": 0
         },
         {
-          "label": "Grants Shatterquake: enemies your Slams kill burst for 10% of their maximum Life (counted up to Rupture Level 150, no pack bonus) as Physical damage to enemies within 2.5 metres (up to 8 bursts a second)",
+          "label": "Grants Shatterquake: enemies your Slams kill burst for 10% of their maximum Life as Physical damage to enemies within 2.5 metres (up to 8 bursts a second)",
           "key": ["Dragonling", "Flag", ["Asc71_Shatterquake"], false],
           "lo": 0,
           "hi": 0,
@@ -30581,7 +30603,7 @@
       "base": "idol_ancestor",
       "level": 80,
       "shards": 0,
-      "dropWeight": 5,
+      "dropWeight": 0,
       "flavour": "Far enough, the hawk has already chosen.",
       "art": "ra_seal_of_the_skyhunter",
       "lines": [
@@ -30788,8 +30810,8 @@
         {
           "label": "X% increased Critical Strike Chance",
           "key": ["CritChance", "Inc", [], false],
-          "lo": 30,
-          "hi": 45,
+          "lo": 60,
+          "hi": 90,
           "lo2": 0,
           "hi2": 0
         }
@@ -30988,6 +31010,80 @@
           "key": ["Resist", "Flat", ["Fire"], false],
           "lo": 20,
           "hi": 25,
+          "lo2": 0,
+          "hi2": 0
+        }
+      ]
+    },
+    {
+      "id": "the_red_carousel_primal",
+      "name": "The Red Carousel",
+      "base": "bloodbound_girdle",
+      "level": 76,
+      "shards": 0,
+      "dropWeight": 0,
+      "flavour": "It turns, and everyone near it gets a ride.",
+      "art": "ra_the_red_carousel",
+      "lines": [
+        {
+          "label": "Your Channelled Melee hits fling 3 blades at the nearest other enemies within 7 metres, each for 60% of the hit as Physical damage (0.15 s cooldown, blades never fling blades)",
+          "key": [
+            "Trigger",
+            "Trigger",
+            [
+              "Channelling",
+              "Count=3",
+              "Element=Physical",
+              "Hit",
+              "Melee",
+              "Pct=60",
+              "Radius=700",
+              "Shards"
+            ],
+            false
+          ],
+          "lo": 100,
+          "hi": 100,
+          "lo2": 0.15,
+          "hi2": 0.15
+        },
+        {
+          "label": "+X% chance to cause Bleeding with Physical hits",
+          "key": ["BleedChance", "Flat", [], false],
+          "lo": 25,
+          "hi": 25,
+          "lo2": 0,
+          "hi2": 0
+        },
+        {
+          "label": "Your Bleeds deal X% increased damage",
+          "key": ["BleedDamage", "Inc", [], false],
+          "lo": 40,
+          "hi": 40,
+          "lo2": 0,
+          "hi2": 0
+        },
+        {
+          "label": "X% increased Attack Speed",
+          "key": ["AttackSpeed", "Inc", [], false],
+          "lo": 8,
+          "hi": 8,
+          "lo2": 0,
+          "hi2": 0
+        },
+        {
+          "label": "+X to maximum Life",
+          "key": ["Life", "Flat", [], false],
+          "lo": 70,
+          "hi": 70,
+          "lo2": 0,
+          "hi2": 0
+        },
+        {
+          "label": "+X to all Attributes",
+          "key": ["Attributes", "Flat", [], false],
+          "lo": 10,
+          "hi": 20,
           "lo2": 0,
           "hi2": 0
         }

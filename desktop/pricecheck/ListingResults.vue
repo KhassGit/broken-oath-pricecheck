@@ -13,6 +13,7 @@ const referenceLabel = computed(() =>
 );
 const props = defineProps({
   display: { type: Array, default: undefined },
+  emptyPriceReason: { type: String, default: '' },
   selectedCount: { type: Number, default: undefined },
   exactCount: { type: Number, default: undefined },
   coins: { type: Array, default: undefined },
@@ -24,6 +25,15 @@ const props = defineProps({
 });
 const primalIds = computed(() => new Set(props.catalog.primalUniques));
 const currency = defineModel('currency', { type: String });
+const currencyOptions = computed(() => {
+  const available = new Set(props.coins);
+  if (currency.value) available.add(currency.value);
+  return ['', ...available].map((id) => ({
+    value: id,
+    label: id ? coinName(id) : t('Все валюты'),
+    icon: coinIcon(id),
+  }));
+});
 defineEmits(['toggleConversions', 'showExact']);
 const section = ref(null);
 const pageSize = 250;
@@ -125,16 +135,9 @@ function inspectLot(row, event) {
         >
           <path d="M3 8h16l-4-4m6 12H5l4 4" />
         </svg></button
-      ><SearchChoice
-        v-model="currency"
-        :options="
-          ['', ...coins].map((id) => ({
-            value: id,
-            label: id ? coinName(id) : t('Все валюты'),
-            icon: coinIcon(id),
-          }))
-        "
-      /><small>{{ t('Продавцов') }} {{ countSeller }}</small>
+      ><SearchChoice v-model="currency" :options="currencyOptions" /><small
+        >{{ t('Продавцов') }} {{ countSeller }}</small
+      >
     </div>
 
     <small v-if="!display.length && referenceLabel" class="market-source">
@@ -211,11 +214,17 @@ function inspectLot(row, event) {
       {{ t('Снимок рынка ещё не получен') }}
     </p>
     <p v-else-if="!display.length" class="empty">
-      {{ t('В полученном снимке нет совпадений.') }}
+      {{
+        emptyPriceReason === 'currency'
+          ? t('Для подходящих лотов указана другая валюта.')
+          : emptyPriceReason === 'price'
+            ? t('Фильтр цены исключил все подходящие лоты.')
+            : exactCount
+              ? t('В снимке есть лоты этого уника. Текущий поиск их не показывает.')
+              : t('В полученном снимке нет совпадений.')
+      }}
       <button v-if="exactCount" type="button" @click="$emit('showExact')">
-        {{
-          locale === 'ru' ? 'Показать все лоты этого уника' : 'Show all listings for this unique'
-        }}
+        {{ t('Показать все лоты этого уника') }}
         · {{ exactCount }}
       </button>
       <span v-else-if="catalog.capped">{{ t('Лимит API') }}</span>

@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import bundled from '../guides/dropCatalog.json' with { type: 'json' };
+import { namedDropExamples } from '../guides/namedDropExamples.mjs';
+
+test('named drop examples use the catalog that supplied the Wiki tables', () => {
+  const [bundledEn, bundledRu] = namedDropExamples(bundled).split('|');
+  assert.match(bundledEn, /1\/40 .*Last Jarl at RL 170\+/);
+  assert.match(bundledRu, /1\/6600 .*Riven Guardian на Riven Tier 50\+/);
+
+  const installed = structuredClone(bundled);
+  const aegis = installed.find((row) => row.id === 'u200_aegis_of_the_unbowed_saint');
+  const pebble = installed.find((row) => row.id === 'u200_mardoths_last_pebble');
+  aegis.rates[0].oneIn = 150;
+  pebble.rates[0].oneIn = 4400;
+  const [en, ru] = namedDropExamples(installed).split('|');
+  assert.match(en, /1\/150 \(0\.66667%\).*Last Jarl at RL 170\+/);
+  assert.match(ru, /1\/4400 \(0,02273\s?%\).*Riven Guardian на Riven Tier 50\+/);
+  assert.doesNotMatch(en, /1\/(40|6600)\b/);
+});
+
+test('named drop examples do not guess missing drop rates', () => {
+  const aegis = { id: 'u200_aegis_of_the_unbowed_saint', group: 'Unique' };
+  assert.doesNotMatch(namedDropExamples([]), /1\/\d/);
+  assert.doesNotMatch(namedDropExamples([aegis]), /1\/\d/);
+  assert.doesNotMatch(namedDropExamples([{ ...aegis, rates: [null] }]), /1\/\d/);
+});

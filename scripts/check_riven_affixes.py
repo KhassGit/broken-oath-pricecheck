@@ -48,6 +48,14 @@ def main():
     trap = pricecheck.label("", "idol_grand_trap_plus")
     crit = "X% increased Critical Strike Chance"
     assert payload["rolls"] == {trap: ["1"], crit: ["22"]}
+    for tooltip in (
+        "+1 to maximum Traps for each Trap skill T1",
+        "+1 to maximum Traps (shared by all your Trap skills, at most 10 Traps) T1",
+    ):
+        marks = {}
+        assert pricecheck.detected_rolls([tooltip], [trap], marks) == {trap: ["1"]}
+        assert marks[trap][0] == "T1"
+    assert not pricecheck.detected_rolls(["+1 to maximum Traps unrelated T1"], [trap])
     assert payload["tiers"][trap][0] == "T1"
     assert payload["tiers"][crit][0] == "T2"
     assert not payload["scanWarnings"], payload["scanWarnings"]

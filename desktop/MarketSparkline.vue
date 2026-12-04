@@ -14,17 +14,19 @@ const width = computed(() => (props.large ? 720 : 100));
 const height = computed(() => (props.large ? 128 : 26));
 const observations = computed(() =>
   (props.points ?? []).filter(
-    (p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]),
+    (p) =>
+      Array.isArray(p) &&
+      Number.isFinite(p[0]) &&
+      (Number.isFinite(p[1]) || (props.large && Number.isFinite(p[2]))),
   ),
 );
 const prices = computed(() => observations.value.map(([, price]) => price));
-const low = computed(() =>
-  Math.min(
-    ...prices.value,
-    ...(props.large ? observations.value.map((p) => p[2]).filter(Number.isFinite) : []),
-  ),
-);
-const high = computed(() => Math.max(...prices.value));
+const scaleValues = computed(() => [
+  ...prices.value.filter(Number.isFinite),
+  ...(props.large ? observations.value.map((p) => p[2]).filter(Number.isFinite) : []),
+]);
+const low = computed(() => Math.min(...scaleValues.value));
+const high = computed(() => Math.max(...scaleValues.value));
 const chart = computed(() => {
   const start = observations.value[0]?.[0],
     span = observations.value.at(-1)?.[0] - start;
@@ -40,7 +42,7 @@ const chart = computed(() => {
     day,
     price,
     x: span ? pad + ((width.value - 2 * pad) * (day - start)) / span : width.value / 2,
-    y: y(price),
+    y: Number.isFinite(price) ? y(price) : null,
   }));
 });
 const fillId = 'market-fill-' + useId();
@@ -219,7 +221,7 @@ function move(event) {
         stroke="#adc2d1"
         stroke-dasharray="2 4"
       />
-      <g v-if="active && !smooth">
+      <g v-if="active?.y != null && !smooth">
         <circle :cx="active.x" :cy="active.y" r="5.5" fill="#c6ffeb" opacity=".22" />
         <circle :cx="active.x" :cy="active.y" r="2.8" fill="#ecfff9" stroke="#233f39" />
       </g>
@@ -230,13 +232,14 @@ function move(event) {
       }}</span>
     </div>
     <span v-if="active" class="readout" role="tooltip"
-      >{{ timestamp(active.day) }} · <template v-if="large">{{ t('Медиана') + ' ' }}</template>{{
-        price(active.price)
-      }}
-      {{ currency
-      }}<template v-if="large">
-        <template v-if="active.minY != null"
-          >· {{ t('Мин.') }} {{ price(active.minimum) }} {{ currency }}</template
+      >{{ timestamp(active.day) }}
+      <template v-if="active.y != null">
+        · <template v-if="large">{{ t('Медиана') }} </template>{{ price(active.price) }}
+        {{ currency }}</template
+      >
+      <template v-if="large">
+        <template v-if="active.minY != null">
+          · {{ t('Мин.') }} {{ price(active.minimum) }} {{ currency }}</template
         >
         <template v-if="active.count != null"
           >· {{ t('Лотов') }} {{ active.count }}</template
@@ -303,6 +306,10 @@ svg {
   color: #f0f3f5;
 }
 .large .readout {
+  box-sizing: border-box;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
   bottom: auto;
   top: 0;
 }

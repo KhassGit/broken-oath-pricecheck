@@ -3,17 +3,28 @@ import bosses from './guides/bossRewardsData.mjs';
 import locations from './guides/bossLocations.json';
 import catalog from './guides/dropCatalog.json';
 import guardian from './guides/guardianRollData.mjs';
-import reviewedInputs from './guides/wikiReviewed.json';
+import formulaReviews from './guides/wikiReviewed.json';
+import acceptedInputs from '../scripts/game-data-baseline.json';
+import { assessWikiReview } from './guides/wikiReview.mjs';
 import { wikiStatus } from './guides/wikiStatus';
 import combat from './guides/combatSnapshot.json';
 import items from './guides/cubeItems.json';
 import drops from './uniqueDrops.json';
 import recipes from './guides/cubeReference.json';
 import reviewed from './guides/cubeSource.json';
+import { mergeInstalledCubeRecords } from './guides/installedCubeRecords.mjs';
 import vows from './guides/vowRulesData.mjs';
 import forge from './guides/forgeReference.json';
 import codex from './guides/codex.json';
 import wiki from './guides/wikiRecords.json';
+import passives from './guides/passiveStatSources.json';
+import { applyPassiveStatSources, loadWikiSources } from './guides/installedPassives.mjs';
+import { shouldUseInstalledCatalog } from './guides/bundledCatalog.mjs';
+
+import bundledPassives from './guides/passiveStatSourcesVersion.json';
+
+let passiveBuild = bundledPassives.build;
+wikiStatus.publicPassives = { ...bundledPassives, bundled: true };
 
 function apply(data) {
   if (!data || !Number.isInteger(data.build) || data.build < combat.build) return;
@@ -37,21 +48,9 @@ function apply(data) {
     Object.assign(locations, data.bossLocations);
     catalog.splice(0, catalog.length, ...data.dropCatalog);
     Object.assign(guardian, data.guardianRules);
-    wikiStatus.verified = Object.entries(reviewedInputs).every(
-      ([key, hash]) => data.codeHashes?.[key] === hash,
-    );
+    Object.assign(wikiStatus, assessWikiReview(data.inputDigest, acceptedInputs, formulaReviews));
   }
-  const previous = new Map(reviewed.map((r) => [r.id, r]));
-  const curated = new Map(recipes.map((r) => [r.id, r]));
-  const next = data.recipes.map((row) => {
-    const baseline = previous.get(row.id);
-    const record = { ...row };
-    for (const key of ['ingredients', 'outcome', 'keeps', 'uses']) {
-      if (baseline && baseline[key] === row[key])
-        record[key] = curated.get(row.id)?.[key] ?? row[key];
-    }
-    return record;
-  });
+  const next = mergeInstalledCubeRecords(data.recipes, reviewed, recipes);
   Object.assign(forge, data.forge);
   const oldNotes = new Map(codex.map((r) => [r.id, r]));
   const installedIds = new Set(data.notes.map((r) => r.id));
@@ -75,27 +74,45 @@ function apply(data) {
       return record;
     }),
   );
-  index.gems = data.gems;
-  index.supports = data.supports;
+  const currentCatalog = shouldUseInstalledCatalog(data.build);
+  if (currentCatalog) {
+    index.gems = data.gems;
+    index.supports = data.supports;
+    wiki.find((r) => r.id === 'oathwords').rows = data.words;
+  }
   combat.monsters.monsters = data.monsters;
   if (data.scaling) combat.scaling = data.scaling;
   combat.build = data.build;
-  Object.assign(items, data.items);
+  for (const [family, entries] of Object.entries(data.items))
+    if (family !== 'uniques' || currentCatalog) items[family] = entries;
+  if (data.build > passiveBuild && applyPassiveStatSources(passives, data.passiveStatSources)) {
+    passiveBuild = data.build;
+    wikiStatus.publicPassives = null;
+  }
   for (const id of Object.keys(drops)) delete drops[id];
   Object.assign(drops, data.drops);
   recipes.splice(0, recipes.length, ...next);
   Object.assign(vows, data.vows);
-  wiki.find((r) => r.id === 'oathwords').rows = data.words;
 }
 
 // Apply data before the guide modules build search indexes and simulator pools.
 async function start() {
   if (location.search.includes('economy')) {
-    try {
-      apply(await window.oath.installedWikiData());
-    } catch (error) {
-      console.warn('Using bundled Wiki data', error);
-    }
+    const api = window.oath;
+    await loadWikiSources(
+      () => api.installedWikiData(),
+      () => api.publicWikiPassives?.(),
+      apply,
+      (slice) => {
+        if (
+          slice?.build >= passiveBuild &&
+          (slice.build !== bundledPassives.build || slice.hotfix >= bundledPassives.hotfix) &&
+          applyPassiveStatSources(passives, slice.passives)
+        )
+          wikiStatus.publicPassives = slice;
+      },
+      (source, error) => console.warn('Wiki ' + source + ' data unavailable', error),
+    );
     // Refresh on return to the window, without interrupting an active craft.
     window.addEventListener('focus', async () => {
       if (await window.oath.wikiPatchChanged()) window.oath.reloadWiki();

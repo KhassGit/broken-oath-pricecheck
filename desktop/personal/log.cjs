@@ -121,7 +121,7 @@ async function ingest(file, state, segment) {
     if (first) session.start = Math.min(session.start ?? Infinity, logTime(first));
     if (last) session.end = Math.max(session.end ?? 0, logTime(last));
     if (cursor === visit) {
-      for (const line of lines) recordVisit(session, line, logTime);
+      for (const line of lines) recordVisit(session, line, logTime, segment?.bindingRange);
       session.visitOffset = cursor + end;
     }
     if (cursor === timeline) {

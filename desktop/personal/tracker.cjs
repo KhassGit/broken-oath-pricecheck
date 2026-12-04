@@ -1,8 +1,9 @@
 const { app, BrowserWindow, ipcMain, screen, Notification } = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const { lastCharacterSession } = require('./leagueHistory.cjs');
-const { ingest } = require('./log.cjs');
+const { lastCharacterSession, riftReportSessions } = require('./leagueHistory.cjs');
+const { scanBindings, ingestLeagueLog } = require('./leagueLog.cjs');
+const { readLeagueSnapshots } = require('./leagueSnapshots.cjs');
 const { checkSavedWallet, readBalances } = require('./savedWallet.cjs');
 const { credit } = require('./mapFarm.cjs');
 const defaults = {
@@ -41,23 +42,12 @@ async function startTracker(
     activeLog,
     dir,
     nextProbe = 0;
-  const file = path.join(app.getPath('userData'), 'personal-stats-' + league.reportId + '.json');
-  const segments = require('./leagueHistory.cjs').segments(league.periods, league.id);
-  let state;
-  try {
-    state = JSON.parse(await fs.readFile(file, 'utf8'));
-  } catch (e) {
-    if (e.code !== 'ENOENT') throw e;
-    let settings;
-    try {
-      settings = JSON.parse(
-        await fs.readFile(path.join(app.getPath('userData'), 'personal-stats-v1.json'), 'utf8'),
-      ).settings;
-    } catch {
-      // Start with the default settings when the previous snapshot cannot be read.
-    }
-    state = { sessions: {}, settings: { ...defaults, ...settings } };
-  }
+  const { file, state, legacyFiles } = await readLeagueSnapshots(
+    app.getPath('userData'),
+    league.reportId,
+    defaults,
+  );
+  const indexes = new Map();
   async function locate(probeNow) {
     if (probeNow && !override && Date.now() >= nextProbe) {
       nextProbe = Date.now() + 60000;
@@ -176,6 +166,9 @@ async function startTracker(
       if (folder) {
         const displayName = await require('./steamPersona.cjs').steamPersona(folder);
         if (displayName) hero.displayName = displayName;
+        // The UI's selected league is not evidence that the game saved a build there.
+        const boundLeague = league.private ? league.id.slice(6) : league.id;
+        if (session.gameLeague !== boundLeague) return hero.role ? hero : undefined;
         const profile = await require('./characterBuild.cjs')
           .characterBuild(
             path.join(saved, 'SaveGames', folder),
@@ -184,7 +177,12 @@ async function startTracker(
             league.publicIds,
           )
           .catch(() => undefined);
-        if (profile?.role) return { ...profile, displayName: hero.displayName };
+        if (profile?.role)
+          return {
+            ...profile,
+            build: { ...profile.build, gameLeague: league.reportId },
+            displayName: hero.displayName,
+          };
       }
       return hero.role ? hero : undefined;
     },
@@ -221,13 +219,11 @@ async function startTracker(
       };
     },
     () => {
-      const recorded = Object.values(state.sessions);
-      if (recorded.some((s) => s.visitOffset != null && s.visitOffset < s.offset)) return null;
       const character = lastCharacterSession(state);
       const name = character?.hero?.name;
-      if (!name && recorded.some((s) => s.hero?.name)) return null;
+      const recorded = riftReportSessions(state, character);
+      if (!recorded) return null;
       const sessions = recorded
-        .filter((s) => !name || s.hero?.name === name)
         .map(({ visits, clearReports, lootEvents }) => ({ visits, clearReports, lootEvents }))
         .filter((s) => s.visits?.length || s.clearReports?.length || s.lootEvents?.length);
 
@@ -239,11 +235,14 @@ async function startTracker(
       return {
         sessions,
         league: league.reportId,
-        gameLeague: league.publicIds.includes(character?.gameLeague)
-          ? character.gameLeague
-          : league.private && character?.gameLeague === league.id.slice(6)
+        gameLeague:
+          require('./characterBuild.cjs').reportGameLeague(
+            character?.gameLeague,
+            league.publicIds,
+          ) ??
+          (league.private && character?.gameLeague === league.id.slice(6)
             ? league.reportId
-            : undefined,
+            : undefined),
         ...(name &&
           !sessions.length && {
             emptyHistory: {
@@ -322,6 +321,7 @@ async function startTracker(
       settings: state.settings,
       status,
       current: state.current,
+      legacyAvailable: legacyFiles.length > 0,
       currentVisit: state.sessions[state.current]?.visit,
     };
   }
@@ -424,23 +424,26 @@ async function startTracker(
         rect.width,
         s.showGraphs === false && measuredWidth ? measuredWidth : Math.round(336 * s.scale),
       ),
-      height = measuredHeight || Math.round((176 + 22 * s.coins.length) * s.scale);
+      height = Math.min(
+        rect.height,
+        measuredHeight || Math.round((176 + 22 * s.coins.length) * s.scale),
+      );
+    const maxX = rect.width - width;
+    const maxY = rect.height - height;
+    const custom = s.corner === 'custom';
+    const offsetX = custom ? s.offsetX || 0 : s.corner.endsWith('right') ? maxX - 10 : 10;
+    const offsetY = custom
+      ? s.offsetY || 0
+      : s.corner === 'left-below-party'
+        ? Math.max(10, Math.min(Math.round(rect.height * 0.44), maxY - 10))
+        : s.corner.startsWith('bottom')
+          ? maxY - 10
+          : 10;
     hud.setBounds({
       width,
       height,
-      x:
-        s.corner === 'custom'
-          ? rect.x + Math.max(0, Math.min(s.offsetX || 0, rect.width - width))
-          : rect.x + (s.corner.endsWith('right') ? rect.width - width - 10 : 10),
-      y:
-        s.corner === 'custom'
-          ? rect.y + Math.max(0, Math.min(s.offsetY || 0, rect.height - height))
-          : rect.y +
-            (s.corner === 'left-below-party'
-              ? Math.max(10, Math.min(Math.round(rect.height * 0.44), rect.height - height - 10))
-              : s.corner.startsWith('bottom')
-                ? rect.height - height - 10
-                : 10),
+      x: rect.x + Math.max(0, Math.min(offsetX, maxX)),
+      y: rect.y + Math.max(0, Math.min(offsetY, maxY)),
     });
     hud.setOpacity(s.opacity);
     hud.showInactive();
@@ -454,19 +457,22 @@ async function startTracker(
   });
   ipcMain.handle('hud-log-preview', () => require('./walletSample.cjs').walletSample(activeLog));
   ipcMain.handle('legacy-rifts', async () => {
-    try {
-      const legacy = JSON.parse(
-        await fs.readFile(path.join(app.getPath('userData'), 'personal-stats-v1.json'), 'utf8'),
-      );
-      return Object.values(legacy.sessions || {}).map(({ visits, clearReports, lootEvents }) => ({
-        visits,
-        clearReports,
-        lootEvents,
-      }));
-    } catch (e) {
-      if (e.code === 'ENOENT') return [];
-      throw e;
+    const snapshots = [];
+    for (const legacy of legacyFiles) {
+      try {
+        const previous = JSON.parse(await fs.readFile(legacy, 'utf8'));
+        snapshots.push(
+          Object.values(previous.sessions || {}).map(({ visits, clearReports, lootEvents }) => ({
+            visits,
+            clearReports,
+            lootEvents,
+          })),
+        );
+      } catch {
+        snapshots.push(null);
+      }
     }
+    return snapshots;
   });
   ipcMain.handle('personal-stats', () => ({
     ...snapshot(),
@@ -476,31 +482,29 @@ async function startTracker(
     const id = state.current;
     const session = state.sessions[id];
     if (!session) return false;
-    const fh = await fs.open(activeLog, 'r');
-    try {
-      const prefix = Buffer.alloc(512);
-      if (
-        (await fh.read(prefix, 0, 512, 0)).bytesRead !== 512 ||
-        require('node:crypto').createHash('sha256').update(prefix).digest('hex') +
-          '-' +
-          segments.at(-1).index !==
-          id
-      )
-        return false;
-      const offset = (await fh.stat()).size;
-      const at = session.end;
-      session.hudStartOffset = offset;
-      session.hudFarm = {
-        coins: {},
-        minutes: {},
-        duration: 0,
-        start: at,
-        end: at,
-        open: session.farm?.open != null ? at : null,
-      };
-    } finally {
-      await fh.close();
-    }
+    // The active index belongs to the polling loop; do not mutate a shared scan cursor here.
+    const index = indexes.get(activeLog);
+    if (!index || (await fs.stat(activeLog)).size !== index.end) return false;
+    const latest = index?.ranges.at(-1);
+    const selected = league.private ? league.id.slice(6) : league.id;
+    if (
+      !latest ||
+      latest.league !== selected ||
+      index.end !== index.size ||
+      index.id + '-' + latest.start !== id ||
+      session.offset !== index.end
+    )
+      return false;
+    const at = session.end;
+    session.hudStartOffset = index.end;
+    session.hudFarm = {
+      coins: {},
+      minutes: {},
+      duration: 0,
+      start: at,
+      end: at,
+      open: session.farm?.open != null ? at : null,
+    };
     await save();
     return true;
   });
@@ -579,6 +583,7 @@ async function startTracker(
     return true;
   }
   async function tick() {
+    const previousExit = state.sessions[state.current]?.visits?.at(-1)?.at;
     let changed = false,
       catchup = false;
     try {
@@ -588,27 +593,21 @@ async function startTracker(
           (n) => n === path.basename(activeLog) || /^BrokenOath-backup-[\d.-]+\.log$/i.test(n),
         )
         .sort();
-      for (const name of files) {
-        const full = path.join(dir, name);
-        for (const segment of segments) changed = (await ingest(full, state, segment)) || changed;
-        if (full === activeLog) {
-          const fh = await fs.open(full, 'r');
-          try {
-            const buf = Buffer.alloc(512);
-            if ((await fh.read(buf, 0, 512, 0)).bytesRead === 512) {
-              const id =
-                require('node:crypto').createHash('sha256').update(buf).digest('hex') +
-                '-' +
-                segments.at(-1).index;
-              if (state.current !== id) {
-                state.current = id;
-                changed = true;
-              }
-            }
-          } finally {
-            await fh.close();
-          }
-        }
+      const paths = new Set(files.map((name) => path.join(dir, name)));
+      for (const full of indexes.keys()) if (!paths.has(full)) indexes.delete(full);
+      let current = null;
+      for (const full of paths) {
+        const index = await scanBindings(full, indexes.get(full));
+        if (index) indexes.set(full, index);
+        else indexes.delete(full);
+        const result = await ingestLeagueLog(full, index, state, league);
+        changed ||= result.changed;
+        catchup ||= result.pending;
+        if (full === activeLog) current = result.current;
+      }
+      if (state.current !== current) {
+        state.current = current;
+        changed = true;
       }
       const active = state.sessions[state.current];
       if (active?.stashFile && active.offset >= (await fs.stat(activeLog)).size - 1)
@@ -616,12 +615,16 @@ async function startTracker(
           (await checkSavedWallet(path.join(saved, 'SaveGames'), active, credit)) || changed;
       changed = (await checkOffers(active)) || changed;
       status = files.length ? 'Reading local game logs' : 'Waiting for game log';
-      catchup = changed;
+      catchup ||= changed;
     } catch (e) {
       status = e.code === 'ENOENT' ? 'Waiting for game log' : 'Game log unavailable';
     }
     try {
-      if (changed) await save();
+      if (changed) {
+        await save();
+        const latestExit = state.sessions[state.current]?.visits?.at(-1)?.at;
+        if (latestExit != null && latestExit !== previousExit) app.emit('rift-visit-recorded');
+      }
     } catch {
       status = 'Could not save statistics';
     }

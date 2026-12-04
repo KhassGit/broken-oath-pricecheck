@@ -131,12 +131,12 @@ table {
   width: 100%;
   text-align: left;
 }
-th,
+.results :deep(th),
 td {
   padding: 0.45rem;
   border-bottom: 1px solid #344650;
 }
-th {
+.results :deep(th) {
   position: sticky;
   top: 0;
   background: #263743;

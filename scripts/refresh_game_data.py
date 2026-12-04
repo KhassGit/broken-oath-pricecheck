@@ -1,6 +1,7 @@
 """Refresh the bundled game-backed Wiki and simulator inputs from one installation."""
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -16,7 +17,9 @@ from wiki_data import project
 
 def save(name, value):
     (GUIDES / name).write_text(
-        json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(value, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
     )
 
 
@@ -24,24 +27,52 @@ def load(name):
     return json.loads((GUIDES / name).read_bytes())
 
 
+def item_type_passives(nodes, bases):
+    kinds = {base["kind"] for base in bases}
+    result = {}
+    for node in nodes:
+        text = node.get("Text", "")
+        tags = {tag for mod in node.get("Mods", []) for tag in mod["Tags"]}
+        # Some weapon conditions list alternatives only in the player-facing text.
+        for kind in sorted(kinds):
+            label = re.sub(r"(?<!^)([A-Z])", r" \1", kind).replace(
+                "One Hand", "One-Handed"
+            )
+            conditions = re.findall(
+                r"(?:wielding|need|with) (?:a |an )?([A-Za-z-]+(?:, [A-Za-z-]+)*(?: or [A-Za-z-]+)?)",
+                text,
+                re.IGNORECASE,
+            )
+            wording = " / ".join(conditions)
+            if {kind, "Wielding" + kind, "Holding" + kind} & tags or re.search(
+                rf"\b{re.escape(label)}\b", wording, re.IGNORECASE
+            ):
+                details = []
+                for mod in node.get("Mods", []):
+                    if {kind, "Wielding" + kind, "Holding" + kind}.intersection(
+                        mod["Tags"]
+                    ):
+                        details.append(
+                            f"{mod['Stat']} В· {mod['Mode']} {mod['Value']} В· "
+                            + ", ".join(mod["Tags"])
+                        )
+                row = {
+                    "name": node["Name"],
+                    "region": node["Region"],
+                    "effect": text or "; ".join(details),
+                }
+                rows = result.setdefault(kind, [])
+                if row not in rows:
+                    rows.append(row)
+    return result
+
+
 def refresh_passives(data):
     tree = json.loads((data / "Gameplay/passive_tree.json").read_bytes())
-    grouped = {}
-    for node in tree["nodes"]:
-        for mod in node.get("Mods", []):
-            key = (
-                mod["Stat"],
-                node["Name"],
-                node["Region"],
-                mod["Mode"],
-                tuple(mod["Tags"]),
-                mod["Value"],
-            )
-            grouped.setdefault(key, set()).add(node["Id"])
-    stats = {}
-    for (stat, name, region, mode, tags, value), ids in grouped.items():
-        stats.setdefault(stat, []).append([name, region, mode, tags, value, len(ids)])
-    save("passiveStatSources.json", stats)
+    save(
+        "itemTypePassives.json",
+        item_type_passives(tree["nodes"], load("cubeItems.json")["bases"]),
+    )
 
 
 def refresh(data, resources=()):
@@ -50,6 +81,13 @@ def refresh(data, resources=()):
     result = project(data)
     save("bossLocations.json", boss_locations(data))
     index = load("gameIndex.json")
+    game_bases = json.loads((data / "Items/item_bases.json").read_bytes())["bases"]
+    idol_cells = {
+        b["Id"]: b["Width"] * b["Height"] for b in game_bases if b["Slot"] == "Idol"
+    }
+    for base in index["bases"]:
+        if base["id"] in idol_cells:
+            base["cells"] = idol_cells[base["id"]]
     index.update(gems=result["gems"], supports=result["supports"])
     loot = json.loads((data / "Gameplay/scaling.json").read_bytes())["Loot"]
     save(

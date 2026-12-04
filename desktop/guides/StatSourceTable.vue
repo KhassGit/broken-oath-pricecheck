@@ -59,7 +59,13 @@ const visible = computed(() => {
             Number(x == null) - Number(y == null) || tr(a[0]).localeCompare(tr(b[0]), locale.value)
           );
         diff = x - y;
-      } else diff = tr(a[i]).localeCompare(tr(b[i]), locale.value, { numeric: true });
+      } else {
+        const left = tr(a[i]);
+        const right = tr(b[i]);
+        const missing = Number(left === '—' || !left) - Number(right === '—' || !right);
+        if (missing) return missing;
+        diff = left.localeCompare(right, locale.value, { numeric: true });
+      }
       return (descending.value ? -diff : diff) || tr(a[0]).localeCompare(tr(b[0]), locale.value);
     });
 });
@@ -99,7 +105,13 @@ const visible = computed(() => {
         </tr>
         <tr v-if="!visible.length">
           <td :colspan="headers.length">
-            {{ tr('No matches|Нет совпадений|没有匹配项|일치하는 결과 없음') }}
+            {{
+              tr(
+                rows.length
+                  ? 'No matches|Нет совпадений|没有匹配项|일치하는 결과 없음'
+                  : 'No entries in this table|В таблице пока нет записей|此表暂无条目|표에 항목이 없습니다',
+              )
+            }}
           </td>
         </tr>
       </tbody>

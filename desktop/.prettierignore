@@ -6,3 +6,20 @@ art.json
 ladderArt.json
 localArt.json
 package-lock.json
+
+# Game catalog snapshots produced by scripts/refresh_game_data.py
+guides/passiveStatSources.json
+guides/bossRewards.json
+guides/bossLocations.json
+guides/guardianRoll.json
+guides/gameIndex.json
+guides/dropCatalog.json
+guides/combatSnapshot.json
+guides/wikiRecords.json
+guides/forgeReference.json
+guides/codex.json
+guides/cubeItems.json
+guides/vowRules.json
+guides/cubeReference.json
+guides/cubeSource.json
+uniqueDrops.json

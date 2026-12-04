@@ -5,11 +5,13 @@ import AffixBadge from '../AffixBadge.vue';
 import { itemIcon } from '../marketArt';
 import catalogue from './cubeItems.json';
 import { computed } from 'vue';
+import { baseProperties } from './baseProperties.mjs';
 import { locale } from '../locale';
 const props = defineProps({ uid: { type: String, default: undefined }, artwork: Boolean });
 const items = new Map(catalogue.uniques.map((item) => [item.id, item]));
 const bases = new Map(catalogue.bases.map((item) => [item.id, item]));
 const item = computed(() => items.get(props.uid));
+const baseLines = computed(() => baseProperties(item.value?.base, locale.value));
 const mods = computed(() => (item.value?.lines || []).filter(hasDisplayableUniqueMod));
 function roll(line) {
   const ranges = [];
@@ -24,6 +26,12 @@ function roll(line) {
       <img :src="itemIcon(item.base, item.id)" :alt="item.name" />
     </div>
     <div class="facts-body">
+      <template v-if="baseLines.length">
+        <h3>{{ locale === 'ru' ? 'Базовые характеристики' : 'Base stats' }}</h3>
+        <ul class="implicit">
+          <li v-for="line in baseLines" :key="line">{{ line }}</li>
+        </ul>
+      </template>
       <template v-if="bases.get(item.base)?.implicit?.length">
         <h3>{{ locale === 'ru' ? 'Свойства базы' : 'Base implicits' }}</h3>
         <ul class="implicit">
@@ -46,6 +54,13 @@ function roll(line) {
           </li>
         </ul>
       </div>
+      <p v-if="uid === 'halo_of_the_restless_saint'" role="note">
+        {{
+          locale === 'ru'
+            ? 'Урон стоя: каталог 30–35%, патчноут 102 — 12–14%. Фактический ролл в игре не подтверждён.'
+            : 'Standing-still damage: catalog 30–35%, Patch 102 notes 12–14%. The actual in-game roll is unconfirmed.'
+        }}
+      </p>
       <p v-if="item.flavour">{{ item.flavour }}</p>
     </div>
   </section>
@@ -77,6 +92,7 @@ function roll(line) {
   object-fit: contain;
 }
 .facts-body {
+  container-type: inline-size;
   min-width: 0;
 }
 .facts-body > h3:first-child {
@@ -122,6 +138,24 @@ function roll(line) {
   text-align: end;
   font-variant-numeric: tabular-nums;
   color: #e4bc76;
+}
+@container (max-width: 320px) {
+  .roll-table {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .roll-head {
+    display: none;
+  }
+  .roll-table .readable-mods li {
+    row-gap: 4px;
+  }
+  .readable-mods li > span:first-child {
+    grid-column: 1 / -1;
+    overflow-wrap: anywhere;
+  }
+  .readable-mods .affix-badge {
+    justify-self: start;
+  }
 }
 .unique-facts p {
   margin: 10px 0 0;

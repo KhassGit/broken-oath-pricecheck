@@ -58,6 +58,10 @@ test('income distinguishes missing receipts from a completed session with zero p
   });
   assert.equal(income([session], null, 'gold').total, null);
   assert.equal(income([{ ...session, coins: {} }], null, 'gold').total, 0);
+  const partial = { ...session, complete: false, coins: { cog: { gain: 2 } } };
+  assert.equal(income([partial], null, 'gold').total, null);
+  assert.equal(income([partial], null, 'cog').total, 2);
+  assert.equal(income([{ ...partial, complete: true }], null, 'gold').total, 0);
   const receipts = income(
     [{ ...session, coins: { rivenstone: { gain: 2 }, gold: { gain: 4 } } }],
     null,
@@ -175,36 +179,37 @@ test('named map pickups appear only on collection and leave currency income inta
   assert.deepEqual(f.coins, {});
 });
 
-test('saved wallet confirms the 25 to 26 silver pickup once before the pouch log arrives', async () => {
-  const { checkSavedWallet } = await import('../personal/savedWallet.cjs');
-  const dir = await mkdtemp(path.join(tmpdir(), 'oath-wallet-'));
+async function writeWalletFixture(file, currency, n) {
   const word = (v) => {
     const b = Buffer.alloc(4);
     b.writeInt32LE(v);
     return b;
   };
   const name = (s) => Buffer.concat([word(s.length + 1), Buffer.from(s + '\0')]);
-  const file = path.join(dir, 'stash.sav');
-  async function saveSilver(n) {
-    const payload = Buffer.concat([word(0), word(1), name('gloomsilver'), word(n)]);
-    await writeFile(
-      file,
-      Buffer.concat([
-        name('WalletMats'),
-        name('MapProperty'),
-        word(2),
-        name('NameProperty'),
-        word(0),
-        name('IntProperty'),
-        word(0),
-        word(payload.length),
-        Buffer.alloc(1),
-        payload,
-      ]),
-    );
-    const { utimes } = await import('node:fs/promises');
-    await utimes(file, n, n);
-  }
+  const payload = Buffer.concat([word(0), word(1), name(currency), word(n)]);
+  await writeFile(
+    file,
+    Buffer.concat([
+      name('WalletMats'),
+      name('MapProperty'),
+      word(2),
+      name('NameProperty'),
+      word(0),
+      name('IntProperty'),
+      word(0),
+      word(payload.length),
+      Buffer.alloc(1),
+      payload,
+    ]),
+  );
+  const { utimes } = await import('node:fs/promises');
+  await utimes(file, n, n);
+}
+
+test('saved wallet confirms the 25 to 26 silver pickup once before the pouch log arrives', async () => {
+  const { checkSavedWallet } = await import('../personal/savedWallet.cjs');
+  const dir = await mkdtemp(path.join(tmpdir(), 'oath-wallet-'));
+  const saveSilver = (n) => writeWalletFixture(path.join(dir, 'stash.sav'), 'gloomsilver', n);
   try {
     const farm = mapFarm.newMap(),
       s = { stashFile: 'stash', farm, offset: 1, mapOffset: 1, end: 100 };
@@ -222,26 +227,133 @@ test('saved wallet confirms the 25 to 26 silver pickup once before the pouch log
     await checkSavedWallet(dir, s, mapFarm.credit);
     assert.equal(farm.coins.gloomsilver.gain, 26);
     s.hudFarm = mapFarm.newMap();
+    const local = new Date(99500);
+    const pulseAt = Date.UTC(
+      local.getFullYear(),
+      local.getMonth(),
+      local.getDate(),
+      local.getHours(),
+      local.getMinutes(),
+      local.getSeconds(),
+      local.getMilliseconds(),
+    );
     for (const f of [farm, s.hudFarm]) {
       mapFarm.recordMap(f, 'TelLevel72: zone_enter L_Zone_Rift', () => 100);
       mapFarm.recordMap(
         f,
         'PopMat32: first gloomsilver = Inventory glyph pulse, no toast',
-        () => 99500,
+        () => pulseAt,
       );
     }
-    s.end = 120000;
+    s.end = pulseAt + 60000;
     await saveSilver(100);
     await checkSavedWallet(dir, s, mapFarm.credit);
     await saveSilver(101);
     await checkSavedWallet(dir, s, mapFarm.credit);
     assert.equal(farm.coins.gloomsilver.gain, 27);
     assert.equal(s.hudFarm.coins.gloomsilver.gain, 1);
-    assert.equal(s.hudFarm.minutes[1].gloomsilver, 1);
-    assert.equal(s.hudFarm.minutes[2], undefined);
+    assert.equal(s.hudFarm.minutes[Math.floor(pulseAt / 60000)].gloomsilver, 1);
+    assert.equal(s.hudFarm.minutes[Math.floor(s.end / 60000)], undefined);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test('HUD materials reconcile one pet pickup and five saved pickups before a delayed pouch update', async () => {
+  const { checkSavedWallet } = await import('../personal/savedWallet.cjs');
+  const { default: currencies } = await import('../personal/currencies.json', {
+    with: { type: 'json' },
+  });
+  const dir = await mkdtemp(path.join(tmpdir(), 'oath-materials-'));
+  try {
+    for (const id of currencies.filter((coin) => coin !== 'gold')) {
+      const file = path.join(dir, 'stash.sav');
+      const farm = mapFarm.newMap(),
+        hudFarm = mapFarm.newMap();
+      const session = { farm, hudFarm, stashFile: 'stash', mapOffset: 1, offset: 1, end: 100 };
+      const run = (line) => {
+        for (const target of [farm, hudFarm]) mapFarm.recordMap(target, line, () => 100);
+      };
+      run('TelLevel72: zone_enter L_Zone_Rift');
+      await writeWalletFixture(file, id, 41);
+      if (id === 'cog') {
+        const { stat } = await import('node:fs/promises');
+        session.savedWallet = {
+          file,
+          stamp: (await stat(file)).mtimeMs,
+          open: farm.open,
+          balances: { gloomsilver: 0, rivenstone: 0 },
+          direct: { gloomsilver: 0, rivenstone: 0 },
+        };
+      }
+      await checkSavedWallet(dir, session, mapFarm.credit);
+      assert.equal(farm.coins[id], undefined, id);
+      run(`COOP: my drop 8 ${id}:6 from the host`);
+      run(`UXQ r60: Dragonling grabs ${id}:1 gold - pickup_gold`);
+      await writeWalletFixture(file, id, 47);
+      await checkSavedWallet(dir, session, mapFarm.credit);
+      for (const target of [farm, hudFarm]) assert.equal(target.coins[id].gain, 6, id);
+      run(`Pouch79: ${id} 41 -> 47 (+6)`);
+      await writeWalletFixture(file, id, 67);
+      await checkSavedWallet(dir, session, mapFarm.credit);
+      for (const target of [farm, hudFarm]) assert.equal(target.coins[id].gain, 6, id);
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('HUD counts 20 of 29 offered Clockwork Cogs once across repeated wallet reads', async () => {
+  const { checkSavedWallet } = await import('../personal/savedWallet.cjs');
+  const dir = await mkdtemp(path.join(tmpdir(), 'oath-cog-'));
+  try {
+    const file = path.join(dir, 'stash.sav');
+    const farm = mapFarm.newMap();
+    const hudFarm = mapFarm.newMap();
+    const session = { farm, hudFarm, stashFile: 'stash', mapOffset: 1, offset: 1, end: 100 };
+    const run = (line) => {
+      for (const target of [farm, hudFarm]) mapFarm.recordMap(target, line, () => 100);
+    };
+    run('TelLevel72: zone_enter L_Zone_Rift');
+    await writeWalletFixture(file, 'cog', 27);
+    await checkSavedWallet(dir, session, mapFarm.credit);
+    for (const quantity of [1, 1, 1, 1, 1, 1, 1, 1, 3, 1, 6, 4, 5, 2]) {
+      run(`COOP: my drop 8 cog:${quantity} from the host`);
+    }
+    for (const target of [farm, hudFarm]) assert.equal(target.coins.cog, undefined);
+    await writeWalletFixture(file, 'cog', 47);
+    await checkSavedWallet(dir, session, mapFarm.credit);
+    run('Pouch79: cog 27 -> 47 (+20)');
+    await checkSavedWallet(dir, session, mapFarm.credit);
+    assert.deepEqual(
+      farm.currencyEvents.filter((row) => row[3] !== 'offer'),
+      [
+        [100, 'cog', 20, 'save'],
+        [100, 'cog', 20, 'already'],
+      ],
+    );
+    for (const target of [farm, hudFarm]) {
+      assert.equal(target.coins.cog.gain, 20);
+      assert.equal(target.minutes[0].cog, 20);
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('HUD recognizes a first-pickup pulse for every wallet material', async () => {
+  const { default: currencies } = await import('../personal/currencies.json', {
+    with: { type: 'json' },
+  });
+  const farm = mapFarm.newMap();
+  mapFarm.recordMap(farm, 'TelLevel72: zone_enter L_Zone_Rift', () => 1);
+  for (const id of [...currencies, 'unknown_material']) {
+    mapFarm.recordMap(farm, `PopMat32: first ${id} = Inventory glyph pulse, no toast`, () => 2);
+    if (id === 'gold' || id === 'unknown_material')
+      assert.equal(farm.pickupPulses?.[id], undefined);
+    else assert.deepEqual(farm.pickupPulses[id], { at: 2, open: 1 }, id);
+  }
+  assert.deepEqual(farm.coins, {});
 });
 
 test('silver buys Rivenstone at the lowest seller ask, with no reverse-quote fallback', () => {

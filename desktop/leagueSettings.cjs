@@ -12,7 +12,7 @@ async function loadLeagueSettings(app, ipcMain, boundary) {
     { id: 'am1-sc-trade', name: 'Alpha Online', trade: true, hardcore: false },
     { id: 'am1-hc-trade', name: 'Alpha Online', trade: true, hardcore: true },
   ];
-  const cached = saved.leagues || [];
+  const cached = (saved.leagues || []).filter((row) => /^[a-z0-9-]+$/.test(row.id));
   let leagues = [...cached, ...fallback.filter((l) => !cached.some((c) => c.id === l.id))];
   try {
     const response = await fetch('https://api.playbrokenoath.com/v1/leagues.json', {
@@ -26,16 +26,26 @@ async function loadLeagueSettings(app, ipcMain, boundary) {
   } catch {
     /* The last public listing also works offline. */
   }
+  const archived = [...(saved.archived || []), ...cached].filter(
+    (row) => /^[a-z0-9-]+$/.test(row.id) && !leagues.some((l) => l.id === row.id),
+  );
+  const past = [...new Map(archived.map((row) => [row.id, row])).values()];
   const codes = (saved.codes || []).filter((c) => /^[A-Z0-9]{6}$/.test(c));
-  const options = leagues
-    .filter((l) => l.trade)
-    .map((l) => ({
-      id: l.id,
-      name: l.name + ' · ' + (l.hardcore ? 'HC Trade' : 'SC Trade'),
-      trade: l.trade,
-      start: l.starts_at,
-      end: l.ends_at,
-    }))
+  const options = [...leagues, ...past]
+    .map((l) => {
+      const mode = (l.hardcore ? 'HC ' : 'SC ') + (l.trade ? 'Trade' : 'SSF');
+      const version =
+        /-(\d+)$/.exec(l.season || '')?.[1] || /^am(\d+)-(?:sc|hc)-(?:trade|ssf)$/.exec(l.id)?.[1];
+      return {
+        id: l.id,
+        name: l.name + ' · ' + mode,
+        displayName: l.name + (version ? ' v' + version : '') + ' · ' + mode,
+        trade: l.trade,
+        start: l.starts_at,
+        end: l.ends_at,
+        archived: past.includes(l),
+      };
+    })
     .concat(
       codes.map((code) => ({ id: 'local:' + code, name: 'Private · ' + code, private: true })),
     );
@@ -58,7 +68,11 @@ async function loadLeagueSettings(app, ipcMain, boundary) {
   const current = (manual && previous) ||
     softcore ||
     options[0] || { id: 'offline', name: 'Offline', trade: false };
-  const marketLeague = current.private ? softcore : current;
+  const marketLeague = current.private
+    ? softcore
+    : current.trade
+      ? current
+      : options.find((l) => l.trade && l.id === current.id.replace(/-ssf$/, '-trade'));
   const periods = saved.periods || [];
   const rates = saved.rates || {};
   const aliases = saved.aliases || {};
@@ -69,7 +83,17 @@ async function loadLeagueSettings(app, ipcMain, boundary) {
   function save(selected, changes = {}) {
     fs.writeFileSync(
       file + '.tmp',
-      JSON.stringify({ selected, manual, codes, leagues, periods, rates, aliases, ...changes }),
+      JSON.stringify({
+        selected,
+        manual,
+        codes,
+        leagues,
+        archived: past,
+        periods,
+        rates,
+        aliases,
+        ...changes,
+      }),
     );
     fs.renameSync(file + '.tmp', file);
   }
@@ -116,7 +140,8 @@ async function loadLeagueSettings(app, ipcMain, boundary) {
     ...current,
     marketLeague,
     periods,
-    publicIds: leagues.map((l) => l.id),
+    publicIds: [...leagues, ...past].map((l) => l.id),
+    privateCodes: codes,
     reportId: current.private ? 'private-' + aliases[current.id] : current.id,
     rates: () => rates[current.id] || {},
   };

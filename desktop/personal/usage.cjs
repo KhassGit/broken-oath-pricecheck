@@ -68,10 +68,30 @@ function startUsage(
     save();
   }
   let controller, versionController, historyController, queuedHistory;
+  const pendingFile = path.join(app.getPath('userData'), 'rift-upload.pending');
+  let newerVisitPending = false;
+  if (state.enabled && state.id) {
+    try {
+      const job = require('node:v8').deserialize(fs.readFileSync(pendingFile));
+      if (
+        job.installation === state.id &&
+        job.revision === state.historyRevision &&
+        !state.historyHash
+      ) {
+        queuedHistory = job;
+        newerVisitPending = true;
+      }
+    } catch {
+      // A missing or unreadable pending snapshot can be rebuilt from the local history.
+    }
+  }
   const historyStatus = () => state.historyReports?.[selection?.league || 'legacy'] || {};
   ipcMain.handle('history-sync-status', () => {
     const report = historyStatus();
-    return { acceptedAt: report.acceptedAt, oversized: !!report.rejectedHash };
+    return {
+      acceptedAt: report.acceptedAt,
+      oversized: !!report.rejectedHash && (report.rejectedStatus ?? 413) === 413,
+    };
   });
   ipcMain.handle('usage-setting', (_, enabled) => {
     if (typeof enabled === 'boolean') {
@@ -86,6 +106,10 @@ function startUsage(
         delete state.views;
       }
       save();
+      if (!enabled) {
+        fs.rmSync(pendingFile, { force: true });
+        fs.rmSync(pendingFile + '.tmp', { force: true });
+      }
     }
     return state.enabled === true;
   });
@@ -190,17 +214,29 @@ function startUsage(
         state.historyRevision = (state.historyRevision || 0) + 1;
         delete state.historyHash;
         save();
-        queuedHistory = {
+        const job = {
+          installation: state.id,
+          selection,
           parts,
           hash,
           hero: history.hero,
           next: 0,
           revision: state.historyRevision,
         };
+        if (parts.length <= 32) {
+          try {
+            fs.writeFileSync(pendingFile + '.tmp', require('node:v8').serialize(job));
+            fs.renameSync(pendingFile + '.tmp', pendingFile);
+          } catch {
+            // Keep the live upload working when the retry file cannot be saved.
+          }
+        }
+        queuedHistory = job;
       }
       const job = queuedHistory;
       const { parts, hash } = job;
-      const report = historyStatus();
+      const league = job.selection?.league || 'legacy';
+      const report = state.historyReports?.[league] || {};
       const post = (body, extra) =>
         fetch(new URL('/rift-history', url), {
           method: 'POST',
@@ -220,8 +256,8 @@ function startUsage(
       else {
         const headers = {
           ...(job.hero ? { 'X-History-Hero': encodeURIComponent(job.hero) } : {}),
-          'X-History-League': selection.league,
-          'X-History-Selected-At': String(selection.selectedAt),
+          'X-History-League': job.selection.league,
+          'X-History-Selected-At': String(job.selection.selectedAt),
         };
         while (job.next < parts.length) {
           receipt = await post(parts[job.next], { ...headers, 'X-History-Part': String(job.next) });
@@ -233,26 +269,40 @@ function startUsage(
             ...headers,
             'X-History-Complete': String(parts.length),
           });
-          if (receipt.status === 409) queuedHistory = undefined;
-        } else if (receipt.status !== 413) return;
+          if (receipt.status === 409) job.next = 0;
+        } else if (receipt.ok) return;
       }
-      if (!state.enabled || (!receipt.ok && receipt.status !== 413)) return;
+      if (!state.enabled || (!receipt.ok && ![400, 413, 422].includes(receipt.status))) return;
       queuedHistory = undefined;
       state.historyReports ||= {};
-      const league = selection?.league || 'legacy';
       if (receipt.ok) {
         state.historyHash = hash;
         state.historyReports[league] = { acceptedAt: Date.now() };
       } else {
-        state.historyReports[league] = { ...report, rejectedAt: Date.now(), rejectedHash: hash };
+        state.historyReports[league] = {
+          ...report,
+          rejectedAt: Date.now(),
+          rejectedHash: hash,
+          rejectedStatus: receipt.status,
+        };
       }
       save();
+      fs.rmSync(pendingFile, { force: true });
     } catch {
       // Retry the history independently of scan and farm reports.
     } finally {
       historyController = undefined;
+      if (newerVisitPending && !queuedHistory) {
+        newerVisitPending = false;
+        await sendHistory();
+      }
     }
   }
+  app.on('rift-visit-recorded', () => {
+    if (!state.enabled) return;
+    if (historyController || queuedHistory) newerVisitPending = true;
+    return sendHistory();
+  });
   setTimeout(sendHistory, 20000).unref();
   setInterval(sendHistory, 300000).unref();
   async function send() {
@@ -265,16 +315,19 @@ function startUsage(
         state.id = randomUUID();
         save();
       }
-      const farm = await Promise.resolve(readFarm()).catch(() => null);
-      if (!state.enabled || controller.signal.aborted) return;
-      const hero = await Promise.resolve()
-        .then(readHero)
-        .catch(() => undefined);
+      const [farm, hero, hud, update] = await Promise.all(
+        [readFarm, readHero, readHud, readUpdate].map((read) =>
+          Promise.resolve()
+            .then(read)
+            .catch(() => undefined),
+        ),
+      );
       if (!state.enabled || controller.signal.aborted) return;
       if (state.failures)
         state.failures = state.failures.filter((x) => x.at > Date.now() - 7 * 86400000);
       const pending = state.failures?.[0];
-      if (pending && state.enabled) {
+      async function sendPendingFailure() {
+        if (!pending || !state.enabled || controller.signal.aborted) return;
         const receipt = await fetch(url, {
           method: 'POST',
           redirect: 'error',
@@ -287,26 +340,29 @@ function startUsage(
           save();
         }
       }
-      const response = await fetch(url, {
-        method: 'POST',
-        redirect: 'error',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: state.id,
-          version: app.getVersion(),
-          scans: buckets(),
-          views: state.views || {},
-          hero,
-          farm,
-          hud: readHud?.(),
-          update: readUpdate?.(),
-        }),
-        signal: controller.signal,
-      });
-      if (response.ok) {
-        state.lastDay = day;
-        save();
+      async function sendProfile() {
+        const response = await fetch(url, {
+          method: 'POST',
+          redirect: 'error',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: state.id,
+            version: app.getVersion(),
+            scans: buckets(),
+            views: state.views || {},
+            hero,
+            farm,
+            hud,
+            update,
+          }),
+          signal: controller.signal,
+        });
+        if (response.ok) {
+          state.lastDay = day;
+          save();
+        }
       }
+      await Promise.allSettled([sendProfile(), sendPendingFailure()]);
     } catch {
       /* Retry on the next timer tick. */
     } finally {

@@ -1,0 +1,234 @@
+{
+  "Staff": [
+    {
+      "name": "Arcane Scholarship",
+      "region": "Mage",
+      "effect": "CastSpeed · Inc 8 · WieldingStaff; Damage · Inc 12 · WieldingStaff"
+    },
+    {
+      "name": "Reaper's Sweep",
+      "region": "Necromancer",
+      "effect": "Both need a Staff, Greatsword or Scythe. The damage is for your minions only."
+    },
+    {
+      "name": "Marrow Conduit",
+      "region": "Necromancer",
+      "effect": "Chains · Flat 1 · WieldingStaff, Spell, Chain; Area · Inc 15 · WieldingStaff, Spell"
+    },
+    {
+      "name": "Staffbound Focus",
+      "region": "Mage",
+      "effect": "CastSpeed · Inc 12 · Channelling, WieldingStaff; ManaCost · Inc -25 · WieldingStaff, Channelling"
+    },
+    {
+      "name": "Kindling Rod",
+      "region": "Mage",
+      "effect": "IgniteSpreadOnKill · Flat 50 · WieldingStaff, Spell; ShockSpreadOnKill · Flat 50 · WieldingStaff, Spell"
+    },
+    {
+      "name": "Iron Momentum",
+      "region": "Warrior",
+      "effect": "Channelling on the move with a Staff, Greatsword or Scythe gives 1 Momentum per metre: 2% more damage each, up to 10. Stop moving or channelling and you lose them all."
+    }
+  ],
+  "Bow": [
+    {
+      "name": "Fletcher's Focus",
+      "region": "Ranger",
+      "effect": "Enemies killed by your Projectiles or Ballista bolts burst for 10% of the killing hit to enemies within 2 metres."
+    },
+    {
+      "name": "Quickdraw",
+      "region": "Ranger",
+      "effect": "AttackSpeed · Inc 10 · Bow"
+    },
+    {
+      "name": "Fletching",
+      "region": "Ranger",
+      "effect": "Damage · Inc 12 · Bow"
+    },
+    {
+      "name": "Hunter's Focus",
+      "region": "Ranger",
+      "effect": "GrantSupport · Flag 1 · hunters_mark_support, Bow"
+    },
+    {
+      "name": "Hoarfrost Fletching",
+      "region": "Ranger",
+      "effect": "GrantSupport · Flag 1 · ice_support, Bow"
+    },
+    {
+      "name": "Deadeye Draw",
+      "region": "Ranger",
+      "effect": "CritChance · Inc 30 · Bow; CritMulti · Flat 20 · Bow"
+    },
+    {
+      "name": "Overdraw",
+      "region": "Ranger",
+      "effect": "Damage · Inc 20 · Bow"
+    },
+    {
+      "name": "Storm of Arrows",
+      "region": "Ranger",
+      "effect": "Your Bow attacks get a free Rain support: arrows rain on the target area and strike each enemy there 3 times (4 with 4+ projectiles), 50% less damage."
+    },
+    {
+      "name": "Deadeye",
+      "region": "Ranger",
+      "effect": "CritChance · Inc 8 · Bow"
+    },
+    {
+      "name": "Barbed Fletching",
+      "region": "Ranger",
+      "effect": "Damage · Inc 20 · Bow"
+    },
+    {
+      "name": "Hawk's Patience",
+      "region": "Ranger",
+      "effect": "Bow attacks pierce all targets."
+    },
+    {
+      "name": "Pack Instinct",
+      "region": "seam_0",
+      "effect": "AttackSpeed · Inc 8 · Bow"
+    },
+    {
+      "name": "Draw and Cut",
+      "region": "seam_300",
+      "effect": "Damage · Inc 23 · Bow"
+    },
+    {
+      "name": "Oath of Wind and Steel",
+      "region": "seam_300",
+      "effect": "Free Afterimage on Melee attacks: they repeat once, 20% less damage (not Iaido Thrust, Holy Charge, Shield Charge, Leap Slam, Moonfall or Cyclone). Free Fork on Bow attacks. 20% increased Attack Speed."
+    },
+    {
+      "name": "Splitting Fletch",
+      "region": "Ranger",
+      "effect": "Fork · Flat 1 · Bow, Projectile; Damage · More -8 · Bow, Projectile"
+    },
+    {
+      "name": "Hunter's Patience",
+      "region": "Ranger",
+      "effect": "After standing still for 0.8 seconds, your Bow skills and Ballistas deal 12% more damage until you move."
+    },
+    {
+      "name": "Wild Quiver",
+      "region": "Ranger",
+      "effect": "With a Bow, your Traps, Totems and Ballistas have +20% chance to Poison."
+    },
+    {
+      "name": "Ripping Barbs",
+      "region": "Ranger",
+      "effect": "Bleeds from your Bow crits keep 25% of the crit's extra damage."
+    }
+  ],
+  "Shield": [
+    {
+      "name": "Shield Bash",
+      "region": "Warrior",
+      "effect": "Damage · Inc 30 · Shield; Block · Flat 4 · HoldingShield; Damage · Inc 12 · HoldingShield"
+    },
+    {
+      "name": "Shield Wall",
+      "region": "Paladin",
+      "effect": "Block · Flat 6 · HoldingShield; Damage · Inc 30 · Shield; Damage · Inc 12 · HoldingShield; Damage · More 8 · Attack, HoldingShield; BleedChance · Flat 15 · Shield; BleedDamage · Inc 40 · Shield; Feed85_BlockChance · Flat 0.38 · Shield"
+    },
+    {
+      "name": "Unbroken Wall",
+      "region": "Warrior",
+      "effect": "With a Shield: +10% Chance to Block, 12% more and 25% increased Attack damage. When you Block, your shield hits enemies within 2 metres for 60% of your best hit in the last 4 seconds as Physical damage, once a second."
+    },
+    {
+      "name": "Wall of the Jarls",
+      "region": "Warrior",
+      "effect": "Area · Inc 30 · HoldingShield, Slam; Block · Flat 5 · HoldingShield"
+    },
+    {
+      "name": "Shield of Dawn",
+      "region": "Paladin",
+      "effect": "Chains · Flat 1 · Shield; Area · Inc 25 · Shield"
+    },
+    {
+      "name": "Dawnward Rite",
+      "region": "Paladin",
+      "effect": "Damage · Inc 25 · HoldingShield; CastSpeed · Inc 12 · HoldingShield"
+    }
+  ],
+  "Greatsword": [
+    {
+      "name": "Reaper's Sweep",
+      "region": "Necromancer",
+      "effect": "Both need a Staff, Greatsword or Scythe. The damage is for your minions only."
+    },
+    {
+      "name": "Iron Momentum",
+      "region": "Warrior",
+      "effect": "Channelling on the move with a Staff, Greatsword or Scythe gives 1 Momentum per metre: 2% more damage each, up to 10. Stop moving or channelling and you lose them all."
+    }
+  ],
+  "Scythe": [
+    {
+      "name": "Reaper's Sweep",
+      "region": "Necromancer",
+      "effect": "Both need a Staff, Greatsword or Scythe. The damage is for your minions only."
+    },
+    {
+      "name": "Reaper's Tithe",
+      "region": "Necromancer",
+      "effect": "With a Scythe, your Minion skills have 25% increased Reservation Efficiency."
+    },
+    {
+      "name": "Iron Momentum",
+      "region": "Warrior",
+      "effect": "Channelling on the move with a Staff, Greatsword or Scythe gives 1 Momentum per metre: 2% more damage each, up to 10. Stop moving or channelling and you lose them all."
+    }
+  ],
+  "Wand": [
+    {
+      "name": "Wand Duelist",
+      "region": "Mage",
+      "effect": "While wielding a Wand, Spell Critical Strikes always Ignite, Shock, Chill or Poison by their element."
+    }
+  ],
+  "OneHandSword": [
+    {
+      "name": "Lone Blade",
+      "region": "Samurai",
+      "effect": "100% increased Critical Strike damage and 25% more Attack Damage while wielding a One-Handed Sword and nothing in your off hand."
+    }
+  ],
+  "Tome": [
+    {
+      "name": "Open Tome",
+      "region": "Mage",
+      "effect": "With a Tome, your Spells have 30% reduced Mana Cost and 10% more Cast Speed."
+    }
+  ],
+  "Dagger": [
+    {
+      "name": "Knife Work",
+      "region": "Samurai",
+      "effect": "While wielding a Dagger: 40% increased Critical Strike Chance, 15% increased Attack and Cast Speed, 50% increased Critical Strike damage."
+    },
+    {
+      "name": "Still Blade",
+      "region": "Samurai",
+      "effect": "2.5% increased Critical Strike damage per 10 Dexterity while wielding a Dagger, Claw or Fist Weapon."
+    }
+  ],
+  "Claw": [
+    {
+      "name": "Still Blade",
+      "region": "Samurai",
+      "effect": "2.5% increased Critical Strike damage per 10 Dexterity while wielding a Dagger, Claw or Fist Weapon."
+    }
+  ],
+  "Fist": [
+    {
+      "name": "Still Blade",
+      "region": "Samurai",
+      "effect": "2.5% increased Critical Strike damage per 10 Dexterity while wielding a Dagger, Claw or Fist Weapon."
+    }
+  ]
+}
