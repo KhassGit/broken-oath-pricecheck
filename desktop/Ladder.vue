@@ -436,7 +436,9 @@ const pickLabel = (kind, id) => (['item', 'unique'].includes(kind) ? wornName(id
 const uniqueLines = new Map(gearCatalogue.uniques.map((u) => [u.id, u.lines]));
 const modLabels = new Map(gearCatalogue.mods.map((m) => [m.id, m.label]));
 const gearTip = ref(null);
-function gearPreview(e, item, i) {
+const gearHover = ref(null);
+function gearPreview(e, item, i, details = false) {
+  if (details) gearHover.value.close();
   const mods = (item.affixes || []).map((a, j) => {
     if (!a?.id) return null;
     const key = a.id.toLowerCase();
@@ -479,7 +481,7 @@ function gearPreview(e, item, i) {
       tags: tag,
     };
   });
-  gearTip.value.show(e.currentTarget, {
+  (details ? gearTip : gearHover).value.show(e.currentTarget, {
     title: name(item),
     market: [item.base, item.unique || '', item.rarity],
     kind: [itemSubtitle(item), item.item_level > 0 && 'ilvl ' + item.item_level]
@@ -1095,7 +1097,13 @@ function shortStamp(value) {
                   :key="i"
                   :style="frameSize(item)"
                   aria-haspopup="dialog"
-                  @click="gearPreview($event, item, i)"
+                  @mouseenter="gearPreview($event, item, i)"
+                  @mouseleave="gearHover.deferClose()"
+                  @focus="gearPreview($event, item, i)"
+                  @blur="gearHover.close()"
+                  @keydown.page-up.prevent="gearHover.page(-1)"
+                  @keydown.page-down.prevent="gearHover.page(1)"
+                  @click="gearPreview($event, item, i, true)"
                 >
                   <img
                     v-if="itemIcon(item.base, item.unique || '')"
@@ -1112,7 +1120,13 @@ function shortStamp(value) {
                 v-for="{ item, i } in gearByPrice"
                 :key="i"
                 aria-haspopup="dialog"
-                @click="gearPreview($event, item, i)"
+                @mouseenter="gearPreview($event, item, i)"
+                @mouseleave="gearHover.deferClose()"
+                @focus="gearPreview($event, item, i)"
+                @blur="gearHover.close()"
+                @keydown.page-up.prevent="gearHover.page(-1)"
+                @keydown.page-down.prevent="gearHover.page(1)"
+                @click="gearPreview($event, item, i, true)"
               >
                 <img :src="itemIcon(item.base, item.unique || '') || './tray.png'" alt="" />{{
                   name(item)
@@ -1153,7 +1167,13 @@ function shortStamp(value) {
                       :aria-label="name(item)"
                       :style="kind === 'Idol' ? idolPositions?.[i] : undefined"
                       aria-haspopup="dialog"
-                      @click="gearPreview($event, item, i)"
+                      @mouseenter="gearPreview($event, item, i)"
+                      @mouseleave="gearHover.deferClose()"
+                      @focus="gearPreview($event, item, i)"
+                      @blur="gearHover.close()"
+                      @keydown.page-up.prevent="gearHover.page(-1)"
+                      @keydown.page-down.prevent="gearHover.page(1)"
+                      @click="gearPreview($event, item, i, true)"
                     >
                       <img
                         :src="itemIcon(item.base, item.unique || '') || './tray.png'"
@@ -1343,6 +1363,7 @@ function shortStamp(value) {
       {{ t('Снимок билда отсутствует') }}
     </p>
     <PageLoading v-else-if="!index || (hero && !build && !ladderLeague?.snapshot)" />
+    <LadderTooltip ref="gearHover" hoverable />
     <LadderTooltip ref="gearTip" modal @market="emit('market', $event)" />
   </article>
 </template>

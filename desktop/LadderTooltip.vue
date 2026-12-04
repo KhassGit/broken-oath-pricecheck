@@ -5,13 +5,28 @@ import drops from './uniqueDrops.json';
 import AffixBadge from './AffixBadge.vue';
 import { ref, nextTick, onMounted, onUnmounted } from 'vue';
 import EntryArt from './guides/EntryArt.vue';
-const props = defineProps({ modal: Boolean });
+const props = defineProps({ modal: Boolean, hoverable: Boolean });
 const emit = defineEmits(['market']);
 const entry = ref(null),
   heading = ref(null),
   box = ref(null),
   position = ref({});
+let dismissal;
+function keepOpen() {
+  clearTimeout(dismissal);
+}
+function deferClose() {
+  keepOpen();
+  dismissal = setTimeout(close, 180);
+}
+function page(direction) {
+  if (box.value) box.value.scrollTop += direction * box.value.clientHeight;
+}
+function onScroll(event) {
+  if (!props.hoverable || !box.value?.contains(event.target)) close();
+}
 function close() {
+  keepOpen();
   if (props.modal && box.value?.open) box.value.close();
   entry.value = null;
 }
@@ -20,6 +35,7 @@ async function show(target, data) {
     close();
     return;
   }
+  keepOpen();
   entry.value = data;
   await nextTick();
   if (!box.value || !target.isConnected) {
@@ -31,6 +47,7 @@ async function show(target, data) {
     heading.value.focus();
     return;
   }
+  if (props.hoverable) box.value.scrollTop = 0;
   const a = target.getBoundingClientRect(),
     b = box.value.getBoundingClientRect();
   const fitsRight = a.right + 6 + b.width <= innerWidth - 4;
@@ -53,15 +70,16 @@ function escape(e) {
 onMounted(() => {
   if (props.modal) return;
   window.addEventListener('keydown', escape);
-  window.addEventListener('scroll', close, true);
+  window.addEventListener('scroll', onScroll, true);
   window.addEventListener('resize', close);
 });
 onUnmounted(() => {
+  keepOpen();
   window.removeEventListener('keydown', escape);
-  window.removeEventListener('scroll', close, true);
+  window.removeEventListener('scroll', onScroll, true);
   window.removeEventListener('resize', close);
 });
-defineExpose({ close, show });
+defineExpose({ close, show, deferClose, page });
 </script>
 <template>
   <Teleport to="body"
@@ -70,10 +88,12 @@ defineExpose({ close, show });
       v-if="entry"
       ref="box"
       class="lad-tip"
-      :class="{ unique: entry.unique }"
+      :class="{ unique: entry.unique, hoverable }"
       :style="position"
       :role="modal ? undefined : 'tooltip'"
       :aria-label="modal ? entry.title : undefined"
+      @mouseenter="hoverable && keepOpen()"
+      @mouseleave="hoverable && deferClose()"
       @close="close"
     >
       <header ref="heading" :tabindex="modal ? -1 : undefined">
@@ -91,7 +111,9 @@ defineExpose({ close, show });
           ><AffixBadge v-for="tag in line.tags" :key="tag" :kind="tag"
         /></span>
       </div>
-      <p v-if="modal && !entry.imp?.length">{{ t('В снимке нет данных о модификаторах') }}</p>
+      <p v-if="(modal || hoverable) && !entry.imp?.length">
+        {{ t('В снимке нет данных о модификаторах') }}
+      </p>
       <small v-if="entry.usage">{{ entry.usage }}</small>
       <footer v-if="modal">
         <button
@@ -166,10 +188,12 @@ defineExpose({ close, show });
   justify-content: end;
   gap: 3px;
 }
+.lad-tip.hoverable,
 dialog.lad-tip {
   pointer-events: auto;
   width: min(460px, 94vw);
   max-height: 85vh;
+  overscroll-behavior: contain;
   overflow: auto;
 }
 dialog::backdrop {
