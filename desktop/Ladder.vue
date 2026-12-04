@@ -1,7 +1,7 @@
 <script setup>
 defineOptions({ name: 'CharacterLadder' });
 import gearCatalogue from './guides/cubeItems.json';
-import { hasDisplayableUniqueMod } from './guides/formatUniqueMod.mjs';
+import { formatUniqueMod, hasDisplayableUniqueMod } from './guides/formatUniqueMod.mjs';
 import { localTime } from './localTime.mjs';
 import PageLoading from './PageLoading.vue';
 import { useLadderValues, compareGearValues } from './pricecheck/useLadderValues.mjs';
@@ -105,7 +105,19 @@ const bodySlots = [
   'Boots',
   'Belt',
 ];
-const indexedGear = computed(() => (build.value?.items || []).map((item, i) => ({ item, i })));
+const archiveSummary = computed(() =>
+  Boolean(ladderLeague.value?.snapshot && hero.value && !build.value),
+);
+const baseSlots = new Map(gearCatalogue.bases.map((base) => [base.id, base.slot]));
+const indexedGear = computed(() => {
+  if (!archiveSummary.value) return (build.value?.items || []).map((item, i) => ({ item, i }));
+  let rings = 0;
+  return (hero.value.gear_keys || []).map(([base, unique, rarity], i) => {
+    let slot = props.catalog?.baseFilters?.[base]?.[0] || baseSlots.get(base);
+    if (slot === 'Ring') slot = ['Ring1', 'Ring2'][rings++] || 'Other';
+    return { item: { base, unique, rarity, slot }, i };
+  });
+});
 const gearBonuses = computed(() => {
   const sums = new Map();
   const labels = {
@@ -250,18 +262,24 @@ async function open(h) {
   build.value = null;
   buildError.value = false;
   missingSnapshot.value = !h.build;
-  if (ladderLeague.value.snapshot || missingSnapshot.value) return;
+  if (missingSnapshot.value) return;
   const league = ladderLeague.value;
   try {
     const result = await loadBuild(h);
     if (league !== ladderLeague.value || hero.value?.hero !== h.hero) return;
+    if (
+      league.snapshot &&
+      (!h.updated_at || Date.parse(result.updated_at) !== Date.parse(h.updated_at))
+    )
+      return;
     missingSnapshot.value = !result.build;
     profileUpdated.value = result.updated_at;
     measured.value = result.measured;
     build.value = result.build;
     price();
   } catch {
-    if (league === ladderLeague.value && hero.value?.hero === h.hero) buildError.value = true;
+    if (!league.snapshot && league === ladderLeague.value && hero.value?.hero === h.hero)
+      buildError.value = true;
   }
 }
 const shareFeedback = ref('');
@@ -392,7 +410,15 @@ function compareHeroes(a, b) {
   return (ascending.value ? diff : -diff) || a.rank - b.rank;
 }
 const skillRows = computed(() =>
-  (build.value?.skills || [])
+  (
+    build.value?.skills ||
+    (archiveSummary.value
+      ? Object.entries(hero.value.skill_links || {}).map(([skill, supports]) => ({
+          skill,
+          supports,
+        }))
+      : [])
+  )
     .filter((s) => s.skill && s.skill !== 'hidden')
     .sort(
       (a, b) =>
@@ -437,7 +463,25 @@ const uniqueLines = new Map(gearCatalogue.uniques.map((u) => [u.id, u.lines]));
 const modLabels = new Map(gearCatalogue.mods.map((m) => [m.id, m.label]));
 const gearTip = ref(null);
 const gearHover = ref(null);
+function archivePreview(e, item, details = false) {
+  if (details) gearHover.value.close();
+  const lines = (uniqueLines.get(item.unique) || []).filter(hasDisplayableUniqueMod);
+  (details ? gearTip : gearHover).value.show(e.currentTarget, {
+    title: wornName(item.unique || item.base),
+    kind: [item.rarity && t(item.rarity), wornName(item.base)].filter(Boolean).join(' · '),
+    imageSrc: itemIcon(item.base, item.unique),
+    uid: item.unique,
+    unique: !!item.unique,
+    market: [item.base, item.unique || '', item.rarity],
+    usage: lines.length ? t('В снимке нет данных о модификаторах') : '',
+    imp: lines.map((line) => ({
+      text: formatUniqueMod(line),
+      tags: [locale.value === 'ru' ? 'Каталог' : 'Catalog'],
+    })),
+  });
+}
 function gearPreview(e, item, i, details = false) {
+  if (archiveSummary.value) return archivePreview(e, item, details);
   if (details) gearHover.value.close();
   const mods = (item.affixes || []).map((a, j) => {
     if (!a?.id) return null;
@@ -1012,61 +1056,9 @@ function shortStamp(value) {
           {{ t('Открыть в билдере') }} ↗
         </button>
       </header>
-      <section v-if="ladderLeague.snapshot" class="archive-summary">
-        <p>
-          {{ t('Архивный снимок') }} ·
-          {{ localTime(index.time, locale) }}
-        </p>
-        <h2>{{ t('Экипировка') }} · {{ hero.gear_keys?.length ?? '—' }}</h2>
-        <ul v-if="hero.gear_keys?.length" class="archive-gear">
-          <li
-            v-for="([base, unique, rarity], i) in hero.gear_keys"
-            :key="i"
-            class="gear-cell"
-            :data-rarity="rarity?.toLowerCase()"
-          >
-            <img v-if="itemIcon(base, unique)" :src="itemIcon(base, unique)" alt="" />
-            <span
-              ><strong>{{ wornName(unique || base) }}</strong>
-              <small>{{
-                [rarity && t(rarity), unique && wornName(base)].filter(Boolean).join(' · ')
-              }}</small>
-            </span>
-          </li>
-        </ul>
-        <p v-else>
-          {{ t('Экипировка отсутствует в снимке.') }}
-        </p>
-        <h2>{{ t('Умения и поддержки') }}</h2>
-        <p v-if="!Object.keys(hero.skill_links || {}).length">
-          {{ t('В снимке нет данных об умениях.') }}
-        </p>
-        <ul v-else class="skill-grid">
-          <li
-            v-for="(supports, skill) in hero.skill_links"
-            :key="skill"
-            class="skill-card"
-            :class="{ primary: skill === hero.main_skill }"
-          >
-            <div class="skill-heading">
-              <i v-if="icon('gem', skill)" :style="icon('gem', skill)" aria-hidden="true"></i
-              ><b>{{ label(skill) }}</b>
-            </div>
-            <div class="supports">
-              <span
-                v-for="(id, j) in (supports || []).filter(
-                  (x) => x && x !== 'hidden' && x !== 'None',
-                )"
-                :key="j"
-              >
-                <img v-if="itemIcon('support_' + id)" :src="itemIcon('support_' + id)" alt="" />{{
-                  label(id)
-                }}
-              </span>
-            </div>
-          </li>
-        </ul>
-      </section>
+      <p v-if="ladderLeague.snapshot" class="snapshot-note">
+        {{ t('Архивный снимок') }} · {{ localTime(index.time, locale) }}
+      </p>
       <section v-if="build && measured" class="battle-stats">
         <strong
           >{{ locale === 'ru' ? 'Бои со Стражем' : 'Guardian fights' }} · {{ measured.window_days }}
@@ -1093,10 +1085,10 @@ function shortStamp(value) {
         </p>
       </section>
 
-      <template v-if="build"
+      <template v-if="build || archiveSummary"
         ><div class="equipment-heading">
           <h2>{{ t('Экипировка') }}</h2>
-          <button :aria-pressed="byPrice" @click="byPrice = !byPrice">
+          <button v-if="!archiveSummary" :aria-pressed="byPrice" @click="byPrice = !byPrice">
             {{
               byPrice
                 ? locale === 'ru'
@@ -1108,9 +1100,15 @@ function shortStamp(value) {
             }}
           </button>
         </div>
+        <p v-if="archiveSummary && indexedGear.length" class="snapshot-note">
+          {{ t('В этом снимке нет данных о модификаторах предметов.') }}
+        </p>
         <div class="loadout">
           <div class="equipment-column">
-            <div v-if="!byPrice" class="paperdoll" :class="{ sparse }">
+            <p v-if="archiveSummary && !indexedGear.length">
+              {{ t('Экипировка отсутствует в снимке.') }}
+            </p>
+            <div v-else-if="!byPrice || archiveSummary" class="paperdoll" :class="{ sparse }">
               <small v-if="sparse" class="snapshot-note"
                 >{{ locale === 'ru' ? 'Основные слоты в снимке' : 'Gear slots in snapshot' }} ·
                 {{ occupiedSlots.length }} / {{ bodySlots.length }}</small
@@ -1164,7 +1162,7 @@ function shortStamp(value) {
                 }}<SlotPrice :estimate="estimates[i]" :rate="catalog.exchange?.rivenstone?.rate" />
               </button>
             </div>
-            <div v-if="!byPrice" class="extra-slots">
+            <div v-if="!byPrice || archiveSummary" class="extra-slots">
               <template v-for="(entries, kind) in accessoryGroups" :key="kind"
                 ><section v-if="entries.length">
                   <h3>
@@ -1317,6 +1315,7 @@ function shortStamp(value) {
         <h2>
           {{ t('Навыки') }} <small>{{ skillRows.length }}</small>
         </h2>
+        <p v-if="archiveSummary && !skillRows.length">{{ t('В снимке нет данных об умениях.') }}</p>
         <div class="skill-grid">
           <section
             v-for="s in skillRows"
@@ -1336,7 +1335,7 @@ function shortStamp(value) {
               >
                 {{ label(s.skill) }} ↗</button
               ><b v-else>{{ label(s.skill) }}</b
-              ><small v-if="build.gem_levels?.[s.skill]"
+              ><small v-if="build?.gem_levels?.[s.skill]"
                 >{{ t('Уровень') }} {{ build.gem_levels[s.skill] }}</small
               >
             </div>
@@ -1379,6 +1378,7 @@ function shortStamp(value) {
           </section>
         </div>
         <CharacterTree
+          v-if="build"
           :key="hero.hero"
           :hero-class="hero.class"
           :icon="icon"
@@ -1399,45 +1399,6 @@ function shortStamp(value) {
   </article>
 </template>
 <style scoped>
-.archive-summary {
-  padding: 16px;
-}
-.archive-summary ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-.archive-gear {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: 8px;
-}
-.archive-gear > li {
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  padding: 10px;
-  border: 1px solid #364b59;
-  border-radius: 5px;
-  background: #20303b;
-}
-.archive-gear img {
-  width: 36px;
-  height: 36px;
-  object-fit: contain;
-}
-.archive-gear span {
-  grid-column: 2;
-}
-.archive-gear strong {
-  color: var(--ink, inherit);
-}
-.archive-gear small {
-  display: block;
-  color: #b6c8cf;
-}
 .sim-group {
   border-top: 1px solid #344957;
   padding: 8px 0;
