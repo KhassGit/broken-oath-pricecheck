@@ -54,6 +54,13 @@ function roll(line) {
           </li>
         </ul>
       </div>
+      <p v-if="uid === 'halo_of_the_restless_saint'" role="note">
+        {{
+          locale === 'ru'
+            ? 'Урон стоя: каталог 30–35%, патчноут 102 — 12–14%. Фактический ролл в игре не подтверждён.'
+            : 'Standing-still damage: catalog 30–35%, Patch 102 notes 12–14%. The actual in-game roll is unconfirmed.'
+        }}
+      </p>
       <p v-if="item.flavour">{{ item.flavour }}</p>
     </div>
   </section>

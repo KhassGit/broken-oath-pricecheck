@@ -14,6 +14,7 @@ import vows from './guides/vowRulesData.mjs';
 import forge from './guides/forgeReference.json';
 import codex from './guides/codex.json';
 import wiki from './guides/wikiRecords.json';
+import { shouldUseInstalledCatalog } from './guides/bundledCatalog.mjs';
 
 function apply(data) {
   if (!data || !Number.isInteger(data.build) || data.build < combat.build) return;
@@ -75,17 +76,21 @@ function apply(data) {
       return record;
     }),
   );
-  index.gems = data.gems;
-  index.supports = data.supports;
+  const currentCatalog = shouldUseInstalledCatalog(data.build);
+  if (currentCatalog) {
+    index.gems = data.gems;
+    index.supports = data.supports;
+    wiki.find((r) => r.id === 'oathwords').rows = data.words;
+  }
   combat.monsters.monsters = data.monsters;
   if (data.scaling) combat.scaling = data.scaling;
   combat.build = data.build;
-  Object.assign(items, data.items);
+  for (const [family, entries] of Object.entries(data.items))
+    if (family !== 'uniques' || currentCatalog) items[family] = entries;
   for (const id of Object.keys(drops)) delete drops[id];
   Object.assign(drops, data.drops);
   recipes.splice(0, recipes.length, ...next);
   Object.assign(vows, data.vows);
-  wiki.find((r) => r.id === 'oathwords').rows = data.words;
 }
 
 // Apply data before the guide modules build search indexes and simulator pools.
