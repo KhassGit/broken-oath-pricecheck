@@ -1,7 +1,8 @@
 <script setup>
+defineOptions({ name: 'AppSettings' });
 import { version } from './package.json';
 import { message } from './locale';
-defineProps({ updateState: Object });
+defineProps({ updateState: { type: Object, default: undefined } });
 import WindowGlyph from './WindowGlyph.vue';
 import { ref, useId, watch } from 'vue';
 import { locale, languages, t } from './locale';

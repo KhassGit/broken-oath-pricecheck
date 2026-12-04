@@ -3,7 +3,11 @@ import { inSilver } from './exchange';
 import { computed } from 'vue';
 import { coinIcon, coinName } from './marketArt';
 import { locale, t } from './locale';
-const p = defineProps({ prices: Object, book: Object, count: { type: Number, default: 1 } });
+const p = defineProps({
+  prices: { type: Object, default: undefined },
+  book: { type: Object, default: undefined },
+  count: { type: Number, default: 1 },
+});
 function equivalent() {
   const keys = Object.keys(p.prices || {});
   const book = p.book || {};

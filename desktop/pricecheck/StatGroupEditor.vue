@@ -5,13 +5,13 @@ import ModFinder from '../ModFinder.vue';
 import { locale, t } from '../locale';
 import { slotRules } from './slotRules.mjs';
 const props = defineProps({
-  mods: Array,
-  item: Object,
-  catalog: Object,
-  searchBase: String,
-  slotFilter: String,
-  defenceFilter: String,
-  eligibleBase: Function,
+  mods: { type: Array, default: undefined },
+  item: { type: Object, default: undefined },
+  catalog: { type: Object, default: undefined },
+  searchBase: { type: String, default: undefined },
+  slotFilter: { type: String, default: undefined },
+  defenceFilter: { type: String, default: undefined },
+  eligibleBase: { type: Function, default: undefined },
 });
 const statGroups = defineModel({ type: Array, required: true });
 
@@ -205,23 +205,23 @@ const groupHelp = {
 };
 </script>
 <template>
-  <div class="stat-builder" ref="editor">
-    <div class="mod-actions" v-if="!defaultGroup">
+  <div ref="editor" class="stat-builder">
+    <div v-if="!defaultGroup" class="mod-actions">
       <ModFinder :options="finderOptions" :rules="defaultGroup?.rules || []" @pick="pickRequired" />
     </div>
     <section
-      class="statgroup"
-      :data-group="g.id"
       v-for="(g, index) in statGroups"
       :key="g.id"
+      class="statgroup"
+      :data-group="g.id"
       :class="{ muted: g.disabled }"
     >
       <header>
         <input
           type="checkbox"
           :checked="!g.disabled"
-          @change="g.disabled = !g.disabled"
           :aria-label="t('Группа модов') + ' ' + (index + 1)"
+          @change="g.disabled = !g.disabled"
         />
         <button class="foldgroup" :aria-expanded="!g.collapsed" @click="g.collapsed = !g.collapsed">
           {{ !g.collapsed ? '▾' : '▸' }} {{ t('Группа модов') }} {{ index + 1 }} ·
@@ -244,27 +244,27 @@ const groupHelp = {
           <label
             >{{ t('От')
             }}<input
+              v-model.number="g.min"
               type="number"
               :min="g.type === 'COUNT' ? 0 : undefined"
               :step="g.type === 'COUNT' ? 1 : 'any'"
-              v-model.number="g.min"
               placeholder="—" /></label
           ><label
             >{{ t('До')
             }}<input
+              v-model.number="g.max"
               type="number"
               :min="g.type === 'COUNT' ? 0 : undefined"
               :step="g.type === 'COUNT' ? 1 : 'any'"
-              v-model.number="g.max"
               placeholder="—"
           /></label>
         </div>
         <div
+          v-for="(r, i) in g.rules"
+          :key="r.key"
           class="mod"
           :class="{ on: !r.disabled }"
           :data-side="r.side"
-          v-for="(r, i) in g.rules"
-          :key="r.key"
         >
           <button
             type="button"
@@ -296,7 +296,7 @@ const groupHelp = {
             :value="r.tier ?? ''"
             @change="selectTier(r, $event.target.value === '' ? '' : Number($event.target.value))"
           >
-            <option v-for="o in tierOptions(r)" :value="o.value" :key="o.value">
+            <option v-for="o in tierOptions(r)" :key="o.value" :value="o.value">
               {{
                 o.value === ''
                   ? r.observedTier?.[0]?.replace(/\/T/g, '/') || t('Тир')
@@ -317,20 +317,20 @@ const groupHelp = {
           </details>
           <div class="rule-fields">
             <label v-if="g.type === 'WEIGHTED SUM'"
-              >{{ t('Вес') }}<input type="number" step="any" v-model.number="r.weight" /></label
+              >{{ t('Вес') }}<input v-model.number="r.weight" type="number" step="any" /></label
             ><template v-else
               ><label
                 >{{ t('От')
-                }}<input type="number" step="any" v-model.number="r.min" placeholder="—" /></label
+                }}<input v-model.number="r.min" type="number" step="any" placeholder="—" /></label
               ><label
                 >{{ t('До')
-                }}<input type="number" step="any" v-model.number="r.max" placeholder="—" /></label
+                }}<input v-model.number="r.max" type="number" step="any" placeholder="—" /></label
               ><template v-for="(axis, axisIndex) in r.extraAxes" :key="axisIndex">
                 <label
-                  >{{ t('От') }} Y<input type="number" step="any" v-model.number="axis.min"
+                  >{{ t('От') }} Y<input v-model.number="axis.min" type="number" step="any"
                 /></label>
                 <label
-                  >{{ t('До') }} Y<input type="number" step="any" v-model.number="axis.max"
+                  >{{ t('До') }} Y<input v-model.number="axis.max" type="number" step="any"
                 /></label> </template
             ></template>
             <button

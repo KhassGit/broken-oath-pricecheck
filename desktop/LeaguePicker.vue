@@ -83,8 +83,8 @@ async function select(id, privateCode) {
 </script>
 <template>
   <button
-    class="league-trigger"
     ref="trigger"
+    class="league-trigger"
     popovertarget="league-options"
     :aria-expanded="expanded"
     :title="leagueLabel"
@@ -94,9 +94,9 @@ async function select(id, privateCode) {
   <Teleport to="body">
     <div
       id="league-options"
+      ref="menu"
       class="league-panel league-menu"
       popover="auto"
-      ref="menu"
       @toggle="
         expanded = $event.newState === 'open';
         if (expanded) positionMenu();
@@ -125,8 +125,8 @@ async function select(id, privateCode) {
       <small v-if="error" role="alert">{{ error }}</small>
     </div>
     <dialog
-      class="league-panel league-dialog"
       ref="dialog"
+      class="league-panel league-dialog"
       aria-labelledby="private-title"
       @close="
         error = '';
@@ -134,7 +134,7 @@ async function select(id, privateCode) {
       "
     >
       <form @submit.prevent="submit">
-        <strong id="private-title" v-if="!editingRates">{{
+        <strong v-if="!editingRates" id="private-title">{{
           locale === 'ru' ? 'Добавить приватную лигу' : 'Add private league'
         }}</strong>
         <template v-if="editingRates">
@@ -174,10 +174,6 @@ async function select(id, privateCode) {
           <input
             ref="field"
             :value="code"
-            @input="
-              code = $event.target.value.trim().toUpperCase();
-              $event.target.value = code;
-            "
             :aria-invalid="Boolean(code) && !validCode"
             :aria-describedby="code && !validCode ? 'league-code-hint' : undefined"
             placeholder="ABC123"
@@ -185,6 +181,10 @@ async function select(id, privateCode) {
             required
             autocomplete="off"
             spellcheck="false"
+            @input="
+              code = $event.target.value.trim().toUpperCase();
+              $event.target.value = code;
+            "
           />
         </label>
         <small v-if="!editingRates && code && !validCode" id="league-code-hint">{{

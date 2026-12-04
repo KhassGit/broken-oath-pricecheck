@@ -46,8 +46,8 @@ const gemRoll = { skill_level: '+3', skill_level_bow: '+3', skill_level_2h: '+4'
     </p>
     <div class="filters">
       <input
-        type="search"
         v-model="query"
+        type="search"
         :placeholder="ru ? 'Название или ID мода' : 'Modifier name or ID'"
         :aria-label="ru ? 'Поиск модификатора' : 'Find modifier'"
       />

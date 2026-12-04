@@ -52,13 +52,13 @@ const branches = computed(() => ({
     </p>
     <div class="wiki-fields">
       <label
-        >RL <input type="number" min="1" v-model.number="rl" @change="depth = Math.max(depth, rl)"
+        >RL <input v-model.number="rl" type="number" min="1" @change="depth = Math.max(depth, rl)"
       /></label>
       <label
         >{{ ru ? 'Эффективный RL для глубины' : 'Effective RL for depth' }}
-        <input type="number" :min="rl" v-model.number="depth"
+        <input v-model.number="depth" type="number" :min="rl"
       /></label>
-      <label>ilvl <input type="number" min="1" v-model.number="level" /></label>
+      <label>ilvl <input v-model.number="level" type="number" min="1" /></label>
       <label
         >{{ ru ? 'Целые печати' : 'Intact slots' }}
         <select v-model.number="slots">
@@ -87,6 +87,7 @@ const branches = computed(() => ({
     </p>
     <WikiTable
       v-if="rows"
+      v-slot="{ rows: sortedRows }"
       :rows="rows"
       :headers="[ru ? 'Предмет' : 'Item', ru ? 'Броски' : 'Rolls', ru ? 'За убийство' : 'Per kill']"
       :cell="
@@ -99,7 +100,6 @@ const branches = computed(() => ({
             r.chance,
           ][i]
       "
-      v-slot="{ rows: sortedRows }"
     >
       <tr v-for="r in sortedRows" :key="r.id">
         <td>

@@ -5,7 +5,11 @@ import { leagueIndex, leagueMeta, selectedLeague } from './leagueData';
 import { locale } from './locale';
 import EntryArt from './guides/EntryArt.vue';
 import { gameEntries } from './guides/gameIndex';
-const props = defineProps({ skill: String, support: String, unique: String });
+const props = defineProps({
+  skill: { type: String, default: undefined },
+  support: { type: String, default: undefined },
+  unique: { type: String, default: undefined },
+});
 defineEmits(['builds', 'read']);
 const meta = ref(null),
   index = ref(null),
@@ -94,7 +98,7 @@ const other = (r) =>
         {{ ru ? 'В этом снимке связок нет.' : 'No links in this snapshot.' }}
       </p>
       <div v-for="r in pairs" :key="r.skill + r.support" class="pair">
-        <button @click="other(r) && $emit('read', other(r))" :disabled="!other(r)">
+        <button :disabled="!other(r)" @click="other(r) && $emit('read', other(r))">
           <EntryArt v-if="other(r)" :entry="other(r)" />{{
             other(r)?.name || (skill ? r.support : r.skill)
           }}</button

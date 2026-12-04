@@ -3,7 +3,7 @@ import CraftKeywords from './CraftKeywords.vue';
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
 import { coinIcon, coinName } from '../marketArt.js';
-defineProps({ guide: Object });
+defineProps({ guide: { type: Object, default: undefined } });
 defineEmits(['read']);
 const msg = (s) => translate(s, locale.value);
 </script>

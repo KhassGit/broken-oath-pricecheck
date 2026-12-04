@@ -4,7 +4,10 @@ import Numeric from '../vendor/FilterBtnNumeric.vue';
 import ModifierText from '../vendor/ItemModifierText.vue';
 import { isDamageRange } from './listingFilters.mjs';
 import { t } from '../locale';
-defineProps({ visibleMods: Array, implicitRows: Array });
+defineProps({
+  visibleMods: { type: Array, default: undefined },
+  implicitRows: { type: Array, default: undefined },
+});
 const enabledImplicits = defineModel('implicits', { type: Array, required: true });
 function toggleImplicit(key) {
   enabledImplicits.value = enabledImplicits.value.includes(key)

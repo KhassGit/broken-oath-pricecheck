@@ -7,7 +7,10 @@ import SearchChoice from '../SearchChoice.vue';
 import { materialOutcomes } from './materialCraft.mjs';
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
-const props = defineProps({ guide: Object, recipes: Array });
+const props = defineProps({
+  guide: { type: Object, default: undefined },
+  recipes: { type: Array, default: undefined },
+});
 const msg = (s) => translate(s, locale.value);
 const selected = ref(props.guide.id),
   name = ref(''),
@@ -109,13 +112,13 @@ function apply() {
     <p aria-live="polite">{{ last }}</p>
     <template v-if="history.length"
       ><h3>{{ msg('Materials supplied|Внесено материалов') }}</h3>
-      <span v-for="(n, id) in spent">{{ n }} × {{ id }}　</span>
+      <span v-for="(n, id) in spent" :key="id">{{ n }} × {{ id }}&#x3000;</span>
       <h3>{{ msg('Remaining products|Остаток продуктов') }}</h3>
-      <span v-for="(n, id) in stock"
-        ><template v-if="n">{{ n }} × {{ id }}　</template></span
+      <span v-for="(n, id) in stock" :key="id"
+        ><template v-if="n">{{ n }} × {{ id }}&#x3000;</template></span
       >
       <ol>
-        <li v-for="step in history">{{ step }}</li>
+        <li v-for="(step, index) in history" :key="index">{{ step }}</li>
       </ol></template
     >
   </article>

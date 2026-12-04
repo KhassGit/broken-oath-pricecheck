@@ -2,14 +2,14 @@
 import { computed, ref, inject, watch } from 'vue';
 import { locale } from '../locale';
 const props = defineProps({
-  columns: Array,
-  sortId: String,
-  headerIcons: Object,
-  rows: Array,
-  emptyText: String,
-  initial: String,
-  value: Function,
-  identify: Function,
+  columns: { type: Array, default: undefined },
+  sortId: { type: String, default: undefined },
+  headerIcons: { type: Object, default: undefined },
+  rows: { type: Array, default: undefined },
+  emptyText: { type: String, default: undefined },
+  initial: { type: String, default: undefined },
+  value: { type: Function, default: undefined },
+  identify: { type: Function, default: undefined },
 });
 const sorts = inject('rift-table-sort', null);
 const saved = sorts?.get(props.sortId);

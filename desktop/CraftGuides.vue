@@ -173,11 +173,11 @@ const rewardArt = {
   Core: 'mechanics/core.webp',
 };
 const props = defineProps({
-  initialGuide: Object,
+  initialGuide: { type: Object, default: undefined },
   uniqueIndex: Map,
-  marketRows: Array,
-  priceSource: String,
-  exchange: Object,
+  marketRows: { type: Array, default: undefined },
+  priceSource: { type: String, default: undefined },
+  exchange: { type: Object, default: undefined },
 });
 const emit = defineEmits(['open-unique', 'builds']);
 const marketPrices = computed(() => {
@@ -528,8 +528,8 @@ function dismissNav(event) {
 <template>
   <div class="guide-library" :class="{ expanded: navExpanded }" @keydown.esc="dismissNav">
     <button
-      class="wiki-nav-toggle"
       ref="navToggle"
+      class="wiki-nav-toggle"
       type="button"
       aria-controls="wiki-navigation"
       :aria-expanded="navExpanded"
@@ -538,7 +538,7 @@ function dismissNav(event) {
       {{ msg('Wiki sections|Разделы вики|百科分类|위키 분류') }}
       <span aria-hidden="true">{{ navExpanded ? '▴' : '▾' }}</span>
     </button>
-    <aside id="wiki-navigation" @click="selectNav" class="guide-nav" :aria-label="t('Вики')">
+    <aside id="wiki-navigation" class="guide-nav" :aria-label="t('Вики')" @click="selectNav">
       <h2>{{ t('Вики') }}</h2>
 
       <button
@@ -600,7 +600,7 @@ function dismissNav(event) {
         </div>
       </section>
     </aside>
-    <section class="guide-content" ref="content" tabindex="-1">
+    <section ref="content" class="guide-content" tabindex="-1">
       <p v-if="!wikiStatus.verified" role="status">
         {{
           locale === 'ru'
@@ -612,11 +612,11 @@ function dismissNav(event) {
         ><span aria-hidden="true">⌕</span
         ><input
           ref="searchInput"
-          type="search"
           v-model="query"
-          @input="article = null"
+          type="search"
           :aria-label="search"
           :placeholder="search"
+          @input="article = null"
       /></label>
       <nav :aria-label="msg('Breadcrumb|Путь|路径|경로')" class="crumbs">
         <button @click="browse()">{{ msg(all) }}</button><template v-if="article || category"
@@ -686,12 +686,12 @@ function dismissNav(event) {
             :guide="materialRecipes.find((r) => r.recipe === article.recipe)"
             :recipes="materialRecipes" /><CraftSession
             v-if="sessionRecipes.some((r) => r.category === 'cube' && r.recipe === article.recipe)"
-            :guide="
-              sessionRecipes.find((r) => r.category === 'cube' && r.recipe === article.recipe)
-            "
             v-show="
               (article.recipe !== 'Restring' && article.category === 'cube') ||
               idolMode === 'session'
+            "
+            :guide="
+              sessionRecipes.find((r) => r.category === 'cube' && r.recipe === article.recipe)
             "
             :recipes="sessionRecipes.filter((r) => r.category === 'cube')" /><IdolSimulator
             v-if="article.recipe === 'Restring'"
@@ -800,10 +800,10 @@ function dismissNav(event) {
                 <h3>{{ msg(heading) }}</h3>
                 <nav class="event-links" :aria-label="msg(heading)">
                   <button
-                    class="back curse-gem"
-                    :data-gem-id="gem.id"
                     v-for="gem in gems"
                     :key="gem.id"
+                    class="back curse-gem"
+                    :data-gem-id="gem.id"
                     @click="follow(gem)"
                   >
                     <EntryArt :entry="gem" />{{ msg(gem.title) }}
@@ -813,9 +813,9 @@ function dismissNav(event) {
             </template>
             <nav v-if="activityLinks.length" class="event-links">
               <button
-                class="back"
                 v-for="entry in activityLinks"
                 :key="entry.id"
+                class="back"
                 :data-article-link="entry.id"
                 @click="follow(entry)"
               >
@@ -942,10 +942,10 @@ function dismissNav(event) {
                   )
                 }}
               </p>
-              <div class="wiki-fields" v-if="article.rows.length > 1 && !article.uniqueId">
+              <div v-if="article.rows.length > 1 && !article.uniqueId" class="wiki-fields">
                 <label
                   >{{ msg('Search table|Поиск по таблице|搜索表格|표 검색')
-                  }}<input ref="tableSearchInput" type="search" v-model="tableQuery"
+                  }}<input ref="tableSearchInput" v-model="tableQuery" type="search"
                 /></label>
                 <label v-if="tableBosses.length"
                   >{{ msg('Boss or encounter|Босс или встреча|首领或遭遇战|보스 또는 전투') }}
@@ -1156,12 +1156,12 @@ function dismissNav(event) {
               <GuideArticle :guide="article.lab" reference-only />
             </details>
           </article>
-          <nav class="crumbs" v-if="article.category !== 'currency'">
+          <nav v-if="article.category !== 'currency'" class="crumbs">
             <button v-for="c in currenciesFor(article)" :key="c.id" @click="openRecord(c)">
               {{ c.title }} ›
             </button>
           </nav>
-          <nav class="crumbs" v-else>
+          <nav v-else class="crumbs">
             <button
               v-for="r in cubeRecords.filter((r) =>
                 currenciesFor(r).some((c) => c.id === article.id),
@@ -1204,9 +1204,9 @@ function dismissNav(event) {
           :class="{ materials: results.some((g) => g.category === 'materials') }"
         >
           <button
-            class="guide-card"
             v-for="g in results.slice(0, limit)"
             :key="g.category + g.group + entryId(g)"
+            class="guide-card"
             @click="read(g)"
           >
             <EntryArt :entry="g" /><span

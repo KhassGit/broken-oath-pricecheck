@@ -4,7 +4,7 @@ import { translate } from './catalog.mjs';
 import records from './wikiRecords.json';
 const encounterBackground =
   "linear-gradient(90deg,#172832 12%,#172832ed 42%,#17283220 100%),url('./wiki-events/warding-circle.png')";
-const props = defineProps(['art']);
+const props = defineProps({ art: { type: Object, default: undefined } });
 defineEmits(['browse', 'article', 'simulate']);
 const msg = (s) => translate(s, locale.value);
 const routes = [
@@ -52,9 +52,9 @@ const farmRoutes = [
       <section>
         <h2>{{ msg('Items & crafting|Предметы и крафт|物品与制作|아이템 및 제작') }}</h2>
         <button
-          class="route"
           v-for="[id, label] in routes"
           :key="id"
+          class="route"
           @click="['forge', 'cube'].includes(id) ? $emit('simulate', id) : $emit('browse', id)"
         >
           <img :src="props.art[id]" alt="" /><span>{{ msg(label) }}</span

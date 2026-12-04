@@ -37,7 +37,11 @@ const pattern = new RegExp(
 </script>
 <script setup>
 import { computed } from 'vue';
-const props = defineProps({ text: String, current: Object, exact: Boolean });
+const props = defineProps({
+  text: { type: String, default: undefined },
+  current: { type: Object, default: undefined },
+  exact: Boolean,
+});
 defineEmits(['read']);
 const segments = computed(() =>
   (props.text || '').split(pattern).map((text, i) => {
@@ -67,7 +71,7 @@ const segments = computed(() =>
 </script>
 <template>
   <template v-for="(s, i) in segments" :key="i"
-    ><button class="keyword" v-if="s.to" @click="$emit('read', s.to)">{{ s.text }}</button
+    ><button v-if="s.to" class="keyword" @click="$emit('read', s.to)">{{ s.text }}</button
     ><template v-else>{{ s.text }}</template></template
   >
 </template>

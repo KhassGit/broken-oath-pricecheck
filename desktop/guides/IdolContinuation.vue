@@ -5,11 +5,11 @@ import { translate } from './catalog.mjs';
 import { awaken, infuseIdol } from './idolRoute.mjs';
 import { nextPool, nextOdds } from './idolProgression.mjs';
 const props = defineProps({
-  pools: Object,
-  lines: Array,
-  families: Array,
+  pools: { type: Object, default: undefined },
+  lines: { type: Array, default: undefined },
+  families: { type: Array, default: undefined },
   rare: Boolean,
-  level: Number,
+  level: { type: Number, default: undefined },
 });
 const emit = defineEmits(['advance', 'undo']);
 const msg = (s) => translate(s, locale.value);
@@ -46,7 +46,7 @@ function apply() {
 }
 </script>
 <template>
-  <section class="nextstep" v-if="lines.length && !rare">
+  <section v-if="lines.length && !rare" class="nextstep">
     <h3>
       {{ msg('Continue with this idol|Докрафтить этот идол|继续制作此神像|이 우상으로 계속 제작') }}
     </h3>
@@ -58,7 +58,7 @@ function apply() {
     <label v-if="infuse"
       >2 × Rough
       <select :value="family" @change="selected = $event.target.value">
-        <option v-for="f in available" :value="f" :key="f">{{ f }}</option>
+        <option v-for="f in available" :key="f" :value="f">{{ f }}</option>
       </select>
       Jewel</label
     >

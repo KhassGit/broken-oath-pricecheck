@@ -7,15 +7,15 @@ const { current, marketLeague } = window.oath.leagueState();
 import { coinName, coinIcon } from '../marketArt';
 import { t, locale } from '../locale';
 const props = defineProps({
-  item: Object,
-  offer: Array,
-  groups: Array,
-  currency: String,
-  searchBase: String,
-  searchRarity: String,
+  item: { type: Object, default: undefined },
+  offer: { type: Array, default: undefined },
+  groups: { type: Array, default: undefined },
+  currency: { type: String, default: undefined },
+  searchBase: { type: String, default: undefined },
+  searchRarity: { type: String, default: undefined },
   exactUnique: Boolean,
   showConversions: Boolean,
-  exchange: Object,
+  exchange: { type: Object, default: undefined },
 });
 const prices = computed(() => unitPriceEntries(props.offer?.[4], props.offer?.[7]));
 const ranges = ref(false);
@@ -85,8 +85,8 @@ const fmt = (n) => Number(n.toFixed(2)).toLocaleString(locale.value);
         <div v-for="g in groups" :key="g.c">
           <b
             ><img
-              :title="coinName(g.c)"
               v-if="coinIcon(g.c)"
+              :title="coinName(g.c)"
               class="coin"
               :src="coinIcon(g.c)"
               alt=""

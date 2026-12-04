@@ -3,11 +3,11 @@ import { computed, ref } from 'vue';
 import { locale } from '../locale';
 import { translate, normalizeWikiSearch } from './catalog.mjs';
 const props = defineProps({
-  title: String,
-  headers: Array,
-  rows: Array,
-  numeric: Array,
-  initial: Number,
+  title: { type: String, default: undefined },
+  headers: { type: Array, default: undefined },
+  rows: { type: Array, default: undefined },
+  numeric: { type: Array, default: undefined },
+  initial: { type: Number, default: undefined },
 });
 const column = ref(props.initial ?? 0);
 const descending = ref(props.numeric.includes(column.value));
@@ -70,7 +70,7 @@ const visible = computed(() => {
     <div class="wiki-fields">
       <label
         >{{ tr('Search table|Поиск по таблице|搜索表格|표 검색')
-        }}<input type="search" v-model="query"
+        }}<input v-model="query" type="search"
       /></label>
     </div>
     <table>

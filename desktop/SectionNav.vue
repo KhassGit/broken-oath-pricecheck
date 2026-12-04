@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
 import { t } from './locale';
-defineProps({ active: String });
+defineProps({ active: { type: String, default: undefined } });
 const emit = defineEmits(['navigate']);
 const trigger = ref(null),
   menu = ref(null),
@@ -58,8 +58,8 @@ const navLinks = [
     </button>
     <component
       :is="compact ? 'div' : 'span'"
-      :class="compact ? 'nav-dropdown' : 'nav-inline'"
       ref="menu"
+      :class="compact ? 'nav-dropdown' : 'nav-inline'"
       :popover="compact ? 'auto' : undefined"
       @keydown.esc.stop.prevent="
         close();

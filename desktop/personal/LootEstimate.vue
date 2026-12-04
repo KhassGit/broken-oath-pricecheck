@@ -9,7 +9,12 @@ import catalogue from '../guides/cubeItems.json';
 import { loadHistory } from '../history';
 import { historicalFloors } from './historicalFloors.mjs';
 import { lootEstimate } from './lootEstimate.mjs';
-const props = defineProps({ sessions: Array, quotes: Object, date: String, compact: Boolean });
+const props = defineProps({
+  sessions: { type: Array, default: undefined },
+  quotes: { type: Object, default: undefined },
+  date: { type: String, default: undefined },
+  compact: Boolean,
+});
 const tr = (en, ru) => (locale.value === 'ru' ? ru : en);
 const names = new Map(catalogue.uniques.map((i) => [i.id, i]));
 const supported = (id) =>
@@ -25,6 +30,7 @@ async function openBreakdown(event) {
   try {
     history.value = historicalFloors(await loadHistory());
   } catch {
+    // Keep the last available prices when the history request fails.
   } finally {
     fetching = false;
   }
@@ -145,6 +151,7 @@ function columnValue(r, k) {
     </div>
     <div class="value-rows">
       <HudDataTable
+        v-slot="{ row: r }"
         :rows="breakdown"
         :empty-text="tr('No pickups in this selection', 'Нет подборов в этой выборке')"
         :identify="(r) => r.kind + r.id"
@@ -161,7 +168,6 @@ function columnValue(r, k) {
         ]"
         initial="value"
         :value="columnValue"
-        v-slot="{ row: r }"
         ><td>
           <div class="pickup-identity">
             <img v-if="icon(r)" :src="icon(r)" alt="" />

@@ -3,9 +3,9 @@ import { localTime } from './localTime.mjs';
 import { t } from './locale';
 import { computed, ref, useId } from 'vue';
 const props = defineProps({
-  points: Array,
-  currency: String,
-  locale: String,
+  points: { type: Array, default: undefined },
+  currency: { type: String, default: undefined },
+  locale: { type: String, default: undefined },
   smooth: Boolean,
   large: Boolean,
 });
@@ -166,7 +166,14 @@ function move(event) {
       </defs>
       <path :d="area" :fill="'url(#' + fillId + ')'" />
       <g v-if="large" stroke="#344352" stroke-dasharray="3 5">
-        <line v-for="y in [10, height / 2, height - 10]" x1="0" :x2="width" :y1="y" :y2="y" />
+        <line
+          v-for="y in [10, height / 2, height - 10]"
+          :key="y"
+          x1="0"
+          :x2="width"
+          :y1="y"
+          :y2="y"
+        />
       </g>
       <path
         :d="path('y')"

@@ -45,7 +45,7 @@ onMounted(() => window.oath.lotReady());
         >
       </div>
     </header>
-    <div v-for="line in payload.implicits" class="lot-implicit">
+    <div v-for="(line, index) in payload.implicits" :key="index" class="lot-implicit">
       <AffixBadge kind="Implicit" /> {{ line }}
     </div>
     <div v-for="(mod, n) in payload.card.mods" :key="n" class="lot-affix">

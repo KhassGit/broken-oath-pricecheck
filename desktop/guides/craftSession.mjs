@@ -1,6 +1,6 @@
 import { extraGearRecipes, extraTransition } from './extraGear.mjs';
 import { uniqueOps, uniqueTransition } from './uniqueTransition.mjs';
-import { fits, formatLine } from './cubeCraft.mjs';
+import { fits } from './cubeCraft.mjs';
 import { rareLineCount } from './idolRoute.mjs';
 export const gearOps = new Set([
   'Bind',

@@ -134,11 +134,8 @@ const {
   exactUnique,
   setExact,
   favoriteLabel,
-  emptyFavoriteLabel,
   removeLabel,
   favoritesOpen,
-  favorites,
-  favoriteUI,
   favoriteFilter,
   favoriteCategory,
   filteredFavorites,
@@ -272,8 +269,8 @@ onMounted(() => {
   >
     <header class="aw-titlebar">
       <button
-        class="ui-back"
         v-if="wideSearch || fromSavedSearch"
+        class="ui-back"
         :title="t('Назад')"
         :aria-label="t('Назад')"
         @click="searchBack"
@@ -304,11 +301,11 @@ onMounted(() => {
     <KeepAlive
       ><SavedSearchPanel
         v-if="favoritesOpen"
+        v-model:filter="favoriteFilter"
+        v-model:category="favoriteCategory"
         :favorite-label="favoriteLabel"
         :filtered-favorites="filteredFavorites"
         :remove-label="removeLabel"
-        v-model:filter="favoriteFilter"
-        v-model:category="favoriteCategory"
         @open="selectFavorite"
         @remove="removeListing"
     /></KeepAlive>
@@ -386,7 +383,7 @@ onMounted(() => {
             }}
           </div>
           <div class="columns">
-            <section v-if="item" class="left" ref="filterSection" tabindex="-1">
+            <section v-if="item" ref="filterSection" class="left" tabindex="-1">
               <div v-if="item.uid" class="scope" :aria-label="t('Область поиска')">
                 <button :aria-pressed="exactUnique" @click="setExact(true)">
                   {{ t('Этот уник') }}</button><button
@@ -465,11 +462,11 @@ onMounted(() => {
                             step="any"
                             min="0"
                             :value="buyout[end]"
-                            @input="buyout[end] = $event.target.value"
                             :aria-label="
                               t('Цена за единицу') + ' ' + t(end === 'min' ? 'От' : 'До')
                             "
-                            :placeholder="t(end === 'min' ? 'От' : 'До')" /></span
+                            :placeholder="t(end === 'min' ? 'От' : 'До')"
+                            @input="buyout[end] = $event.target.value" /></span
                       ></label>
                     </div>
                   </details>
@@ -482,25 +479,24 @@ onMounted(() => {
                         >{{ t('Тип предмета')
                         }}<SearchChoice
                           :model-value="slotFilter"
-                          @update:model-value="(v) => setBaseFilter('slot', v)"
                           :options="[
                             { value: '', label: t('Все слоты') },
                             ...Object.entries(slotLabels).map(([value, key]) => ({
                               value,
                               label: t(key),
                             })),
-                          ]" /></label
+                          ]"
+                          @update:model-value="(v) => setBaseFilter('slot', v)" /></label
                       ><label
                         >{{ t('Защита базы')
                         }}<SearchChoice
                           :model-value="defenceFilter"
-                          @update:model-value="(v) => setBaseFilter('defence', v)"
-                          :options="defenceOptions" /></label
+                          :options="defenceOptions"
+                          @update:model-value="(v) => setBaseFilter('defence', v)" /></label
                       ><label
                         >{{ t('База поиска') }}
                         <SearchChoice
                           :model-value="searchBase"
-                          @update:model-value="changeBase"
                           :options="[
                             { value: '', label: t('Любая база') },
                             ...baseChoices.map(([id, name]) => ({
@@ -508,7 +504,8 @@ onMounted(() => {
                               label: name,
                               detail: catalog.baseHints?.[id],
                             })),
-                          ]" /></label
+                          ]"
+                          @update:model-value="changeBase" /></label
                       ><label v-if="!exactUnique"
                         >{{ t('Редкость') }}
                         <SearchChoice
@@ -538,12 +535,12 @@ onMounted(() => {
                         >
                         <SearchChoice
                           :model-value="sockets"
-                          @update:model-value="selectSockets"
                           :label="t('Гнёзда для рун')"
                           :options="[
                             { value: '', label: t('Любое количество') },
                             ...[0, 1, 2, 3, 4].map((n) => ({ value: String(n), label: String(n) })),
                           ]"
+                          @update:model-value="selectSockets"
                         />
                       </div>
                     </div>
@@ -575,15 +572,15 @@ onMounted(() => {
                       <label v-if="section.title === 'Requirements'">
                         <span>{{ t('Item level') }}</span><span class="range-pair"
                           ><input
+                            v-model="levelMin"
                             type="number"
                             min="1"
-                            v-model="levelMin"
                             :placeholder="t('От')"
                             :aria-label="t('Минимальный item level')"
                           /><input
+                            v-model="levelMax"
                             type="number"
                             min="1"
-                            v-model="levelMax"
                             :placeholder="t('До')"
                             :aria-label="t('Максимальный item level')"
                           /> </span
@@ -657,6 +654,7 @@ onMounted(() => {
         <ListingResults
           v-if="item"
           ref="offersSection"
+          v-model:currency="currency"
           :display="display"
           :selected-count="selectedCount"
           :exact-count="
@@ -666,14 +664,13 @@ onMounted(() => {
                 ).length
               : 0
           "
-          @show-exact="clearFilters"
           :coins="coins"
           :count-seller="countSeller"
           :show-conversions="showConversions"
           :catalog="catalog"
           :search-base="searchBase"
           :loading="searchBase !== item.base && !wideRows"
-          v-model:currency="currency"
+          @show-exact="clearFilters"
           @toggle-conversions="toggleConversions"
         />
       </div>
