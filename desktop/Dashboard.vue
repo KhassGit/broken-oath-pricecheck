@@ -11,6 +11,7 @@ const props = defineProps({ catalog: { type: Object, default: undefined } });
 defineEmits(['open']);
 const openGitHub = () => window.oath.control('github');
 const stats = ref(null);
+const statsUnavailable = ref(false);
 const today = ref(new Date().toLocaleDateString(undefined, { dateStyle: 'long' }));
 let timer,
   stopped = false;
@@ -18,8 +19,9 @@ async function refresh() {
   today.value = new Date().toLocaleDateString(undefined, { dateStyle: 'long' });
   try {
     stats.value = await window.oath.stats();
+    statsUnavailable.value = false;
   } catch {
-    stats.value = null;
+    statsUnavailable.value = true;
   } finally {
     if (!stopped) timer = setTimeout(refresh, 4000);
   }
@@ -33,6 +35,10 @@ const farm = computed(() => stats.value?.sessions?.find((s) => s.id === stats.va
 const estimate = computed(() =>
   income(farm.value ? [farm.value] : [], props.catalog?.exchange || {}),
 );
+const farmEndpoints = computed(() => {
+  const points = estimate.value.points;
+  return points.length > 1 ? [points[0], points.at(-1)] : points;
+});
 const format = (v) =>
   v == null ? '—' : v.toLocaleString(locale.value, { maximumFractionDigits: 2 });
 const quote = computed(() => props.catalog?.exchange?.rivenstone);
@@ -74,6 +80,11 @@ const links = [
     <header class="home-title">
       <h1>{{ t('Главная') }}</h1>
       <span>{{ today }}</span>
+      <small v-if="statsUnavailable" role="status">{{
+        stats
+          ? tr('Showing last available tracker data', 'Показаны последние доступные данные трекера')
+          : tr('Tracker unavailable', 'Трекер недоступен')
+      }}</small>
     </header>
     <div class="summary">
       <button class="metric farm" @click="$emit('open', 'stats')">
@@ -99,9 +110,7 @@ const links = [
           :locale="locale"
         />
         <span v-if="estimate.points.length" class="farm-axis"
-          ><span
-            v-for="(point, endpoint) in [estimate.points[0], estimate.points.at(-1)]"
-            :key="endpoint"
+          ><span v-for="point in farmEndpoints" :key="point[0]"
             >{{
               new Date(point[0] * 86400000).toLocaleTimeString(locale, {
                 hour: '2-digit',
@@ -129,6 +138,7 @@ const links = [
           <span
             >{{
               new Date(latest.at).toLocaleString(locale, {
+                timeZone: 'UTC',
                 month: 'short',
                 day: 'numeric',
                 hour: '2-digit',
@@ -161,7 +171,7 @@ const links = [
               ><span>{{ tr('Sigils used', 'Сигилы захода') }}</span
               ><b>{{
                 latest.pickups.usedSigils?.map((id) => sigilName(id).name).join(', ') ||
-                (latest.pickups.usedCount ?? '—')
+                (latest.pickups.usedCount ?? latest.pickups.usedSigils?.length ?? '—')
               }}</b></span
             >
             <span class="run-field"
@@ -177,21 +187,30 @@ const links = [
               ><span>{{ tr('Priced loot', 'Оценённая добыча') }}</span
               ><b
                 >{{ latestValue.value != null ? '≈ ' + format(latestValue.value) : '—' }}
-                <img :src="coinIcon('rivenstone')" alt="Rivenstone" /></b
-            ></span>
-            <span class="run-field"
-              ><span>{{ tr('Gold dropped', 'Выпало золота') }}</span
-              ><b
-                >{{
-                  (latest.pickups.goldDropped == null && latest.pickups.goldPicked ? '≥ ' : '') +
-                  (latest.pickups.goldDropped == null &&
-                  !latest.pickups.goldPicked &&
-                  latest.pickups.goldPiles
-                    ? tr('Gold piles', 'Кучки золота') + ' · ' + latest.pickups.goldPiles
-                    : format(latest.pickups.goldDropped ?? latest.pickups.goldPicked ?? null))
-                }}
-                <img :src="coinIcon('gold')" alt="" /></b></span></span
-        ></template>
+                <img
+                  v-if="latestValue.value != null"
+                  :src="coinIcon('rivenstone')"
+                  alt="Rivenstone"
+                />
+              </b>
+              <small v-if="latestValue.unknown"
+                >{{ tr('Unpriced', 'Без цены') }} · {{ latestValue.unknown }}</small
+              >
+            </span>
+            <span class="run-field">
+              <span>{{ tr('Gold dropped', 'Выпало золота') }}</span>
+              <b v-if="latest.pickups.goldDropped != null || latest.pickups.goldPicked != null">
+                {{ latest.pickups.goldDropped == null ? '≥ ' : ''
+                }}{{ format(latest.pickups.goldDropped ?? latest.pickups.goldPicked) }}
+                <img :src="coinIcon('gold')" alt="" />
+              </b>
+              <b v-else-if="latest.pickups.goldPiles"
+                >{{ tr('Gold piles', 'Кучки золота') }} · {{ latest.pickups.goldPiles }}</b
+              >
+              <b v-else>{{ tr('Amount not logged', 'Сумма не записана') }}</b>
+            </span></span
+          ></template
+        >
         <span v-else>{{ t('Нет данных') }}</span>
       </button>
       <button class="metric rate" @click="$emit('open', 'currency')">

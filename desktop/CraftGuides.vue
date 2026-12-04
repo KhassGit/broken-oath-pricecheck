@@ -13,13 +13,11 @@ function previewLines(g) {
       terms.length && terms.every((term) => normalizeWikiSearch(line).includes(term));
     const implicit = baseById.get(item?.base)?.implicit?.find(matches);
     return [
-      g.paragraphs[0],
       ...(implicit
         ? [msg('Base implicit|Свойство базы|基底固有词缀|베이스 고정 속성') + ' · ' + implicit]
         : []),
       ...mods.filter(matches),
       ...mods.filter((line) => !matches(line)),
-      msg(g.paragraphs[2]),
     ].filter(Boolean);
   }
   if (g.group === 'runes' || g.group === 'jewels')
@@ -349,7 +347,13 @@ const relatedArticle = computed(
 );
 const activityLinks = computed(() =>
   database.filter(
-    (g) => article.value?.related?.includes(g.id) || g.related?.includes(article.value?.id),
+    (g) =>
+      (article.value?.related?.includes(g.id) || g.related?.includes(article.value?.id)) &&
+      !(
+        g.uniqueId &&
+        article.value?.category === 'mechanics' &&
+        article.value.damageTables?.some((table) => table.group === 'uniqueItems')
+      ),
   ),
 );
 const searchInput = ref(null),
@@ -968,15 +972,6 @@ function dismissNav(event) {
             >
               {{ msg(relatedArticle.title) }} ›
             </button>
-            <template v-if="article.id === 'catacomb-destinations'">
-              <h2>{{ msg('Boss rewards|Награды босса|首领奖励|보스 보상') }}</h2>
-              <dl class="reward-grid">
-                <div v-for="[node, reward] in article.rows" :key="node">
-                  <dt><img alt="" :src="'./' + rewardArt[node]" />{{ node }}</dt>
-                  <dd>{{ msg(reward) }}</dd>
-                </div>
-              </dl>
-            </template>
             <StatSourceTable
               v-if="article.penaltyRows"
               :key="article.id + '-penalty'"
@@ -985,6 +980,7 @@ function dismissNav(event) {
               :rows="article.penaltyRows"
               :numeric="[1, 2]"
             />
+            <p v-if="article.uniqueRewardNote">{{ msg(article.uniqueRewardNote) }}</p>
             <template v-if="article.damageTables">
               <StatSourceTable
                 v-for="table in article.damageTables"
@@ -1017,6 +1013,15 @@ function dismissNav(event) {
                   <span v-else>{{ msg(row[0]) }}</span>
                 </template>
               </StatSourceTable>
+            </template>
+            <template v-if="article.id === 'catacomb-destinations'">
+              <h2>{{ msg('Boss rewards|Награды босса|首领奖励|보스 보상') }}</h2>
+              <dl class="reward-grid">
+                <div v-for="[node, reward] in article.rows" :key="node">
+                  <dt><img alt="" :src="'./' + rewardArt[node]" />{{ node }}</dt>
+                  <dd>{{ msg(reward) }}</dd>
+                </div>
+              </dl>
             </template>
             <template v-if="article.statTargets">
               <p v-if="article.hasRuneBonuses" class="rune-value-note">
@@ -1349,14 +1354,19 @@ function dismissNav(event) {
             @click="read(g)"
           >
             <EntryArt :entry="g" /><span
-              ><small>{{ msg(categories[g.category]) }} · {{ msg(groups[g.group]) }}</small
+              ><small v-if="g.uniqueId"
+                >{{ msg('Base|База|基底|베이스') }} · {{ g.paragraphs[0] }}</small
+              ><small v-else>{{ msg(categories[g.category]) }} · {{ msg(groups[g.group]) }}</small
               ><strong>{{ msg(g.title) }}</strong
               ><small v-if="priceFor(g)" class="wiki-price"
                 ><WikiPrice :source="priceSource" :row="priceFor(g)" :exchange="exchange" /></small
               ><BasePreview v-if="g.category === 'bases'" :entry="g" /><template v-else
                 ><span v-for="line in previewLines(g)" :key="line" class="card-effect">{{
                   line
-                }}</span></template
+                }}</span
+                ><span v-if="g.uniqueId && g.paragraphs[2]" class="unique-source"
+                  >{{ t('Источник') }} · {{ msg(g.paragraphs[2]) }}</span
+                ></template
               ></span
             ><b aria-hidden="true">›</b>
           </button>
@@ -1580,7 +1590,34 @@ function dismissNav(event) {
   border-radius: 6px;
 }
 .guide-card.unique-result {
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-content: start;
+  align-items: start;
+  gap: 2px 8px;
+}
+.unique-result > span {
+  display: contents;
+}
+.unique-result > .entry-art {
+  grid-area: 1 / 1 / 3 / 2;
+}
+.unique-result > b {
+  grid-area: 1 / 3;
+}
+.unique-result > span > small,
+.unique-result > span > strong {
+  grid-column: 2;
+}
+.unique-result > span > .unique-source,
+.unique-result > span > .card-effect {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+.unique-result .unique-source {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid #394b57;
 }
 .unique-result .card-effect + .card-effect {
   margin-top: 4px;

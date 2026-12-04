@@ -160,7 +160,7 @@ test('disabling telemetry clears failed Rift uploads and keeps retries off after
   assert.equal(post.mock.callCount(), 1);
 });
 
-test('invalid Rift snapshots do not block a corrected report or report an oversized payload', async (t) => {
+test('Rift rejections preserve the last receipt and only a size rejection shows the size warning', async (t) => {
   const dir = mkdtempSync(path.join(tmpdir(), 'rift-invalid-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   writeFileSync(
@@ -179,7 +179,7 @@ test('invalid Rift snapshots do not block a corrected report or report an oversi
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     if (new URL(url).pathname !== '/rift-history') return new Response(null, { status: 204 });
     posted.push(JSON.parse(gunzipSync(options.body)).at);
-    return new Response(null, { status: [400, 422, 204][at] });
+    return new Response(null, { status: [204, 400, 413, 422, 204][at] });
   });
   usage.startUsage(
     { getPath: () => dir, on() {}, isPackaged: true },
@@ -191,12 +191,17 @@ test('invalid Rift snapshots do not block a corrected report or report an oversi
     null,
     () => ({ at }),
   );
-  for (at = 0; at < 3; at++) {
+  let firstAccepted;
+  for (at = 0; at < 5; at++) {
     await sync();
     await sync();
-    assert.equal(handlers.get('history-sync-status')().oversized, false);
+    const status = handlers.get('history-sync-status')();
+    if (at === 0) firstAccepted = status.acceptedAt;
+    assert.ok(firstAccepted > 0);
+    if (at > 0 && at < 4) assert.equal(status.acceptedAt, firstAccepted);
+    assert.equal(status.oversized, at === 2);
   }
-  assert.deepEqual(posted, [0, 1, 2]);
+  assert.deepEqual(posted, [0, 1, 2, 3, 4]);
 });
 
 test('a failed scan upload retries without interrupting profile and farm delivery', async (t) => {

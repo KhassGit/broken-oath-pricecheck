@@ -19,6 +19,7 @@ import EntryArt from '../guides/EntryArt.vue';
 import { uniqueTooltip } from '../guides/uniqueTooltip';
 import runCatalog from './runCatalog.json';
 import { quoteIsFresh } from './lootEstimate.mjs';
+const emit = defineEmits(['visit-revealed']);
 const props = defineProps({
   adminAnalytics: Boolean,
   targetVisit: { type: Number, default: undefined },
@@ -50,14 +51,23 @@ function price(id) {
   return quoteIsFresh(props.date) && rate > 0 ? rate : null;
 }
 
-const section = ref(localStorage.getItem('rift-history-section') || 'visits');
+const savedSection = localStorage.getItem('rift-history-section');
+const section = ref(
+  ['currency', 'sigils', 'reds', 'uniques', 'chase'].includes(savedSection)
+    ? savedSection
+    : 'visits',
+);
 function selectSection(id) {
   section.value = id;
   localStorage.setItem('rift-history-section', id);
 }
 const visitsPanel = ref(null);
 const visitTable = ref(null);
-const days = ref(props.targetVisit && Date.now() - props.targetVisit > 7 * 86400000 ? 0 : 7);
+function periodStart(days) {
+  const cutoff = Date.now() - days * 86400000;
+  return props.adminAnalytics ? cutoff : cutoff - new Date(cutoff).getTimezoneOffset() * 60000;
+}
+const days = ref(props.targetVisit && props.targetVisit < periodStart(7) ? 0 : 7);
 const highlightedExit = ref(null);
 
 const tr = (en, ru) => (locale.value === 'ru' ? ru : en);
@@ -68,7 +78,10 @@ const historyClock = computed(
       day: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
-      ...(props.adminAnalytics ? { timeZone: 'Europe/Moscow', hourCycle: 'h23' } : {}),
+      // Desktop timestamps already contain the local game clock in their UTC fields.
+      ...(props.adminAnalytics
+        ? { timeZone: 'Europe/Moscow', hourCycle: 'h23' }
+        : { timeZone: 'UTC' }),
     }),
 );
 const endTime = (at) => historyClock.value.format(new Date(at));
@@ -85,7 +98,7 @@ function mapLines(zone) {
 const zoneFilter = ref('');
 const contentFilter = ref('');
 function recordsInPeriod(field) {
-  const cutoff = days.value ? Date.now() - days.value * 86400000 : 0;
+  const cutoff = days.value ? periodStart(days.value) : 0;
   return props.sessions
     .flatMap((session) => session[field] || [])
     .filter((row) => row.at >= cutoff);
@@ -228,6 +241,7 @@ async function revealVisit(at) {
   const cell = visitsPanel.value?.querySelector('[data-exit="' + at + '"]');
   if (!cell || highlightedExit.value !== at) return;
   visitPulse?.cancel();
+  if (at === props.targetVisit) emit('visit-revealed', at);
   cell.focus({ preventScroll: true });
   cell.scrollIntoView({ block: 'center', behavior: 'instant' });
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -355,8 +369,13 @@ function visitValue(r, k) {
   if (k === 'zone') return mapLabel(r.pickups?.zone);
   if (k === 'gold') return r.pickups?.goldDropped ?? r.pickups?.goldPicked ?? null;
   if (k === 'profit') return estimates.value.get(r)?.value;
-  if (k === 'atlas') return r.pickups?.atlasNodes?.length || null;
-  if (k === 'used') return r.pickups?.usedSigils?.length ?? r.pickups?.usedCount;
+  if (k === 'coreVariant')
+    return (
+      r.pickups?.coreVariant?.replace(/^core_/, '').replaceAll('_', ' ') ||
+      (r.pickups?.corePressure ? 'Core' : null)
+    );
+  if (k === 'atlas') return r.pickups?.atlasNodes?.length ?? null;
+  if (k === 'used') return r.pickups?.usedCount ?? r.pickups?.usedSigils?.length;
   return r[k] ?? r.pickups?.[k];
 }
 function itemValue([id, n], k) {
@@ -797,7 +816,7 @@ const redRows = computed(() =>
                       <span aria-hidden="true">◇</span> {{ r.pickups.atlasNodes.length }}
                       <span aria-hidden="true">{{ atlasRow === r.at ? '▴' : '▾' }}</span>
                     </button>
-                    <span v-else>—</span>
+                    <span v-else>{{ visitValue(r, 'atlas') ?? '—' }}</span>
                   </td>
                   <td>
                     <button
@@ -807,15 +826,13 @@ const redRows = computed(() =>
                       @click="sigilRow = sigilRow === r.at ? null : r.at"
                     >
                       <img src="/sigil-art/plenty_1.webp" width="16" height="16" alt="" />{{
-                        r.pickups.usedSigils?.length ?? r.pickups.usedCount
+                        visitValue(r, 'used') ?? '—'
                       }}
                       {{ sigilRow === r.at ? '▴' : '▾' }}</button
-                    ><span v-else>{{ r.pickups?.usedCount ?? '—' }}</span>
+                    ><span v-else>{{ visitValue(r, 'used') ?? '—' }}</span>
                   </td>
                   <td>
-                    {{
-                      r.pickups?.coreVariant?.replace(/^core_/, '').replaceAll('_', ' ') ||
-                      (r.pickups?.corePressure ? 'Core' : '—')
+                    {{ visitValue(r, 'coreVariant') ?? '—'
                     }}<small v-if="r.pickups?.corePressure"
                       >{{ tr('Pressure', 'Давление') }} {{ r.pickups.corePressure.pressure }}</small
                     >
@@ -910,7 +927,7 @@ const redRows = computed(() =>
                       >
                         <strong
                           >{{ tr('Sigils used', 'Использованные сигилы') }} ·
-                          {{ r.pickups.usedSigils?.length ?? r.pickups.usedCount }}</strong
+                          {{ visitValue(r, 'used') ?? '—' }}</strong
                         >
                         <div v-for="v in breakdown.variants" :key="v.id" class="sigil-variant">
                           <div>

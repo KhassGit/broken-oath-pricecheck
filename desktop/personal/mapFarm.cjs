@@ -1,8 +1,8 @@
 const walletMaterials = new Set(require('./currencies.json').filter((id) => id !== 'gold'));
 
-function trace(farm, at, coin, amount, reason) {
+function trace(farm, at, coin, amount, reason, walletObservation = true) {
   if (
-    !['gloomsilver', 'rivenstone'].includes(coin) ||
+    !walletMaterials.has(coin) ||
     !Number.isSafeInteger(amount) ||
     amount <= 0 ||
     !Number.isSafeInteger(at)
@@ -10,7 +10,7 @@ function trace(farm, at, coin, amount, reason) {
     return;
   const wallet = ['confirmed', 'already', 'unmatched', 'mixed'].includes(reason) ? amount : 0;
   const hud = ['confirmed', 'save', 'gift', 'pickup'].includes(reason) ? amount : 0;
-  if (wallet || hud) compareCurrency(farm, at, coin, wallet, hud);
+  if (wallet || hud) compareCurrency(farm, at, coin, wallet, hud, walletObservation);
   const rows = (farm.currencyEvents ||= []);
   rows.push([at, coin, amount, reason]);
   if (rows.length > 24) rows.shift();
@@ -114,7 +114,7 @@ function parseMap(farm, line, time) {
     return;
   }
   if (farm.open == null) {
-    const wallet = /Pouch\d+: (gloomsilver|rivenstone) (\d+) -> (\d+) \(\+(\d+)\)/.exec(line);
+    const wallet = /Pouch\d+: ([a-z0-9_]+) (\d+) -> (\d+) \(\+(\d+)\)/.exec(line);
     if (wallet && +wallet[3] - wallet[2] === +wallet[4])
       trace(farm, time(line), wallet[1], +wallet[4], 'outside');
     return;
@@ -203,7 +203,7 @@ function parseMap(farm, line, time) {
     const alreadyCounted = Math.min(delta, entry.picked);
     if (delta > alreadyCounted) credit(farm, at, coin, delta - alreadyCounted);
     if (delta > alreadyCounted) trace(farm, at, coin, delta - alreadyCounted, 'confirmed');
-    if (alreadyCounted) trace(farm, at, coin, alreadyCounted, 'already');
+    if (alreadyCounted) trace(farm, at, coin, alreadyCounted, 'already', delta === alreadyCounted);
     entry.offered -= delta;
     entry.picked -= alreadyCounted;
     if (entry.offered === 0) delete farm.coop[coin];
@@ -292,14 +292,13 @@ function recordMap(farm, line, time) {
     if (run && !run.end) run.end = farm.end;
   }
 }
-function compareCurrency(farm, at, coin, wallet, hud) {
+function compareCurrency(farm, at, coin, wallet, hud, walletObservation) {
   const run = farm.riftAudits?.at(-1);
-  if (!run || run.end || farm.open !== run.start || !['gloomsilver', 'rivenstone'].includes(coin))
-    return;
+  if (!run || run.end || farm.open !== run.start) return;
   const data = (run.coins[coin] ||= { wallet: 0, hud: 0, observations: 0, since: 0, first: 0 });
   data.wallet += wallet;
   data.hud += hud;
-  if (wallet) data.observations++;
+  if (wallet && walletObservation) data.observations++;
   if (data.wallet === data.hud) data.since = 0;
   else {
     data.since ||= at;

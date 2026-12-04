@@ -53,9 +53,13 @@ export function removeDestination(id) {
   if (remaining.length === rows.length) destinations.value = rows;
   else save(remaining, 'fav-remove');
 }
-export function toggleDestination(route, title, icon) {
+export function setDestinationSaved(route, title, icon, wanted) {
   const id = destinationId(route);
   const rows = read();
-  if (rows.some((entry) => entry.id === id)) return removeDestination(id);
+  if (!wanted) return removeDestination(id);
+  if (rows.some((entry) => entry.id === id)) {
+    destinations.value = rows;
+    return;
+  }
   save([resolveIcon({ id, route, title, icon, savedAt: Date.now() }), ...rows], 'fav-add');
 }

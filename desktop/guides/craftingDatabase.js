@@ -214,9 +214,11 @@ for (const [name, rows] of pools) {
   const variants = Object.fromEntries(
     rows.map((row) => [JSON.stringify(row), [...dropVariants.get(JSON.stringify(row))]]),
   );
-  let encounter = entries.find((g) =>
-    g.title.split('|').some((t) => norm(t) === norm(encounterTitles[key] || name)),
+  const title = norm(encounterTitles[key] || name);
+  const candidates = entries.filter((entry) =>
+    entry.title.split('|').some((label) => norm(label) === title),
   );
+  let encounter = candidates.find((entry) => entry.category === 'mechanics') || candidates[0];
   if (!encounter && sourceNotes[name]) {
     encounter = {
       id: 'encounter-' + key,
@@ -714,6 +716,79 @@ for (const item of cubeItems.uniques) {
   }
   uniquePages.set(item.id, page);
   database.push(page);
+}
+
+const rewardConditions = {
+  jackpot: ['jackpot', 'джекпот', '大奖', '잭팟'],
+  'wave chest': ['wave chest', 'сундук за волны', '波次宝箱', '웨이브 상자'],
+  'any kill in eligible Ruptures': [
+    'any kill in eligible Ruptures',
+    'любое убийство в подходящих разломах',
+    '在符合条件的裂隙中击杀任意敌人',
+    '조건에 맞는 균열에서 적 처치',
+  ],
+};
+
+function rewardLocations(locations) {
+  return [0, 1, 2, 3]
+    .map((language) =>
+      locations
+        .map((location) =>
+          location
+            .split(' · ')
+            .map((part) => {
+              if (part.startsWith('×'))
+                return (
+                  ['pool weight', 'вес в пуле', '掉落池权重', '드롭 풀 가중치'][language] +
+                  ' ' +
+                  part
+                );
+              return rewardConditions[part]?.[language] ?? part;
+            })
+            .join(' · '),
+        )
+        .join(', '),
+    )
+    .join('|');
+}
+
+// Keep reward conditions from the catalog, including jackpots and wave chests.
+for (const guide of database.filter((entry) => entry.category === 'mechanics')) {
+  const sources = new Set([
+    ...[...dropSourcePages].filter(([, page]) => page.id === guide.id).map(([name]) => name),
+  ]);
+  const drops = [];
+  const rows = [];
+  for (const page of uniquePages.values()) {
+    const drop = uniqueDrops[page.uniqueId];
+    const locations = (drop?.sources || []).filter((name) => sources.has(name.split(' · ')[0]));
+    if (drop?.favoured && sources.has(drop.favoured.zone))
+      locations.push(drop.favoured.zone + ' · ×' + drop.favoured.weightMultiplier);
+    if (!locations.length) continue;
+    drops.push(page);
+    rows.push([
+      page.title,
+      page.paragraphs[0],
+      rewardLocations(locations),
+      drop.flags?.includes('Chase') ? 'Chase' : '—',
+    ]);
+  }
+  if (!rows.length) continue;
+  guide.damageTables = [
+    ...(guide.damageTables || []),
+    {
+      group: 'uniqueItems',
+      title: 'Unique drops|Уникальная добыча|暗金掉落|고유 아이템 드롭',
+      headers: [
+        'Unique|Уник|暗金|고유 아이템',
+        'Base|База|基底|베이스',
+        'Source|Источник|来源|출처',
+        'Chase',
+      ],
+      rows,
+      targets: new Map(rows.map((row, i) => [row, drops[i].id])),
+    },
+  ];
 }
 
 // Source overview tables share the same catalog identities as their item cards.

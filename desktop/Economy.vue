@@ -785,7 +785,7 @@ onMounted(() => {
     </div>
     <Dashboard v-if="tab === 'home'" :catalog="catalog" @open="fromDashboard" />
     <section v-if="tab === 'hud'" style="grid-column: 1/-1; min-width: 0">
-      <PersonalStats setup-hud :target-visit="targetVisit" />
+      <PersonalStats setup-hud :target-visit="targetVisit" @visit-revealed="targetVisit = null" />
     </section>
     <CraftGuides
       v-if="tab === 'guides'"

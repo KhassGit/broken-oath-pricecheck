@@ -34,6 +34,7 @@ const settingsSections = [
   ['placement', 'Position', 'Положение'],
   ['telemetry', 'Diagnostics', 'Диагностика'],
 ];
+defineEmits(['visit-revealed']);
 const props = defineProps({ setupHud: Boolean, targetVisit: { type: Number, default: undefined } });
 const source = ref('map'),
   shortcut = ref('');
@@ -87,13 +88,20 @@ watch(panel, (element, previous, onCleanup) => {
   onCleanup(() => observer.disconnect());
 });
 let timer, stopHudUpdates;
+let refreshSequence = 0;
+let lastApplied = 0;
 async function refresh() {
+  const request = ++refreshSequence;
   try {
-    data.value = await window.oath.stats();
+    const snapshot = await window.oath.stats();
+    if (request <= lastApplied) return;
+    data.value = snapshot;
     error.value = false;
   } catch {
+    if (request <= lastApplied) return;
     error.value = true;
   }
+  lastApplied = request;
 }
 onMounted(() => {
   window.oath.bindings().then((v) => (shortcut.value = v.hud || ''));
@@ -111,6 +119,7 @@ function refreshVisible() {
   if (!document.hidden) refresh();
 }
 onUnmounted(() => {
+  lastApplied = Infinity;
   document.removeEventListener('visibilitychange', refreshVisible);
   clearInterval(timer);
   stopHudUpdates?.();
@@ -323,7 +332,13 @@ const fmt = (n) => n.toLocaleString(locale.value);
       </button>
     </nav>
     <PageLoading v-if="!settings && !error" />
-    <p v-if="error">{{ tr('Tracker unavailable', 'Трекер недоступен') }}</p>
+    <p v-if="error" role="status">
+      {{
+        settings
+          ? tr('Showing last available tracker data', 'Показаны последние доступные данные трекера')
+          : tr('Tracker unavailable', 'Трекер недоступен')
+      }}
+    </p>
     <template v-if="settings">
       <label v-if="!setupHud"
         >{{ tr('Source', 'Источник') }}
@@ -358,6 +373,7 @@ const fmt = (n) => n.toLocaleString(locale.value);
         :target-visit="targetVisit"
         :quotes="data.lootQuotes"
         :date="data.quoteDate"
+        @visit-revealed="$emit('visit-revealed', $event)"
       />
       <template v-if="!setupHud || hubTab === 'currency'">
         <div v-if="setupHud" class="session-actions">

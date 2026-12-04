@@ -98,6 +98,8 @@ export const lootGuides = [
       'The icon identifies the boss reward. Base counts below come from the chart data. Hover a destination for its final count, including the depth bonus every 25 columns and the ×1.5 Restless modifier.|Значок определяет награду босса. В таблице базовые количества. Наведи курсор на узел перед поездкой: карточка учитывает бонус каждые 25 колонок и множитель Restless ×1,5.|图标表示首领奖励。下表为基础数量。悬停查看每25列深度加成与 Restless ×1.5 后的实际数量。|아이콘은 보스 보상입니다. 표는 기본 수량이며 목적지에 마우스를 올리면 25열마다의 보너스와 Restless ×1.5를 반영한 수량을 볼 수 있습니다.',
       'Red and Core show one reward. The Core icon enters the base pool at column 10. The Entrance is the starting position.|Red и Core показывают по одной награде. Core входит в базовый пул с колонки 10. The Entrance — стартовая позиция.|Red 与 Core 各显示一份奖励。Core 从第10列进入基础池。The Entrance 是起点。|Red와 Core는 보상 하나를 표시합니다. Core는 10열부터 기본 풀에 등장합니다. The Entrance는 출발점입니다.',
     ],
+    uniqueRewardNote:
+      'Target Red nodes for a Catacombs red. From RL 100, Guardians also roll for a chase red: 3% base chance, or 12% for the Deep Hall Warden. A Deep Hall appears every 10 columns. Level and depth modify the roll; individual item odds are unknown.|Для фарма уникальных предметов катакомб выбирай узлы Red. С RL 100 Страж также может дать Chase-предмет: базовый шанс 3%, у Стража Deep Hall — 12%. Deep Hall встречается каждые 10 колонок. Уровень и глубина меняют шанс; вероятность конкретного уника неизвестна.|选择 Red 节点获取墓穴红装。从 RL 100 起，守卫另有基础 3% 的概率掉落追逐红装，深厅典狱长为 12%。每 10 列出现深厅。等级和深度会影响概率，单件物品概率未知。|Red 노드에서 지하묘지 붉은 장비를 노리세요. RL 100부터 수호자의 추격 붉은 장비 기본 확률은 3%, 심층 감시자는 12%입니다. 심층 전당은 10열마다 등장합니다. 레벨과 깊이가 확률에 영향을 주며 개별 아이템 확률은 알려지지 않았습니다.',
     headers: ['Node|Узел|节点|노드', 'Boss reward|Награда босса|首领奖励|보스 보상'],
     rows: [
       [

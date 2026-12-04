@@ -26,14 +26,21 @@ const kind = (row) => row.entry.route?.section || 'search';
 const label = (row) => t(sections.find(([id]) => id === kind(row))?.[1] || 'Поиски');
 const name = (row) =>
   row.entry.title || row.entry.card?.title || row.baseName || t('Поиск предметов');
+const terms = computed(() => normalizeWikiSearch(query.value).trim().split(/\s+/).filter(Boolean));
+function matchedMods(row) {
+  if (!terms.value.length || row.entry.route || !row.mods) return '';
+  return row.mods
+    .split(' · ')
+    .filter((mod) => terms.value.some((term) => normalizeWikiSearch(mod).includes(term)))
+    .join(' · ');
+}
 const matches = computed(() => {
-  const terms = normalizeWikiSearch(query.value).trim().split(/\s+/).filter(Boolean);
-  if (!terms.length) return props.filteredFavorites;
+  if (!terms.value.length) return props.filteredFavorites;
   return props.filteredFavorites.filter((row) => {
     const text = normalizeWikiSearch(
       [name(row), label(row), row.mods, row.baseName, ...(row.typeLabels || [])].join(' '),
     );
-    return terms.every((term) => text.includes(term));
+    return terms.value.every((term) => text.includes(term));
   });
 });
 async function removeFavorite(event, id) {
@@ -140,6 +147,7 @@ const date = computed(
                     @error.once="$event.target.src = './tray.png'"
                   /><span>{{ name(r) }}</span>
                 </button>
+                <small v-if="matchedMods(r)" class="matched-mods">{{ matchedMods(r) }}</small>
               </td>
               <td>{{ label(r) }}</td>
               <td>{{ savedTime(r) == null ? '—' : date.format(savedTime(r)) }}</td>
@@ -170,7 +178,16 @@ const date = computed(
             {{ t('Добавляйте записи звездой на нужной странице.') }}
           </p>
           <button
-            v-if="filteredFavorites.length && (query || section)"
+            v-if="section && matches.length"
+            @click="
+              section = '';
+              searchInput.focus();
+            "
+          >
+            {{ t('Все разделы') }} · {{ matches.length }}
+          </button>
+          <button
+            v-else-if="filteredFavorites.length && (query || section)"
             @click="
               query = '';
               section = '';
@@ -286,6 +303,12 @@ const date = computed(
   align-items: center;
   gap: 8px;
   text-align: left;
+}
+.matched-mods {
+  display: block;
+  margin-inline-start: 40px;
+  overflow-wrap: anywhere;
+  color: #b6c8d3;
 }
 .saved-open span {
   overflow-wrap: anywhere;

@@ -263,7 +263,10 @@ function recordVisit(session, line, time) {
   const loadout = session.nextVisit || session.visit;
   if (loadout) {
     const sigilEffects = /Display: Sigil: the run's juice \((\d+) sigils?\): (.+)/.exec(line);
-    if (sigilEffects) loadout.sigilEffects = sigilEffects[2].trim();
+    if (sigilEffects) {
+      loadout.sigilEffects = sigilEffects[2].trim();
+      loadout.usedCount ??= Number(sigilEffects[1]);
+    }
     const equipped = /Display: Sigil: (\d+) slotted into \S+ \(([^)]*)\)/.exec(line);
     if (equipped) {
       const ids = equipped[2].trim().split(/\s+/).filter(Boolean);

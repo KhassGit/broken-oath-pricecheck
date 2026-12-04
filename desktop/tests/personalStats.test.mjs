@@ -325,6 +325,13 @@ test('HUD counts 20 of 29 offered Clockwork Cogs once across repeated wallet rea
     await checkSavedWallet(dir, session, mapFarm.credit);
     run('Pouch79: cog 27 -> 47 (+20)');
     await checkSavedWallet(dir, session, mapFarm.credit);
+    assert.deepEqual(
+      farm.currencyEvents.filter((row) => row[3] !== 'offer'),
+      [
+        [100, 'cog', 20, 'save'],
+        [100, 'cog', 20, 'already'],
+      ],
+    );
     for (const target of [farm, hudFarm]) {
       assert.equal(target.coins.cog.gain, 20);
       assert.equal(target.minutes[0].cog, 20);

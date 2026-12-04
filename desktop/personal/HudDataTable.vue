@@ -25,7 +25,9 @@ const ordered = computed(() =>
   [...(props.rows ?? [])].sort((a, b) => {
     const x = props.value(a, key.value),
       y = props.value(b, key.value);
-    if (x == null || y == null) return Number(x == null) - Number(y == null);
+    const xMissing = x == null || x === '' || x === '—';
+    const yMissing = y == null || y === '' || y === '—';
+    if (xMissing || yMissing) return Number(xMissing) - Number(yMissing);
     return (
       (asc.value ? 1 : -1) * (typeof x === 'string' ? x.localeCompare(y, locale.value) : x - y)
     );
