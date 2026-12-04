@@ -1,3 +1,4 @@
+import { itemTypes } from './itemTypes.js';
 import { ailmentPages, dotDetails } from './ailments.js';
 import { combatSourceTables, damageOverview, damageTypes } from './damageTypes.js';
 import { formatUniqueMod, hasDisplayableUniqueMod, uniqueItemTitle } from './formatUniqueMod.mjs';
@@ -118,6 +119,7 @@ export const database = [
   ...currencyGuides,
   ...forgeGuides,
   ...cubeRecords,
+  ...itemTypes,
   ...characterStats,
   ...ailmentPages,
   damageOverview,

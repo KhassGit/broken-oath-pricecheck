@@ -5822,6 +5822,7 @@
     },
     {
       "id": "idol_pebble",
+      "cells": 1,
       "name": "Pebble Idol",
       "slot": "Idol",
       "kind": "Idol 1x1",
@@ -5833,6 +5834,7 @@
     },
     {
       "id": "idol_chisel",
+      "cells": 2,
       "name": "Chisel Idol",
       "slot": "Idol",
       "kind": "Idol 1x2",
@@ -5844,6 +5846,7 @@
     },
     {
       "id": "idol_ingot",
+      "cells": 2,
       "name": "Ingot Idol",
       "slot": "Idol",
       "kind": "Idol  2x1",
@@ -5855,6 +5858,7 @@
     },
     {
       "id": "idol_pick",
+      "cells": 3,
       "name": "Pick Idol",
       "slot": "Idol",
       "kind": "Idol 1x3",
@@ -5866,6 +5870,7 @@
     },
     {
       "id": "idol_seam",
+      "cells": 3,
       "name": "Seam Idol",
       "slot": "Idol",
       "kind": "Idol  3x1",
@@ -5877,6 +5882,7 @@
     },
     {
       "id": "idol_pillar",
+      "cells": 4,
       "name": "Pillar Idol",
       "slot": "Idol",
       "kind": "Idol 1x4",
@@ -5888,6 +5894,7 @@
     },
     {
       "id": "idol_tunnel",
+      "cells": 4,
       "name": "Tunnel Idol",
       "slot": "Idol",
       "kind": "Idol  4x1",
@@ -5899,6 +5906,7 @@
     },
     {
       "id": "idol_ancestor",
+      "cells": 4,
       "name": "Ancestor Idol",
       "slot": "Idol",
       "kind": "Grand Idol  2x2",

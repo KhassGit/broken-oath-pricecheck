@@ -1,5 +1,6 @@
 import { indexGroups } from './indexGroups.mjs';
 export const categories = {
+  itemTypes: 'Item types|Типы предметов|物品类型|아이템 유형',
   damageTypes: 'Damage types|Типы урона|伤害类型|피해 유형',
   characterStats: 'Character stats|Статы персонажа|角色属性|캐릭터 능력치',
   uniqueItems: 'Uniques|Уники|暗金物品|고유 아이템',
@@ -22,6 +23,7 @@ export const categories = {
   gear: 'Equipment|Экипировка|装备|장비',
 };
 export const groups = {
+  gearTypes: 'Equipment|Экипировка|装备|장비',
   combatStats: 'Combat stats|Боевые характеристики',
   attributes: 'Attributes|Атрибуты|属性|능력치',
   uniqueItems: 'Unique items|Уникальные предметы|暗金物品|고유 아이템',
@@ -51,7 +53,11 @@ export function translate(text, lang) {
   const parts = text.split('|');
   return parts[{ en: 0, ru: 1, zh: 2, ko: 3 }[lang]] || parts[0];
 }
-export const normalizeWikiSearch = (text) => text.toLowerCase().replace(/['’‘ʼ＇]/gu, '');
+export const normalizeWikiSearch = (text) =>
+  text
+    .toLowerCase()
+    .replace(/['’‘ʼ＇]/gu, '')
+    .replace(/(?<=\p{L})[-‐‑–](?=\p{L})/gu, ' ');
 
 export function findGuides(guides, category, group, query) {
   const exact = normalizeWikiSearch(query).trim();
@@ -79,6 +85,7 @@ export function findGuides(guides, category, group, query) {
   if (!exact) return matches;
   const rank = (guide) => {
     const titles = normalizeWikiSearch(guide.title).split('|');
+    if (guide.category === 'itemTypes' && titles.includes(exact)) return -1;
     if (titles.includes(exact) || titles.includes(terms.join(''))) return 0;
     if (guide.aliases?.some((alias) => normalizeWikiSearch(alias) === exact)) return 1;
     if (titles.some((title) => title.startsWith(exact))) return 2;

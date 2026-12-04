@@ -279,6 +279,11 @@ Ctrl+D занят другим приложением.|Ctrl+D is in use by anoth
 Без изменений · 0%|Unchanged · 0%|无变化 · 0%|변동 없음 · 0%
 История цены|Price history|价格历史|가격 기록
 Минимальная цена|Lowest ask|最低挂单价|최저 판매가
+Архив|Archive|归档|보관함
+Архивный снимок|Archived snapshot|历史快照|보관된 스냅샷
+Умения и поддержки|Skills and supports|技能与辅助|스킬 및 보조
+Экипировка отсутствует в снимке.|No equipment recorded in this snapshot.|此快照未记录装备。|이 스냅샷에 기록된 장비가 없습니다.
+В снимке нет данных об умениях.|No skills recorded in this snapshot.|此快照未记录技能。|이 스냅샷에 기록된 스킬이 없습니다.
 Снимок билда отсутствует|No build snapshot available|暂无角色构筑快照|빌드 스냅샷이 없습니다
 Не удалось загрузить билд|Could not load build|无法加载角色构筑|빌드를 불러오지 못했습니다
 Не удалось загрузить рейтинг|Could not load rankings|无法加载排行榜|순위를 불러오지 못했습니다
@@ -315,6 +320,10 @@ Ctrl+D занят другим приложением.|Ctrl+D is in use by anoth
 Лотов в снимке рынка|Market snapshot listings|市场快照中的挂单数|시장 스냅샷 매물 수
 Снимок рынка ещё не получен|Market snapshot not received yet|尚未收到市场快照|아직 시장 데이터를 받지 못했습니다
 Справочные цены публичной лиги|Public league reference prices|公共联赛参考价格|공개 리그 참고 가격
+В снимке есть лоты этого уника. Текущий поиск их не показывает.|This unique has listings in the snapshot. None match the current search.|快照中有此暗金物品的挂单，但当前搜索没有匹配结果。|스냅샷에 이 고유 아이템의 매물이 있지만 현재 검색과 일치하는 매물이 없습니다.
+Показать все лоты этого уника|Show all listings for this unique|显示此暗金物品的所有挂单|이 고유 아이템의 모든 매물 보기
+Для подходящих лотов указана другая валюта.|No matching listing quotes the selected currency.|没有匹配的挂单使用所选货币报价。|선택한 화폐로 표시된 매물이 없습니다.
+Фильтр цены исключил все подходящие лоты.|The price filter excludes all matching listings.|价格筛选排除了所有匹配挂单。|가격 필터로 인해 일치하는 매물이 모두 제외되었습니다.
 В полученном снимке нет совпадений.|No matching listings in this snapshot.|当前快照没有匹配结果。|이 스냅샷에 일치하는 매물이 없습니다.
 API ограничил выдачу. На рынке могут быть другие лоты.|The API capped this snapshot. Other listings may exist.|接口限制了快照大小，市场可能还有其他挂单。|API 한도로 일부 매물이 빠질 수 있습니다.
 Нет распознанных строк для фильтрации. Можно выбрать мод вручную.|No modifiers recognized. Select a modifier manually.|未识别到词缀。可手动选择。|인식된 속성이 없습니다. 직접 선택할 수 있습니다.

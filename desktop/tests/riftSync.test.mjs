@@ -198,3 +198,54 @@ test('invalid Rift snapshots do not block a corrected report or report an oversi
   }
   assert.deepEqual(posted, [0, 1, 2]);
 });
+
+test('a failed scan upload retries without interrupting profile and farm delivery', async (t) => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'profile-report-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(
+    path.join(dir, 'usage.json'),
+    JSON.stringify({ enabled: true, telemetryRevision: 3 }),
+  );
+  let tick;
+  t.mock.method(globalThis, 'setInterval', (fn) => {
+    if (fn.name === 'send') tick = fn;
+    return { unref() {} };
+  });
+  t.mock.method(globalThis, 'setTimeout', () => ({ unref() {} }));
+  const hero = { name: 'Test', role: 'Mage', displayName: 'Example', build: { level: 90 } };
+  const farm = { duration: 1000 };
+  const hud = { state: 'waiting', events: [] };
+  const profiles = [],
+    failures = [];
+  t.mock.method(globalThis, 'fetch', async (_url, options) => {
+    const data = JSON.parse(options.body);
+    if (data.scanFailure) {
+      failures.push(data.scanFailure.key);
+      if (failures.length === 1) throw Error('network unavailable');
+    } else if (new URL(_url).pathname === '/heartbeat')
+      profiles.push([data.hero, data.farm, data.hud]);
+    return new Response(null, { status: 204 });
+  });
+  const record = usage.startUsage(
+    { on() {}, getPath: () => dir, getVersion: () => '1.4.213', isPackaged: true },
+    { handle() {}, on() {} },
+    false,
+    () => farm,
+    () => hero,
+    () => {
+      if (!profiles.length) throw Error('HUD snapshot unavailable');
+      return hud;
+    },
+  );
+  record(false, { reason: 'copy' });
+  await tick();
+  await tick();
+  await tick();
+  assert.deepEqual(profiles, [
+    [hero, farm, undefined],
+    [hero, farm, hud],
+    [hero, farm, hud],
+  ]);
+  assert.equal(failures.length, 2);
+  assert.equal(failures[0], failures[1]);
+});

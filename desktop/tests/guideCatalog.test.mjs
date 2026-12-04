@@ -129,3 +129,17 @@ test('expanded codex articles keep their headings, notes and examples searchable
     assert.deepEqual(findGuides([guide], 'codex', '', query), [guide]);
   }
 });
+
+test('wiki search ranks the same base first across word-separating hyphens', () => {
+  const ring = { category: 'bases', group: 'Ring', title: 'Two-Stone Ring' };
+  const partial = { ...ring, title: 'Two-Stone Ring fragment' };
+  for (const query of ['Two-Stone Ring', 'Two‑Stone Ring', 'two stone ring']) {
+    assert.equal(findGuides([partial, ring], 'bases', 'Ring', query)[0], ring);
+  }
+});
+
+test('exact base name precedes an item type alias', () => {
+  const type = { category: 'itemTypes', title: 'Dwarven runes', aliases: ['Dwarven Rune'] };
+  const base = { category: 'bases', title: 'Dwarven Rune' };
+  assert.deepEqual(findGuides([type, base], '', '', 'Dwarven Rune'), [base, type]);
+});

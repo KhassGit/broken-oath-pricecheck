@@ -15,8 +15,9 @@ const saved = computed(() =>
 <template>
   <button
     class="bookmark"
+    type="button"
     :aria-pressed="saved"
-    :title="t('Избранное') + ' · ' + title"
+    :title="t(saved ? 'Из избранного' : 'В избранное') + ' · ' + title"
     :aria-label="t('Избранное') + ' · ' + title"
     @click="toggleDestination(route, title, icon)"
   >

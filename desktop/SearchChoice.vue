@@ -68,6 +68,19 @@ function choose(o) {
     close();
   }
 }
+function handleSearchKey(event) {
+  if (event.isComposing || event.keyCode === 229) {
+    event.stopPropagation();
+    return;
+  }
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    choose(matches.value[active.value]);
+  } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault();
+    move(event.key === 'ArrowDown' ? 1 : -1);
+  }
+}
 async function move(n) {
   active.value = Math.max(0, Math.min(matches.value.length - 1, active.value + n));
   await nextTick();
@@ -93,7 +106,7 @@ onBeforeUnmount(() => {
     ref="trigger"
     type="button"
     class="choice-trigger"
-    :aria-label="label || chosen?.label"
+    :aria-label="label || chosen?.label || placeholder || t('Поиск по названию')"
     aria-haspopup="dialog"
     :aria-expanded="open"
     @click.prevent="toggle"
@@ -108,7 +121,7 @@ onBeforeUnmount(() => {
       ref="panel"
       class="choice-panel"
       role="dialog"
-      :aria-label="label || chosen?.label"
+      :aria-label="label || chosen?.label || placeholder || t('Поиск по названию')"
       :style="position"
       @keydown.esc.stop.prevent="close"
       @focusout="
@@ -124,9 +137,7 @@ onBeforeUnmount(() => {
         :placeholder="t('Поиск по названию')"
         :aria-label="t('Поиск по названию')"
         @input="active = 0"
-        @keydown.down.prevent="move(1)"
-        @keydown.up.prevent="move(-1)"
-        @keydown.enter.prevent="choose(matches[active])"
+        @keydown="handleSearchKey"
       />
       <div class="choice-results">
         <button

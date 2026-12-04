@@ -5,10 +5,10 @@ import { t, locale } from '../locale';
 const props = defineProps({
   favoriteLabel: { type: String, default: undefined },
   removeLabel: { type: String, default: undefined },
-  filteredFavorites: { type: Array, default: undefined },
+  filteredFavorites: { type: Array, default: () => [] },
 });
 const emit = defineEmits(['open', 'remove']);
-const query = defineModel('filter', { type: String });
+const query = defineModel('filter', { type: String, default: '' });
 const section = defineModel('category', { type: [String, Number] });
 const sections = [
   ['', 'Все разделы', 'tray.png'],
@@ -24,7 +24,8 @@ const sort = ref('date'),
   descending = ref(true);
 const kind = (row) => row.entry.route?.section || 'search';
 const label = (row) => t(sections.find(([id]) => id === kind(row))?.[1] || 'Поиски');
-const name = (row) => row.entry.title || row.baseName;
+const name = (row) =>
+  row.entry.title || row.entry.card?.title || row.baseName || t('Поиск предметов');
 const matches = computed(() => {
   const terms = normalizeWikiSearch(query.value).trim().split(/\s+/).filter(Boolean);
   if (!terms.length) return props.filteredFavorites;

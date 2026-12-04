@@ -315,16 +315,19 @@ function startUsage(
         state.id = randomUUID();
         save();
       }
-      const farm = await Promise.resolve(readFarm()).catch(() => null);
-      if (!state.enabled || controller.signal.aborted) return;
-      const hero = await Promise.resolve()
-        .then(readHero)
-        .catch(() => undefined);
+      const [farm, hero, hud, update] = await Promise.all(
+        [readFarm, readHero, readHud, readUpdate].map((read) =>
+          Promise.resolve()
+            .then(read)
+            .catch(() => undefined),
+        ),
+      );
       if (!state.enabled || controller.signal.aborted) return;
       if (state.failures)
         state.failures = state.failures.filter((x) => x.at > Date.now() - 7 * 86400000);
       const pending = state.failures?.[0];
-      if (pending && state.enabled) {
+      async function sendPendingFailure() {
+        if (!pending || !state.enabled || controller.signal.aborted) return;
         const receipt = await fetch(url, {
           method: 'POST',
           redirect: 'error',
@@ -337,26 +340,29 @@ function startUsage(
           save();
         }
       }
-      const response = await fetch(url, {
-        method: 'POST',
-        redirect: 'error',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: state.id,
-          version: app.getVersion(),
-          scans: buckets(),
-          views: state.views || {},
-          hero,
-          farm,
-          hud: readHud?.(),
-          update: readUpdate?.(),
-        }),
-        signal: controller.signal,
-      });
-      if (response.ok) {
-        state.lastDay = day;
-        save();
+      async function sendProfile() {
+        const response = await fetch(url, {
+          method: 'POST',
+          redirect: 'error',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: state.id,
+            version: app.getVersion(),
+            scans: buckets(),
+            views: state.views || {},
+            hero,
+            farm,
+            hud,
+            update,
+          }),
+          signal: controller.signal,
+        });
+        if (response.ok) {
+          state.lastDay = day;
+          save();
+        }
       }
+      await Promise.allSettled([sendProfile(), sendPendingFailure()]);
     } catch {
       /* Retry on the next timer tick. */
     } finally {

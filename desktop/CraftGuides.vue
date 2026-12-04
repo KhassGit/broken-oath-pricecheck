@@ -1,4 +1,5 @@
 <script setup>
+import { baseFamilyOf, gripOf } from './guides/baseFamilies.mjs';
 import WikiTable from './guides/WikiTable.vue';
 import './guides/wikiLayout.css';
 import UniqueFacts from './guides/UniqueFacts.vue';
@@ -7,18 +8,19 @@ function previewLines(g) {
   if (g.uniqueId) {
     const terms = normalizeWikiSearch(query.value).trim().split(/\s+/).filter(Boolean);
     const item = variantsById.get(g.uniqueId);
-    if (item && terms.length) {
-      const matches = (line) => terms.every((term) => normalizeWikiSearch(line).includes(term));
-      const mod = item.lines?.filter(hasDisplayableUniqueMod).map(formatUniqueMod).find(matches);
-      if (mod) return [g.paragraphs[0], mod];
-      const implicit = baseById.get(item.base)?.implicit?.find(matches);
-      if (implicit)
-        return [
-          g.paragraphs[0],
-          msg('Base implicit|Свойство базы|基底固有词缀|베이스 고정 속성') + ' · ' + implicit,
-        ];
-    }
-    return [g.paragraphs[0], msg(g.paragraphs[2])];
+    const mods = (item?.lines || []).filter(hasDisplayableUniqueMod).map(formatUniqueMod);
+    const matches = (line) =>
+      terms.length && terms.every((term) => normalizeWikiSearch(line).includes(term));
+    const implicit = baseById.get(item?.base)?.implicit?.find(matches);
+    return [
+      g.paragraphs[0],
+      ...(implicit
+        ? [msg('Base implicit|Свойство базы|基底固有词缀|베이스 고정 속성') + ' · ' + implicit]
+        : []),
+      ...mods.filter(matches),
+      ...mods.filter((line) => !matches(line)),
+      msg(g.paragraphs[2]),
+    ].filter(Boolean);
   }
   if (g.group === 'runes' || g.group === 'jewels')
     return g.rows
@@ -235,6 +237,7 @@ const guides = computed(() =>
   mode.value === 'database' ? database : mode.value === 'forge' ? forgeLabs : cubeWorkshops,
 );
 const navArt = {
+  itemTypes: 'market-art/i_arm_brigandine_3_helm.webp',
   damageTypes: 'currency/oathshard.png',
   characterStats: 'currency/oathshard.png',
   codex: 'currency/oathshard.png',
@@ -263,6 +266,7 @@ const shelves = [
     title: 'Items & skills|Предметы и умения|物品与技能|아이템과 스킬',
     ids: [
       'gems',
+      'itemTypes',
       'bases',
       'uniqueItems',
       'gear',
@@ -352,18 +356,46 @@ const searchInput = ref(null),
   content = ref(null);
 const msg = (text) => translate(text, locale.value);
 const selectedTag = ref('');
+const baseFamily = ref('');
+const weaponGrip = ref('');
+const baseRows = computed(() =>
+  category.value === 'bases'
+    ? guides.value.filter((entry) => entry.category === 'bases' && entry.group === group.value)
+    : [],
+);
+const baseFamilies = computed(() => [...new Set(baseRows.value.map(baseFamilyOf).filter(Boolean))]);
+const grips = computed(() => [
+  ...new Set(
+    baseRows.value.filter((entry) => baseFamilyOf(entry) === baseFamily.value).map(gripOf),
+  ),
+]);
+function selectBase(family, grip = '') {
+  browse('bases', group.value);
+  baseFamily.value = family;
+  weaponGrip.value = grip;
+}
 const results = computed(() => {
-  const matches = findGuides(guides.value, category.value, group.value, query.value);
+  const matches = findGuides(guides.value, category.value, group.value, query.value).filter(
+    (entry) =>
+      (!baseFamily.value || baseFamilyOf(entry) === baseFamily.value) &&
+      (!weaponGrip.value || gripOf(entry) === weaponGrip.value),
+  );
   return selectedTag.value ? matches.filter((g) => g.tags?.includes(selectedTag.value)) : matches;
 });
 const limit = ref(48);
-watch([category, group, query, mode], () => {
+watch([category, group, query, mode, baseFamily, weaponGrip], () => {
   limit.value = 48;
 });
 const all = computed(() => modes[mode.value]);
+const baseScope = computed(() =>
+  [baseFamily.value, weaponGrip.value].filter(Boolean).map(msg).join(' · '),
+);
 const search = computed(() => {
   const scope = groups[group.value] || categories[category.value];
-  if (scope) return msg('Search in|Поиск в разделе|搜索范围|검색 범위') + ' · ' + msg(scope);
+  if (scope)
+    return (
+      msg('Search in|Поиск в разделе|搜索范围|검색 범위') + ' · ' + (baseScope.value || msg(scope))
+    );
   if (mode.value === 'database')
     return msg(
       'Search items, stats or mechanics|Поиск предметов, статов и механик|搜索物品、属性或机制|아이템, 능력치, 메커니즘 검색',
@@ -381,12 +413,15 @@ function showTag(tag) {
     group: group.value,
     query: query.value,
     tag: selectedTag.value,
+    family: baseFamily.value,
+    grip: weaponGrip.value,
     trail: trail.splice(0),
     limit: limit.value,
   });
   category.value = article.value.category;
   group.value = '';
   query.value = '';
+  baseFamily.value = weaponGrip.value = '';
   selectedTag.value = tag;
   article.value = null;
   nextTick(() => content.value?.focus());
@@ -418,6 +453,7 @@ function follow(entry) {
 function browse(cat = '', sub = '') {
   trail.length = 0;
   tagHistory.length = 0;
+  baseFamily.value = weaponGrip.value = '';
   selectedTag.value = '';
   category.value = cat;
   group.value = sub;
@@ -460,13 +496,17 @@ function stepBack() {
     category.value = origin.category;
     group.value = origin.group;
     query.value = origin.query;
+    baseFamily.value = origin.family;
+    weaponGrip.value = origin.grip;
     selectedTag.value = origin.tag;
     trail.push(...origin.trail);
     read(origin.entry);
     nextTick(() => {
       limit.value = origin.limit;
     });
-  } else if (group.value) browse(category.value);
+  } else if (weaponGrip.value) selectBase(baseFamily.value);
+  else if (baseFamily.value) browse(category.value, group.value);
+  else if (group.value) browse(category.value);
   else if (category.value) browse();
   else if (mode.value !== 'database') switchMode('database');
   else return false;
@@ -486,9 +526,22 @@ const bookmark = computed(() => {
         ? { section: 'guides' }
         : {
             section: 'guides',
-            wiki: { mode: mode.value, category: cat, group: grp, id: entryId(article.value) },
+            wiki: {
+              mode: mode.value,
+              category: cat,
+              group: grp,
+              id: entryId(article.value),
+              ...(!article.value && baseFamily.value
+                ? { family: baseFamily.value.split('|')[0] }
+                : {}),
+              ...(!article.value && weaponGrip.value
+                ? { grip: weaponGrip.value.split('|')[0] }
+                : {}),
+            },
           },
-    title: msg(article.value?.title || groups[grp] || categories[cat] || modes[mode.value]),
+    title: article.value
+      ? msg(article.value.title)
+      : baseScope.value || msg(groups[grp] || categories[cat] || modes[mode.value]),
     icon:
       article.value?.imageSrc ||
       (article.value?.icon ? './market-art/' + article.value.icon + '.webp' : '') ||
@@ -515,7 +568,7 @@ const labEntry = computed(() =>
 function openRecord(g) {
   switchMode('database', recordFor(g));
 }
-watch([article, category, group, query], () => {
+watch([article, category, group, baseFamily, weaponGrip, query], () => {
   if (content.value) content.value.scrollTop = 0;
 });
 watch(
@@ -523,7 +576,15 @@ watch(
   (mark) => {
     if (!mark) return;
     mode.value = mark.mode;
+    query.value = '';
+    limit.value = 48;
     browse(mark.category, mark.group);
+    if (mark.family && mark.category === 'bases' && !mark.id) {
+      baseFamily.value =
+        baseFamilies.value.find((label) => label.split('|')[0] === mark.family) || '';
+      if (baseFamily.value && mark.group === 'MainHand' && mark.grip)
+        weaponGrip.value = grips.value.find((label) => label.split('|')[0] === mark.grip) || '';
+    }
     const id = (mark.category === 'codex' && codexRedirects.get(mark.id)) || mark.id;
     const entry = id && guides.value.find((g) => entryId(g) === id && g.category === mark.category);
     if (entry) article.value = entry;
@@ -532,8 +593,12 @@ watch(
 );
 const navExpanded = ref(false);
 const navToggle = ref(null);
-function selectNav(event) {
-  if (!navExpanded.value || !event.target.closest('button')) return;
+async function selectNav(event) {
+  const button = event.target.closest('button');
+  if (!navExpanded.value || !button) return;
+  await nextTick();
+  if (category.value === 'bases' && button.nextElementSibling?.matches('.subnav, .base-families'))
+    return;
   navExpanded.value = false;
   nextTick(() => content.value?.focus());
 }
@@ -607,14 +672,44 @@ function dismissNav(event) {
             <small>{{ guides.filter((g) => g.category === key).length }}</small>
           </button>
           <div v-if="category === key" class="subnav">
-            <button
-              v-for="[sub, entry] in subgroups"
-              :key="sub"
-              :aria-pressed="group === sub"
-              @click="browse(key, sub)"
-            >
-              <EntryArt class="subgroup-icon" :entry="entry" />{{ msg(groups[sub]) }}
-            </button>
+            <template v-for="[sub, entry] in subgroups" :key="sub">
+              <button
+                :aria-pressed="group === sub && !baseFamily"
+                :aria-expanded="
+                  key === 'bases' &&
+                  ['MainHand', 'OffHand', 'Idol', 'Chest', 'Gloves', 'Boots', 'Helm'].includes(sub)
+                    ? group === sub
+                    : undefined
+                "
+                @click="browse(key, sub)"
+              >
+                <EntryArt class="subgroup-icon" :entry="entry" />{{ msg(groups[sub]) }}
+              </button>
+              <div
+                v-if="key === 'bases' && sub === group && baseFamilies.length"
+                class="base-families"
+              >
+                <template v-for="family in baseFamilies" :key="family">
+                  <button
+                    :aria-expanded="group === 'MainHand' ? baseFamily === family : undefined"
+                    :aria-pressed="baseFamily === family && !weaponGrip"
+                    @click="selectBase(family)"
+                  >
+                    {{ msg(family) }}
+                  </button>
+                  <div v-if="group === 'MainHand' && baseFamily === family" class="base-families">
+                    <button
+                      v-for="grip in grips"
+                      :key="grip"
+                      :aria-pressed="weaponGrip === grip"
+                      @click="selectBase(family, grip)"
+                    >
+                      {{ msg(grip) }}
+                    </button>
+                  </div>
+                </template>
+              </div>
+            </template>
           </div>
         </div>
       </section>
@@ -638,17 +733,41 @@ function dismissNav(event) {
           @input="article = null"
       /></label>
       <nav :aria-label="msg('Breadcrumb|Путь|路径|경로')" class="crumbs">
-        <button @click="browse()">{{ msg(all) }}</button><template v-if="article || category"
+        <button v-if="article || category" @click="browse()">{{ msg(all) }}</button>
+        <span v-else aria-current="page">{{ msg(all) }}</span><template v-if="article || category"
           ><span>›</span
-          ><button @click="browse(article?.category || category)">
-            {{ msg(categories[article?.category || category]) }}
-          </button></template
+          ><button v-if="article || group" @click="browse(article?.category || category)">
+            {{ msg(categories[article?.category || category]) }}</button
+          ><span v-else aria-current="page">{{ msg(categories[category]) }}</span></template
         ><template v-if="article || group"
           ><span>›</span
-          ><button @click="browse(article?.category || category, article?.group || group)">
-            {{ msg(groups[article?.group || group]) }}
-          </button></template
-        ><template v-if="article"
+          ><button
+            v-if="article || baseFamily"
+            @click="browse(article?.category || category, article?.group || group)"
+          >
+            {{ msg(groups[article?.group || group]) }}</button
+          ><span v-else aria-current="page">{{ msg(groups[group]) }}</span></template
+        >
+        <template
+          v-if="
+            baseFamily &&
+            (!article || (article.group === group && baseFamilyOf(article) === baseFamily))
+          "
+        >
+          <span>›</span>
+          <button v-if="weaponGrip || article" @click="selectBase(baseFamily)">
+            {{ msg(baseFamily) }}
+          </button>
+          <span v-else aria-current="page">{{ msg(baseFamily) }}</span>
+          <template v-if="weaponGrip && (!article || gripOf(article) === weaponGrip)">
+            <span>›</span>
+            <button v-if="article" @click="selectBase(baseFamily, weaponGrip)">
+              {{ msg(weaponGrip) }}
+            </button>
+            <span v-else aria-current="page">{{ msg(weaponGrip) }}</span>
+          </template>
+        </template>
+        <template v-if="article"
           ><span>›</span><span aria-current="page">{{ msg(article.title) }}</span></template
         >
       </nav>
@@ -877,7 +996,7 @@ function dismissNav(event) {
                 :title="table.title"
                 :headers="table.headers"
                 :rows="table.rows"
-                :numeric="table.group === 'passives' ? [3] : []"
+                :numeric="table.numeric ?? (table.group === 'passives' ? [3] : [])"
               >
                 <template #item="{ row }">
                   <button
@@ -1202,7 +1321,7 @@ function dismissNav(event) {
       />
       <template v-else
         ><h1>
-          {{ msg(groups[group] || categories[category] || all)
+          {{ baseScope || msg(groups[group] || categories[category] || all)
           }}<template v-if="selectedTag">
             · {{ selectedTag.replace(/([a-z])([A-Z])/g, '$1 $2') }}</template
           >
@@ -1226,6 +1345,7 @@ function dismissNav(event) {
             v-for="g in results.slice(0, limit)"
             :key="g.category + g.group + entryId(g)"
             class="guide-card"
+            :class="{ 'unique-result': g.uniqueId }"
             @click="read(g)"
           >
             <EntryArt :entry="g" /><span
@@ -1368,6 +1488,9 @@ function dismissNav(event) {
 }
 .guide-nav button {
   width: 100%;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1455,6 +1578,12 @@ function dismissNav(event) {
   background: #202e39;
   border: 1px solid #394b57;
   border-radius: 6px;
+}
+.guide-card.unique-result {
+  align-items: flex-start;
+}
+.unique-result .card-effect + .card-effect {
+  margin-top: 4px;
 }
 .guide-card img {
   width: 36px;
@@ -1714,6 +1843,11 @@ function dismissNav(event) {
 .guide-nav {
   padding-bottom: 24px;
 }
+.base-families {
+  margin-inline-start: 0.65rem;
+  padding-inline-start: 0.35rem;
+  border-inline-start: 1px solid #39515f;
+}
 .subnav .subgroup-icon {
   width: 18px;
   height: 18px;
@@ -1800,29 +1934,5 @@ function dismissNav(event) {
 }
 .codex-links button:hover {
   background: #29443f;
-}
-.wiki-nav-toggle {
-  display: none;
-}
-@media (max-width: 600px) {
-  .guide-library {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-  .wiki-nav-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 14px;
-  }
-  .guide-library .guide-nav {
-    display: none;
-  }
-  .guide-library.expanded .guide-nav {
-    display: block;
-  }
-  .guide-library.expanded .guide-content {
-    display: none;
-  }
 }
 </style>

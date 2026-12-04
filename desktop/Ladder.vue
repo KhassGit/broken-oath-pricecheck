@@ -219,7 +219,7 @@ async function load() {
         time: live.generated_at,
         equipmentTime: snapshot?.time,
         heroes,
-        covered: heroes.filter((h) => Array.isArray(h.gear_keys)).length,
+        covered: heroes.filter((h) => Array.isArray(h.worn)).length,
       };
     }
     if (hero.value)
@@ -729,7 +729,7 @@ function shortStamp(value) {
             <option v-for="league in leagueOptions" :key="league.id" :value="league.id">
               {{ league.name }}
             </option>
-            <optgroup :label="locale === 'ru' ? 'Архив' : 'Archive'">
+            <optgroup :label="t('Архив')">
               <option value="archive">{{ archive.name }}</option>
             </optgroup>
           </select>
@@ -742,12 +742,15 @@ function shortStamp(value) {
           <div>
             <dt>{{ t('Индекс экипировки') }}</dt>
             <dd :title="localTime(index.equipmentTime, locale)">
-              {{ shortStamp(index.equipmentTime) }}
+              {{ index.equipmentTime ? shortStamp(index.equipmentTime) : t('Нет данных') }}
             </dd>
           </div>
           <div>
             <dt>{{ t('Профили') }}</dt>
-            <dd>{{ fmt(index.covered) }} / {{ fmt(index.heroes.length) }}</dd>
+            <dd>
+              {{ Number.isFinite(index.covered) ? fmt(index.covered) : '—' }} /
+              {{ fmt(index.heroes.length) }}
+            </dd>
           </div>
         </dl>
       </header>
@@ -1011,24 +1014,23 @@ function shortStamp(value) {
       </header>
       <section v-if="ladderLeague.snapshot" class="archive-summary">
         <p>
-          {{ locale === 'ru' ? 'Архивный снимок' : 'Archived snapshot' }} ·
+          {{ t('Архивный снимок') }} ·
           {{ localTime(index.time, locale) }}
         </p>
-        <h2>{{ t('Экипировка') }} · {{ hero.gear_keys?.length || 0 }}</h2>
+        <h2>{{ t('Экипировка') }} · {{ hero.gear_keys?.length ?? '—' }}</h2>
         <ul v-if="hero.gear_keys?.length">
           <li v-for="([base, unique, rarity], i) in hero.gear_keys" :key="i">
             {{ wornName(unique || base) }} · {{ rarity }}
           </li>
         </ul>
         <p v-else>
-          {{
-            locale === 'ru'
-              ? 'Экипировка отсутствует в снимке.'
-              : 'No equipment recorded in this snapshot.'
-          }}
+          {{ t('Экипировка отсутствует в снимке.') }}
         </p>
-        <h2>{{ locale === 'ru' ? 'Умения и поддержки' : 'Skills and supports' }}</h2>
-        <ul>
+        <h2>{{ t('Умения и поддержки') }}</h2>
+        <p v-if="!Object.keys(hero.skill_links || {}).length">
+          {{ t('В снимке нет данных об умениях.') }}
+        </p>
+        <ul v-else>
           <li v-for="(supports, skill) in hero.skill_links" :key="skill">
             <strong>{{ label(skill) }}</strong><span v-if="supports.length">
               · {{ supports.map(label).join(', ') }}</span

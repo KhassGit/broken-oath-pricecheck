@@ -165,6 +165,7 @@ const {
   pick,
   selectedCount,
   coins,
+  emptyPriceReason,
   display,
   groups,
   countSeller,
@@ -656,6 +657,7 @@ onMounted(() => {
           ref="offersSection"
           v-model:currency="currency"
           :display="display"
+          :empty-price-reason="emptyPriceReason"
           :selected-count="selectedCount"
           :exact-count="
             item.uid && !display.length

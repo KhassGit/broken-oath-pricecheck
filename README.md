@@ -6,6 +6,8 @@ Check what sellers are asking for a drop without leaving **Broken Oath**. Track 
 
 ![Price check, Market, Wiki, Ladder, Cube and Forge, and Rift history](docs/showcase/oath-tools-english-interface-deck.png)
 
+Browse Wiki item bases by [weapon family and grip](docs/showcase/wiki-weapon-grip.png), armour defence, off-hand type or idol size. [Unique result cards](docs/showcase/wiki-unique-glove-modifiers.png) show modifier ranges directly in the list. Matching modifiers appear first when you search.
+
 Rift history syncs when a visit ends and retries pending uploads after a restart. The HUD reconciles wallet material pickups, including Clockwork Cogs. Wiki item cards and tooltips show base stats, and unique search results preview matching modifiers. The Wiki also covers gold gambling at the Settler Wagon.
 
 Price check recognises Flawless Rare exports, accounts for their boosted rolls when estimating tiers, and keeps Min and Max together below the modifier. With telemetry enabled, the app confirms its running version separately from gameplay reports.
