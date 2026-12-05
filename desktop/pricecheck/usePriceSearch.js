@@ -17,6 +17,7 @@ export function usePriceSearch() {
     currency = ref('');
   const mods = ref([]);
   const statGroups = ref([]);
+  const priceCheckBaseReveal = ref(0);
   const sockets = ref('');
   const ranges = ref({});
   const buyout = ref({ min: '', max: '' });
@@ -316,9 +317,10 @@ export function usePriceSearch() {
     return rules.length ? [{ id: 1, type: 'AND', min: 1, max: '', rules }] : [];
   }
   function resetForItem(data) {
-    statGroups.value = itemGroups(
-      !priceByIdentity(data) && ['ocr', 'clipboard'].includes(data.source),
-    );
+    const fromPriceCheck = ['ocr', 'clipboard'].includes(data.source);
+    // Reset the disclosure for each new capture, not for updates to its offers.
+    priceCheckBaseReveal.value = fromPriceCheck ? priceCheckBaseReveal.value + 1 : 0;
+    statGroups.value = itemGroups(!priceByIdentity(data) && fromPriceCheck);
     if (priceByIdentity(data) && statGroups.value.length) statGroups.value[0].disabled = true;
     resetGameNotice();
     enabledImplicits.value = [];
@@ -515,6 +517,7 @@ export function usePriceSearch() {
     currency,
     mods,
     statGroups,
+    priceCheckBaseReveal,
     startTrade,
     gamePending,
     gameNotice,

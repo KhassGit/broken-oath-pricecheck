@@ -1,5 +1,6 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import ItemArtwork from '../ItemArtwork.vue';
+import { computed } from 'vue';
 import DropSummary from '../DropSummary.vue';
 import uniqueDrops from '../uniqueDrops.json';
 import { itemIcon } from '../marketArt';
@@ -22,13 +23,6 @@ function openMarketItem() {
 }
 const artUrl = computed(() => itemIcon(props.item?.base, props.item?.uid));
 const drop = computed(() => uniqueDrops[props.item?.uid]);
-const failedArt = ref('');
-watch(
-  () => props.item,
-  (item) => {
-    if (!item?.background) failedArt.value = '';
-  },
-);
 </script>
 <template>
   <div class="itembar" :class="item?.rarity?.toLowerCase()">
@@ -46,14 +40,7 @@ watch(
         @click="item?.base && openMarketItem()"
       >
         <div v-if="item" class="portrait">
-          <img
-            v-if="artUrl && failedArt !== artUrl"
-            :title="item.title"
-            :src="artUrl"
-            :alt="item.title"
-            referrerpolicy="no-referrer"
-            @error="failedArt = artUrl"
-          /><img v-else title="oath.tools" src="/tray.png" alt="" />
+          <ItemArtwork :src="artUrl" :title="item.title" :alt="item.title" />
         </div>
         <div class="identity filter-name">
           <h1>

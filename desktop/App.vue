@@ -1,4 +1,5 @@
 <script setup>
+import ItemArtwork from './ItemArtwork.vue';
 import { localTime } from './localTime.mjs';
 import { matchesUnique } from './pricecheck/listingFilters.mjs';
 import LeaguePicker from './LeaguePicker.vue';
@@ -151,6 +152,7 @@ const {
   currency,
   mods,
   statGroups,
+  priceCheckBaseReveal,
   startTrade,
   gamePending,
   gameNotice,
@@ -364,7 +366,7 @@ onMounted(() => {
             <ul v-if="lookup || (!item && !status && choices.length)">
               <li v-for="c in choices" :key="c.uid + '|' + c.base">
                 <button @click="pick(c)">
-                  <img :src="itemIcon(c.base, c.uid)" alt="" class="browse-icon" /> {{ c.name }}
+                  <ItemArtwork :src="itemIcon(c.base, c.uid)" class="browse-icon" /> {{ c.name }}
                   <small v-if="c.uid">{{
                     catalog.primalUniques?.includes(c.uid) ? 'Primal' : t('Обычный уник')
                   }}</small>
@@ -467,7 +469,11 @@ onMounted(() => {
                       ></label>
                     </div>
                   </details>
-                  <details class="base-controls" :open="wideSearch">
+                  <details
+                    :key="priceCheckBaseReveal"
+                    class="base-controls"
+                    :open="wideSearch || priceCheckBaseReveal > 0"
+                  >
                     <summary>
                       <strong>{{ t('База поиска') }}</strong><span>{{ currentBase }}</span>
                     </summary>

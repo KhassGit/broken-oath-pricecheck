@@ -1,14 +1,8 @@
 <script setup>
+import ItemArtwork from '../ItemArtwork.vue';
 import sheet from '../ladderArt.json';
-import { computed, ref, watch } from 'vue';
+import { computed } from 'vue';
 const props = defineProps({ entry: { type: Object, default: undefined } });
-const failed = ref(false);
-watch(
-  () => props.entry,
-  () => {
-    failed.value = false;
-  },
-);
 const sprite = computed(() => {
   const i = props.entry.sprite,
     { cols, rows } = sheet.gem;
@@ -22,14 +16,10 @@ const sprite = computed(() => {
 </script>
 <template>
   <i v-if="entry.sprite != null" class="entry-art" :style="sprite" aria-hidden="true"></i
-  ><img
+  ><ItemArtwork
     v-else
     class="entry-art"
-    alt=""
-    :src="
-      failed ? './currency/oathshard.png' : entry.imageSrc || './market-art/' + entry.icon + '.webp'
-    "
-    @error="failed = true"
+    :src="entry.imageSrc || (entry.icon ? './market-art/' + entry.icon + '.webp' : '')"
   />
 </template>
 <style scoped>
