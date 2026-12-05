@@ -454,6 +454,22 @@ worldDropPage.paragraphs.push(
   namedDropExamples(dropCatalog),
 );
 
+// The installed Items/affixes_riven95.json documents the natural promotion threshold.
+database.push({
+  id: 'riven-t0-drops',
+  category: 'loot',
+  group: 'sources',
+  title:
+    'T0 drops: Riven modifiers|Дроп T0: модификаторы Riven|T0 掉落：Riven 词缀|T0 드롭: Riven 속성',
+  recipe: 'T0 drops',
+  keys: 'mod tiers tier 0 т0 тир 0 уровень локации уровень рифта',
+  imageSrc: './mechanics/world.webp',
+  headings: ['Where to farm|Где фармить|刷取地点|파밍 장소'],
+  paragraphs: [
+    'From Rupture Level 120, an eligible T1 modifier on dropped gear can become a Riven (T0) modifier. RL 120 is the map threshold. All 71 Riven T0 entries in the item table list item level 84. The game table does not specify the chance per drop.|Начиная с Rupture Level 120 подходящий мод T1 на выпавшей экипировке может стать Riven (T0). RL 120 — порог карты. У всех 71 модификаторов Riven T0 в таблице предметов указан уровень предмета 84. Таблица игры не указывает шанс на один выпавший предмет.|从裂隙等级 120 起，掉落装备上符合条件的 T1 词缀有机会升为 Riven（T0）。RL 120 是地图门槛。物品表中全部 71 个 Riven T0 词缀的物品等级均为 84。游戏表未注明每次掉落的概率。|균열 레벨 120부터 드롭 장비의 해당 T1 속성이 Riven(T0)으로 승급할 수 있습니다. RL 120은 지도 기준입니다. 아이템 표에서 Riven T0 속성 71개의 아이템 레벨은 모두 84입니다. 게임 표에는 드롭당 확률이 명시되어 있지 않습니다.',
+  ],
+});
+
 const rateGroups = {
   Unique: 'Uniques|Уники',
   Base: 'Bases|Базы',
