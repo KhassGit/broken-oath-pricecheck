@@ -21,6 +21,7 @@ import { uniquePages } from './guides/craftingDatabase.js';
 import MarketDropInfo from './MarketDropInfo.vue';
 import MarketItemCard from './MarketItemCard.vue';
 import { exactNoOfferMatch, offerAbsence } from './marketCatalogMatch.mjs';
+import { selectMarketSnapshot } from './marketSnapshot.mjs';
 import MarketSparkline from './MarketSparkline.vue';
 import PriceEquivalent from './PriceEquivalent.vue';
 import {
@@ -409,7 +410,10 @@ function previousPage() {
 }
 const dates = computed(() => Object.keys(data.value).sort());
 const last = computed(() => dates.value.at(-1));
-const current = computed(() => catalog.value.marketRows ?? data.value[last.value]?.rows ?? []);
+const quoteSnapshot = computed(() =>
+  selectMarketSnapshot(catalog.value, data.value[last.value], marketLeague?.id),
+);
+const current = computed(() => quoteSnapshot.value?.rows ?? []);
 const dayNumber = (k) => Date.parse(k) / 86400000;
 const refreshTime = ref(Date.now());
 const archived = computed(() => Date.parse(marketLeague?.end) <= refreshTime.value);
@@ -519,16 +523,13 @@ const marketCandidates = computed(() => {
 const slots = computed(() =>
   [...new Set(marketCandidates.value.map((r) => r[3]).filter(Boolean))].sort(),
 );
-const quoteTime = computed(() =>
-  Date.parse(catalog.value.marketRows != null ? catalog.value.date : last.value),
-);
+const quoteTime = computed(() => Date.parse(quoteSnapshot.value?.time));
 const noOfferText = computed(() => {
-  const snapshot = catalog.value.marketRows != null ? catalog.value : data.value[last.value];
   return {
     unavailable: 'Данные о предложениях недоступны',
     sample: 'Нет предложений в выборке',
     snapshot: 'Нет предложений в снимке',
-  }[offerAbsence(quoteTime.value, snapshot?.capped)];
+  }[offerAbsence(quoteTime.value, quoteSnapshot.value?.capped)];
 });
 const periodEnd = computed(() => (archived.value ? Date.parse(last.value) : refreshTime.value));
 function change(r) {
@@ -698,12 +699,13 @@ onMounted(() => {
     }
     if (d.kind === 'appraisal') appraisal.value = d;
     if (d.kind === 'catalog') {
+      const liveRows = selectMarketSnapshot(d, undefined, marketLeague?.id)?.rows;
       if (
-        !catalog.value.date &&
-        d.marketRows?.length &&
-        !d.marketRows.some((r) => r[4] === currency.value)
+        !selectMarketSnapshot(catalog.value, undefined, marketLeague?.id) &&
+        liveRows?.length &&
+        !liveRows.some((r) => r[4] === currency.value)
       )
-        currency.value = d.marketRows[0][4];
+        currency.value = liveRows[0][4];
       catalog.value = d;
       requestLots();
     }
@@ -1119,13 +1121,13 @@ onMounted(() => {
         <p>
           <template v-if="referenceMarket"
             >{{ t('Справочные цены публичной лиги') }} · {{ referenceMarket }} · </template
-          >{{ t('Цены выставления') }} · {{ localTime(catalog.date || data[last]?.time, locale) }} ·
+          >{{ t('Цены выставления') }} · {{ localTime(quoteSnapshot?.time, locale) }} ·
           {{ t('Снимков за период') }}: {{ period.length }}
           <span v-if="archived && last">
             · {{ locale === 'ru' ? 'Архив по' : 'Archive through' }}
             {{ localTime(last, locale) }}</span
           >
-          <span v-if="catalog.capped ?? data[last]?.capped"> · {{ t('Лимит API') }}</span>
+          <span v-if="quoteSnapshot?.capped"> · {{ t('Лимит API') }}</span>
         </p>
         <button
           v-if="wikiSections[category]"
