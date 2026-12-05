@@ -80,6 +80,7 @@ export function findGuides(guides, category, group, query) {
         g.outcome,
         g.keys,
         ...(g.aliases || []),
+        ...(g.searchAliases || []),
         ...(g.category === 'codex'
           ? [g.headings, g.paragraphs, g.notes, g.playerExamples].flat(2)
           : []),
@@ -92,7 +93,12 @@ export function findGuides(guides, category, group, query) {
     const titles = normalizeWikiSearch(guide.title).split('|');
     if (guide.category === 'itemTypes' && titles.includes(exact)) return -1;
     if (titles.includes(exact) || titles.includes(terms.join(''))) return 0;
-    if (guide.aliases?.some((alias) => normalizeWikiSearch(alias) === exact)) return 1;
+    if (
+      [...(guide.aliases || []), ...(guide.searchAliases || [])].some(
+        (alias) => normalizeWikiSearch(alias).trim() === exact,
+      )
+    )
+      return 1;
     if (titles.some((title) => title.startsWith(exact))) return 2;
     if (titles.some((title) => title.includes(exact))) return guide.uniqueId ? 3 : 4;
     return 5;
