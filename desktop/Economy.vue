@@ -103,6 +103,10 @@ function navigate(id) {
   else fromDashboard(id);
 }
 const targetVisit = ref(null);
+function openHomeShortcut(id, at) {
+  window.oath.usageAction();
+  fromDashboard(id, at);
+}
 function fromDashboard(id, at) {
   targetVisit.value = id === 'visit' ? at : null;
   if (id === 'visit') {
@@ -806,7 +810,7 @@ onMounted(() => {
       </header>
       <UpdateBanner />
     </div>
-    <Dashboard v-if="tab === 'home'" :catalog="catalog" @open="fromDashboard" />
+    <Dashboard v-if="tab === 'home'" :catalog="catalog" @open="openHomeShortcut" />
     <section v-if="tab === 'hud'" style="grid-column: 1/-1; min-width: 0">
       <PersonalStats setup-hud :target-visit="targetVisit" @visit-revealed="targetVisit = null" />
     </section>

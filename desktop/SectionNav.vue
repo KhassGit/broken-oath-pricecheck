@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
 import { t } from './locale';
-defineProps({ active: { type: String, default: undefined } });
+const props = defineProps({ active: { type: String, default: undefined } });
 const emit = defineEmits(['navigate']);
 const trigger = ref(null),
   menu = ref(null),
@@ -27,6 +27,7 @@ function toggle() {
 }
 function navigate(id) {
   close();
+  if (id !== props.active) window.oath.usageAction();
   emit('navigate', id);
 }
 onMounted(() => {

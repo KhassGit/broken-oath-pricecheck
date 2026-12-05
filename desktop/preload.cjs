@@ -21,6 +21,7 @@ contextBridge.exposeInMainWorld('oath', {
   },
   onOfferSound: (callback) => ipcRenderer.on('offer-sound', (_, volume) => callback(volume)),
   usageView: (section) => ipcRenderer.send('usage-view', section),
+  usageAction: () => ipcRenderer.send('usage-action'),
   mainWindowOnTop: (enabled) => ipcRenderer.invoke('main-window-on-top', enabled),
   historySyncStatus: () => ipcRenderer.invoke('history-sync-status'),
   usageSetting: (enabled) => ipcRenderer.invoke('usage-setting', enabled),
