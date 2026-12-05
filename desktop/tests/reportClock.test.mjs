@@ -139,3 +139,42 @@ test('older confirmed windows are not lost when a sparse watch keeps running', (
   }
   assert.equal(verifiedReportInstant(base, session), base - offset);
 });
+
+test('confirms a fresh rift exit before the last line without assigning a time to older history', async (t) => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'oath-report-burst-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'fixture.log');
+  const instant = Math.floor(Date.now() / 1000) * 1000;
+  const offset = (5 * 60 + 45) * 60000;
+  const wall = instant + offset;
+  function line(at, description) {
+    const prefix = new Date(at).toISOString().replaceAll('-', '.').replace('T', '-');
+    return '[' + prefix.replace(/:(\d{2}):(\d{2})\.(\d{3})Z/, '.$1.$2:$3') + '] ' + description;
+  }
+  const exit = wall - 320;
+  const stale = wall - 10000;
+  const rows = [
+    line(stale, 'older Rift exit'),
+    line(exit, 'Rift exit'),
+    line(wall, 'next line flushed with the exit'),
+    '[unfinished',
+  ];
+  await fs.writeFile(file, rows.join('\n'));
+  await fs.utimes(file, new Date(instant), new Date(instant));
+  const anchor = await gameClockAnchor(file, 'Asia/Kathmandu');
+  assert.equal(anchor.start, exit);
+  assert.equal(anchor.wall, wall);
+  const recent = { at: exit, start: exit - 5000, seconds: 5 };
+  const old = { at: stale };
+  const session = { start: stale, end: wall, visits: [old, recent] };
+  assert.equal(extendReportClock(session, anchor), true);
+  assert.deepEqual(historyReportSession(session).visits, [
+    old,
+    { ...recent, reportAt: exit - offset },
+  ]);
+  assert.equal(session.visits[1].reportAt, undefined);
+
+  const newSegment = { start: wall, end: wall, visits: [recent] };
+  assert.equal(extendReportClock(newSegment, anchor), true);
+  assert.equal(verifiedReportInstant(exit, newSegment), undefined);
+});

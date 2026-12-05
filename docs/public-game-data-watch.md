@@ -33,3 +33,12 @@ previous payload so existing readers can still fetch it. This change does not
 publish anything or configure a client to read the channel.
 
 The offline-safe reader is exercised against a local fixture server. It validates the manifest and payload together, keeps its last valid cache after a timeout or downgrade, and is not wired to the application or a production origin.
+
+The separate **Wiki snapshot dry run** runs on relevant PRs, manually, and every
+three hours at :23 UTC after it reaches the default branch. It needs no secrets
+or write permissions. It stages the current public projection in the runner's
+temporary directory, reads it with the desktop validator, and simulates an
+offline reopening. Logs contain revision metadata, counts and SHA-256 only.
+The runner deletes the temporary files; no bundle is uploaded or published,
+and no client origin is enabled. A failed run must be investigated before any
+separate publication step.
