@@ -45,7 +45,7 @@ const damagingAilments = effects.map(([key, title, aliases, term, damage, exampl
     example,
   ],
   related: [dot, damage],
-  damageTables: combatSourceTables(term),
+  damageTables: combatSourceTables(term, null, key),
 }));
 const elementalAilments = [
   [
@@ -90,7 +90,7 @@ export const ailmentPages = [
     headings: ['Effect|Эффект', 'Support gem interaction|Эффект камня поддержки'],
     paragraphs: [effect, example],
     related: [damage],
-    damageTables: combatSourceTables(term),
+    damageTables: combatSourceTables(term, null, key),
   })),
 ];
 export const dotDetails = {

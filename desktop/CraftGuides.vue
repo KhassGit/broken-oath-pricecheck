@@ -89,6 +89,12 @@ const uniqueByName = new Map(
   cubeItems.uniques.filter((item) => !item.id.endsWith('_primal')).map((item) => [item.name, item]),
 );
 import StatSourceTable from './guides/StatSourceTable.vue';
+import PassiveSourceLink from './guides/PassiveSourceLink.vue';
+import WikiPassiveMap from './guides/WikiPassiveMap.vue';
+import { passiveSourceTargets } from './guides/passiveWikiEntries.mjs';
+const passiveTargets = passiveSourceTargets(database);
+const passiveLinks = (rows, row) =>
+  passiveTargets(rows?.get(row), row[0], row[1] === '—' ? '' : row[1]);
 const statPages = new Map(
   database
     .filter(
@@ -104,7 +110,9 @@ const damageTargets = new Map(
   ]),
 );
 function damageTarget(table, row) {
-  return damageTargets.get(table.group + ':' + table.targets.get(row));
+  return damageTargets.get(
+    (table.targetGroups?.get(row) || table.group) + ':' + table.targets.get(row),
+  );
 }
 function statPage(name) {
   return statPages.get(article.value.statTargets[name]);
@@ -924,6 +932,12 @@ function dismissNav(event) {
               · {{ msg('Patch|Патч|版本|패치') }} {{ article.passiveVersion.build }} ·
               {{ msg('hotfix|хотфикс|热修|핫픽스') }} {{ article.passiveVersion.hotfix }}
             </p>
+            <WikiPassiveMap
+              v-if="article.passiveNodeId"
+              :node-id="article.passiveNodeId"
+              :name="msg(article.title)"
+              :version="article.passiveVersion"
+            />
             <dl v-if="article.uniqueId" class="wiki-item-facts">
               <div v-for="(line, index) in article.paragraphs" :key="article.headings[index]">
                 <dt>{{ msg(article.headings[index]) }}</dt>
@@ -1051,7 +1065,10 @@ function dismissNav(event) {
               >
                 <template #item="{ row }">
                   <button
-                    v-if="damageTarget(table, row)"
+                    v-if="
+                      (table.targetGroups?.get(row) || table.group) !== 'passives' &&
+                      damageTarget(table, row)
+                    "
                     class="unique-drop"
                     @mouseenter="showStatItem($event, row, damageTarget(table, row))"
                     @focus="showStatItem($event, row, damageTarget(table, row))"
@@ -1065,6 +1082,12 @@ function dismissNav(event) {
                   >
                     <EntryArt :entry="damageTarget(table, row)" />{{ msg(row[0]) }}
                   </button>
+                  <PassiveSourceLink
+                    v-else-if="(table.targetGroups?.get(row) || table.group) === 'passives'"
+                    :name="row[0]"
+                    :targets="passiveLinks(table.targets, row)"
+                    @open="follow"
+                  />
                   <span v-else>{{ msg(row[0]) }}</span>
                 </template>
               </StatSourceTable>
@@ -1126,7 +1149,15 @@ function dismissNav(event) {
                 :rows="article.passiveRows"
                 :numeric="[3, 4]"
                 :initial="3"
-              />
+              >
+                <template #item="{ row }">
+                  <PassiveSourceLink
+                    :name="row[0]"
+                    :targets="passiveLinks(article.passiveTargets, row)"
+                    @open="follow"
+                  />
+                </template>
+              </StatSourceTable>
             </template>
             <div
               v-else-if="article.rows?.length && article.id !== 'catacomb-destinations'"

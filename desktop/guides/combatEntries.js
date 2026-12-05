@@ -1,5 +1,6 @@
 import encounters from './encounters.json';
 import snapshot from './combatSnapshot.json';
+import { stackLimitTable } from './damageTypes.js';
 const name = (id) => id.replaceAll('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 const record = (category, group, id, title, img, stats = {}, desc = '') => ({
   category,
@@ -87,6 +88,9 @@ export const defences = snapshot.defence_layers.Layers.map((layer) => {
   return {
     ...record('bestiary', 'defences', layer.Id, title, defIcon, {}, description),
     source: layer,
+    ...(layer.Id === 'fortify'
+      ? { damageTables: [stackLimitTable('fortify')].filter(Boolean) }
+      : {}),
   };
 });
 const potions = snapshot.potions;
