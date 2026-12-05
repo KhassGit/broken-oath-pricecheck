@@ -9,3 +9,27 @@ The **Public game data watch** workflow runs on GitHub-hosted runners twice an h
 Review new signals before advancing `scripts/game-data-monitor-baseline.json`. Check the game-data schema, source build, public fields, and source dates. Do not copy unreleased or hidden records, raw game files or formulas inferred from metadata. See [wiki-data-channel](../openspec/changes/wiki-data-channel/proposal.md) for the read-only snapshot and cache design.
 
 A failed source makes the check visibly fail; the other source can still report a verified change. Unchanged data does not produce an issue or a commit. If the job stops running, check **Actions → Public game data watch**, re-enable it if disabled, and choose **Run workflow**. [GitHub pauses scheduled workflows in inactive public repositories](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows); this check should not be the only freshness watchdog for an unmaintained repository.
+
+## Stage a verified public passive snapshot
+
+From the repository root with Node 24, create an empty local staging directory
+and run `node scripts/wiki-passive-snapshot.cjs <directory>`. The export reads
+only the official version metadata, game-data index and passive tree. It checks
+the index revision on both sides of the tree fetch. That detects an advertised
+mid-fetch change; the upstream tree has no per-file build stamp, so this is not
+a cryptographic upstream provenance guarantee.
+
+The same input produces the same digest, and the staged manifest has no
+machine-local path, account data or runtime timestamp. `source.updated` is the
+official data revision, not the date when a file was staged. The local artifact
+contains only Wiki node details and grouped passive stats, not raw game assets
+or formula validation. The exporter only writes to the supplied directory;
+use one exporter at a time per directory.
+
+For a future publication, review the projection and compare it to its previous
+revision. Upload the immutable `passives-<sha256>.json` first, verify its bytes
+and SHA-256 from the target origin, then advance `manifest.json`. Preserve the
+previous payload so existing readers can still fetch it. This change does not
+publish anything or configure a client to read the channel.
+
+The offline-safe reader is exercised against a local fixture server. It validates the manifest and payload together, keeps its last valid cache after a timeout or downgrade, and is not wired to the application or a production origin.
