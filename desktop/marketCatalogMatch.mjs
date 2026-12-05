@@ -14,3 +14,8 @@ export function exactNoOfferMatch(row, query, itemName) {
     (match === normalizeMatch(itemName) || match === normalizeMatch(row[1] || row[0]))
   );
 }
+
+export function offerAbsence(quoteTime, capped) {
+  if (!Number.isFinite(quoteTime) || quoteTime <= 0) return 'unavailable';
+  return capped ? 'sample' : 'snapshot';
+}
