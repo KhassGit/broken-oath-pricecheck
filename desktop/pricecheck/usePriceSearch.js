@@ -37,24 +37,24 @@ export function usePriceSearch() {
 
   const startTrade = () => window.oath.control('trade-search');
   const gamePreview = ref(false),
-    gameName = ref(''),
-    gameMods = ref(''),
-    gameUnsupported = ref([]);
+    gamePending = ref(false);
   function windowGameSearch(partial = false) {
+    if (gamePending.value) return;
     if ((!gameName.value && !gameMods.value) || (gameUnsupported.value.length && !partial)) return;
     if (gameName.value.length > 250 || gameMods.value.length > 250) return;
+    gamePending.value = true;
+    status.value = 'Проверяю Market → Buy';
     window.oath.gameSearch({ name: gameName.value, mods: gameMods.value });
   }
   function copyGameQuery() {
     window.oath.copyMarketFilters(gameMods.value);
   }
-  function previewGame() {
+  const gameQuery = computed(() => {
     const uniqueName = /^Emberforged /i.test(item.value?.title)
       ? item.value.title
       : catalog.value.uniques[item.value?.uid]?.[0] || item.value?.title;
-    gameName.value = (exactUnique.value ? uniqueName : catalog.value.bases[searchBase.value]) || '';
+    const name = (exactUnique.value ? uniqueName : catalog.value.bases[searchBase.value]) || '';
     const conditions = [
-      sockets.value !== '' && 'Sockets = ' + sockets.value,
       slotFilter.value && 'Item type: ' + slotFilter.value,
       defenceFilter.value && 'Defences: ' + defenceFilter.value,
       levelMin.value && 'Item level ≥ ' + levelMin.value,
@@ -71,14 +71,19 @@ export function usePriceSearch() {
         ),
       ...enabledImplicits.value.map((label) => 'Implicit: ' + label),
     ].filter(Boolean);
-    const { terms, unsupported } = buildBoardQuery({ statGroups: statGroups.value, conditions });
-    gameMods.value = terms.join(', ');
-    gameUnsupported.value = unsupported;
+    const { terms, unsupported } = buildBoardQuery({
+      statGroups: statGroups.value,
+      conditions,
+      sockets: sockets.value,
+    });
+    return { name, mods: terms.join(', '), unsupported };
+  });
+  const gameName = computed(() => gameQuery.value.name);
+  const gameMods = computed(() => gameQuery.value.mods);
+  const gameUnsupported = computed(() => gameQuery.value.unsupported);
+  function previewGame() {
+    status.value = '';
     gamePreview.value = true;
-    status.value =
-      gameMods.value.length > 250 || gameName.value.length > 250
-        ? 'Запрос слишком длинный для автозаполнения'
-        : '';
   }
   const {
     searchBase,
@@ -433,6 +438,7 @@ export function usePriceSearch() {
     searchBase,
     requestRows,
     gamePreview,
+    gamePending,
     resolveItem,
     preserveTrade: () => !pendingSearch,
     resetForItem,
@@ -485,6 +491,7 @@ export function usePriceSearch() {
     gamePreview,
     gameName,
     gameMods,
+    gamePending,
     gameUnsupported,
     copyGameQuery,
     windowGameSearch,

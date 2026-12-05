@@ -119,6 +119,12 @@ for (const line of `
 Часть условий доступна только в оверлее|Some conditions apply only in the overlay|部分条件仅适用于悬浮窗|일부 조건은 오버레이에서만 적용됩니다
 Открой Market → Buy в игре и очисти поля поиска|Open Market → Buy in the game and clear the search fields|打开游戏市场购买页面并清空搜索栏|게임에서 Market → Buy를 열고 검색 필드를 비우세요
 Найти в игре|Find in game|在游戏中查找|게임에서 찾기
+Сначала открой в игре Market → Buy|First open Market → Buy in Broken Oath|先在游戏中打开市场 → 购买|먼저 게임에서 시장 → 구매를 여세요
+Проверь запрос, затем запусти поиск|Review the query, then start the search|确认查询后开始搜索|검색 조건을 확인한 뒤 검색하세요
+Проверяю Market → Buy|Checking Market → Buy…|正在检查市场 → 购买…|시장 → 구매 확인 중…
+Выбери название, базу или поддерживаемый фильтр|Choose a name, base, or supported filter|请选择名称、基底或可用筛选条件|이름, 베이스 또는 지원되는 필터를 선택하세요
+Искать с упрощёнными условиями|Search with broader filters|使用更宽松的条件搜索|완화된 조건으로 검색
+Вкладка открыта — искать|Buy is open — search|购买页已打开，开始搜索|구매 탭을 열었습니다 — 검색
 Открой Market → Buy в игре|Open Market → Buy in Broken Oath|请打开游戏市场的购买页面|Broken Oath에서 Market → Buy를 여세요
 Проверь текст полей рынка: автоматический поиск остановлен|Check the market fields. Automatic search stopped because the text could not be verified.|请检查市场搜索框。无法验证输入，已停止自动搜索。|시장 입력란을 확인하세요. 입력을 확인할 수 없어 검색을 중단했습니다.
 Не удалось активировать окно Broken Oath|Could not focus the Broken Oath window|无法激活 Broken Oath 窗口|Broken Oath 창을 활성화할 수 없습니다

@@ -10,6 +10,7 @@ export function createScanHandler({
   searchBase,
   requestRows,
   gamePreview,
+  gamePending,
   resolveItem,
   preserveTrade,
   resetForItem,
@@ -33,6 +34,7 @@ export function createScanHandler({
       return;
     }
     if (data.kind === 'game-search-result') {
+      if (gamePending) gamePending.value = false;
       status.value = data.message;
       gamePreview.value = Boolean(data.message);
       return;

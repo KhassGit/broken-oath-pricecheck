@@ -155,6 +155,7 @@ const {
   gamePreview,
   gameName,
   gameMods,
+  gamePending,
   gameUnsupported,
   copyGameQuery,
   windowGameSearch,
@@ -630,6 +631,7 @@ onMounted(() => {
                 </button>
               </div>
               <div v-if="gamePreview" class="gamequery">
+                <strong>{{ t('Сначала открой в игре Market → Buy') }}</strong>
                 <label>{{ t('Название или база') }}<input :value="gameName" readonly /></label
                 ><label>{{ t('Модификаторы') }}<input :value="gameMods" readonly /></label
                 ><small v-if="gameUnsupported.length">
@@ -637,8 +639,16 @@ onMounted(() => {
                   {{ gameUnsupported.join(' · ') }}
                 </small>
                 <small :class="{ 'query-error': status }" role="status">
-                  {{ t(status || 'Открой Market → Buy в игре') }}
+                  {{ t(status || 'Проверь запрос, затем запусти поиск') }}
                 </small>
+                <small v-if="!gameName && !gameMods">{{
+                  t('Выбери название, базу или поддерживаемый фильтр')
+                }}</small>
+                <small
+                  v-else-if="gameName.length > 250 || gameMods.length > 250"
+                  class="query-error"
+                  >{{ t('Запрос слишком длинный для автозаполнения') }}</small
+                >
                 <small>{{ t('Нажатые в игре кнопки фильтров не меняются') }}</small>
                 <div>
                   <button v-if="gameMods" @click="copyGameQuery">
@@ -646,11 +656,20 @@ onMounted(() => {
                     {{ t('Закрыть') }}</button
                   ><button
                     :disabled="
-                      !(gameName || gameMods) || gameName.length > 250 || gameMods.length > 250
+                      gamePending ||
+                      !(gameName || gameMods) ||
+                      gameName.length > 250 ||
+                      gameMods.length > 250
                     "
                     @click="windowGameSearch(gameUnsupported.length > 0)"
                   >
-                    {{ t(gameUnsupported.length ? 'Искать без этих условий' : 'Искать в игре') }}
+                    {{
+                      t(
+                        gameUnsupported.length
+                          ? 'Искать с упрощёнными условиями'
+                          : 'Вкладка открыта — искать',
+                      )
+                    }}
                   </button>
                 </div>
               </div>

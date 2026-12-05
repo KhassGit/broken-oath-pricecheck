@@ -716,7 +716,11 @@ else {
     });
     ipcMain.on('game-search', (event, query) => {
       if (testMode) return;
-      if (event.sender !== win.webContents || !worker?.stdin.writable) return;
+      if (event.sender !== win.webContents) return;
+      if (!worker?.stdin.writable) {
+        send({ kind: 'game-search-result', message: 'Не удалось активировать окно Broken Oath' });
+        return;
+      }
       if (
         ![query?.name, query?.mods].every(
           (s) =>
@@ -731,14 +735,19 @@ else {
       }
       win.hide();
       setTimeout(() => {
-        if (worker?.stdin.writable)
-          worker.stdin.write(
-            JSON.stringify({
-              type: 'game-search',
-              name: query.name,
-              mods: query.mods,
-            }) + '\n',
-          );
+        if (!worker?.stdin.writable) {
+          send({ kind: 'game-search-result', message: 'Не удалось активировать окно Broken Oath' });
+          showOverlay();
+          return;
+        }
+
+        worker.stdin.write(
+          JSON.stringify({
+            type: 'game-search',
+            name: query.name,
+            mods: query.mods,
+          }) + '\n',
+        );
       }, 250);
     });
     ipcMain.on('pick-item', (_, data) => {

@@ -39,7 +39,7 @@ test('unsupported scopes and ranges are visible; unresolved labels are never gue
       { type: 'WEIGHTED SUM', rules: [rule('Life', ['life'])] },
     ],
   });
-  assert.deepEqual(output.terms, []);
+  assert.deepEqual(output.terms, ['Life 60+']);
   assert.deepEqual(output.unsupported, [
     'Sockets = 4',
     'All too similar',
@@ -48,4 +48,31 @@ test('unsupported scopes and ranges are visible; unresolved labels are never gue
     'Fire truncated ≥ 9',
     'WEIGHTED SUM: Life',
   ]);
+});
+
+test('adapts required count and bounded scalar and socket filters without claiming exactness', () => {
+  const r = buildBoardQuery({
+    sockets: 4,
+    statGroups: [
+      {
+        type: 'COUNT',
+        min: 2,
+        max: '',
+        rules: [
+          rule('Life range', ['life'], { min: 60, max: 80 }),
+          rule('Fire Resistance', ['fire_res'], { tier: 1, exactTier: true }),
+        ],
+      },
+      {
+        type: 'COUNT',
+        min: 1,
+        max: '',
+        rules: [rule('Life', ['life']), rule('Fire', ['fire_res'])],
+      },
+    ],
+  });
+  assert.deepEqual(r.terms, ['Sockets 4+', 'Life 60+', 'Fire Resistance T1']);
+  assert.ok(r.unsupported.includes('Sockets = 4'));
+  assert.ok(r.unsupported.some((s) => s.includes('Life range') && s.includes('80')));
+  assert.ok(r.unsupported.includes('COUNT: Life, Fire'));
 });
