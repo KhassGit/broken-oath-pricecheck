@@ -82,3 +82,49 @@ test('Orbit of the Forge opens the War Crown, not the identically named Capstone
   const prose = patchNotes[1].sections.flat(2).find((text) => text.includes('Orbit of the Forge'));
   assert.ok(patchTermSegments(prose, catalog).some((segment) => segment.entry === warCrown));
 });
+test('future notes link unique catalog titles without editing the curated alias list', () => {
+  const orb = { category: 'gems', id: 'winter_orb', title: 'Winter Orb|Зимняя сфера', sprite: 0 };
+  const ward = {
+    category: 'uniqueItems',
+    id: 'unique-the_kindled_ward',
+    title: 'The Kindled Ward',
+    imageSrc: './market-art/kindled.webp',
+  };
+  const item = {
+    category: 'uniqueItems',
+    id: 'test-item',
+    title: "Scout's Stone",
+    icon: 'test-stone',
+  };
+  const catalog = [
+    orb,
+    ward,
+    item,
+    { category: 'patchNotes', id: 'internal-qa', title: 'Synthetic QA' },
+  ];
+  const prose =
+    'WINTER  ORB, Зимняя сфера и The Kindled Ward; Scout’s Stone. Winter Orbital is unrelated. Synthetic QA.';
+  const sections = patchTermSegments(prose, catalog);
+  assert.equal(sections.map((part) => part.text).join(''), prose);
+  assert.deepEqual(
+    sections.flatMap((part) => part.entry || []),
+    [orb, orb, ward, item],
+  );
+  assert.equal(
+    patchTermSegments('Winter Orb', catalog).find((part) => part.entry)?.entry.sprite,
+    0,
+  );
+});
+
+test('colliding names are not guessed and common stand-alone statistics are not linked', () => {
+  const long = { category: 'gems', id: 'winter_orb', title: 'Winter Orb' };
+  const collision = { category: 'passiveNodes', id: 'passive-plate', title: 'Winter Orb' };
+  const defense = { category: 'characterStats', id: 'life', title: 'Life' };
+  const related = { category: 'gems', id: 'orb', title: 'Orb' };
+  assert.ok(
+    !patchTermSegments('Winter Orb and Life', [long, collision, defense, related]).some(
+      (part) => part.entry,
+    ),
+  );
+  assert.equal(patchTermSegments('Winter Orb', [long])[1].entry, long);
+});

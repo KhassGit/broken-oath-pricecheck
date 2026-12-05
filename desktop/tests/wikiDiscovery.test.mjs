@@ -1,3 +1,5 @@
+import { patchNotes } from '../guides/patchNotes.mjs';
+import { patchTermSegments } from '../guides/patchTermLinks.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
@@ -74,4 +76,22 @@ test('related links connect exact glossary, damage, gem and Atlas IDs, not match
   assert(byId.get('chaos').keywordAliases.includes('Chaos support'));
   assert(byId.get('riven-atlas').keywordAliases.includes('Atlas'));
   assert(!byId.get('ailment-bleed').keywordAliases?.includes('bleed stacks'));
+});
+
+test('Hotfix 102.1 links the four useful terms without linking incidental fixes', () => {
+  const fixLines = patchNotes[0].sections.find(([heading]) => heading.startsWith('Fixes|'))[1];
+  const targetsIn = (line) =>
+    patchTermSegments(line, database).flatMap(({ entry }) => (entry ? [entry.id] : []));
+  assert.deepEqual(targetsIn(fixLines[0].split('|')[0]), [
+    'riven-atlas',
+    'codex-c30_hints_riftmap_first_Steps_0_AltSub',
+  ]);
+  assert.deepEqual(targetsIn(fixLines[1].split('|')[0]), []);
+  assert.deepEqual(targetsIn(fixLines[2].split('|')[0]), [
+    'codex-d1_collection_view',
+    'chase-reds',
+  ]);
+  assert.deepEqual(targetsIn('A collection of gear and the drop source.'), []);
+  assert.equal(findGuides(database, '', '', 'The Collection')[0]?.id, 'codex-d1_collection_view');
+  assert.equal(findGuides(database, '', '', 'Chase reds')[0]?.id, 'chase-reds');
 });

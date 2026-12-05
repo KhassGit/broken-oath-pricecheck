@@ -1,0 +1,42 @@
+name: Wiki patch feed staging
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/wiki-patch-feed.yml'
+      - 'data/wiki-patch-feed-v1.json'
+      - 'desktop/guides/patchFeedContract.mjs'
+      - 'scripts/build-wiki-patch-feed.mjs'
+      - 'tests/wiki-patch-feed-publisher.test.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/wiki-patch-feed-publisher.test.mjs
+      - name: Validate and stage only public assets
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=()
+          source=data/wiki-patch-feed-v1.json
+          if [[ -n "$BASE_SHA" ]]; then
+            [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+            git fetch --no-tags --depth=1 origin "$BASE_SHA"
+            if git cat-file -e "$BASE_SHA:$source" 2>/dev/null; then
+              git show "$BASE_SHA:$source" > "$RUNNER_TEMP/previous-feed.json"
+              args+=(--previous "$RUNNER_TEMP/previous-feed.json")
+            fi
+          fi
+          node scripts/build-wiki-patch-feed.mjs --source "$source" --out "$RUNNER_TEMP/wiki-patch-site" "${args[@]}"

@@ -1,4 +1,4 @@
-// Only curated names are linked; a substring of a longer name never leads to a different article.
+// Reviewed aliases override unique catalog titles; ambiguous names are not guessed.
 export const patchTermTargets = [
   ['mechanics', 'cogfall-yards', 'The Cogfall Yards', 'Cogfall Yards'],
   ['mechanics', 'gnomes', 'The Gnome Realms', 'Gnome Realms', '侏儒王国'],
@@ -12,6 +12,25 @@ export const patchTermTargets = [
     'Uber Pinnacle',
     '超级巅峰首领',
   ],
+  [
+    'codex',
+    'codex-c30_hints_riftmap_first_Steps_0_AltSub',
+    'Rupture Map',
+    'карта разломов',
+    'карту разломов',
+    '裂隙地图',
+    '균열 지도',
+    '균열 지도를',
+  ],
+  [
+    'codex',
+    'codex-d1_collection_view',
+    'The Collection',
+    'Collection tab',
+    'в коллекции',
+    '컬렉션에',
+  ],
+  ['loot', 'chase-reds', 'Chase reds', 'Chase red', '追逐红装'],
   ['sigils', 'rupture-sigils', 'Tempered Sigils', 'закалённые сигилы', '淬炼印记', '강화 인장'],
   ['bestiary', 'bestiary-sunscar_colossus93', 'Sunscar Colossus'],
   ['gems', 'power_shot', 'Power Shot', 'Piercing Shot', '强力射击'],
@@ -41,29 +60,80 @@ export const patchTermTargets = [
   ['uniqueItems', 'unique-the_oath_unspoken', 'The Oath Unspoken'],
 ];
 
-const names = new Map(
-  patchTermTargets.flatMap(([category, id, ...labels]) =>
-    labels.map((label) => [label.toLowerCase(), { category, id }]),
-  ),
-);
+const autoCategories = new Set([
+  'gems',
+  'uniqueItems',
+  'itemTypes',
+  'mechanics',
+  'codex',
+  'passiveNodes',
+  'bestiary',
+  'sigils',
+  'damageTypes',
+  'characterStats',
+]);
+const wordCategories = new Set(['gems', 'uniqueItems', 'bestiary']);
+const canonical = (s) =>
+  s
+    .toLowerCase()
+    .replace(/[‘’]/g, "'")
+    .replace(/[‐‑‒–—]/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim();
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const pattern = new RegExp(
-  '(?<![\\p{Script=Latin}\\p{Script=Cyrillic}\\p{N}_])(' +
-    [...names.keys()]
-      .sort((a, b) => b.length - a.length)
-      .map(escape)
-      .join('|') +
-    ')(?![\\p{Script=Latin}\\p{Script=Cyrillic}\\p{N}_])',
-  'giu',
-);
+const matcher = (label) =>
+  escape(label).replace(/'/g, "['‘’]").replace(/-/g, '[-‐‑‒–—]').replace(/ /g, '\\s+');
+const cached = new WeakMap();
+
+function termIndex(catalog) {
+  const identities = new Map(catalog.map((row) => [row.category + ':' + row.id, row]));
+  const names = new Map();
+  for (const row of catalog) {
+    if (!autoCategories.has(row.category) || typeof row.title !== 'string') continue;
+    for (const title of row.title.split('|')) {
+      const label = canonical(title);
+      const nonLatin = /[\p{Script=Han}\p{Script=Hangul}]/u.test(label);
+      // Avoid auto-linking common single-word nouns from broad mechanics/stat pages.
+      if (
+        label.length > 120 ||
+        (!label.includes(' ') &&
+          !(wordCategories.has(row.category) && label.length >= (nonLatin ? 2 : 4)))
+      )
+        continue;
+      const previous = names.get(label);
+      if (previous === null) continue;
+      if (previous && (previous.id !== row.id || previous.category !== row.category))
+        names.set(label, null);
+      else if (!previous) names.set(label, row);
+    }
+  }
+  for (const [category, id, ...labels] of patchTermTargets) {
+    // A reviewed alias wins. If its article is unavailable, don't link it to a lookalike.
+    for (const label of labels) names.set(canonical(label), identities.get(category + ':' + id));
+  }
+
+  return {
+    names,
+    pattern: new RegExp(
+      '(?<![\\p{Script=Latin}\\p{Script=Cyrillic}\\p{N}_])(' +
+        [...names.keys()]
+          .sort((a, b) => b.length - a.length)
+          .map(matcher)
+          .join('|') +
+        ')(?![\\p{Script=Latin}\\p{Script=Cyrillic}\\p{N}_])',
+      'giu',
+    ),
+  };
+}
 
 export function patchTermSegments(text, catalog) {
-  return text.split(pattern).map((text, index) => {
-    const target = index % 2 ? names.get(text.toLowerCase()) : undefined;
-    return {
-      text,
-      entry:
-        target && catalog.find((row) => row.category === target.category && row.id === target.id),
-    };
-  });
+  let index = cached.get(catalog);
+  if (!index) {
+    index = termIndex(catalog);
+    cached.set(catalog, index);
+  }
+  return text.split(index.pattern).map((text, i) => ({
+    text,
+    entry: i % 2 ? index.names.get(canonical(text)) || undefined : undefined,
+  }));
 }
