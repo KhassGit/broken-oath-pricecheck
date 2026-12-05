@@ -23,6 +23,7 @@ import { gameEntries, supportById } from './gameIndex';
 import mapActivities from './mapActivities.json';
 import wikiRecords from './wikiRecords.json';
 import { characterStats } from './characterStats.js';
+import { summitGuide } from './summitGuide.mjs';
 import { lootGuides } from './lootGuides.js';
 import { cubeLabs, cubeRecords } from './cubeRecords.js';
 export { cubeLabs, cubeRecords };
@@ -137,6 +138,7 @@ export const database = [
   })),
   ...lootGuides,
   ...wikiRecords,
+  summitGuide,
   ...mapActivities,
   ...[
     ...sockets,
