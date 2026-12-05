@@ -1,0 +1,74 @@
+name: Public game data watch
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/game-data-watch.yml'
+      - 'scripts/game_data_monitor.py'
+      - 'scripts/game-data-monitor-baseline.json'
+      - 'tests/test_game_data_monitor.py'
+  workflow_dispatch:
+  schedule:
+    - cron: '13,43 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-game-data-watch-${{ github.event_name == 'pull_request' && github.ref || 'live' }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      available: ${{ steps.scan.outputs.available }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p test_game_data_monitor.py
+      - id: scan
+        run: |
+          status=0
+          python3 scripts/game_data_monitor.py --out "${RUNNER_TEMP}/signals.json" || status=$?
+          if [ -f "${RUNNER_TEMP}/signals.json" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.scan.outputs.available == 'true'
+        with:
+          name: public-game-signals
+          path: ${{ runner.temp }}/signals.json
+          retention-days: 7
+
+  report:
+    needs: verify
+    if: always() && needs.verify.outputs.available == 'true' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: public-game-signals
+      - name: Record new official signals once
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r signal; do
+            title=$(jq -er '.title' <<< "$signal")
+            [[ "$title" =~ ^Broken\ Oath\ (data\ revision:\ build\ [0-9]+,\ [0-9]{8}T[0-9]{6}Z|developer\ announcement:\ [0-9]+)$ ]]
+            existing=$(gh issue list --state all --search "in:title \"$title\"" --json title --limit 30 | jq -r --arg title "$title" 'any(.[]; .title == $title)')
+            if [ "$existing" = true ]; then
+              echo "Already tracked: $title"
+            else
+              jq -er '.body' <<< "$signal" | gh issue create --title "$title" --body-file -
+            fi
+          done < <(jq -c '.[]' signals.json)
