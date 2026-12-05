@@ -385,6 +385,46 @@ API ограничил выдачу. На рынке могут быть дру�
   messages[ru] = { ru, en, zh, ko };
 }
 Object.assign(messages, {
+  'Open Market → Buy in Broken Oath, then click again.': {
+    ru: 'Открой Market → Buy в Broken Oath и нажми кнопку ещё раз.',
+    zh: '请在游戏中打开市场 → 购买，然后再次点击。',
+    ko: '게임에서 Market → Buy를 열고 다시 클릭하세요.',
+  },
+  'Filters filled. Click Search in the game.': {
+    ru: 'Фильтры заполнены. Нажми Search в игре.',
+    zh: '筛选条件已填写，请在游戏中点击搜索。',
+    ko: '필터가 입력됐습니다. 게임에서 검색을 누르세요.',
+  },
+  'Could not confirm the filters. Check the game and try again.': {
+    ru: 'Не удалось подтвердить фильтры. Проверь игру и попробуй снова.',
+    zh: '无法确认筛选条件，请检查游戏并重试。',
+    ko: '필터를 확인할 수 없습니다. 게임을 확인하고 다시 시도하세요.',
+  },
+  'The game search is unavailable. Try again.': {
+    ru: 'Поиск в игре недоступен. Попробуй ещё раз.',
+    zh: '游戏内搜索不可用，请重试。',
+    ko: '게임 검색을 사용할 수 없습니다. 다시 시도하세요.',
+  },
+  'The game search is too long.': {
+    ru: 'Слишком длинный запрос для поиска в игре.',
+    zh: '游戏内搜索条件太长。',
+    ko: '게임 검색 조건이 너무 깁니다.',
+  },
+  'Select a base or a supported filter first.': {
+    ru: 'Сначала выбери базу или поддерживаемый фильтр.',
+    zh: '请先选择底材或受支持的筛选条件。',
+    ko: '먼저 기본 장비나 지원되는 필터를 선택하세요.',
+  },
+  'Checking Market → Buy…': {
+    ru: 'Проверяю Market → Buy…',
+    zh: '正在检查市场 → 购买…',
+    ko: 'Market → Buy 확인 중…',
+  },
+  'Supported filters filled. Review them and click Search in the game.': {
+    ru: 'Перенесены только поддерживаемые условия. Проверь их и нажми Search в игре.',
+    zh: '仅填写了受支持的条件，请确认后在游戏中点击搜索。',
+    ko: '지원되는 조건만 입력했습니다. 확인 후 게임에서 검색을 누르세요.',
+  },
   'Weapon base': { ru: 'База оружия' },
   'Armour base': { ru: 'База брони' },
   Requirements: { ru: 'Требования' },

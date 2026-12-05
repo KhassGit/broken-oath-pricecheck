@@ -109,7 +109,7 @@ def _matches(key, actual, expected, *, written=False):
     return lowered == "name or base" if key == "name" else lowered.startswith("mods,")
 
 
-def fill_reviewed_form(values, read, click, replace):
+def fill_reviewed_form(values, read, click, replace, *, submit=True):
     """Return whether text was confirmed and whether Search was activated."""
     requested = list(values)
     fields = read()
@@ -135,4 +135,4 @@ def fill_reviewed_form(values, read, click, replace):
         for key, value in requested
     ):
         return False, False
-    return True, bool(fields.get("search") and click(fields["search"]))
+    return True, bool(submit and fields.get("search") and click(fields["search"]))

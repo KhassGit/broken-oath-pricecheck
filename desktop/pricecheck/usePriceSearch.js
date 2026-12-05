@@ -36,18 +36,53 @@ export function usePriceSearch() {
   }
 
   const startTrade = () => window.oath.control('trade-search');
-  const gamePreview = ref(false),
+  const gameNotice = ref(''),
+    gameWarning = ref(false),
     gamePending = ref(false);
-  function windowGameSearch(partial = false) {
-    if (gamePending.value) return;
-    if ((!gameName.value && !gameMods.value) || (gameUnsupported.value.length && !partial)) return;
-    if (gameName.value.length > 250 || gameMods.value.length > 250) return;
-    gamePending.value = true;
-    status.value = 'Проверяю Market → Buy';
-    window.oath.gameSearch({ name: gameName.value, mods: gameMods.value });
+  let gameRequestId = 0;
+  let gamePartial = false;
+  let gameTimer;
+  function resetGameNotice() {
+    clearTimeout(gameTimer);
+    gameRequestId++;
+    gameNotice.value = '';
+    gameWarning.value = false;
+    gamePending.value = false;
   }
-  function copyGameQuery() {
-    window.oath.copyMarketFilters(gameMods.value);
+  function finishGameSearch(data) {
+    if (!gamePending.value || data.requestId !== gameRequestId) return;
+    clearTimeout(gameTimer);
+    gamePending.value = false;
+    const notices = {
+      'open-required': 'Open Market → Buy in Broken Oath, then click again.',
+      'manual-submit': gamePartial
+        ? 'Supported filters filled. Review them and click Search in the game.'
+        : 'Filters filled. Click Search in the game.',
+      submitted: '',
+      failed: 'Could not confirm the filters. Check the game and try again.',
+      unavailable: 'The game search is unavailable. Try again.',
+    };
+    gameNotice.value = Object.hasOwn(notices, data.result) ? notices[data.result] : notices.failed;
+    gameWarning.value = !['manual-submit', 'submitted'].includes(data.result);
+  }
+  function windowGameSearch() {
+    if (gamePending.value) return;
+    const { name, mods, unsupported } = gameQuery.value;
+    if (!(name || mods) || name.length > 250 || mods.length > 250) {
+      gameNotice.value =
+        name || mods
+          ? 'The game search is too long.'
+          : 'Select a base or a supported filter first.';
+      gameWarning.value = true;
+      return;
+    }
+    const requestId = ++gameRequestId;
+    gamePartial = unsupported.length > 0;
+    gamePending.value = true;
+    gameWarning.value = false;
+    gameNotice.value = 'Checking Market → Buy…';
+    window.oath.gameSearch({ name, mods, submit: !gamePartial, requestId });
+    gameTimer = setTimeout(() => finishGameSearch({ requestId, result: 'unavailable' }), 45000);
   }
   const gameQuery = computed(() => {
     const uniqueName = /^Emberforged /i.test(item.value?.title)
@@ -78,13 +113,6 @@ export function usePriceSearch() {
     });
     return { name, mods: terms.join(', '), unsupported };
   });
-  const gameName = computed(() => gameQuery.value.name);
-  const gameMods = computed(() => gameQuery.value.mods);
-  const gameUnsupported = computed(() => gameQuery.value.unsupported);
-  function previewGame() {
-    status.value = '';
-    gamePreview.value = true;
-  }
   const {
     searchBase,
     wideRows,
@@ -292,7 +320,7 @@ export function usePriceSearch() {
       !priceByIdentity(data) && ['ocr', 'clipboard'].includes(data.source),
     );
     if (priceByIdentity(data) && statGroups.value.length) statGroups.value[0].disabled = true;
-    gamePreview.value = false;
+    resetGameNotice();
     enabledImplicits.value = [];
     slotFilter.value = ['ocr', 'clipboard'].includes(data.source)
       ? data.slot || catalog.value.baseFilters?.[data.base]?.[0] || ''
@@ -437,8 +465,8 @@ export function usePriceSearch() {
     catalog,
     searchBase,
     requestRows,
-    gamePreview,
-    gamePending,
+    finishGameSearch,
+    resetGameNotice,
     resolveItem,
     preserveTrade: () => !pendingSearch,
     resetForItem,
@@ -488,14 +516,10 @@ export function usePriceSearch() {
     mods,
     statGroups,
     startTrade,
-    gamePreview,
-    gameName,
-    gameMods,
     gamePending,
-    gameUnsupported,
-    copyGameQuery,
+    gameNotice,
+    gameWarning,
     windowGameSearch,
-    previewGame,
     choices,
     openFavorite,
     pick,

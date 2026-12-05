@@ -113,7 +113,9 @@
   align-items: center;
 }
 .mod-search-action .game-primary {
-  display: inline-flex;
+  display: flex;
+  width: 100%;
+  justify-content: center;
   align-items: center;
   gap: 6px;
   padding: 5px 9px;
@@ -133,26 +135,6 @@
 }
 .advanced-search b {
   color: #9edbc2;
-}
-.gamequery {
-  display: grid;
-  gap: 5px;
-  padding: 8px;
-  background: #253340;
-  border-radius: 5px;
-}
-.gamequery label {
-  display: grid;
-  grid-template-columns: 95px 1fr;
-  align-items: center;
-}
-.gamequery input {
-  min-width: 0;
-}
-.gamequery div {
-  display: flex;
-  justify-content: flex-end;
-  gap: 5px;
 }
 
 .shell .ladder-shortcut {
@@ -228,8 +210,13 @@
 .mod-search-action {
   padding: 8px 0 2px;
 }
-.mod-search-action + .gamequery {
-  margin-top: 6px;
+.game-notice {
+  display: block;
+  margin-top: 5px;
+  color: #a9b5c3;
+}
+.game-warning {
+  color: #f0c989;
 }
 .game-primary .beta-label {
   border: 1px solid currentColor;

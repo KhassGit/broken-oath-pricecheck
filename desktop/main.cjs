@@ -710,19 +710,28 @@ else {
       if (!['base', 'uid', 'rarity'].every((k) => typeof selection?.[k] === 'string')) return;
       worker.stdin.write(JSON.stringify({ ...selection, type: 'market-lots' }) + '\n');
     });
-    ipcMain.on('copy-market-filters', (event, text) => {
-      if (event.sender === win.webContents && typeof text === 'string' && text.length <= 16384)
-        require('electron').clipboard.writeText(text);
-    });
+    let activeGameSearch;
+    function finishNativeGameSearch(requestId, result) {
+      if (!activeGameSearch || activeGameSearch.requestId !== requestId) return;
+      clearTimeout(activeGameSearch.timer);
+      activeGameSearch = undefined;
+      send({ kind: 'game-search-result', requestId, result });
+      if (result !== 'submitted') showOverlay();
+    }
     ipcMain.on('game-search', (event, query) => {
-      if (testMode) return;
-      if (event.sender !== win.webContents) return;
-      if (!worker?.stdin.writable) {
-        send({ kind: 'game-search-result', message: 'Не удалось активировать окно Broken Oath' });
+      if (event.sender !== win.webContents || !Number.isSafeInteger(query?.requestId)) return;
+      const fail = (result) =>
+        send({ kind: 'game-search-result', requestId: query.requestId, result });
+      if (testMode) {
+        fail('open-required');
+        return;
+      }
+      if (activeGameSearch || !worker?.stdin.writable) {
+        fail('unavailable');
         return;
       }
       if (
-        ![query?.name, query?.mods].every(
+        ![query.name, query.mods].every(
           (s) =>
             typeof s === 'string' &&
             s.length <= 250 &&
@@ -730,22 +739,29 @@ else {
         ) ||
         !(query.name.trim() || query.mods.trim())
       ) {
-        send({ kind: 'game-search-result', message: 'Проверь длину и текст запроса' });
+        fail('failed');
         return;
       }
+      const deadline = Date.now() + 40000;
+      activeGameSearch = {
+        requestId: query.requestId,
+        timer: setTimeout(() => finishNativeGameSearch(query.requestId, 'unavailable'), 40000),
+      };
       win.hide();
       setTimeout(() => {
         if (!worker?.stdin.writable) {
-          send({ kind: 'game-search-result', message: 'Не удалось активировать окно Broken Oath' });
-          showOverlay();
+          finishNativeGameSearch(query.requestId, 'unavailable');
           return;
         }
 
         worker.stdin.write(
           JSON.stringify({
             type: 'game-search',
+            requestId: query.requestId,
+            deadline,
             name: query.name,
             mods: query.mods,
+            submit: query.submit === true,
           }) + '\n',
         );
       }, 250);
@@ -826,7 +842,10 @@ else {
         latestCatalog = data;
         marketWindow?.webContents.send('overlay-data', data);
       }
-      if (data.kind === 'game-search-result' && data.message) showOverlay();
+      if (data.kind === 'game-search-result') {
+        finishNativeGameSearch(data.requestId, data.result);
+        return;
+      }
       if (data.kind === 'scanning') {
         awaitingScan = true;
         searchWindow(false);

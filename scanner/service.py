@@ -948,12 +948,15 @@ def main():
                 from game_search import apply
 
                 try:
-                    error = apply(v.get("name", ""), v.get("mods", ""))
-                except (OSError, ValueError):
-                    error = (
-                        "Проверь текст фильтра рынка: автоматический ввод остановлен"
+                    result = apply(
+                        v.get("name", ""),
+                        v.get("mods", ""),
+                        submit=v.get("submit") is True,
+                        deadline=v.get("deadline", 0),
                     )
-                emit("game-search-result", message=error)
+                except (OSError, ValueError):
+                    result = "failed"
+                emit("game-search-result", requestId=v.get("requestId"), result=result)
             if k == "command" and v.get("type") == "trade-search":
                 item("", "", "", "Item search", [], [], "trade")
             if k == "command" and v.get("type") == "search-rows":

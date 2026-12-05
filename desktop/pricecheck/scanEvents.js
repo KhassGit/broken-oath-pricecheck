@@ -9,14 +9,15 @@ export function createScanHandler({
   catalog,
   searchBase,
   requestRows,
-  gamePreview,
-  gamePending,
+  finishGameSearch,
+  resetGameNotice,
   resolveItem,
   preserveTrade,
   resetForItem,
 }) {
   return function receiveSearchEvent(data) {
     if (data.kind === 'scanning') {
+      resetGameNotice?.();
       item.value = null;
       mods.value = [];
       showPicker.value = false;
@@ -34,9 +35,7 @@ export function createScanHandler({
       return;
     }
     if (data.kind === 'game-search-result') {
-      if (gamePending) gamePending.value = false;
-      status.value = data.message;
-      gamePreview.value = Boolean(data.message);
+      finishGameSearch?.(data);
       return;
     }
     if (data.kind === 'status') {
