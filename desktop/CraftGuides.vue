@@ -53,11 +53,28 @@ function sigilArt(name) {
   const file = sigilIcons[name] || sigilIcons['Sigil of ' + name];
   return file && './sigil-art/' + file + '.webp';
 }
-import { computed, ref, watch, nextTick } from 'vue';
+import {
+  computed,
+  ref,
+  watch,
+  nextTick,
+  shallowRef,
+  onMounted,
+  onBeforeUnmount,
+  onActivated,
+  onDeactivated,
+} from 'vue';
 import { locale, t } from './locale';
 import PatchHistory from './guides/PatchHistory.vue';
 import PatchNote from './guides/PatchNote.vue';
-import { latestPatchNoteId, patchNoteFor, sortPatchHistory } from './guides/patchNotes.mjs';
+import { patchNotes, sortPatchHistory } from './guides/patchNotes.mjs';
+import {
+  createPatchFeed,
+  mergePatchFeed,
+  findPatchArticle,
+  canonicalPatchId,
+} from './guides/patchFeedClient.mjs';
+import { patchFeedConfig } from './guides/patchFeedConfig.mjs';
 import WikiHome from './guides/WikiHome.vue';
 import BasePreview from './guides/BasePreview.vue';
 import {
@@ -243,8 +260,35 @@ const modes = {
   forge: 'Forge simulator|Симулятор кузницы|熔炉模拟器|대장간 시뮬레이터',
   cube: 'Cube simulator|Симулятор куба|魔方模拟器|큐브 시뮬레이터',
 };
+function localPatchStorage() {
+  try {
+    return globalThis.localStorage;
+  } catch {
+    return undefined;
+  }
+}
+const feedSnapshot = shallowRef(null);
+const patchFeed = createPatchFeed({
+  config: patchFeedConfig,
+  storage: localPatchStorage(),
+  onChange: (snapshot) => {
+    feedSnapshot.value = snapshot;
+  },
+});
+feedSnapshot.value = patchFeed.snapshot();
+const patchArticles = computed(() => mergePatchFeed(patchNotes, feedSnapshot.value));
+const latestPatchNoteId = computed(() => sortPatchHistory(patchArticles.value)[0]?.id || '');
+const wikiDatabase = computed(() =>
+  feedSnapshot.value?.patches.length
+    ? [...patchArticles.value, ...database.filter((entry) => entry.category !== 'patchNotes')]
+    : database,
+);
 const guides = computed(() =>
-  mode.value === 'database' ? database : mode.value === 'forge' ? forgeLabs : cubeWorkshops,
+  mode.value === 'database'
+    ? wikiDatabase.value
+    : mode.value === 'forge'
+      ? forgeLabs
+      : cubeWorkshops,
 );
 const navArt = {
   patchNotes: 'currency/oathshard.png',
@@ -398,6 +442,37 @@ function selectBase(family, grip = '') {
 const showPatchHistory = computed(
   () => mode.value === 'database' && category.value === 'patchNotes',
 );
+const patchVisible = computed(
+  () =>
+    mode.value === 'database' &&
+    (article.value ? article.value.category === 'patchNotes' : showPatchHistory.value),
+);
+let wikiActive = false;
+function syncPatchFeed() {
+  if (wikiActive && patchVisible.value && !document.hidden) patchFeed.activate();
+  else patchFeed.deactivate();
+}
+function activateWiki() {
+  wikiActive = true;
+  syncPatchFeed();
+}
+const patchFeedOnline = () => patchFeed.networkOnline();
+onMounted(() => {
+  document.addEventListener('visibilitychange', syncPatchFeed);
+  window.addEventListener('online', patchFeedOnline);
+  activateWiki();
+});
+onActivated(activateWiki);
+onDeactivated(() => {
+  wikiActive = false;
+  patchFeed.deactivate();
+});
+onBeforeUnmount(() => {
+  document.removeEventListener('visibilitychange', syncPatchFeed);
+  window.removeEventListener('online', patchFeedOnline);
+  patchFeed.deactivate();
+});
+watch(patchVisible, syncPatchFeed);
 const results = computed(() => {
   const matches = findGuides(guides.value, category.value, group.value, query.value).filter(
     (entry) =>
@@ -430,6 +505,7 @@ const search = computed(() => {
   );
 });
 const trail = [];
+let pendingPatchBookmark;
 const tagHistory = [];
 function showTag(tag) {
   tagHistory.push({
@@ -476,6 +552,7 @@ function follow(entry) {
   read(entry);
 }
 function browse(cat = '', sub = '') {
+  pendingPatchBookmark = undefined;
   trail.length = 0;
   tagHistory.length = 0;
   baseFamily.value = weaponGrip.value = '';
@@ -575,7 +652,18 @@ const bookmark = computed(() => {
   };
 });
 defineExpose({ stepBack, atEntry, bookmark });
+function currentPatch(guide, articles = patchArticles.value) {
+  return findPatchArticle(articles, { category: 'patchNotes', id: canonicalPatchId(guide) });
+}
 function read(guide) {
+  pendingPatchBookmark = undefined;
+  if (guide?.category === 'patchNotes') {
+    guide = currentPatch(guide);
+    if (!guide) {
+      browse('patchNotes');
+      return;
+    }
+  }
   idolMode.value = 'idol';
   article.value = guide;
   nextTick(() => content.value?.focus());
@@ -594,7 +682,10 @@ const labEntry = computed(() =>
 function openRecord(g) {
   switchMode('database', recordFor(g));
 }
-watch([article, category, group, baseFamily, weaponGrip, query], () => {
+const scrollArticle = computed(() =>
+  article.value?.category === 'patchNotes' ? canonicalPatchId(article.value) : article.value,
+);
+watch([scrollArticle, category, group, baseFamily, weaponGrip, query], () => {
   if (content.value) content.value.scrollTop = 0;
 });
 watch(
@@ -604,11 +695,14 @@ watch(
     mode.value = mark.mode;
     query.value = '';
     limit.value = 48;
-    const patch = mark.mode === 'database' && patchNoteFor(mark);
+    const patch = mark.mode === 'database' && findPatchArticle(patchArticles.value, mark);
     browse(patch ? patch.category : mark.category, patch ? '' : mark.group);
     if (patch) {
       article.value = patch;
       return;
+    }
+    if (mark.mode === 'database' && mark.category === 'patchNotes' && mark.id) {
+      pendingPatchBookmark = mark;
     }
     if (mark.family && mark.category === 'bases' && !mark.id) {
       baseFamily.value =
@@ -622,6 +716,17 @@ watch(
   },
   { immediate: true },
 );
+watch(patchArticles, (articles) => {
+  if (article.value?.category === 'patchNotes') {
+    const corrected = currentPatch(article.value, articles);
+    if (corrected) article.value = corrected;
+    else browse('patchNotes');
+    return;
+  }
+  if (!pendingPatchBookmark || article.value || !showPatchHistory.value) return;
+  const patch = findPatchArticle(articles, pendingPatchBookmark);
+  if (patch) read(patch);
+});
 const navExpanded = ref(false);
 const navToggle = ref(null);
 async function selectNav(event) {
@@ -664,7 +769,7 @@ function dismissNav(event) {
         <img :src="navArt.database" alt="" /><span>{{
           msg('Wiki home|Главная вики|百科首页|위키 홈')
         }}</span
-        ><small>{{ database.length }}</small>
+        ><small>{{ wikiDatabase.length }}</small>
       </button>
       <div class="sim-tools">
         <small>{{ msg('Simulators|Симуляторы|模拟器|시뮬레이터') }}</small>
@@ -1300,7 +1405,7 @@ function dismissNav(event) {
               <EntryArt :entry="article" />
               <h1 id="patch-note-title">{{ msg(article.title) }}</h1>
             </header>
-            <PatchNote :entry="article" :catalog="database" @read="follow" />
+            <PatchNote :entry="article" :catalog="wikiDatabase" @read="follow" />
           </article>
           <article v-else-if="article.category === 'codex'" class="record loot-record">
             <header class="record-title">
