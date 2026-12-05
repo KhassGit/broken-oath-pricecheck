@@ -23,6 +23,7 @@ import { gameEntries, supportById } from './gameIndex';
 import mapActivities from './mapActivities.json';
 import wikiRecords from './wikiRecords.json';
 import { characterStats } from './characterStats.js';
+import { rareGoldGuide } from './rareGoldGuide.mjs';
 import { lootGuides } from './lootGuides.js';
 import { cubeLabs, cubeRecords } from './cubeRecords.js';
 export { cubeLabs, cubeRecords };
@@ -135,6 +136,7 @@ export const database = [
       .filter((ailment) => ailment.related.includes(page.id))
       .map((ailment) => ailment.id),
   })),
+  rareGoldGuide,
   ...lootGuides,
   ...wikiRecords,
   ...mapActivities,
