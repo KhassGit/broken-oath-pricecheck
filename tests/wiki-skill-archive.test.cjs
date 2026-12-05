@@ -60,10 +60,11 @@ test('polling only downloads a full table for a new non-pending revision', async
   const mock = async (target) => {
     if (new URL(target).pathname.endsWith('/skills.json')) {
       tables++;
-      return Response.json({ skills: [{ Id: 'test', Name: 'Test', Effectiveness: tables }] });
+      return Response.json({ skills: [{ Id: 'test', Name: 'Test', Effectiveness: tables }] },
+        { headers: { 'Last-Modified': new Date(index.game_data_updated_at).toUTCString() } });
     }
     polls++;
-    return Response.json(index);
+    return Response.json(index, { headers: { 'Last-Modified': new Date(index.game_data_updated_at).toUTCString() } });
   };
   assert.equal((await pollSkillRevision(directory, mock)).status, 'baseline');
   assert.equal(polls, 2);

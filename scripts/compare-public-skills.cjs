@@ -17,7 +17,10 @@ async function get(path, fetcher, signal, limit) {
       items.push(Buffer.from(value));
     }
   } finally { await reader.cancel().catch(() => {}); }
-  return JSON.parse(Buffer.concat(items).toString('utf8'));
+  return {
+    value: JSON.parse(Buffer.concat(items).toString('utf8')),
+    modified: Date.parse(response.headers.get('Last-Modified') || ''),
+  };
 }
 
 async function captureSkillSnapshot(build, fetcher = fetch, previous = null) {
@@ -26,13 +29,19 @@ async function captureSkillSnapshot(build, fetcher = fetch, previous = null) {
   const root = build === 'current' ? 'game-data/' : `static/b${build}/`;
   const signal = AbortSignal.timeout(15000);
   const index = () => get(root + 'index.json', fetcher, signal, 128 * 1024);
-  const before = await index();
+  const { value: before, modified: published } = await index();
   if (build !== 'current' && before.game_build !== build) throw Error('Wrong source build');
   const source = skillRevision(before);
   if (previous && Object.keys(source).every((key) => source[key] === previous[key])) return null;
-  const skills = await get(root + 'skills.json', fetcher, signal, 4 * 1024 * 1024);
-  const after = await index();
-  if (timestamp(before) !== timestamp(after)) throw Error('Public skill revision changed during capture');
+  const { value: skills, modified } = await get(root + 'skills.json', fetcher, signal, 4 * 1024 * 1024);
+  const { value: after, modified: republished } = await index();
+  if (timestamp(before) !== timestamp(after) || published !== republished)
+    throw Error('Public skill revision changed during capture');
+  // The skill body carries no revision ID. Refuse out-of-window or undated
+  // responses; two matching index reads alone do not rule out an independently cached table.
+  if (!Number.isFinite(modified) || !Number.isFinite(published) ||
+      modified < Math.floor(Date.parse(source.updated) / 1000) * 1000 || modified > published)
+    throw Error('Public skill table does not match the index publication window');
   return skillSnapshot(before, skills);
 }
 

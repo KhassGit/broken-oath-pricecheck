@@ -55,3 +55,15 @@ test('capture insists on the exact build and same index before and after the tab
   await assert.rejects(captureSkillSnapshot('https://example.test/', fetcher), /verified build/);
   await assert.rejects(captureSkillSnapshot(102, async () => Response.json({ ...a, game_build: 101 })), /Wrong source build/);
 });
+
+test('rejects stale or newer skill files even if both CDN index reads agree', async () => {
+  const { captureSkillSnapshot } = require('../scripts/compare-public-skills.cjs');
+  const indexDate = 'Fri, 04 Dec 2026 16:19:17 GMT';
+  const reply = (tableDate) => async (target) => new URL(target).pathname.endsWith('/skills.json')
+    ? Response.json({ skills: [row('fixture', 1)] }, tableDate ? { headers: { 'Last-Modified': tableDate } } : {})
+    : Response.json(b, { headers: { 'Last-Modified': indexDate } });
+  await assert.rejects(captureSkillSnapshot('current', reply('Fri, 04 Dec 2026 15:59:00 GMT')), /publication window/);
+  await assert.rejects(captureSkillSnapshot('current', reply('Fri, 04 Dec 2026 16:20:00 GMT')), /publication window/);
+  await assert.rejects(captureSkillSnapshot('current', reply()), /publication window/);
+  assert.equal((await captureSkillSnapshot('current', reply('Fri, 04 Dec 2026 16:18:34 GMT'))).source.hotfix, 1);
+});
