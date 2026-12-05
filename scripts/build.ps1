@@ -31,6 +31,10 @@ try {
   $ui=Join-Path $app 'resources/app'
   New-Item -ItemType Directory $ui|Out-Null
   foreach($f in @('main.cjs','leagueSettings.cjs','wiki-data.cjs','preload.cjs','package.json','uniqueDrops.json','dist','personal')){Copy-Item "$root/desktop/$f" $ui -Recurse}
+  Copy-Item "$root/desktop/wiki-passive-channel.cjs" $ui
+  New-Item -ItemType Directory "$ui/guides"|Out-Null
+  Copy-Item "$root/desktop/guides/passiveStatSourcesVersion.json" "$ui/guides"
+  node -e "require(process.argv[1])" "$ui/wiki-passive-channel.cjs";Check
   Move-Item "$ui/dist/updater.cjs" "$ui/updater.cjs"
   Copy-Item "$root/scripts/app-update.yml" "$app/resources/app-update.yml"
   & $Python -m PyInstaller --onedir --console --noconfirm --name scanner --workpath "$build/py" --specpath $build --distpath "$app/resources" --add-data "$root/scanner/ocr.ps1;." "$root/scanner/service.py";Check
