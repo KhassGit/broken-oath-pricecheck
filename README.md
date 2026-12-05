@@ -12,7 +12,7 @@ Windows 10/11 x64 · [All releases](https://github.com/KhassGit/oath.tools/relea
 ## Quick start
 
 1. **Install oath.tools and open Broken Oath.** Use English item descriptions for price checks. Click the tray icon to open Home.
-2. **Press Ctrl+D while hovering an item.** Compare current asking prices; select the rolls you care about to narrow the results.
+2. **Press Ctrl+D while hovering an item.** Compare current asking prices; select the rolls you care about to narrow the results. On a Truesworn rare, Price Check starts with relevant top-tier rolls; you can always select other rolls manually.
 3. **Press Ctrl+Shift+H for the Farm HUD.** It passes clicks through. Hold the middle mouse button to move it.
 4. **Pick your league** next to the app name. Market, price check and the public Ladder follow the selected league where available.
 
