@@ -1,5 +1,6 @@
 import { indexGroups } from './indexGroups.mjs';
 export const categories = {
+  passiveNodes: 'Passive tree|Дерево пассивок|天赋树|패시브 트리',
   itemTypes: 'Item types|Типы предметов|物品类型|아이템 유형',
   damageTypes: 'Damage types|Типы урона|伤害类型|피해 유형',
   characterStats: 'Character stats|Статы персонажа|角色属性|캐릭터 능력치',
@@ -23,6 +24,8 @@ export const categories = {
   gear: 'Equipment|Экипировка|装备|장비',
 };
 export const groups = {
+  keystones: 'Keystones|Кейстоуны|关键天赋|핵심 패시브',
+  treePassives: 'Passives|Пассивки|天赋|패시브',
   gearTypes: 'Equipment|Экипировка|装备|장비',
   combatStats: 'Combat stats|Боевые характеристики',
   attributes: 'Attributes|Атрибуты|属性|능력치',

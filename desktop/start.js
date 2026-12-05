@@ -105,6 +105,17 @@ async function start() {
       apply,
       (slice) => {
         if (
+          slice?.nodes?.length &&
+          (slice.build > bundledPassives.build ||
+            (slice.build === bundledPassives.build &&
+              (slice.hotfix > bundledPassives.hotfix ||
+                (slice.hotfix === bundledPassives.hotfix &&
+                  Date.parse(slice.updated) >= Date.parse(bundledPassives.updated)))))
+        ) {
+          const { nodes, build, hotfix, updated } = slice;
+          wikiStatus.publicPassiveNodes = { nodes, build, hotfix, updated };
+        }
+        if (
           slice?.build >= passiveBuild &&
           (slice.build !== bundledPassives.build || slice.hotfix >= bundledPassives.hotfix) &&
           applyPassiveStatSources(passives, slice.passives)

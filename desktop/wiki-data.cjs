@@ -136,6 +136,56 @@ function projectPublicPassives(tree) {
   return table;
 }
 
+// The Wiki displays the public tree's descriptions and trade-offs, not derived formulas.
+const kinds = new Set(['Attribute', 'Choice', 'Keystone', 'Notable', 'Small', 'Socket']);
+const publicText = (value) => (typeof value === 'string' ? value.trim().replaceAll('|', '｜') : '');
+
+function projectPassiveWikiNodes(tree) {
+  const nodes = [];
+  const ids = new Set();
+  for (const node of tree.nodes) {
+    if (
+      !kinds.has(node?.Kind) ||
+      !/^[\w-]+$/.test(node.Id ?? '') ||
+      node.Id === 'hidden' ||
+      ids.has(node.Id)
+    )
+      continue;
+    const name = publicText(node.Name);
+    if (!name || name.toLowerCase() === 'hidden') continue;
+    const text = publicText(node.Text);
+    const price = publicText(node.Price);
+    const mods = (node.Mods || [])
+      .filter(
+        ({ Stat, Mode, Tags, Value }) =>
+          Stat !== 'hidden' &&
+          Mode !== 'hidden' &&
+          !Tags.includes('hidden') &&
+          Number.isFinite(Value),
+      )
+      .map(({ Stat, Mode, Tags, Value }) => [
+        publicText(Stat),
+        publicText(Mode),
+        Tags.map(publicText).join(', '),
+        Value,
+      ]);
+    if (!text && !price && !mods.length) continue;
+    ids.add(node.Id);
+    nodes.push({
+      id: node.Id,
+      name,
+      kind: node.Kind,
+      region: publicText(node.Region),
+      ...(text && { text }),
+      ...(price && { price }),
+      ...(!text && mods.length && { mods }),
+    });
+  }
+  if (!nodes.some((node) => node.kind === 'Keystone' && node.text))
+    throw new Error('Missing public Keystone descriptions');
+  return nodes;
+}
+
 function comparePassiveVersion(a, b) {
   return a.build - b.build || a.hotfix - b.hotfix || Date.parse(a.updated) - Date.parse(b.updated);
 }
@@ -155,17 +205,18 @@ function createPublicWikiPassives(cacheFile, fetcher = globalThis.fetch, now = D
           if ((await fs.stat(cacheFile)).size > maxTree) throw new Error('Wiki cache too large');
           const saved = JSON.parse(await fs.readFile(cacheFile, 'utf8'));
           if (
-            saved.schema === 1 &&
+            [1, 2].includes(saved.schema) &&
             Number.isSafeInteger(saved.build) &&
             Number.isSafeInteger(saved.hotfix) &&
             Number.isFinite(Date.parse(saved.updated))
           )
             snapshot = {
-              schema: 1,
+              schema: saved.schema,
               build: saved.build,
               hotfix: saved.hotfix,
               updated: saved.updated,
               passives: projectPublicPassives(saved.tree),
+              nodes: saved.schema === 2 ? projectPassiveWikiNodes(saved.tree) : [],
               tree: saved.tree,
             };
         } catch {
@@ -174,8 +225,8 @@ function createPublicWikiPassives(cacheFile, fetcher = globalThis.fetch, now = D
       }
       const show = (cached) => {
         if (!snapshot) return null;
-        const { build, hotfix, updated, passives } = snapshot;
-        return { build, hotfix, updated, passives, cached };
+        const { build, hotfix, updated, passives, nodes } = snapshot;
+        return { build, hotfix, updated, passives, nodes, cached };
       };
       try {
         const signal = AbortSignal.timeout(2800);
@@ -188,7 +239,7 @@ function createPublicWikiPassives(cacheFile, fetcher = globalThis.fetch, now = D
         const first = await readIndex();
         const comparison = snapshot ? comparePassiveVersion(first, snapshot) : 1;
         if (comparison < 0) return (result = show(true));
-        if (comparison === 0) return (result = show(false));
+        if (comparison === 0 && snapshot.schema === 2) return (result = show(false));
         const raw = await get('passive_tree.json', maxTree);
         // Keep only the public fields required to build the passive rows.
         const tree = {
@@ -196,6 +247,9 @@ function createPublicWikiPassives(cacheFile, fetcher = globalThis.fetch, now = D
             Id: node.Id,
             Name: node.Name,
             Region: node.Region,
+            Kind: node.Kind,
+            Text: node.Text,
+            Price: node.Price,
             Mods: node.Mods?.map((mod) => ({
               Stat: mod.Stat,
               Mode: mod.Mode,
@@ -205,11 +259,12 @@ function createPublicWikiPassives(cacheFile, fetcher = globalThis.fetch, now = D
           })),
         };
         const passives = projectPublicPassives(tree);
+        const nodes = projectPassiveWikiNodes(tree);
         if (comparePassiveVersion(await readIndex(), first) !== 0)
           throw new Error('Public Wiki data changed during refresh');
-        snapshot = { schema: 1, ...first, tree, passives };
+        snapshot = { schema: 2, ...first, tree, passives, nodes };
         try {
-          await fs.writeFile(cacheFile + '.tmp', JSON.stringify({ schema: 1, ...first, tree }));
+          await fs.writeFile(cacheFile + '.tmp', JSON.stringify({ schema: 2, ...first, tree }));
           await fs.rename(cacheFile + '.tmp', cacheFile);
         } catch {
           /* A read-only profile can still run with live data. */
@@ -227,3 +282,4 @@ function createPublicWikiPassives(cacheFile, fetcher = globalThis.fetch, now = D
 
 exports.createPublicWikiPassives = createPublicWikiPassives;
 exports.projectPublicPassives = projectPublicPassives;
+exports.projectPassiveWikiNodes = projectPassiveWikiNodes;

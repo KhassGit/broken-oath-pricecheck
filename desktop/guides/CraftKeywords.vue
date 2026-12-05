@@ -2,6 +2,7 @@
 import { database, dropSourcePages, dropPools } from './craftingDatabase.js';
 const map = new Map();
 for (const g of database) {
+  if (g.category === 'passiveNodes') continue;
   for (const raw of [...(g.aliases || []), ...g.title.split('|'), g.reference ? null : g.recipe]) {
     const word = raw?.trim().toLowerCase();
     if (

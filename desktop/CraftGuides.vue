@@ -239,6 +239,7 @@ const navArt = {
   itemTypes: 'market-art/i_arm_brigandine_3_helm.webp',
   damageTypes: 'currency/oathshard.png',
   characterStats: 'currency/oathshard.png',
+  passiveNodes: 'currency/oathshard.png',
   codex: 'currency/oathshard.png',
   flasks: 'wiki-nav/flasks.svg',
   bestiary: 'wiki-nav/bestiary.svg',
@@ -260,7 +261,10 @@ const navArt = {
   materials: 'market-art/i_rune_gebo_r64.webp',
 };
 const shelves = [
-  { title: 'Codex|Кодекс|百科|도감', ids: ['codex', 'characterStats', 'damageTypes'] },
+  {
+    title: 'Codex|Кодекс|百科|도감',
+    ids: ['codex', 'characterStats', 'damageTypes', 'passiveNodes'],
+  },
   {
     title: 'Items & skills|Предметы и умения|物品与技能|아이템과 스킬',
     ids: [
@@ -403,7 +407,7 @@ const search = computed(() => {
     );
   if (mode.value === 'database')
     return msg(
-      'Search items, stats or mechanics|Поиск предметов, статов и механик|搜索物品、属性或机制|아이템, 능력치, 메커니즘 검색',
+      'Search items, passives, stats or mechanics|Поиск предметов, пассивок, статов и механик|搜索物品、天赋、属性或机制|아이템, 패시브, 능력치, 메커니즘 검색',
     );
   return msg(
     'Search by task, recipe or material|Поиск по задаче, рецепту или материалу|搜索任务、配方或材料|목표, 레시피 또는 재료 검색',
@@ -893,6 +897,16 @@ function dismissNav(event) {
                 /><template v-else>{{ msg(article.title) }}</template>
               </h1>
             </header>
+            <p v-if="article.passiveVersion" class="rune-value-note">
+              <template v-if="article.passiveRegion">{{ article.passiveRegion }} · </template>
+              {{
+                msg(
+                  'Broken Oath public API|Публичный API Broken Oath|Broken Oath 公开 API|Broken Oath 공개 API',
+                )
+              }}
+              · {{ msg('Patch|Патч|版本|패치') }} {{ article.passiveVersion.build }} ·
+              {{ msg('hotfix|хотфикс|热修|핫픽스') }} {{ article.passiveVersion.hotfix }}
+            </p>
             <dl v-if="article.uniqueId" class="wiki-item-facts">
               <div v-for="(line, index) in article.paragraphs" :key="article.headings[index]">
                 <dt>{{ msg(article.headings[index]) }}</dt>
@@ -1382,7 +1396,9 @@ function dismissNav(event) {
             <EntryArt :entry="g" /><span
               ><small v-if="g.uniqueId"
                 >{{ msg('Base|База|基底|베이스') }} · {{ g.paragraphs[0] }}</small
-              ><small v-else>{{ msg(categories[g.category]) }} · {{ msg(groups[g.group]) }}</small
+              ><small v-else
+                >{{ msg(categories[g.category]) }} · {{ msg(groups[g.group])
+                }}<template v-if="g.passiveRegion"> · {{ g.passiveRegion }}</template></small
               ><strong>{{ msg(g.title) }}</strong
               ><small v-if="priceFor(g)" class="wiki-price"
                 ><WikiPrice :source="priceSource" :row="priceFor(g)" :exchange="exchange" /></small
