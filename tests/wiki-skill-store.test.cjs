@@ -110,3 +110,44 @@ test('R2 binding adapter uses atomic headers and leaves storage errors visible',
   error = Error('Bucket unavailable');
   await assert.rejects(store.put('x', bytes, { ifNoneMatch: '*' }), /Bucket unavailable/);
 });
+
+test('cold readers recover bounded history, without synthetic baseline or omitted hotfix', async (t) => {
+  const connect = await fixture(t);
+  const { readStoredSkillHistory } = require('../scripts/wiki-skill-store.cjs');
+  assert.deepEqual(await readStoredSkillHistory(connect()), []);
+  await retainStoredSkillRevision(connect(), first);
+  await retainStoredSkillRevision(connect(), next);
+  let entries = await readStoredSkillHistory(connect());
+  assert.deepEqual(entries.map((x) => [x.source.hotfix, x.status]), [[3, 'compared'], [1, 'baseline']]);
+  assert.equal(entries[0].comparison.scope, 'observed-range');
+
+  for (let n = 4; n <= 16; n++) {
+    const snapshot = revision(n, '13', n.toString(16).padStart(16, '0'), n);
+    snapshot.source.updated = '2026-12-05T13:' + String(n).padStart(2, '0') + ':00.000Z';
+    await retainStoredSkillRevision(connect(), snapshot);
+  }
+  entries = await readStoredSkillHistory(connect());
+  assert.deepEqual(entries.map((x) => x.source.hotfix), Array.from({ length: 12 }, (_, i) => 16 - i));
+  assert.equal(entries.at(-1).comparison.before.hotfix, 4);
+  assert.ok(entries.every((entry) => entry.status === 'compared'));
+  assert.equal((await readStoredSkillHistory(connect(), 2)).length, 2);
+  await assert.rejects(readStoredSkillHistory(connect(), 13), /history limit/);
+});
+
+test('legacy pair migrates without inventing a baseline for unknown older history', async (t) => {
+  const connect = await fixture(t);
+  const { readStoredSkillHistory } = require('../scripts/wiki-skill-store.cjs');
+  const { encode, archiveName } = require('../scripts/wiki-skill-archive.cjs');
+  const store = connect();
+  const names = [next, first].map((snapshot) => archiveName(snapshot, encode(snapshot)));
+  for (const [i, snapshot] of [next, first].entries()) {
+    await store.put('skills/revisions/' + names[i].slice(0, 17) + '.json', encode(snapshot), { ifNoneMatch: '*' });
+  }
+  await store.put('skills/head.json', JSON.stringify({ schema: 1, latest: names[0], previous: names[1] }), { ifNoneMatch: '*' });
+  assert.deepEqual((await readStoredSkillHistory(connect())).map((x) => x.source.hotfix), [3]);
+  const later = revision(4, '13', 'dddddddddddddddd', 8);
+  await retainStoredSkillRevision(connect(), later);
+  const entries = await readStoredSkillHistory(connect());
+  assert.deepEqual(entries.map((x) => x.source.hotfix), [4, 3]);
+  assert.equal(entries[1].comparison.before.hotfix, 1);
+});

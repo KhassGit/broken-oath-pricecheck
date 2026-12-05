@@ -2,19 +2,32 @@ const { encode, decode, archiveName } = require('./wiki-skill-archive.cjs');
 const { compareSkillSnapshots } = require('./wiki-skill-diff.cjs');
 
 const headKey = 'skills/head.json';
+const headBytes = 2048;
+const historyLimit = 12;
+// Keep one extra predecessor so the earliest displayed interval still has both ends.
+const revisionLimit = historyLimit + 1;
 const namePattern = /^\d{17}-[a-f0-9]{64}\.json$/;
 const revisionKey = (name) => 'skills/revisions/' + name.slice(0, 17) + '.json';
 
 function parseHead(value) {
   if (!value) return null;
   const { body, etag } = value;
-  if (!etag || typeof body !== 'string' || Buffer.byteLength(body) > 1024) throw Error('Invalid skill archive head');
-  const { schema, latest, previous } = JSON.parse(body);
-  if (schema !== 1 || typeof latest !== 'string' || !namePattern.test(latest) ||
-      (previous !== null && (typeof previous !== 'string' || !namePattern.test(previous) ||
-       previous.slice(0, 17) >= latest.slice(0, 17))))
+  if (!etag || typeof body !== 'string' || Buffer.byteLength(body) > headBytes)
     throw Error('Invalid skill archive head');
-  return { latest, previous, etag };
+  const pointer = JSON.parse(body);
+  const old = pointer.schema === 1;
+  if (!old && pointer.schema !== 2) throw Error('Invalid skill archive head');
+  const revisions = old
+    ? [pointer.latest, ...(pointer.previous === null ? [] : [pointer.previous])]
+    : pointer.revisions;
+  // A v1 pair says nothing about revisions older than its previous entry.
+  const complete = old ? pointer.previous === null : pointer.complete;
+  if (typeof complete !== 'boolean' || !Array.isArray(revisions) ||
+      !revisions.length || revisions.length > revisionLimit ||
+      revisions.some((name, i) => typeof name !== 'string' || !namePattern.test(name) ||
+        (i > 0 && name.slice(0, 17) >= revisions[i - 1].slice(0, 17))))
+    throw Error('Invalid skill archive head');
+  return { latest: revisions[0], revisions, complete, etag };
 }
 
 async function readRevision(store, name) {
@@ -25,13 +38,26 @@ async function readRevision(store, name) {
   return snapshot;
 }
 
+async function readStoredSkillHistory(store, limit = historyLimit) {
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > historyLimit) throw Error('Invalid skill history limit');
+  const head = parseHead(await store.get(headKey, headBytes));
+  if (!head) return [];
+  const window = head.revisions.slice(0, limit + 1);
+  // Only names reached by the accepted head are read. Orphans may be retried,
+  // but must never become part of the history merely by existing in storage.
+  const snapshots = await Promise.all(window.map((name) => readRevision(store, name)));
+  const entries = [];
+  for (let i = 0; i < Math.min(limit, snapshots.length); i++) {
+    const after = snapshots[i];
+    const before = snapshots[i + 1];
+    if (before) entries.push({ status: 'compared', source: after.source, comparison: compareSkillSnapshots(before, after) });
+    else if (head.complete) entries.push({ status: 'baseline', source: after.source, comparison: null });
+  }
+  return entries;
+}
+
 async function readStoredSkillComparison(store) {
-  const head = parseHead(await store.get(headKey, 1024));
-  if (!head) return { status: 'unavailable', comparison: null };
-  const after = await readRevision(store, head.latest);
-  if (!head.previous) return { status: 'baseline', source: after.source, comparison: null };
-  const before = await readRevision(store, head.previous);
-  return { status: 'compared', source: after.source, comparison: compareSkillSnapshots(before, after) };
+  return (await readStoredSkillHistory(store, 1))[0] ?? { status: 'unavailable', comparison: null };
 }
 
 // Store contract: get returns null or {body, etag}; put returns false only
@@ -42,7 +68,7 @@ async function retainStoredSkillRevision(store, received) {
   const name = archiveName(snapshot, body);
   const key = revisionKey(name);
   for (let attempt = 0; attempt < 4; attempt++) {
-    const head = parseHead(await store.get(headKey, 1024));
+    const head = parseHead(await store.get(headKey, headBytes));
     const previous = head ? await readRevision(store, head.latest) : null;
     if (head?.latest === name) return { status: 'unchanged' };
     if (previous) compareSkillSnapshots(previous, snapshot);
@@ -51,7 +77,11 @@ async function retainStoredSkillRevision(store, received) {
       const existing = await store.get(key, 2 * 1024 * 1024);
       if (existing?.body !== body) throw Error('Conflicting payload for the same skill revision');
     }
-    const pointer = JSON.stringify({ schema: 1, latest: name, previous: head?.latest ?? null });
+    const names = [name, ...(head?.revisions ?? [])];
+    const pointer = JSON.stringify({
+      schema: 2, revisions: names.slice(0, revisionLimit),
+      complete: (head?.complete ?? true) && names.length <= revisionLimit,
+    });
     const condition = head ? { ifMatch: head.etag } : { ifNoneMatch: '*' };
     if (await store.put(headKey, pointer, condition)) return { status: head ? 'advanced' : 'baseline' };
   }
@@ -59,7 +89,7 @@ async function retainStoredSkillRevision(store, received) {
 }
 
 async function pollStoredSkillRevision(store, fetcher = fetch) {
-  const head = parseHead(await store.get(headKey, 1024));
+  const head = parseHead(await store.get(headKey, headBytes));
   const previous = head ? await readRevision(store, head.latest) : null;
   const { captureSkillSnapshot } = require('./compare-public-skills.cjs');
   const received = await captureSkillSnapshot('current', fetcher, previous?.source);
@@ -67,4 +97,4 @@ async function pollStoredSkillRevision(store, fetcher = fetch) {
   return readStoredSkillComparison(store);
 }
 
-module.exports = { readStoredSkillComparison, retainStoredSkillRevision, pollStoredSkillRevision };
+module.exports = { readStoredSkillComparison, readStoredSkillHistory, retainStoredSkillRevision, pollStoredSkillRevision };
