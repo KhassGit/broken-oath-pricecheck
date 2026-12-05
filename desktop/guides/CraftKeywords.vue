@@ -1,9 +1,16 @@
 <script>
 import { database, dropSourcePages, dropPools } from './craftingDatabase.js';
+import { contextualKeywordId } from './wikiDiscovery.mjs';
+const canonical = new Map(database.map((entry) => [entry.id, entry]));
 const map = new Map();
 for (const g of database) {
   if (g.category === 'passiveNodes') continue;
-  for (const raw of [...(g.aliases || []), ...g.title.split('|'), g.reference ? null : g.recipe]) {
+  for (const raw of [
+    ...(g.aliases || []),
+    ...(g.keywordAliases || []),
+    ...g.title.split('|'),
+    g.reference ? null : g.recipe,
+  ]) {
     const word = raw?.trim().toLowerCase();
     if (
       !word ||
@@ -47,13 +54,13 @@ defineEmits(['read']);
 const segments = computed(() =>
   (props.text || '').split(pattern).map((text, i) => {
     const word = text.toLowerCase();
+    const contextual = contextualKeywordId(word, props.current?.id);
     const to =
       i % 2 && (!props.exact || text === props.text)
         ? props.current?.category === 'gems' && ['vow', 'vows'].includes(word)
           ? map.get('vow skills')
-          : word === 'poison' &&
-              ['codex-dot', 'codex-c30_Steps_22_Text'].includes(props.current?.id)
-            ? map.get('poisons')
+          : contextual
+            ? canonical.get(contextual)
             : !props.exact && damageWords.has(word)
               ? props.current?.stat === 'Resist'
                 ? database.find((g) => g.id === 'stat-Resist')
