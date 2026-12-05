@@ -1,0 +1,77 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { runInThisContext } from 'node:vm';
+import { build } from 'esbuild';
+import { findGuides } from '../guides/catalog.mjs';
+import { contextualKeywordId } from '../guides/wikiDiscovery.mjs';
+
+// Load the same complete catalog that CraftGuides uses, including item source
+// pages created at runtime. esbuild handles the same JSON imports as Vite.
+const { outputFiles } = await build({
+  entryPoints: [fileURLToPath(new URL('../guides/craftingDatabase.js', import.meta.url))],
+  bundle: true,
+  platform: 'node',
+  format: 'cjs',
+  define: { 'import.meta.env.BASE_URL': '"/"' },
+  write: false,
+});
+const catalog = { exports: {} };
+runInThisContext('(function(module,exports){' + outputFiles[0].text + '})')(
+  catalog,
+  catalog.exports,
+);
+const { database } = catalog.exports;
+const byId = new Map(database.map((entry) => [entry.id, entry]));
+
+test('Wiki canonical IDs are unique and article references resolve without self links', () => {
+  assert.equal(byId.size, database.length);
+  for (const { id, related = [], relatedGuide } of database) {
+    for (const target of [...related, relatedGuide]) {
+      // Currency pages also keep resolved recipe objects in related.
+      if (typeof target !== 'string') continue;
+      assert.notEqual(target, id, `${id} links to itself`);
+      assert(byId.has(target), `${id} points to missing article ${target}`);
+    }
+  }
+});
+
+test('Wiki search ranks shorthand and real mechanics queries above incidental matches', () => {
+  const cases = {
+    'codex-dot': ['DoT', 'D.O.T.', 'дот', 'урон с течением времени'],
+    'ailment-bleed': ['bleed stacks', 'max bleed stack', 'bleeding sources', 'стаки кровотечения'],
+    'ailment-ignite': ['ignite cap', 'max ignite stacks', 'стаки горения'],
+    'ailment-poison': ['poison stacks', 'стаки яда'],
+    'ailment-shock': ['shock stacks', 'стаки шока'],
+    'bestiary-fortify': ['fortified stacks', 'лимит укрепления'],
+    'riven-atlas': ['riven map atlas', 'rift atlas', 'riven passive tree', 'атлас ривенов'],
+    'codex-c30_tw30c_atlas': ['atlas points', 'очки атласа'],
+  };
+  for (const [id, queries] of Object.entries(cases)) {
+    for (const query of queries)
+      assert.equal(findGuides(database, '', '', query)[0]?.id, id, query);
+  }
+  assert.equal(findGuides(database, 'mechanics', '', 'bleed stacks').length, 0);
+});
+
+test('related links connect exact glossary, damage, gem and Atlas IDs, not matching names', () => {
+  function connected(a, b) {
+    return byId.get(a)?.related?.includes(b) || byId.get(b)?.related?.includes(a);
+  }
+  for (const [a, b] of [
+    ['ailment-bleed', 'rend'],
+    ['ailment-bleed', 'damage-physical'],
+    ['ailment-poison', 'deep_wounds'],
+    ['ailment-shock', 'living_storm'],
+    ['ailment-freeze', 'frostbreak'],
+    ['riven-atlas', 'game-rift-lessons'],
+    ['riven-atlas', 'codex-c30_tw30c_atlas'],
+  ])
+    assert(connected(a, b), `${a} and ${b}`);
+  assert.equal(contextualKeywordId('poison', 'damage-poison'), 'ailment-poison');
+  assert.equal(contextualKeywordId('poison', 'codex-dot'), 'ailment-poison');
+  assert.equal(contextualKeywordId('poison', 'ailment-poison'), undefined);
+  assert(byId.get('chaos').keywordAliases.includes('Chaos support'));
+  assert(byId.get('riven-atlas').keywordAliases.includes('Atlas'));
+  assert(!byId.get('ailment-bleed').keywordAliases?.includes('bleed stacks'));
+});

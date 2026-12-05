@@ -1,4 +1,5 @@
 import { itemTypes } from './itemTypes.js';
+import { applyWikiDiscovery } from './wikiDiscovery.mjs';
 import { ailmentPages, dotDetails } from './ailments.js';
 import { combatSourceTables, damageOverview, damageTypes } from './damageTypes.js';
 import { formatUniqueMod, hasDisplayableUniqueMod, uniqueItemTitle } from './formatUniqueMod.mjs';
@@ -926,6 +927,8 @@ for (const page of database) {
   page.variants = variants;
   page.dropOverview = dropOverview;
 }
+applyWikiDiscovery(database);
+
 export function recordFor(entry) {
   return (
     patchNoteFor(entry) ||
