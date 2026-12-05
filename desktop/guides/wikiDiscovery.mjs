@@ -76,6 +76,14 @@ const discovery = {
   'codex-c30_tw30c_atlas': {
     search: ['atlas points', 'riven atlas points', 'очки атласа'],
   },
+  'codex-c30_hints_riftmap_first_Steps_0_AltSub': {
+    search: ['Rupture Map', 'rift map', 'карта разломов'],
+    links: ['riven-atlas'],
+  },
+  'codex-d1_collection_view': {
+    search: ['The Collection', 'Collection tab', 'вкладка коллекции'],
+    links: ['chase-reds'],
+  },
   'damage-chaos': {
     links: ['chaos'],
   },
