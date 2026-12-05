@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import { locale } from '../locale';
 import EntryArt from './EntryArt.vue';
+import PatchSkillData from './PatchSkillData.vue';
 import { translate } from './catalog.mjs';
 import { patchTermSegments } from './patchTermLinks.mjs';
 import { matchesPatchQuery, patchComparisons, patchKind } from './patchChangeExplorer.mjs';
@@ -9,6 +10,7 @@ import { matchesPatchQuery, patchComparisons, patchKind } from './patchChangeExp
 const props = defineProps({
   entry: { type: Object, required: true },
   catalog: { type: Array, required: true },
+  skillData: { type: Object, default: null },
 });
 defineEmits(['read']);
 const msg = (line) => translate(line, locale.value);
@@ -38,10 +40,15 @@ const labels = {
   disputed: 'Disputed|Спорные данные|有争议|미확인',
 };
 const comparison = computed(() => patchComparisons[props.entry.id] || []);
+const publicData = computed(() => props.skillData);
+const showPublicData = computed(
+  () => publicData.value && ['all', 'files'].includes(selected.value),
+);
 const filters = computed(() => {
   const available = new Set([
     ...props.entry.sections.map(([heading]) => patchKind(heading)),
     ...comparison.value.map(({ kind }) => kind),
+    ...(publicData.value ? ['files'] : []),
   ]);
   return Object.entries(labels).filter(([id]) => id === 'all' || available.has(id));
 });
@@ -151,7 +158,12 @@ const shownSections = computed(() =>
         </article>
       </div>
     </section>
-    <p v-if="!shownSections.length && !shownComparisons.length" class="patch-empty" role="status">
+    <PatchSkillData v-if="showPublicData" :data="publicData" :query="query" />
+    <p
+      v-if="!shownSections.length && !shownComparisons.length && !showPublicData"
+      class="patch-empty"
+      role="status"
+    >
       {{
         msg(
           'No changes match this search.|Изменений по этому запросу нет.|没有匹配的变更。|일치하는 변경사항이 없습니다.',
@@ -174,7 +186,7 @@ const shownSections = computed(() =>
         </li>
       </ul>
     </section>
-    <footer>
+    <footer v-if="!entry.apiOnly">
       {{
         msg(
           'Source: Broken Oath in-game Guide. Summary, not an exhaustive change list.|Источник: руководство в игре Broken Oath. Краткая сводка, не полный список изменений.|来源：Broken Oath 游戏指南。仅为摘要。|출처: Broken Oath 게임 가이드. 전체 변경 목록은 아닙니다.',
