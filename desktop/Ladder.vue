@@ -11,6 +11,7 @@ import LadderTooltip from './LadderTooltip.vue';
 import { fossilCells, placeIdols } from './ladderIdols.mjs';
 import { compareRuptureProgress, formatRuptureProgress } from './ladderProgress.mjs';
 import { summarizeLadder } from './ladderSummary.mjs';
+import { withSimSource } from './ladderSimSource.mjs';
 import { isArchivedLeague, useArchivedLadder } from './ladderArchive.mjs';
 import inventorySizes from './guides/inventorySizes.json';
 import SlotPrice from './SlotPrice.vue';
@@ -204,6 +205,13 @@ const autoPlaced = computed(() =>
     ({ item }) => !Number.isInteger(item.gx) || !Number.isInteger(item.gy),
   ),
 );
+function sharedIndex(snapshot) {
+  return {
+    ...snapshot,
+    equipmentTime: snapshot.time,
+    heroes: snapshot.heroes.map((row) => withSimSource(snapshot.sim_provenance, row)),
+  };
+}
 async function load() {
   const version = ++requestVersion;
   if (!ladderLeague.value) return;
@@ -211,7 +219,7 @@ async function load() {
   try {
     if (ladderLeague.value.snapshot) {
       const snapshot = await leagueFile(ladderLeague.value.snapshot, 86400000);
-      if (version === requestVersion) index.value = { ...snapshot, equipmentTime: snapshot.time };
+      if (version === requestVersion) index.value = sharedIndex(snapshot);
       return;
     }
     const [shared, latest] = await Promise.allSettled([
@@ -230,14 +238,15 @@ async function load() {
       useArchivedLadder(ladderLeague.value, snapshot, live) ||
       (snapshot && Date.parse(snapshot.time) >= Date.parse(live.generated_at))
     )
-      index.value = { ...snapshot, equipmentTime: snapshot.time };
+      index.value = sharedIndex(snapshot);
     else {
       const byId = new Map((snapshot?.heroes || []).map((h) => [h.hero, h]));
-      const heroes = live.heroes.map((h) => ({
-        ...byId.get(h.hero),
-        ...h,
-        riven_tier: h.riven_tier,
-      }));
+      const heroes = live.heroes.map((h) =>
+        withSimSource(snapshot?.sim_provenance, byId.get(h.hero), {
+          ...h,
+          riven_tier: h.riven_tier,
+        }),
+      );
       index.value = {
         time: live.generated_at,
         equipmentTime: snapshot?.time,
@@ -766,6 +775,13 @@ const summaryDate = computed(
       minute: '2-digit',
     }),
 );
+function simNote(row) {
+  const warning = t('Оценка Builder, не замер в бою');
+  const source = row.simSource;
+  return source
+    ? warning + ' · Builder ' + source.revision + ' · Patch ' + source.patch
+    : warning + ' · ' + t('Версия расчёта неизвестна');
+}
 const leagueSummary = computed(() => summarizeLadder(index.value?.heroes ?? []));
 const leagueSummaryMetrics = computed(() => [
   [t('Лучший DPS по стражу'), leagueSummary.value.guardianDps, t('Игровая медиана')],
@@ -974,7 +990,11 @@ function shortStamp(value) {
                 <td>{{ h.guardian_dps_median != null ? fmt(h.guardian_dps_median) : '—' }}</td>
                 <td
                   class="sim-cell"
-                  :title="h.sim_dps != null ? fmt(h.sim_dps) + ' · ' + label(h.sim_skill) : ''"
+                  :title="
+                    h.sim_dps != null
+                      ? fmt(h.sim_dps) + ' · ' + label(h.sim_skill) + ' · ' + simNote(h)
+                      : ''
+                  "
                 >
                   {{ h.sim_dps != null ? shortDps(h.sim_dps) : '—'
                   }}<small v-if="h.sim_skill && h.sim_skill !== h.main_skill">{{
@@ -1093,11 +1113,7 @@ function shortStamp(value) {
         </div>
 
         <p v-if="hero.sim_dps != null" class="snapshot-note">
-          {{
-            locale === 'ru'
-              ? 'Sim DPS рассчитан внешним Broken Oath Builder. Версия формулы для этого значения неизвестна.'
-              : 'Sim DPS is estimated by Broken Oath Builder. The formula revision for this result is unknown.'
-          }}
+          {{ simNote(hero) }}
         </p>
         <button v-if="!ladderLeague.snapshot" class="share-build" @click="copyBuildLink">
           {{ shareFeedback || t('Ссылка на билд') }}
