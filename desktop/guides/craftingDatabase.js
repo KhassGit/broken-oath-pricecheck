@@ -454,6 +454,22 @@ worldDropPage.paragraphs.push(
   namedDropExamples(dropCatalog),
 );
 
+// The installed Items/affixes_riven95.json documents the natural promotion threshold.
+database.push({
+  id: 'riven-t0-drops',
+  category: 'loot',
+  group: 'sources',
+  title:
+    'T0 drops: Riven modifiers|Дроп T0: модификаторы Riven|T0 掉落：Riven 词缀|T0 드롭: Riven 속성',
+  recipe: 'T0 drops',
+  keys: 'mod tiers tier 0 т0 тир 0 уровень локации уровень рифта',
+  imageSrc: './mechanics/world.webp',
+  headings: ['Where to farm|Где фармить|刷取地点|파밍 장소'],
+  paragraphs: [
+    'From Rupture Level 120, an eligible T1 modifier on dropped gear can become a Riven (T0) modifier. RL 120 is the map threshold. All 71 Riven T0 entries in the item table list item level 84. The game table does not specify the chance per drop.|Начиная с Rupture Level 120 подходящий мод T1 на выпавшей экипировке может стать Riven (T0). RL 120 — порог карты. У всех 71 модификаторов Riven T0 в таблице предметов указан уровень предмета 84. Таблица игры не указывает шанс на один выпавший предмет.|从裂隙等级 120 起，掉落装备上符合条件的 T1 词缀有机会升为 Riven（T0）。RL 120 是地图门槛。物品表中全部 71 个 Riven T0 词缀的物品等级均为 84。游戏表未注明每次掉落的概率。|균열 레벨 120부터 드롭 장비의 해당 T1 속성이 Riven(T0)으로 승급할 수 있습니다. RL 120은 지도 기준입니다. 아이템 표에서 Riven T0 속성 71개의 아이템 레벨은 모두 84입니다. 게임 표에는 드롭당 확률이 명시되어 있지 않습니다.',
+  ],
+});
+
 const rateGroups = {
   Unique: 'Uniques|Уники',
   Base: 'Bases|Базы',
@@ -827,6 +843,7 @@ for (const page of database) {
       : 'Estimated chance by source (unverified)|Оценка шанса по источнику (не проверена)',
   ];
   const variants = {};
+  const dropOverview = new Map();
   page.rows = page.rows.map((row) => {
     const knownIds = page.variants?.[JSON.stringify(row)];
     const ids = knownIds?.length
@@ -836,6 +853,7 @@ for (const page of database) {
             page.id !== 'boss-drops' || (uniqueDrops[id]?.sources || []).join(', ') === row[1],
         );
     const weights = new Set(ids.map((id) => uniqueDrops[id]?.weight).filter((w) => w != null));
+    const listedSources = new Set();
     const chances = new Set();
     const coreChances = new Set();
     for (const id of ids) {
@@ -844,6 +862,7 @@ for (const page of database) {
       for (const src of sources) {
         const source = src.split(' · ')[0];
         if (!fullList && row[1] !== src && row[1] !== source) continue;
+        listedSources.add(fullList ? src : row[1]);
         if (source === 'The Core' && coreExamples[0].has(id)) {
           const value = coreExamples[0]
             .get(id)
@@ -861,22 +880,38 @@ for (const page of database) {
         }
       }
     }
-    if (coreChances.size)
-      chances.add(
-        'The Core · ' +
-          [...coreChances].join(' / ') +
-          ' (ilvl 84 · RL 200 · depth 200 · 0 intact slots · Standard Core). ' +
-          coreEstimateCaveat.en,
-      );
+    const estimates = [...chances].map((line) => {
+      const [source, rate, ...conditions] = line.split(' · ');
+      return { label: source + ' · ' + rate, detail: conditions.join(' · ') };
+    });
+    if (coreChances.size) {
+      const label = 'The Core · ' + [...coreChances].join(' / ');
+      const detail =
+        'ilvl 84 · RL 200 · depth 200 · 0 intact slots · Standard Core|ilvl 84 · RL 200 · глубина 200 · 0 целых слотов · обычное Ядро|物品等级 84 · 裂隙等级 200 · 深度 200 · 0 个完好插槽 · 普通核心|아이템 레벨 84 · 균열 레벨 200 · 깊이 200 · 온전한 슬롯 0개 · 일반 코어';
+      const note =
+        coreEstimateCaveat.en +
+        '|' +
+        coreEstimateCaveat.ru +
+        '|未经验证的估算，未计入核心压力。|검증되지 않은 추정치이며 코어 압력은 반영하지 않았습니다.';
+      estimates.push({ label, detail, note });
+      chances.add(label + ' (' + detail.split('|')[0] + '). ' + coreEstimateCaveat.en);
+    }
     const cells = [
       ...row,
       ...(hasWeight ? [] : [[...weights].join(' / ') || '—']),
       [...chances].join('; ') || 'Unknown|Нет данных',
     ];
     if (ids.length) variants[JSON.stringify(cells)] = ids;
+    const sources = [...listedSources].map((text) => {
+      const [label, ...conditions] = text.split(' · ');
+      return { label, detail: conditions.join(' · ') };
+    });
+    if (sources.length || estimates.length)
+      dropOverview.set(cells, { 1: sources, [cells.length - 1]: estimates });
     return cells;
   });
   page.variants = variants;
+  page.dropOverview = dropOverview;
 }
 export function recordFor(entry) {
   return (
