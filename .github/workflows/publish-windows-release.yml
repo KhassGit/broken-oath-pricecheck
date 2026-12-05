@@ -40,6 +40,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
   publish:
+    outputs:
+      released_tag: ${{ steps.release.outputs.released_tag }}
     if: github.repository == 'KhassGit/oath.tools' && github.ref == 'refs/heads/main' && vars.OATH_AUTO_RELEASE == 'enabled' && (github.event_name == 'push' || inputs.publish)
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -55,6 +57,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
-      - run: python -B scripts/publish_windows_release.py --publish
+      - id: release
+        run: python -B scripts/publish_windows_release.py --publish
         env:
           GH_TOKEN: ${{ github.token }}
+
+  scan:
+    needs: publish
+    if: needs.publish.outputs.released_tag != ''
+    uses: ./.github/workflows/virustotal.yml
+    permissions:
+      contents: write
+    with:
+      tag: ${{ needs.publish.outputs.released_tag }}
+    secrets:
+      VT_API_KEY: ${{ secrets.VT_API_KEY }}

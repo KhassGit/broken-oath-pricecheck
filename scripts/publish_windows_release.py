@@ -247,6 +247,9 @@ def run(publish):
             "Public tag does not match the reviewed candidate",
         )
 
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
+            stream.write(f"released_tag={tag}\n")
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
