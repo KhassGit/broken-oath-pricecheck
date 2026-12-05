@@ -64,7 +64,8 @@ window.oath
     fixtureSkillData.value = data;
   })
   .catch(() => {});
-import { latestPatchNoteId, patchNoteFor, sortPatchHistory } from './guides/patchNotes.mjs';
+import { patchNotes, patchNoteFor, sortPatchHistory } from './guides/patchNotes.mjs';
+import { patchSkillViews } from './guides/patchSkillData.mjs';
 import WikiHome from './guides/WikiHome.vue';
 import BasePreview from './guides/BasePreview.vue';
 import {
@@ -242,8 +243,15 @@ const modes = {
   forge: 'Forge simulator|Симулятор кузницы|熔炉模拟器|대장간 시뮬레이터',
   cube: 'Cube simulator|Симулятор куба|魔方模拟器|큐브 시뮬레이터',
 };
+const patchView = computed(() => patchSkillViews(patchNotes, fixtureSkillData.value));
+const generatedPatches = computed(() => patchView.value.entries.filter((entry) => entry.apiOnly));
+const latestPatchNoteId = computed(() => sortPatchHistory(patchView.value.entries)[0]?.id || '');
 const guides = computed(() =>
-  mode.value === 'database' ? database : mode.value === 'forge' ? forgeLabs : cubeWorkshops,
+  mode.value === 'database'
+    ? [...database, ...generatedPatches.value]
+    : mode.value === 'forge'
+      ? forgeLabs
+      : cubeWorkshops,
 );
 const navArt = {
   patchNotes: 'currency/oathshard.png',
@@ -621,6 +629,12 @@ watch(
   },
   { immediate: true },
 );
+watch(generatedPatches, (entries) => {
+  const mark = props.initialGuide?.bookmark;
+  if (article.value || mark?.mode !== 'database' || mark.category !== 'patchNotes') return;
+  const entry = entries.find((item) => item.id === mark.id);
+  if (entry && mode.value === 'database' && category.value === 'patchNotes') read(entry);
+});
 const navExpanded = ref(false);
 const navToggle = ref(null);
 async function selectNav(event) {
@@ -1279,7 +1293,7 @@ function dismissNav(event) {
             <PatchNote
               :entry="article"
               :catalog="database"
-              :skill-data="fixtureSkillData"
+              :skill-data="patchView.dataFor(article)"
               @read="follow"
             />
           </article>

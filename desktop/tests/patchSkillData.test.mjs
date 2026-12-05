@@ -50,3 +50,25 @@ test('unavailable or missing baselines never display invented numeric values', (
   assert.equal(selectPatchSkillData(patchNotes[0], null), null);
   assert.equal(selectPatchSkillData(patchNotes[0], compare(hf3, hf1)), null);
 });
+
+test('unwritten patches join history without replacing curated notes or hiding earlier revisions', async () => {
+  const { patchSkillViews } = await import('../guides/patchSkillData.mjs');
+  const { sortPatchHistory } = await import('../guides/patchNotes.mjs');
+  const b = source(103, 0, '14', 'd');
+  const existing = compare(source(101, 0, '08', 'c'), hf1);
+  const model = patchSkillViews(patchNotes, [existing, compare(hf1, hf3), compare(hf3, b)]);
+  const sorted = sortPatchHistory(model.entries);
+  assert.deepEqual(
+    sorted.map((row) => row.id),
+    ['api-patch-103-hf0', 'api-patch-102-hf3', 'patch-102-hotfix-1', 'patch'],
+  );
+  assert.equal(sorted[2], patchNotes[0]);
+  assert.match(sorted[0].summary, /No official notes in the Wiki yet/);
+  assert.deepEqual(sorted[0].sections, []);
+  assert.equal(model.dataFor(sorted[2]).scope, 'observed-range');
+  assert.equal(model.dataFor(sorted[1]).after.hotfix, 3);
+
+  const first = patchSkillViews(patchNotes, { status: 'baseline', source: b });
+  assert.equal(first.dataFor(first.entries.at(-1)).status, 'baseline');
+  assert.equal(patchSkillViews(patchNotes, { status: 'unavailable' }).entries.length, 2);
+});

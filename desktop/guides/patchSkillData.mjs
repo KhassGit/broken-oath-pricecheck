@@ -80,3 +80,52 @@ export function selectPatchSkillData(entry, data) {
   }
   return { status: 'compared', scope, before, after, changes: diff.changes };
 }
+
+// A captured revision does not imply that official prose exists for it.
+const patchKey = (entry) => [entry?.patch, entry?.hotfix].join('/');
+
+export function patchSkillViews(editorial, feed) {
+  const versions = Array.isArray(feed) ? feed.slice(0, 64) : feed ? [feed] : [];
+  const byVersion = new Map();
+  for (const data of versions) {
+    const source = data?.status === 'baseline' ? data.source : data?.comparison?.after;
+    if (!revision(source)) continue;
+    const view = selectPatchSkillData(source, data);
+    if (!view) continue;
+    const key = patchKey(source);
+    if (byVersion.get(key)?.after.updated >= view.after.updated) continue;
+    byVersion.set(key, view);
+  }
+  const entries = [...editorial];
+  const known = new Set(editorial.map(patchKey));
+  for (const [key, view] of byVersion) {
+    if (known.has(key)) continue;
+    const { patch, hotfix, build } = view.after;
+    const title = ['Patch', 'Патч', '补丁', '패치']
+      .map(
+        (prefix, lang) =>
+          prefix +
+          ' ' +
+          patch +
+          (hotfix ? ' · ' + ['Hotfix', 'Хотфикс', '热修复', '핫픽스'][lang] + ' ' + hotfix : ''),
+      )
+      .join('|');
+    const summary =
+      'From public API data. No official notes in the Wiki yet.|По данным публичного API. Официальных заметок пока нет в Wiki.|来自公开 API 数据，Wiki 暂无官方说明。|공개 API 데이터 기반이며 Wiki에 공식 노트가 아직 없습니다.';
+    entries.push({
+      id: 'api-patch-' + patch + '-hf' + hotfix,
+      category: 'patchNotes',
+      group: 'gameUpdates',
+      patch,
+      hotfix,
+      build,
+      apiOnly: true,
+      title,
+      summary,
+      sections: [],
+      keys: view.changes.map((item) => item.name).join(' '),
+      imageSrc: './currency/oathshard.png',
+    });
+  }
+  return { entries, dataFor: (entry) => byVersion.get(patchKey(entry)) ?? null };
+}

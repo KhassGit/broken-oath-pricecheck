@@ -3,7 +3,6 @@ import { computed, ref, watch } from 'vue';
 import { locale } from '../locale';
 import EntryArt from './EntryArt.vue';
 import PatchSkillData from './PatchSkillData.vue';
-import { selectPatchSkillData } from './patchSkillData.mjs';
 import { translate } from './catalog.mjs';
 import { patchTermSegments } from './patchTermLinks.mjs';
 import { matchesPatchQuery, patchComparisons, patchKind } from './patchChangeExplorer.mjs';
@@ -41,7 +40,7 @@ const labels = {
   disputed: 'Disputed|Спорные данные|有争议|미확인',
 };
 const comparison = computed(() => patchComparisons[props.entry.id] || []);
-const publicData = computed(() => selectPatchSkillData(props.entry, props.skillData));
+const publicData = computed(() => props.skillData);
 const showPublicData = computed(
   () => publicData.value && ['all', 'files'].includes(selected.value),
 );
@@ -187,7 +186,7 @@ const shownSections = computed(() =>
         </li>
       </ul>
     </section>
-    <footer>
+    <footer v-if="!entry.apiOnly">
       {{
         msg(
           'Source: Broken Oath in-game Guide. Summary, not an exhaustive change list.|Источник: руководство в игре Broken Oath. Краткая сводка, не полный список изменений.|来源：Broken Oath 游戏指南。仅为摘要。|출처: Broken Oath 게임 가이드. 전체 변경 목록은 아닙니다.',

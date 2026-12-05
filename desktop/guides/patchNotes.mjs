@@ -108,7 +108,9 @@ export const patchNotes = [
 ];
 
 export function sortPatchHistory(entries) {
-  return [...entries].sort((a, b) => b.patch - a.patch || b.hotfix - a.hotfix);
+  return [...entries].sort(
+    (a, b) => (b.build ?? b.patch) - (a.build ?? a.patch) || b.hotfix - a.hotfix,
+  );
 }
 
 export const latestPatchNoteId = sortPatchHistory(patchNotes)[0]?.id || '';
