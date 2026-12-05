@@ -151,6 +151,7 @@ const {
   currency,
   mods,
   statGroups,
+  priceCheckBaseReveal,
   startTrade,
   gamePreview,
   gameName,
@@ -470,7 +471,11 @@ onMounted(() => {
                       ></label>
                     </div>
                   </details>
-                  <details class="base-controls" :open="wideSearch">
+                  <details
+                    :key="priceCheckBaseReveal"
+                    class="base-controls"
+                    :open="wideSearch || priceCheckBaseReveal > 0"
+                  >
                     <summary>
                       <strong>{{ t('База поиска') }}</strong><span>{{ currentBase }}</span>
                     </summary>
