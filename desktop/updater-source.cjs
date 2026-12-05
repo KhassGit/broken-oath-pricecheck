@@ -1,17 +1,53 @@
 const { autoUpdater } = require('electron-updater');
+const { lstatSync, writeFileSync } = require('node:fs');
+const { join, dirname } = require('node:path');
+const { installOnSafeStartup } = require('./personal/safeStartupUpdate.cjs');
+const {
+  prepareCachedInstaller,
+  probeBrokenOath,
+} = require('./personal/cachedStartupInstaller.cjs');
+
+exports.startup = async (app) => {
+  if (process.platform !== 'win32' || !app.isPackaged) return false;
+  // The portable ZIP has the same updater feed, but must never silently install itself.
+  const uninstaller = join(dirname(app.getPath('exe')), 'Uninstall oath.tools.exe');
+  try {
+    if (!lstatSync(uninstaller).isFile()) return false;
+  } catch {
+    return false;
+  }
+  autoUpdater.autoDownload = false;
+  autoUpdater.autoInstallOnAppQuit = false;
+  return installOnSafeStartup({
+    stage: (signal) => prepareCachedInstaller(autoUpdater, app.getVersion(), signal),
+    gameStatus: probeBrokenOath,
+    reserve: (info) => {
+      // If the installer failed after launching, don't relaunch it in a startup loop.
+      const marker = join(app.getPath('userData'), 'startup-update-' + info.version + '.attempted');
+      writeFileSync(marker, '', { flag: 'wx' });
+      return true;
+    },
+    install: () => {
+      if (!autoUpdater.install(true, true)) return false;
+      app.quit();
+      return true;
+    },
+  });
+};
 
 exports.setup = (send, version, requestInstall, diagnostic = () => {}) => {
   let state, target;
   let checking = false;
   let readyVersion;
   let installing = false;
+  let quitting = false;
   const report = (message, action = '') => {
     state = { kind: 'update', message, action };
     send(state);
   };
 
   autoUpdater.autoDownload = false;
-  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.autoInstallOnAppQuit = false;
   autoUpdater.on('download-progress', ({ percent }) => {
     if (Number.isFinite(percent)) {
       report('Обновление · ' + Math.min(100, Math.max(0, Math.floor(percent))) + '%');
@@ -41,7 +77,7 @@ exports.setup = (send, version, requestInstall, diagnostic = () => {}) => {
     requestInstall(() => autoUpdater.quitAndInstall(true, true));
   }
   async function check() {
-    if (checking || installing) return;
+    if (checking || installing || quitting) return;
     checking = true;
     try {
       if (!readyVersion) report('Проверяю GitHub…');
@@ -64,11 +100,9 @@ exports.setup = (send, version, requestInstall, diagnostic = () => {}) => {
         readyVersion = info.version;
         diagnostic('ready', target);
       }
-      if (/^\[critical\](?:\s|$)/i.test(info.releaseName || '')) install();
-      else {
-        state = { kind: 'update', action: 'install', version: readyVersion };
-        send(state);
-      }
+      // Even critical updates are not applied automatically during a running session.
+      state = { kind: 'update', action: 'install', version: readyVersion };
+      send(state);
     } catch (error) {
       failed(error);
     } finally {
@@ -81,5 +115,29 @@ exports.setup = (send, version, requestInstall, diagnostic = () => {}) => {
     if (action === 'state' && state) send(state);
     if (action === 'check') check();
     if (action === 'install') install();
+    if (action === 'quit') {
+      // A real, player-initiated quit may use the already prepared installer.
+      // Windows shutdown and ordinary tray hides don't enter this branch.
+      if (installing || quitting) return;
+      quitting = true;
+      if (!readyVersion) return requestInstall();
+      const versionToInstall = readyVersion;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 950);
+      probeBrokenOath(controller.signal)
+        .then((status) => {
+          if (
+            status === 'closed' &&
+            !controller.signal.aborted &&
+            !installing &&
+            readyVersion === versionToInstall
+          ) {
+            installing = true;
+            diagnostic('installing', readyVersion);
+            requestInstall(() => autoUpdater.install(true, false));
+          } else if (!installing) requestInstall();
+        })
+        .finally(() => clearTimeout(timeout));
+    }
   };
 };

@@ -258,6 +258,7 @@ Ctrl+D занят другим приложением.|Ctrl+D is in use by anoth
 Рынок|Market|市场|시장
 Открыть прайсчек|Open price check|打开估价|가격 확인 열기
 Скрыть окно|Hide window|隐藏窗口|창 숨기기
+Свернуть в трей|Hide to system tray|隐藏到系统托盘|시스템 트레이로 숨기기
 Выход|Quit|退出|종료
 Закрыть|Close|关闭|닫기
 Категории|Categories|类别|카테고리
