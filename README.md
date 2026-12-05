@@ -6,6 +6,8 @@ Check what sellers are asking for a drop without leaving **Broken Oath**. Track 
 
 ![Price check, Market, Wiki, Ladder, Cube and Forge, and Rift history](docs/showcase/oath-tools-english-interface-deck.png)
 
+Market keeps saved asking prices for the selected league when the live scanner has no usable snapshot. An exact catalog match distinguishes unavailable offer data from an empty result. [Release notes](docs/release-notes-v1.4.225.md)
+
 Use Wiki search to find passive nodes and keystones such as **Dawnmarch**, even offline. Exact Market searches keep known items visible when there are no current offers. [Release notes](docs/release-notes-v1.4.224.md)
 
 New Rift history reports include a verified event time for the admin dashboard. Archived times with an unknown source time zone remain unchanged. [Release notes](docs/release-notes-v1.4.223.md)
