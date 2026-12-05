@@ -26,6 +26,7 @@ import { gameEntries, supportById } from './gameIndex';
 import mapActivities from './mapActivities.json';
 import wikiRecords from './wikiRecords.json';
 import { characterStats } from './characterStats.js';
+import { patchNoteFor, patchNotes } from './patchNotes.mjs';
 import { rareGoldGuide } from './rareGoldGuide.mjs';
 import { summitGuide } from './summitGuide.mjs';
 import { lootGuides } from './lootGuides.js';
@@ -46,9 +47,10 @@ export const codexRedirects = new Map([
 ]);
 const nodeSnapshot = wikiStatus.publicPassiveNodes;
 export const database = [
+  ...patchNotes,
   ...passiveWikiEntries(nodeSnapshot?.nodes || bundledNodes, nodeSnapshot || bundledPassiveVersion),
   ...codex
-    .filter((e) => !codexRedirects.has(e.id))
+    .filter((e) => e.id !== 'patch' && !codexRedirects.has(e.id))
     .map((e) => ({
       ...e,
       related:
@@ -924,9 +926,11 @@ for (const page of database) {
 }
 export function recordFor(entry) {
   return (
+    patchNoteFor(entry) ||
     database.find(
       (g) => g === entry || (g.category === entry.category && g.id === entry.id && g.id),
-    ) || cubeRecords.find((g) => g.recipe === entry.recipe)
+    ) ||
+    cubeRecords.find((g) => g.recipe === entry.recipe)
   );
 }
 export function currenciesFor(entry) {

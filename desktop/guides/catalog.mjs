@@ -1,5 +1,6 @@
 import { indexGroups } from './indexGroups.mjs';
 export const categories = {
+  patchNotes: 'Patch Notes|Патчноуты|补丁说明|패치 노트',
   passiveNodes: 'Passive tree|Дерево пассивок|天赋树|패시브 트리',
   itemTypes: 'Item types|Типы предметов|物品类型|아이템 유형',
   damageTypes: 'Damage types|Типы урона|伤害类型|피해 유형',
@@ -24,6 +25,7 @@ export const categories = {
   gear: 'Equipment|Экипировка|装备|장비',
 };
 export const groups = {
+  gameUpdates: 'Game updates|Обновления игры|游戏更新|게임 업데이트',
   keystones: 'Keystones|Кейстоуны|关键天赋|핵심 패시브',
   treePassives: 'Passives|Пассивки|天赋|패시브',
   gearTypes: 'Equipment|Экипировка|装备|장비',

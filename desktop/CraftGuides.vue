@@ -55,6 +55,8 @@ function sigilArt(name) {
 }
 import { computed, ref, watch, nextTick } from 'vue';
 import { locale, t } from './locale';
+import PatchNote from './guides/PatchNote.vue';
+import { patchNoteFor } from './guides/patchNotes.mjs';
 import WikiHome from './guides/WikiHome.vue';
 import BasePreview from './guides/BasePreview.vue';
 import {
@@ -236,6 +238,7 @@ const guides = computed(() =>
   mode.value === 'database' ? database : mode.value === 'forge' ? forgeLabs : cubeWorkshops,
 );
 const navArt = {
+  patchNotes: 'currency/oathshard.png',
   itemTypes: 'market-art/i_arm_brigandine_3_helm.webp',
   damageTypes: 'currency/oathshard.png',
   characterStats: 'currency/oathshard.png',
@@ -263,7 +266,7 @@ const navArt = {
 const shelves = [
   {
     title: 'Codex|Кодекс|百科|도감',
-    ids: ['codex', 'characterStats', 'damageTypes', 'passiveNodes'],
+    ids: ['patchNotes', 'codex', 'characterStats', 'damageTypes', 'passiveNodes'],
   },
   {
     title: 'Items & skills|Предметы и умения|物品与技能|아이템과 스킬',
@@ -587,7 +590,12 @@ watch(
     mode.value = mark.mode;
     query.value = '';
     limit.value = 48;
-    browse(mark.category, mark.group);
+    const patch = mark.mode === 'database' && patchNoteFor(mark);
+    browse(patch ? patch.category : mark.category, patch ? '' : mark.group);
+    if (patch) {
+      article.value = patch;
+      return;
+    }
     if (mark.family && mark.category === 'bases' && !mark.id) {
       baseFamily.value =
         baseFamilies.value.find((label) => label.split('|')[0] === mark.family) || '';
@@ -1242,6 +1250,17 @@ function dismissNav(event) {
               </WikiTable>
             </div>
             <RivenPool v-if="article.id === 'forge-t0-riven'" />
+          </article>
+          <article
+            v-else-if="article.category === 'patchNotes'"
+            class="record patch-note"
+            aria-labelledby="patch-note-title"
+          >
+            <header class="record-title">
+              <EntryArt :entry="article" />
+              <h1 id="patch-note-title">{{ msg(article.title) }}</h1>
+            </header>
+            <PatchNote :entry="article" />
           </article>
           <article v-else-if="article.category === 'codex'" class="record loot-record">
             <header class="record-title">
