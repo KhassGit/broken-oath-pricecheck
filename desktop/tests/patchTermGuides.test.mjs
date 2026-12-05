@@ -48,3 +48,22 @@ test('both articles are independently searchable and evidence limits remain visi
   assert.match(hidden[1][1], /not measured DPS/);
   assert.match(hidden[1][1], /do not distinguish which 102 update/);
 });
+
+test('Orbit of the Forge opens the War Crown, not the identically named Capstone', () => {
+  const unrelated = {
+    category: 'codex',
+    id: 'dragonling-paladin_hammerbearer_capstone',
+    title: 'Orbit of the Forge',
+  };
+  const warCrown = patchTermGuides.find(
+    (row) => row.id === 'dragonling-paladin_a2_hammerbearer_war',
+  );
+  const catalog = [unrelated, ...patchTermGuides];
+  assert.equal(patchTermSegments('Orbit of the Forge', [unrelated])[1].entry, undefined);
+  assert.equal(patchTermSegments('Orbit of the Forge', catalog)[1].entry, warCrown);
+  assert.equal(findGuides(patchTermGuides, '', '', 'Orbit of the Forge')[0], warCrown);
+  assert.match(warCrown.paragraphs[0], /25% more damage for Orbit skills/);
+  assert.match(warCrown.paragraphs[1], /applies to the War Crown, not the Capstone/);
+  const prose = patchNotes[1].sections.flat(2).find((text) => text.includes('Orbit of the Forge'));
+  assert.ok(patchTermSegments(prose, catalog).some((segment) => segment.entry === warCrown));
+});

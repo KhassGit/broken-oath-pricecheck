@@ -38,4 +38,24 @@ export const patchTermGuides = [
     ],
     related: ['codex-c30_tw30c_atlas'],
   },
+  // The public Dragonling table has two nodes with this name. This is the War Crown.
+  {
+    id: 'dragonling-paladin_a2_hammerbearer_war',
+    category: 'codex',
+    group: 'glossary',
+    title:
+      'Orbit of the Forge · War Crown|Orbit of the Forge · Боевая корона|Orbit of the Forge · 战冠|Orbit of the Forge · 전쟁 왕관',
+    aliases: ['Orbit of the Forge'],
+    keys: 'Dragonling Paladin Hammerbearer War Crown Orbit skills Patch 102',
+    imageSrc: './mechanics/world.webp',
+    headings: [
+      'What it does|Что даёт|效果|효과',
+      'Same name, different node|Одно имя, разные узлы|同名不同节点|이름이 같은 다른 노드',
+    ],
+    paragraphs: [
+      'The Hammerbearer War Crown on the Paladin’s Dragonling costs 3 Ascension points. The Patch 102 game data lists 25% more damage for Orbit skills; the in-game patch notes record the increase from 15%.|Боевая корона Hammerbearer на дракончике паладина стоит 3 очка Вознесения. В данных Patch 102 у навыков Orbit 25% more урона; патчноут указывает, что раньше было 15%.|圣骑士幼龙 Hammerbearer 的战冠需要 3 点升华点。补丁 102 的游戏数据为环绕技能提供 25% 额外伤害；游戏内补丁说明记录了从 15% 上调。|성기사 드래곤링의 Hammerbearer 전쟁 왕관에는 승천 포인트 3점이 필요합니다. 패치 102 게임 데이터상 Orbit 스킬 피해가 25% 증폭되며, 게임 내 패치 노트에는 이전 값이 15%로 나옵니다.',
+      'The Hammerbearer Capstone also called Orbit of the Forge is a separate node. It makes every sixth Orbit hit on the same enemy burst for Physical damage. The 15% → 25% change applies to the War Crown, not the Capstone.|У Hammerbearer есть одноимённый ключевой узел. Он вызывает всплеск физического урона при каждом шестом попадании Orbit по той же цели. Изменение с 15% до 25% относится к боевой короне, а не к этому узлу.|Hammerbearer 还有一个同名终极节点：对同一目标的每第六次环绕命中引发物理伤害爆发。15% 到 25% 的改动仅适用于战冠。|같은 이름의 Hammerbearer 최종 노드는 별개입니다. 같은 적에게 Orbit이 여섯 번째 적중할 때마다 물리 피해가 폭발합니다. 15%에서 25%로 바뀐 것은 전쟁 왕관입니다.',
+    ],
+    related: ['codex-c30_dragonling_passives'],
+  },
 ];
