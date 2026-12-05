@@ -1,7 +1,28 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { categories, findGuides, translate } from '../guides/catalog.mjs';
-import { patchNoteFor, patchNotes } from '../guides/patchNotes.mjs';
+import {
+  latestPatchNoteId,
+  patchNoteFor,
+  patchNotes,
+  sortPatchHistory,
+} from '../guides/patchNotes.mjs';
+
+test('patch history sorts numerically by patch and hotfix, independent of input and labels', () => {
+  const fixtures = [
+    { id: '102.2', patch: 102, hotfix: 2 },
+    { id: '99.12', patch: 99, hotfix: 12 },
+    { id: '102.10', patch: 102, hotfix: 10 },
+    { id: '103', patch: 103, hotfix: 0 },
+    { id: '102', patch: 102, hotfix: 0 },
+  ];
+  assert.deepEqual(
+    sortPatchHistory(fixtures).map((row) => row.id),
+    ['103', '102.10', '102.2', '102', '99.12'],
+  );
+  assert.equal(fixtures[0].id, '102.2');
+  assert.equal(latestPatchNoteId, 'patch-102-hotfix-1');
+});
 
 test('patch notes are separate, versioned and searchable offline', () => {
   const [hotfix, base] = patchNotes;

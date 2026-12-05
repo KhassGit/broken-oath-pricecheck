@@ -1,7 +1,9 @@
 // Editorial summary of the in-game Guide (Broken Oath, UI/patch_notes_en.txt).
 // These are versioned historical notes, not a live game-version detector.
-const release = (id, title, summary, sections, aliases = []) => ({
+const release = (id, patch, hotfix, title, summary, sections, aliases = []) => ({
   id,
+  patch,
+  hotfix,
   category: 'patchNotes',
   group: 'gameUpdates',
   title,
@@ -16,6 +18,8 @@ const release = (id, title, summary, sections, aliases = []) => ({
 export const patchNotes = [
   release(
     'patch-102-hotfix-1',
+    102,
+    1,
     'Patch 102 · Hotfix 1|Patch 102 · Хотфикс 1|补丁 102 · 热修复 1|패치 102 · 핫픽스 1',
     'Follow-up to Patch 102: fixes the Atlas unlock and rebalances early Ruptures.|Хотфикс Patch 102: чинит открытие Атласа и меняет баланс ранних разломов.|修复地图集解锁并调整早期裂隙。|아틀라스 해금 오류를 수정하고 초반 균열을 조정했습니다.',
     [
@@ -44,6 +48,8 @@ export const patchNotes = [
   ),
   release(
     'patch',
+    102,
+    0,
     'Patch 102 · Online reset & balance|Patch 102 · Перезапуск онлайна и баланс|补丁 102 · 在线重置与平衡调整|패치 102 · 온라인 초기화 및 밸런스',
     'Broken Oath starts a fresh online league. Combat numbers shrink by roughly 50× overall, progression slows, and valuable drops are rarer. Balance percentages below are not raw DPS comparisons across leagues.|Broken Oath начинает новую онлайн-лигу. Масштаб боевых чисел уменьшился примерно в 50 раз, прогресс замедлился, ценный лут стал реже. Проценты ниже описывают баланс, а не сравнение абсолютного DPS между лигами.|Broken Oath 开启新的在线赛季。战斗数值整体缩小约 50 倍，进度放缓，贵重掉落更稀有。下列百分比不代表跨赛季的绝对 DPS。|Broken Oath의 새 온라인 리그가 시작됩니다. 전투 수치가 전반적으로 약 50분의 1이 되고 진행 속도와 귀중한 아이템 드롭률이 낮아졌습니다. 아래 수치는 리그 간 절대 DPS 비교가 아닙니다.',
     [
@@ -100,6 +106,12 @@ export const patchNotes = [
     ['Game patch', 'Патч игры'],
   ),
 ];
+
+export function sortPatchHistory(entries) {
+  return [...entries].sort((a, b) => b.patch - a.patch || b.hotfix - a.hotfix);
+}
+
+export const latestPatchNoteId = sortPatchHistory(patchNotes)[0]?.id || '';
 
 export function patchNoteFor(entry) {
   if (!entry || !['patchNotes', 'codex'].includes(entry.category)) return;
