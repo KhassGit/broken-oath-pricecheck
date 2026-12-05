@@ -56,7 +56,17 @@ else {
     const artCache = testMode
       ? path.join(app.getPath('userData'), 'game-art')
       : path.join(process.env.LOCALAPPDATA || app.getPath('userData'), 'oath.tools', 'game-art');
-    gameArt.registerGameArt(protocol, artCache, path.join(__dirname, 'dist/market-art'));
+    const readOfficialArt = require('./official-game-art.cjs').createOfficialGameArt(
+      path.join(app.getPath('userData'), 'official-game-art'),
+      testMode ? undefined : (url, options) => require('electron').net.fetch(url, options),
+    );
+    gameArt.registerGameArt(
+      protocol,
+      artCache,
+      path.join(__dirname, 'dist/market-art'),
+      undefined,
+      readOfficialArt,
+    );
     const { logBoundary, privateMarket } = require('./personal/leagueHistory.cjs');
     let activeLog;
     const league = await require('./leagueSettings.cjs').loadLeagueSettings(

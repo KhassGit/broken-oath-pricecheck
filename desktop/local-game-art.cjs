@@ -3,6 +3,7 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
+const officialManifest = require('./officialGameArt.json');
 
 const scheme = 'oath-art';
 const approved = Object.freeze({
@@ -145,9 +146,31 @@ async function steamLibraries() {
   return [...libraries.values()];
 }
 
-function registerGameArt(protocol, cache, bundled, findLibraries = steamLibraries) {
+function registerGameArt(protocol, cache, bundled, findLibraries = steamLibraries, readOfficial) {
   const pending = new Map();
   protocol.handle(scheme, async (request) => {
+    const publicId = /^oath-art:\/\/official\/([a-z0-9_]+)\.webp$/.exec(request.url)?.[1];
+    if (publicId) {
+      if (request.method !== 'GET' || !Object.hasOwn(officialManifest.items, publicId))
+        return new Response(null, { status: 404 });
+      try {
+        const image = await readOfficial?.(publicId);
+        if (image)
+          return new Response(image, {
+            headers: { 'Content-Type': 'image/webp', 'Cache-Control': 'no-store' },
+          });
+        const fallback = officialManifest.items[publicId].fallback;
+        const bundledImage = await fs.readFile(path.join(bundled, '..', fallback));
+        return new Response(bundledImage, {
+          headers: {
+            'Content-Type': fallback.endsWith('.png') ? 'image/png' : 'image/webp',
+            'Cache-Control': 'no-store',
+          },
+        });
+      } catch {
+        return new Response(null, { status: 404 });
+      }
+    }
     const match = /^oath-art:\/\/catalog\/([a-z0-9_]+)\.webp$/.exec(request.url);
     const id = match?.[1];
     if (request.method !== 'GET' || !Object.hasOwn(approved, id))

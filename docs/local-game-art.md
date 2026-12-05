@@ -35,3 +35,16 @@ No background service or startup entry is installed. Ctrl+C stops it.
 If a texture variant cannot be verified, the bundled fallback remains;
 update the reviewed mapping or restart the watcher after correcting a local
 dependency. The watcher does not make unsupported art categories available.
+
+## Pinned official art for specific items
+
+Build 102's public API provides distinct official WebP portraits for seven Ash
+weapons that previously reused their corresponding normal icon, plus Rupture
+Sigil. The app fetches this fixed set at startup when its verified cache is empty,
+regardless of what you hover or open. The requests send no account cookies,
+item-selection data or referrer. Exact static-build paths, byte lengths and
+checksums guard the cache. With no connection or a failed check, the tool uses the
+approved bundled fallback; an existing verified download still works offline.
+
+The same CDN publishes the old Ancestor Idol image under build 102. For this
+item, the app continues to prefer the separately verified local Face3 texture.
