@@ -56,6 +56,21 @@ with tempfile.TemporaryDirectory(prefix="oath-check-") as directory:
             ],
         ),
     ]
+    checks.append(
+        (
+            ROOT,
+            [
+                PYTHON,
+                "-m",
+                "unittest",
+                "discover",
+                "-s",
+                "tests",
+                "-p",
+                "test_ladder_sim.py",
+            ],
+        )
+    )
     if os.name == "nt":
         sys.pycache_prefix = env["PYTHONPYCACHEPREFIX"]
         sys.path.insert(0, str(ROOT / "scanner"))

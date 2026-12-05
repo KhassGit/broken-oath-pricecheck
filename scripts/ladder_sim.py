@@ -1,14 +1,15 @@
 """Compute the shared SC Trade ladder estimates with Broken Oath Builder's live simulator."""
 
 import concurrent.futures
+import hashlib
 import json
 import os
 import pathlib
 import sys
 from urllib.error import HTTPError
+from urllib.parse import urlsplit
 
 from ladder_index import read
-from playwright.sync_api import sync_playwright
 
 SIMULATE = """heroes => heroes.map(hero => {
   const ch = window.BOLadderChar(hero), gd = window.GD, rl = hero.rupture_level;
@@ -53,7 +54,60 @@ SIMULATE = """heroes => heroes.map(hero => {
 })"""
 
 
+BUILDER_URL = "https://builder.lilshrimper.dev/"
+BUILDER_BUNDLE = urlsplit(BUILDER_URL + "app.js")
+
+
+def is_builder_bundle(response):
+    url = urlsplit(response.url)
+    return (
+        response.ok
+        and response.request.resource_type == "script"
+        and (url.scheme, url.netloc, url.path)
+        == (BUILDER_BUNDLE.scheme, BUILDER_BUNDLE.netloc, BUILDER_BUNDLE.path)
+    )
+
+
+def capture_provenance(page, responses):
+    # Read the bytes that the simulator page loaded, not a second network fetch.
+    # A missing or ambiguous response does not imply a known script revision.
+    script = None
+    if len(responses) == 1:
+        response = responses[0]
+        body = response.body()
+        if body:
+            script = {"url": response.url, "sha256": hashlib.sha256(body).hexdigest()}
+    data = page.evaluate(
+        """() => {
+          const gd = window.GD;
+          if (!gd) return null;
+          const {schema, apiBuild, steamBuild, filesAt} = gd;
+          return {schema, apiBuild, steamBuild, filesAt, json: JSON.stringify(gd)};
+        }"""
+    )
+    if data:
+        raw = data.pop("json")
+        data["sha256"] = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+    return {"script": script, "game_data": data}
+
+
+def record_estimates(ladder, estimates, build_versions, provenance):
+    ladder["sim_provenance"] = provenance
+    for hero in ladder["heroes"]:
+        uid = hero["hero"]
+        hero["sim_dps"], hero["sim_skill"], hero["ehp"], hero["sim_stats"] = (
+            estimates.get(uid, (None, None, None, {}))
+        )
+        if hero["sim_dps"] is not None:
+            hero["sim_profile_saved_on_build"] = build_versions.get(uid)
+        else:
+            hero.pop("sim_profile_saved_on_build", None)
+
+
 def simulate(folder):
+    from playwright.sync_api import Error as PlaywrightError
+    from playwright.sync_api import sync_playwright
+
     path = pathlib.Path(folder) / "ladder.json"
     ladder = json.loads(path.read_text())
     heroes = [h for h in ladder["heroes"] if h.get("has_build") and h.get("build")]
@@ -69,9 +123,12 @@ def simulate(folder):
             if error.code == 404:
                 return None
             raise
-        return dict(hero, build=data["build"])
+        return dict(
+            hero, build=data["build"], profile_saved_on_build=data.get("saved_on_build")
+        )
 
     estimates = {}
+    build_versions = {}
     with sync_playwright() as pw, concurrent.futures.ThreadPoolExecutor(10) as pool:
         browser = pw.chromium.launch(
             executable_path=os.environ.get("LADDER_CHROMIUM") or None
@@ -85,15 +142,28 @@ def simulate(folder):
             }});
           }
         });""")
-        page.goto("https://builder.lilshrimper.dev/", wait_until="domcontentloaded")
+        bundles = []
+        page.on(
+            "response",
+            lambda response: (
+                bundles.append(response) if is_builder_bundle(response) else None
+            ),
+        )
+        page.goto(BUILDER_URL, wait_until="domcontentloaded")
         page.wait_for_function(
             "() => !!(window.GD?.deep && window.BOSim?.calcSkill && window.BOLadderChar)",
             timeout=60000,
         )
+        try:
+            provenance = capture_provenance(page, bundles)
+        except PlaywrightError as error:
+            print(f"Builder provenance unavailable: {error}")
+            provenance = {"script": None, "game_data": None}
         profiles = pool.map(profile, heroes)
         batch = []
         for hero in profiles:
             if hero:
+                build_versions[hero["hero"]] = hero.pop("profile_saved_on_build")
                 batch.append(hero)
             if len(batch) == 20:
                 for uid, *result in page.evaluate(SIMULATE, batch):
@@ -104,10 +174,7 @@ def simulate(folder):
                 estimates[uid] = result
     if not any(result[0] for result in estimates.values()):
         raise RuntimeError("Builder returned no valid DPS estimates")
-    for hero in ladder["heroes"]:
-        hero["sim_dps"], hero["sim_skill"], hero["ehp"], hero["sim_stats"] = (
-            estimates.get(hero["hero"], (None, None, None, {}))
-        )
+    record_estimates(ladder, estimates, build_versions, provenance)
     path.write_text(json.dumps(ladder, separators=(",", ":")))
     print(
         f"Sim DPS available for {sum(result[0] is not None for result in estimates.values())}/{len(heroes)} heroes"
