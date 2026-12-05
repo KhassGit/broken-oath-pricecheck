@@ -1,5 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('oath', {
+  gameArtProtocol: true,
   leagueState: () => ipcRenderer.sendSync('league-state'),
   saveLeagueRates: (values) => ipcRenderer.invoke('league-rates', values),
   selectLeague: (id, code) => ipcRenderer.invoke('league-select', id, code),
@@ -51,7 +52,6 @@ contextBridge.exposeInMainWorld('oath', {
   trend: (data) => ipcRenderer.send('market-trend', data),
   language: () => ipcRenderer.sendSync('get-language'),
   gameSearch: (data) => ipcRenderer.send('game-search', data),
-  copyMarketFilters: (text) => ipcRenderer.send('copy-market-filters', text),
   bindings: (data) => ipcRenderer.invoke('key-bindings', data),
   pick: (data) => ipcRenderer.send('pick-item', data),
   modRoom: (needed) => ipcRenderer.send('mod-room', needed),

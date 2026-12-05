@@ -1,4 +1,5 @@
 <script setup>
+import ItemArtwork from './ItemArtwork.vue';
 defineOptions({ name: 'MarketEconomy' });
 import { localTime } from './localTime.mjs';
 import './marketMods.css';
@@ -1241,13 +1242,7 @@ onMounted(() => {
                   @keydown.esc="hover = null"
                 >
                   <span class="artbox"
-                    ><span aria-hidden="true">◇</span
-                    ><img
-                      v-if="itemIcon(r[0], r[1])"
-                      :src="itemIcon(r[0], r[1])"
-                      loading="lazy"
-                      alt=""
-                      @error="(e) => (e.target.hidden = true)"
+                    ><ItemArtwork :src="itemIcon(r[0], r[1])" loading="lazy"
                   /></span>
                   <div>
                     {{ name(r)
@@ -1333,12 +1328,7 @@ onMounted(() => {
       @wheel.stop
       @keydown.esc="hover = null"
     >
-      <img
-        v-if="itemIcon(hover.row[0], hover.row[1])"
-        class="tip-icon"
-        :src="itemIcon(hover.row[0], hover.row[1])"
-        alt=""
-      />
+      <ItemArtwork :src="itemIcon(hover.row[0], hover.row[1])" class="tip-icon" />
       <h3>{{ hover.lot?.title || name(hover.row) }}</h3>
       <small
         >{{ t(hover.row[2]) }} · {{ catalog.bases[hover.row[0]] || hover.row[0] }}
@@ -1637,9 +1627,6 @@ h1 {
   height: 100%;
   background: #1b252f;
   margin: 0;
-}
-.artbox img[hidden] {
-  display: none;
 }
 .identity small {
   display: block;

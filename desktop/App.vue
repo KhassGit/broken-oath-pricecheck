@@ -1,4 +1,5 @@
 <script setup>
+import ItemArtwork from './ItemArtwork.vue';
 import { localTime } from './localTime.mjs';
 import { matchesUnique } from './pricecheck/listingFilters.mjs';
 import LeaguePicker from './LeaguePicker.vue';
@@ -151,14 +152,12 @@ const {
   currency,
   mods,
   statGroups,
+  priceCheckBaseReveal,
   startTrade,
-  gamePreview,
-  gameName,
-  gameMods,
-  gameUnsupported,
-  copyGameQuery,
+  gamePending,
+  gameNotice,
+  gameWarning,
   windowGameSearch,
-  previewGame,
   choices,
   openFavorite,
   pick,
@@ -367,7 +366,7 @@ onMounted(() => {
             <ul v-if="lookup || (!item && !status && choices.length)">
               <li v-for="c in choices" :key="c.uid + '|' + c.base">
                 <button @click="pick(c)">
-                  <img :src="itemIcon(c.base, c.uid)" alt="" class="browse-icon" /> {{ c.name }}
+                  <ItemArtwork :src="itemIcon(c.base, c.uid)" class="browse-icon" /> {{ c.name }}
                   <small v-if="c.uid">{{
                     catalog.primalUniques?.includes(c.uid) ? 'Primal' : t('Обычный уник')
                   }}</small>
@@ -377,7 +376,7 @@ onMounted(() => {
               <li v-if="!choices.length">{{ t('Совпадений нет') }}</li>
             </ul>
           </div>
-          <div v-if="status && !gamePreview" class="status scan-state" role="status">
+          <div v-if="status" class="status scan-state" role="status">
             <span aria-hidden="true">{{ status === 'Распознаю предмет…' ? '⌕' : 'ⓘ' }}</span>{{
               message(status)
             }}
@@ -470,7 +469,11 @@ onMounted(() => {
                       ></label>
                     </div>
                   </details>
-                  <details class="base-controls" :open="wideSearch">
+                  <details
+                    :key="priceCheckBaseReveal"
+                    class="base-controls"
+                    :open="wideSearch || priceCheckBaseReveal > 0"
+                  >
                     <summary>
                       <strong>{{ t('База поиска') }}</strong><span>{{ currentBase }}</span>
                     </summary>
@@ -614,7 +617,7 @@ onMounted(() => {
                 </div>
               </details>
               <div class="mod-search-action">
-                <button class="game-primary" @click="previewGame">
+                <button class="game-primary" :disabled="gamePending" @click="windowGameSearch">
                   <svg
                     aria-hidden="true"
                     viewBox="0 0 24 24"
@@ -628,31 +631,14 @@ onMounted(() => {
                     <path d="m15 15 6 6" /></svg
                   >{{ t('Искать на рынке игры') }} <small class="beta-label">Beta</small>
                 </button>
-              </div>
-              <div v-if="gamePreview" class="gamequery">
-                <label>{{ t('Название или база') }}<input :value="gameName" readonly /></label
-                ><label>{{ t('Модификаторы') }}<input :value="gameMods" readonly /></label
-                ><small v-if="gameUnsupported.length">
-                  {{ t('Часть условий доступна только в оверлее') }}:
-                  {{ gameUnsupported.join(' · ') }}
+                <small
+                  v-if="gameNotice"
+                  class="game-notice"
+                  :class="{ 'game-warning': gameWarning }"
+                  role="status"
+                >
+                  {{ t(gameNotice) }}
                 </small>
-                <small :class="{ 'query-error': status }" role="status">
-                  {{ t(status || 'Открой Market → Buy в игре') }}
-                </small>
-                <small>{{ t('Нажатые в игре кнопки фильтров не меняются') }}</small>
-                <div>
-                  <button v-if="gameMods" @click="copyGameQuery">
-                    {{ t('Скопировать фильтры') }}</button><button @click="gamePreview = false">
-                    {{ t('Закрыть') }}</button
-                  ><button
-                    :disabled="
-                      !(gameName || gameMods) || gameName.length > 250 || gameMods.length > 250
-                    "
-                    @click="windowGameSearch(gameUnsupported.length > 0)"
-                  >
-                    {{ t(gameUnsupported.length ? 'Искать без этих условий' : 'Искать в игре') }}
-                  </button>
-                </div>
               </div>
             </section>
           </div>

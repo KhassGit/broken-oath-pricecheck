@@ -7,10 +7,15 @@ const {
   Menu,
   shell,
   globalShortcut,
+  protocol,
 } = require('electron');
 const { spawn } = require('node:child_process');
 const readline = require('node:readline');
 const path = require('node:path');
+const gameArt = require('./local-game-art.cjs');
+protocol.registerSchemesAsPrivileged([
+  { scheme: gameArt.scheme, privileges: { standard: true, secure: true } },
+]);
 if (process.platform === 'win32') {
   if (app.commandLine.hasSwitch('disable-gpu')) app.disableHardwareAcceleration();
   app.setAppUserModelId('dev.khassgit.oathpricecheck');
@@ -48,6 +53,20 @@ function reveal(window) {
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.whenReady().then(async () => {
+    const artCache = testMode
+      ? path.join(app.getPath('userData'), 'game-art')
+      : path.join(process.env.LOCALAPPDATA || app.getPath('userData'), 'oath.tools', 'game-art');
+    const readOfficialArt = require('./official-game-art.cjs').createOfficialGameArt(
+      path.join(app.getPath('userData'), 'official-game-art'),
+      testMode ? undefined : (url, options) => require('electron').net.fetch(url, options),
+    );
+    gameArt.registerGameArt(
+      protocol,
+      artCache,
+      path.join(__dirname, 'dist/market-art'),
+      undefined,
+      readOfficialArt,
+    );
     const { logBoundary, privateMarket } = require('./personal/leagueHistory.cjs');
     let activeLog;
     const league = await require('./leagueSettings.cjs').loadLeagueSettings(
@@ -710,15 +729,28 @@ else {
       if (!['base', 'uid', 'rarity'].every((k) => typeof selection?.[k] === 'string')) return;
       worker.stdin.write(JSON.stringify({ ...selection, type: 'market-lots' }) + '\n');
     });
-    ipcMain.on('copy-market-filters', (event, text) => {
-      if (event.sender === win.webContents && typeof text === 'string' && text.length <= 16384)
-        require('electron').clipboard.writeText(text);
-    });
+    let activeGameSearch;
+    function finishNativeGameSearch(requestId, result) {
+      if (!activeGameSearch || activeGameSearch.requestId !== requestId) return;
+      clearTimeout(activeGameSearch.timer);
+      activeGameSearch = undefined;
+      send({ kind: 'game-search-result', requestId, result });
+      if (result !== 'submitted') showOverlay();
+    }
     ipcMain.on('game-search', (event, query) => {
-      if (testMode) return;
-      if (event.sender !== win.webContents || !worker?.stdin.writable) return;
+      if (event.sender !== win.webContents || !Number.isSafeInteger(query?.requestId)) return;
+      const fail = (result) =>
+        send({ kind: 'game-search-result', requestId: query.requestId, result });
+      if (testMode) {
+        fail('open-required');
+        return;
+      }
+      if (activeGameSearch || !worker?.stdin.writable) {
+        fail('unavailable');
+        return;
+      }
       if (
-        ![query?.name, query?.mods].every(
+        ![query.name, query.mods].every(
           (s) =>
             typeof s === 'string' &&
             s.length <= 250 &&
@@ -726,19 +758,31 @@ else {
         ) ||
         !(query.name.trim() || query.mods.trim())
       ) {
-        send({ kind: 'game-search-result', message: 'Проверь длину и текст запроса' });
+        fail('failed');
         return;
       }
+      const deadline = Date.now() + 40000;
+      activeGameSearch = {
+        requestId: query.requestId,
+        timer: setTimeout(() => finishNativeGameSearch(query.requestId, 'unavailable'), 40000),
+      };
       win.hide();
       setTimeout(() => {
-        if (worker?.stdin.writable)
-          worker.stdin.write(
-            JSON.stringify({
-              type: 'game-search',
-              name: query.name,
-              mods: query.mods,
-            }) + '\n',
-          );
+        if (!worker?.stdin.writable) {
+          finishNativeGameSearch(query.requestId, 'unavailable');
+          return;
+        }
+
+        worker.stdin.write(
+          JSON.stringify({
+            type: 'game-search',
+            requestId: query.requestId,
+            deadline,
+            name: query.name,
+            mods: query.mods,
+            submit: query.submit === true,
+          }) + '\n',
+        );
       }, 250);
     });
     ipcMain.on('pick-item', (_, data) => {
@@ -817,7 +861,10 @@ else {
         latestCatalog = data;
         marketWindow?.webContents.send('overlay-data', data);
       }
-      if (data.kind === 'game-search-result' && data.message) showOverlay();
+      if (data.kind === 'game-search-result') {
+        finishNativeGameSearch(data.requestId, data.result);
+        return;
+      }
       if (data.kind === 'scanning') {
         awaitingScan = true;
         searchWindow(false);

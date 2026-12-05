@@ -40,11 +40,11 @@ class Input(ctypes.Structure):
     _fields_ = [("type", wintypes.DWORD), ("payload", Payload)]
 
 
-def type_text(text, hwnd):
+def type_text(text, hwnd, still_current):
     encoded = text.encode("utf-16-le")
     for offset in range(0, len(encoded), 2):
         unit = int.from_bytes(encoded[offset : offset + 2], "little")
-        if p.user.GetForegroundWindow() != hwnd:
+        if not still_current() or p.user.GetForegroundWindow() != hwnd:
             return False
         events = (Input * 2)(
             *(Input(1, Payload(key=Key(0, unit, flag, 0, 0))) for flag in (4, 6))
@@ -124,8 +124,8 @@ def focus_market_window():
     return None
 
 
-def replace_text(text, hwnd):
-    if p.user.GetForegroundWindow() != hwnd:
+def replace_text(text, hwnd, still_current):
+    if not still_current() or p.user.GetForegroundWindow() != hwnd:
         return False
     events = (Input * 4)(
         *(
@@ -136,8 +136,8 @@ def replace_text(text, hwnd):
     if p.user.SendInput(4, events, ctypes.sizeof(Input)) != 4:
         return False
     if text:
-        return type_text(text, hwnd)
-    if p.user.GetForegroundWindow() != hwnd:
+        return type_text(text, hwnd, still_current)
+    if not still_current() or p.user.GetForegroundWindow() != hwnd:
         return False
     backspace = (Input * 2)(
         *(Input(1, Payload(key=Key(0x08, 0, flag, 0, 0))) for flag in (0, 2))
@@ -145,24 +145,29 @@ def replace_text(text, hwnd):
     return p.user.SendInput(2, backspace, ctypes.sizeof(Input)) == 2
 
 
-def apply(name, mods):
-    error = "Не удалось подтвердить поля Market → Buy. Запрос остался в тулзе."
+def apply(name, mods, *, submit=True, deadline=0):
+    def still_current():
+        return time.time_ns() // 1_000_000 < deadline
+
+    if not still_current():
+        return "unavailable"
     hwnd = focus_market_window()
     if not hwnd:
-        return error
+        return "open-required"
     p.user.WindowFromPoint.argtypes = [wintypes.POINT]
     p.user.WindowFromPoint.restype = wintypes.HWND
     p.user.GetAncestor.argtypes = [wintypes.HWND, wintypes.UINT]
     p.user.GetAncestor.restype = wintypes.HWND
     rect = wintypes.RECT()
     if not p.user.GetWindowRect(hwnd, ctypes.byref(rect)):
-        return error
+        return "open-required"
     bounds = (rect.left, rect.top, rect.right, rect.bottom)
 
     def form_unchanged():
         current = wintypes.RECT()
         return (
-            p.user.GetForegroundWindow() == hwnd
+            still_current()
+            and p.user.GetForegroundWindow() == hwnd
             and p.user.GetWindowRect(hwnd, ctypes.byref(current))
             and (current.left, current.top, current.right, current.bottom) == bounds
         )
@@ -190,7 +195,10 @@ def apply(name, mods):
     with TemporaryDirectory() as directory:
         path = Path(directory) / "market.png"
 
+        form_seen = False
+
         def read():
+            nonlocal form_seen
             if not form_unchanged():
                 return {}
             # Move the hover tooltip away before reading the form.
@@ -203,16 +211,19 @@ def apply(name, mods):
                 lines = p.recognize(path)
             except (OSError, ValueError):
                 return {}
-            return market_fields(lines) if form_unchanged() else {}
+            fields = market_fields(lines) if form_unchanged() else {}
+            form_seen |= "name" in fields and "mods" in fields
+            return fields
 
         filled, submitted = fill_reviewed_form(
             (("name", name), ("mods", mods)),
             read,
             click,
-            lambda value: replace_text(value, hwnd),
+            lambda value: replace_text(value, hwnd, still_current),
+            submit=submit,
         )
         if submitted:
-            return ""
+            return "submitted"
         if filled:
-            return "Поля заполнены. Нажми Search в игре."
-        return error
+            return "manual-submit"
+        return "failed" if form_seen else "open-required"

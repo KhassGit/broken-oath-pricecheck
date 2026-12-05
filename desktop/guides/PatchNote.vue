@@ -4,7 +4,12 @@ import { locale } from '../locale';
 import EntryArt from './EntryArt.vue';
 import { translate } from './catalog.mjs';
 import { patchTermSegments } from './patchTermLinks.mjs';
-import { matchesPatchQuery, patchComparisons, patchKind } from './patchChangeExplorer.mjs';
+import {
+  matchesPatchQuery,
+  patchComparisons,
+  patchFileComparisons,
+  patchKind,
+} from './patchChangeExplorer.mjs';
 
 const props = defineProps({
   entry: { type: Object, required: true },
@@ -38,15 +43,17 @@ const labels = {
   disputed: 'Disputed|Спорные данные|有争议|미확인',
 };
 const comparison = computed(() => patchComparisons[props.entry.id] || []);
+const files = computed(() => patchFileComparisons[props.entry.id]);
 const filters = computed(() => {
   const available = new Set([
     ...props.entry.sections.map(([heading]) => patchKind(heading)),
     ...comparison.value.map(({ kind }) => kind),
+    ...(files.value ? ['files'] : []),
   ]);
   return Object.entries(labels).filter(([id]) => id === 'all' || available.has(id));
 });
-const shownComparisons = computed(() =>
-  comparison.value.filter(
+const shownRows = (rows, extra = []) =>
+  rows.filter(
     (row) =>
       (selected.value === 'all' || selected.value === row.kind) &&
       matchesPatchQuery(
@@ -56,7 +63,26 @@ const shownComparisons = computed(() =>
         msg(row.note || ''),
         row.before,
         row.after,
+        ...extra,
       ),
+  );
+const shownComparisons = computed(() => shownRows(comparison.value));
+const shownFiles = computed(() =>
+  files.value
+    ? shownRows(files.value.rows, [files.value.from, files.value.to, msg(labels.files)])
+    : [],
+);
+const comparisonGroups = computed(() =>
+  [
+    { id: 'guide', rows: shownComparisons.value },
+    { id: 'files', rows: shownFiles.value },
+  ].filter(
+    ({ id, rows }) =>
+      rows.length ||
+      (id === 'files' &&
+        files.value?.missingBaseline &&
+        !query.value.trim() &&
+        ['all', 'files'].includes(selected.value)),
   ),
 );
 const shownSections = computed(() =>
@@ -103,18 +129,43 @@ const shownSections = computed(() =>
       </div>
     </div>
 
-    <section v-if="shownComparisons.length" class="patch-comparison">
-      <h2>{{ msg('Before and after|Было и стало|变更前后|변경 전후') }}</h2>
-      <p class="patch-source">
-        {{
-          msg(
-            'Selected values from the in-game guide; not measured DPS.|Значения из игрового справочника, не замер DPS.|部分数值来自游戏指南，不是实测 DPS。|게임 가이드 수치이며 실측 DPS가 아닙니다.',
-          )
-        }}
-      </p>
-      <div class="patch-comparison-list">
+    <section
+      v-for="group in comparisonGroups"
+      :key="group.id"
+      class="patch-comparison"
+      :data-source="group.id"
+    >
+      <template v-if="group.id === 'files'">
+        <h2>{{ msg('From game files|Из файлов игры|来自游戏文件|게임 파일 비교') }}</h2>
+        <p v-if="files.missingBaseline" class="patch-source">
+          {{ msg('Comparison unavailable|Сравнение недоступно|无法比较|비교 불가') }}
+        </p>
+        <div class="patch-version-range">
+          <span
+            ><small>{{ msg('Before|Было|变更前|이전') }}</small
+            ><strong>{{ files.from }}</strong></span
+          >
+          <span class="patch-version-arrow" aria-hidden="true">→</span>
+          <span
+            ><small>{{ msg('After|Стало|变更后|이후') }}</small
+            ><strong>{{ files.to }}</strong></span
+          >
+        </div>
+        <p class="patch-source">{{ msg(files.note) }}</p>
+      </template>
+      <template v-else>
+        <h2>{{ msg('Before and after|Было и стало|变更前后|변경 전후') }}</h2>
+        <p class="patch-source">
+          {{
+            msg(
+              'Selected values from the in-game guide; not measured DPS.|Значения из игрового справочника, не измеренный DPS.|数值来自游戏指南，不是实测 DPS。|게임 내 안내서 수치이며 실측 DPS가 아닙니다.',
+            )
+          }}
+        </p>
+      </template>
+      <div v-if="group.rows.length" class="patch-comparison-list">
         <article
-          v-for="row in shownComparisons"
+          v-for="row in group.rows"
           :key="row.term + row.aspect"
           class="patch-change"
           :data-kind="row.kind"
@@ -132,7 +183,7 @@ const shownSections = computed(() =>
                   v-if="segment.entry"
                   type="button"
                   class="patch-term"
-                  :data-article-link="['comparison', row.term, row.aspect, index].join(':')"
+                  :data-article-link="[group.id, row.term, row.aspect, index].join(':')"
                   @click="$emit('read', segment.entry)"
                 >
                   {{ segment.text }}</button><template v-else>{{ segment.text }}</template>
@@ -151,7 +202,7 @@ const shownSections = computed(() =>
         </article>
       </div>
     </section>
-    <p v-if="!shownSections.length && !shownComparisons.length" class="patch-empty" role="status">
+    <p v-if="!shownSections.length && !comparisonGroups.length" class="patch-empty" role="status">
       {{
         msg(
           'No changes match this search.|Изменений по этому запросу нет.|没有匹配的变更。|일치하는 변경사항이 없습니다.',
@@ -262,6 +313,28 @@ const shownSections = computed(() =>
 }
 .patch-change[data-kind='disputed'] {
   --accent: #e0c397;
+}
+.patch-change[data-kind='files'] {
+  --accent: #9dc5e5;
+}
+.patch-version-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+.patch-version-range > span:not(.patch-version-arrow) {
+  display: grid;
+  padding: 5px 9px;
+  background: #182b3a;
+  border: 1px solid #3a566b;
+  border-radius: 5px;
+}
+.patch-version-range small {
+  color: #b2c7d7;
+}
+.patch-version-arrow {
+  color: #9dc5e5;
 }
 .patch-change-title .patch-entry-art,
 .patch-entry-symbol {

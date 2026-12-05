@@ -1,4 +1,5 @@
 <script setup>
+import ItemArtwork from '../ItemArtwork.vue';
 import { riftContent, riftLevels } from './riftContent.mjs';
 import PageLoading from '../PageLoading.vue';
 import { ref, shallowRef, computed, watch, onMounted, onUnmounted } from 'vue';
@@ -293,7 +294,7 @@ const fmt = (n) => n.toLocaleString(locale.value);
     >
       <template #last-item>
         <div v-if="lastItem && settings.showGraphs !== false" class="last-item">
-          <img :src="itemIcon(lastItem.id, lastItem.id) || './tray.png'" alt="" />
+          <ItemArtwork :src="itemIcon(lastItem.id, lastItem.id)" />
           <small>{{ tr('Last item', 'Последний предмет') }}</small>
           <span class="last-name" :title="data.pickupNames?.[lastItem.id] || lastItem.id"
             >{{ data.pickupNames?.[lastItem.id] || lastItem.id

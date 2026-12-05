@@ -1,4 +1,5 @@
 <script setup>
+import ItemArtwork from '../ItemArtwork.vue';
 import vowRules from './vowRulesData.mjs';
 import CubeTray from './CubeTray.vue';
 import { computed, nextTick, ref, watch } from 'vue';
@@ -177,7 +178,7 @@ function changeBase(id) {
         :title="msg('Choose starting base|Выбрать исходную базу')"
         @click="chooseBase"
       >
-        <img :src="itemIcon(item.base, item.unique)" :alt="base.name" />
+        <ItemArtwork :src="itemIcon(item.base, item.unique)" :alt="base.name" />
       </button>
       <div>
         <small>{{ msg('Forge|Кузница') }} · {{ base.name }}</small>

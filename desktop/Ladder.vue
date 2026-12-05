@@ -1,4 +1,5 @@
 <script setup>
+import ItemArtwork from './ItemArtwork.vue';
 defineOptions({ name: 'CharacterLadder' });
 import gearCatalogue from './guides/cubeItems.json';
 import { formatUniqueMod, hasDisplayableUniqueMod } from './guides/formatUniqueMod.mjs';
@@ -1200,11 +1201,9 @@ function shortStamp(value) {
                   @keydown.page-down.prevent="gearHover.page(1)"
                   @click="gearPreview($event, item, i, true)"
                 >
-                  <img
-                    v-if="itemIcon(item.base, item.unique || '')"
-                    :src="itemIcon(item.base, item.unique || '')"
-                    alt=""
-                  /><span>{{ name(item) }}</span
+                  <ItemArtwork :src="itemIcon(item.base, item.unique || '')" /><span>{{
+                    name(item)
+                  }}</span
                   ><SlotPrice :estimate="estimates[i]" :rate="catalog.exchange?.rivenstone?.rate" />
                 </button>
                 <span v-if="!equipped(slot).length">—</span>
@@ -1223,8 +1222,7 @@ function shortStamp(value) {
                 @keydown.page-down.prevent="gearHover.page(1)"
                 @click="gearPreview($event, item, i, true)"
               >
-                <img :src="itemIcon(item.base, item.unique || '') || './tray.png'" alt="" />{{
-                  name(item)
+                <ItemArtwork :src="itemIcon(item.base, item.unique || '')" />{{ name(item)
                 }}<SlotPrice :estimate="estimates[i]" :rate="catalog.exchange?.rivenstone?.rate" />
               </button>
             </div>
@@ -1270,10 +1268,9 @@ function shortStamp(value) {
                       @keydown.page-down.prevent="gearHover.page(1)"
                       @click="gearPreview($event, item, i, true)"
                     >
-                      <img
-                        :src="itemIcon(item.base, item.unique || '') || './tray.png'"
-                        alt=""
-                      /><span v-if="kind !== 'Idol'">{{ name(item) }}</span
+                      <ItemArtwork :src="itemIcon(item.base, item.unique || '')" /><span
+                        v-if="kind !== 'Idol'"
+                        >{{ name(item) }}</span
                       ><SlotPrice
                         :estimate="estimates[i]"
                         :rate="catalog.exchange?.rivenstone?.rate"
