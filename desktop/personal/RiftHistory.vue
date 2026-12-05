@@ -226,6 +226,9 @@ const exits = computed(
   () =>
     new Map(runs.value.filter((r) => r.pickups?.start != null).map((r) => [r.pickups.start, r.at])),
 );
+function canJump(zone, start) {
+  return typeof zone === 'string' && !!zone.trim() && exits.value.has(start);
+}
 function jump(start) {
   if (exits.value.has(start)) revealVisit(exits.value.get(start));
 }
@@ -560,7 +563,13 @@ const redRows = computed(() =>
                   >
                 </td>
                 <td class="map-cell">
-                  <button @click="jump(row.start)">
+                  <button
+                    v-if="canJump(row.zone, row.start)"
+                    type="button"
+                    class="history-location-link"
+                    :title="tr('Open visit', 'Открыть забег')"
+                    @click="jump(row.start)"
+                  >
                     <span
                       v-for="(part, index) in mapLines(row.zone)"
                       :key="index"
@@ -568,6 +577,14 @@ const redRows = computed(() =>
                       >{{ index ? ' · ' : '' }}{{ part }}</span
                     >
                   </button>
+                  <span v-else>
+                    <span
+                      v-for="(part, index) in mapLines(row.zone)"
+                      :key="index"
+                      class="location-part"
+                      >{{ index ? ' · ' : '' }}{{ part }}</span
+                    >
+                  </span>
                 </td>
                 <td>{{ row.count.toLocaleString(locale) }}</td></template
               ></HudDataTable
@@ -607,7 +624,13 @@ const redRows = computed(() =>
                 >
               </td>
               <td class="map-cell">
-                <button v-if="exits.has(row.start)" @click="jump(row.start)">
+                <button
+                  v-if="canJump(row.zone, row.start)"
+                  type="button"
+                  class="history-location-link"
+                  :title="tr('Open visit', 'Открыть забег')"
+                  @click="jump(row.start)"
+                >
                   <span
                     v-for="(part, index) in mapLines(row.zone)"
                     :key="index"
@@ -693,7 +716,10 @@ const redRows = computed(() =>
               </td>
               <td class="map-cell">
                 <button
-                  v-if="exits.has(summary.locations.get(id)?.start)"
+                  v-if="canJump(summary.locations.get(id)?.zone, summary.locations.get(id)?.start)"
+                  type="button"
+                  class="history-location-link"
+                  :title="tr('Open visit', 'Открыть забег')"
                   @click="jump(summary.locations.get(id).start)"
                 >
                   <span
@@ -1009,6 +1035,22 @@ const redRows = computed(() =>
   display: inline-block;
   max-width: 100%;
   white-space: pre-wrap;
+}
+.history-location-link {
+  color: #a7e2d0;
+  cursor: pointer;
+}
+.history-location-link .location-part {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.history-location-link:hover {
+  color: #d3fff2;
+}
+.history-location-link:focus-visible {
+  outline: 2px solid #91cbbb;
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 .history-layout {
   display: grid;
