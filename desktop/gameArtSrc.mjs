@@ -6,3 +6,17 @@ export function gameArtSrc(src, enabled = globalThis.oath?.gameArtProtocol === t
   const id = /^\.\/market-art\/([a-z0-9_]+)\.webp$/.exec(src)?.[1];
   return enabled && supported.has(id) ? 'oath-art://catalog/' + id + '.webp' : src;
 }
+
+export function socketArtSources(records) {
+  return new Map(
+    records
+      .filter((r) => r.group === 'runes' || r.group === 'jewels')
+      .map((r) => [r.id.replace(/^socket-/, ''), r.imageSrc]),
+  );
+}
+
+// Match the same known Wiki art when a game portrait isn't installed. The scanner
+// prefixes rune/jewel IDs with rune_, but the game's own catalog does not.
+export function socketItemArt(base, sources) {
+  return sources.get(base.replace(/^rune_/, '')) || '';
+}

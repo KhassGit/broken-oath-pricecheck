@@ -1,9 +1,11 @@
 import currencies from './personal/currencies.json';
 import art from './art.json';
 import bundled from './localArt.json';
-import { gameArtSrc } from './gameArtSrc.mjs';
+import { gameArtSrc, socketArtSources, socketItemArt } from './gameArtSrc.mjs';
+import sockets from './guides/socketItems.json';
 const local = new Set(bundled.items);
 const catalog = new Set(bundled.catalog);
+const socketImages = socketArtSources(sockets);
 
 const coinNames = {
   cog: 'Clockwork Cog',
@@ -38,5 +40,9 @@ export function itemIcon(base = '', uid = '') {
     art.rune[base.replace(/^rune_/, '')] ||
     art.sup[base.replace(/^support_/, '')];
   if (catalog.has(id)) return gameArtSrc('./market-art/' + id + '.webp');
-  return coinIcon(base.replace(/^matpack_/, '')) || (id || unique ? './tray.png' : '');
+  return (
+    socketItemArt(base, socketImages) ||
+    coinIcon(base.replace(/^matpack_/, '')) ||
+    (id || unique ? './tray.png' : '')
+  );
 }
