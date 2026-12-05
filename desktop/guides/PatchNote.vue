@@ -1,7 +1,9 @@
 <script setup>
+import { computed, ref, watch } from 'vue';
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
 import { patchTermSegments } from './patchTermLinks.mjs';
+import { matchesPatchQuery, patchComparisons, patchKind } from './patchChangeExplorer.mjs';
 
 const props = defineProps({
   entry: { type: Object, required: true },
@@ -10,15 +12,145 @@ const props = defineProps({
 defineEmits(['read']);
 const msg = (line) => translate(line, locale.value);
 const segments = (line) => patchTermSegments(msg(line), props.catalog);
+const query = ref('');
+const selected = ref('all');
+watch(
+  () => props.entry.id,
+  () => {
+    query.value = '';
+    selected.value = 'all';
+  },
+);
+
+const labels = {
+  all: 'All|Все|全部|전체',
+  added: 'Added|Добавили|新增|추가',
+  buff: 'Buffs|Усиления|加强|상향',
+  nerf: 'Nerfs|Ослабления|削弱|하향',
+  fix: 'Fixes|Исправления|修复|수정',
+  files: 'Game data|Данные игры|游戏数据|게임 데이터',
+  change: 'Other changes|Другие изменения|其他变更|기타 변경',
+  disputed: 'Disputed|Спорные данные|有争议|미확인',
+};
+const comparison = computed(() => patchComparisons[props.entry.id] || []);
+const filters = computed(() => {
+  const available = new Set([
+    ...props.entry.sections.map(([heading]) => patchKind(heading)),
+    ...comparison.value.map(({ kind }) => kind),
+  ]);
+  return Object.entries(labels).filter(([id]) => id === 'all' || available.has(id));
+});
+const shownComparisons = computed(() =>
+  comparison.value.filter(
+    (row) =>
+      (selected.value === 'all' || selected.value === row.kind) &&
+      matchesPatchQuery(
+        query.value,
+        row.term,
+        msg(row.aspect),
+        msg(row.note || ''),
+        row.before,
+        row.after,
+      ),
+  ),
+);
+const shownSections = computed(() =>
+  props.entry.sections.flatMap(([heading, source]) => {
+    if (selected.value !== 'all' && selected.value !== patchKind(heading)) return [];
+    const lines = source
+      .map((line, row) => ({ line, row }))
+      .filter(({ line }) => matchesPatchQuery(query.value, msg(heading), msg(line)));
+    return lines.length ? [{ heading, lines }] : [];
+  }),
+);
 </script>
 
 <template>
   <div class="patch-note-body">
-    <p>{{ msg(entry.summary) }}</p>
-    <section v-for="[heading, lines] in entry.sections" :key="heading">
+    <p class="patch-intro">{{ msg(entry.summary) }}</p>
+    <div class="patch-tools">
+      <label class="patch-search">
+        <span>{{ msg('Search changes|Поиск по изменениям|搜索变更|변경 검색') }}</span>
+        <input
+          v-model="query"
+          type="search"
+          :placeholder="
+            msg(
+              'Skill, item, or term|Умение, предмет или термин|技能、物品或词语|스킬, 아이템 또는 용어',
+            )
+          "
+        />
+      </label>
+      <div
+        class="patch-filters"
+        role="group"
+        :aria-label="msg('Change type|Тип изменения|变更类型|변경 유형')"
+      >
+        <button
+          v-for="[id, label] in filters"
+          :key="id"
+          type="button"
+          :aria-pressed="selected === id"
+          @click="selected = id"
+        >
+          {{ msg(label) }}
+        </button>
+      </div>
+    </div>
+
+    <section v-if="shownComparisons.length" class="patch-comparison">
+      <h2>{{ msg('Before and after|Было и стало|变更前后|변경 전후') }}</h2>
+      <p class="patch-source">
+        {{
+          msg(
+            'Selected values from the in-game guide; not measured DPS.|Значения из игрового справочника, не замер DPS.|部分数值来自游戏指南，不是实测 DPS。|게임 가이드 수치이며 실측 DPS가 아닙니다.',
+          )
+        }}
+      </p>
+      <div class="patch-comparison-list">
+        <article
+          v-for="row in shownComparisons"
+          :key="row.term + row.aspect"
+          class="patch-change"
+          :data-kind="row.kind"
+        >
+          <div class="patch-change-title">
+            <h3>
+              <template v-for="(segment, index) in segments(row.term)" :key="index">
+                <button
+                  v-if="segment.entry"
+                  type="button"
+                  class="patch-term"
+                  :data-article-link="['comparison', row.term, row.aspect, index].join(':')"
+                  @click="$emit('read', segment.entry)"
+                >
+                  {{ segment.text }}</button><template v-else>{{ segment.text }}</template>
+              </template>
+            </h3>
+            <span class="patch-badge">{{ msg(labels[row.kind]) }}</span>
+          </div>
+          <div class="patch-change-measure">
+            <span>{{ msg(row.aspect) }}</span>
+            <span v-if="row.before !== null" class="patch-values">
+              <del>{{ row.before }}</del><span aria-hidden="true">→</span
+              ><strong>{{ row.after }}</strong>
+            </span>
+          </div>
+          <p v-if="row.note" class="patch-source">{{ msg(row.note) }}</p>
+        </article>
+      </div>
+    </section>
+    <p v-if="!shownSections.length && !shownComparisons.length" class="patch-empty" role="status">
+      {{
+        msg(
+          'No changes match this search.|Изменений по этому запросу нет.|没有匹配的变更。|일치하는 변경사항이 없습니다.',
+        )
+      }}
+    </p>
+    <section v-for="{ heading, lines } in shownSections" :key="heading">
       <h2>{{ msg(heading) }}</h2>
       <ul>
-        <li v-for="(line, row) in lines" :key="line">
+        <li v-for="{ line, row } in lines" :key="line">
           <template v-for="(segment, index) in segments(line)" :key="index">
             <button
               v-if="segment.entry"
@@ -34,7 +166,7 @@ const segments = (line) => patchTermSegments(msg(line), props.catalog);
     <footer>
       {{
         msg(
-          'Source: Broken Oath in-game Guide. Summary, not an exhaustive change list.|Источник: руководство внутри Broken Oath. Краткая сводка, не полный список изменений.|来源：Broken Oath 游戏内指南。此处为摘要，并非完整改动列表。|출처: Broken Oath 게임 내 가이드. 전체 목록이 아닌 요약입니다.',
+          'Source: Broken Oath in-game Guide. Summary, not an exhaustive change list.|Источник: руководство в игре Broken Oath. Краткая сводка, не полный список изменений.|来源：Broken Oath 游戏指南。仅为摘要。|출처: Broken Oath 게임 가이드. 전체 변경 목록은 아닙니다.',
         )
       }}
     </footer>
@@ -42,6 +174,132 @@ const segments = (line) => patchTermSegments(msg(line), props.catalog);
 </template>
 
 <style scoped>
+.patch-intro {
+  line-height: 1.55;
+}
+.patch-tools {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  margin-block: 14px;
+  background: #142532;
+  border: 1px solid #344d5d;
+  border-radius: 6px;
+}
+.patch-search {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  max-inline-size: 440px;
+}
+.patch-search input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-height: 34px;
+  padding: 5px 9px;
+  font: inherit;
+  color: inherit;
+  background: #12202b;
+  border: 1px solid #48616e;
+  border-radius: 5px;
+}
+.patch-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.patch-filters button {
+  color: #b7c8d3;
+  font: inherit;
+  font-size: 12px;
+  min-height: 30px;
+  border: 1px solid #405967;
+  border-radius: 5px;
+  background: #1d2e3a;
+  padding: 4px 9px;
+}
+.patch-filters button[aria-pressed='true'] {
+  color: #d7fff1;
+  border-color: #9edfcc;
+  background: #24463f;
+}
+.patch-filters button:focus-visible,
+.patch-search input:focus-visible,
+.patch-term:focus-visible {
+  outline: 2px solid #a6ddcc;
+  outline-offset: 2px;
+}
+.patch-comparison-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 8px;
+}
+.patch-change {
+  --accent: #d4b578;
+  padding: 10px;
+  min-width: 0;
+  background: #1b2c37;
+  border: 1px solid #3a5261;
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 5px;
+}
+.patch-change[data-kind='buff'] {
+  --accent: #9ee2c1;
+}
+.patch-change[data-kind='nerf'] {
+  --accent: #f0ad9e;
+}
+.patch-change[data-kind='disputed'] {
+  --accent: #e0c397;
+}
+.patch-change-title,
+.patch-change-measure {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.patch-change-title h3 {
+  margin: 0;
+  font-size: 13px;
+  color: #edf4f8;
+  overflow-wrap: anywhere;
+}
+.patch-change-measure {
+  margin-top: 6px;
+  color: #c1d3df;
+  font-size: 12px;
+}
+.patch-badge {
+  color: var(--accent);
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 2px 5px;
+  font-size: 10px;
+  font-weight: 650;
+}
+.patch-values {
+  display: inline-flex;
+  gap: 6px;
+  align-items: baseline;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.patch-values del {
+  color: #b5c5ce;
+}
+.patch-values strong {
+  color: var(--accent);
+}
+.patch-source,
+.patch-empty {
+  color: #aac0cd;
+  font-size: 12px;
+}
+.patch-change .patch-source {
+  margin-block: 7px 0;
+}
 .patch-note-body section + section,
 .patch-note-body footer {
   margin-top: 16px;
