@@ -1,15 +1,13 @@
 const { autoUpdater } = require('electron-updater');
 const { lstatSync, writeFileSync } = require('node:fs');
 const { join, dirname } = require('node:path');
-const { installOnSafeStartup } = require('./personal/safeStartupUpdate.cjs');
-const {
-  prepareCachedInstaller,
-  probeBrokenOath,
-} = require('./personal/cachedStartupInstaller.cjs');
+const { updateBeforeOpen } = require('./personal/safeStartupUpdate.cjs');
+const { probeBrokenOath } = require('./personal/gameRunning.cjs');
+const stableVersion = /^\d+\.\d+\.\d+$/;
 
-exports.startup = async (app) => {
+exports.startup = async (app, progress) => {
   if (process.platform !== 'win32' || !app.isPackaged) return false;
-  // The portable ZIP has the same updater feed, but must never silently install itself.
+  // Portable builds must not silently install over an existing copy.
   const uninstaller = join(dirname(app.getPath('exe')), 'Uninstall oath.tools.exe');
   try {
     if (!lstatSync(uninstaller).isFile()) return false;
@@ -18,20 +16,31 @@ exports.startup = async (app) => {
   }
   autoUpdater.autoDownload = false;
   autoUpdater.autoInstallOnAppQuit = false;
-  return installOnSafeStartup({
-    stage: (signal) => prepareCachedInstaller(autoUpdater, app.getVersion(), signal),
-    gameStatus: probeBrokenOath,
-    reserve: (info) => {
-      // If the installer failed after launching, don't relaunch it in a startup loop.
-      const marker = join(app.getPath('userData'), 'startup-update-' + info.version + '.attempted');
-      writeFileSync(marker, '', { flag: 'wx' });
-      return true;
+  autoUpdater.disableWebInstaller = true;
+  autoUpdater.allowPrerelease = false;
+  const marker = (version) =>
+    join(app.getPath('userData'), 'startup-update-' + version + '.attempted');
+  return updateBeforeOpen({
+    check: () => autoUpdater.checkForUpdates(),
+    shouldAttempt: (info) =>
+      stableVersion.test(info?.version) &&
+      !lstatSync(marker(info.version), { throwIfNoEntry: false }),
+    download: async (result, onProgress) => {
+      autoUpdater.on('download-progress', onProgress);
+      try {
+        await autoUpdater.downloadUpdate(result.cancellationToken);
+      } finally {
+        autoUpdater.removeListener('download-progress', onProgress);
+      }
     },
-    install: () => {
+    restart: (info) => {
+      // If the installer failed after launching, don't relaunch it in a startup loop.
+      writeFileSync(marker(info.version), '', { flag: 'wx' });
       if (!autoUpdater.install(true, true)) return false;
       app.quit();
       return true;
     },
+    progress,
   });
 };
 
@@ -48,6 +57,7 @@ exports.setup = (send, version, requestInstall, diagnostic = () => {}) => {
 
   autoUpdater.autoDownload = false;
   autoUpdater.autoInstallOnAppQuit = false;
+  autoUpdater.disableWebInstaller = true;
   autoUpdater.on('download-progress', ({ percent }) => {
     if (Number.isFinite(percent)) {
       report('Обновление · ' + Math.min(100, Math.max(0, Math.floor(percent))) + '%');

@@ -55,7 +55,15 @@ else {
   app.whenReady().then(async () => {
     const updater = testMode ? null : require('./updater.cjs');
     const opensBuildLink = process.argv.some((arg) => arg.startsWith('oathtools://'));
-    if (!opensBuildLink && (await updater?.startup(app))) return;
+    if (updater && !opensBuildLink) {
+      const progress = require('./personal/startupUpdateProgress.cjs').startupProgress(
+        app,
+        BrowserWindow,
+        windowIcon,
+      );
+      if (await updater.startup(app, progress.show)) return;
+      await progress.close();
+    }
     const artCache = testMode
       ? path.join(app.getPath('userData'), 'game-art')
       : path.join(process.env.LOCALAPPDATA || app.getPath('userData'), 'oath.tools', 'game-art');

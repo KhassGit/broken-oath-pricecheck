@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import startup from '../personal/safeStartupUpdate.cjs';
 import parser from '../personal/mapFarm.cjs';
 
 test('a critical update supersedes a regular one but never forces a restart during a session', async () => {
@@ -46,6 +47,74 @@ test('a critical update supersedes a regular one but never forces a restart duri
   assert.deepEqual(installed, ['3.0.0']);
 });
 
+test('installed app startup downloads with its normal updater and relaunches without probing the game', async () => {
+  const calls = [];
+  const api = {};
+  const updater = new EventEmitter();
+  const marker = '/fixture/profile/startup-update-3.0.0.attempted';
+  const token = { cancel: () => assert.fail('Unexpected cancellation') };
+  let wroteMarker = false;
+  updater.checkForUpdates = async () => (
+    calls.push('check'),
+    {
+      isUpdateAvailable: true,
+      updateInfo: { version: '3.0.0' },
+      cancellationToken: token,
+    }
+  );
+  updater.downloadUpdate = async (receivedToken) => {
+    assert.equal(receivedToken, token);
+    calls.push('download');
+  };
+  updater.install = (...args) => (
+    assert.deepEqual(args, [true, true]),
+    calls.push('install'),
+    true
+  );
+  runInNewContext(readFileSync(new URL('../updater-source.cjs', import.meta.url), 'utf8'), {
+    exports: api,
+    process: { platform: 'win32' },
+    require(id) {
+      if (id === 'electron-updater') return { autoUpdater: updater };
+      if (id.endsWith('safeStartupUpdate.cjs')) return startup;
+      if (id.endsWith('gameRunning.cjs'))
+        return {
+          probeBrokenOath: () => assert.fail('Startup must not probe or control Broken Oath'),
+        };
+      if (id === 'node:path')
+        return {
+          join: (...parts) => parts.join('/'),
+          dirname: (file) => file.slice(0, file.lastIndexOf('/')),
+        };
+      if (id === 'node:fs')
+        return {
+          lstatSync(file) {
+            if (file === '/fixture/program/Uninstall oath.tools.exe') return { isFile: () => true };
+            assert.equal(file, marker);
+            return wroteMarker ? {} : undefined;
+          },
+          writeFileSync(file, content, options) {
+            assert.equal(file, marker);
+            assert.equal(content, '');
+            assert.equal(options.flag, 'wx');
+            wroteMarker = true;
+          },
+        };
+      assert.fail('Unexpected import: ' + id);
+    },
+  });
+  const app = {
+    isPackaged: true,
+    getPath: (key) =>
+      ({ exe: '/fixture/program/oath.tools.exe', userData: '/fixture/profile' })[key],
+    quit: () => calls.push('quit'),
+  };
+  assert.equal(await api.startup(app), true);
+  assert.deepEqual(calls, ['check', 'download', 'install', 'quit']);
+  assert.equal(await api.startup(app), false);
+  assert.deepEqual(calls, ['check', 'download', 'install', 'quit', 'check']);
+});
+
 test('genuine tray quit verifies the game is closed before installing without relaunch', async () => {
   for (const status of ['closed', 'running', 'unknown']) {
     const updater = new EventEmitter(),
@@ -61,7 +130,7 @@ test('genuine tray quit verifies the game is closed before installing without re
     runInNewContext(readFileSync(new URL('../updater-source.cjs', import.meta.url), 'utf8'), {
       exports: api,
       require: (id) =>
-        id.endsWith('cachedStartupInstaller.cjs')
+        id.endsWith('gameRunning.cjs')
           ? { probeBrokenOath: async () => status }
           : { autoUpdater: updater },
       setInterval() {

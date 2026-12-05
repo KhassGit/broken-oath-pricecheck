@@ -1,35 +1,77 @@
-const { performance } = require('node:perf_hooks');
-
-// Decide once, before the overlay starts. Anything uncertain leaves the UI alone.
-async function installOnSafeStartup({ stage, gameStatus, reserve, install, budgetMs = 1800 }) {
-  const started = performance.now();
-  const controller = new AbortController();
-  const open = () => !controller.signal.aborted && performance.now() - started < budgetMs;
-  let timer;
-  const expired = new Promise((resolve) => {
-    timer = setTimeout(() => {
-      controller.abort();
-      resolve(false);
-    }, budgetMs);
-  });
-  const tryInstall = async () => {
-    try {
-      const candidate = await stage(controller.signal);
-      if (!candidate || !open()) return false;
-      if ((await gameStatus(controller.signal)) !== 'closed' || !open()) return false;
-      // The final launch is synchronous on purpose: no late restart after the UI starts.
-      if (!reserve(candidate) || !open()) return false;
-      return install(candidate) === true;
-    } catch {
-      return false;
-    }
+// Bound startup checks; an offline or stalled update must never prevent access to the app.
+async function updateBeforeOpen({
+  check,
+  shouldAttempt,
+  download,
+  restart,
+  progress = () => {},
+  checkMs = 6000,
+  idleMs = 35000,
+  maxMs = 10 * 60000,
+}) {
+  const wait = (ms, action) => {
+    let timer;
+    return {
+      promise: new Promise((resolve) => {
+        timer = setTimeout(() => {
+          action?.();
+          resolve(false);
+        }, ms);
+      }),
+      dispose: () => clearTimeout(timer),
+    };
   };
+  const lookup = wait(checkMs);
+  let idle, hard, stop;
   try {
-    return await Promise.race([tryInstall(), expired]);
+    const update = await Promise.race([Promise.resolve().then(check), lookup.promise]);
+    if (!update?.isUpdateAvailable || !shouldAttempt(update.updateInfo)) return false;
+    lookup.dispose();
+    const version = update.updateInfo.version;
+    let active = true;
+    const timeout = new Promise((resolve) => {
+      stop = () => {
+        active = false;
+        resolve(false);
+        try {
+          update.cancellationToken?.cancel();
+        } catch {
+          /* Continue opening. */
+        }
+      };
+    });
+    let last = -1;
+    const touch = () => {
+      clearTimeout(idle);
+      idle = setTimeout(stop, idleMs);
+    };
+    touch();
+    hard = setTimeout(stop, maxMs);
+    progress({ version });
+    const ready = await Promise.race([
+      Promise.resolve()
+        .then(() =>
+          download(update, ({ percent }) => {
+            if (!active || !Number.isFinite(percent) || percent <= last) return;
+            last = percent;
+            touch();
+            progress({ version, percent });
+          }),
+        )
+        .then(() => true),
+      timeout,
+    ]);
+    active = false;
+    if (!ready) return false;
+    progress({ version, installing: true });
+    return restart(update.updateInfo) === true;
+  } catch {
+    return false;
   } finally {
-    clearTimeout(timer);
-    controller.abort();
+    lookup.dispose();
+    clearTimeout(idle);
+    clearTimeout(hard);
   }
 }
 
-module.exports = { installOnSafeStartup };
+module.exports = { updateBeforeOpen };
