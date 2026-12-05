@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   priceByIdentity,
   scannedModifiers,
+  selectInitialPriceCheckRules,
   selectRareTierZero,
 } from '../pricecheck/scanResult.mjs';
 
@@ -62,4 +63,56 @@ test('fixed runes and named uniques open by identity while rolled dwarf runes ke
   ])
     assert.equal(priceByIdentity(data), true);
   assert.equal(priceByIdentity({ base: 'dwarven_rune', rarity: 'Rare' }), false);
+});
+
+test('Truesworn defaults select the good T1 on the Hallowed Helm, not incidental filters', () => {
+  const make = (id, tier, side = 'Suffix', min = 5) => ({
+    ids: [id],
+    observedTier: [tier],
+    disabled: false,
+    tier: '',
+    side,
+    min,
+  });
+  const rules = [
+    { ...make('implicit', '', 'Implicit'), implicit: '10% increased Holy Damage' },
+    make('defence_inc', 'T4', 'Prefix'),
+    make('skill_level', 'T1', 'Prefix', 2),
+    make('life', 'T2', 'Prefix', 95),
+    make('dex', 'T2'),
+    make('es_recharge', 'T2'),
+    make('light_res', 'T2'),
+    make('life_regen', 'T1'),
+    make('life', '?T1/T2'),
+  ];
+  selectInitialPriceCheckRules(rules, { rarity: 'Rare', baseGrade: 95 });
+  assert.deepEqual(
+    rules.filter(({ disabled }) => !disabled).map(({ ids, tier, min }) => [ids[0], tier, min]),
+    [['skill_level', 1, 2]],
+  );
+  assert.equal(rules.length, 9);
+  // Disabled rules are not removed: a player can use any of them manually.
+  rules[7].disabled = false;
+  assert.equal(rules[7].tier, '');
+});
+
+test('premium defaults are limited to confirmed grade and keep T0 precedence', () => {
+  const regen = { ids: ['life_regen'], observedTier: ['T1'], side: 'Suffix', disabled: false };
+  for (const item of [
+    { rarity: 'Rare' },
+    { rarity: 'Rare', baseGrade: 89 },
+    { rarity: 'Magic', baseGrade: 95 },
+  ]) {
+    const rules = [{ ...regen }];
+    selectInitialPriceCheckRules(rules, item);
+    assert.equal(rules[0].disabled, false);
+  }
+  const rareWithNoValuableT1 = [{ ...regen }];
+  selectInitialPriceCheckRules(rareWithNoValuableT1, { rarity: 'Rare', baseGrade: 90 });
+  assert.equal(rareWithNoValuableT1[0].disabled, true, 'base-only comps remain possible');
+  const riven = { ...regen, ids: ['riven95_life'], observedTier: ['T0'], disabled: false };
+  const top = { ...regen, ids: ['skill_level'], observedTier: ['?T1'], disabled: false };
+  selectInitialPriceCheckRules([riven, top], { rarity: 'Rare', baseGrade: 95 });
+  assert.equal(riven.exactTier, true);
+  assert.equal(top.disabled, true);
 });

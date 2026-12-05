@@ -49,3 +49,39 @@ export function selectRareTierZero(rules, rarity) {
     }
   }
 }
+
+/** Conservative starting comps on high-grade Rare bases, not a market price claim. */
+const premiumComparisonAffixes = new Set([
+  'skill_level',
+  'skill_level_bow',
+  'skill_level_2h',
+  'move_speed',
+  'attack_speed_local',
+  'cast_speed',
+  'cast_speed_2h',
+  'crit_local',
+  'life',
+  'defence_inc',
+]);
+export function selectInitialPriceCheckRules(rules, item) {
+  // Keep the existing Riven isolation even on a premium base.
+  if (item.rarity !== 'Rare') return;
+  if (rules.some((rule) => ['T0', '?T0'].includes(rule.observedTier?.[0]))) {
+    selectRareTierZero(rules, item.rarity);
+    return;
+  }
+  if (!Number.isInteger(item.baseGrade) || item.baseGrade < 90 || item.baseGrade > 100) return;
+  for (const rule of rules) {
+    const isUsefulT1 =
+      !rule.implicit &&
+      ['Prefix', 'Suffix'].includes(rule.side) &&
+      ['T1', '?T1'].includes(rule.observedTier?.[0]) &&
+      rule.ids?.length > 0 &&
+      rule.ids.every((id) => premiumComparisonAffixes.has(id.replace(/^riven95_/, '')));
+    rule.disabled = !isUsefulT1;
+    if (isUsefulT1) {
+      // Keep at least this tier (a stronger T0 may still be a comparable).
+      rule.tier = 1;
+    }
+  }
+}

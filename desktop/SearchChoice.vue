@@ -7,6 +7,7 @@ const props = defineProps({
   label: { type: String, default: undefined },
   placeholder: { type: String, default: undefined },
   panelMinWidth: { type: Number, default: 210 },
+  pinEmptyOption: { type: Boolean, default: false },
 });
 const emit = defineEmits(['update:modelValue']);
 const trigger = ref(null),
@@ -26,6 +27,20 @@ const matches = computed(() =>
       .every((word) => (o.label + ' ' + (o.detail || '')).toLowerCase().includes(word)),
   ),
 );
+const pinned = computed(() =>
+  props.pinEmptyOption ? props.options.find((option) => option.value === '') : undefined,
+);
+const results = computed(() => matches.value.filter((option) => option !== pinned.value));
+const keyboardChoices = computed(() =>
+  pinned.value ? [pinned.value, ...results.value] : results.value,
+);
+function resetActive() {
+  // Keep Enter on the first actual search match even when a nonmatching reset is pinned.
+  active.value = keyboardChoices.value.indexOf(matches.value[0]);
+}
+function showActiveResult() {
+  panel.value?.querySelector('.choice-results .current')?.scrollIntoView({ block: 'nearest' });
+}
 function place() {
   if (!open.value) return;
   const r = trigger.value.getBoundingClientRect(),
@@ -46,12 +61,12 @@ async function toggle() {
     return;
   }
   query.value = '';
-  active.value = Math.max(0, matches.value.indexOf(chosen.value));
+  active.value = Math.max(0, keyboardChoices.value.indexOf(chosen.value));
   open.value = true;
   place();
   await nextTick();
   input.value?.focus({ preventScroll: true });
-  panel.value?.querySelector('.current')?.scrollIntoView({ block: 'nearest' });
+  showActiveResult();
 }
 defineExpose({
   openPicker: () => {
@@ -75,16 +90,16 @@ function handleSearchKey(event) {
   }
   if (event.key === 'Enter') {
     event.preventDefault();
-    choose(matches.value[active.value]);
+    choose(keyboardChoices.value[active.value]);
   } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     event.preventDefault();
     move(event.key === 'ArrowDown' ? 1 : -1);
   }
 }
 async function move(n) {
-  active.value = Math.max(0, Math.min(matches.value.length - 1, active.value + n));
+  active.value = Math.max(0, Math.min(keyboardChoices.value.length - 1, active.value + n));
   await nextTick();
-  panel.value?.querySelector('.current')?.scrollIntoView({ block: 'nearest' });
+  showActiveResult();
 }
 function outside(e) {
   if (open.value && !panel.value?.contains(e.target) && !trigger.value?.contains(e.target))
@@ -136,15 +151,28 @@ onBeforeUnmount(() => {
         type="search"
         :placeholder="t('Поиск по названию')"
         :aria-label="t('Поиск по названию')"
-        @input="active = 0"
+        @input="resetActive"
         @keydown="handleSearchKey"
       />
+      <button
+        v-if="pinned"
+        type="button"
+        class="choice-pinned"
+        :class="{ current: active === 0 }"
+        :aria-pressed="pinned.value === modelValue"
+        @click="choose(pinned)"
+      >
+        <img v-if="pinned.icon" :src="pinned.icon" alt="" />
+        <span
+          >{{ pinned.label }} <small>{{ pinned.detail }}</small></span
+        >
+      </button>
       <div class="choice-results">
         <button
-          v-for="(o, i) in matches"
+          v-for="(o, i) in results"
           :key="o.value"
           type="button"
-          :class="{ current: i === active }"
+          :class="{ current: i + (pinned ? 1 : 0) === active }"
           :aria-pressed="o.value === modelValue"
           @click="choose(o)"
         >
@@ -218,7 +246,11 @@ onBeforeUnmount(() => {
   width: 100%;
   padding: 6px;
 }
-.choice-results button span {
+.choice-panel .choice-pinned {
+  flex: none;
+  border-bottom: 1px solid #536677;
+}
+.choice-panel button span {
   min-width: 0;
   overflow-wrap: anywhere;
 }

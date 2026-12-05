@@ -5,7 +5,7 @@ import { useOfferPrices } from './useOfferPrices';
 import { slotRules } from './slotRules.mjs';
 import { filterListings, implicitKey, itemImplicitRows } from './listingFilters.mjs';
 import { buildBoardQuery } from './boardQuery.mjs';
-import { priceByIdentity, selectRareTierZero } from './scanResult.mjs';
+import { priceByIdentity, selectInitialPriceCheckRules } from './scanResult.mjs';
 import { createScanHandler } from './scanEvents';
 export function usePriceSearch() {
   const catalog = shallowRef({ bases: {}, uniques: {}, count: 0 }),
@@ -313,7 +313,7 @@ export function usePriceSearch() {
         extraAxes: mod.axes.slice(1).map((axis) => ({ min: axis.value ?? '', max: '' })),
       });
     }
-    if (selectObserved) selectRareTierZero(rules, item.value?.rarity);
+    if (selectObserved) selectInitialPriceCheckRules(rules, item.value);
     return rules.length ? [{ id: 1, type: 'AND', min: 1, max: '', rules }] : [];
   }
   function resetForItem(data) {
