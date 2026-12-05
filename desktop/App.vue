@@ -105,8 +105,6 @@ function guardDragClick(e) {
 }
 const wideSearch = ref(false);
 const windowLayout = () => window.oath.control(wideSearch.value ? 'compact-search' : 'wide-search');
-// Re-enable once the Sales Board integration is ready for players.
-const showGameMarket = false;
 
 const updateState = ref({ message: 'Проверить GitHub', action: 'check' });
 function updateApp() {
@@ -157,7 +155,8 @@ const {
   gamePreview,
   gameName,
   gameMods,
-  localConditions,
+  gameUnsupported,
+  copyGameQuery,
   windowGameSearch,
   previewGame,
   choices,
@@ -614,8 +613,8 @@ onMounted(() => {
                   </aside>
                 </div>
               </details>
-              <div v-if="showGameMarket" class="mod-search-action">
-                <button class="game-primary" @click="previewGame(true)">
+              <div class="mod-search-action">
+                <button class="game-primary" @click="previewGame">
                   <svg
                     aria-hidden="true"
                     viewBox="0 0 24 24"
@@ -630,22 +629,28 @@ onMounted(() => {
                   >{{ t('Искать на рынке игры') }} <small class="beta-label">Beta</small>
                 </button>
               </div>
-              <div v-if="showGameMarket && gamePreview" class="gamequery">
-                <label
-                  >{{ t('Название или база') }}<input v-model="gameName" maxlength="250" /></label
-                ><label>{{ t('Модификаторы') }}<input v-model="gameMods" maxlength="250" /></label
-                ><small v-if="localConditions">{{
-                  t('Часть условий доступна только в оверлее')
-                }}</small
-                ><small :class="{ 'query-error': status }">{{
-                  t(status || 'Открой Market → Buy в игре')
-                }}</small>
+              <div v-if="gamePreview" class="gamequery">
+                <label>{{ t('Название или база') }}<input :value="gameName" readonly /></label
+                ><label>{{ t('Модификаторы') }}<input :value="gameMods" readonly /></label
+                ><small v-if="gameUnsupported.length">
+                  {{ t('Часть условий доступна только в оверлее') }}:
+                  {{ gameUnsupported.join(' · ') }}
+                </small>
+                <small :class="{ 'query-error': status }" role="status">
+                  {{ t(status || 'Открой Market → Buy в игре') }}
+                </small>
+                <small>{{ t('Нажатые в игре кнопки фильтров не меняются') }}</small>
                 <div>
-                  <button @click="gamePreview = false">{{ t('Закрыть') }}</button><button
-                    :disabled="!(gameName.trim() || gameMods.trim())"
-                    @click="windowGameSearch"
+                  <button v-if="gameMods" @click="copyGameQuery">
+                    {{ t('Скопировать фильтры') }}</button><button @click="gamePreview = false">
+                    {{ t('Закрыть') }}</button
+                  ><button
+                    :disabled="
+                      !(gameName || gameMods) || gameName.length > 250 || gameMods.length > 250
+                    "
+                    @click="windowGameSearch(gameUnsupported.length > 0)"
                   >
-                    {{ t('Искать в игре') }}
+                    {{ t(gameUnsupported.length ? 'Искать без этих условий' : 'Искать в игре') }}
                   </button>
                 </div>
               </div>

@@ -710,6 +710,10 @@ else {
       if (!['base', 'uid', 'rarity'].every((k) => typeof selection?.[k] === 'string')) return;
       worker.stdin.write(JSON.stringify({ ...selection, type: 'market-lots' }) + '\n');
     });
+    ipcMain.on('copy-market-filters', (event, text) => {
+      if (event.sender === win.webContents && typeof text === 'string' && text.length <= 16384)
+        require('electron').clipboard.writeText(text);
+    });
     ipcMain.on('game-search', (event, query) => {
       if (testMode) return;
       if (event.sender !== win.webContents || !worker?.stdin.writable) return;
@@ -720,7 +724,7 @@ else {
             s.length <= 250 &&
             Array.from(s).every((char) => char >= ' ' && char !== '\x7f'),
         ) ||
-        !['', 'rare', 'magic', 'unique'].includes(query.rarity)
+        !(query.name.trim() || query.mods.trim())
       ) {
         send({ kind: 'game-search-result', message: 'Проверь длину и текст запроса' });
         return;
@@ -733,7 +737,6 @@ else {
               type: 'game-search',
               name: query.name,
               mods: query.mods,
-              rarity: query.rarity,
             }) + '\n',
           );
       }, 250);

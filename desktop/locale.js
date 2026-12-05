@@ -28,6 +28,7 @@ for (const line of `
 Самый глубокий разлом|Deepest Rupture|最深裂隙|가장 깊은 균열
 Лучший DPS по стражу|Top Guardian DPS|最高守卫 DPS|최고 수호자 DPS
 Лучший расчётный DPS|Highest estimated DPS|最高预估 DPS|최고 추정 DPS
+Версия расчёта неизвестна|Calculation version unknown|计算版本未知|계산 버전 알 수 없음
 Максимальный EHP|Highest estimated EHP|最高预估有效生命|최고 추정 유효 체력
 Игровая медиана|In-game median|游戏内中位数|게임 내 중앙값
 Оценка Builder, не замер в бою|Builder estimate, not measured in combat|Builder 估算，非实战测量|Builder 추정치, 전투 실측 아님
@@ -104,6 +105,12 @@ for (const line of `
 Поиск в игре|Game search|游戏内搜索|게임 내 검색
 Искать в игре|Apply search|应用搜索|검색 적용
 Название или база|Name or base|名称或基底|이름 또는 베이스
+Нажатые в игре кнопки фильтров не меняются|Existing filter chips in the game are left unchanged|游戏中已启用的筛选按钮不变|게임에서 선택된 필터 버튼은 변경되지 않습니다
+Поля заполнены. Нажми Search в игре.|Fields autofilled. Select Search in the game.|字段已填充。请在游戏中点击搜索。|입력 완료. 게임에서 검색을 누르세요.
+Не удалось подтвердить поля Market → Buy. Запрос остался в тулзе.|Could not verify the Market → Buy form. Your query is still in the overlay.|无法确认市场购买表单。查询仍保留在悬浮窗中。|마켓 구매 화면을 확인할 수 없습니다. 검색어는 오버레이에 남아 있습니다.
+Искать без этих условий|Search without these conditions|忽略这些条件并搜索|이 조건 없이 검색
+Скопировать фильтры|Copy filters|复制筛选条件|필터 복사
+Запрос слишком длинный для автозаполнения|Query too long to autofill|查询过长，无法自动填充|자동 입력하기에 검색어가 너무 깁니다
 Часть условий доступна только в оверлее|Some conditions apply only in the overlay|部分条件仅适用于悬浮窗|일부 조건은 오버레이에서만 적용됩니다
 Открой Market → Buy в игре и очисти поля поиска|Open Market → Buy in the game and clear the search fields|打开游戏市场购买页面并清空搜索栏|게임에서 Market → Buy를 열고 검색 필드를 비우세요
 Найти в игре|Find in game|在游戏中查找|게임에서 찾기
