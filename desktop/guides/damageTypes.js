@@ -5,6 +5,22 @@ import passives from './passiveStatSources.json';
 import { passiveSourceKey } from './passiveWikiEntries.mjs';
 import { formatUniqueMod, hasDisplayableUniqueMod, uniqueItemTitle } from './formatUniqueMod.mjs';
 
+import {
+  buildStackLimitSources,
+  isStackLimitStat,
+  splitStackLimitGem,
+} from './stackLimitSources.mjs';
+
+export const stackLimitTable = (mechanic) =>
+  buildStackLimitSources(
+    mechanic,
+    gear,
+    index,
+    passives,
+    (stat, [name, region, mode, tags, value]) =>
+      passiveSourceKey(name, region, stat, mode, tags, value),
+  );
+
 const types = [
   [
     'Physical',
@@ -44,8 +60,10 @@ const types = [
   ],
 ];
 const elemental = new Set(['Fire', 'Cold', 'Lightning']);
-export function combatSourceTables(term, type = null) {
+export function combatSourceTables(term, type = null, stackMechanic = null) {
   const tables = [];
+  const stackLimits = stackLimitTable(stackMechanic);
+  if (stackLimits) tables.push(stackLimits);
   function table(title, headers, rows, group) {
     if (rows.length)
       tables.push({
@@ -62,7 +80,14 @@ export function combatSourceTables(term, type = null) {
     return items.flatMap((item) => {
       const lines = [
         ...(unique ? bases.get(item.base)?.implicit || [] : item.implicit || []),
-        ...(unique ? item.lines.filter(hasDisplayableUniqueMod).map(formatUniqueMod) : []),
+        ...(unique
+          ? item.lines
+              .filter(
+                (line) =>
+                  !isStackLimitStat(stackMechanic, line.key?.[0]) && hasDisplayableUniqueMod(line),
+              )
+              .map(formatUniqueMod)
+          : []),
       ].filter((line) => term.test(line));
       return lines.length
         ? [
@@ -105,6 +130,7 @@ export function combatSourceTables(term, type = null) {
       title,
       ['Gem|Камень', 'Game description|Описание в игре'],
       entries
+        .map((g) => ({ ...g, desc: splitStackLimitGem(stackMechanic, g).other }))
         .filter(
           (g) =>
             g.tags.some((t) => term.test(t)) ||
@@ -116,18 +142,20 @@ export function combatSourceTables(term, type = null) {
       group,
     );
   }
-  const nodes = Object.entries(passives).flatMap(([stat, rows]) =>
-    rows
-      .filter(
-        ([, , , tags]) =>
-          term.test(tags.join(' ')) ||
-          term.test(stat.replace(/([a-z])([A-Z])/g, '$1 $2').replaceAll('_', ' ')),
-      )
-      .map(([name, region, mode, tags, value]) => ({
-        id: passiveSourceKey(name, region, stat, mode, tags, value),
-        cells: [name, region, [stat, mode, ...tags].join(' · '), String(value)],
-      })),
-  );
+  const nodes = Object.entries(passives)
+    .filter(([stat]) => !isStackLimitStat(stackMechanic, stat))
+    .flatMap(([stat, rows]) =>
+      rows
+        .filter(
+          ([, , , tags]) =>
+            term.test(tags.join(' ')) ||
+            term.test(stat.replace(/([a-z])([A-Z])/g, '$1 $2').replaceAll('_', ' ')),
+        )
+        .map(([name, region, mode, tags, value]) => ({
+          id: passiveSourceKey(name, region, stat, mode, tags, value),
+          cells: [name, region, [stat, mode, ...tags].join(' · '), String(value)],
+        })),
+    );
   table(
     'Passive tree|Пассивки дерева',
     ['Passive|Пассивка', 'Region|Ветка', 'Modifier|Свойство', 'Per node|За узел'],
