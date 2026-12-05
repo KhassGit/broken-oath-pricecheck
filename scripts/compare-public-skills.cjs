@@ -1,4 +1,4 @@
-const { skillSnapshot, compareSkillSnapshots } = require('./wiki-skill-diff.cjs');
+const { skillRevision, skillSnapshot, compareSkillSnapshots } = require('./wiki-skill-diff.cjs');
 const api = 'https://api.playbrokenoath.com/v1/';
 const timestamp = (i) => JSON.stringify([i.game_build, i.patch, i.hotfix, i.game_data_updated_at, i.data_hash]);
 
@@ -20,7 +20,7 @@ async function get(path, fetcher, signal, limit) {
   return JSON.parse(Buffer.concat(items).toString('utf8'));
 }
 
-async function captureSkillSnapshot(build, fetcher = fetch) {
+async function captureSkillSnapshot(build, fetcher = fetch, previous = null) {
   if (build !== 'current' && (!Number.isSafeInteger(build) || build < 1))
     throw Error('Specify a verified build number or current');
   const root = build === 'current' ? 'game-data/' : `static/b${build}/`;
@@ -28,6 +28,8 @@ async function captureSkillSnapshot(build, fetcher = fetch) {
   const index = () => get(root + 'index.json', fetcher, signal, 128 * 1024);
   const before = await index();
   if (build !== 'current' && before.game_build !== build) throw Error('Wrong source build');
+  const source = skillRevision(before);
+  if (previous && Object.keys(source).every((key) => source[key] === previous[key])) return null;
   const skills = await get(root + 'skills.json', fetcher, signal, 4 * 1024 * 1024);
   const after = await index();
   if (timestamp(before) !== timestamp(after)) throw Error('Public skill revision changed during capture');

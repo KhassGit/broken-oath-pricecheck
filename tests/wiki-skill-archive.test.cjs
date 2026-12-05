@@ -47,3 +47,36 @@ test('rejects a tampered last snapshot instead of treating it as the previous pa
   await assert.rejects(retainSkillRevision(directory, revision(102, 1, '11', 'bbbbbbbbbbbbbbbb', 3)), /digest mismatch/);
   assert.equal((await readdir(directory)).length, 1);
 });
+
+test('polling only downloads a full table for a new non-pending revision', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'oath-skill-archive-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const { pollSkillRevision } = require('../scripts/wiki-skill-archive.cjs');
+  let index = { schema: 2, game_build: 102, patch: '102', hotfix: 0,
+    game_data_updated_at: '2026-12-05T10:00:00Z', data_hash: 'aaaaaaaaaaaaaaaa',
+    files: ['skills.json'], build_pending: false };
+  let tables = 0;
+  let polls = 0;
+  const mock = async (target) => {
+    if (new URL(target).pathname.endsWith('/skills.json')) {
+      tables++;
+      return Response.json({ skills: [{ Id: 'test', Name: 'Test', Effectiveness: tables }] });
+    }
+    polls++;
+    return Response.json(index);
+  };
+  assert.equal((await pollSkillRevision(directory, mock)).status, 'baseline');
+  assert.equal(polls, 2);
+  assert.equal((await pollSkillRevision(directory, mock)).status, 'unchanged');
+  assert.equal(polls, 3);
+  assert.equal(tables, 1);
+  index = { ...index, hotfix: 1, game_data_updated_at: '2026-12-05T11:00:00Z', data_hash: 'bbbbbbbbbbbbbbbb' };
+  const r = await pollSkillRevision(directory, mock);
+  assert.equal(r.status, 'compared');
+  assert.equal(r.changes, 1);
+  assert.equal(tables, 2);
+  index.build_pending = true;
+  await assert.rejects(pollSkillRevision(directory, mock), /pending/);
+  assert.equal(tables, 2);
+  assert.equal((await readdir(directory)).length, 2);
+});

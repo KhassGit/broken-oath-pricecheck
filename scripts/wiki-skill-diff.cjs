@@ -4,16 +4,22 @@ const fields = Object.freeze([
 ]);
 const isString = (value, limit) => typeof value === 'string' && value.length > 0 && value.length <= limit;
 
-function skillSnapshot(index, table) {
+function skillRevision(index) {
   const { schema, game_build: build, patch, hotfix, game_data_updated_at: stamp, data_hash: hash } = index;
   if (schema !== 2 || !Number.isSafeInteger(build) || build < 1 ||
       !Number.isSafeInteger(hotfix) || hotfix < 0 ||
       !isString(patch, 32) || !/^\d{1,6}(?:\.\d{1,6}){0,3}$/.test(patch) ||
       !isString(stamp, 40) || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(stamp) ||
       !Number.isFinite(Date.parse(stamp)) || !isString(hash, 64) || !/^[a-f0-9]{16,64}$/.test(hash) ||
-      !Array.isArray(index.files) || !index.files.includes('skills.json') || index.build_pending !== false ||
-      !Array.isArray(table?.skills) || !table.skills.length || table.skills.length > 4096)
+      !Array.isArray(index.files) || !index.files.includes('skills.json') || index.build_pending !== false)
     throw Error('Unsupported or pending public skills revision');
+  return { build, patch, hotfix, updated: new Date(stamp).toISOString(), hash };
+}
+
+function skillSnapshot(index, table) {
+  const source = skillRevision(index);
+  if (!Array.isArray(table?.skills) || !table.skills.length || table.skills.length > 4096)
+    throw Error('Invalid public skill table');
 
   const skills = new Map();
   for (const row of table.skills) {
@@ -30,7 +36,7 @@ function skillSnapshot(index, table) {
     skills.set(row.Id, { name: row.Name, values });
   }
   if (!skills.size) throw Error('Empty public skill list');
-  return { source: { build, patch, hotfix, updated: new Date(stamp).toISOString(), hash }, skills };
+  return { source, skills };
 }
 
 function compareSkillSnapshots(before, after) {
@@ -52,4 +58,4 @@ function compareSkillSnapshots(before, after) {
   return { schema: 1, source: 'Broken Oath public API', before: a, after: b, changes };
 }
 
-module.exports = { fields, skillSnapshot, compareSkillSnapshots };
+module.exports = { fields, skillRevision, skillSnapshot, compareSkillSnapshots };

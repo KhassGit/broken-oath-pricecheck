@@ -73,14 +73,21 @@ async function retainSkillRevision(directory, received) {
   return { status: previous ? 'compared' : 'baseline', comparison };
 }
 
-module.exports = { retainSkillRevision };
+module.exports = { retainSkillRevision, pollSkillRevision };
+
+async function pollSkillRevision(directory, fetcher = fetch) {
+  await mkdir(directory, { recursive: true });
+  const previous = await latest(directory);
+  const { captureSkillSnapshot } = require('./compare-public-skills.cjs');
+  const current = await captureSkillSnapshot('current', fetcher, previous?.snapshot.source);
+  if (!current) return { status: 'unchanged', source: previous.snapshot.source, changes: null };
+  const result = await retainSkillRevision(directory, current);
+  return { status: result.status, source: current.source, changes: result.comparison?.changes.length ?? null };
+}
 
 if (require.main === module) (async () => {
   const [, , directory] = process.argv;
   if (!directory || process.argv.length !== 3)
     throw Error('Usage: node scripts/wiki-skill-archive.cjs <snapshot directory>');
-  const { captureSkillSnapshot } = require('./compare-public-skills.cjs');
-  const current = await captureSkillSnapshot('current');
-  const result = await retainSkillRevision(directory, current);
-  console.log(JSON.stringify({ status: result.status, source: current.source, changes: result.comparison?.changes.length ?? null }));
+  console.log(JSON.stringify(await pollSkillRevision(directory)));
 })().catch((error) => { console.error(error.message); process.exitCode = 1; });

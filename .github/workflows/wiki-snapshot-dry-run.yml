@@ -42,3 +42,10 @@ jobs:
         run: node --test tests/wiki-passive-snapshot.test.cjs tests/wiki-passive-channel.test.cjs tests/wiki-skill-diff.test.cjs tests/wiki-skill-archive.test.cjs
       - name: Stage and read the official public snapshot without publishing
         run: node scripts/wiki-passive-dry-run.cjs
+      - name: Check official skill revisions without publishing
+        shell: bash
+        run: |
+          scratch="$(mktemp -d "$RUNNER_TEMP/oath-skill-dry-run-XXXXXX")"
+          trap 'rm -rf -- "$scratch"' EXIT
+          node scripts/wiki-skill-archive.cjs "$scratch"
+          node scripts/wiki-skill-archive.cjs "$scratch"
