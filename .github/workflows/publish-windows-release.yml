@@ -1,0 +1,60 @@
+name: Publish verified Windows release
+
+on:
+  push:
+    branches: [main]
+    paths: [desktop/package.json]
+  workflow_dispatch:
+    inputs:
+      publish:
+        type: boolean
+        default: false
+        description: Publish after verification (off by default for rehearsals)
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verified-windows-release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'KhassGit/oath.tools' && github.ref == 'refs/heads/main' && !(vars.OATH_AUTO_RELEASE == 'enabled' && (github.event_name == 'push' || inputs.publish))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      pull-requests: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: python -B scripts/publish_windows_release.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  publish:
+    if: github.repository == 'KhassGit/oath.tools' && github.ref == 'refs/heads/main' && vars.OATH_AUTO_RELEASE == 'enabled' && (github.event_name == 'push' || inputs.publish)
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      actions: read
+      pull-requests: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: python -B scripts/publish_windows_release.py --publish
+        env:
+          GH_TOKEN: ${{ github.token }}
