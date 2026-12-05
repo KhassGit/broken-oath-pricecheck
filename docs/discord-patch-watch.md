@@ -11,7 +11,7 @@ link in output. Only fixed diagnostic codes are emitted.
 - The bot only needs **View Channel** and **Read Message History** in the relay.
   Do not give it Send Messages or Administrator. For full announcement content,
   the Discord developer portal's **Message Content Intent** may be required.
-- Run **Discord Patch Watch access check** on `main` to validate it. PR builds
+- Run **Discord Patch Watch access check** on `main` to validate it manually. A scheduled check also runs every 30 minutes from main. PR builds
   use only mocked responses and never have a live Discord step.
 - `CHANNEL_OK_RELAY_READABLE` confirms that received forwarded announcements have
   text. `CHANNEL_OK_NO_RECENT_RELAY` means the channel was readable but the

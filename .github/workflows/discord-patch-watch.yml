@@ -1,6 +1,8 @@
 name: Discord Patch Watch access check
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '7,37 * * * *'
   pull_request:
     paths:
       - '.github/workflows/discord-patch-watch.yml'
@@ -10,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: discord-patch-watch-${{ github.event_name == 'pull_request' && github.ref || 'manual' }}
+  group: discord-patch-watch-${{ github.event_name == 'pull_request' && github.ref || 'live' }}
   cancel-in-progress: false
 
 jobs:
@@ -26,7 +28,7 @@ jobs:
           node-version: '24'
       - run: node --test tests/discord-patch-watch.test.mjs
       - name: Read the configured private relay without retaining its contents
-        if: github.event_name == 'workflow_dispatch' && github.repository == 'KhassGit/oath.tools' && github.ref == 'refs/heads/main'
+        if: (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && github.repository == 'KhassGit/oath.tools' && github.ref == 'refs/heads/main'
         env:
           DISCORD_PATCH_WATCH_TOKEN: ${{ secrets.DISCORD_PATCH_WATCH_TOKEN }}
           DISCORD_PATCH_WATCH_CHANNEL: ${{ secrets.DISCORD_PATCH_WATCH_CHANNEL }}
