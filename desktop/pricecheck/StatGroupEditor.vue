@@ -4,6 +4,12 @@ import SearchChoice from '../SearchChoice.vue';
 import ModFinder from '../ModFinder.vue';
 import { locale, t } from '../locale';
 import { slotRules } from './slotRules.mjs';
+import {
+  groupCheckState,
+  isModifierChecked,
+  setGroupChecked,
+  setModifierChecked,
+} from './groupChecks.mjs';
 const props = defineProps({
   mods: { type: Array, default: undefined },
   item: { type: Object, default: undefined },
@@ -175,10 +181,10 @@ function tierOptions(rule) {
       })),
   ];
 }
-function selectTier(rule, value) {
+function selectTier(group, rule, value) {
   rule.tier = value;
   rule.exactTier = value !== '';
-  if (value !== '') rule.disabled = false;
+  if (value !== '' && !group.disabled) setModifierChecked(group, rule, true);
 }
 function addRule(group, option) {
   group.rules.push({
@@ -188,6 +194,7 @@ function addRule(group, option) {
     weight: 1,
     tier: '',
   });
+  setModifierChecked(group, group.rules.at(-1), true);
 }
 const defaultGroup = computed(() => statGroups.value.find((group) => group.type === 'AND'));
 function pickRequired(option) {
@@ -214,14 +221,17 @@ const groupHelp = {
       :key="g.id"
       class="statgroup"
       :data-group="g.id"
-      :class="{ muted: g.disabled }"
+      :class="{ muted: groupCheckState(g) === 'off' && g.rules.length }"
     >
       <header>
         <input
           type="checkbox"
-          :checked="!g.disabled"
+          :checked="groupCheckState(g) === 'on'"
+          :indeterminate="groupCheckState(g) === 'mixed'"
+          :aria-checked="groupCheckState(g) === 'mixed' ? 'mixed' : groupCheckState(g) === 'on'"
+          :disabled="!g.rules.length"
           :aria-label="t('Группа модов') + ' ' + (index + 1)"
-          @change="g.disabled = !g.disabled"
+          @change="setGroupChecked(g, $event.target.checked)"
         />
         <button class="foldgroup" :aria-expanded="!g.collapsed" @click="g.collapsed = !g.collapsed">
           {{ !g.collapsed ? '▾' : '▸' }} {{ t('Группа модов') }} {{ index + 1 }} ·
@@ -263,22 +273,19 @@ const groupHelp = {
           v-for="(r, i) in g.rules"
           :key="r.key"
           class="mod"
-          :class="{ on: !r.disabled }"
+          :class="{ on: isModifierChecked(g, r) }"
           :data-side="r.side"
         >
           <button
             type="button"
             class="check"
             role="checkbox"
-            :aria-checked="!r.disabled"
+            :aria-checked="isModifierChecked(g, r)"
             :aria-label="r.label"
-            @click="
-              r.disabled = !r.disabled;
-              if (!r.disabled) g.disabled = false;
-            "
+            @click="setModifierChecked(g, r, !isModifierChecked(g, r))"
           >
-            <i>{{ r.disabled ? '' : '✓' }}</i>
-            <span :title="r.effects?.join(' · ')">{{
+            <i>{{ isModifierChecked(g, r) ? '✓' : '' }}</i>
+            <span class="mod-label" :title="r.effects?.join(' · ')">{{
               r.observed?.length
                 ? r.label.replace(/\bX\b/g, r.observed[0]).replace(/\bY\b/g, r.observed[1] ?? 'Y')
                 : r.label
@@ -294,7 +301,9 @@ const groupHelp = {
             :title="r.observedTier?.join(' · ')"
             :aria-label="t('Тир') + ' · ' + r.label"
             :value="r.tier ?? ''"
-            @change="selectTier(r, $event.target.value === '' ? '' : Number($event.target.value))"
+            @change="
+              selectTier(g, r, $event.target.value === '' ? '' : Number($event.target.value))
+            "
           >
             <option v-for="o in tierOptions(r)" :key="o.value" :value="o.value">
               {{
@@ -305,7 +314,7 @@ const groupHelp = {
               {{ o.value === r.tier ? '' : o.detail }}
             </option></select
           ><small v-else-if="r.observedTier" class="rolltier">{{ r.observedTier[0] }}</small
-          ><span v-else></span>
+          ><span v-else class="tier-slot-empty" aria-hidden="true"></span>
           <details class="rule-edit" :name="'rule-range-' + g.id">
             <summary :title="t('Условие')" :aria-label="r.label + ' · ' + t('Условие')">
               {{
