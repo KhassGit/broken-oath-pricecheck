@@ -8,6 +8,7 @@ import os
 import re
 import struct
 import subprocess
+import time
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -181,20 +182,89 @@ def sync(retoc, game, manifest, cache):
     return folder, len(index)
 
 
+class ArtWatcher:
+    """Refresh after observing the same completed installation twice."""
+
+    def __init__(self):
+        self.observed = None
+        self.completed = None
+
+    def poll(self, retoc, game, manifest, cache):
+        try:
+            stamp = (
+                installed_build(game, manifest),
+                tuple(
+                    (st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+                    for st in (
+                        manifest.stat(),
+                        (
+                            game / "BrokenOath/Content/Paks/BrokenOath-Windows.utoc"
+                        ).stat(),
+                        (
+                            game / "BrokenOath/Content/Paks/BrokenOath-Windows.ucas"
+                        ).stat(),
+                    )
+                ),
+            )
+        except (OSError, ValueError):
+            self.observed = None
+            return None
+        if stamp == self.completed:
+            return None
+        if stamp != self.observed:
+            self.observed = stamp
+            return None
+        try:
+            refreshed = sync(retoc, game, manifest, cache)
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            # One failed attempt for that revision; fallback remains until the
+            # installation changes again or the owner restarts this watcher.
+            print(f"Local game art not refreshed: {error}", flush=True)
+            self.completed = stamp
+            return None
+        self.completed = stamp
+        return refreshed
+
+
+def watch(retoc, game, manifest, cache):
+    watcher = ArtWatcher()
+    print(
+        "Watching this Steam installation every 30 seconds. Ctrl+C to stop.", flush=True
+    )
+    try:
+        while True:
+            result = watcher.poll(retoc, game, manifest, cache)
+            if result is not None:
+                folder, count = result
+                print(
+                    f"Local artwork cache ready: {folder} ({count} packaged UI textures/assets).",
+                    flush=True,
+                )
+            time.sleep(30)
+    except KeyboardInterrupt:
+        return
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--retoc", required=True, type=Path)
     parser.add_argument("--game", required=True, type=Path)
     parser.add_argument("--manifest", required=True, type=Path)
+    parser.add_argument(
+        "--watch",
+        action="store_true",
+        help="refresh after a completed local Steam update",
+    )
     args = parser.parse_args()
     cache = Path(os.environ["LOCALAPPDATA"]) / "oath.tools" / "game-art"
     try:
-        folder, count = sync(
-            args.retoc.resolve(strict=True),
-            args.game.resolve(strict=True),
-            args.manifest.resolve(strict=True),
-            cache,
-        )
+        retoc = args.retoc.resolve(strict=True)
+        game = args.game.resolve(strict=True)
+        manifest = args.manifest.resolve(strict=True)
+        if args.watch:
+            watch(retoc, game, manifest, cache)
+            return
+        folder, count = sync(retoc, game, manifest, cache)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Local game art not refreshed: {error}\n")
     print(f"Local artwork cache ready: {folder} ({count} packaged UI textures/assets).")

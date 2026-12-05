@@ -113,5 +113,43 @@ class SyncTest(unittest.TestCase):
             self.assertEqual(list(cache.iterdir()), [folder])
 
 
+class WatchTest(unittest.TestCase):
+    def test_waits_until_steam_is_stable_then_refreshes_once_per_revision(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            game = root / "Broken Oath"
+            paks = game / "BrokenOath/Content/Paks"
+            paks.mkdir(parents=True)
+            (paks / "BrokenOath-Windows.utoc").write_bytes(b"fixture")
+            (paks / "BrokenOath-Windows.ucas").write_bytes(b"fixture")
+            manifest = root / "steam.acf"
+            watcher = art.ArtWatcher()
+
+            def set_build(build, state):
+                manifest.write_text(
+                    f'"installdir" "Broken Oath"\n"buildid" "{build}"\n"StateFlags" "{state}"\n',
+                    encoding="utf-8",
+                )
+
+            with patch.object(art, "sync", return_value=(root, 4)) as sync:
+
+                def poll():
+                    return watcher.poll(root / "retoc.exe", game, manifest, root)
+
+                set_build(1, 4)
+                self.assertIsNone(poll())
+                set_build(2, 2)
+                self.assertIsNone(poll())
+                set_build(2, 4)
+                self.assertIsNone(poll())
+                self.assertEqual(poll(), (root, 4))
+                self.assertIsNone(poll())
+                sync.assert_called_once()
+                set_build(3, 4)
+                self.assertIsNone(poll())
+                self.assertEqual(poll(), (root, 4))
+                self.assertEqual(sync.call_count, 2)
+
+
 if __name__ == "__main__":
     unittest.main()

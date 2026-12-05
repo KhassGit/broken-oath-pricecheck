@@ -27,3 +27,11 @@ variants solely by their filename or scrape another catalogue's artwork.
 The desktop app reads the prepared cache when it displays a supported icon. It checks the current Steam build and the local archive before using the replacement. Market, the price-check overlay, Wiki item pages and the Idol simulator use the same picture. A missing, old or invalid cache leaves the original bundled icon in place. Rerun the optional refresh after a game update and reopen the relevant view. This does not change app branding or other non-game assets.
 
 For other game-art categories, verify the in-game variant, then add its exact asset mapping and route its existing image source through gameArtSrc. Sprite sheets, currency and special HUD art still require their own verified mappings.
+
+To refresh automatically **while this tool is running**, add `--watch` to the
+same command. It checks Steam every 30 seconds, waits for two identical
+completed observations, and attempts one refresh per local archive revision.
+No background service or startup entry is installed. Ctrl+C stops it.
+If a texture variant cannot be verified, the bundled fallback remains;
+update the reviewed mapping or restart the watcher after correcting a local
+dependency. The watcher does not make unsupported art categories available.
