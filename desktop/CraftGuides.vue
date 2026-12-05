@@ -1540,7 +1540,7 @@ function dismissNav(event) {
   grid-column: 1/-1;
   min-height: 0;
   display: grid;
-  grid-template-columns: clamp(155px, 19vw, 230px) minmax(0, 1fr);
+  grid-template-columns: clamp(200px, 19vw, 230px) minmax(0, 1fr);
   background: #18232c;
 }
 .guide-nav,
@@ -1930,9 +1930,15 @@ function dismissNav(event) {
   object-fit: contain;
   flex: none;
 }
+.guide-nav .sim-tools button {
+  gap: 4px;
+  padding-inline: 4px;
+}
 .guide-nav .nav-counted {
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr) minmax(4ch, max-content);
+  gap: 6px;
+  padding-inline: 8px;
 }
 .guide-nav .nav-counted small {
   justify-self: end;
