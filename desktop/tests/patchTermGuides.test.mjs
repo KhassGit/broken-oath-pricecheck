@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { findGuides, translate } from '../guides/catalog.mjs';
+import { findGuides } from '../guides/catalog.mjs';
 import { patchNotes } from '../guides/patchNotes.mjs';
+import { patchFileComparisons } from '../guides/patchChangeExplorer.mjs';
 import { patchTermGuides } from '../guides/patchTermGuides.mjs';
 import { patchTermSegments, patchTermTargets } from '../guides/patchTermLinks.mjs';
 
@@ -40,13 +41,27 @@ test('both articles are independently searchable and evidence limits remain visi
     yards.paragraphs[2],
     /Cogfall-specific unlock, spawn chance or unique drop was not verified/,
   );
-  const hidden = patchNotes[1].sections.find(([title]) =>
-    translate(title, 'en').includes('From game data'),
+  const { from, to, note, rows } = patchFileComparisons.patch;
+  assert.equal(from, 'Patch 101 Playtest');
+  assert.equal(to, 'Patch 102');
+  assert.match(note, /not measured DPS/);
+  assert.match(note, /do not identify which Patch 102 update/);
+  assert.deepEqual(
+    rows.map(({ term, before, after, kind }) => [term, before, after, kind]),
+    [
+      ['Leap Slam', '2.898', '3.6225', 'files'],
+      ['Rain of Arrows', '2.2963', '3.2148', 'files'],
+      ['Caustic Arrow', '3.1911', '4.4675', 'files'],
+    ],
   );
-  assert.ok(hidden);
-  assert.match(hidden[1][0], /2\.898 to 3\.6225 for Leap Slam/);
-  assert.match(hidden[1][1], /not measured DPS/);
-  assert.match(hidden[1][1], /do not distinguish which 102 update/);
+  const hotfix = patchFileComparisons['patch-102-hotfix-1'];
+  assert.equal(hotfix.from, 'Patch 102');
+  assert.match(hotfix.to, /Hotfix 1/);
+  assert.equal(hotfix.missingBaseline, true);
+  assert.deepEqual(hotfix.rows, []);
+  assert.ok(
+    patchTermSegments('Leap Slam', targets).some((segment) => segment.entry?.id === 'leap_slam'),
+  );
 });
 
 test('Orbit of the Forge opens the War Crown, not the identically named Capstone', () => {

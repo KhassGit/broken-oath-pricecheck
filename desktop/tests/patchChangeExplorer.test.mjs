@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { matchesPatchQuery, patchComparisons, patchKind } from '../guides/patchChangeExplorer.mjs';
+import {
+  matchesPatchQuery,
+  patchComparisons,
+  patchFileComparisons,
+  patchKind,
+} from '../guides/patchChangeExplorer.mjs';
 import { patchNotes } from '../guides/patchNotes.mjs';
 
 test('patch change search matches multilingual labels, terms and equivalent range dashes', () => {
@@ -12,7 +17,8 @@ test('patch change search matches multilingual labels, terms and equivalent rang
 
 test('patch filters preserve distinct game-data and verification categories', () => {
   const keys = patchNotes.flatMap((note) => note.sections.map(([heading]) => patchKind(heading)));
-  for (const kind of ['files', 'buff', 'nerf', 'fix', 'added', 'change']) {
+  assert.ok(patchFileComparisons.patch.rows.every(({ kind }) => kind === 'files'));
+  for (const kind of ['buff', 'nerf', 'fix', 'added', 'change']) {
     assert.ok(keys.includes(kind), kind);
   }
   assert.equal(patchComparisons.patch.filter(({ kind }) => kind === 'disputed').length, 1);
