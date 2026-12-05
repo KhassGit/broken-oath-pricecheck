@@ -5,12 +5,40 @@ const exec = promisify(execFile);
 
 // A single import serves windows opened together. Each subsequent Wiki opening
 // checks the installation again, including Steam libraries moved since launch.
-exports.registerWikiData = (ipcMain, userData, fetcher) => {
+exports.registerWikiData = (ipcMain, userData, fetcher, { channelOrigin } = {}) => {
   const publicPassives = createPublicWikiPassives(
     path.join(userData, 'wiki-public-passives-v1.json'),
     fetcher,
   );
-  ipcMain.handle('public-wiki-passives', () => publicPassives());
+  // The packaged default has no channel origin; tests inject their fixture here.
+  const channel = channelOrigin
+    ? require('./wiki-passive-channel.cjs').createWikiPassiveChannel(
+        channelOrigin,
+        path.join(userData, 'wiki-passive-channel-v1.json'),
+        { fetcher },
+      )
+    : null;
+  ipcMain.handle('public-wiki-passives', async () => {
+    if (!channel) return publicPassives();
+    const [snapshot, direct] = await Promise.all([channel(), publicPassives()]);
+    if (!snapshot) return direct;
+    const { build, hotfix, updated } = snapshot.source;
+    const comparison = direct ? comparePassiveVersion(snapshot.source, direct) : 1;
+    if (
+      comparison < 0 ||
+      (comparison === 0 && snapshot.cached && !direct.cached && direct.nodes.length)
+    )
+      return direct;
+    return {
+      build,
+      hotfix,
+      updated,
+      passives: snapshot.passives,
+      nodes: snapshot.nodes,
+      cached: snapshot.cached,
+      channelSnapshot: true,
+    };
+  });
   let pending, patchFile, marker;
   const stamp = async () => {
     const fs = require('node:fs/promises');
