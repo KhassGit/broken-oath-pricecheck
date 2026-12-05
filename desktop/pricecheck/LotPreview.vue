@@ -1,4 +1,5 @@
 <script setup>
+import ItemArtwork from '../ItemArtwork.vue';
 import { computed, shallowRef, nextTick, onMounted } from 'vue';
 import { t } from '../locale';
 import { itemIcon } from '../marketArt';
@@ -32,7 +33,7 @@ onMounted(() => window.oath.lotReady());
     :data-rarity="payload.rarity?.toLowerCase()"
   >
     <header>
-      <img :src="itemIcon(payload.base, payload.uid) || './tray.png'" alt="" />
+      <ItemArtwork :src="itemIcon(payload.base, payload.uid)" />
       <div>
         <strong>{{
           payload.card.title ||

@@ -7,10 +7,15 @@ const {
   Menu,
   shell,
   globalShortcut,
+  protocol,
 } = require('electron');
 const { spawn } = require('node:child_process');
 const readline = require('node:readline');
 const path = require('node:path');
+const gameArt = require('./local-game-art.cjs');
+protocol.registerSchemesAsPrivileged([
+  { scheme: gameArt.scheme, privileges: { standard: true, secure: true } },
+]);
 if (process.platform === 'win32') {
   if (app.commandLine.hasSwitch('disable-gpu')) app.disableHardwareAcceleration();
   app.setAppUserModelId('dev.khassgit.oathpricecheck');
@@ -48,6 +53,20 @@ function reveal(window) {
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.whenReady().then(async () => {
+    const artCache = testMode
+      ? path.join(app.getPath('userData'), 'game-art')
+      : path.join(process.env.LOCALAPPDATA || app.getPath('userData'), 'oath.tools', 'game-art');
+    const readOfficialArt = require('./official-game-art.cjs').createOfficialGameArt(
+      path.join(app.getPath('userData'), 'official-game-art'),
+      testMode ? undefined : (url, options) => require('electron').net.fetch(url, options),
+    );
+    gameArt.registerGameArt(
+      protocol,
+      artCache,
+      path.join(__dirname, 'dist/market-art'),
+      undefined,
+      readOfficialArt,
+    );
     const { logBoundary, privateMarket } = require('./personal/leagueHistory.cjs');
     let activeLog;
     const league = await require('./leagueSettings.cjs').loadLeagueSettings(

@@ -1,5 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('oath', {
+  gameArtProtocol: true,
   leagueState: () => ipcRenderer.sendSync('league-state'),
   saveLeagueRates: (values) => ipcRenderer.invoke('league-rates', values),
   selectLeague: (id, code) => ipcRenderer.invoke('league-select', id, code),

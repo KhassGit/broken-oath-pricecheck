@@ -1,4 +1,5 @@
 <script setup>
+import ItemArtwork from '../ItemArtwork.vue';
 import { computed, ref, watch } from 'vue';
 import data from './cubeItems.json';
 import SearchChoice from '../SearchChoice.vue';
@@ -114,7 +115,7 @@ function apply() {
       >
     </p>
     <div class="cost">
-      <img v-if="base" :src="itemIcon(base.id)" alt="" /><span>{{ base?.name }}</span
+      <ItemArtwork v-if="base" :src="itemIcon(base.id)" /><span>{{ base?.name }}</span
       ><span v-for="[c, n] in guide.costs" :key="c"
         ><img :src="coinIcon(c)" alt="" /> {{ n }} {{ coinName(c) }}</span
       >
