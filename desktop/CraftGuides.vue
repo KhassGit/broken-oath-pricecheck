@@ -1260,7 +1260,7 @@ function dismissNav(event) {
               <EntryArt :entry="article" />
               <h1 id="patch-note-title">{{ msg(article.title) }}</h1>
             </header>
-            <PatchNote :entry="article" />
+            <PatchNote :entry="article" :catalog="database" @read="follow" />
           </article>
           <article v-else-if="article.category === 'codex'" class="record loot-record">
             <header class="record-title">

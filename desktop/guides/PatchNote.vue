@@ -1,9 +1,15 @@
 <script setup>
 import { locale } from '../locale';
 import { translate } from './catalog.mjs';
+import { patchTermSegments } from './patchTermLinks.mjs';
 
-defineProps({ entry: { type: Object, required: true } });
+const props = defineProps({
+  entry: { type: Object, required: true },
+  catalog: { type: Array, required: true },
+});
+defineEmits(['read']);
 const msg = (line) => translate(line, locale.value);
+const segments = (line) => patchTermSegments(msg(line), props.catalog);
 </script>
 
 <template>
@@ -12,7 +18,17 @@ const msg = (line) => translate(line, locale.value);
     <section v-for="[heading, lines] in entry.sections" :key="heading">
       <h2>{{ msg(heading) }}</h2>
       <ul>
-        <li v-for="line in lines" :key="line">{{ msg(line) }}</li>
+        <li v-for="(line, row) in lines" :key="line">
+          <template v-for="(segment, index) in segments(line)" :key="index">
+            <button
+              v-if="segment.entry"
+              class="patch-term"
+              :data-article-link="[heading, row, index].join(':')"
+              @click="$emit('read', segment.entry)"
+            >
+              {{ segment.text }}</button><template v-else>{{ segment.text }}</template>
+          </template>
+        </li>
       </ul>
     </section>
     <footer>
@@ -38,6 +54,17 @@ const msg = (line) => translate(line, locale.value);
   margin: 0;
   padding-inline-start: 20px;
   list-style: disc;
+}
+.patch-term {
+  display: inline;
+  color: #a6ddcc;
+  font: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 .patch-note-body li + li {
   margin-top: 6px;
