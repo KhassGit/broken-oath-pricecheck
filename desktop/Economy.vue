@@ -884,6 +884,10 @@ onMounted(() => {
         <p v-if="catalog.exchange?.rivenstone?.rate">
           1 Rivenstone ≈ {{ fmt(catalog.exchange.rivenstone.rate) }} Gloomsilver
         </p>
+        <p v-else-if="catalog.date && catalog.exchange && !anyQuotes" role="status">
+          {{ t('В этом снимке рынка нет котировок обмена.') }}
+          {{ t('Счётчик показывает объявления с ценой в этой валюте, а не обменные предложения.') }}
+        </p>
         <label v-if="anyQuotes"
           ><input v-model="showUnquoted" type="checkbox" />
           {{ t('Показать валюты без котировок') }} ({{
