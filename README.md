@@ -6,6 +6,8 @@ Check what sellers are asking for a drop without leaving **Broken Oath**. Track 
 
 ![Price check, Market, Wiki, Ladder, Cube and Forge, and Rift history](docs/showcase/oath-tools-english-interface-deck.png)
 
+The Wiki explains how to unlock the eighth Sigil slot after Summit and why most rare gear turns into gold from RL 150 onward. [Patch 102 Wiki notes](docs/release-notes-v1.4.221.md)
+
 [Archived Ladder builds](docs/showcase/ladder-archive-equipment.png) use the same equipment slots, idol layout and linked skill cards as live builds. Hover or focus an item to inspect it. Summary-only snapshots flag missing item modifiers and label unique modifier ranges from the catalog.
 
 League mechanic pages list unique rewards with their bases and recorded drop conditions. Rift history compares HUD pickups with recorded wallet changes for tracked materials, including Clockwork Cogs. The dashboard keeps the last available tracker data during a temporary refresh failure.
