@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import {
   extendReportClock,
+  gameClockAnchor,
   historyReportSession,
   verifiedReportInstant,
 } from '../personal/reportClockEvidence.cjs';
@@ -100,4 +104,38 @@ test('serializes an absolute time without altering legacy rows, league, or match
   assert.equal(projected.lootEvents[0].start, recent.start);
   assert.equal(projected.lootEvents[0].reportAt, t - 10800000);
   assert.deepEqual(session, before);
+});
+
+test('anchors a fresh appended log without using an incomplete final line', async (t) => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'oath-report-clock-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'fixture.log');
+  const instant = Math.floor(Date.now() / 1000) * 1000;
+  const wall = instant + (5 * 60 + 45) * 60000;
+  const stamp = new Date(wall).toISOString().replaceAll('-', '.').replace('T', '-');
+  const prefix = stamp.replace(/:(\d{2}):(\d{2})\.(\d{3})Z/, '.$1.$2:$3');
+  await fs.writeFile(file, 'fixture header\n');
+  await fs.appendFile(file, '[' + prefix + '] recorded event\n[unfinished');
+  const mtime = new Date(instant);
+  await fs.utimes(file, mtime, mtime);
+  const anchor = await gameClockAnchor(file, 'Asia/Kathmandu');
+  assert.equal(anchor.wall, wall);
+  assert.equal(anchor.written, instant);
+  assert.equal(reportInstant(anchor.wall, anchor.clock), instant);
+});
+
+test('older confirmed windows are not lost when a sparse watch keeps running', () => {
+  const zone = 'Asia/Kathmandu';
+  const base = stamp('2026-12-05T00:01:00');
+  const offset = (5 * 60 + 45) * 60000;
+  const session = {};
+  for (let i = 0; i < 80; i++) {
+    const wall = base + i * 180000;
+    session.end = wall;
+    assert.equal(
+      extendReportClock(session, { wall, written: wall - offset, clock: { basis: 'local', zone } }),
+      true,
+    );
+  }
+  assert.equal(verifiedReportInstant(base, session), base - offset);
 });

@@ -53,7 +53,7 @@ function extendReportClock(session, anchor) {
       written: anchor.written,
       clock: anchor.clock,
     });
-    if (windows.length > 64) windows.shift();
+    // The session keeps its sparse evidence as long as it keeps the original visits.
   }
   return true;
 }
