@@ -501,6 +501,7 @@ onMounted(() => {
                         >{{ t('База поиска') }}
                         <SearchChoice
                           :model-value="searchBase"
+                          pin-empty-option
                           :options="[
                             { value: '', label: t('Любая база') },
                             ...baseChoices.map(([id, name]) => ({
