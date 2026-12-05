@@ -2,62 +2,112 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import startup from '../personal/safeStartupUpdate.cjs';
 
-const { installOnSafeStartup } = startup;
-const candidate = { version: '1.4.233' };
+const { updateBeforeOpen } = startup;
+const info = { version: '1.4.235' };
 function fixture(overrides = {}) {
   const calls = [];
+  const result = {
+    isUpdateAvailable: true,
+    updateInfo: info,
+    cancellationToken: { cancel: () => calls.push('cancel') },
+  };
   return {
     calls,
+    result,
     config: {
-      stage: async () => (calls.push('stage'), candidate),
-      gameStatus: async () => (calls.push('game'), 'closed'),
-      reserve: (item) => (assert.equal(item, candidate), calls.push('reserve'), true),
-      install: (item) => (assert.equal(item, candidate), calls.push('install'), true),
+      check: async () => (calls.push('check'), result),
+      shouldAttempt: (item) => (assert.equal(item, info), calls.push('eligible'), true),
+      download: async (match, onProgress) => {
+        assert.equal(match, result);
+        calls.push('download');
+        onProgress({ percent: 45 });
+      },
+      restart: (item) => (assert.equal(item, info), calls.push('restart'), true),
+      progress: ({ percent, installing }) => {
+        calls.push(installing ? 'installing' : (percent ?? 'progress'));
+      },
       ...overrides,
     },
   };
 }
 
-test('installs only a prepared update before the UI starts and the game is closed', async () => {
+test('fresh launch checks then downloads even without a prepared cache and restarts before opening', async () => {
   const { config, calls } = fixture();
-  assert.equal(await installOnSafeStartup(config), true);
-  assert.deepEqual(calls, ['stage', 'game', 'reserve', 'install']);
+  assert.equal(await updateBeforeOpen(config), true);
+  assert.deepEqual(calls, [
+    'check',
+    'eligible',
+    'progress',
+    'download',
+    45,
+    'installing',
+    'restart',
+  ]);
 });
-test('uncached, corrupt, offline and repeated startup attempts do not run the installer', async () => {
+test('opens normally when current, offline, already attempted, or download fails', async () => {
   for (const changes of [
-    { stage: async () => null },
+    { check: async () => ({ isUpdateAvailable: false }) },
     {
-      stage: async () => {
-        throw Error('unverified cache');
+      check: async () => {
+        throw Error('offline');
       },
     },
-    { reserve: () => false },
+    { shouldAttempt: () => false },
+    {
+      download: async () => {
+        throw Error('interrupted');
+      },
+    },
+    { restart: () => false },
   ]) {
     const { config, calls } = fixture(changes);
-    assert.equal(await installOnSafeStartup(config), false);
-    assert.ok(!calls.includes('install'));
+    assert.equal(await updateBeforeOpen(config), false);
+    assert.ok(!calls.includes('restart'));
   }
 });
-test('running, launching or unconfirmed game defers the update without reserving it', async () => {
-  for (const state of ['running', 'launching', 'unknown', null]) {
-    const { config, calls } = fixture({ gameStatus: async () => state });
-    assert.equal(await installOnSafeStartup(config), false);
-    assert.deepEqual(calls, ['stage']);
-  }
-});
-test('launch timeout continues normally and prevents late restart even if the probe resolves', async () => {
+test('a late manifest does not download or restart after the app has opened', async () => {
   let complete;
-  let receivedSignal;
+  const { config, calls, result } = fixture({
+    checkMs: 20,
+    check: () => new Promise((resolve) => (complete = resolve)),
+  });
+  assert.equal(await updateBeforeOpen(config), false);
+  complete(result);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(calls, []);
+});
+test('download timeout cancels and can never restart the already open app', async () => {
+  let complete, report;
   const { config, calls } = fixture({
-    budgetMs: 20,
-    gameStatus: (signal) => {
-      receivedSignal = signal;
+    idleMs: 20,
+    download: (_update, progress) => {
+      report = progress;
       return new Promise((resolve) => (complete = resolve));
     },
   });
-  assert.equal(await installOnSafeStartup(config), false);
-  assert.equal(receivedSignal.aborted, true);
-  complete('closed');
+  assert.equal(await updateBeforeOpen(config), false);
+  report({ percent: 100 });
+  complete();
   await new Promise((resolve) => setImmediate(resolve));
-  assert.deepEqual(calls, ['stage']);
+  assert.deepEqual(calls, ['check', 'eligible', 'progress', 'cancel']);
+});
+
+test('a build link during download cancels the startup update instead of starting a restart', async () => {
+  const request = new AbortController();
+  let complete, markStarted;
+  const started = new Promise((resolve) => (markStarted = resolve));
+  const { config, calls } = fixture({
+    signal: request.signal,
+    download: () => {
+      markStarted();
+      return new Promise((resolve) => (complete = resolve));
+    },
+  });
+  const result = updateBeforeOpen(config);
+  await started;
+  request.abort();
+  assert.equal(await result, false);
+  complete();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(calls, ['check', 'eligible', 'progress', 'cancel']);
 });
