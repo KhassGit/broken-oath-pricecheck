@@ -17,7 +17,9 @@ const node = (Id, Stat, Value, Tags = []) => ({
   Name: Id,
   Region: 'Start',
   Mods: [{ Stat, Value, Tags, Mode: 'Flat' }],
-  Text: 'not needed in the public Wiki cache',
+  Kind: Id === 'ignite' ? 'Keystone' : 'Small',
+  ...(Id === 'ignite' && { Text: 'More Fire damage.', Price: '-10% to maximum Block.' }),
+  Flavour: 'not needed in the public Wiki cache',
 });
 const tree = { nodes: [node('vitality', 'Life', 12), node('ignite', 'Damage', 9, ['Fire'])] };
 
@@ -59,7 +61,8 @@ test('public snapshot needs no local game and survives offline, invalid and olde
   assert.equal((await load()).build, 102);
   assert.equal(calls, 3);
   const saved = await fs.readFile(file, 'utf8');
-  assert.ok(!saved.includes('Text'));
+  assert.ok(!saved.includes('Flavour'));
+  assert.equal(first.nodes.find((node) => node.id === 'ignite').price, '-10% to maximum Block.');
   offered = index(103);
   data = { nodes: [] };
   ms += 300000;
@@ -69,7 +72,20 @@ test('public snapshot needs no local game and survives offline, invalid and olde
   ms += 300000;
   assert.equal((await load()).cached, true);
   online = false;
-  assert.equal((await create()()).build, 102);
+  const offline = await create()();
+  assert.equal(offline.build, 102);
+  assert.deepEqual(offline.nodes, first.nodes);
+  const previous = JSON.parse(saved);
+  previous.schema = 1;
+  previous.tree = {
+    nodes: previous.tree.nodes.map(({ Id, Name, Region, Mods }) => ({ Id, Name, Region, Mods })),
+  };
+  await fs.writeFile(file, JSON.stringify(previous));
+  assert.deepEqual((await create()()).nodes, []);
+  online = true;
+  offered = index();
+  data = tree;
+  assert.deepEqual((await create()()).nodes, first.nodes);
   online = true;
   offered = index(102, 2);
   data = tree;

@@ -5,6 +5,9 @@ import { formatUniqueMod, hasDisplayableUniqueMod, uniqueItemTitle } from './for
 import { itemIcon } from '../marketArt';
 import { guardianRoll } from './guardianRoll.mjs';
 import { wikiStatus } from './wikiStatus.js';
+import { passiveWikiEntries } from './passiveWikiEntries.mjs';
+import bundledNodes from './passiveWikiNodes.json';
+import bundledPassiveVersion from './passiveStatSourcesVersion.json';
 const estimate = wikiStatus.verified
   ? { en: '', ru: '' }
   : { en: 'Unverified estimate: ', ru: 'Непроверенная оценка: ' };
@@ -41,7 +44,9 @@ export const codexRedirects = new Map([
   ['codex-c30_Steps_22_Text', 'codex-dot'],
   ['codex-c30_Steps_19_Text', 'codex-increased-more'],
 ]);
+const nodeSnapshot = wikiStatus.publicPassiveNodes;
 export const database = [
+  ...passiveWikiEntries(nodeSnapshot?.nodes || bundledNodes, nodeSnapshot || bundledPassiveVersion),
   ...codex
     .filter((e) => !codexRedirects.has(e.id))
     .map((e) => ({

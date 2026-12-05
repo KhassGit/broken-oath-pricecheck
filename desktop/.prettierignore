@@ -9,6 +9,7 @@ package-lock.json
 
 # Game catalog snapshots produced by scripts/refresh_game_data.py
 guides/passiveStatSources.json
+guides/passiveWikiNodes.json
 guides/bossRewards.json
 guides/bossLocations.json
 guides/guardianRoll.json
