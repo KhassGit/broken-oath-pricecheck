@@ -19,6 +19,7 @@ test('same-build hotfix requires two actual revisions and keeps both revision id
     [{ field:'Effectiveness',before:6.3196,after:10.1114 }],
     [{ field:'Effectiveness',before:5.971,after:11.4637 },{ field:'EffectivenessEarly',before:2.4,after:2 }],
   ]);
+  assert.equal(result.scope,'adjacent-hotfix');
   assert.equal(result.before.hotfix,0);
   assert.equal(result.after.hotfix,1);
   assert.throws(()=>compareSkillSnapshots(after,after),/Two distinct/);

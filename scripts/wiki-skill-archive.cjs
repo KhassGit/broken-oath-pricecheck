@@ -73,7 +73,7 @@ async function retainSkillRevision(directory, received) {
   return { status: previous ? 'compared' : 'baseline', comparison };
 }
 
-module.exports = { retainSkillRevision, pollSkillRevision };
+module.exports = { retainSkillRevision, pollSkillRevision, encode, decode, archiveName };
 
 async function pollSkillRevision(directory, fetcher = fetch) {
   await mkdir(directory, { recursive: true });

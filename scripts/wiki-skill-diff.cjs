@@ -55,7 +55,9 @@ function compareSkillSnapshots(before, after) {
     });
     return changes.length ? [{ id, name: next.name, kind: 'changed', changes }] : [];
   });
-  return { schema: 1, source: 'Broken Oath public API', before: a, after: b, changes };
+  const scope = a.build === b.build && a.patch === b.patch && b.hotfix === a.hotfix + 1
+    ? 'adjacent-hotfix' : 'observed-range';
+  return { schema: 1, source: 'Broken Oath public API', scope, before: a, after: b, changes };
 }
 
 module.exports = { fields, skillRevision, skillSnapshot, compareSkillSnapshots };

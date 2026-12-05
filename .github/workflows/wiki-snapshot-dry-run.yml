@@ -9,8 +9,11 @@ on:
       - 'scripts/compare-public-skills.cjs'
       - 'scripts/wiki-skill-diff.cjs'
       - 'scripts/wiki-skill-archive.cjs'
+      - 'scripts/wiki-skill-store.cjs'
+      - 'scripts/wiki-skill-r2.cjs'
       - 'tests/wiki-skill-diff.test.cjs'
       - 'tests/wiki-skill-archive.test.cjs'
+      - 'tests/wiki-skill-store.test.cjs'
       - 'desktop/wiki-data.cjs'
       - 'desktop/wiki-passive-channel.cjs'
       - 'desktop/guides/passiveStatSourcesVersion.json'
@@ -39,7 +42,7 @@ jobs:
         with:
           node-version: 22
       - name: Check snapshots and cache against fixtures
-        run: node --test tests/wiki-passive-snapshot.test.cjs tests/wiki-passive-channel.test.cjs tests/wiki-skill-diff.test.cjs tests/wiki-skill-archive.test.cjs
+        run: node --test tests/wiki-passive-snapshot.test.cjs tests/wiki-passive-channel.test.cjs tests/wiki-skill-diff.test.cjs tests/wiki-skill-archive.test.cjs tests/wiki-skill-store.test.cjs
       - name: Stage and read the official public snapshot without publishing
         run: node scripts/wiki-passive-dry-run.cjs
       - name: Check official skill revisions without publishing
