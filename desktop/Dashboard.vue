@@ -73,6 +73,7 @@ const links = [
   ['ladder', 'Ладдер', 'Найти сборку персонажа', 'ladder-art/rank.svg'],
   ['bosses', 'Дроп боссов', 'Посмотреть источники уников', 'mechanics/boss.webp'],
   ['hud', 'HUD', 'Настроить игровой HUD', 'tray.png'],
+  ['game-patches', 'Патчи игры', 'История патчей и хотфиксов', 'currency/oathshard.png'],
 ];
 </script>
 <template>

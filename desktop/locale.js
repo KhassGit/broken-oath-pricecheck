@@ -84,6 +84,8 @@ for (const line of `
 Рецепты и симуляторы|Recipes and simulators|配方和模拟器|레시피 및 시뮬레이터
 Настроить игровой HUD|Configure the in-game HUD|设置游戏 HUD|게임 HUD 설정
 Посмотреть источники уников|Find unique drop sources|查找独特物品来源|고유 아이템 획득처 찾기
+Патчи игры|Game Patches|游戏补丁|게임 패치
+История патчей и хотфиксов|Patch and hotfix history|补丁和热修复历史|패치 및 핫픽스 기록
 Обычный уник|Non-Primal|非原初|일반 고유
 Вики|Wiki|百科|위키
 Крафт, механики и боссы|Crafting, mechanics and bosses|制作、机制和首领|제작, 메커니즘과 보스
