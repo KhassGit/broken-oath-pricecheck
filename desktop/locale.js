@@ -21,6 +21,7 @@ watch(
 );
 const messages = {};
 for (const line of `
+Нет текущих предложений|No current offers|当前没有挂单|현재 매물이 없습니다
 Лига|League|联赛|리그
 Разлом|Rupture|裂隙|균열
 Героев в рейтинге|Heroes ranked|上榜角色|순위에 오른 영웅

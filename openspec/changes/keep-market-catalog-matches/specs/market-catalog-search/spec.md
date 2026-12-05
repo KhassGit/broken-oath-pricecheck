@@ -1,0 +1,27 @@
+# Market Catalog Search
+
+## Purpose
+
+Distinguish a known item without a current quote from an unknown Market search.
+
+## ADDED Requirements
+
+### Requirement: Keep exact no-offer catalog results
+
+Market SHALL retain an exact known catalog match with no observed current offers when the minimum-listing filter is zero, without fabricating a price or changing the visibility of priced low-confidence rows.
+
+#### Scenario: An exact known item has no offers
+
+- **GIVEN** Stride of the First Oath is known in the selected catalog and has no current offers in the selected league and currency
+- **WHEN** a player searches its exact name with minimum listings set to zero and low confidence turned off
+- **THEN** the linked catalog row appears with empty price fields and “No current offers”.
+
+#### Scenario: A search has a typo or one observed listing
+
+- **WHEN** the query is not an exact known catalog item, or the matching item has one observed listing and low confidence is turned off
+- **THEN** the exception does not add a row or change the usual low-confidence rule.
+
+#### Scenario: The user filters to listings only
+
+- **WHEN** the minimum listing count is greater than zero
+- **THEN** the exact no-offer row stays hidden.
