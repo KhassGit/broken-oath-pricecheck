@@ -66,6 +66,23 @@ def roll_bonus(text):
     return 0
 
 
+def observed_base_grade(text):
+    """Return only a clean Base Grade header, never the nearby scaling percentage."""
+    grades = set()
+    for line in text.splitlines()[:16]:
+        match = re.match(
+            r"^\s*base\s+grade\s*:?\s*(\d{1,3})(?=\s|[,.;]|$)",
+            line,
+            re.IGNORECASE,
+        )
+        if match:
+            number = int(match[1])
+            if not 1 <= number <= 100:
+                return None
+            grades.add(number)
+    return grades.pop() if len(grades) == 1 else None
+
+
 def parse_item(text, bases, uniques, intrinsic, slots, primal_ids=(), flavours=None):
     if not text or len(text) > 32768 or "\0" in text:
         return

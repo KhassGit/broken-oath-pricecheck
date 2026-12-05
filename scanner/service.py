@@ -460,6 +460,7 @@ def item(
     socket_info=None,
     roll_bonus=0,
     older_roll=False,
+    base_grade=None,
     background=False,
 ):
     global current
@@ -476,6 +477,7 @@ def item(
         socket_info,
         roll_bonus,
         older_roll,
+        base_grade,
     )
     rows = [r for r in market[1] if not base or base == r[0] or (uid and uid == r[1])]
     catalog = collections.defaultdict(set)
@@ -653,6 +655,7 @@ def item(
         rolls=rolls,
         implicit=implicits,
         olderRoll=older_roll,
+        baseGrade=base_grade,
         scanWarnings=warnings or [],
         lines=lines,
         source=source,
@@ -687,12 +690,13 @@ def capture():
     )
     emit("scanning", x=point.x, y=point.y)
     if copied:
-        from clipboard_item import roll_bonus
+        from clipboard_item import observed_base_grade, roll_bonus
 
         item(
             *copied,
             socket_info=clipboard_sockets(text),
             roll_bonus=roll_bonus(text),
+            base_grade=observed_base_grade(text),
             older_roll=bool(re.search(r"(?im)^\s*older roll:", text)),
         )
     else:
@@ -821,6 +825,13 @@ def scan(path, image, cursor):
         for s in lines
         if -15 <= p.pos(s["x"]) - left < 440 and abs(p.pos(s["y"]) - top) < 65
     )
+    from clipboard_item import observed_base_grade
+
+    grade_header = "\n".join(
+        row["text"]
+        for row in lines
+        if -15 <= p.pos(row["x"]) - left < 440 and 0 <= p.pos(row["y"]) - top < 145
+    )
     level = re.search(r"item level\s+(\d+)", header, re.IGNORECASE)
     item(
         base,
@@ -832,6 +843,7 @@ def scan(path, image, cursor):
         "ocr",
         int(level[1]) if level else None,
         warnings,
+        base_grade=observed_base_grade(grade_header),
     )
 
 
