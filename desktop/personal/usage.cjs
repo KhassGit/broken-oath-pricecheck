@@ -324,7 +324,9 @@ function startUsage(
       );
       if (!state.enabled || controller.signal.aborted) return;
       if (state.failures)
-        state.failures = state.failures.filter((x) => x.at > Date.now() - 7 * 86400000);
+        state.failures = state.failures
+          .filter((x) => x.at > Date.now() - 7 * 86400000)
+          .map(({ key, at, version, reason }) => ({ key, at, version, reason, text: '' }));
       const pending = state.failures?.[0];
       async function sendPendingFailure() {
         if (!pending || !state.enabled || controller.signal.aborted) return;
@@ -377,20 +379,14 @@ function startUsage(
     const day = Math.floor(Date.now() / 86400000);
     if (!success) {
       const reason = ['focus', 'format', 'copy'].includes(data?.reason) ? data.reason : 'unknown';
-      const text =
-        reason === 'format' && typeof data.export === 'string' ? data.export.slice(0, 32768) : '';
       state.failures ??= [];
-      if (
-        !state.failures.some(
-          (x) => x.reason === reason && x.text === text && x.version === app.getVersion(),
-        )
-      ) {
+      if (!state.failures.some((x) => x.reason === reason && x.version === app.getVersion())) {
         state.failures.push({
           key: randomUUID(),
           at: Date.now(),
           version: app.getVersion(),
           reason,
-          text,
+          text: '',
         });
         state.failures = state.failures.slice(-32);
       }

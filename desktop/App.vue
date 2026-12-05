@@ -220,13 +220,7 @@ function receive(data) {
     data.kind === 'unreadable' ||
     (data.kind === 'item' && ['ocr', 'clipboard'].includes(data.source) && !data.background)
   ) {
-    reportScan.value = {
-      failed: data.kind === 'unreadable',
-      title: data.title,
-      base: data.base,
-      rolls: data.rolls,
-      warnings: data.scanWarnings,
-    };
+    reportScan.value = data.report ? { ...data.report, failed: data.kind === 'unreadable' } : null;
   }
   if (data.kind === 'search-layout') {
     wideSearch.value = data.wide;
