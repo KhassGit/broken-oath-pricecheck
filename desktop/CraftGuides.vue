@@ -631,11 +631,14 @@ function dismissNav(event) {
       <h2>{{ t('Вики') }}</h2>
 
       <button
+        class="nav-counted"
         :aria-pressed="mode === 'database' && !category && !article"
         @click="switchMode('database')"
       >
-        <img :src="navArt.database" alt="" />{{ msg('Wiki home|Главная вики|百科首页|위키 홈')
-        }}<small>{{ database.length }}</small>
+        <img :src="navArt.database" alt="" /><span>{{
+          msg('Wiki home|Главная вики|百科首页|위키 홈')
+        }}</span
+        ><small>{{ database.length }}</small>
       </button>
       <div class="sim-tools">
         <small>{{ msg('Simulators|Симуляторы|模拟器|시뮬레이터') }}</small>
@@ -669,11 +672,12 @@ function dismissNav(event) {
         </h3>
         <div v-for="key in shelf.ids" :key="key" class="branch">
           <button
+            class="nav-counted"
             :aria-expanded="category === key"
             :aria-pressed="category === key && !group"
             @click="browse(key)"
           >
-            <img :src="navArt[key]" alt="" />{{ msg(categories[key]) }}
+            <img :src="navArt[key]" alt="" /><span>{{ msg(categories[key]) }}</span>
             <small>{{ guides.filter((g) => g.category === key).length }}</small>
           </button>
           <div v-if="category === key" class="subnav">
@@ -1891,8 +1895,15 @@ function dismissNav(event) {
   object-fit: contain;
   flex: none;
 }
-.guide-nav button small {
-  margin-left: auto;
+.guide-nav .nav-counted {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) minmax(4ch, max-content);
+}
+.guide-nav .nav-counted small {
+  justify-self: end;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  font-variant-numeric: tabular-nums;
 }
 .nav-group {
   display: block;
