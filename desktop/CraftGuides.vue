@@ -68,7 +68,12 @@ import { locale, t } from './locale';
 import PatchHistory from './guides/PatchHistory.vue';
 import PatchNote from './guides/PatchNote.vue';
 import { patchNotes, sortPatchHistory } from './guides/patchNotes.mjs';
-import { createPatchFeed, mergePatchFeed, findPatchArticle } from './guides/patchFeedClient.mjs';
+import {
+  createPatchFeed,
+  mergePatchFeed,
+  findPatchArticle,
+  canonicalPatchId,
+} from './guides/patchFeedClient.mjs';
 import { patchFeedConfig } from './guides/patchFeedConfig.mjs';
 import WikiHome from './guides/WikiHome.vue';
 import BasePreview from './guides/BasePreview.vue';
@@ -451,8 +456,10 @@ function activateWiki() {
   wikiActive = true;
   syncPatchFeed();
 }
+const patchFeedOnline = () => patchFeed.networkOnline();
 onMounted(() => {
   document.addEventListener('visibilitychange', syncPatchFeed);
+  window.addEventListener('online', patchFeedOnline);
   activateWiki();
 });
 onActivated(activateWiki);
@@ -462,6 +469,7 @@ onDeactivated(() => {
 });
 onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', syncPatchFeed);
+  window.removeEventListener('online', patchFeedOnline);
   patchFeed.deactivate();
 });
 watch(patchVisible, syncPatchFeed);
@@ -644,8 +652,18 @@ const bookmark = computed(() => {
   };
 });
 defineExpose({ stepBack, atEntry, bookmark });
+function currentPatch(guide, articles = patchArticles.value) {
+  return findPatchArticle(articles, { category: 'patchNotes', id: canonicalPatchId(guide) });
+}
 function read(guide) {
   pendingPatchBookmark = undefined;
+  if (guide?.category === 'patchNotes') {
+    guide = currentPatch(guide);
+    if (!guide) {
+      browse('patchNotes');
+      return;
+    }
+  }
   idolMode.value = 'idol';
   article.value = guide;
   nextTick(() => content.value?.focus());
@@ -664,7 +682,10 @@ const labEntry = computed(() =>
 function openRecord(g) {
   switchMode('database', recordFor(g));
 }
-watch([article, category, group, baseFamily, weaponGrip, query], () => {
+const scrollArticle = computed(() =>
+  article.value?.category === 'patchNotes' ? canonicalPatchId(article.value) : article.value,
+);
+watch([scrollArticle, category, group, baseFamily, weaponGrip, query], () => {
   if (content.value) content.value.scrollTop = 0;
 });
 watch(
@@ -696,6 +717,12 @@ watch(
   { immediate: true },
 );
 watch(patchArticles, (articles) => {
+  if (article.value?.category === 'patchNotes') {
+    const corrected = currentPatch(article.value, articles);
+    if (corrected) article.value = corrected;
+    else browse('patchNotes');
+    return;
+  }
   if (!pendingPatchBookmark || article.value || !showPatchHistory.value) return;
   const patch = findPatchArticle(articles, pendingPatchBookmark);
   if (patch) read(patch);

@@ -70,6 +70,8 @@ export function createPatchFeed({
   onChange = () => {},
   pollMs = PATCH_FEED_POLL_MS,
   timeoutMs = TIMEOUT_MS,
+  retryMs = 15000,
+  retryMaxMs = 120000,
   now = Date.now,
 } = {}) {
   const endpoint = patchFeedEndpoint(config);
@@ -77,12 +79,24 @@ export function createPatchFeed({
     running = false,
     timer,
     request,
-    nextPoll = 0;
+    lastStart = -Infinity,
+    nextPoll = 0,
+    failures = 0,
+    retrying = false;
+  function schedule() {
+    clearTimeout(timer);
+    if (!running || request) return;
+    const remaining = nextPoll - now();
+    if (remaining > 0) timer = setTimeout(schedule, remaining);
+    else void refresh();
+  }
   async function refresh() {
-    if (!endpoint || !running || request) return false;
+    if (!endpoint || !running || request) return;
     const controller = new AbortController();
     request = controller;
-    let timeout;
+    lastStart = now();
+    let timeout,
+      healthy = false;
     try {
       const expired = new Promise((resolve) => {
         controller.signal.addEventListener('abort', () => resolve(null), { once: true });
@@ -109,45 +123,56 @@ export function createPatchFeed({
         !running ||
         request !== controller ||
         (snapshot &&
-          (result.revision <= snapshot.revision || result.generatedAt < snapshot.generatedAt))
+          (result.revision < snapshot.revision || result.generatedAt < snapshot.generatedAt))
       )
-        return false;
+        return;
+      if (snapshot && result.revision === snapshot.revision) {
+        healthy = JSON.stringify(result) === JSON.stringify(snapshot);
+        return;
+      }
       snapshot = result;
+      healthy = true;
       try {
         storage?.setItem(storageKey, JSON.stringify({ endpoint, feed: snapshot }));
       } catch {
         // A locked or full cache does not invalidate this in-memory snapshot.
       }
       onChange(snapshot);
-      return true;
     } catch {
-      return false;
+      // Keep the last accepted snapshot if checks are temporarily unavailable.
     } finally {
       clearTimeout(timeout);
-      if (request === controller) request = undefined;
+      if (request === controller) {
+        request = undefined;
+        retrying = !healthy;
+        failures = healthy ? 0 : Math.min(failures + 1, 16);
+        nextPoll = now() + (healthy ? pollMs : Math.min(retryMaxMs, retryMs * 2 ** (failures - 1)));
+        schedule();
+      }
     }
-  }
-  function poll() {
-    if (!running) return;
-    const at = now();
-    if (at >= nextPoll) {
-      nextPoll = at + pollMs;
-      void refresh();
-    }
-    timer = setTimeout(poll, Math.max(0, nextPoll - now()));
   }
   return {
     snapshot: () => snapshot,
     activate() {
       if (!endpoint || running) return;
       running = true;
-      poll();
+      schedule();
     },
     deactivate() {
       running = false;
       clearTimeout(timer);
-      request?.abort();
-      request = undefined;
+      if (request) {
+        const interrupted = request;
+        request = undefined;
+        retrying = true;
+        nextPoll = Math.max(now(), lastStart + retryMs);
+        interrupted.abort();
+      }
+    },
+    networkOnline() {
+      if (!running || request || !retrying) return;
+      nextPoll = Math.min(nextPoll, Math.max(now(), lastStart + retryMs));
+      schedule();
     },
   };
 }
