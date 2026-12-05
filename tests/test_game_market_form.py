@@ -177,6 +177,28 @@ class NativeMarketTests(unittest.TestCase):
         )
         self.assertNotIn("Search", clicks)
 
+    def test_fill_only_never_submits_broader_search(self):
+        fields = market_fields(BUY)
+        clicks = []
+        text = "Life 60+"
+
+        def replace(value):
+            fields["mods"] = (value, 51, 384)
+            return True
+
+        self.assertEqual(
+            fill_reviewed_form(
+                [("mods", text)],
+                lambda: fields,
+                lambda field: (clicks.append(field[0]), True)[1],
+                replace,
+                submit=False,
+            ),
+            (True, False),
+        )
+        self.assertEqual(fields["mods"][0], text)
+        self.assertNotIn("Search", clicks)
+
 
 if __name__ == "__main__":
     unittest.main()

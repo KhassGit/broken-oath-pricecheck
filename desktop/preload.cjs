@@ -51,7 +51,6 @@ contextBridge.exposeInMainWorld('oath', {
   trend: (data) => ipcRenderer.send('market-trend', data),
   language: () => ipcRenderer.sendSync('get-language'),
   gameSearch: (data) => ipcRenderer.send('game-search', data),
-  copyMarketFilters: (text) => ipcRenderer.send('copy-market-filters', text),
   bindings: (data) => ipcRenderer.invoke('key-bindings', data),
   pick: (data) => ipcRenderer.send('pick-item', data),
   modRoom: (needed) => ipcRenderer.send('mod-room', needed),
