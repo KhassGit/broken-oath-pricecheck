@@ -57,6 +57,13 @@ import { computed, ref, watch, nextTick } from 'vue';
 import { locale, t } from './locale';
 import PatchHistory from './guides/PatchHistory.vue';
 import PatchNote from './guides/PatchNote.vue';
+const fixtureSkillData = ref(null);
+window.oath
+  ?.wikiSkillFixture?.()
+  .then((data) => {
+    fixtureSkillData.value = data;
+  })
+  .catch(() => {});
 import { latestPatchNoteId, patchNoteFor, sortPatchHistory } from './guides/patchNotes.mjs';
 import WikiHome from './guides/WikiHome.vue';
 import BasePreview from './guides/BasePreview.vue';
@@ -1269,7 +1276,12 @@ function dismissNav(event) {
               <EntryArt :entry="article" />
               <h1 id="patch-note-title">{{ msg(article.title) }}</h1>
             </header>
-            <PatchNote :entry="article" :catalog="database" @read="follow" />
+            <PatchNote
+              :entry="article"
+              :catalog="database"
+              :skill-data="fixtureSkillData"
+              @read="follow"
+            />
           </article>
           <article v-else-if="article.category === 'codex'" class="record loot-record">
             <header class="record-title">

@@ -76,6 +76,26 @@ else {
     require('./wiki-data.cjs').registerWikiData(ipcMain, app.getPath('userData'), (url, options) =>
       require('electron').net.fetch(url, options),
     );
+    ipcMain.handle('wiki-skill-fixture', async () => {
+      if (!process.argv.includes('--test-windows') || !app.commandLine.hasSwitch('user-data-dir'))
+        return null;
+      const fs = require('node:fs/promises');
+      const fixture = path.join(app.getPath('userData'), 'wiki-skill-diff-fixture.json');
+      let file;
+      try {
+        file = await fs.open(fixture, 'r');
+        const { size, mode } = await file.stat();
+        if ((mode & 0o170000) !== 0o100000 || size > 256 * 1024) return null;
+        const buffer = Buffer.alloc(size);
+        const { bytesRead } = await file.read(buffer);
+        if (bytesRead !== size) return null;
+        return JSON.parse(buffer.toString('utf8'));
+      } catch {
+        return null;
+      } finally {
+        if (file) await file.close();
+      }
+    });
     let readHud = () => undefined;
     let farmSample = () => null;
     let heroSample = () => undefined;

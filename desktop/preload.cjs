@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('oath', {
   wikiPatchChanged: () => ipcRenderer.invoke('wiki-patch-changed'),
   installedWikiData: () => ipcRenderer.invoke('installed-wiki-data'),
   publicWikiPassives: () => ipcRenderer.invoke('public-wiki-passives'),
+  wikiSkillFixture: () => ipcRenderer.invoke('wiki-skill-fixture'),
   reportScan: (data) => ipcRenderer.invoke('ocr-report', data),
   previewOfferSound: () => ipcRenderer.invoke('preview-offer-sound'),
   onReadyUpdate: (callback) => {
