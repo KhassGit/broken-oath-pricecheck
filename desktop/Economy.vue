@@ -20,6 +20,7 @@ import UniqueFacts from './guides/UniqueFacts.vue';
 import { uniquePages } from './guides/craftingDatabase.js';
 import MarketDropInfo from './MarketDropInfo.vue';
 import MarketItemCard from './MarketItemCard.vue';
+import { exactNoOfferMatch } from './marketCatalogMatch.mjs';
 import MarketSparkline from './MarketSparkline.vue';
 import PriceEquivalent from './PriceEquivalent.vue';
 import {
@@ -459,9 +460,11 @@ const runeBases = new Set(['dwarven_rune', ...runeItems.map(({ id }) => id)]);
 function group(r) {
   return r[1] ? 'Уники' : runeBases.has(r[0]) ? 'Руны' : r[0].includes('idol') ? 'Идолы' : 'Прочее';
 }
+const marketUniqueNames = new Map(cubeItems.uniques.map(({ id, name }) => [id, name]));
 function name(r) {
   return (
     catalog.value.uniques[r[1]]?.[0] ||
+    marketUniqueNames.get(r[1]) ||
     uniquePages.get(r[1])?.recipe ||
     (r[0]?.startsWith('matpack_') && coinName(r[0].slice(8))) ||
     catalog.value.bases[r[0]] ||
@@ -603,10 +606,13 @@ const rows = computed(() =>
         r[4] === (currency.value === 'rivenstone' ? 'gloomsilver' : currency.value) &&
         (!slot.value || r[3] === slot.value) &&
         r[7] >= min.value &&
-        (low.value || focus.value || r[7] >= 3) &&
+        (low.value || focus.value || r[7] >= 3 || exactNoOfferMatch(r, query.value, name(r))) &&
         matchesDrop(r) &&
         matchesMods(r) &&
-        (name(r) + ' ' + r[0] + ' ' + r[1]).toLowerCase().includes(query.value.toLowerCase()),
+        (exactNoOfferMatch(r, query.value, name(r)) ||
+          (name(r) + ' ' + r[0] + ' ' + r[1])
+            .toLowerCase()
+            .includes(query.value.trim().toLowerCase())),
     )
     .sort((a, b) => {
       if (sort.value === 0) {
@@ -1273,7 +1279,12 @@ onMounted(() => {
               >
                 {{ change(r) == null ? '—' : (change(r) > 0 ? '+' : '') + fmt(change(r)) + '%' }}
               </td>
-              <td>{{ r[7] }}</td>
+              <td>
+                <small v-if="exactNoOfferMatch(r, query, name(r))">{{
+                  t('Нет текущих предложений')
+                }}</small>
+                <template v-else>{{ r[7] }}</template>
+              </td>
               <td>
                 <MarketSparkline
                   :points="history.get(key(r))"
