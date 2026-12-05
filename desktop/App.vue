@@ -290,7 +290,8 @@ onMounted(() => {
         ★</button
       ><Settings :update-state="updateState" /><WindowActions /><button
         class="aw-close"
-        :title="t('Закрыть')"
+        :title="t('Свернуть в трей')"
+        :aria-label="t('Свернуть в трей')"
         @click="windowClose"
       >
         <WindowGlyph close />

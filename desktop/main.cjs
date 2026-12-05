@@ -53,6 +53,9 @@ function reveal(window) {
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.whenReady().then(async () => {
+    const updater = testMode ? null : require('./updater.cjs');
+    const opensBuildLink = process.argv.some((arg) => arg.startsWith('oathtools://'));
+    if (!opensBuildLink && (await updater?.startup(app))) return;
     const artCache = testMode
       ? path.join(app.getPath('userData'), 'game-art')
       : path.join(process.env.LOCALAPPDATA || app.getPath('userData'), 'oath.tools', 'game-art');
@@ -436,6 +439,7 @@ else {
         marketWindow.webContents.send('overlay-data', target);
       openMarket();
     }
+    let downloadedVersion = '';
     tray = new Tray(path.join(__dirname, 'dist/tray.png'));
     tray.setToolTip('oath.tools' + (bindings.capture ? ' · ' + bindings.capture : ''));
     const trayLabels = {
@@ -443,6 +447,12 @@ else {
       en: ['Open price check', 'Market', 'Ladder', 'Hide window', 'Quit'],
       zh: ['打开估价', '市场', '排行榜', '隐藏窗口', '退出'],
       ko: ['가격 확인 열기', '시장', '래더', '창 숨기기', '종료'],
+    };
+    const quitWithUpdate = {
+      ru: 'Выход (обновить, если игра закрыта)',
+      en: 'Quit (update if the game is closed)',
+      zh: '退出（游戏关闭时更新）',
+      ko: '종료 (게임이 닫혀 있으면 업데이트)',
     };
     function setTray(language) {
       const labels = trayLabels[language] || trayLabels.ru;
@@ -460,7 +470,10 @@ else {
           { label: labels[2], click: () => openSection('ladder') },
           { label: labels[3], click: () => win.hide() },
           { type: 'separator' },
-          { label: labels[4], click: () => app.quit() },
+          {
+            label: downloadedVersion ? quitWithUpdate[language] || quitWithUpdate.en : labels[4],
+            click: () => (testMode ? app.quit() : updates('quit')),
+          },
         ]),
       );
     }
@@ -529,17 +542,17 @@ else {
     function send(data) {
       if (!win.isDestroyed()) win.webContents.send('overlay-data', data);
     }
-    let downloadedVersion = '';
     ipcMain.on('ready-update-request', (event) =>
       event.sender.send('ready-update', downloadedVersion),
     );
     const updates = testMode
       ? () => {}
-      : require('./updater.cjs').setup(
+      : updater.setup(
           (data) => {
             const nextVersion = data.action === 'install' ? data.version : '';
             if (nextVersion !== downloadedVersion) {
               downloadedVersion = nextVersion;
+              setTray(savedLanguage || 'en');
               for (const window of BrowserWindow.getAllWindows()) {
                 if (!window.isDestroyed())
                   window.webContents.send('ready-update', downloadedVersion);

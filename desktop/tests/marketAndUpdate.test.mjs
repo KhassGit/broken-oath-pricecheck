@@ -5,10 +5,11 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import parser from '../personal/mapFarm.cjs';
 
-test('a ready regular update is superseded by a critical release without a click', async () => {
+test('a critical update supersedes a regular one but never forces a restart during a session', async () => {
   const updater = new EventEmitter(),
     downloads = [],
     installed = [],
+    states = [],
     api = {};
   let latest = { version: '2.0.0', releaseName: 'Regular' },
     timer;
@@ -24,8 +25,8 @@ test('a ready regular update is superseded by a critical release without a click
     },
     console,
   });
-  api.setup(
-    () => {},
+  const action = api.setup(
+    (state) => states.push(state),
     '1.0.0',
     (fn) => fn(),
   );
@@ -37,7 +38,55 @@ test('a ready regular update is superseded by a critical release without a click
   await timer();
   await timer();
   assert.deepEqual(downloads, ['2.0.0', '3.0.0']);
+  assert.equal(updater.autoInstallOnAppQuit, false);
+  assert.deepEqual(installed, []);
+  assert.equal(states.at(-1).version, '3.0.0');
+  assert.equal(states.at(-1).action, 'install');
+  action('install');
   assert.deepEqual(installed, ['3.0.0']);
+});
+
+test('genuine tray quit verifies the game is closed before installing without relaunch', async () => {
+  for (const status of ['closed', 'running', 'unknown']) {
+    const updater = new EventEmitter(),
+      installs = [],
+      quits = [],
+      api = {};
+    updater.checkForUpdates = async () => ({
+      isUpdateAvailable: true,
+      updateInfo: { version: '2' },
+    });
+    updater.downloadUpdate = async () => {};
+    updater.install = (...args) => installs.push(args);
+    runInNewContext(readFileSync(new URL('../updater-source.cjs', import.meta.url), 'utf8'), {
+      exports: api,
+      require: (id) =>
+        id.endsWith('cachedStartupInstaller.cjs')
+          ? { probeBrokenOath: async () => status }
+          : { autoUpdater: updater },
+      setInterval() {
+        return { unref() {} };
+      },
+      AbortController,
+      setTimeout,
+      clearTimeout,
+      console,
+    });
+    const action = api.setup(
+      () => {},
+      '1',
+      (install) => {
+        quits.push('quit');
+        install?.();
+      },
+    );
+    await new Promise((resolve) => setImmediate(resolve));
+    action('quit');
+    action('quit');
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(quits, ['quit']);
+    assert.deepEqual(installs, status === 'closed' ? [[true, false]] : []);
+  }
 });
 
 test('confirmed market payouts deduplicate by sale ID and do not enter pickup counters', () => {
