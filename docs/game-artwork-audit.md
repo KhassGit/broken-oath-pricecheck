@@ -27,15 +27,17 @@
   logo, or unrelated currency icon. The artwork rule does not fill layout
   placeholders for genuinely empty gear slots.
 
-## Remaining source gaps
+## Official portraits and remaining source gaps
 
 - Rupture Sigil is the one item base without a bundled picture mapping.
-  The official index has a named icon for it.
+  The tool can now cache its verified official image.
 - Seventeen uniques fall back to their base instead of dedicated unique
   art; five of those have no dedicated game Art key in the checked install.
 - Seven bundled Ash/non-Ash pairs were identical, but their native variants
   have different pixels: Ember Cleaver, Gloomreaver, Oathsplitter, Dreadmaul,
-  Oathbound Missal, Runewright Compendium and Ember Codex. The separate
+  Oathbound Missal, Runewright Compendium and Ember Codex. The official
+  images for the Ash variants are now cached by exact build and content hash;
+  no game artwork binaries were added to the repository. The separate
   Long Watch / plate helm duplicate also exists in the source game and is intentional.
 - Only Ancestor Idol has direct screenshot confirmation of the new Face3
   inventory variant. Other Face3 candidates remain unverified for display.
