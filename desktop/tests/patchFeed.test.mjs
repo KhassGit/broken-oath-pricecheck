@@ -138,6 +138,8 @@ test('no polling while hidden, no duplicate activation, no downgrade or same-rev
     storage: store,
     pollMs: 1000,
     timeoutMs: 100,
+    retryMs: 1000,
+    retryMaxMs: 1000,
     onChange: (s) => accepted.push(s.revision),
     fetchImpl: async (url, options) => {
       requests.push([url, options]);
@@ -199,6 +201,8 @@ test('rejects malformed, oversized, HTML and changed-origin bodies without evict
     config,
     pollMs: 1000,
     timeoutMs: 100,
+    retryMs: 1000,
+    retryMaxMs: 1000,
     onChange: (s) => accepted.push(s.revision),
     fetchImpl: async () => replies.shift(),
   });
@@ -222,6 +226,7 @@ test('timeout and deactivation abort a slow request; late success cannot replace
     config,
     pollMs: 1000,
     timeoutMs: 20,
+    retryMs: 20,
     onChange: () => accepted++,
     fetchImpl: async (_url, options) => {
       signal = options.signal;
@@ -239,11 +244,115 @@ test('timeout and deactivation abort a slow request; late success cannot replace
   reply(response(input(1)));
   await flush();
   assert.equal(accepted, 0);
-  t.mock.timers.tick(1000);
+  t.mock.timers.tick(20);
   await flush();
+  assert.equal(signal.aborted, false, 'short retry launched a new request');
   loader.deactivate();
   assert.equal(signal.aborted, true);
   reply(response(input(2)));
   await flush();
   assert.equal(accepted, 0);
+});
+test('short retries respect a floor on reopen or reconnect and an unchanged success restores normal polling', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 10 });
+  const reply = () => response(input(1));
+  const pending = [
+    () => {
+      throw new Error('offline');
+    },
+    () => {
+      throw new Error('still offline');
+    },
+    reply,
+    reply,
+    reply,
+  ];
+  const changed = [];
+  let requests = 0;
+  const loader = createPatchFeed({
+    config,
+    pollMs: 1000,
+    timeoutMs: 100,
+    retryMs: 20,
+    retryMaxMs: 60,
+    fetchImpl: async () => {
+      requests++;
+      return pending.shift()();
+    },
+    onChange: (s) => changed.push(s.revision),
+  });
+  t.after(() => loader.deactivate());
+  loader.activate();
+  await flush();
+  loader.deactivate();
+  loader.activate();
+  t.mock.timers.tick(19);
+  await flush();
+  assert.equal(requests, 1);
+  t.mock.timers.tick(1);
+  await flush();
+  assert.equal(requests, 2);
+  loader.networkOnline();
+  loader.networkOnline();
+  t.mock.timers.tick(19);
+  await flush();
+  assert.equal(requests, 2);
+  t.mock.timers.tick(1);
+  await flush();
+  assert.equal(requests, 3);
+  assert.deepEqual(changed, [1]);
+  loader.networkOnline();
+  t.mock.timers.tick(999);
+  await flush();
+  assert.equal(requests, 3);
+  t.mock.timers.tick(1);
+  await flush();
+  assert.equal(requests, 4);
+  assert.deepEqual(changed, [1], 'identical unchanged success emits no update');
+  loader.networkOnline();
+  t.mock.timers.tick(999);
+  await flush();
+  assert.equal(requests, 4);
+  t.mock.timers.tick(1);
+  await flush();
+  assert.equal(requests, 5);
+});
+
+test('hide aborts in-flight work, and reopen retries shortly without overlap', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 10 });
+  const signals = [],
+    resolvers = [];
+  let accepted = 0;
+  const loader = createPatchFeed({
+    config,
+    pollMs: 1000,
+    timeoutMs: 100,
+    retryMs: 20,
+    retryMaxMs: 80,
+    fetchImpl: async (_url, options) => {
+      signals.push(options.signal);
+      return new Promise((resolve) => resolvers.push(resolve));
+    },
+    onChange: () => accepted++,
+  });
+  t.after(() => loader.deactivate());
+  loader.activate();
+  await flush();
+  loader.deactivate();
+  assert.equal(signals[0].aborted, true);
+  loader.activate();
+  loader.activate();
+  t.mock.timers.tick(19);
+  await flush();
+  assert.equal(signals.length, 1);
+  t.mock.timers.tick(1);
+  await flush();
+  assert.equal(signals.length, 2);
+  resolvers[0](response(input(10)));
+  await flush();
+  assert.equal(accepted, 0);
+  resolvers[1](response(input(2)));
+  await flush();
+  assert.equal(accepted, 1);
+  assert.equal(loader.snapshot().revision, 2);
 });

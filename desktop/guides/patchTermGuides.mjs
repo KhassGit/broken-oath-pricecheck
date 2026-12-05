@@ -38,7 +38,19 @@ export const patchTermGuides = [
     ],
     related: ['codex-c30_tw30c_atlas'],
   },
-  // The public Dragonling table has two nodes with this name. This is the War Crown.
+  {
+    id: 'chase-reds',
+    category: 'loot',
+    group: 'sources',
+    title: 'Chase reds|Редкие красные предметы|追逐红装|희귀 추적 레드',
+    aliases: ['Chase red', 'source-exclusive Chase reds', 'редкие красные'],
+    keys: 'unique loot source-exclusive drop Collection loot filter',
+    paragraphs: [
+      'Chase reds are a rare subset of red items. Use the Chase reds option in the loot filter to distinguish them from the broader Reds only filter.|Chase reds — редкая подгруппа красных предметов. Фильтр Chase reds выделяет именно её, а Reds only охватывает все красные предметы.|追逐红装是红装的稀有子类。拾取过滤器的 Chase reds 仅筛选此类装备，而 Reds only 涵盖全部红装。|Chase reds는 레드 아이템 중 희귀한 일부입니다. 전리품 필터에서 Chase reds로 이 종류만 표시할 수 있으며, Reds only는 모든 레드 아이템을 포함합니다.',
+      'As of Patch 102 Hotfix 1, the Collection lists source-exclusive Chase reds and shows their drop source on each item card. This is a source reference, not a drop-rate estimate.|С Patch 102 Hotfix 1 в Коллекции есть Chase reds с единственным источником дропа: он указан на карточке. Это подсказка о месте дропа, а не оценка шанса.|从补丁 102 热修复 1 起，收藏会列出限定来源的追逐红装，并在物品卡上标出掉落来源。这不是掉率估算。|패치 102 핫픽스 1부터 컬렉션에 한정 출처 Chase reds가 나열되며 카드에 드롭 출처가 표시됩니다. 드롭 확률을 뜻하지는 않습니다.',
+    ],
+    related: ['codex-d1_collection_view', 'codex-c30_cpp_V3Ui69_QualTip'],
+  }, // The public Dragonling table has two nodes with this name. This is the War Crown.
   {
     id: 'dragonling-paladin_a2_hammerbearer_war',
     category: 'codex',
