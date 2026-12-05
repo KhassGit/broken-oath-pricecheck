@@ -66,10 +66,10 @@ const filters = computed(() => {
   ]);
   return Object.entries(labels).filter(([id]) => id === 'all' || available.has(id));
 });
-const shownRows = (rows, extra = []) =>
+const shownRows = (rows, extra = [], kind = selected.value) =>
   rows.filter(
     (row) =>
-      (selected.value === 'all' || selected.value === row.kind) &&
+      (kind === 'all' || kind === row.kind) &&
       matchesPatchQuery(
         query.value,
         row.term,
@@ -83,9 +83,11 @@ const shownRows = (rows, extra = []) =>
 const shownComparisons = computed(() => shownRows(comparison.value).map(comparisonVisual));
 const shownFiles = computed(() =>
   files.value
-    ? shownRows(files.value.rows, [files.value.from, files.value.to, msg(labels.files)]).map(
-        comparisonVisual,
-      )
+    ? shownRows(
+        files.value.rows,
+        [files.value.from, files.value.to, msg(labels.files)],
+        selected.value === 'files' ? 'all' : selected.value,
+      ).map(comparisonVisual)
     : [],
 );
 const comparisonGroups = computed(() =>
@@ -115,6 +117,10 @@ const shownSections = computed(() =>
 <template>
   <div class="patch-note-body">
     <p class="patch-intro">{{ msg(entry.summary) }}</p>
+    <p v-if="entry.provenance" class="patch-source">
+      {{ msg('Guide version|Версия руководства|指南版本|가이드 버전') }}:
+      {{ entry.provenance.build }}
+    </p>
     <div class="patch-tools">
       <label class="patch-search">
         <span>{{ msg('Search changes|Поиск по изменениям|搜索变更|변경 검색') }}</span>
