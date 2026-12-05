@@ -111,3 +111,17 @@ test('a build link during download cancels the startup update instead of startin
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(calls, ['check', 'eligible', 'progress', 'cancel']);
 });
+test('main attaches build navigation before starting the updater', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../main.cjs', import.meta.url), 'utf8');
+  const listener = source.indexOf("app.on('second-instance'");
+  const updater = source.indexOf(
+    'await updater.startup(app, progress.show, startupNavigation.signal)',
+  );
+  const dispatch = source.indexOf('const initialLaunch = pendingBuildLink || process.argv');
+  assert.ok(listener >= 0 && updater > listener && dispatch > updater);
+  assert.match(
+    source.slice(listener, updater),
+    /pendingBuildLink = args;\s*(?:\/\/[^\n]*\n\s*)?startupNavigation\.abort\(\)/,
+  );
+});
