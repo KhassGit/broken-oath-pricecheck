@@ -104,7 +104,9 @@ const damageTargets = new Map(
   ]),
 );
 function damageTarget(table, row) {
-  return damageTargets.get(table.group + ':' + table.targets.get(row));
+  return damageTargets.get(
+    (table.targetGroups?.get(row) || table.group) + ':' + table.targets.get(row),
+  );
 }
 function statPage(name) {
   return statPages.get(article.value.statTargets[name]);
