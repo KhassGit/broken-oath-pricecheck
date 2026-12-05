@@ -1,93 +1,79 @@
-import { boardPhrase } from '../boardPhrase.mjs';
-import { isDamageRange } from './listingFilters.mjs';
-export function buildBoardQuery({
-  mods,
-  enabledImplicits,
-  slotFilter,
-  defenceFilter,
-  sockets,
-  levelMin,
-  levelMax,
-  currency,
-  searchRarity,
-  selected,
-  statGroups,
-}) {
-  const terms = [];
-  const availableLabels = mods.map((mod) => mod.label.toLowerCase());
-  let partial = Boolean(
-    (sockets != null && sockets !== '') ||
-    enabledImplicits.length ||
-    slotFilter ||
-    defenceFilter ||
-    levelMin ||
-    levelMax ||
-    currency ||
-    ['Normal', 'Non-unique'].includes(searchRarity),
-  );
-  function term(label, min, max) {
-    // A contiguous literal from the rendered stat survives substitution of X/Y.
-    const parts = label
-      .split(/\b[XY]\b|[,;]/)
-      .map((s) => s.replace(/^[^a-z0-9]+|[^a-z0-9]+$/gi, '').trim())
-      .filter((s) => /[a-z]{3}/i.test(s));
-    let word = parts.sort((a, b) => b.length - a.length)[0]?.replace(/^to (?=.+ Resistance$)/i, '');
-    const suggestion = boardPhrase(word, availableLabels);
-    if (suggestion !== word) {
-      word = suggestion;
-      partial = true;
-    }
-    if (!word) {
-      partial = true;
-      return;
-    }
-    const hasMin = min != null && min !== '';
-    const hasMax = max != null && max !== '';
-    // MktRange112 uses "Life 40-60". Keep unsupported bounds in the overlay.
-    const bounded =
-      hasMin &&
-      hasMax &&
-      Number.isInteger(Number(min)) &&
-      Number.isInteger(Number(max)) &&
-      min >= 0 &&
-      Number(max) >= Number(min);
-    if ((hasMax && !bounded) || (hasMin && min < 0) || parts.length > 1) partial = true;
-    if (bounded) terms.push(word + ' ' + min + '-' + max);
-    else terms.push(!hasMin || min < 0 ? word : word + ' ' + min + '+');
+// Patch 102, Steam 27148559: Items/affixes.json and stat_text.json give
+// identities. UI/guide30.json (c30_cpp_ModsTip95q) gives the query operators.
+const groups = [
+  {
+    label: 'Life',
+    ids: ['life', 'life_large', 'life_large_evasion_ng', 'riven95_life', 'riven95_life_large'],
+  },
+  { label: 'Fire Resistance', ids: ['fire_res', 'riven95_fire_res'], tier: true },
+  {
+    label: 'Level of all Skill Gems',
+    ids: [
+      'skill_level',
+      'skill_level_bow',
+      'skill_level_2h',
+      'riven95_skill_level',
+      'riven95_skill_level_bow',
+      'riven95_skill_level_2h',
+    ],
+  },
+];
+const nativeById = new Map(groups.flatMap((group) => group.ids.map((id) => [id, group])));
+const has = (value) => value != null && value !== '';
+
+function toNativeRule(rule) {
+  if (
+    !rule.ids?.length ||
+    rule.extraAffixes != null ||
+    rule.sumWeights ||
+    rule.origin ||
+    rule.implicit ||
+    (rule.side && !['Prefix', 'Suffix', 'Other'].includes(rule.side)) ||
+    rule.requiresDefence ||
+    rule.slotIndex != null ||
+    (rule.extraAxes || []).some((axis) => has(axis.min) || has(axis.max)) ||
+    has(rule.max)
+  )
+    return '';
+  const eligible = rule.ids.map((id) => nativeById.get(id));
+  const native = eligible[0];
+  if (!native || eligible.some((entry) => entry !== native)) return '';
+  if (has(rule.tier)) {
+    // Only the documented T1 form, never a different tier, range or combined syntax.
+    return native.tier && rule.exactTier && Number(rule.tier) === 1 && !has(rule.min)
+      ? native.label + ' T1'
+      : '';
   }
-  for (const m of selected) {
-    if (m.ids?.some((id) => id.startsWith('rune:'))) {
-      partial = true;
+  if (!has(rule.min)) return native.label;
+  const min = Number(rule.min);
+  return Number.isSafeInteger(min) && min > 0 ? native.label + ' ' + min + '+' : '';
+}
+
+export function buildBoardQuery({ statGroups = [], conditions = [] }) {
+  const terms = new Set();
+  const unsupported = new Set(conditions);
+  for (const group of statGroups) {
+    if (group.disabled) continue;
+    const active = group.rules.filter((rule) => !rule.disabled);
+    if (!active.length) continue;
+    if (group.type !== 'AND') {
+      unsupported.add(group.type + ': ' + active.map((rule) => rule.label).join(', '));
       continue;
     }
-    const axis = m.axes[0];
-    if (isDamageRange(m.label) && m.axes.length === 1) {
-      term(m.label, null, null);
-      partial = true;
-      continue;
-    }
-    term(m.label, axis.disabled ? null : axis.value, axis.disabled ? null : axis.max);
-    if (m.axes.slice(1).some((a) => !a.disabled)) partial = true;
-  }
-  for (const g of statGroups) {
-    if (g.disabled) continue;
-    if (g.type === 'AND')
-      for (const r of g.rules) {
-        if (r.disabled) continue;
-        if (
-          !r.ids?.some((id) => id.startsWith('rune:')) &&
-          r.extraAffixes == null &&
-          !r.sumWeights &&
-          !r.origin &&
-          !r.implicit &&
-          r.side !== 'Riven' &&
-          !r.requiresDefence &&
-          r.slotIndex == null
-        )
-          term(r.label, r.min, r.max);
-        partial = true;
+    for (const rule of active) {
+      const term = toNativeRule(rule);
+      if (term) terms.add(term);
+      else {
+        const bounds = [
+          has(rule.min) && '≥ ' + rule.min,
+          has(rule.max) && '≤ ' + rule.max,
+          has(rule.tier) && 'T' + rule.tier,
+        ]
+          .filter(Boolean)
+          .join(' ');
+        unsupported.add([rule.label || rule.key, bounds].filter(Boolean).join(' '));
       }
-    else if (g.rules.some((r) => !r.disabled)) partial = true;
+    }
   }
-  return { terms, partial };
+  return { terms: [...terms], unsupported: [...unsupported] };
 }
