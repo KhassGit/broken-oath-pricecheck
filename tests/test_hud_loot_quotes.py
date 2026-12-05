@@ -3,10 +3,23 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scanner"))
+from currency_quotes import exchange_rates
 from hud_market import hud_market
 
 
 class LootQuotes(unittest.TestCase):
+    def test_items_priced_in_currency_do_not_create_an_exchange_quote(self):
+        order = ("copper_ring", {"rivenstone": 2}, "seller-a", 1)
+        usage_only = exchange_rates([order])["rivenstone"]
+        self.assertEqual(usage_only["usage"], 1)
+        self.assertIsNone(usage_only["rate"])
+        self.assertIsNone(usage_only["buy"])
+        self.assertIsNone(usage_only["sell"])
+        pack = ("matpack_rivenstone", {"gloomsilver": 900}, "seller-b", 3)
+        with_quote = exchange_rates([order, pack])["rivenstone"]
+        self.assertEqual(with_quote["rate"], 300)
+        self.assertEqual(with_quote["usage"], 1)
+
     def test_loot_uses_market_exchange_for_wallet_currencies(self):
         book = {
             "rivenstone": {"rate": 1000, "goldAsk": 300000},
