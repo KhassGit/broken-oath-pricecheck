@@ -10,6 +10,8 @@ on:
       - 'scripts/wiki-passive-snapshot.cjs'
       - 'tests/wiki-passive-snapshot.test.cjs'
       - 'desktop/wiki-data.cjs'
+      - 'desktop/wiki-passive-channel.cjs'
+      - 'tests/wiki-passive-channel.test.cjs'
   workflow_dispatch:
   schedule:
     - cron: '13,43 * * * *'
@@ -32,7 +34,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -p test_game_data_monitor.py
-      - run: node --test tests/wiki-passive-snapshot.test.cjs
+      - run: node --test tests/wiki-passive-snapshot.test.cjs tests/wiki-passive-channel.test.cjs
       - id: scan
         run: |
           status=0

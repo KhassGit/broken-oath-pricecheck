@@ -31,3 +31,5 @@ revision. Upload the immutable `passives-<sha256>.json` first, verify its bytes
 and SHA-256 from the target origin, then advance `manifest.json`. Preserve the
 previous payload so existing readers can still fetch it. This change does not
 publish anything or configure a client to read the channel.
+
+The offline-safe reader is exercised against a local fixture server. It validates the manifest and payload together, keeps its last valid cache after a timeout or downgrade, and is not wired to the application or a production origin.
