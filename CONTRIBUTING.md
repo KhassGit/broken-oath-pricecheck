@@ -71,6 +71,8 @@ python -m venv build-env
 
 Builds produce a Windows installer and portable ZIP under `release`. The build script verifies the Electron download checksum and accepts an existing archive via `-ElectronZip`.
 
+Run `python scripts/check_windows_release.py release --version <expected-version>` before staging a Windows release. The same read-only check runs in Windows CI: it verifies both package checksums, updater metadata, blockmap structure and size, and the portable manifest version. It does not launch the installer or replace packaged UI and public updater checks.
+
 ## Player documentation
 
 Document new controls, examples and English screenshots in the corresponding player guide under `docs/`. Keep the main README focused on installation, quick start and guide navigation.

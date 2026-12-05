@@ -30,6 +30,7 @@ with tempfile.TemporaryDirectory(prefix="oath-check-") as directory:
         (ROOT, [PYTHON, "-m", "compileall", "-q", *sources]),
         (ROOT, [PYTHON, "scripts/check_game_exports.py"]),
         (ROOT, [PYTHON, "tests/test_game_market_form.py"]),
+        (ROOT, [PYTHON, "tests/test_windows_release.py"]),
         (
             ROOT,
             [
