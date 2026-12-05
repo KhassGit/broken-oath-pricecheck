@@ -16,6 +16,7 @@ export function createScanHandler({
 }) {
   return function receiveSearchEvent(data) {
     if (data.kind === 'scanning') {
+      gamePreview.value = false;
       item.value = null;
       mods.value = [];
       showPicker.value = false;
@@ -42,6 +43,7 @@ export function createScanHandler({
       return;
     }
     if (data.kind === 'unreadable') {
+      gamePreview.value = false;
       if (item.value) {
         status.value = data.message;
         return;

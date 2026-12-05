@@ -221,6 +221,7 @@ function receive(data) {
     (data.kind === 'item' && ['ocr', 'clipboard'].includes(data.source) && !data.background)
   ) {
     reportScan.value = {
+      failed: data.kind === 'unreadable',
       title: data.title,
       base: data.base,
       rolls: data.rolls,
@@ -344,6 +345,19 @@ onMounted(() => {
             :show-conversions="showConversions"
             :exchange="catalog.exchange"
           />
+          <div v-if="status && !gamePreview" class="status scan-state" role="status">
+            <span aria-hidden="true">{{ status === 'Распознаю предмет…' ? '⌕' : 'ⓘ' }}</span>{{
+              message(status)
+            }}
+            <button
+              v-if="reportScan?.failed && !reportOpen"
+              type="button"
+              class="ui-primary"
+              @click="reportOpen = true"
+            >
+              {{ t('Ошибка распознавания?') }}
+            </button>
+          </div>
           <div v-if="showPicker" class="picker">
             <div>
               <input
@@ -376,11 +390,6 @@ onMounted(() => {
               </li>
               <li v-if="!choices.length">{{ t('Совпадений нет') }}</li>
             </ul>
-          </div>
-          <div v-if="status && !gamePreview" class="status scan-state" role="status">
-            <span aria-hidden="true">{{ status === 'Распознаю предмет…' ? '⌕' : 'ⓘ' }}</span>{{
-              message(status)
-            }}
           </div>
           <div class="columns">
             <section v-if="item" ref="filterSection" class="left" tabindex="-1">
