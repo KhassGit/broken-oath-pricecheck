@@ -39,3 +39,10 @@ test('only a server receipt is reported as success', async () => {
     /not accepted/,
   );
 });
+test('unverified copy is not labeled an empty clipboard and has no export', () => {
+  const report = reportForScan({ ...input, reason: 'copy' }, '1.4.231');
+  assert.equal(report.payload.stage, 'capture');
+  assert.equal(report.payload.reason, 'capture_failed');
+  assert.equal(report.payload.source, 'clipboard');
+  assert.equal(report.itemExport, '');
+});

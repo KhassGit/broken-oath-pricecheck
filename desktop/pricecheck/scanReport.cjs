@@ -2,7 +2,7 @@ const { randomUUID } = require('node:crypto');
 
 const clipboardReasons = {
   focus: ['focus', 'game_not_focused', 'unknown'],
-  copy: ['capture', 'empty_clipboard', 'clipboard'],
+  copy: ['capture', 'capture_failed', 'clipboard'],
   format: ['identify', 'clipboard_item_not_recognized', 'clipboard'],
 };
 

@@ -25,8 +25,8 @@ async function firstRunTelemetry(app, dialog) {
     title: 'oath.tools',
     message: label,
     detail: ru
-      ? 'Разработчику отправляются ID установки, версия, использование разделов, результаты проверок и текст нераспознанных предметов, ник Steam, имя и билд персонажа, история фарма и диагностика HUD. Выбор можно изменить в настройках.'
-      : 'Shares your installation ID, version, feature use, scan results and unrecognized item text, Steam display name, character name and build, farm history and HUD diagnostics with the developer. You can change this in Settings.',
+      ? 'Разработчику отправляются ID установки, версия, использование разделов, результаты проверок, ник Steam, имя и билд персонажа, история фарма и диагностика HUD. Текст предмета отправляется только если ты приложишь его к отдельному репорту. Выбор можно изменить в настройках.'
+      : 'Shares your installation ID, version, feature use, scan results, Steam display name, character name and build, farm history and HUD diagnostics with the developer. Item text is only sent if you attach it to a separate report. You can change telemetry in Settings.',
     checkboxLabel: label,
     checkboxChecked: true,
     buttons: ru
