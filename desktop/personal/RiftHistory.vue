@@ -1,4 +1,5 @@
 <script setup>
+import { createRiftHistoryClock, updateRiftHistoryStamp } from './riftHistoryClock.mjs';
 import './hudSection.css';
 import { visitDuration, visitEstimate, sigilName } from './visitSummary.mjs';
 import { computed, ref, nextTick, watch, inject, provide } from 'vue';
@@ -71,27 +72,14 @@ const days = ref(props.targetVisit && props.targetVisit < periodStart(7) ? 0 : 7
 const highlightedExit = ref(null);
 
 const tr = (en, ru) => (locale.value === 'ru' ? ru : en);
-const historyClock = computed(
-  () =>
-    new Intl.DateTimeFormat(locale.value, {
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      // Desktop timestamps already contain the local game clock in their UTC fields.
-      ...(props.adminAnalytics
-        ? { timeZone: 'Europe/Moscow', hourCycle: 'h23' }
-        : { timeZone: 'UTC' }),
-    }),
-);
-const endTime = (at) => historyClock.value.format(new Date(at));
-const reportTime = (row) =>
-  props.adminAnalytics && Number.isFinite(row?.reportAt) ? row.reportAt : row?.at;
+const historyClock = computed(() => createRiftHistoryClock(locale.value, props.adminAnalytics));
+const endTime = (row) => historyClock.value.format(row);
+const reportTime = (row) => historyClock.value.value(row);
 const reportTimeHint = (row) =>
-  props.adminAnalytics && !Number.isFinite(row?.reportAt)
+  props.adminAnalytics && !historyClock.value.verified(row)
     ? tr(
-        'Legacy timestamp: source time zone unverified',
-        'Старая отметка: часовой пояс не подтверждён',
+        'Source clock shown without conversion to Moscow time',
+        'Показано время из лога без перевода в МСК',
       )
     : undefined;
 const elapsed = (n) => visitDuration(n, tr);
@@ -198,8 +186,7 @@ const summary = computed(() => {
             : e.id,
       };
       row.count += e.n;
-      if (e.at >= row.at) row.reportAt = e.reportAt;
-      row.at = Math.max(row.at, e.at);
+      updateRiftHistoryStamp(row, e);
       sigilEvents.set(key, row);
     }
     if (e.type === 'core') core += e.n;
@@ -559,7 +546,7 @@ const redRows = computed(() =>
                   @update:model-value="coinFilter = $event" /></template
               ><template #default="{ row }"
                 ><td>
-                  <time :title="reportTimeHint(row)">{{ endTime(reportTime(row)) }}</time>
+                  <time :title="reportTimeHint(row)">{{ endTime(row) }}</time>
                 </td>
                 <td>
                   <span class="pickup-item"
@@ -601,7 +588,7 @@ const redRows = computed(() =>
               :identify="(r) => r.key"
               :value="(r, k) => r[k]"
               ><td>
-                <time :title="reportTimeHint(row)">{{ endTime(reportTime(row)) }}</time>
+                <time :title="reportTimeHint(row)">{{ endTime(row) }}</time>
               </td>
               <td>
                 <span class="pickup-item" :title="row.tip" tabindex="0"
@@ -654,7 +641,7 @@ const redRows = computed(() =>
               initial="at"
               :identify="(r) => r.at"
               :value="visitValue"
-              ><td :title="reportTimeHint(row)">{{ endTime(reportTime(row)) }}</td>
+              ><td :title="reportTimeHint(row)">{{ endTime(row) }}</td>
               <td class="map-cell">
                 <span
                   v-for="(part, index) in mapLines(row.pickups.zone)"
@@ -688,7 +675,7 @@ const redRows = computed(() =>
               :value="itemValue"
               ><td>
                 <time :title="reportTimeHint(summary.locations.get(id))">{{
-                  endTime(reportTime(summary.locations.get(id)))
+                  endTime(summary.locations.get(id))
                 }}</time>
               </td>
               <td>
@@ -762,7 +749,7 @@ const redRows = computed(() =>
                     :data-highlighted="highlightedExit === r.at || undefined"
                     tabindex="-1"
                   >
-                    {{ endTime(reportTime(r)) }}
+                    {{ endTime(r) }}
                   </td>
                   <td class="map-cell">
                     <span
@@ -930,7 +917,7 @@ const redRows = computed(() =>
                       </details>
                       <small
                         >{{ tr('Last recorded', 'Последняя запись') }} ·
-                        {{ endTime(r.pickups.atlasAt) }}</small
+                        {{ endTime({ at: r.pickups.atlasAt }) }}</small
                       >
                     </td>
                   </tr>

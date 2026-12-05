@@ -97,22 +97,28 @@ export function gameLogMinute(epochMinute) {
 // Logs aggregate pickups by minute. Each point covers its minute and the preceding 59 minutes.
 export function recentIncome(sessions, book, currency, now = Date.now()) {
   const end = Math.floor(now / 60000);
-  const values = Array(89).fill(0);
-  const first = end - values.length + 1;
-  const keys = values.map((_, i) => gameLogMinute(first + i));
+  const first = end - 88;
+  const keys = Array.from({ length: 89 }, (_, i) => gameLogMinute(first + i));
+  const values = new Map([...new Set(keys)].map((key) => [key, 0]));
   for (const session of sessions) {
-    for (let i = 0; i < values.length; i++) {
-      const bucket = session.minutes?.[keys[i]];
+    for (const [key, value] of values) {
+      const bucket = session.minutes?.[key];
       if (!bucket) continue;
-      if (currency) values[i] += bucket[currency] || 0;
-      else
-        for (const [id, gain] of Object.entries(bucket))
-          values[i] += gain * (rivenRate(id, book) ?? 0);
+      const gain = currency
+        ? bucket[currency] || 0
+        : Object.entries(bucket).reduce(
+            (sum, [id, count]) => sum + count * (rivenRate(id, book) ?? 0),
+            0,
+          );
+      values.set(key, value + gain);
     }
   }
   const points = [];
-  for (let i = 59; i < values.length; i++) {
-    const hourly = values.slice(i - 59, i + 1).reduce((sum, gain) => sum + gain, 0);
+  for (let i = 59; i < keys.length; i++) {
+    // A clock fold can put the same stored wall minute in the hour twice.
+    // It is one combined bucket; do not pretend to know which occurrence it was.
+    const distinct = new Set(keys.slice(i - 59, i + 1));
+    const hourly = [...distinct].reduce((sum, key) => sum + values.get(key), 0);
     points.push([(first + i) / 1440, hourly]);
   }
   return { points, perHour: points.at(-1)[1] };
