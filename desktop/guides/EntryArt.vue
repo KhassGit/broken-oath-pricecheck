@@ -1,5 +1,6 @@
 <script setup>
 import sheet from '../ladderArt.json';
+import { gameArtSrc } from '../gameArtSrc.mjs';
 import { computed, ref, watch } from 'vue';
 const props = defineProps({ entry: { type: Object, default: undefined } });
 const failed = ref(false);
@@ -27,7 +28,9 @@ const sprite = computed(() => {
     class="entry-art"
     alt=""
     :src="
-      failed ? './currency/oathshard.png' : entry.imageSrc || './market-art/' + entry.icon + '.webp'
+      failed
+        ? './currency/oathshard.png'
+        : gameArtSrc(entry.imageSrc || './market-art/' + entry.icon + '.webp')
     "
     @error="failed = true"
   />

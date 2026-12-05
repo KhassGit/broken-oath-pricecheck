@@ -24,7 +24,6 @@ No network or game-process interaction occurs. The script refuses incomplete
 or changing Steam installations and unsupported texture formats. Do not select
 variants solely by their filename or scrape another catalogue's artwork.
 
-This prepares a local cache; the desktop app does not load it yet. The shipped
-icons are unchanged. Future renderer work should use one shared resolver across
-Wiki, Market, price check, Ladder and HUD, with bundled fallback for unverified
-or missing local art. Do not replace app branding or other non-game assets.
+The desktop app reads the prepared cache when it displays a supported icon. It checks the current Steam build and the local archive before using the replacement. Market, the price-check overlay, Wiki item pages and the Idol simulator use the same picture. A missing, old or invalid cache leaves the original bundled icon in place. Rerun the optional refresh after a game update and reopen the relevant view. This does not change app branding or other non-game assets.
+
+For other game-art categories, verify the in-game variant, then add its exact asset mapping and route its existing image source through gameArtSrc. Sprite sheets, currency and special HUD art still require their own verified mappings.

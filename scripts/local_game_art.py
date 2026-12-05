@@ -132,7 +132,7 @@ def sync(retoc, game, manifest, cache):
         )
 
     stamp = revision()
-    build, toc_hash, *_ = stamp
+    build, toc_hash, container_size, container_mtime = stamp
     folder = cache / f"{build}-{toc_hash[:16]}"
     index = indexed_art(
         subprocess.check_output(
@@ -172,6 +172,8 @@ def sync(retoc, game, manifest, cache):
     report = {
         "steamBuild": build,
         "tocSha256": toc_hash,
+        "containerBytes": str(container_size),
+        "containerUpdatedNs": str(container_mtime),
         "icons": entries,
         "uiRevisions": {name: row["hash"] for name, row in sorted(index.items())},
     }
