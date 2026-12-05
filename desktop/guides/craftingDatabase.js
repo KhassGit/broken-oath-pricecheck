@@ -26,6 +26,7 @@ import { gameEntries, supportById } from './gameIndex';
 import mapActivities from './mapActivities.json';
 import wikiRecords from './wikiRecords.json';
 import { characterStats } from './characterStats.js';
+import { patchTermGuides } from './patchTermGuides.mjs';
 import { patchNoteFor, patchNotes } from './patchNotes.mjs';
 import { rareGoldGuide } from './rareGoldGuide.mjs';
 import { summitGuide } from './summitGuide.mjs';
@@ -48,6 +49,7 @@ export const codexRedirects = new Map([
 const nodeSnapshot = wikiStatus.publicPassiveNodes;
 export const database = [
   ...patchNotes,
+  ...patchTermGuides,
   ...passiveWikiEntries(nodeSnapshot?.nodes || bundledNodes, nodeSnapshot || bundledPassiveVersion),
   ...codex
     .filter((e) => e.id !== 'patch' && !codexRedirects.has(e.id))

@@ -84,6 +84,13 @@ export const patchNotes = [
         ],
       ],
       [
+        'Not in the in-game notes · From game data|Не в патчноуте игры · По данным файлов|游戏公告未列出 · 来自游戏数据|게임 공지에 없는 데이터 변경',
+        [
+          'Compared the installed Patch 101 Playtest and Patch 102 game tables. The weapon damage multiplier went from 2.898 to 3.6225 for Leap Slam, from 2.2963 to 3.2148 for Rain of Arrows, and from 3.1911 to 4.4675 for Caustic Arrow.|Сверили таблицы установленных Patch 101 Playtest и Patch 102. Множитель урона оружия вырос у Leap Slam с 2,898 до 3,6225, у Rain of Arrows с 2,2963 до 3,2148, у Caustic Arrow с 3,1911 до 4,4675.|对比已安装的补丁 101 测试版与补丁 102 数据表。武器伤害倍率：Leap Slam 2.898 → 3.6225，Rain of Arrows 2.2963 → 3.2148，Caustic Arrow 3.1911 → 4.4675。|설치된 패치 101 테스트 빌드와 패치 102 표를 비교했습니다. 무기 피해 배율은 Leap Slam 2.898 → 3.6225, Rain of Arrows 2.2963 → 3.2148, Caustic Arrow 3.1911 → 4.4675입니다.',
+          'These are skill-table coefficients, not measured DPS. The available builds show the difference, but do not distinguish which 102 update introduced it.|Это коэффициенты из таблиц, а не замеры DPS. Сравнение показывает разницу между сборками, но не позволяет отделить изменения основного патча от хотфикса.|这些是技能表系数，不是实测 DPS。构建间对比无法确定改动属于主补丁还是热修复。|스킬 표에 있는 계수이며 실측 DPS가 아닙니다. 비교한 빌드만으로 본 패치와 핫픽스 중 어느 쪽에서 바뀌었는지는 확인할 수 없습니다.',
+        ],
+      ],
+      [
         'Fixes and UI|Исправления и интерфейс|修复与界面|수정 및 UI',
         [
           'The Rupture Map selects the map you click. Both the ladder and Rupture Map show hero levels again; the XP bar is easier to read.|На карте разломов выбирается именно та карта, по которой кликнули. В ладдере и на карте снова показываются уровни героев, полоска XP заметнее.|裂隙地图会选中点到的地图。排行榜和裂隙地图恢复显示角色等级，经验条更清晰。|균열 지도에서 클릭한 지도가 선택되고 래더와 균열 지도에 캐릭터 레벨이 다시 표시됩니다. 경험치 막대도 더 읽기 쉬워졌습니다.',
