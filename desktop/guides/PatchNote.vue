@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { locale } from '../locale';
+import EntryArt from './EntryArt.vue';
 import { translate } from './catalog.mjs';
 import { patchTermSegments } from './patchTermLinks.mjs';
 import { matchesPatchQuery, patchComparisons, patchKind } from './patchChangeExplorer.mjs';
@@ -12,6 +13,10 @@ const props = defineProps({
 defineEmits(['read']);
 const msg = (line) => translate(line, locale.value);
 const segments = (line) => patchTermSegments(msg(line), props.catalog);
+const iconEntry = (term) => {
+  const entry = segments(term).find((segment) => segment.entry && segment.text === term)?.entry;
+  return entry && (entry.sprite != null || entry.imageSrc || entry.icon) ? entry : null;
+};
 const query = ref('');
 const selected = ref('all');
 watch(
@@ -116,6 +121,12 @@ const shownSections = computed(() =>
         >
           <div class="patch-change-title">
             <h3>
+              <EntryArt
+                v-if="iconEntry(row.term)"
+                :entry="iconEntry(row.term)"
+                class="patch-entry-art"
+              />
+              <span v-else class="patch-entry-symbol" aria-hidden="true">◇</span>
               <template v-for="(segment, index) in segments(row.term)" :key="index">
                 <button
                   v-if="segment.entry"
@@ -251,6 +262,21 @@ const shownSections = computed(() =>
 }
 .patch-change[data-kind='disputed'] {
   --accent: #e0c397;
+}
+.patch-change-title .patch-entry-art,
+.patch-entry-symbol {
+  width: 23px;
+  height: 23px;
+  display: inline-grid;
+  place-content: center;
+  margin-inline-end: 6px;
+  vertical-align: middle;
+  border-radius: 4px;
+}
+.patch-entry-symbol {
+  color: #b6c8d1;
+  background: #142532;
+  border: 1px solid #405967;
 }
 .patch-change-title,
 .patch-change-measure {

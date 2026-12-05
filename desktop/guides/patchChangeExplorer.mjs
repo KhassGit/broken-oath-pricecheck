@@ -1,6 +1,14 @@
 // Curated comparisons from this Wiki's reviewed Patch Notes. Keep context attached to values.
 export const patchComparisons = {
   'patch-102-hotfix-1': [
+    ...['Power Shot', 'Split Shot'].map((term) => ({
+      term,
+      aspect: 'Low-level damage|Урон на низких уровнях|低等级伤害|저레벨 피해',
+      before: '100%',
+      after: '≤160%',
+      kind: 'buff',
+      note: 'Relative to prior damage; unchanged at gem level 20.|От прежнего урона; на 20-м уровне камня без изменений.|相对原伤害；宝石 20 级不变。|이전 피해 기준, 젬 20레벨에서는 변화 없음.',
+    })),
     {
       term: 'Gate 10',
       aspect: 'Life|Здоровье|生命值|생명력',

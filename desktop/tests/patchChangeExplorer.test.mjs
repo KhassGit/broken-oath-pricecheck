@@ -21,5 +21,10 @@ test('patch filters preserve distinct game-data and verification categories', ()
   assert.equal(conflict.after, null);
   assert.match(conflict.note, /Patch notes: 12–14%; catalog: 30–35%/);
   assert.match(conflict.note, /Not verified in game/);
-  assert.ok(patchComparisons['patch-102-hotfix-1'].every(({ kind }) => kind === 'change'));
+  assert.deepEqual(
+    patchComparisons['patch-102-hotfix-1']
+      .filter(({ kind }) => kind === 'buff')
+      .map(({ term }) => term),
+    ['Power Shot', 'Split Shot'],
+  );
 });
