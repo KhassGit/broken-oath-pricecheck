@@ -55,8 +55,9 @@ function sigilArt(name) {
 }
 import { computed, ref, watch, nextTick } from 'vue';
 import { locale, t } from './locale';
+import PatchHistory from './guides/PatchHistory.vue';
 import PatchNote from './guides/PatchNote.vue';
-import { patchNoteFor } from './guides/patchNotes.mjs';
+import { latestPatchNoteId, patchNoteFor, sortPatchHistory } from './guides/patchNotes.mjs';
 import WikiHome from './guides/WikiHome.vue';
 import BasePreview from './guides/BasePreview.vue';
 import {
@@ -386,12 +387,16 @@ function selectBase(family, grip = '') {
   baseFamily.value = family;
   weaponGrip.value = grip;
 }
+const showPatchHistory = computed(
+  () => mode.value === 'database' && category.value === 'patchNotes',
+);
 const results = computed(() => {
   const matches = findGuides(guides.value, category.value, group.value, query.value).filter(
     (entry) =>
       (!baseFamily.value || baseFamilyOf(entry) === baseFamily.value) &&
       (!weaponGrip.value || gripOf(entry) === weaponGrip.value),
   );
+  if (showPatchHistory.value) return sortPatchHistory(matches);
   return selectedTag.value ? matches.filter((g) => g.tags?.includes(selectedTag.value)) : matches;
 });
 const limit = ref(48);
@@ -500,7 +505,8 @@ function stepBack() {
     const index = results.value.findIndex(atEntry);
     article.value = null;
     nextTick(() => {
-      const card = content.value?.querySelectorAll('.guide-card')[index];
+      const selector = showPatchHistory.value ? '.patch-history-entry' : '.guide-card';
+      const card = content.value?.querySelectorAll(selector)[index];
       (card || searchInput.value)?.focus();
     });
   } else if (tagHistory.length) {
@@ -1400,8 +1406,14 @@ function dismissNav(event) {
             )
           }}
         </button>
+        <PatchHistory
+          v-if="showPatchHistory && results.length"
+          :entries="results.slice(0, limit)"
+          :latest-id="latestPatchNoteId"
+          @read="read"
+        />
         <div
-          v-if="results.length"
+          v-else-if="results.length"
           class="cards"
           :class="{ materials: results.some((g) => g.category === 'materials') }"
         >
