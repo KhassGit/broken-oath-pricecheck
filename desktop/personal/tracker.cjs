@@ -6,6 +6,12 @@ const { scanBindings, ingestLeagueLog } = require('./leagueLog.cjs');
 const { readLeagueSnapshots } = require('./leagueSnapshots.cjs');
 const { checkSavedWallet, readBalances } = require('./savedWallet.cjs');
 const { credit } = require('./mapFarm.cjs');
+const {
+  gameClockAnchor,
+  extendReportClock,
+  historyReportSession,
+  verifiedReportInstant,
+} = require('./reportClockEvidence.cjs');
 const defaults = {
   enabled: false,
   scale: 1,
@@ -212,7 +218,12 @@ async function startTracker(
           .slice(-12),
         gold: gold.intervals ? gold : undefined,
         events: Object.values(state.sessions)
-          .flatMap((s) => s.farm?.currencyEvents || [])
+          .flatMap((s) =>
+            (s.farm?.currencyEvents || []).flatMap(([wall, ...event]) => {
+              const at = verifiedReportInstant(wall, s);
+              return [[at ?? wall, ...event]];
+            }),
+          )
           .filter(([at]) => at >= Date.now() - 7 * 86400000)
           .sort((a, b) => a[0] - b[0])
           .slice(-24),
@@ -224,7 +235,7 @@ async function startTracker(
       const recorded = riftReportSessions(state, character);
       if (!recorded) return null;
       const sessions = recorded
-        .map(({ visits, clearReports, lootEvents }) => ({ visits, clearReports, lootEvents }))
+        .map(historyReportSession)
         .filter((s) => s.visits?.length || s.clearReports?.length || s.lootEvents?.length);
 
       const quotes = market()?.lootQuotes;
@@ -247,6 +258,7 @@ async function startTracker(
           !sessions.length && {
             emptyHistory: {
               lastLogAt: character.end,
+              lastLogReportAt: verifiedReportInstant(character.end, character),
               openVisit: character === state.sessions[state.current] && Boolean(character.visit),
             },
           }),
@@ -610,6 +622,8 @@ async function startTracker(
         changed = true;
       }
       const active = state.sessions[state.current];
+      if (changed && active)
+        changed = extendReportClock(active, await gameClockAnchor(activeLog)) || changed;
       if (active?.stashFile && active.offset >= (await fs.stat(activeLog)).size - 1)
         changed =
           (await checkSavedWallet(path.join(saved, 'SaveGames'), active, credit)) || changed;

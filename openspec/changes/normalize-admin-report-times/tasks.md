@@ -2,9 +2,9 @@
 
 ## 1. Confirm boundaries
 
-- [ ] 1.1 Cover UTC, UTC+03 local midnight, unknown legacy and already-absolute inputs with representative fixtures.
+- [x] 1.1 Cover UTC, UTC+03 local midnight, unknown legacy and already-absolute inputs with representative fixtures.
 - [ ] 1.2 Verify field-by-field source, formats, and DST ambiguity, including pending multipart and old snapshots.
-- [ ] 1.3 Agree which dates can be displayed as corrected and which must retain legacy status.
+- [x] 1.3 Agree which dates can be displayed as corrected and which must retain legacy status.
 
 ## 2. Implement and verify without rewriting history
 
