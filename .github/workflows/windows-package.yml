@@ -39,35 +39,10 @@ jobs:
         run: npm run check
       - name: Build Windows packages from the reviewed bundled data
         run: ./scripts/build.ps1
-      - name: Check package names, checksums and version
+      - name: Verify the five Windows release assets
         run: |
           $version = (Get-Content desktop/package.json -Raw | ConvertFrom-Json).version
-          $files = @('oath.tools-Setup.exe', 'oath.tools-Windows-x64.zip', 'oath.tools-Setup.exe.blockmap', 'SHA256SUMS.txt', 'latest.yml')
-          foreach ($file in $files) {
-            if (!(Test-Path "release/$file" -PathType Leaf) -or !(Get-Item "release/$file").Length) {
-              throw "Missing or empty package file: $file"
-            }
-          }
-          $hashes = Get-Content release/SHA256SUMS.txt
-          foreach ($file in $files[0..1]) {
-            $hash = (Get-FileHash "release/$file" -Algorithm SHA256).Hash.ToLowerInvariant()
-            if ($hashes -notcontains "$hash  $file") { throw "SHA256 mismatch: $file" }
-          }
-          $latest = Get-Content release/latest.yml -Raw
-          if ($latest -notmatch "(?m)^version: $([regex]::Escape($version))\s*$") {
-            throw "Updater metadata does not match package version $version"
-          }
-          $stream = [IO.File]::OpenRead((Resolve-Path release/oath.tools-Setup.exe))
-          try { $sha512 = [Convert]::ToBase64String([Security.Cryptography.SHA512]::HashData($stream)) }
-          finally { $stream.Dispose() }
-          if ($latest -notmatch "(?m)^sha512: $([regex]::Escape($sha512))\s*$") {
-            throw 'Updater SHA512 does not match the installer'
-          }
-          $portable = tar -xOf release/oath.tools-Windows-x64.zip oath.tools/resources/app/package.json
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if (($portable | ConvertFrom-Json).version -ne $version) {
-            throw 'Portable package has the wrong version'
-          }
+          python scripts/check_windows_release.py release --version $version
       - name: Save QA packages (not a public release)
         uses: actions/upload-artifact@v4
         with:
