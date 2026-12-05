@@ -1,6 +1,7 @@
 <script setup>
 import { baseFamilyOf, gripOf } from './guides/baseFamilies.mjs';
 import WikiTable from './guides/WikiTable.vue';
+import WikiDropSourceList from './guides/WikiDropSourceList.vue';
 import './guides/wikiLayout.css';
 import UniqueFacts from './guides/UniqueFacts.vue';
 import { formatUniqueMod, hasDisplayableUniqueMod } from './guides/formatUniqueMod.mjs';
@@ -1193,12 +1194,14 @@ function dismissNav(event) {
                               :exchange="exchange"
                           /></small>
                         </button>
-                        <span v-else-if="article.uniqueId && i === 0">{{ v }}</span><CraftKeywords
-                          v-else
-                          :text="msg(v)"
+                        <span v-else-if="article.uniqueId && i === 0">{{ v }}</span>
+                        <WikiDropSourceList
+                          v-else-if="article.dropOverview?.get(row)?.[i]?.length"
+                          :entries="article.dropOverview.get(row)[i]"
                           :current="article"
                           @read="follow"
                         />
+                        <CraftKeywords v-else :text="msg(v)" :current="article" @read="follow" />
                       </div>
                     </td>
                   </tr>
