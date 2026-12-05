@@ -928,9 +928,7 @@ function shortStamp(value) {
                   :aria-sort="order === field ? (ascending ? 'ascending' : 'descending') : 'none'"
                 >
                   <button class="sim-sort" @click="sortBy(field)">
-                    {{
-                      field === 'rupture_level' ? (locale === 'ru' ? 'Разлом' : 'Rupture') : title
-                    }}
+                    {{ field === 'rupture_level' ? t('Разлом') : title }}
                     {{ order === field ? (ascending ? '↑' : '↓') : '↕' }}
                   </button>
                 </th>

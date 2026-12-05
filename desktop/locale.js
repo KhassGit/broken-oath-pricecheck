@@ -21,6 +21,8 @@ watch(
 );
 const messages = {};
 for (const line of `
+Лига|League|联赛|리그
+Разлом|Rupture|裂隙|균열
 Героев в рейтинге|Heroes ranked|上榜角色|순위에 오른 영웅
 С закрытым разломом|With a Rupture completed|已完成裂隙|균열 완료
 Самый глубокий разлом|Deepest Rupture|最深裂隙|가장 깊은 균열
@@ -134,6 +136,8 @@ for (const line of `
 По рынку|Market estimate|市场估算|시장 추정
 Показать валюты без котировок|Show currencies without quotes|显示暂无报价的货币|시세 없는 화폐 표시
 Лотов с ценой в валюте|Listings priced in currency|以此货币标价的挂单|이 화폐로 표시된 매물
+В этом снимке рынка нет котировок обмена.|This market snapshot has no exchange quotes.|此市场快照没有兑换报价。|이 시장 스냅샷에는 환율 호가가 없습니다.
+Счётчик показывает объявления с ценой в этой валюте, а не обменные предложения.|The counts show listings priced in each currency, not exchange offers.|数量表示以该货币标价的挂单，而非兑换报价。|표시된 수는 해당 화폐로 가격을 매긴 매물이며, 환전 제안이 아닙니다.
 Одна котировка|One quote|一条报价|시세 1건
 Вызывает|Triggers|触发|발동
 База поиска|Search base|搜索底材|검색 베이스
