@@ -1,5 +1,6 @@
 import gameIndex from './gameIndex.json';
 import passiveSources from './passiveStatSources.json';
+import { passiveSourceKey } from './passiveWikiEntries.mjs';
 import sockets from './socketItems.json';
 import catalog from './cubeItems.json';
 import { formatUniqueMod, hasDisplayableUniqueMod, uniqueItemTitle } from './formatUniqueMod.mjs';
@@ -147,17 +148,21 @@ const bases = new Map(catalog.bases.map((base) => [base.id, base]));
 const runeIds = new Set(sockets.filter((item) => item.group === 'runes').map((item) => item.id));
 for (const page of characterStats) {
   const stat = page.stat || statKeys[page.id];
-  const nodes = [
-    ...(passiveSources[stat] || []),
-    ...(statKeys[page.id] ? passiveSources.Attributes || [] : []),
-  ];
-  page.passiveRows = nodes.map(([name, region, mode, tags, value, count]) => [
-    name,
-    region || '—',
-    [mode, ...tags].join(' · '),
-    String(value) + (mode === 'Flat' && !['Resist', 'MaxResist'].includes(stat) ? '' : '%'),
-    String(count),
-  ]);
+  const sourceStats = [stat, ...(statKeys[page.id] ? ['Attributes'] : [])];
+  page.passiveTargets = new Map();
+  page.passiveRows = sourceStats.flatMap((sourceStat) =>
+    (passiveSources[sourceStat] || []).map(([name, region, mode, tags, value, count]) => {
+      const row = [
+        name,
+        region || '—',
+        [mode, ...tags].join(' · '),
+        String(value) + (mode === 'Flat' && !['Resist', 'MaxResist'].includes(stat) ? '' : '%'),
+        String(count),
+      ];
+      page.passiveTargets.set(row, passiveSourceKey(name, region, sourceStat, mode, tags, value));
+      return row;
+    }),
+  );
   const resist = stat === 'Resist' || stat === 'MaxResist';
   const elements = ['Fire', 'Cold', 'Lightning', 'Poison'];
   page.headers = resist

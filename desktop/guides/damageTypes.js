@@ -2,6 +2,7 @@ import gear from './cubeItems.json';
 import index from './gameIndex.json';
 import sockets from './socketItems.json';
 import passives from './passiveStatSources.json';
+import { passiveSourceKey } from './passiveWikiEntries.mjs';
 import { formatUniqueMod, hasDisplayableUniqueMod, uniqueItemTitle } from './formatUniqueMod.mjs';
 
 const types = [
@@ -123,6 +124,7 @@ export function combatSourceTables(term, type = null) {
           term.test(stat.replace(/([a-z])([A-Z])/g, '$1 $2').replaceAll('_', ' ')),
       )
       .map(([name, region, mode, tags, value]) => ({
+        id: passiveSourceKey(name, region, stat, mode, tags, value),
         cells: [name, region, [stat, mode, ...tags].join(' · '), String(value)],
       })),
   );
