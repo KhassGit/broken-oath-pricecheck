@@ -1,4 +1,5 @@
 <script setup>
+import ItemArtwork from '../ItemArtwork.vue';
 import '../marketMods.css';
 import { formatUniqueMod, hasDisplayableUniqueMod } from './formatUniqueMod.mjs';
 import AffixBadge from '../AffixBadge.vue';
@@ -23,7 +24,7 @@ function roll(line) {
 <template>
   <section v-if="item" class="unique-facts" :class="{ 'with-art': artwork }">
     <div v-if="artwork" class="art-well">
-      <img :src="itemIcon(item.base, item.id)" :alt="item.name" />
+      <ItemArtwork :src="itemIcon(item.base, item.id)" :alt="item.name" />
     </div>
     <div class="facts-body">
       <template v-if="baseLines.length">
