@@ -111,6 +111,8 @@ function fromDashboard(id, at) {
   if (id === 'favorites') return window.oath.control('show-favorites');
   if (id === 'search') return startTrade();
   if (id === 'ladder') return goLadder();
+  if (id === 'game-patches')
+    return openCurrencyRecipe({ bookmark: { mode: 'database', category: 'patchNotes' } });
   if (id === 'guides' || id === 'hud') {
     guideEntry.value = null;
     tab.value = id;
