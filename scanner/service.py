@@ -947,7 +947,7 @@ def main():
             if k == "command" and v.get("type") == "game-search":
                 from game_search import apply
 
-                error = apply(v.get("name", ""), v.get("mods", ""), v.get("rarity", ""))
+                error = apply(v.get("name", ""), v.get("mods", ""))
                 emit("game-search-result", message=error)
             if k == "command" and v.get("type") == "trade-search":
                 item("", "", "", "Item search", [], [], "trade")

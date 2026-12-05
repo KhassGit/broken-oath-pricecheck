@@ -1,4 +1,4 @@
-"""Apply a user-reviewed query to the visible Sales Board Buy form."""
+"""Apply a user-reviewed query to the visible Settler Wagon Market Buy form."""
 
 import ctypes
 import time
@@ -7,65 +7,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import pricecheck as p
+from game_market_form import fill_reviewed_form, market_fields
 from PIL import ImageGrab
-
-
-def controls(lines):
-    words = {}
-    for line in lines:
-        tokens = line["text"].lower().split()
-        if not isinstance(line["x"], list) and tokens == ["any", "rarity"]:
-            tokens = ["rarity"]
-        xs, ys = line["x"], line["y"]
-        xs = xs if isinstance(xs, list) else [xs]
-        ys = ys if isinstance(ys, list) else [ys]
-        for token, x, y in zip(tokens, xs, ys):
-            words.setdefault(token.strip(",."), []).append((x, y))
-    title = next((l for l in lines if l["text"].strip().lower() == "sales board"), None)
-    save = next((l for l in lines if l["text"].strip().lower() == "save search"), None)
-    if not title or not save:
-        return {}
-    left, bottom = p.pos(save["x"]), p.pos(save["y"])
-    top = p.pos(title["y"])
-
-    def near(token, test):
-        return next((pt for pt in words.get(token, []) if test(*pt)), None)
-
-    clear = near(
-        "clear", lambda x, y: x > left and 0 < bottom - y < (bottom - top) * 0.13
-    )
-    if not clear:
-        return {}
-    search = near("search", lambda x, y: x > clear[0] and abs(y - clear[1]) < 10)
-    if not search:
-        return {}
-    fields = {"clear": clear, "search": search}
-    for key, phrase in [("name", "name or base"), ("mods", "mods,")]:
-        row = next(
-            (
-                l
-                for l in lines
-                if phrase in l["text"].lower()
-                and top < p.pos(l["y"]) < clear[1]
-                and p.pos(l["x"]) < clear[0]
-            ),
-            None,
-        )
-        if row:
-            fields[key] = (p.pos(row["x"]), p.pos(row["y"]))
-    any_rarity = near(
-        "rarity", lambda x, y: left <= x < clear[0] and top < y < clear[1]
-    )
-    if not any_rarity:
-        return {}
-    for key in ["magic", "rare", "unique"]:
-        pt = near(
-            key,
-            lambda x, y: any_rarity[0] < x < search[0] and abs(y - any_rarity[1]) < 12,
-        )
-        if pt:
-            fields[key] = pt
-    return fields
 
 
 class Key(ctypes.Structure):
@@ -98,16 +41,45 @@ class Input(ctypes.Structure):
 
 
 def type_text(text, hwnd):
-    for ch in text:
+    encoded = text.encode("utf-16-le")
+    for offset in range(0, len(encoded), 2):
+        unit = int.from_bytes(encoded[offset : offset + 2], "little")
         if p.user.GetForegroundWindow() != hwnd:
             return False
         events = (Input * 2)(
-            *(Input(1, Payload(key=Key(0, ord(ch), flag, 0, 0))) for flag in (4, 6))
+            *(Input(1, Payload(key=Key(0, unit, flag, 0, 0))) for flag in (4, 6))
         )
         if p.user.SendInput(2, events, ctypes.sizeof(Input)) != 2:
             return False
         time.sleep(0.035)
     return True
+
+
+def is_game_window(hwnd):
+    pid = wintypes.DWORD()
+    ctypes.windll.user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+    kernel = ctypes.windll.kernel32
+    kernel.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    kernel.QueryFullProcessImageNameW.argtypes = [
+        wintypes.HANDLE,
+        wintypes.DWORD,
+        wintypes.LPWSTR,
+        ctypes.POINTER(wintypes.DWORD),
+    ]
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    handle = kernel.OpenProcess(0x1000, False, pid.value)
+    if not handle:
+        return False
+    try:
+        path = ctypes.create_unicode_buffer(32768)
+        size = wintypes.DWORD(len(path))
+        return (
+            kernel.QueryFullProcessImageNameW(handle, 0, path, ctypes.byref(size))
+            and Path(path.value).name.casefold() == "brokenoath-win64-shipping.exe"
+        )
+    finally:
+        kernel.CloseHandle(handle)
 
 
 def focus_market_window():
@@ -120,7 +92,9 @@ def focus_market_window():
         title = ctypes.create_unicode_buffer(256)
         if user.IsWindowVisible(window):
             user.GetWindowTextW(window, title, len(title))
-            if title.value.strip().casefold() == "broken oath":
+            if title.value.strip().casefold() == "broken oath" and is_game_window(
+                window
+            ):
                 windows.append(window)
                 return False
         return True
@@ -147,121 +121,98 @@ def focus_market_window():
         if user.GetForegroundWindow() == hwnd:
             return hwnd
         time.sleep(0.05)
-    # Windows may deny foreground activation after the overlay hides. Only click
-    # the inert Sales Board heading when the full Buy form is visibly identified.
-    rect = wintypes.RECT()
-    if user.GetWindowRect(hwnd, ctypes.byref(rect)):
-        with TemporaryDirectory() as directory:
-            path = Path(directory) / "visible-board.png"
-            ImageGrab.grab(
-                (rect.left, rect.top, rect.right, rect.bottom), all_screens=True
-            ).save(path)
-            lines = p.recognize(path)
-        if controls(lines):
-            title = next(
-                line for line in lines if line["text"].strip().lower() == "sales board"
-            )
-            point = wintypes.POINT(
-                rect.left + int(p.pos(title["x"])) + 2,
-                rect.top + int(p.pos(title["y"])) + 2,
-            )
-            user.WindowFromPoint.argtypes = [wintypes.POINT]
-            user.WindowFromPoint.restype = wintypes.HWND
-            if user.WindowFromPoint(point) == hwnd:
-                user.SetCursorPos(point.x, point.y)
-                if user.WindowFromPoint(point) == hwnd:
-                    user.mouse_event(2, 0, 0, 0, 0)
-                    user.mouse_event(4, 0, 0, 0, 0)
-                    for _ in range(12):
-                        if user.GetForegroundWindow() == hwnd:
-                            return hwnd
-                        time.sleep(0.05)
     return None
 
 
-def apply(name, mods, rarity=""):
-    error = "Открой Market → Buy в игре"
-    focus_error = "Не удалось активировать окно Broken Oath"
+def replace_text(text, hwnd):
+    if p.user.GetForegroundWindow() != hwnd:
+        return False
+    events = (Input * 4)(
+        *(
+            Input(1, Payload(key=Key(vk, 0, flag, 0, 0)))
+            for vk, flag in ((0x11, 0), (0x41, 0), (0x41, 2), (0x11, 2))
+        )
+    )
+    if p.user.SendInput(4, events, ctypes.sizeof(Input)) != 4:
+        return False
+    if text:
+        return type_text(text, hwnd)
+    if p.user.GetForegroundWindow() != hwnd:
+        return False
+    backspace = (Input * 2)(
+        *(Input(1, Payload(key=Key(0x08, 0, flag, 0, 0))) for flag in (0, 2))
+    )
+    return p.user.SendInput(2, backspace, ctypes.sizeof(Input)) == 2
+
+
+def apply(name, mods):
+    error = "Не удалось подтвердить поля Market → Buy. Запрос остался в тулзе."
     hwnd = focus_market_window()
     if not hwnd:
-        return focus_error
+        return error
+    p.user.WindowFromPoint.argtypes = [wintypes.POINT]
+    p.user.WindowFromPoint.restype = wintypes.HWND
+    p.user.GetAncestor.argtypes = [wintypes.HWND, wintypes.UINT]
+    p.user.GetAncestor.restype = wintypes.HWND
     rect = wintypes.RECT()
-    p.user.GetWindowRect(hwnd, ctypes.byref(rect))
+    if not p.user.GetWindowRect(hwnd, ctypes.byref(rect)):
+        return error
     bounds = (rect.left, rect.top, rect.right, rect.bottom)
 
-    def click(point):
-        if p.user.GetForegroundWindow() != hwnd:
+    def form_unchanged():
+        current = wintypes.RECT()
+        return (
+            p.user.GetForegroundWindow() == hwnd
+            and p.user.GetWindowRect(hwnd, ctypes.byref(current))
+            and (current.left, current.top, current.right, current.bottom) == bounds
+        )
+
+    def click(field):
+        _, x, y = field
+        point = wintypes.POINT(int(rect.left + x + 3), int(rect.top + y + 4))
+        if (
+            not form_unchanged()
+            or p.user.GetAncestor(p.user.WindowFromPoint(point), 2) != hwnd
+        ):
             return False
-        x, y = point
-        p.user.SetCursorPos(int(rect.left + x + 3), int(rect.top + y + 4))
+        if not p.user.SetCursorPos(point.x, point.y):
+            return False
+        if (
+            not form_unchanged()
+            or p.user.GetAncestor(p.user.WindowFromPoint(point), 2) != hwnd
+        ):
+            return False
         p.user.mouse_event(2, 0, 0, 0, 0)
         p.user.mouse_event(4, 0, 0, 0, 0)
-        time.sleep(0.1)
-        return True
+        time.sleep(0.13)
+        return form_unchanged()
 
     with TemporaryDirectory() as directory:
         path = Path(directory) / "market.png"
 
         def read():
-            if p.user.GetForegroundWindow() != hwnd:
+            if not form_unchanged():
                 return {}
-            ImageGrab.grab(bounds, all_screens=True).save(path)
-            return controls(p.recognize(path))
+            # Move the hover tooltip away before reading the form.
+            p.user.SetCursorPos(rect.left + 12, rect.top + 16)
+            time.sleep(0.15)
+            if not form_unchanged():
+                return {}
+            try:
+                ImageGrab.grab(bounds, all_screens=True).save(path)
+                lines = p.recognize(path)
+            except (OSError, ValueError):
+                return {}
+            return market_fields(lines) if form_unchanged() else {}
 
-        # Move off the form so its help tooltip cannot cover the search button.
-        p.user.SetCursorPos(rect.left + 12, rect.top + 16)
-        time.sleep(0.2)
-        fields = read()
-        if not fields:
-            return error if p.user.GetForegroundWindow() == hwnd else focus_error
-        if not click(fields["clear"]):
-            return focus_error
-        fields = read()
-        if not all(k in fields for k in ["name", "mods", "search"]):
-            return error
-        if rarity and (rarity not in fields or not click(fields[rarity])):
-            return error
-        for key, value in [("mods", mods), ("name", name)]:
-            if value:
-                if not click(fields[key]) or p.user.GetForegroundWindow() != hwnd:
-                    return error
-                if not type_text(value, hwnd):
-                    return error
-        # Check the editable row itself; autocomplete can repeat the same words below it.
-        original = fields
-        p.user.SetCursorPos(rect.left + 12, rect.top + 16)
-        # Autocomplete inserts rows and pushes Search below its original position.
-        time.sleep(0.2)
-        fields = read()
-        if not fields:
-            return error if p.user.GetForegroundWindow() == hwnd else focus_error
-        frame = ImageGrab.grab(bounds, all_screens=True)
-        full_lines = None
-        for key, value in [("name", name), ("mods", mods)]:
-            if not value:
-                continue
-            x, y = original[key]
-            right = (
-                original["mods"][0] - 8 if key == "name" else original["search"][0] + 24
-            )
-            crop = frame.crop((x - 5, y - 5, right, y + 22))
-            crop.resize((crop.width * 2, crop.height * 2)).save(path)
-            actual = " ".join(line["text"] for line in p.recognize(path))
-            expected = "".join(value.casefold().split())
-            if "".join(actual.casefold().split()) == expected:
-                continue
-            # Cropping and upscaling occasionally confuses a digit or letter.
-            # Accept an exact reading from the same input in the unscaled frame.
-            if full_lines is None:
-                frame.save(path)
-                full_lines = p.recognize(path)
-            if not any(
-                abs(p.pos(line["x"]) - x) < 12
-                and abs(p.pos(line["y"]) - y) < 10
-                and "".join(line["text"].casefold().split()) == expected
-                for line in full_lines
-            ):
-                return "Проверь текст полей рынка: автоматический поиск остановлен"
-        if "search" not in fields or not click(fields["search"]):
-            return error
-    return ""
+        filled, submitted = fill_reviewed_form(
+            (("name", name), ("mods", mods)),
+            read,
+            click,
+            lambda value: replace_text(value, hwnd),
+        )
+        if submitted:
+            return ""
+        if filled:
+            return "Поля заполнены. Нажми Search в игре."
+        return error

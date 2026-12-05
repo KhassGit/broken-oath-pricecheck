@@ -39,49 +39,46 @@ export function usePriceSearch() {
   const gamePreview = ref(false),
     gameName = ref(''),
     gameMods = ref(''),
-    localConditions = ref(false);
-  function windowGameSearch() {
-    window.oath.gameSearch({
-      name: gameName.value.trim(),
-      mods: gameMods.value.trim(),
-      rarity: (exactUnique.value ? 'Unique' : searchRarity.value || '')
-        .toLowerCase()
-        .replace(/^(normal|non-unique)$/, ''),
-    });
+    gameUnsupported = ref([]);
+  function windowGameSearch(partial = false) {
+    if ((!gameName.value && !gameMods.value) || (gameUnsupported.value.length && !partial)) return;
+    if (gameName.value.length > 250 || gameMods.value.length > 250) return;
+    window.oath.gameSearch({ name: gameName.value, mods: gameMods.value });
   }
-  function previewGame(direct = false) {
+  function copyGameQuery() {
+    window.oath.copyMarketFilters(gameMods.value);
+  }
+  function previewGame() {
     const uniqueName = /^Emberforged /i.test(item.value?.title)
       ? item.value.title
       : catalog.value.uniques[item.value?.uid]?.[0] || item.value?.title;
-    gameName.value = exactUnique.value ? uniqueName : catalog.value.bases[searchBase.value] || '';
-    const { terms, partial } = buildBoardQuery({
-      mods: mods.value,
-      enabledImplicits: enabledImplicits.value,
-      slotFilter: slotFilter.value,
-      defenceFilter: defenceFilter.value,
-      sockets: sockets.value,
-      levelMin: levelMin.value,
-      levelMax: levelMax.value,
-      currency: currency.value,
-      searchRarity: searchRarity.value,
-      selected: selected.value,
-      statGroups: statGroups.value,
-    });
+    gameName.value = (exactUnique.value ? uniqueName : catalog.value.bases[searchBase.value]) || '';
+    const conditions = [
+      sockets.value !== '' && 'Sockets = ' + sockets.value,
+      slotFilter.value && 'Item type: ' + slotFilter.value,
+      defenceFilter.value && 'Defences: ' + defenceFilter.value,
+      levelMin.value && 'Item level ≥ ' + levelMin.value,
+      levelMax.value && 'Item level ≤ ' + levelMax.value,
+      currency.value && 'Currency: ' + currency.value,
+      searchRarity.value && 'Rarity: ' + searchRarity.value,
+      buyout.value.min !== '' && 'Price ≥ ' + buyout.value.min,
+      buyout.value.max !== '' && 'Price ≤ ' + buyout.value.max,
+      ...Object.entries(ranges.value)
+        .filter(([, r]) => r.min || r.max)
+        .map(
+          ([key, r]) =>
+            key + ': ' + [r.min && '≥ ' + r.min, r.max && '≤ ' + r.max].filter(Boolean).join(' '),
+        ),
+      ...enabledImplicits.value.map((label) => 'Implicit: ' + label),
+    ].filter(Boolean);
+    const { terms, unsupported } = buildBoardQuery({ statGroups: statGroups.value, conditions });
     gameMods.value = terms.join(', ');
-    localConditions.value =
-      buyout.value.min !== '' ||
-      buyout.value.max !== '' ||
-      partial ||
-      Object.values(ranges.value).some((r) => r.min || r.max);
+    gameUnsupported.value = unsupported;
     gamePreview.value = true;
-    status.value = '';
-    if (
-      direct === true &&
-      (gameName.value || gameMods.value) &&
-      gameMods.value.length <= 250 &&
-      !partial
-    )
-      windowGameSearch();
+    status.value =
+      gameMods.value.length > 250 || gameName.value.length > 250
+        ? 'Запрос слишком длинный для автозаполнения'
+        : '';
   }
   const {
     searchBase,
@@ -488,7 +485,8 @@ export function usePriceSearch() {
     gamePreview,
     gameName,
     gameMods,
-    localConditions,
+    gameUnsupported,
+    copyGameQuery,
     windowGameSearch,
     previewGame,
     choices,
