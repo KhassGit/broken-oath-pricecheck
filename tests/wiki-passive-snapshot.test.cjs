@@ -1,0 +1,77 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const { tmpdir } = require('node:os');
+const { join } = require('node:path');
+const { makeSnapshot, stage, sha256 } = require('../scripts/wiki-passive-snapshot.cjs');
+
+const index = {
+  schema: 2, game_build: 102, patch: '102', hotfix: 1, build_pending: false,
+  game_data_updated_at: '2026-12-04T16:17:59Z', data_hash: '0123456789abcdef',
+  files: ['passive_tree.json'],
+};
+const version = { schema: 1, game_data: { game_build: 102, patch: '102' } };
+const mods = [{ Stat: 'Life', Mode: 'flat', Tags: [], Value: 7, Path: 'LOCAL_SECRET' }];
+const nodes = [
+  { Id: 'keystone', Name: 'Example', Kind: 'Keystone', Text: 'Trade-off', Region: 'North', Mods: mods },
+  { Id: 'node', Name: 'Power', Kind: 'Small', Region: 'North', Mods: mods, Path: 'LOCAL_SECRET' },
+  { Id: 'hidden', Name: 'LOCAL_SECRET', Kind: 'Small', Region: 'North', Mods: mods },
+];
+function feed({ first = index, last = first, game = version, tree = { nodes } } = {}) {
+  let indexReads = 0;
+  return async (url, opts) => {
+    assert.equal(opts.redirect, 'error');
+    assert.equal(opts.credentials, 'omit');
+    assert.ok(opts.signal instanceof AbortSignal);
+    assert.ok(url.startsWith('https://api.playbrokenoath.com/v1/'));
+    return Response.json(url.endsWith('/index.json') ? (indexReads++ ? last : first) :
+      url.endsWith('/version.json') ? game : tree);
+  };
+}
+
+test('allowlisted projection, immutable hash, deterministic ordering', async () => {
+  const snapshot = await makeSnapshot(feed());
+  const reordered = await makeSnapshot(feed({ tree: { nodes: [...nodes].reverse() } }));
+  assert.deepEqual(snapshot, reordered);
+  assert.equal(snapshot.manifest.payload.sha256, sha256(snapshot.payload));
+  assert.equal(snapshot.manifest.payload.bytes, snapshot.payload.length);
+  assert.equal(snapshot.manifest.payload.file, `passives-${sha256(snapshot.payload)}.json`);
+  assert.equal(JSON.parse(snapshot.payload).nodes.length, 2);
+  assert.doesNotMatch(snapshot.payload.toString(), /LOCAL_SECRET|Path/);
+});
+
+test('rejects pending, stale, oversized, unavailable or inconsistent inputs', async () => {
+  await assert.rejects(makeSnapshot(feed({ first: { ...index, build_pending: true } })), /pending/);
+  await assert.rejects(makeSnapshot(feed({ game: { schema: 1 } })), /disagree/);
+  await assert.rejects(makeSnapshot(feed({ first: { ...index, hotfix: 0 } })), /predates/);
+  await assert.rejects(makeSnapshot(feed({ last: { ...index, data_hash: '0000000000000000' } })), /changed/);
+  await assert.rejects(makeSnapshot(feed({ tree: { nodes, extra: 'x'.repeat(4 * 1024 * 1024) } })), /size limit/);
+  await assert.rejects(makeSnapshot(async () => { throw Error('timed out'); }), /timed out/);
+});
+
+test('stages payload first, preserves last valid manifest and rejects collisions', async (t) => {
+  const dir = await fs.mkdtemp(join(tmpdir(), 'oath-public-projection-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const snapshot = await makeSnapshot(feed());
+  const payloadPath = join(dir, snapshot.manifest.payload.file);
+  const manifestPath = join(dir, 'manifest.json');
+  await fs.writeFile(payloadPath, 'incorrect pre-existing bytes');
+  await assert.rejects(stage(dir, snapshot), { code: 'EEXIST' });
+  await assert.rejects(fs.stat(manifestPath), { code: 'ENOENT' });
+  await fs.unlink(payloadPath);
+  await stage(dir, snapshot);
+  const before = await fs.readFile(manifestPath);
+  await stage(dir, snapshot);
+  assert.deepEqual(await fs.readFile(payloadPath), snapshot.payload);
+  const changedAtSameRevision = await makeSnapshot(feed({
+    tree: { nodes: nodes.map((node) => ({ ...node, Text: 'changed' })) },
+  }));
+  await assert.rejects(stage(dir, changedAtSameRevision), /overwrite/);
+  const newer = { ...index, game_data_updated_at: '2026-12-04T16:18:00Z' };
+  const advanced = await makeSnapshot(feed({ first: newer }));
+  await stage(dir, advanced);
+  const after = await fs.readFile(manifestPath);
+  assert.notDeepEqual(after, before);
+  await assert.rejects(stage(dir, snapshot), /regress/);
+  assert.deepEqual(await fs.readFile(manifestPath), after);
+});

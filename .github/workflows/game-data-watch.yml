@@ -7,6 +7,9 @@ on:
       - 'scripts/game_data_monitor.py'
       - 'scripts/game-data-monitor-baseline.json'
       - 'tests/test_game_data_monitor.py'
+      - 'scripts/wiki-passive-snapshot.cjs'
+      - 'tests/wiki-passive-snapshot.test.cjs'
+      - 'desktop/wiki-data.cjs'
   workflow_dispatch:
   schedule:
     - cron: '13,43 * * * *'
@@ -29,6 +32,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -p test_game_data_monitor.py
+      - run: node --test tests/wiki-passive-snapshot.test.cjs
       - id: scan
         run: |
           status=0
