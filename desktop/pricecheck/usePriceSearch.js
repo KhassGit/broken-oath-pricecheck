@@ -17,6 +17,7 @@ export function usePriceSearch() {
     currency = ref('');
   const mods = ref([]);
   const statGroups = ref([]);
+  const priceCheckBaseReveal = ref(0);
   const sockets = ref('');
   const ranges = ref({});
   const buyout = ref({ min: '', max: '' });
@@ -36,25 +37,60 @@ export function usePriceSearch() {
   }
 
   const startTrade = () => window.oath.control('trade-search');
-  const gamePreview = ref(false),
-    gameName = ref(''),
-    gameMods = ref(''),
-    gameUnsupported = ref([]);
-  function windowGameSearch(partial = false) {
-    if ((!gameName.value && !gameMods.value) || (gameUnsupported.value.length && !partial)) return;
-    if (gameName.value.length > 250 || gameMods.value.length > 250) return;
-    window.oath.gameSearch({ name: gameName.value, mods: gameMods.value });
+  const gameNotice = ref(''),
+    gameWarning = ref(false),
+    gamePending = ref(false);
+  let gameRequestId = 0;
+  let gamePartial = false;
+  let gameTimer;
+  function resetGameNotice() {
+    clearTimeout(gameTimer);
+    gameRequestId++;
+    gameNotice.value = '';
+    gameWarning.value = false;
+    gamePending.value = false;
   }
-  function copyGameQuery() {
-    window.oath.copyMarketFilters(gameMods.value);
+  function finishGameSearch(data) {
+    if (!gamePending.value || data.requestId !== gameRequestId) return;
+    clearTimeout(gameTimer);
+    gamePending.value = false;
+    const notices = {
+      'open-required': 'Open Market → Buy in Broken Oath, then click again.',
+      'manual-submit': gamePartial
+        ? 'Supported filters filled. Review them and click Search in the game.'
+        : 'Filters filled. Click Search in the game.',
+      submitted: '',
+      failed: 'Could not confirm the filters. Check the game and try again.',
+      unavailable: 'The game search is unavailable. Try again.',
+    };
+    gameNotice.value = Object.hasOwn(notices, data.result) ? notices[data.result] : notices.failed;
+    gameWarning.value = !['manual-submit', 'submitted'].includes(data.result);
   }
-  function previewGame() {
+  function windowGameSearch() {
+    if (gamePending.value) return;
+    const { name, mods, unsupported } = gameQuery.value;
+    if (!(name || mods) || name.length > 250 || mods.length > 250) {
+      gameNotice.value =
+        name || mods
+          ? 'The game search is too long.'
+          : 'Select a base or a supported filter first.';
+      gameWarning.value = true;
+      return;
+    }
+    const requestId = ++gameRequestId;
+    gamePartial = unsupported.length > 0;
+    gamePending.value = true;
+    gameWarning.value = false;
+    gameNotice.value = 'Checking Market → Buy…';
+    window.oath.gameSearch({ name, mods, submit: !gamePartial, requestId });
+    gameTimer = setTimeout(() => finishGameSearch({ requestId, result: 'unavailable' }), 45000);
+  }
+  const gameQuery = computed(() => {
     const uniqueName = /^Emberforged /i.test(item.value?.title)
       ? item.value.title
       : catalog.value.uniques[item.value?.uid]?.[0] || item.value?.title;
-    gameName.value = (exactUnique.value ? uniqueName : catalog.value.bases[searchBase.value]) || '';
+    const name = (exactUnique.value ? uniqueName : catalog.value.bases[searchBase.value]) || '';
     const conditions = [
-      sockets.value !== '' && 'Sockets = ' + sockets.value,
       slotFilter.value && 'Item type: ' + slotFilter.value,
       defenceFilter.value && 'Defences: ' + defenceFilter.value,
       levelMin.value && 'Item level ≥ ' + levelMin.value,
@@ -71,15 +107,13 @@ export function usePriceSearch() {
         ),
       ...enabledImplicits.value.map((label) => 'Implicit: ' + label),
     ].filter(Boolean);
-    const { terms, unsupported } = buildBoardQuery({ statGroups: statGroups.value, conditions });
-    gameMods.value = terms.join(', ');
-    gameUnsupported.value = unsupported;
-    gamePreview.value = true;
-    status.value =
-      gameMods.value.length > 250 || gameName.value.length > 250
-        ? 'Запрос слишком длинный для автозаполнения'
-        : '';
-  }
+    const { terms, unsupported } = buildBoardQuery({
+      statGroups: statGroups.value,
+      conditions,
+      sockets: sockets.value,
+    });
+    return { name, mods: terms.join(', '), unsupported };
+  });
   const {
     searchBase,
     wideRows,
@@ -283,11 +317,12 @@ export function usePriceSearch() {
     return rules.length ? [{ id: 1, type: 'AND', min: 1, max: '', rules }] : [];
   }
   function resetForItem(data) {
-    statGroups.value = itemGroups(
-      !priceByIdentity(data) && ['ocr', 'clipboard'].includes(data.source),
-    );
+    const fromPriceCheck = ['ocr', 'clipboard'].includes(data.source);
+    // Reset the disclosure for each new capture, not for updates to its offers.
+    priceCheckBaseReveal.value = fromPriceCheck ? priceCheckBaseReveal.value + 1 : 0;
+    statGroups.value = itemGroups(!priceByIdentity(data) && fromPriceCheck);
     if (priceByIdentity(data) && statGroups.value.length) statGroups.value[0].disabled = true;
-    gamePreview.value = false;
+    resetGameNotice();
     enabledImplicits.value = [];
     slotFilter.value = ['ocr', 'clipboard'].includes(data.source)
       ? data.slot || catalog.value.baseFilters?.[data.base]?.[0] || ''
@@ -432,7 +467,8 @@ export function usePriceSearch() {
     catalog,
     searchBase,
     requestRows,
-    gamePreview,
+    finishGameSearch,
+    resetGameNotice,
     resolveItem,
     preserveTrade: () => !pendingSearch,
     resetForItem,
@@ -481,14 +517,12 @@ export function usePriceSearch() {
     currency,
     mods,
     statGroups,
+    priceCheckBaseReveal,
     startTrade,
-    gamePreview,
-    gameName,
-    gameMods,
-    gameUnsupported,
-    copyGameQuery,
+    gamePending,
+    gameNotice,
+    gameWarning,
     windowGameSearch,
-    previewGame,
     choices,
     openFavorite,
     pick,

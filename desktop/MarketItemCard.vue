@@ -1,4 +1,5 @@
 <script setup>
+import ItemArtwork from './ItemArtwork.vue';
 import { computed } from 'vue';
 import { coinIcon, coinName, itemIcon } from './marketArt';
 import { locale, t } from './locale';
@@ -25,14 +26,7 @@ const latest = computed(() =>
 <template>
   <article class="card">
     <div class="item">
-      <img
-        v-if="art"
-        :key="art"
-        :src="art"
-        alt=""
-        class="art"
-        @error="$event.target.hidden = true"
-      />
+      <ItemArtwork :src="art" class="art" />
       <div>
         <small
           >{{ t(row[2]) }}<template v-if="base && base !== name"> · {{ base }}</template></small

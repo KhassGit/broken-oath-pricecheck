@@ -12,8 +12,8 @@ Checked with the installed Patch 102 game data, Steam build 27148559.
 ## Translation decisions
 
 - Emit known full native terms: `Level of all Skill Gems`, `Life 60+`, `Fire Resistance T1`. No fuzzy matches or prefixes.
-- A native minimum is not equivalent to an exact overlay socket count. Do not silently turn exactly four into four or more.
-- A maximum, an exact lower tier without demonstrated equivalence, a weighted or optional group, and source-specific constraints stay overlay-only. No API request or game process read is needed to generate the preview.
+- A native minimum is not equivalent to an exact overlay socket count. Preview may offer Sockets 4+ as a broader query, but it keeps Sockets = 4 in the conditions not transferred exactly and requires the explicit broader-search button.
+- A maximum, an exact lower tier without demonstrated equivalence, a weighted or optional group, and source-specific constraints stay overlay-only. For a supported scalar range, the preview can keep its minimum and disclose that the full range will not transfer. A COUNT requiring every enabled rule is equivalent to AND; other COUNT constraints are not flattened. No API request or game process read is needed to generate the preview.
 - Existing in-game chips are preserved. The Windows action writes only the reviewed text fields and only clicks Search when the same visible Buy form confirms both text fields and the button.
 - Before enabling in a public release, reproduce the real change in listings from an AND query, a minimum and a tier, without any transaction.
 

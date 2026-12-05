@@ -1,8 +1,11 @@
 import currencies from './personal/currencies.json';
 import art from './art.json';
 import bundled from './localArt.json';
+import { gameArtSrc, officialItemArt, socketArtSources, socketItemArt } from './gameArtSrc.mjs';
+import sockets from './guides/socketItems.json';
 const local = new Set(bundled.items);
 const catalog = new Set(bundled.catalog);
+const socketImages = socketArtSources(sockets);
 
 const coinNames = {
   cog: 'Clockwork Cog',
@@ -30,12 +33,17 @@ export function itemIcon(base = '', uid = '') {
   base = String(base || '').toLowerCase();
   uid = String(uid || '').toLowerCase();
   const unique = art.uniq[uid] || art.uniq[uid.replace(/_primal$/, '')];
-  if (catalog.has(unique)) return './market-art/' + unique + '.webp';
-  if (local.has(base)) return './items/' + base + '.webp';
+  if (catalog.has(unique)) return gameArtSrc('./market-art/' + unique + '.webp');
+  if (local.has(base)) return officialItemArt(base, './items/' + base + '.webp');
+  if (base === 'rupture_sigil') return officialItemArt(base, './tray.png');
   const id =
     art.base[base] ||
     art.rune[base.replace(/^rune_/, '')] ||
     art.sup[base.replace(/^support_/, '')];
-  if (catalog.has(id)) return './market-art/' + id + '.webp';
-  return coinIcon(base.replace(/^matpack_/, '')) || (id || unique ? './tray.png' : '');
+  if (catalog.has(id)) return gameArtSrc('./market-art/' + id + '.webp');
+  return (
+    socketItemArt(base, socketImages) ||
+    coinIcon(base.replace(/^matpack_/, '')) ||
+    (id || unique ? './tray.png' : '')
+  );
 }

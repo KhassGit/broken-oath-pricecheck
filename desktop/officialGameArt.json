@@ -1,0 +1,53 @@
+{
+  "build": 102,
+  "items": {
+    "ash_axe1h_13": {
+      "slug": "ash_wpn_ember_cleaver",
+      "bytes": 3180,
+      "sha256": "25885bf83cefc54af946f5c8207e3192c62e96d116d85284a41296c8a4d12d42",
+      "fallback": "items/ash_axe1h_13.webp"
+    },
+    "ash_axe1h_14": {
+      "slug": "ash_wpn_gloomreaver",
+      "bytes": 3418,
+      "sha256": "21461ea7151ff7f2ce7df983d8fd31cc9767194cb935d63fed2e3a3a64774362",
+      "fallback": "items/ash_axe1h_14.webp"
+    },
+    "ash_axe1h_15": {
+      "slug": "ash_wpn_oathsplitter",
+      "bytes": 1714,
+      "sha256": "fa9f2c6405fc52924ac86cfbb94cfee5be69d8b25d4bf158f22ebd1f2a90973a",
+      "fallback": "items/ash_axe1h_15.webp"
+    },
+    "ash_mace1h_13": {
+      "slug": "ash_wpn_dreadmaul",
+      "bytes": 3664,
+      "sha256": "a76c6d47207d4f6e144d4b460d556f123a8947fe6aedc74902a0af5f445ee7c6",
+      "fallback": "items/ash_mace1h_13.webp"
+    },
+    "ash_tome_9": {
+      "slug": "ash_wpn_oathbound_missal",
+      "bytes": 4730,
+      "sha256": "eac2c20bec560a9d5cd36b24ee0ff2fb00c03f69208442fb7194e8bf41b2df7c",
+      "fallback": "items/ash_tome_9.webp"
+    },
+    "ash_tome_10": {
+      "slug": "ash_wpn_runewright_compendium",
+      "bytes": 5724,
+      "sha256": "808d4e237d63b450ec7e63c0762cbea661b1dde81b25c4e64b49b1e3bd26a347",
+      "fallback": "items/ash_tome_10.webp"
+    },
+    "ash_tome_11": {
+      "slug": "ash_wpn_ember_codex",
+      "bytes": 5622,
+      "sha256": "55b4acf38ab49ae60f6219d68b37246a194d5215ce915e6d655d1d8979b93a88",
+      "fallback": "items/ash_tome_11.webp"
+    },
+    "rupture_sigil": {
+      "slug": "icon_darkfantasymenus_sigil_01_clean",
+      "bytes": 2826,
+      "sha256": "e2e09cb3b85f58bdffa810dcff78a0c71de81bdbe1c21618cb32abdb07a102c7",
+      "fallback": "tray.png"
+    }
+  }
+}

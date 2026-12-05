@@ -5,6 +5,7 @@ import { rollMagic } from './idolRoute.mjs';
 import IdolRoute from './IdolRoute.vue';
 import IdolContinuation from './IdolContinuation.vue';
 import data from './idolRolls.json';
+import { gameArtSrc } from '../gameArtSrc.mjs';
 import { eligiblePool, tierChances } from './idolSimulator.mjs';
 import { translate } from './catalog.mjs';
 import { locale } from '../locale';
@@ -92,7 +93,7 @@ const sideName = (s) =>
     <CubeTray
       recipe="Restring"
       :entries="[
-        { name: base.name, icon: './market-art/' + base.icon + '.webp' },
+        { name: base.name, icon: gameArtSrc('./market-art/' + base.icon + '.webp') },
         { name: msg('Any jewel|Любой самоцвет') },
       ]"
     />
@@ -108,7 +109,7 @@ const sideName = (s) =>
             :aria-pressed="base.icon === b.icon"
             @click="base = b"
           >
-            <img :src="'./market-art/' + b.icon + '.webp'" alt="" />
+            <img :src="gameArtSrc('./market-art/' + b.icon + '.webp')" alt="" />
           </button>
         </fieldset>
         <label
@@ -171,7 +172,7 @@ const sideName = (s) =>
           {{ msg('Target hits|Попадания в цель|命中目标|목표 적중') }} · {{ hits }} / {{ runs }}
         </p>
         <div class="item">
-          <img :src="'./market-art/' + base.icon + '.webp'" :alt="base.name" />
+          <img :src="gameArtSrc('./market-art/' + base.icon + '.webp')" :alt="base.name" />
           <div>
             <strong>{{ base.name }}</strong><small
               >{{ rare ? 'Rare' : 'Magic' }} · ilvl {{ ilvl }}</small

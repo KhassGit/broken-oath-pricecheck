@@ -13,19 +13,25 @@ function setup() {
     catalog: ref(null),
     searchBase: ref(''),
     requestRows: () => {},
-    gamePreview: ref(false),
+    gameNotice: ref(''),
     resolveItem: (x) => x,
     resetForItem: () => {},
+  };
+  state.finishGameSearch = ({ message }) => {
+    state.gameNotice.value = message;
+  };
+  state.resetGameNotice = () => {
+    state.gameNotice.value = '';
   };
   return [state, createScanHandler(state)];
 }
 
-test('failed scan replaces an open in-game preview and offers manual search', () => {
+test('failed scan replaces an in-game search notice and offers manual search', () => {
   const [state, receive] = setup();
   receive({ kind: 'game-search-result', message: 'Open Market' });
-  assert.equal(state.gamePreview.value, true);
+  assert.equal(state.gameNotice.value, 'Open Market');
   receive({ kind: 'scanning' });
-  assert.equal(state.gamePreview.value, false);
+  assert.equal(state.gameNotice.value, '');
   receive({ kind: 'unreadable', message: 'No readable item was copied' });
   assert.equal(state.status.value, 'No readable item was copied');
   assert.equal(state.showPicker.value, true);
@@ -34,9 +40,9 @@ test('failed scan replaces an open in-game preview and offers manual search', ()
 
 test('a late renderer can receive the unreadable result without a scanning event', () => {
   const [state, receive] = setup();
-  state.gamePreview.value = true;
+  state.gameNotice.value = 'Open Market';
   receive({ kind: 'unreadable', message: 'Unsupported item export' });
-  assert.equal(state.gamePreview.value, false);
+  assert.equal(state.gameNotice.value, '');
   assert.equal(state.showPicker.value, true);
   assert.equal(state.status.value, 'Unsupported item export');
 });

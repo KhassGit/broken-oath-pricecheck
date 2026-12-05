@@ -119,6 +119,12 @@ for (const line of `
 Часть условий доступна только в оверлее|Some conditions apply only in the overlay|部分条件仅适用于悬浮窗|일부 조건은 오버레이에서만 적용됩니다
 Открой Market → Buy в игре и очисти поля поиска|Open Market → Buy in the game and clear the search fields|打开游戏市场购买页面并清空搜索栏|게임에서 Market → Buy를 열고 검색 필드를 비우세요
 Найти в игре|Find in game|在游戏中查找|게임에서 찾기
+Сначала открой в игре Market → Buy|First open Market → Buy in Broken Oath|先在游戏中打开市场 → 购买|먼저 게임에서 시장 → 구매를 여세요
+Проверь запрос, затем запусти поиск|Review the query, then start the search|确认查询后开始搜索|검색 조건을 확인한 뒤 검색하세요
+Проверяю Market → Buy|Checking Market → Buy…|正在检查市场 → 购买…|시장 → 구매 확인 중…
+Выбери название, базу или поддерживаемый фильтр|Choose a name, base, or supported filter|请选择名称、基底或可用筛选条件|이름, 베이스 또는 지원되는 필터를 선택하세요
+Искать с упрощёнными условиями|Search with broader filters|使用更宽松的条件搜索|완화된 조건으로 검색
+Вкладка открыта — искать|Buy is open — search|购买页已打开，开始搜索|구매 탭을 열었습니다 — 검색
 Открой Market → Buy в игре|Open Market → Buy in Broken Oath|请打开游戏市场的购买页面|Broken Oath에서 Market → Buy를 여세요
 Проверь текст полей рынка: автоматический поиск остановлен|Check the market fields. Automatic search stopped because the text could not be verified.|请检查市场搜索框。无法验证输入，已停止自动搜索。|시장 입력란을 확인하세요. 입력을 확인할 수 없어 검색을 중단했습니다.
 Не удалось активировать окно Broken Oath|Could not focus the Broken Oath window|无法激活 Broken Oath 窗口|Broken Oath 창을 활성화할 수 없습니다
@@ -402,6 +408,46 @@ Object.assign(messages, {
     ru: 'Не удалось отправить отчёт. Попробуй ещё раз.',
     zh: '报告发送失败，请重试。',
     ko: '보고서를 보내지 못했습니다. 다시 시도하세요.',
+  },
+  'Open Market → Buy in Broken Oath, then click again.': {
+    ru: 'Открой Market → Buy в Broken Oath и нажми кнопку ещё раз.',
+    zh: '请在游戏中打开市场 → 购买，然后再次点击。',
+    ko: '게임에서 Market → Buy를 열고 다시 클릭하세요.',
+  },
+  'Filters filled. Click Search in the game.': {
+    ru: 'Фильтры заполнены. Нажми Search в игре.',
+    zh: '筛选条件已填写，请在游戏中点击搜索。',
+    ko: '필터가 입력됐습니다. 게임에서 검색을 누르세요.',
+  },
+  'Could not confirm the filters. Check the game and try again.': {
+    ru: 'Не удалось подтвердить фильтры. Проверь игру и попробуй снова.',
+    zh: '无法确认筛选条件，请检查游戏并重试。',
+    ko: '필터를 확인할 수 없습니다. 게임을 확인하고 다시 시도하세요.',
+  },
+  'The game search is unavailable. Try again.': {
+    ru: 'Поиск в игре недоступен. Попробуй ещё раз.',
+    zh: '游戏内搜索不可用，请重试。',
+    ko: '게임 검색을 사용할 수 없습니다. 다시 시도하세요.',
+  },
+  'The game search is too long.': {
+    ru: 'Слишком длинный запрос для поиска в игре.',
+    zh: '游戏内搜索条件太长。',
+    ko: '게임 검색 조건이 너무 깁니다.',
+  },
+  'Select a base or a supported filter first.': {
+    ru: 'Сначала выбери базу или поддерживаемый фильтр.',
+    zh: '请先选择底材或受支持的筛选条件。',
+    ko: '먼저 기본 장비나 지원되는 필터를 선택하세요.',
+  },
+  'Checking Market → Buy…': {
+    ru: 'Проверяю Market → Buy…',
+    zh: '正在检查市场 → 购买…',
+    ko: 'Market → Buy 확인 중…',
+  },
+  'Supported filters filled. Review them and click Search in the game.': {
+    ru: 'Перенесены только поддерживаемые условия. Проверь их и нажми Search в игре.',
+    zh: '仅填写了受支持的条件，请确认后在游戏中点击搜索。',
+    ko: '지원되는 조건만 입력했습니다. 확인 후 게임에서 검색을 누르세요.',
   },
   'Weapon base': { ru: 'База оружия' },
   'Armour base': { ru: 'База брони' },
