@@ -76,6 +76,32 @@ export const patchComparisons = {
   ],
 };
 
+export const patchFileComparisons = {
+  'patch-102-hotfix-1': {
+    missingBaseline: true,
+    from: 'Patch 102',
+    to: 'Patch 102 · Hotfix 1',
+    note: 'No separate pre-hotfix snapshot is available. The file comparison cannot isolate Hotfix 1; the guide notes above are separate.|Нет отдельного снимка до хотфикса. Сравнение файлов не позволяет выделить Хотфикс 1; выше приведены отдельные заметки из игры.|没有独立的修复前快照，无法从文件中单独确认热修复 1 的变化；上方是游戏指南内容。|핫픽스 전 스냅샷이 없어 핫픽스 1만 비교할 수 없습니다. 위의 게임 안내는 별개입니다.',
+    rows: [],
+  },
+  patch: {
+    from: 'Patch 101 Playtest',
+    to: 'Patch 102',
+    note: 'Compared installed game tables. The coefficients are not measured DPS, and the snapshots do not identify which Patch 102 update introduced each change.|Сравнение таблиц установленных версий игры. Это коэффициенты, а не измеренный DPS. По снимкам нельзя определить, в каком обновлении Patch 102 появилось изменение.|比较已安装游戏的表格。系数并非实测 DPS，快照无法区分变更来自补丁 102 的哪次更新。|설치된 게임의 표를 비교했습니다. 실측 DPS가 아니며, 패치 102의 어느 업데이트에서 바뀌었는지는 이 스냅샷으로 확인할 수 없습니다.',
+    rows: [
+      ['Leap Slam', '2.898', '3.6225'],
+      ['Rain of Arrows', '2.2963', '3.2148'],
+      ['Caustic Arrow', '3.1911', '4.4675'],
+    ].map(([term, before, after]) => ({
+      term,
+      before,
+      after,
+      kind: 'files',
+      aspect: 'Weapon damage multiplier|Множитель урона оружия|武器伤害倍率|무기 피해 배율',
+    })),
+  },
+};
+
 export function patchKind(heading) {
   switch (heading.split('|')[0]) {
     case 'Added':

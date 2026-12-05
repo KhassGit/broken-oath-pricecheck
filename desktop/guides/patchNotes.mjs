@@ -1,3 +1,5 @@
+import { patchFileComparisons } from './patchChangeExplorer.mjs';
+
 // Editorial summary of the in-game Guide (Broken Oath, UI/patch_notes_en.txt).
 // These are versioned historical notes, not a live game-version detector.
 const release = (id, patch, hotfix, title, summary, sections, aliases = []) => ({
@@ -10,7 +12,12 @@ const release = (id, patch, hotfix, title, summary, sections, aliases = []) => (
   summary,
   sections,
   aliases,
-  keys: sections.flatMap(([, lines]) => lines).join(' '),
+  keys: [
+    ...sections.flatMap(([, lines]) => lines),
+    ...(patchFileComparisons[id]?.rows.map(({ term, before, after }) =>
+      [term, before, after].join(' '),
+    ) || []),
+  ].join(' '),
   paragraphs: [summary],
   imageSrc: './currency/oathshard.png',
 });
@@ -87,13 +94,6 @@ export const patchNotes = [
         'Loot|Добыча|掉落|전리품',
         [
           'Reds, magic idols, Gloomsilver and Oathcinder are rarer. From RL 150, most rare gear drops convert to gold. The Oath Unspoken drops only from Riven Lords.|Красные предметы, магические идолы, Gloomsilver и Oathcinder стали реже. С RL 150 большинство редких предметов превращается в золото при дропе. The Oath Unspoken выпадает только с Riven Lords.|红装、魔法神像、Gloomsilver 和 Oathcinder 更稀有。RL 150 起大多数稀有装备掉落会转化为金币。The Oath Unspoken 仅由 Riven Lord 掉落。|붉은 아이템, 마법 우상, Gloomsilver, Oathcinder 드롭이 줄었습니다. RL 150부터 대부분의 희귀 장비는 금화가 되며 The Oath Unspoken은 Riven Lord에게서만 나옵니다.',
-        ],
-      ],
-      [
-        'Not in the in-game notes · From game data|Не в патчноуте игры · По данным файлов|游戏公告未列出 · 来自游戏数据|게임 공지에 없는 데이터 변경',
-        [
-          'Compared the installed Patch 101 Playtest and Patch 102 game tables. The weapon damage multiplier went from 2.898 to 3.6225 for Leap Slam, from 2.2963 to 3.2148 for Rain of Arrows, and from 3.1911 to 4.4675 for Caustic Arrow.|Сверили таблицы установленных Patch 101 Playtest и Patch 102. Множитель урона оружия вырос у Leap Slam с 2,898 до 3,6225, у Rain of Arrows с 2,2963 до 3,2148, у Caustic Arrow с 3,1911 до 4,4675.|对比已安装的补丁 101 测试版与补丁 102 数据表。武器伤害倍率：Leap Slam 2.898 → 3.6225，Rain of Arrows 2.2963 → 3.2148，Caustic Arrow 3.1911 → 4.4675。|설치된 패치 101 테스트 빌드와 패치 102 표를 비교했습니다. 무기 피해 배율은 Leap Slam 2.898 → 3.6225, Rain of Arrows 2.2963 → 3.2148, Caustic Arrow 3.1911 → 4.4675입니다.',
-          'These are skill-table coefficients, not measured DPS. The available builds show the difference, but do not distinguish which 102 update introduced it.|Это коэффициенты из таблиц, а не замеры DPS. Сравнение показывает разницу между сборками, но не позволяет отделить изменения основного патча от хотфикса.|这些是技能表系数，不是实测 DPS。构建间对比无法确定改动属于主补丁还是热修复。|스킬 표에 있는 계수이며 실측 DPS가 아닙니다. 비교한 빌드만으로 본 패치와 핫픽스 중 어느 쪽에서 바뀌었는지는 확인할 수 없습니다.',
         ],
       ],
       [
