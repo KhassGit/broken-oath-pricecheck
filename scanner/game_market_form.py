@@ -74,10 +74,17 @@ def market_fields(lines):
         form["mods"] = mods
 
     clear = exact("clear", lambda x, y: x > market[0] and abs(y - level[1]) < gap / 9)
-    search = (
-        exact("search", lambda x, y: x > clear[0] and abs(y - clear[1]) < gap / 9)
-        if clear
-        else None
+    # Windows OCR consistently reads the stylized Search label as Seorch
+    # at this scale. Accept it only in the independently anchored button row.
+    search = _exactly_one(
+        [
+            (x, y)
+            for text, x, y in rows
+            if clear
+            and text.casefold() in {"search", "seorch", "s e orch"}
+            and gap / 4 < x - clear[0] < gap * 0.9
+            and abs(y - clear[1]) < gap / 9
+        ]
     )
     if search:
         form["search"] = ("Search", *search)
@@ -90,8 +97,12 @@ def same_text(actual, expected):
     )
 
 
-def _matches(key, actual, expected):
+def _matches(key, actual, expected, *, written=False):
     if expected:
+        if written and key == "mods":
+            # The game font consistently renders an injected T1 as OCR "Tl".
+            # Never trust this alias for pre-existing text or non-tier words.
+            actual = re.sub(r"(?<= )Tl(?= *[,\s]*$| *,)", "T1", actual)
         return same_text(actual, expected)
     # OCR must see a known placeholder before we treat the field as empty.
     lowered = actual.strip().casefold()
@@ -107,19 +118,20 @@ def fill_reviewed_form(values, read, click, replace):
     ):
         return False, False
 
+    written = set()
     for key, value in requested:
-        # The form can change after editing the preceding field.
-        field = read().get(key)
+        field = fields.get(key)
         if not field:
             return False, False
-        if not _matches(key, field[0], value) and (
-            not click(field) or not replace(value)
-        ):
-            return False, False
-
-    fields = read()
+        if not _matches(key, field[0], value):
+            if not click(field) or not replace(value):
+                return False, False
+            written.add(key)
+            # Re-anchor only after changing a field; it can move the Buy form.
+            fields = read()
     if any(
-        key not in fields or not _matches(key, fields[key][0], value)
+        key not in fields
+        or not _matches(key, fields[key][0], value, written=key in written)
         for key, value in requested
     ):
         return False, False

@@ -51,6 +51,15 @@ class NativeMarketTests(unittest.TestCase):
         ):
             self.assertFalse(market_fields([r for r in BUY if r["text"] != anchor]))
 
+    def test_observed_search_misread_is_bound_to_clear_and_the_buy_row(self):
+        lines = [row("Seorch", 501, 422) if r["text"] == "Search" else r for r in BUY]
+        self.assertIn("search", market_fields(lines))
+        moved = [row("Seorch", 501, 388) if r["text"] == "Seorch" else r for r in lines]
+        self.assertNotIn("search", market_fields(moved))
+        self.assertNotIn(
+            "search", market_fields([r for r in lines if r["text"] != "Clear"])
+        )
+
     def test_covered_search_stays_manual(self):
         covered = [r for r in BUY if r["text"] not in {"Clear", "Search"}]
         self.assertEqual(set(market_fields(covered)), {"name", "mods"})
@@ -114,6 +123,31 @@ class NativeMarketTests(unittest.TestCase):
         self.assertEqual(result, (True, True))
         self.assertEqual(values, [""])
         self.assertEqual(clicks, ["Old item", "Search"])
+
+    def test_tier_glyph_ocr_alias_requires_confirmed_input(self):
+        fields = market_fields(BUY)
+        fields["mods"] = ("Life 60+, Fire Resistance Tl", 51, 384)
+        typed = []
+        clicks = []
+        result = fill_reviewed_form(
+            [("mods", "Life 60+, Fire Resistance T1")],
+            lambda: fields,
+            lambda value: (clicks.append(value[0]), True)[1],
+            lambda value: (typed.append(value), True)[1],
+        )
+        self.assertEqual(result, (True, True))
+        self.assertEqual(typed, ["Life 60+, Fire Resistance T1"])
+        self.assertEqual(clicks[-1], "Search")
+        fields["mods"] = ("Life 50+, Fire Resistance Tl", 51, 384)
+        self.assertEqual(
+            fill_reviewed_form(
+                [("mods", "Life 60+, Fire Resistance T1")],
+                lambda: fields,
+                lambda _: True,
+                lambda _: True,
+            ),
+            (False, False),
+        )
 
     def test_focus_loss_or_autocomplete_never_submits(self):
         clicks = []

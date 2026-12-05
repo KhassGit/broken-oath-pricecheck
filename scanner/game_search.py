@@ -194,7 +194,7 @@ def apply(name, mods):
             if not form_unchanged():
                 return {}
             # Move the hover tooltip away before reading the form.
-            p.user.SetCursorPos(rect.left + 12, rect.top + 16)
+            p.user.SetCursorPos(rect.left + 32, rect.top + 64)
             time.sleep(0.15)
             if not form_unchanged():
                 return {}
