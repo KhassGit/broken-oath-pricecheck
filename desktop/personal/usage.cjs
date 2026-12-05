@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
+const { observeActivity, retainedActivityDays } = require('./usageActivity.cjs');
 async function firstRunTelemetry(app, dialog) {
   const directory = app.getPath('userData');
   const file = path.join(directory, 'usage.json');
@@ -104,6 +105,7 @@ function startUsage(
         delete state.scans;
         delete state.failures;
         delete state.views;
+        delete state.activityDays;
       }
       save();
       if (!enabled) {
@@ -115,6 +117,18 @@ function startUsage(
   });
   const url = require('./usage-endpoint.json').url;
   if (testMode || !app.isPackaged || !url || !url.startsWith('https://')) return () => {};
+  function active(at = Date.now()) {
+    if (!state.enabled) return;
+    const days = observeActivity(state.activityDays, at, Date.now());
+    if (!days) return;
+    state.activityDays = days;
+    try {
+      save();
+    } catch {
+      /* Optional statistics. */
+    }
+  }
+  ipcMain.on('usage-action', () => active());
   let lastVersionReceipt = 0;
   async function confirmVersion() {
     if (!state.enabled || versionController || Date.now() - lastVersionReceipt < 3600000) return;
@@ -298,8 +312,11 @@ function startUsage(
       }
     }
   }
-  app.on('rift-visit-recorded', () => {
+  app.on('rift-visit-recorded', (observedAt) => {
     if (!state.enabled) return;
+    const now = Date.now();
+    if (Number.isSafeInteger(observedAt) && observedAt >= now - 120000 && observedAt <= now)
+      active(observedAt);
     if (historyController || queuedHistory) newerVisitPending = true;
     return sendHistory();
   });
@@ -341,6 +358,7 @@ function startUsage(
         }
       }
       async function sendProfile() {
+        const activity = retainedActivityDays(state.activityDays, Date.now());
         const response = await fetch(url, {
           method: 'POST',
           redirect: 'error',
@@ -350,6 +368,7 @@ function startUsage(
             version: app.getVersion(),
             scans: buckets(),
             views: state.views || {},
+            ...(Object.keys(activity).length ? { activityDays: activity } : {}),
             hero,
             farm,
             hud,
@@ -374,6 +393,7 @@ function startUsage(
   setInterval(send, 300000).unref();
   return (success, data) => {
     if (!state.enabled) return;
+    active();
     const day = Math.floor(Date.now() / 86400000);
     if (!success) {
       const reason = ['focus', 'format', 'copy'].includes(data?.reason) ? data.reason : 'unknown';

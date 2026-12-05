@@ -636,8 +636,9 @@ async function startTracker(
     try {
       if (changed) {
         await save();
-        const latestExit = state.sessions[state.current]?.visits?.at(-1)?.at;
-        if (latestExit != null && latestExit !== previousExit) app.emit('rift-visit-recorded');
+        const latest = state.sessions[state.current]?.visits?.at(-1);
+        if (latest?.at != null && latest.at !== previousExit)
+          app.emit('rift-visit-recorded', latest.reportAt);
       }
     } catch {
       status = 'Could not save statistics';
