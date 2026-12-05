@@ -85,6 +85,15 @@ const historyClock = computed(
     }),
 );
 const endTime = (at) => historyClock.value.format(new Date(at));
+const reportTime = (row) =>
+  props.adminAnalytics && Number.isFinite(row?.reportAt) ? row.reportAt : row?.at;
+const reportTimeHint = (row) =>
+  props.adminAnalytics && !Number.isFinite(row?.reportAt)
+    ? tr(
+        'Legacy timestamp: source time zone unverified',
+        'Старая отметка: часовой пояс не подтверждён',
+      )
+    : undefined;
 const elapsed = (n) => visitDuration(n, tr);
 const historicalMapNames = {
   'Утёс: Бледный': 'Pale Cliff',
@@ -101,9 +110,11 @@ function recordsInPeriod(field) {
   const cutoff = days.value ? periodStart(days.value) : 0;
   return props.sessions
     .flatMap((session) => session[field] || [])
-    .filter((row) => row.at >= cutoff);
+    .filter((row) => reportTime(row) >= cutoff);
 }
-const periodRuns = computed(() => recordsInPeriod('visits').sort((a, b) => b.at - a.at));
+const periodRuns = computed(() =>
+  recordsInPeriod('visits').sort((a, b) => reportTime(b) - reportTime(a)),
+);
 const periodEvents = computed(() => recordsInPeriod('lootEvents'));
 const periodClears = computed(() => recordsInPeriod('clearReports'));
 const locationsInPeriod = computed(() => [
@@ -187,6 +198,7 @@ const summary = computed(() => {
             : e.id,
       };
       row.count += e.n;
+      if (e.at >= row.at) row.reportAt = e.reportAt;
       row.at = Math.max(row.at, e.at);
       sigilEvents.set(key, row);
     }
@@ -547,7 +559,7 @@ const redRows = computed(() =>
                   @update:model-value="coinFilter = $event" /></template
               ><template #default="{ row }"
                 ><td>
-                  <time>{{ endTime(row.at) }}</time>
+                  <time :title="reportTimeHint(row)">{{ endTime(reportTime(row)) }}</time>
                 </td>
                 <td>
                   <span class="pickup-item"
@@ -589,7 +601,7 @@ const redRows = computed(() =>
               :identify="(r) => r.key"
               :value="(r, k) => r[k]"
               ><td>
-                <time>{{ endTime(row.at) }}</time>
+                <time :title="reportTimeHint(row)">{{ endTime(reportTime(row)) }}</time>
               </td>
               <td>
                 <span class="pickup-item" :title="row.tip" tabindex="0"
@@ -642,7 +654,7 @@ const redRows = computed(() =>
               initial="at"
               :identify="(r) => r.at"
               :value="visitValue"
-              ><td>{{ endTime(row.at) }}</td>
+              ><td :title="reportTimeHint(row)">{{ endTime(reportTime(row)) }}</td>
               <td class="map-cell">
                 <span
                   v-for="(part, index) in mapLines(row.pickups.zone)"
@@ -675,7 +687,9 @@ const redRows = computed(() =>
               :identify="(r) => r[0]"
               :value="itemValue"
               ><td>
-                <time>{{ endTime(summary.last.get(id)) }}</time>
+                <time :title="reportTimeHint(summary.locations.get(id))">{{
+                  endTime(reportTime(summary.locations.get(id)))
+                }}</time>
               </td>
               <td>
                 <span
@@ -744,10 +758,11 @@ const redRows = computed(() =>
                 ><template #default="{ row: r }"
                   ><td
                     :data-exit="r.at"
+                    :title="reportTimeHint(r)"
                     :data-highlighted="highlightedExit === r.at || undefined"
                     tabindex="-1"
                   >
-                    {{ endTime(r.at) }}
+                    {{ endTime(reportTime(r)) }}
                   </td>
                   <td class="map-cell">
                     <span

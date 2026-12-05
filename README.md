@@ -6,6 +6,8 @@ Check what sellers are asking for a drop without leaving **Broken Oath**. Track 
 
 ![Price check, Market, Wiki, Ladder, Cube and Forge, and Rift history](docs/showcase/oath-tools-english-interface-deck.png)
 
+New Rift history reports include a verified event time for the admin dashboard. Archived times with an unknown source time zone remain unchanged. [Release notes](docs/release-notes-v1.4.223.md)
+
 Use **Search in-game market (Beta)** to preview and fill the game's native Market Buy filters. Ladder profiles show the source revision of Sim DPS when the estimate recorded it. [Release notes](docs/release-notes-v1.4.222.md)
 
 The Wiki explains how to unlock the eighth Sigil slot after Summit and why most rare gear turns into gold from RL 150 onward. [Patch 102 Wiki notes](docs/release-notes-v1.4.221.md)
