@@ -827,6 +827,7 @@ for (const page of database) {
       : 'Estimated chance by source (unverified)|Оценка шанса по источнику (не проверена)',
   ];
   const variants = {};
+  const dropOverview = new Map();
   page.rows = page.rows.map((row) => {
     const knownIds = page.variants?.[JSON.stringify(row)];
     const ids = knownIds?.length
@@ -836,6 +837,7 @@ for (const page of database) {
             page.id !== 'boss-drops' || (uniqueDrops[id]?.sources || []).join(', ') === row[1],
         );
     const weights = new Set(ids.map((id) => uniqueDrops[id]?.weight).filter((w) => w != null));
+    const listedSources = new Set();
     const chances = new Set();
     const coreChances = new Set();
     for (const id of ids) {
@@ -844,6 +846,7 @@ for (const page of database) {
       for (const src of sources) {
         const source = src.split(' · ')[0];
         if (!fullList && row[1] !== src && row[1] !== source) continue;
+        listedSources.add(fullList ? src : row[1]);
         if (source === 'The Core' && coreExamples[0].has(id)) {
           const value = coreExamples[0]
             .get(id)
@@ -861,22 +864,38 @@ for (const page of database) {
         }
       }
     }
-    if (coreChances.size)
-      chances.add(
-        'The Core · ' +
-          [...coreChances].join(' / ') +
-          ' (ilvl 84 · RL 200 · depth 200 · 0 intact slots · Standard Core). ' +
-          coreEstimateCaveat.en,
-      );
+    const estimates = [...chances].map((line) => {
+      const [source, rate, ...conditions] = line.split(' · ');
+      return { label: source + ' · ' + rate, detail: conditions.join(' · ') };
+    });
+    if (coreChances.size) {
+      const label = 'The Core · ' + [...coreChances].join(' / ');
+      const detail =
+        'ilvl 84 · RL 200 · depth 200 · 0 intact slots · Standard Core|ilvl 84 · RL 200 · глубина 200 · 0 целых слотов · обычное Ядро|物品等级 84 · 裂隙等级 200 · 深度 200 · 0 个完好插槽 · 普通核心|아이템 레벨 84 · 균열 레벨 200 · 깊이 200 · 온전한 슬롯 0개 · 일반 코어';
+      const note =
+        coreEstimateCaveat.en +
+        '|' +
+        coreEstimateCaveat.ru +
+        '|未经验证的估算，未计入核心压力。|검증되지 않은 추정치이며 코어 압력은 반영하지 않았습니다.';
+      estimates.push({ label, detail, note });
+      chances.add(label + ' (' + detail.split('|')[0] + '). ' + coreEstimateCaveat.en);
+    }
     const cells = [
       ...row,
       ...(hasWeight ? [] : [[...weights].join(' / ') || '—']),
       [...chances].join('; ') || 'Unknown|Нет данных',
     ];
     if (ids.length) variants[JSON.stringify(cells)] = ids;
+    const sources = [...listedSources].map((text) => {
+      const [label, ...conditions] = text.split(' · ');
+      return { label, detail: conditions.join(' · ') };
+    });
+    if (sources.length || estimates.length)
+      dropOverview.set(cells, { 1: sources, [cells.length - 1]: estimates });
     return cells;
   });
   page.variants = variants;
+  page.dropOverview = dropOverview;
 }
 export function recordFor(entry) {
   return (
