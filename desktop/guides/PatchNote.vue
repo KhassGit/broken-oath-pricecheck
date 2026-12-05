@@ -18,10 +18,22 @@ const props = defineProps({
 defineEmits(['read']);
 const msg = (line) => translate(line, locale.value);
 const segments = (line) => patchTermSegments(msg(line), props.catalog);
-const iconEntry = (term) => {
-  const entry = segments(term).find((segment) => segment.entry && segment.text === term)?.entry;
-  return entry && (entry.sprite != null || entry.imageSrc || entry.icon) ? entry : null;
-};
+function comparisonVisual(row) {
+  const title = msg(row.term);
+  const links = row.article
+    ? [
+        {
+          text: title,
+          entry: props.catalog.find(
+            ({ category, id }) => category === row.article.category && id === row.article.id,
+          ),
+        },
+      ]
+    : segments(row.term);
+  const entry = links.find((segment) => segment.entry && segment.text === title)?.entry;
+  const art = entry && (entry.sprite != null || entry.imageSrc || entry.icon) ? entry : null;
+  return { ...row, links, art };
+}
 const query = ref('');
 const selected = ref('all');
 watch(
@@ -42,8 +54,10 @@ const labels = {
   change: 'Other changes|Другие изменения|其他变更|기타 변경',
   disputed: 'Disputed|Спорные данные|有争议|미확인',
 };
-const comparison = computed(() => patchComparisons[props.entry.id] || []);
-const files = computed(() => patchFileComparisons[props.entry.id]);
+const comparison = computed(
+  () => props.entry.comparisons ?? patchComparisons[props.entry.id] ?? [],
+);
+const files = computed(() => props.entry.fileComparison ?? patchFileComparisons[props.entry.id]);
 const filters = computed(() => {
   const available = new Set([
     ...props.entry.sections.map(([heading]) => patchKind(heading)),
@@ -66,10 +80,12 @@ const shownRows = (rows, extra = []) =>
         ...extra,
       ),
   );
-const shownComparisons = computed(() => shownRows(comparison.value));
+const shownComparisons = computed(() => shownRows(comparison.value).map(comparisonVisual));
 const shownFiles = computed(() =>
   files.value
-    ? shownRows(files.value.rows, [files.value.from, files.value.to, msg(labels.files)])
+    ? shownRows(files.value.rows, [files.value.from, files.value.to, msg(labels.files)]).map(
+        comparisonVisual,
+      )
     : [],
 );
 const comparisonGroups = computed(() =>
@@ -172,13 +188,9 @@ const shownSections = computed(() =>
         >
           <div class="patch-change-title">
             <h3>
-              <EntryArt
-                v-if="iconEntry(row.term)"
-                :entry="iconEntry(row.term)"
-                class="patch-entry-art"
-              />
+              <EntryArt v-if="row.art" :entry="row.art" class="patch-entry-art" />
               <span v-else class="patch-entry-symbol" aria-hidden="true">◇</span>
-              <template v-for="(segment, index) in segments(row.term)" :key="index">
+              <template v-for="(segment, index) in row.links" :key="index">
                 <button
                   v-if="segment.entry"
                   type="button"
