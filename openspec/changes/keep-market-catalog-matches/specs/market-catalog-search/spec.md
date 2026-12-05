@@ -14,7 +14,13 @@ Market SHALL retain an exact known catalog match with no observed current offers
 
 - **GIVEN** Stride of the First Oath is known in the selected catalog and has no current offers in the selected league and currency
 - **WHEN** a player searches its exact name with minimum listings set to zero and low confidence turned off
-- **THEN** the linked catalog row appears with empty price fields and “No current offers”.
+- **THEN** the linked catalog row appears with empty price fields and indicates that no offers were found in the snapshot or capped sample.
+
+#### Scenario: An exact match has no loaded quote data
+
+- **GIVEN** the selected league has no loaded quote snapshot
+- **WHEN** a player searches a known item by exact name with minimum listings set to zero
+- **THEN** the row stays visible with empty price fields and indicates the offer data is unavailable, rather than reporting zero observed offers.
 
 #### Scenario: A search has a typo or one observed listing
 

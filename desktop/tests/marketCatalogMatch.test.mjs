@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { exactNoOfferMatch } from '../marketCatalogMatch.mjs';
+import { exactNoOfferMatch, offerAbsence } from '../marketCatalogMatch.mjs';
 
 const boots = [
   'chain_boots_7',
@@ -30,4 +30,12 @@ test('one listing or an observed price is not the no-offer fallback', () => {
   one[7] = 0;
   one[5] = 1;
   assert.equal(exactNoOfferMatch(one, name, name), false);
+});
+
+test('unavailable, capped and complete quote sources describe different evidence', () => {
+  const date = Date.parse('2026-12-05T05:30:00Z');
+  assert.equal(offerAbsence(NaN, false), 'unavailable');
+  assert.equal(offerAbsence(0, false), 'unavailable');
+  assert.equal(offerAbsence(date, true), 'sample');
+  assert.equal(offerAbsence(date, false), 'snapshot');
 });

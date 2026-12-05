@@ -21,7 +21,9 @@ watch(
 );
 const messages = {};
 for (const line of `
-Нет текущих предложений|No current offers|当前没有挂单|현재 매물이 없습니다
+Данные о предложениях недоступны|Offer data unavailable|挂单数据不可用|매물 데이터 없음
+Нет предложений в выборке|No offers in sample|样本中没有挂单|표본에 매물 없음
+Нет предложений в снимке|No offers in snapshot|快照中没有挂单|스냅샷에 매물 없음
 Лига|League|联赛|리그
 Разлом|Rupture|裂隙|균열
 Героев в рейтинге|Heroes ranked|上榜角色|순위에 오른 영웅

@@ -20,7 +20,7 @@ import UniqueFacts from './guides/UniqueFacts.vue';
 import { uniquePages } from './guides/craftingDatabase.js';
 import MarketDropInfo from './MarketDropInfo.vue';
 import MarketItemCard from './MarketItemCard.vue';
-import { exactNoOfferMatch } from './marketCatalogMatch.mjs';
+import { exactNoOfferMatch, offerAbsence } from './marketCatalogMatch.mjs';
 import MarketSparkline from './MarketSparkline.vue';
 import PriceEquivalent from './PriceEquivalent.vue';
 import {
@@ -522,6 +522,14 @@ const slots = computed(() =>
 const quoteTime = computed(() =>
   Date.parse(catalog.value.marketRows != null ? catalog.value.date : last.value),
 );
+const noOfferText = computed(() => {
+  const snapshot = catalog.value.marketRows != null ? catalog.value : data.value[last.value];
+  return {
+    unavailable: 'Данные о предложениях недоступны',
+    sample: 'Нет предложений в выборке',
+    snapshot: 'Нет предложений в снимке',
+  }[offerAbsence(quoteTime.value, snapshot?.capped)];
+});
 const periodEnd = computed(() => (archived.value ? Date.parse(last.value) : refreshTime.value));
 function change(r) {
   return medianChange(
@@ -1280,9 +1288,7 @@ onMounted(() => {
                 {{ change(r) == null ? '—' : (change(r) > 0 ? '+' : '') + fmt(change(r)) + '%' }}
               </td>
               <td>
-                <small v-if="exactNoOfferMatch(r, query, name(r))">{{
-                  t('Нет текущих предложений')
-                }}</small>
+                <small v-if="exactNoOfferMatch(r, query, name(r))">{{ t(noOfferText) }}</small>
                 <template v-else>{{ r[7] }}</template>
               </td>
               <td>
