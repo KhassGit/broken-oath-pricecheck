@@ -5,6 +5,7 @@ async function updateBeforeOpen({
   download,
   restart,
   progress = () => {},
+  signal,
   checkMs = 6000,
   idleMs = 35000,
   maxMs = 10 * 60000,
@@ -23,8 +24,17 @@ async function updateBeforeOpen({
   };
   const lookup = wait(checkMs);
   let idle, hard, stop;
+  let abort;
+  const aborted = new Promise((resolve) => {
+    abort = () => {
+      resolve(false);
+      stop?.();
+    };
+  });
+  signal?.addEventListener('abort', abort, { once: true });
   try {
-    const update = await Promise.race([Promise.resolve().then(check), lookup.promise]);
+    if (signal?.aborted) return false;
+    const update = await Promise.race([Promise.resolve().then(check), lookup.promise, aborted]);
     if (!update?.isUpdateAvailable || !shouldAttempt(update.updateInfo)) return false;
     lookup.dispose();
     const version = update.updateInfo.version;
@@ -62,7 +72,7 @@ async function updateBeforeOpen({
       timeout,
     ]);
     active = false;
-    if (!ready) return false;
+    if (!ready || signal?.aborted) return false;
     progress({ version, installing: true });
     return restart(update.updateInfo) === true;
   } catch {
@@ -71,6 +81,7 @@ async function updateBeforeOpen({
     lookup.dispose();
     clearTimeout(idle);
     clearTimeout(hard);
+    signal?.removeEventListener('abort', abort);
   }
 }
 

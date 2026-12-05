@@ -52,16 +52,27 @@ function reveal(window) {
 }
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
+  let dispatchLaunch;
+  let pendingBuildLink;
+  const hasBuildLink = (args) => args.some((arg) => arg.startsWith('oathtools://'));
+  const startupNavigation = new AbortController();
+  app.on('second-instance', (_, args) => {
+    if (dispatchLaunch) return dispatchLaunch(args);
+    if (!hasBuildLink(args)) return;
+    pendingBuildLink = args;
+    // Open the requested build instead of silently consuming it in an installer relaunch.
+    startupNavigation.abort();
+  });
   app.whenReady().then(async () => {
     const updater = testMode ? null : require('./updater.cjs');
-    const opensBuildLink = process.argv.some((arg) => arg.startsWith('oathtools://'));
+    const opensBuildLink = hasBuildLink(process.argv) || Boolean(pendingBuildLink);
     if (updater && !opensBuildLink) {
       const progress = require('./personal/startupUpdateProgress.cjs').startupProgress(
         app,
         BrowserWindow,
         windowIcon,
       );
-      if (await updater.startup(app, progress.show)) return;
+      if (await updater.startup(app, progress.show, startupNavigation.signal)) return;
       await progress.close();
     }
     const artCache = testMode
@@ -951,9 +962,9 @@ else {
       else showOverlay();
     };
     if (app.isPackaged && !testMode) app.setAsDefaultProtocolClient('oathtools');
-    app.on('second-instance', (_, args) => handleLaunch(args));
-    if (!testMode || process.argv.some((arg) => arg.startsWith('oathtools://')))
-      handleLaunch(process.argv);
+    dispatchLaunch = handleLaunch;
+    const initialLaunch = pendingBuildLink || process.argv;
+    if (!testMode || hasBuildLink(initialLaunch)) handleLaunch(initialLaunch);
     win.on('closed', () => app.quit());
   });
   let installOnQuit;

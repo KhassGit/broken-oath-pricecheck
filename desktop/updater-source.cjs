@@ -5,7 +5,7 @@ const { updateBeforeOpen } = require('./personal/safeStartupUpdate.cjs');
 const { probeBrokenOath } = require('./personal/gameRunning.cjs');
 const stableVersion = /^\d+\.\d+\.\d+$/;
 
-exports.startup = async (app, progress) => {
+exports.startup = async (app, progress, signal) => {
   if (process.platform !== 'win32' || !app.isPackaged) return false;
   // Portable builds must not silently install over an existing copy.
   const uninstaller = join(dirname(app.getPath('exe')), 'Uninstall oath.tools.exe');
@@ -41,6 +41,7 @@ exports.startup = async (app, progress) => {
       return true;
     },
     progress,
+    signal,
   });
 };
 

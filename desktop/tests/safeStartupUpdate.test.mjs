@@ -91,3 +91,23 @@ test('download timeout cancels and can never restart the already open app', asyn
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(calls, ['check', 'eligible', 'progress', 'cancel']);
 });
+
+test('a build link during download cancels the startup update instead of starting a restart', async () => {
+  const request = new AbortController();
+  let complete, markStarted;
+  const started = new Promise((resolve) => (markStarted = resolve));
+  const { config, calls } = fixture({
+    signal: request.signal,
+    download: () => {
+      markStarted();
+      return new Promise((resolve) => (complete = resolve));
+    },
+  });
+  const result = updateBeforeOpen(config);
+  await started;
+  request.abort();
+  assert.equal(await result, false);
+  complete();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(calls, ['check', 'eligible', 'progress', 'cancel']);
+});
