@@ -26,6 +26,7 @@ export const patchTermTargets = [
   ['gems', 'arrow_rain', 'Rain of Arrows'],
   ['gems', 'caustic_arrow', 'Caustic Arrow'],
   ['gems', 'sentence_of_rot', 'Sentence of Rot'],
+  ['codex', 'dragonling-paladin_a2_hammerbearer_war', 'Orbit of the Forge'],
   ['passiveNodes', 'passive-aegis_rebuke', 'Aegis Rebuke'],
   ['passiveNodes', 'passive-oath_of_the_red_harvest', 'Oath of the Red Harvest'],
   ['passiveNodes', 'passive-r113_persona_rang_wildquiver', 'Wild Quiver'],
